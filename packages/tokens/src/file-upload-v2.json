@@ -1,0 +1,53 @@
+{
+  "fileUploadV2": {
+    "geometry": {
+      "radius":             { "value": "24",  "type": "dimension", "description": "Figma --lg (24) — outer container border-radius" },
+      "borderWidth":        { "value": "1",   "type": "dimension", "description": "Figma — 1px solid container border" },
+      "paddingBlock":       { "value": "16",  "type": "dimension", "description": "Figma --md (16) — container padding-block" },
+      "paddingInline":      { "value": "16",  "type": "dimension", "description": "Figma --md (16) — container padding-inline" },
+      "rowGap":             { "value": "16",  "type": "dimension", "description": "Figma --md (16) — gap between text column and right-side actions" },
+      "textGap":            { "value": "4",   "type": "dimension", "description": "Figma --xxs (4) — vertical gap between title and caption" },
+      "captionInlineGap":   { "value": "8",   "type": "dimension", "description": "Figma --xs (8) — inline gap between counter and caption, separated by · dot" },
+      "progressBarHeight":  { "value": "6",   "type": "dimension", "description": "Figma — bottom progress bar height" },
+      "actionsGap":         { "value": "16",  "type": "dimension", "description": "Figma --md (16) — gap between adjacent action controls" },
+      "bigActionSize":      { "value": "40",  "type": "dimension", "description": "Figma — circular pause/play/close/refresh button size (derived from screenshot; sits between Tetiary 28 and Primary 48)" },
+      "bigActionRadius":    { "value": "999", "type": "dimension", "description": "Figma --full (999) — circular action border-radius" },
+      "bigActionIconSize":  { "value": "20",  "type": "dimension", "description": "Figma Button/Icon/Icon Size — glyph size inside circular action" },
+      "smallActionSize":    { "value": "28",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only (28) — expand/dots/trash tap target" },
+      "smallActionRadius":  { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — tertiary action border-radius" },
+      "smallActionIconSize":{ "value": "20",  "type": "dimension", "description": "Figma Button/Icon/Icon Size — glyph inside tertiary action" }
+    },
+    "color": {
+      "bg":                  { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — container background" },
+      "border":              { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — container border" },
+      "title":               { "value": "#2a2a2a",         "type": "color", "description": "Neutrals/Content/Primary — title text" },
+      "caption":             { "value": "#6d6d6d",         "type": "color", "description": "Neutrals/Content/Secondary — caption + counter text" },
+      "captionSeparator":    { "value": "#cbcbcb",         "type": "color", "description": "Neutrals/Content/Faint — caption · separator dot" },
+      "fillBrand":           { "value": "{color.brand.surface.clear}",         "type": "color", "description": "Brand/Surface/Clear — progress wash fill (uploading/completed)" },
+      "fillNeutral":         { "value": "rgba(7,7,7,0.04)","type": "color", "description": "Neutrals/Overlays/Light-x2 — progress wash fill (paused/failed)" },
+      "progressBarBrand":    { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Surface/Base — bottom progress bar fill (uploading/completed)" },
+      "progressBarNeutral":  { "value": "rgba(7,7,7,0.06)","type": "color", "description": "Neutrals/Overlays/Light — bottom progress bar fill (paused)" },
+      "bigActionBg":         { "value": "rgba(7,7,7,0.06)","type": "color", "description": "Neutrals/Overlays/Light — circular action background" },
+      "bigActionBgHover":    { "value": "rgba(7,7,7,0.10)","type": "color", "description": "Composed — circular action hover wash" },
+      "bigActionBgEmphasized":{"value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — circular action background when rendered over the brand fill (e.g. 70% state play button)" },
+      "bigActionIcon":       { "value": "#2a2a2a",         "type": "color", "description": "Neutrals/Content/Primary — glyph inside circular action" },
+      "smallActionIcon":     { "value": "#8f8f8f",         "type": "color", "description": "Neutrals/Content/Muted — glyph inside tertiary action (expand/dots/trash)" },
+      "smallActionBgHover":  { "value": "rgba(7,7,7,0.04)","type": "color", "description": "Neutrals/Overlays/Light-x2 — tertiary action hover wash" }
+    },
+    "typography": {
+      "fontFamily":           { "value": "Satoshi", "type": "fontFamily", "description": "Figma Font Family/Primary" },
+      "titleFontSize":        { "value": "16",      "type": "dimension", "description": "Figma TypeScale/H6/Size — title size" },
+      "titleFontWeight":      { "value": "500",     "type": "number", "description": "Figma Heading/H6 Title weight" },
+      "titleLineHeight":      { "value": "1.3",     "type": "number", "description": "Figma Heading/H6 Title unitless line-height" },
+      "captionFontSize":      { "value": "16",      "type": "dimension", "description": "Figma TypeScale/Body-md/Size — caption + counter size" },
+      "captionFontWeight":    { "value": "400",     "type": "number", "description": "Figma Body/Medium weight" },
+      "captionLineHeight":    { "value": "1.5",     "type": "number", "description": "Figma Body/Medium unitless line-height" },
+      "captionLetterSpacing": { "value": "-0.176",  "type": "dimension", "description": "Figma Body/Medium letter-spacing (px)" }
+    },
+    "focusRing": {
+      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "type":  "shadow",
+      "description": "Standard Orvain focus ring (white gap + brand-300) on every interactive control inside FileUploadV2"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+// Generated from src/components/TableCell/TableCell.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly actionButtons: string;
+  readonly badgeGroup: string;
+  readonly bodyText: string;
+  readonly cardLabel: string;
+  readonly description: string;
+  readonly gbBadge: string;
+  readonly gbBadgeBlue: string;
+  readonly gbBadgeNeutral: string;
+  readonly gbBadgePurple: string;
+  readonly leading: string;
+  readonly misc: string;
+  readonly moreMenu: string;
+  readonly moreMenuRoot: string;
+  readonly priorityPassive: string;
+  readonly progress: string;
+  readonly progressFill: string;
+  readonly progressLabel: string;
+  readonly progressTrack: string;
+  readonly rating: string;
+  readonly root: string;
+  readonly stateHover: string;
+  readonly statusBadge: string;
+  readonly statusBadgeIcon: string;
+  readonly statusBadgeLabel: string;
+  readonly text: string;
+  readonly title: string;
+  readonly "trc-menu-enter": string;
+  readonly "trc-menu-exit": string;
+};
+export default styles;

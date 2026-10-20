@@ -1,0 +1,514 @@
+/* ============================================================
+   FlatButton — Figma "Flat Buttons" (set 4754:37994)
+   Intents × Variants drive CSS custom properties; interaction
+   states (real :hover / :active / :focus-visible AND the `state`
+   prop classes) are flattened with :where() to 0-1-0 so they
+   resolve purely by source order: hover < pressed < focused.
+   That keeps the focus ring from being overridden by hover and
+   makes the prop classes and the real pseudo-classes identical.
+   ============================================================ */
+
+.button {
+  --btn-bg: var(--orvain-color-brand-surface-base);          /* Brand/Surface/Base */
+  --btn-bg-hover: var(--orvain-color-brand-surface-hover);    /* Brand/Surface/Hover */
+  --btn-bg-pressed: var(--orvain-color-brand-surface-pressed);  /* Brand/Surface/Pressed */
+  --btn-border: var(--orvain-color-brand-surface-base);
+  --btn-border-hover: var(--orvain-color-brand-surface-hover);
+  --btn-border-pressed: var(--orvain-color-brand-surface-pressed);
+  --btn-text: var(--orvain-color-brand-content-on-solid);
+  --btn-border-width: 0px;
+  /* Secondary stroke = Figma Button/Scale-Primary+Secondary/Effect-Spread,
+     which follows the button scale: 60 → 2px, 48 → 1.5px, 44/40 → 1px,
+     32 → 0.8px (decision G3). Set per size below; a parent can override
+     it for a re-sized instance. */
+  --btn-stroke: 2px; /* button.scale.effectSpread.lg */
+  /* Brand/Border/Focused, WCAG-darkened (Figma #87b3ff fails 3:1) */
+  --btn-focus-color: var(--orvain-color-brand-border-focused, #1a6ef8);
+  --btn-focus-shadow: 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+
+  /* Size-driven geometry — default = Figma size (lg: 60px). Other sizes
+     are opt-in via the `size` prop → [data-size] (see SIZES below). */
+  --btn-height: 60px;
+  --btn-h-padding: 32px;
+  --btn-pill-padding: 42px;
+  --btn-only-icon-size: 60px;
+  --btn-font-size: 16px;
+  --btn-icon-size: 28px;
+  --btn-radius: 16px;
+  --btn-gap: 8px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
+  white-space: nowrap;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+
+  height: var(--btn-height);
+  padding-inline: var(--btn-h-padding);
+  border-radius: var(--btn-radius);
+
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-size: var(--btn-font-size);
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 1.5;
+
+  background-color: var(--btn-bg);
+  border: var(--btn-border-width) solid var(--btn-border);
+  color: var(--btn-text);
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+
+}
+
+
+/* ---------- Interaction states (all 0-1-0, source order decides) ---------- */
+
+.button:where(:hover:not(:disabled, .disabled), .stateHover) {
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+}
+
+.button:where(:active:not(:disabled, .disabled, .loading), .statePressed) {
+  background-color: var(--btn-bg-pressed);
+  border-color: var(--btn-border-pressed);
+  color: var(--btn-text-pressed, var(--btn-text));
+}
+
+.button:where(:focus-visible, .stateFocused) {
+  outline: none;
+  box-shadow: var(--btn-focus-shadow);
+}
+
+.button:disabled,
+.button.disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.loading {
+  cursor: wait;
+  pointer-events: none;
+}
+
+.loading .content {
+  opacity: 0;
+}
+
+/* ---------- Variants (Brand = base intent) ---------- */
+
+.variantPrimary {
+  --btn-bg: var(--orvain-color-brand-surface-base);
+  --btn-bg-hover: var(--orvain-color-brand-surface-hover);
+  --btn-bg-pressed: var(--orvain-color-brand-surface-pressed);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+  --btn-text: var(--orvain-color-brand-content-on-solid);
+  --btn-border-width: 0px;
+  --btn-focus-shadow: 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+}
+
+.variantSecondary {
+  --btn-bg: var(--orvain-color-surface-light);
+  /* Interactions/Brand/Secondary/Hover */
+  --btn-bg-hover: var(--orvain-color-interaction-hover-brand-secondary, #ebf2ff);
+  --btn-bg-pressed: var(--orvain-color-brand-surface-subtle);
+  /* Secondary stroke keeps the intent colour in every state (Figma). */
+  --btn-border: var(--orvain-color-brand-content-default);
+  --btn-border-hover: var(--orvain-color-brand-content-default);
+  --btn-border-pressed: var(--orvain-color-brand-content-default);
+  --btn-text: var(--orvain-color-brand-content-default);
+  --btn-border-width: var(--btn-stroke);
+  --btn-focus-shadow: 0 0 0 var(--btn-border-width) var(--btn-border), 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+}
+
+/* Focused: same picture as Figma (stroke, 1px white, 3px ring) drawn without changing the border box. */
+.variantSecondary:where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+  box-shadow: 0 0 0 1px var(--orvain-color-focus-gap), 0 0 0 4px var(--btn-focus-color);
+}
+
+.variantTertiary {
+  --btn-bg: transparent;
+  /* Interactions/Brand/Tertiary/Hover */
+  --btn-bg-hover: var(--orvain-color-interaction-hover-brand-tertiary, #ebf2ff);
+  --btn-bg-pressed: var(--orvain-color-brand-surface-subtle);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+  --btn-text: var(--orvain-color-brand-content-default);
+  --btn-border-width: 0px;
+  /* Tertiary focus = 2px inside stroke in the focus colour, no outer ring. */
+  --btn-focus-shadow: none;
+  /* Tertiary is geometrically smaller than primary/secondary: the same box
+     as FlatTertiaryButton at the same size name (lg = 48). */
+  --btn-height: 48px;
+  --btn-h-padding: 12px;
+  --btn-only-icon-size: 48px;
+}
+
+/* Declared after hover/pressed at equal specificity, so the focus stroke
+   survives a hover or press on a focused button. */
+.variantTertiary:where(:focus-visible, .stateFocused) {
+  border-width: 0;
+  box-shadow: inset 0 0 0 2px var(--btn-focus-color);
+}
+
+/* ---------- Intents ---------- */
+
+.intentBrand {
+  --btn-focus-color: var(--orvain-color-brand-border-focused, #1a6ef8); /* Brand/Border/Focused (WCAG-darkened) */
+}
+
+/* The pressed tint (Brand/Surface/Subtle) is darker than the hover one, so
+   the label darkens one step to keep 4.5:1. */
+.intentBrand:is(.variantSecondary, .variantTertiary) {
+  --btn-text-pressed: var(--orvain-color-brand-content-on-tint);
+}
+
+/* Neutral and Inverse On Dark share the ring of every other button
+   (button.skeuomorphic.focusRing.*): Figma's 20% greys are below 3:1. */
+.intentNeutral {
+  --btn-focus-color: var(--orvain-button-color-neutral-focused, #070707);
+}
+
+.intentNeutral.variantPrimary {
+  --btn-text: var(--orvain-color-content-on-solid); /* text on Surface/Dark: flips with it in dark */
+  --btn-bg: var(--orvain-color-surface-dark);
+  --btn-bg-hover: var(--orvain-color-surface-strong);
+  --btn-bg-pressed: var(--orvain-color-surface-dark-pressed);
+}
+
+.intentNeutral.variantSecondary {
+  --btn-bg: transparent;       /* was #ffffff — Figma has no fill on Default/Hover/Pressed */
+  --btn-bg-hover: var(--orvain-color-overlay-light-x2);
+  --btn-bg-pressed: var(--orvain-color-overlay-soft);
+  --btn-border: var(--orvain-color-border-default);
+  --btn-border-hover: var(--orvain-color-border-default);
+  --btn-border-pressed: var(--orvain-color-border-default);
+  --btn-text: var(--orvain-color-content-secondary);
+  --btn-border-width: var(--btn-stroke); /* Figma Effect-Spread: 2px at 60, 1px at 40 */
+  --btn-focus-shadow: 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+}
+
+.intentNeutral.variantSecondary:where(:active:not(:disabled, .disabled, .loading), .statePressed) {
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+
+.intentNeutral.variantSecondary:where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  background-color: var(--orvain-color-surface-light);   /* Figma Focused is the only state with a white fill */
+}
+
+.intentNeutral.variantTertiary {
+  --btn-text: var(--orvain-color-content-primary);
+  --btn-bg-hover: var(--orvain-color-overlay-light-x2);
+  --btn-bg-pressed: var(--orvain-color-overlay-soft);
+}
+
+.intentNeutral.variantTertiary:where(:hover:not(:disabled, .disabled), .stateHover) {
+  color: var(--orvain-color-content-secondary);
+}
+
+.intentNeutral.variantTertiary:where(:active:not(:disabled, .disabled, .loading), .statePressed) {
+  color: var(--orvain-color-content-primary);
+}
+
+.intentSuccess {
+  --btn-focus-color: var(--orvain-color-success-border-focused, #229a14); /* Success/Border/Focused, darkened for 3:1 */
+}
+
+.intentSuccess.variantPrimary {
+  --btn-bg: var(--orvain-color-success-surface-base);
+  --btn-bg-hover: var(--orvain-color-success-surface-hover);
+  --btn-bg-pressed: var(--orvain-color-success-surface-pressed);
+  /* White fails on the bright default and hover fills; the pressed fill is dark. */
+  --btn-text: var(--orvain-color-content-on-bright);
+  --btn-text-pressed: var(--orvain-color-content-on-dark);
+}
+
+.intentSuccess.variantSecondary {
+  --btn-bg-hover: var(--orvain-color-interaction-hover-success-secondary);
+  --btn-bg-pressed: var(--orvain-color-interaction-pressed-success-secondary);
+  --btn-border: var(--orvain-color-success-border-focused);
+  --btn-border-hover: var(--orvain-color-success-border-focused);
+  --btn-border-pressed: var(--orvain-color-success-border-focused);
+  --btn-text: var(--orvain-color-success-content-on-tint);
+  --btn-text-pressed: var(--orvain-color-success-content-on-pressed);
+}
+
+.intentSuccess.variantTertiary {
+  --btn-text: var(--orvain-color-success-content-on-tint);
+  --btn-bg-hover: var(--orvain-color-success-surface-clear);
+  --btn-bg-pressed: var(--orvain-color-success-surface-subtle);
+}
+
+.intentWarning {
+  --btn-focus-color: var(--orvain-color-warning-border-focused, #be6a00); /* Warning/Border/Focused, darkened for 3:1 */
+}
+
+.intentWarning.variantPrimary {
+  --btn-bg: var(--orvain-color-warning-surface-base);
+  --btn-bg-hover: var(--orvain-color-warning-surface-hover);
+  --btn-bg-pressed: var(--orvain-color-warning-surface-pressed);
+  /* White fails on the bright default and hover fills; the pressed fill is dark. */
+  --btn-text: var(--orvain-color-content-on-bright);
+  --btn-text-pressed: var(--orvain-color-content-on-dark);
+}
+
+.intentWarning.variantSecondary {
+  --btn-bg-hover: var(--orvain-color-interaction-hover-warning-secondary);
+  --btn-bg-pressed: var(--orvain-color-interaction-pressed-warning-secondary);
+  /* Warning/Secondary/Default stroke — Primitives/Orange/700 */
+  --btn-border: var(--orvain-color-warning-surface-base);
+  --btn-border-hover: var(--orvain-color-warning-surface-base);
+  --btn-border-pressed: var(--orvain-color-warning-surface-base);
+  --btn-text: var(--orvain-color-warning-content-on-tint);
+  --btn-text-pressed: var(--orvain-color-warning-content-on-pressed);
+}
+
+.intentWarning.variantTertiary {
+  --btn-text: var(--orvain-color-warning-content-on-tint);
+  --btn-bg-hover: var(--orvain-color-warning-surface-clear);
+  --btn-bg-pressed: var(--orvain-color-warning-surface-subtle);
+}
+
+.intentError {
+  --btn-focus-color: var(--orvain-color-error-border-focused, #ec0d33); /* Error/Border/Focused, darkened for 3:1 */
+}
+
+.intentError.variantPrimary {
+  --btn-bg: var(--orvain-color-error-surface-solid);
+  --btn-bg-hover: var(--orvain-color-interaction-hover-error-primary);
+  --btn-bg-pressed: var(--orvain-color-error-surface-pressed);
+}
+
+.intentError.variantSecondary {
+  --btn-bg-hover: var(--orvain-color-error-surface-clear);
+  --btn-bg-pressed: var(--orvain-color-error-surface-subtle);
+  --btn-border: var(--orvain-color-error-border-focused);
+  --btn-border-hover: var(--orvain-color-error-border-focused);
+  --btn-border-pressed: var(--orvain-color-error-border-focused);
+  --btn-text: var(--orvain-color-error-content-on-tint);
+}
+
+.intentError.variantTertiary {
+  --btn-text: var(--orvain-color-error-content-on-tint);
+  --btn-bg-hover: var(--orvain-color-error-surface-clear);
+  --btn-bg-pressed: var(--orvain-color-error-surface-subtle);
+}
+
+.intentInverseOnDark {
+  --btn-focus-color: var(--orvain-button-color-inverse-on-dark-focused, #ffffff);
+}
+
+.intentInverseOnDark.variantPrimary {
+  --btn-bg: var(--orvain-color-surface-on-dark);
+  --btn-bg-hover: var(--orvain-color-surface-on-dark-hover);
+  --btn-bg-pressed: var(--orvain-color-surface-on-dark-pressed);
+  --btn-text: var(--orvain-color-content-on-light);
+  /* Figma: 2px dark inner ring + 1px gap + 3px halo (6px total). Figma's gap
+     is white, which would merge with the white ring, so it stays dark. */
+  --btn-focus-shadow: 0 0 0 2px var(--orvain-color-elevation-shadow), 0 0 0 3px var(--orvain-button-color-inverse-on-dark-focus-gap, #070707), 0 0 0 6px var(--btn-focus-color);
+}
+
+.intentInverseOnDark.variantSecondary {
+  --btn-bg: transparent;
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-on-dark) 24%, transparent);
+  --btn-border: var(--orvain-color-border-on-dark);
+  --btn-border-hover: var(--orvain-color-border-on-dark);
+  --btn-border-pressed: var(--orvain-color-border-on-dark);
+  --btn-border-width: 1px;
+  --btn-text: var(--orvain-color-content-on-dark);
+  --btn-focus-shadow: 0 0 0 2px var(--orvain-color-elevation-shadow-black), 0 0 0 4px var(--btn-focus-color);
+}
+
+/* Focused: Figma keeps a 2px #e1e1e1 stroke under the black + white rings. */
+.intentInverseOnDark.variantSecondary:where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+  box-shadow: inset 0 0 0 1px var(--btn-border), 0 0 0 2px var(--orvain-color-elevation-shadow-black), 0 0 0 4px var(--btn-focus-color);
+}
+
+.intentInverseOnDark.variantTertiary {
+  --btn-text: var(--orvain-color-content-on-dark);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-on-dark) 24%, transparent);
+}
+
+/* ---------- Shape modifiers ---------- */
+
+.pill {
+  border-radius: 9999px;
+}
+
+.pill.variantPrimary:not(.iconOnly),
+.pill.variantSecondary:not(.iconOnly) {
+  padding-inline: var(--btn-pill-padding);
+}
+
+.iconOnly {
+  padding-inline: 0;
+  aspect-ratio: 1 / 1;
+  width: var(--btn-only-icon-size);
+  height: var(--btn-only-icon-size);
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--btn-gap);
+}
+
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--btn-icon-size);
+  height: var(--btn-icon-size);
+}
+
+.iconOnly .iconSlot > svg,
+.iconOnly .iconSlot > img {
+  width: 100%;
+  height: 100%;
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinnerIcon {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: flat-button-spin 0.65s linear infinite;
+}
+
+@keyframes flat-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Disabled ---------- */
+
+.button.disabled {
+  --btn-bg: var(--orvain-color-surface-subtle);           /* Neutrals/Surface/Disabled */
+  --btn-bg-hover: var(--orvain-color-surface-subtle);
+  --btn-bg-pressed: var(--orvain-color-surface-subtle);
+  --btn-border: var(--orvain-color-border-subtle);
+  --btn-border-hover: var(--orvain-color-border-subtle);
+  --btn-border-pressed: var(--orvain-color-border-subtle);
+  --btn-text: var(--orvain-color-content-disabled);         /* Neutrals/Content/Disabled */
+}
+
+/* Secondary disabled = no fill + 1px #f2f2f2 stroke (Figma: 233px). */
+.button.variantSecondary.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-border-width: 1px;
+}
+
+.button.variantTertiary.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+}
+
+/* Inverse On Dark disabled: translucent white wash, #6d6d6d text, no stroke. */
+.button.intentInverseOnDark.disabled {
+  --btn-bg: color-mix(in srgb, var(--orvain-color-content-on-dark) 6%, transparent);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-on-dark) 6%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-on-dark) 6%, transparent);
+  --btn-text: var(--orvain-color-content-on-dark-muted);
+}
+
+.button.intentInverseOnDark.variantSecondary.disabled {
+  --btn-bg: color-mix(in srgb, var(--orvain-color-surface-on-dark-hover) 6%, transparent);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-surface-on-dark-hover) 6%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-on-dark-hover) 6%, transparent);
+  --btn-border-width: 0px;
+}
+
+.button.intentInverseOnDark.variantTertiary.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+}
+
+/* ============================================================
+   SIZES — opt-in via the `size` prop (data-size). Default (no
+   override) = lg = the only size designed in Figma (60 / 52 / 42).
+   2xs(24) → xs(32) → sm(40) → md(48) → lg(60) → xl(72)
+   Tertiary compound rules use FlatTertiaryButton's box at each size:
+   2xs 24 · xs 32 · sm 40 · md 44 · lg 48 · xl 52 (icon-only 42 at xl).
+   ============================================================ */
+
+.button[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: 8px; --btn-pill-padding: 10px; --btn-only-icon-size: 24px; --btn-font-size: 10px; --btn-icon-size: 12px; --btn-radius: 6px; --btn-gap: 4px; --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: 4px; --btn-only-icon-size: 24px; }
+
+.button[data-size='xs'] { --btn-height: 32px; --btn-h-padding: 12px; --btn-pill-padding: 14px; --btn-only-icon-size: 32px; --btn-font-size: 12px; --btn-icon-size: 14px; --btn-radius: 8px; --btn-gap: 4px; --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='xs'] { --btn-height: 32px; --btn-h-padding: 6px; --btn-only-icon-size: 32px; }
+
+.button[data-size='sm'] { --btn-height: 40px; --btn-h-padding: 16px; --btn-pill-padding: 20px; --btn-only-icon-size: 40px; --btn-font-size: 13px; --btn-icon-size: 18px; --btn-radius: 10px; --btn-gap: 6px; --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.variantTertiary[data-size='sm'] { --btn-height: 40px; --btn-h-padding: 8px; --btn-only-icon-size: 40px; }
+
+.button[data-size='md'] { --btn-height: 48px; --btn-h-padding: 24px; --btn-pill-padding: 28px; --btn-only-icon-size: 48px; --btn-font-size: 14px; --btn-icon-size: 20px; --btn-radius: 12px; --btn-gap: 6px; --btn-stroke: 1.5px; /* button.scale.effectSpread.md */ }
+.variantTertiary[data-size='md'] { --btn-height: 44px; --btn-h-padding: 10px; --btn-only-icon-size: 44px; }
+
+/* lg = base values above (Figma); tertiary lg = the .variantTertiary base. */
+
+.button[data-size='xl'] { --btn-height: 72px; --btn-h-padding: 40px; --btn-pill-padding: 52px; --btn-only-icon-size: 72px; --btn-font-size: 18px; --btn-icon-size: 32px; --btn-radius: 20px; --btn-gap: 10px; }
+.variantTertiary[data-size='xl'] { --btn-height: 52px; --btn-h-padding: 14px; --btn-only-icon-size: 42px; }
+
+/* iconOnly must zero h-padding regardless of size. */
+.button.iconOnly {
+  --btn-h-padding: 0px;
+}
+
+/* ---------- Motion ----------
+   Hover colours and the focus ring fade in quickly; a real press scales the
+   button down at once and it settles back on release. The forced `state`
+   classes stay static so the state previews keep their exact size. `scale`
+   (not `transform`) composes with any transform a parent puts on the button.
+   Nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .button:active:not(:disabled, .disabled, .loading) {
+    scale: var(--orvain-motion-press-scale);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .button.iconOnly:active:not(:disabled, .disabled, .loading) {
+    scale: var(--orvain-motion-press-scale-small);
+  }
+}

@@ -1,0 +1,57 @@
+/* ============================================================
+   KbdShortcutGroup — "Footer Command Elements" composition.
+   A horizontal row of Kbd shortcuts, e.g. the shortcut hints
+   pinned to the bottom of a command palette. Combines multiple
+   KbdKey instances with their descriptive labels.
+   ============================================================ */
+
+.root {
+  --kbdgroup-gap: var(--spacing-3, 12px);
+  --kbdgroup-font-size: 14px;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  /* Wrap instead of squeezing: below ~430px the items would shrink and their nowrap
+     labels would run under the next item's keys. */
+  flex-wrap: wrap;
+  gap: var(--kbdgroup-gap);
+  row-gap: var(--spacing-2, 8px);
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root {
+    --kbdgroup-gap: var(--spacing-4, 16px);
+  }
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2, 8px);
+  min-width: 0;
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2, 8px);
+  flex-shrink: 0;
+}
+
+.label {
+  color: var(--color-content-secondary, var(--orvain-color-content-secondary));
+  font-size: var(--kbdgroup-font-size);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  white-space: nowrap;
+}
+
+.separator {
+  color: var(--orvain-color-border-default);
+  flex-shrink: 0;
+  user-select: none;
+}

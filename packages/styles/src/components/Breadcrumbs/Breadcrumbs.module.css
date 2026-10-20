@@ -1,0 +1,202 @@
+/* ============================================================
+   Breadcrumbs — Figma "Breadcrumbs Group [1.0]" (node 5125:1167).
+
+   A navigation container that composes BreadcrumbItem crumbs with
+   BreadcrumbSeparator dividers in a single horizontal row. Two Figma axes:
+
+     ➖ Divider   → `separator` (BreadcrumbSeparator type)
+     ✌️ Quantity → `items.length` (with "5+" = collapsed behind a `…`)
+
+   The only intrinsic value is the autolayout gap, which Figma tunes per
+   divider glyph so optical spacing stays even. The gap drives both the row
+   gap (between <li>) and the crumb↔separator gap (inside each <li>), so a
+   single `--brc-gap` custom property governs the whole row.
+
+   No colours / shadows of its own — every visual comes from the reused
+   BreadcrumbItem and BreadcrumbSeparator leaves.
+   ============================================================ */
+
+.root {
+  --brc-gap: 6px; /* breadcrumbs.geometry.gapDefault — most dividers */
+
+  display: inline-block;
+  box-sizing: border-box;
+}
+
+/* ── Per-divider autolayout gap (Figma Breadcrumbs Group) ──────────────── */
+.chevron,
+.arrowHead {
+  --brc-gap: 8px; /* breadcrumbs.geometry.gapChevron — Figma Arrow Head rows use 8px too */
+}
+
+.doubleDot {
+  --brc-gap: 12px; /* Figma: 12px each side of the 8px-wide Double Dot */
+}
+
+/* rightArrowHead / forwardSlash / dot / moreVertical inherit gapDefault (6px). */
+
+.list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap; /* long trails wrap instead of scrolling the page (not in Figma) */
+  gap: var(--brc-gap);
+  row-gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-sizing: border-box;
+}
+
+.item {
+  position: relative; /* anchors the current-crumb dropdown menu */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brc-gap);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── `…` collapse button —a bare button wrapping the moreHorizontal glyph.
+   Figma renders the collapse as a static separator; we promote it to a
+   button that expands the trail inline (glyph geometry unchanged). */
+.ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* a11y (not in Figma): the glyph is a control, so it needs 3:1 (WCAG 1.4.11);
+     the separator colour #cbcbcb is only 1.62:1. */
+  color: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  cursor: pointer;
+  border-radius: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* The inner BreadcrumbSeparator sets #cbcbcb on itself — inherit the button colour. */
+.ellipsis .ellipsisGlyph {
+  color: inherit;
+}
+
+.ellipsis:hover {
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  background-color: var(--orvain-color-overlay-light); /* Neutrals/Overlays/Light */
+}
+
+.ellipsis:active {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+.ellipsis:focus-visible {
+  /* No Figma focus spec for the collapse — same ring as the crumbs. */
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: 2px;
+}
+
+/* ── Current-crumb dropdown menu (menu-button pattern; surface = Dropdown tokens) ── */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  box-sizing: border-box;
+  padding: 4px;
+  background: var(--orvain-color-surface-light);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--orvain-color-border-subtle), 0 16px 32px -12px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 10%, transparent), 0 1px 2px var(--orvain-color-elevation-drop-slate3);
+  transform-origin: top left;
+  animation: ods-breadcrumbs-menu-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+@keyframes ods-breadcrumbs-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale));
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  font: 500 14px/1.4 'Satoshi', system-ui, sans-serif;
+  letter-spacing: -0.21px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--orvain-color-overlay-light); /* Neutrals/Overlays/Light */
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  outline: none;
+}
+
+.menuItem:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8);
+}
+
+/* 24px hit area (WCAG 2.5.8) around the 16px `…` button; the
+   drawn glyph and hover pill are unchanged. */
+.ellipsis {
+  position: relative;
+}
+
+.ellipsis::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+/* ── Website spacing (orvain.dev breadcrumbs) ─────────────────────────
+   Crumbs carry the 4px hover pill (fill), so a 12px gap gives the site's
+   16px text-to-divider spacing for every divider; the trail stays on one
+   line and the current crumb shrinks with an ellipsis. */
+.root { --brc-gap: 12px; max-width: 100%; }
+.chevron, .arrowHead, .doubleDot { --brc-gap: 12px; }
+.list { flex-wrap: nowrap; }
+.item { flex: none; }
+.item:last-child { flex: 0 1 auto; min-width: 0; }
+.item:last-child > * { min-width: 0; max-width: 100%; }
+.ellipsis { width: 24px; height: 24px; border-radius: 8px; }
+.ellipsis::after { inset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ellipsis,
+  .menuItem { transition: none; }
+  .ellipsis:active { scale: none; }
+  .menu { animation: none; }
+}
+
+/* Closing: the entrance played backwards, quicker (motion.duration.exit). */
+.menu[data-closing] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu[data-closing] {
+    animation: ods-breadcrumbs-menu-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+  }
+}
+
+@keyframes ods-breadcrumbs-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale));
+  }
+}

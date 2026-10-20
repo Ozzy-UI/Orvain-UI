@@ -1,0 +1,44 @@
+{
+  "popUpFormLayout": {
+    "geometry": {
+      "width":        { "value": "832", "type": "dimension", "description": "Figma fixed container width on every variant of Pop-up Form Layout [1.0] (7343:31517)" },
+      "padding":      { "value": "32",  "type": "dimension", "description": "Figma --xl — container inner padding" },
+      "radius":       { "value": "32",  "type": "dimension", "description": "Figma --xl — container corner radius" },
+      "gap":          { "value": "32",  "type": "dimension", "description": "Figma --xl — gap between banner and lists" },
+      "borderWidth":  { "value": "1.5", "type": "dimension", "description": "Figma --md (border) — container border width" },
+      "listsGap":     { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between fields in the Lists column" },
+      "bannerHeight": { "value": "496", "type": "dimension", "description": "Figma — banner fixed height in the Vertical layout" }
+    },
+    "color": {
+      "surface":       { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — container background" },
+      "border":        { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — container border" },
+      "bannerSurface": { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Surface/Base — banner background" },
+      "bannerBorder":  { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — banner border" },
+      "bannerText":    { "value": "#ffffff", "type": "color", "description": "Brand/Content/On-solid — banner title + description" },
+      "blur":          { "value": "#070707", "type": "color", "description": "Neutrals/Surface/Inverse — banner legibility blur" },
+      "fieldRingSubtle": { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — skeuomorphic container ring" }
+    },
+    "shadow": {
+      "floatingOverlay": { "value": "0 619px 173px 0 rgba(0,0,0,0), 0 396px 158px 0 rgba(0,0,0,0.01), 0 223px 134px 0 rgba(0,0,0,0.02), 0 99px 99px 0 rgba(0,0,0,0.03), 0 25px 54px 0 rgba(0,0,0,0.04)", "type": "boxShadow", "description": "Overlay - Floating Actions/Overlay — container drop shadow when Shadow=No" },
+      "skeuomorphic":    { "value": "0 16px 8px 0 rgba(7,7,7,0.02), 0 12px 6px 0 rgba(7,7,7,0.04), 0 4px 4px 0 rgba(7,7,7,0.06), 0 1.5px 3px 0 rgba(7,7,7,0.08), 0 0 0 0.8px #f2f2f2, inset 0 1px 2px 0 rgba(255,255,255,0.12)", "type": "boxShadow", "description": "Skeuomorphic raised container shadow + 0.8px subtle ring + inner highlight when Shadow=Yes" },
+      "fieldXs":         { "value": "0 1px 2px 0 rgba(0,0,0,0.04)", "type": "boxShadow", "description": "TextField Effects/xs — per-field drop shadow applied when Shadow=Yes" }
+    },
+    "banner": {
+      "radius":             { "value": "24",   "type": "dimension", "description": "Figma --lg — banner corner radius" },
+      "padding":            { "value": "32",   "type": "dimension", "description": "Figma --xl — banner inner padding (border-box; +1px border = Figma 33)" },
+      "borderWidth":        { "value": "1",    "type": "dimension", "description": "Figma --sm (border) — banner border width" },
+      "contentGap":         { "value": "16",   "type": "dimension", "description": "Figma --md — gap between title and description" },
+      "descriptionOpacity": { "value": "0.8",  "type": "number", "description": "Figma — banner description opacity" },
+      "blurRadius":         { "value": "60",   "type": "dimension", "description": "Figma — Gaussian blur radius of the legibility overlay" },
+      "blurOpacity":        { "value": "0.8",  "type": "number", "description": "Figma — legibility blur opacity" },
+      "blurHeight":         { "value": "399",  "type": "dimension", "description": "Figma — legibility blur element height" },
+      "imagePlaceholder":   { "value": "#d9d9d9", "type": "color", "description": "Figma — image placeholder fill behind the photo" }
+    },
+    "submit": {
+      "heightHorizontal":   { "value": "52", "type": "dimension", "description": "Figma — submit button fixed height in Horizontal layout" },
+      "heightVertical":     { "value": "60", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — submit height in Vertical layout (lg)" },
+      "hPaddingHorizontal": { "value": "20", "type": "dimension", "description": "Figma — submit horizontal padding in Horizontal layout" },
+      "hPaddingVertical":   { "value": "32", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding — submit padding in Vertical layout (lg)" }
+    }
+  }
+}

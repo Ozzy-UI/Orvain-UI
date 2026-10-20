@@ -1,0 +1,80 @@
+{
+  "tagInputV2": {
+    "description": "Sourced from Figma 'Tag Input [v2]' (node 7198:15229). A typeahead/autocomplete free-text tag input: a labelled field that holds dismissible text chips (reuse Tag) plus an inline text combobox, an optional loading spinner, a footer hint, and a floating autocomplete menu whose matched prefix is highlighted in brand blue. State axis = default / active (focus) / filled / filled-active, driven by runtime focus + selection (not per-state rules). Shadow axis = field xs drop shadow.",
+    "geometry": {
+      "fieldHeight":   { "value": "48", "type": "dimension", "description": "TextField/FixedHeight-Field — field height" },
+      "fieldRadius":   { "value": "12", "type": "dimension", "description": "TextField/Radius Default" },
+      "fieldBorder":   { "value": "1",  "type": "dimension", "description": "TextField/Border" },
+      "fieldPadLeft":  { "value": "14", "type": "dimension", "description": "TextField/Left Padding-Field" },
+      "fieldPadRight": { "value": "8",  "type": "dimension", "description": "TextField/Right Padding-Field" },
+      "fieldPadBlock": { "value": "8",  "type": "dimension", "description": "TextField/Right Padding-Field — vertical padding" },
+      "fieldGap":      { "value": "8",  "type": "dimension", "description": "TextField/Content Spacing-Field — chips ↔ input ↔ spinner gap" },
+      "labelGap":      { "value": "4",  "type": "dimension", "description": "TextField/Space Between Containers — header → field → footer gap" },
+      "chipGap":       { "value": "8",  "type": "dimension", "description": "--xs — gap between chips" },
+      "footerGap":     { "value": "6",  "type": "dimension", "description": "TextField/Content Spacing-Footer — footer inner gap" },
+      "menuRadius":    { "value": "16", "type": "dimension", "description": "--md — autocomplete menu radius" },
+      "menuPadding":   { "value": "12", "type": "dimension", "description": "--sm — menu inner padding" },
+      "menuRowGap":    { "value": "4",  "type": "dimension", "description": "--xxs — gap between menu items" },
+      "menuOffset":    { "value": "8",  "type": "dimension", "description": "Figma root gap — field bottom → menu top offset" },
+      "optionHeight":  { "value": "44", "type": "dimension", "description": "Figma Auto Complete Items height" },
+      "optionRadius":  { "value": "12", "type": "dimension", "description": "--sm — menu item radius" },
+      "optionPad":     { "value": "12", "type": "dimension", "description": "--sm — menu item padding" },
+      "optionGap":     { "value": "4",  "type": "dimension", "description": "--xxs — gap between highlighted text fragments" },
+      "spinnerSize":   { "value": "20", "type": "dimension", "description": "Figma Circular Progress Bar [1.0] size" },
+      "spinnerStroke": { "value": "2",  "type": "dimension", "description": "Spinner ring thickness (Circular Progress Bar is a rasterised component; no per-stroke variable — 2px matches the 20px ring)" }
+    },
+    "field": {
+      "closedBg":     { "value": "#ffffff",          "type": "color",  "description": "Neutrals/Surface/Clear — resting field surface" },
+      "closedBorder": { "value": "#e1e1e1",          "type": "color",  "description": "Neutrals/Border/Default — resting field border" },
+      "activeBg":     { "value": "rgba(7,7,7,0.02)", "type": "color",  "description": "Neutrals/Overlays/Light x3 (#07070705) — focused/active field wash" },
+      "activeBorder": { "value": "#070707",          "type": "color",  "description": "Neutrals/Border/Strong — focused/active field border" },
+      "shadowXs":     { "value": "0 1px 2px rgba(0,0,0,0.04)", "type": "shadow", "description": "TextField Effects/xs — field drop shadow when Shadow=Yes" },
+      "focusRing":    { "value": "0 0 0 2px #ffffff, 0 0 0 4px rgba(7,7,7,0.2)", "type": "shadow", "description": "TextField Effects/Focused Rings — keyboard focus halo (role-implied)" },
+      "placeholder":  { "value": "#8f8f8f",          "type": "color",  "description": "Neutrals/Content/Muted — 'Select' placeholder ink" },
+      "inputText":    { "value": "#2a2a2a",          "type": "color",  "description": "Neutrals/Content/Primary — typed input ink" },
+      "disabledBg":   { "value": "#f2f2f2",          "type": "color",  "description": "Neutrals/Surface/Disabled — disabled field surface" },
+      "disabledText": { "value": "#cbcbcb",          "type": "color",  "description": "Neutrals/Content/Disabled — disabled placeholder/ink" }
+    },
+    "input": {
+      "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md-Medium/Font" },
+      "fontSize":      { "value": "14",      "type": "dimension", "description": "TypeScale/Label-md-Medium/Size" },
+      "fontWeight":    { "value": "500",     "type": "number", "description": "Label/Medium Medium" },
+      "lineHeight":    { "value": "1.4",     "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.21px", "type": "string", "description": "Figma tracking[-0.21px]" }
+    },
+    "label": {
+      "color":         { "value": "#2a2a2a", "type": "color",  "description": "Neutrals/Content/Primary — header label ink" },
+      "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md-Medium/Font" },
+      "fontSize":      { "value": "14",      "type": "dimension", "description": "TypeScale/Label-md-Medium/Size" },
+      "fontWeight":    { "value": "500",     "type": "number", "description": "Label/Medium Medium" },
+      "lineHeight":    { "value": "1.4",     "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.21px", "type": "string", "description": "Figma tracking[-0.21px]" }
+    },
+    "footer": {
+      "color":         { "value": "#6d6d6d", "type": "color",  "description": "Neutrals/Content/Secondary — footer hint ink" },
+      "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Footnote/Font" },
+      "fontSize":      { "value": "12",      "type": "dimension", "description": "TypeScale/Footnote/Size" },
+      "fontWeight":    { "value": "500",     "type": "number", "description": "Help Text/Footnote" },
+      "lineHeight":    { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" }
+    },
+    "menu": {
+      "bg":     { "value": "#ffffff", "type": "color",  "description": "Neutrals/Surface/Clear — menu surface" },
+      "radius": { "value": "16",      "type": "dimension", "description": "--md — menu radius" },
+      "shadow": { "value": "0px 25px 54px 0px rgba(0,0,0,0.04), 0px 99px 99px 0px rgba(0,0,0,0.03), 0px 223px 134px 0px rgba(0,0,0,0.02), 0px 396px 158px 0px rgba(0,0,0,0.01)", "type": "shadow", "description": "Overlay - Floating Actions/Overlay — layered drop shadow (0-alpha 619px stop dropped)" }
+    },
+    "option": {
+      "hoverBg":    { "value": "rgba(7,7,7,0.04)", "type": "color",  "description": "Neutrals/Overlays/Light x2 — active/hover menu-item wash (role-implied)" },
+      "matchColor": { "value": "{color.brand.primary.600}",          "type": "color",  "description": "Brand/Content/Default — matched-prefix ink" },
+      "dimColor":   { "value": "#8f8f8f",          "type": "color",  "description": "Neutrals/Content/Muted — unmatched text ink" },
+      "fontFamily": { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md-Medium/Font" },
+      "fontSize":   { "value": "14",      "type": "dimension", "description": "TypeScale/Label-md-Medium/Size" },
+      "fontWeight": { "value": "500",     "type": "number", "description": "Label/Medium Medium" },
+      "lineHeight": { "value": "1.4",     "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.21px", "type": "string", "description": "Figma tracking[-0.21px]" }
+    },
+    "spinner": {
+      "track": { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Neutrals/Overlays/Soft (#07070714) — spinner ring track" },
+      "arc":   { "value": "{color.brand.primary.600}",          "type": "color", "description": "Brand/Surface/Base — spinner progress arc" }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+/* ProgressTrack: Figma "Progress Bar Items [2.0]" styled tracks (5307:15349).
+   Type 01-05 x State (Empty, Entry, Half, Full) -> variant x continuous value. */
+.root {
+  --pbi-tone: var(--orvain-color-success-surface-base); /* progressBarItem.color.success: Success/Surface/Base */
+  --pbi-track: var(--orvain-color-surface-disabled); /* progressBarItem.color.track: Neutrals/Surface/Disabled */
+  --pbi-print: var(--orvain-color-overlay-soft); /* progressBarItem.color.print: Neutrals/Overlays/Soft */
+  --pbi-brand: var(--orvain-color-brand-surface-base); /* progressBarItem.color.brand: Brand/Surface/Base */
+  --pbi-value: 0;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+}
+
+.toneWarning { --pbi-tone: var(--orvain-color-warning-surface-base); /* Warning/Surface/Base */ }
+.toneError { --pbi-tone: var(--orvain-color-error-surface-base); /* Error/Surface/Base */ }
+
+.fill { transition: width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+
+/* Type 01: segments (20 flat-horizontal items) */
+.segments {
+  display: flex;
+  gap: 4px; /* progressBarItem.segments.gap */
+  height: 36px; /* progressBarItem.segments.height */
+  overflow: visible;
+}
+.segment {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 4px; /* Radius/4 */
+  background: var(--pbi-print);
+}
+.segmentOn { background: var(--pbi-tone); }
+
+/* Type 02: stripes */
+.stripes {
+  height: 32px; /* progressBarItem.stripes.height */
+  border-radius: 8px; /* Radius/8 */
+  background: var(--pbi-track);
+}
+.stripes .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--pbi-value) * 1%);
+  border-radius: 8px;
+  background: var(--pbi-tone);
+}
+.stripes::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Figma "Print": 13.4px items on a 10px gap, slanted */
+  background: repeating-linear-gradient(135deg, transparent 0 10px, var(--pbi-print) 10px 23.4px);
+}
+
+/* Type 03: marker */
+.marker {
+  height: 32px;
+  border-radius: 8px;
+  background: var(--pbi-track);
+}
+.marker .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--pbi-value) * 1%);
+  padding: 4px; /* Spacing/xxs */
+  border-radius: 8px;
+  background: var(--orvain-color-brand-surface-clear); /* Brand/Surface/Clear */
+}
+.marker .markerBar {
+  flex: none;
+  width: 8px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--pbi-brand);
+}
+
+/* Type 04: droplet thumb + hatched overflow zone */
+.droplet {
+  height: 44px; /* progressBarItem.droplet.height */
+  border-radius: 16px; /* Radius/md */
+  background: var(--pbi-track);
+}
+.droplet .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--pbi-value) * 1%);
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--pbi-brand);
+}
+.droplet .tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px; /* Radius/sm */
+  background: var(--orvain-color-brand-surface-default); /* Brand/Surface/Default */
+  color: var(--orvain-color-brand-content-on-solid); /* Constants/White */
+}
+.droplet::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 53px; /* progressBarItem.droplet.hatchWidth */
+  pointer-events: none;
+  border-radius: 0 12px 12px 0;
+  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--pbi-print) 5px 10px);
+}
+
+/* Type 05: steps */
+.steps {
+  height: 32px;
+  border-radius: 999px; /* Radius/Full */
+  background: var(--pbi-track);
+}
+.steps .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--pbi-value) * 1%);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pbi-brand);
+}
+.steps .thumb {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px; /* Radius/sm */
+  background: var(--orvain-color-surface-light); /* Constants/White */
+}
+.dots {
+  position: absolute;
+  top: 50%;
+  right: 3.68%;
+  left: 4.01%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.dot {
+  box-sizing: border-box;
+  width: 8px; /* "Cuts" 8x8 */
+  height: 8px;
+  border: 1.5px solid var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  border-radius: 50%;
+}
+.dotPassed { border-color: var(--orvain-color-surface-light); /* Constants/White */ }
+
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: none; }
+}

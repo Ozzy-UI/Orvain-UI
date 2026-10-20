@@ -1,0 +1,414 @@
+/* ============================================================
+   SegmentedControl (Storybook: "Segmented Control")
+
+   DEFAULT RENDERING = Figma "Segmented Control [1.0]" (5245:22841):
+   size="2xs", shadow, not pill, fullWidth — a 40px light-grey track
+   (padding 4, gap 4, radius 12) whose items share the field width
+   equally; the selected item is a white 32px face (radius 8) with the
+   "Skeuomorphic Button Effects/Clear - Default" stack; unselected
+   items show #6D6D6D label/glyph. Items set "Segmented Control Items
+   [1.0]" (5245:23331) gives Hover (rgba(252,252,252,.24) + #2A2A2A)
+   and Disabled (#CBCBCB, no face).
+
+   The Lg/Md/Sm/Xs scales, `pill`, `shadow={false}` and the hugging
+   (`fullWidth={false}`) layout come from a different Figma node,
+   "Grouped Toggle Button/Tabs Components [1.0]" (7315:31660); they are
+   kept behind their props (Premium "Segmented Control Variants" page).
+   ============================================================ */
+
+.root {
+  /* Per-scale CSS variables — overridden by .scale* blocks. Defaults = Lg. */
+  --gtb-padding: 8px;
+  --gtb-gap: 8px;
+  --gtb-container-radius: 24px;
+  --gtb-face-height: 52px;
+  --gtb-face-radius: 16px;
+  --gtb-h-padding: 20px;
+  --gtb-content-spacing: 8px;
+  --gtb-face-spread: 1.5px;
+  --gtb-font-size: 15px;
+  --gtb-font-weight: var(--orvain-button-typography-font-weight);
+  --gtb-icon: 20px;
+
+  /* Visual — equal-width columns sized to the widest label (flex: 1 0 0 in an
+     inline-flex sizes segments to the average, truncating longer labels). */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: center;
+  gap: var(--gtb-gap);
+  padding: var(--gtb-padding);
+  border: 0;
+  border-radius: var(--gtb-container-radius);
+  background: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+  box-shadow: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+  /* The selected face (z-index -1) sits above the track fill and below every
+     item's content, so it never covers a label while it slides past. */
+  isolation: isolate;
+}
+
+/* ============================================================
+   SCALES
+   ============================================================ */
+
+.scaleLg { /* defaults already match Lg */ }
+
+.scaleMd {
+  --gtb-padding: 8px;
+  --gtb-gap: 8px;
+  --gtb-container-radius: 16px;
+  --gtb-face-height: 48px;
+  --gtb-face-radius: 12px;
+  --gtb-h-padding: 16px;
+  --gtb-content-spacing: 8px;
+  --gtb-face-spread: 1.5px;
+}
+
+.scaleSm {
+  --gtb-padding: 4px;
+  --gtb-gap: 4px;
+  --gtb-container-radius: 16px;
+  --gtb-face-height: 44px;
+  --gtb-face-radius: 12px;
+  --gtb-h-padding: 14px;
+  --gtb-content-spacing: 6px;
+  --gtb-face-spread: 1px;
+}
+
+.scaleXs {
+  --gtb-padding: 4px;
+  --gtb-gap: 4px;
+  --gtb-container-radius: 12px;
+  --gtb-face-height: 40px;
+  --gtb-face-radius: 8px;
+  --gtb-h-padding: 12px;
+  --gtb-content-spacing: 4px;
+  --gtb-face-spread: 1px;
+}
+
+.scaleXxs {
+  --gtb-padding: 4px;
+  --gtb-gap: 4px;
+  --gtb-container-radius: 12px;
+  --gtb-face-height: 32px;
+  --gtb-face-radius: 8px;
+  --gtb-h-padding: 12px;
+  --gtb-content-spacing: 4px;
+  --gtb-face-spread: 1px;
+  --gtb-font-size: 12px;
+  --gtb-font-weight: var(--orvain-button-typography-font-weight);
+  --gtb-icon: 28px;
+}
+
+/* ============================================================
+   PILL — fully rounded container + face, scale-specific h-padding
+   ============================================================ */
+
+.pill {
+  --gtb-container-radius: 9999px;
+  --gtb-face-radius: 9999px;
+  --gtb-h-padding: 32px; /* Lg pill */
+}
+
+.scaleMd.pill  { --gtb-h-padding: 24px; }
+.scaleSm.pill  { --gtb-h-padding: 20px; }
+.scaleXs.pill  { --gtb-h-padding: 16px; }
+.scaleXxs.pill { --gtb-h-padding: 12px; }
+
+/* ============================================================
+   FULL WIDTH — container fills its parent instead of hugging content
+   ============================================================ */
+
+.fullWidth {
+  display: grid;
+  width: 100%;
+}
+
+/* MOBILE WRAP (`mobileColumns`, design-approved — orvain.dev "Grouped tabs"):
+   on phones the track wraps into N equal columns; a pill track becomes a
+   rounded box (a 9999px radius would turn two rows into a stadium). */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .mobileWrap {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--gtb-mobile-cols, 2), minmax(0, 1fr));
+  }
+
+  .mobileWrap.pill {
+    --gtb-container-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  }
+}
+
+/* ============================================================
+   ITEM (the per-tab button)
+   ============================================================ */
+
+.item {
+  flex: 1 0 0;
+  min-width: 0;
+  position: relative;
+  height: var(--gtb-face-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gtb-content-spacing);
+  padding: 0 var(--gtb-h-padding);
+  margin: 0;
+  border: 0;
+  border-radius: var(--gtb-face-radius);
+  background: transparent;
+  color: var(--orvain-color-content-secondary-on-fill); /* Neutrals/Content/Secondary */
+  font-family: inherit;
+  font-size: var(--gtb-font-size);
+  font-weight: var(--gtb-font-weight);
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* The selected item lets its face overhang while it slides in. */
+.item:has(> .face) {
+  overflow: visible;
+}
+
+.itemIcon {
+  display: inline-flex;
+  width: var(--gtb-icon);
+  height: var(--gtb-icon);
+  flex: none;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.itemIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.itemLabel {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.scaleXxs .itemLabel {
+  padding-top: 2px;
+}
+
+/* ============================================================
+   STATES — inactive item
+   ============================================================ */
+
+.item:hover:not(.itemActive):not(.itemDisabled) {
+  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+  background: var(--orvain-color-overlay-white); /* Neutrals/Overlays/White — Items set State=Hover */
+}
+
+.item:active:not(.itemActive):not(.itemDisabled) {
+  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+}
+
+.item:focus-visible {
+  outline: none;
+}
+
+.item:focus-visible:not(.itemActive):not(.itemDisabled) {
+  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+}
+
+/* ============================================================
+   STATES — active item
+   The selected tab. Always shows white face + primary text.
+   When .shadowed is set on the root, the full skeuomorphic
+   shadow stack is appended. The face is a layer of its own under
+   the content (.face), so it can slide over from the previously
+   selected item.
+   ============================================================ */
+
+.itemActive,
+.itemActive:hover,
+.itemActive:active {
+  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  border-radius: inherit;
+  background: var(--orvain-color-surface-light, #ffffff); /* Neutrals/Surface/Clear */
+  pointer-events: none;
+}
+
+.shadowed .face {
+  /* Figma Skeuomorphic Button Effects/Clear - Default (5245:22845), in Figma
+     order: inner #FFFFFF1F 0/1/2; Neutrals/Border/Subtle spread
+     (Button/Scale-Primary+Secondary/Effect-Spread = 1); #07070714 0/1.5/3;
+     #0707070F 0/4/4; #0707070A 0/12/6; #07070705 0/16/8. */
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12.2%, transparent),
+    0 0 0 var(--gtb-face-spread) var(--orvain-color-border-subtle, #f2f2f2),
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 7.8%, transparent),
+    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 5.9%, transparent),
+    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 3.9%, transparent),
+    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);
+}
+
+/* Active focus = additive: the face keeps its stack; the item adds a 2px
+   white gap + colored ring outside the face's spread. */
+.shadowed .itemActive:focus-visible {
+  box-shadow:
+    0 0 0 calc(var(--gtb-face-spread) + 2px) var(--orvain-color-focus-gap),
+    0 0 0 calc(var(--gtb-face-spread) + 4px) var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
+}
+
+.itemActive:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),
+    0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
+}
+
+/* ============================================================
+   DISABLED — item-level (per-item items[i].disabled) and
+   container-level (group disabled prop) — placed last so it
+   wins over compound rules at equal specificity (0-2-0).
+   Figma: flat content/disabled text, no shadow, no opacity
+   fallback.
+   ============================================================ */
+
+.itemDisabled,
+.disabled .item {
+  cursor: not-allowed;
+  pointer-events: none;
+  color: var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled — Items set State=Disabled */
+}
+
+.itemDisabled.itemActive,
+.disabled .itemActive {
+  color: var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
+}
+
+.disabled.shadowed .face,
+.itemDisabled .face {
+  /* No skeuomorphic shadow when disabled — flat surface only. */
+  box-shadow: none;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   FIELD HEADER — optional label/required/optional/hint row
+   above the track. Figma: 6px gap header→track, 4px gap
+   title-row→hint, 4px gap between title-row items.
+   ============================================================ */
+
+.field {
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+}
+
+.required {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--orvain-color-error-content-default); /* Error/Content/Default, darkened for 4.5:1 */
+}
+
+.optional {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: -0.154px;
+  color: var(--orvain-color-content-secondary-on-fill); /* Neutrals/Content/Secondary */
+}
+
+/* Colour is set on the <Icon> (#CBCBCB, Neutrals/Content/Faint): its inline
+   `color` would override a class rule. */
+.infoIcon {
+  flex: none;
+}
+
+.hint {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--orvain-color-content-secondary-on-fill); /* Neutrals/Content/Secondary */
+}
+
+/* ============================================================
+   MOTION — hover text / wash and the focus ring fade in quickly;
+   the selected face slides from the old item to the new one, so the
+   selection reads as one thumb moving. A press scales the tab down
+   at once. Nothing moves under reduced motion.
+   ============================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .item {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .itemActive {
+    transition-duration: var(--orvain-motion-duration-base);
+  }
+
+  .item:active:not(.itemDisabled) {
+    scale: var(--orvain-motion-press-scale);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  /* A newly selected face slides over from the previous item (offset and
+     width ratio set by the track, see tabIndicatorSlide). */
+  .face[data-sliding] {
+    transform-origin: left center;
+    animation: ods-gtb-face-slide var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out);
+  }
+}
+
+@keyframes ods-gtb-face-slide {
+  from {
+    transform:
+      translate(var(--tab-indicator-from-x, 0px), var(--tab-indicator-from-y, 0px))
+      scaleX(var(--tab-indicator-from-scale, 1));
+  }
+}

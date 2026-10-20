@@ -1,0 +1,61 @@
+{
+  "treeView": {
+    "block": {
+      "surface": { "value": "{color.surface.light}", "type": "color", "description": "Figma Tree Blocks [1.0] (7287:7698) — Neutrals/Surface/Clear card." },
+      "radius": { "value": "16px", "type": "dimension", "description": "Tree Blocks card radius — Radius/16." },
+      "shadow": { "value": "0 0 0 1px rgba(7, 7, 7, 0.08), 0 2px 3px -1px rgba(7, 7, 7, 0.12), 0 1px 0 0 rgba(7, 7, 7, 0.02)", "type": "shadow", "description": "Figma Component/Light (hairline + drop): Neutrals/Overlays/Soft, Medium, Light x3." },
+      "openedBorder": { "value": "{color.border.subtle}", "type": "color", "description": "State=Opened outer 1px border — Neutrals/Border/Subtle." },
+      "openedRadius": { "value": "24px", "type": "dimension", "description": "State=Opened outer radius — Radius/24 (lg)." },
+      "openedShadow": { "value": "0 2px 4px rgba(7, 7, 7, 0.06)", "type": "shadow", "description": "State=Opened outer + header shadow — Normal Shadows/Subtle." },
+      "openedDivider": { "value": "{color.border.default}", "type": "color", "description": "State=Opened header bottom border — Neutrals/Border/Default." },
+      "panelSurface": { "value": "{color.surface.default}", "type": "color", "description": "State=Opened content panel — Neutrals/Surface/Default." }
+    },
+    "chevron": {
+      "closed": { "value": "{color.content.subtle}", "type": "color", "description": "Icons/arrow-right (closed) and knot/ghost chevrons — Neutrals/Content/Muted, non-text glyph." },
+      "open": { "value": "{color.content.primary}", "type": "color", "description": "State=Opened header Icons/arrow-down — Neutrals/Content/Primary." }
+    },
+    "knot": {
+      "surface": { "value": "{color.surface.default}", "type": "color", "description": "40px round chevron (Flat Buttons, pill) on the rail — Neutrals/Surface/Default." },
+      "shadow": { "value": "drop-shadow(0 25px 27px rgba(0, 0, 0, 0.04)) drop-shadow(0 99px 49.5px rgba(0, 0, 0, 0.03)) drop-shadow(0 223px 67px rgba(0, 0, 0, 0.02)) drop-shadow(0 396px 79px rgba(0, 0, 0, 0.01))", "type": "shadow", "description": "Figma Overlay - Floating Actions/Overlay, applied by Figma as a drop-shadow filter on the ghost block (blur = Figma radius / 2, as Figma Dev Mode exports it). The 0-alpha 619px stop is omitted." }
+    },
+    "rail": {
+      "color": { "value": "{color.border.default}", "type": "color", "description": "Connector lines and the stackable rail — 2px, Neutrals/Border/Default." },
+      "active": { "value": "{color.brand.border.default}", "type": "color", "description": "Stackable rail progress mark on the active row — Brand/Surface/Base." }
+    },
+    "icon": {
+      "surface": { "value": "{color.brand.surface.base}", "type": "color", "description": "Items [1.0] Icon + Content 42px tile — Brand/Surface/Base." },
+      "glyph": { "value": "{color.brand.content.onSolid}", "type": "color", "description": "Tile glyph (Filter Icons) — white." }
+    },
+    "add": {
+      "border": { "value": "{color.border.default}", "type": "color", "description": "Add Child Parameter dashed 2px border — Neutrals/Border/Default." },
+      "label": { "value": "{color.content.secondary}", "type": "color", "description": "Add Child Parameter label and + glyph — Neutrals/Content/Secondary." }
+    },
+    "stack": {
+      "chip": { "value": "{color.overlay.lightX2}", "type": "color", "description": "Trealine V2 Items Type=Tag chip — Neutrals/Overlays/Light x2." },
+      "chipInline": { "value": "{color.overlay.soft}", "type": "color", "description": "Trealine V2 Items Type=Labels inline chip — Neutrals/Overlays/Soft (stays grey when active)." },
+      "chipInlineText": { "value": "{color.content.secondaryOnFill}", "type": "color", "description": "Inline chip label. Neutrals/Content/Secondary #6d6d6d is 4.34:1 on the chip (#ebebeb); darkened to 4.55:1." },
+      "chipActive": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Type=Tag, Active=Yes chip — Brand/Surface/Clear." }
+    },
+    "thin": {
+      "spine": { "value": "#d4d4d4", "type": "color", "description": "rail=\"thin\" spine and closed-branch elbows (orvain.dev Parameter tree)." },
+      "elbowOpen": { "value": "{color.brand.primary.300}", "type": "color", "description": "rail=\"thin\" elbow into an open child (orvain.dev Parameter tree). Decorative line, not a focus ring." },
+      "stroke": { "value": "1.5px", "type": "dimension", "description": "rail=\"thin\" spine and elbow stroke." },
+      "shadowHover": { "value": "0 0 0 1px rgba(7, 7, 7, 0.12), 0 6px 10px -2px rgba(7, 7, 7, 0.1), 0 2px 0 0 rgba(7, 7, 7, 0.02)", "type": "shadow", "description": "rail=\"thin\" hover on an openable card: the block shadow, lifted." }
+    },
+    "metaPill": {
+      "purpleSurface": { "value": "rgba(155, 73, 221, 0.12)", "type": "color", "description": "Purple meta pill fill: Purple/600 at 12% (orvain.dev). Its label, purple.content.default, is 6.0:1 on it." },
+      "successSurface": { "value": "{badge.color.soft.success.surface}", "type": "color", "description": "Green meta pill fill: the soft success chip (#e8f8e4)." },
+      "successContent": { "value": "{badge.color.soft.success.content}", "type": "color", "description": "Green meta pill label (#177a0a, 4.96:1 on its fill; the site's #1c8c0c is 3.95:1)." }
+    },
+    "motion": {
+      "duration": { "value": "{motion.duration.base}", "type": "other", "description": "orvain.dev --ui-ms: hover, colour and marker transitions." },
+      "press": { "value": "{motion.duration.instant}", "type": "other", "description": "orvain.dev --ui-ms-press: press-in of a card." },
+      "expand": { "value": "300ms", "type": "other", "description": "Branch and detail panel open / close (height and fade)." },
+      "enter": { "value": "380ms", "type": "other", "description": "Children fading up into an opened branch (orvain.dev --ui-swap-ms)." },
+      "stagger": { "value": "40ms", "type": "other", "description": "Delay between consecutive children entering (orvain.dev --ui-stagger)." },
+      "easing": { "value": "{motion.easing.standard}", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle." },
+      "chevron": { "value": "280ms", "type": "other", "description": "Chevron quarter turn." },
+      "chevronEasing": { "value": "{motion.easing.spring}", "type": "other", "description": "Chevron quarter turn with a slight overshoot." }
+    }
+  }
+}

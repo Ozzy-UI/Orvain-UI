@@ -1,0 +1,30 @@
+// Generated from src/components/SkeuomorphicButton/SkeuomorphicButton.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly button: string;
+  readonly disabled: string;
+  readonly face: string;
+  readonly iconSlot: string;
+  readonly intentBrand: string;
+  readonly intentError: string;
+  readonly intentInverseOnDark: string;
+  readonly intentNeutral: string;
+  readonly intentSuccess: string;
+  readonly intentWarning: string;
+  readonly label: string;
+  readonly onlyIcon: string;
+  readonly pill: string;
+  readonly sizeLg: string;
+  readonly sizeMd: string;
+  readonly sizeSm: string;
+  readonly sizeXl: string;
+  readonly sizeXs: string;
+  readonly sizeXxs: string;
+  readonly stateFocused: string;
+  readonly stateHover: string;
+  readonly statePressed: string;
+  readonly translucent: string;
+  readonly variantPrimary: string;
+  readonly variantSecondary: string;
+  readonly variantTertiary: string;
+};
+export default styles;

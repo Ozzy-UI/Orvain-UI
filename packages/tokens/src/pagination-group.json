@@ -1,0 +1,56 @@
+{
+  "paginationGroup": {
+    "geometry": {
+      "radius":           { "value": "24",  "type": "dimension", "description": "Figma lg — group frame radius." },
+      "paddingBlock":     { "value": "20",  "type": "dimension", "description": "Figma md-20 — group padding-block." },
+      "paddingInline":    { "value": "32",  "type": "dimension", "description": "Figma xl — group padding-inline." },
+      "gap":              { "value": "16",  "type": "dimension", "description": "Figma md — inter-cell gap (Type 01–04)." },
+      "gapType05":        { "value": "12",  "type": "dimension", "description": "Figma sm — inter-cell gap (Type 05)." },
+      "controlHeight":    { "value": "48",  "type": "dimension", "description": "Figma Button/Scale Fixed Height — nav box / skeuo nav / Go height." },
+      "navRadius":        { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — flat nav box radius." },
+      "pillRadius":       { "value": "256", "type": "dimension", "description": "Figma Button/Radius/Radius-Pill — skeuo nav / Go / pill field radius." },
+      "controlPadInline": { "value": "24",  "type": "dimension", "description": "Figma Button/Scale H-Padding (Pill) — text-nav / Go inline padding." },
+      "navIconSize":      { "value": "28",  "type": "dimension", "description": "Nav glyph size (chevron / double-chevron)." },
+      "jumpIconSize":     { "value": "18",  "type": "dimension", "description": "Page-jump dropdown glyph size." },
+      "ringSpread":       { "value": "1.5", "type": "dimension", "description": "Figma Button/Scale Effect-Spread — skeuomorphic ring width." },
+      "pillPadding":      { "value": "8",   "type": "dimension", "description": "Figma xs — Type-05 pill container padding." },
+      "pillGap":          { "value": "4",   "type": "dimension", "description": "Figma xxs — Type-05 pill container gap." },
+      "fieldRadius":      { "value": "8",   "type": "dimension", "description": "Figma TextField/Radius Default — page-jump (box) radius." },
+      "fieldPadLeft":     { "value": "10",  "type": "dimension", "description": "Figma TextField/Left Padding-Field — page-jump left padding." },
+      "fieldPadRight":    { "value": "6",   "type": "dimension", "description": "Figma TextField/Right Padding-Field — page-jump right + block padding." },
+      "fieldPadPill":     { "value": "21",  "type": "dimension", "description": "Figma md-20 — Type-05 pill jump field inline padding." },
+      "fieldBorder":      { "value": "1",   "type": "dimension", "description": "Figma TextField/Border." }
+    },
+    "typography": {
+      "fontFamily":       { "value": "Satoshi", "type": "fontFamilies", "description": "Figma Font Family/Primary." },
+      "buttonFontSize":   { "value": "16",      "type": "dimension",       "description": "Figma Button/Typography Font Size — text-nav / Go label." },
+      "buttonFontWeight": { "value": "{button.typography.fontWeight}",     "type": "fontWeights",  "description": "Button label weight (button.typography.fontWeight)" },
+      "labelFontSize":    { "value": "14",      "type": "dimension",       "description": "Figma Label-md size — static labels / jump value." },
+      "labelFontWeight":  { "value": "500",     "type": "fontWeights",  "description": "Figma Font Weight/Medium — static labels / jump value." }
+    },
+    "color": {
+      "surfaceClear":      { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — group background." },
+      "navSurface":        { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — flat nav box / pill container / disabled skeuo bg." },
+      "iconEnabled":       { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — enabled nav icon / text-nav label." },
+      "iconDisabled":      { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — disabled nav icon / text-nav label." },
+      "labelMuted":        { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — static label default / jump chevron / placeholder." },
+      "labelActive":       { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — active static label." },
+      "skeuoSurface":      { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — Type-05 enabled skeuo nav surface." },
+      "skeuoIcon":         { "value": "#ffffff", "type": "color", "description": "Neutrals/Content/On-solid — Type-05 skeuo nav icon." },
+      "ringNeutral":       { "value": "#070707", "type": "color", "description": "Neutrals/Border/Strong — skeuo neutral ring." },
+      "goSurface":         { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Primary/Default — Go surface + skeuo brand ring." },
+      "goText":            { "value": "#ffffff", "type": "color", "description": "Brand/Primary/Content — Go label." },
+      "goDisabledSurface": { "value": "#f2f2f2", "type": "color", "description": "Brand/Primary/Surface-Disabled — disabled Go bg." },
+      "goDisabledText":    { "value": "#cbcbcb", "type": "color", "description": "Brand/Primary/Content-Disabled — disabled Go label." },
+      "fieldSurface":      { "value": "#fcfcfc", "type": "color", "description": "Neutrals/Surface/Default — page-jump / placeholder field bg." },
+      "fieldBorder":       { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — page-jump / placeholder field border." },
+      "fieldText":         { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — page-jump value / typed text." },
+      "focusRing":         { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+    },
+    "shadow": {
+      "skeuoNeutral": { "value": "0 16px 8px 0 rgba(7, 7, 7, 0.02), 0 12px 6px 0 rgba(7, 7, 7, 0.04), 0 4px 4px 0 rgba(7, 7, 7, 0.06), 0 1.5px 3px 0 rgba(7, 7, 7, 0.08), 0 0 0 1.5px #070707, inset 0 1px 2px 0 rgba(255, 255, 255, 0.12)", "type": "boxShadow", "description": "Skeuomorphic Button Effects — neutral default (ring #070707)." },
+      "skeuoBrand":   { "value": "0 16px 8px 0 rgba(7, 7, 7, 0.02), 0 12px 6px 0 rgba(7, 7, 7, 0.04), 0 4px 4px 0 rgba(7, 7, 7, 0.06), 0 1.5px 3px 0 rgba(7, 7, 7, 0.08), 0 0 0 1.5px {color.brand.primary.600}, inset 0 1px 2px 0 rgba(255, 255, 255, 0.12)", "type": "boxShadow", "description": "Skeuomorphic Button Effects — brand default (ring #005cf8)." },
+      "field":        { "value": "0 1px 2px 0 rgba(0, 0, 0, 0.04)", "type": "boxShadow", "description": "TextField Effects/xs — Type-05 pill jump field." }
+    }
+  }
+}

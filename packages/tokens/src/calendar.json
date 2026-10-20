@@ -1,0 +1,96 @@
+{
+  "calendar": {
+    "app": {
+      "neutral": {
+        "accent": { "value": "{color.surface.dark}", "type": "color", "description": "Figma Calendar page (7006:34120), Application=⚫️ Grey/Neutral — Neutrals/Surface/Dark (#2a2a2a): solid icon box." },
+        "border": { "value": "{color.border.strong}", "type": "color", "description": "Grey/Neutral — Calendar Items v4 left bar + hover ring: Neutrals/Border/Strong (#070707)." },
+        "content": { "value": "{color.content.primary}", "type": "color", "description": "Grey/Neutral — v2/v3 title: Neutrals/Content/Primary (#2a2a2a)." },
+        "contentSubtle": { "value": "{color.content.secondary}", "type": "color", "description": "Grey/Neutral — v3 sub-title: Neutrals/Content/Secondary (#6d6d6d)." },
+        "clear": { "value": "{color.surface.light}", "type": "color", "description": "Grey/Neutral — v2 gradient top: Neutrals/Surface/Clear (#ffffff)." },
+        "subtle": { "value": "{color.surface.subtle}", "type": "color", "description": "Grey/Neutral — v2 gradient bottom, v1 surface and v4 fill: Neutrals/Surface/Subtle (#f2f2f2)." },
+        "soft": { "value": "{color.surface.subtle}", "type": "color", "description": "Grey/Neutral — v4 progress fill (#f2f2f2)." }
+      },
+      "brand": {
+        "accent": { "value": "{color.brand.surface.base}", "type": "color", "description": "🔵 Brand — Brand/Surface/Base (#005cf8): tint base, solid icon box, icon glyph." },
+        "border": { "value": "{color.brand.border.default}", "type": "color", "description": "🔵 Brand — Brand/Border/Default (#005cf8)." },
+        "content": { "value": "{color.brand.content.default}", "type": "color", "description": "🔵 Brand — Brand/Content/Default (#005cf8)." },
+        "contentSubtle": { "value": "{color.brand.border.subtle}", "type": "color", "description": "🔵 Brand — v3 sub-title Brand/Content/Subtle (#3582ff) at 80% opacity." },
+        "clear": { "value": "{color.brand.surface.clear}", "type": "color", "description": "🔵 Brand — Brand/Surface/Clear (#ebf2ff)." },
+        "subtle": { "value": "{color.brand.surface.subtle}", "type": "color", "description": "🔵 Brand — Brand/Surface/Subtle (#a6c5ff)." },
+        "soft": { "value": "{color.brand.surface.clear}", "type": "color", "description": "🔵 Brand — v4 progress fill Brand/Surface/Clear (#ebf2ff)." }
+      },
+      "purple": {
+        "accent": { "value": "{color.primitive.purple.600}", "type": "color", "description": "🟣 Brand (purple brand mode) — Brand/Surface/Base (#9b49dd)." },
+        "border": { "value": "{color.primitive.purple.600}", "type": "color", "description": "🟣 Brand — Brand/Border/Default (#9b49dd)." },
+        "content": { "value": "{dataTheme.purple.content}", "type": "color", "description": "🟣 Brand — Brand/Content/Default (#9b49dd)." },
+        "contentSubtle": { "value": "{color.primitive.purple.500}", "type": "color", "description": "🟣 Brand — Brand/Content/Subtle in purple mode (#b180d8), 80% opacity." },
+        "clear": { "value": "{dataTheme.purple.surface}", "type": "color", "description": "🟣 Brand — Brand/Surface/Clear (#eae7ed)." },
+        "subtle": { "value": "{color.primitive.purple.300}", "type": "color", "description": "🟣 Brand — Brand/Surface/Subtle (#d4c6df)." },
+        "soft": { "value": "{dataTheme.purple.surface}", "type": "color", "description": "🟣 Brand — v4 progress fill (#eae7ed)." }
+      },
+      "success": {
+        "accent": { "value": "{color.primitive.green.800}", "type": "color", "description": "🟢 Success — Success/Surface/Strong (#229a14)." },
+        "border": { "value": "{color.success.border.focused}", "type": "color", "description": "🟢 Success — Success/Border/Default (#229a14)." },
+        "content": { "value": "{color.success.content.default}", "type": "color", "description": "🟢 Success — title text. Figma Success/Content/Default #229a14 (3.68:1) → the darkened semantic token (#1d8511, 4.76:1)." },
+        "contentSubtle": { "value": "{color.success.surface.base}", "type": "color", "description": "🟢 Success — v3 sub-title Success/Content/Subtle (#2ed714), 80% opacity." },
+        "clear": { "value": "{color.success.surface.clear}", "type": "color", "description": "🟢 Success — Success/Surface/Clear (#f4fef2)." },
+        "subtle": { "value": "{color.success.surface.subtle}", "type": "color", "description": "🟢 Success — Success/Surface/Subtle (#cbfac2)." },
+        "soft": { "value": "{color.primitive.green.200}", "type": "color", "description": "🟢 Success — v4 progress fill Success/Surface/Soft (#e2fcdc)." }
+      },
+      "warning": {
+        "accent": { "value": "{color.warning.surface.base}", "type": "color", "description": "🟠 Warning — Warning/Surface/Base (#ff9000)." },
+        "border": { "value": "{color.warning.surface.base}", "type": "color", "description": "🟠 Warning — Warning/Border/Default (#ff9000)." },
+        "content": { "value": "{color.warning.content.default}", "type": "color", "description": "🟠 Warning — title text. Figma Warning/Content/Default #be6a00 (4.00:1) → the darkened semantic token (#ad6000, 4.72:1)." },
+        "contentSubtle": { "value": "{color.primitive.orange.700}", "type": "color", "description": "🟠 Warning — v3 sub-title Warning/Content/Subtle (#ff9000), 80% opacity." },
+        "clear": { "value": "{color.warning.surface.clear}", "type": "color", "description": "🟠 Warning — Warning/Surface/Clear (#fffaf5)." },
+        "subtle": { "value": "{color.warning.surface.subtle}", "type": "color", "description": "🟠 Warning — Warning/Surface/Subtle (#ffe2c4)." },
+        "soft": { "value": "{color.primitive.orange.200}", "type": "color", "description": "🟠 Warning — v4 progress fill Warning/Surface/Soft (#ffefdf)." }
+      },
+      "error": {
+        "accent": { "value": "{color.error.surface.base}", "type": "color", "description": "🔴 Error — Error/Surface/Base (#ec0d33)." },
+        "border": { "value": "{color.error.surface.base}", "type": "color", "description": "🔴 Error — Error/Border/Default (#ec0d33)." },
+        "content": { "value": "{color.error.content.default}", "type": "color", "description": "🔴 Error — title text. Figma Error/Content/Default #ec0d33 → the darkened semantic token (#e50d32, 4.73:1)." },
+        "contentSubtle": { "value": "{color.error.border.subtle}", "type": "color", "description": "🔴 Error — v3 sub-title Error/Content/Subtle (#f34261), 80% opacity." },
+        "clear": { "value": "{color.error.surface.clear}", "type": "color", "description": "🔴 Error — Error/Surface/Clear (#fef4f6)." },
+        "subtle": { "value": "{color.error.surface.subtle}", "type": "color", "description": "🔴 Error — Error/Surface/Subtle (#fac6d0)." },
+        "soft": { "value": "{color.primitive.red.200}", "type": "color", "description": "🔴 Error — v4 progress fill Error/Surface/Soft (#fcdfe5)." }
+      }
+    },
+    "shadow": {
+      "light": { "value": "{shadow.light}", "type": "shadow", "description": "Figma Normal Shadows/Light (both stops)." },
+      "lightFirst": { "value": "0 1px 2px 0 rgba(0, 0, 0, 0.03)", "type": "shadow", "description": "Figma Normal Shadows/Light, first stop only (as drawn on the items and icon boxes)." },
+      "hover": { "value": "{shadow.hover}", "type": "shadow", "description": "Figma Normal Shadows/Hover — Calendar Items Hover and Click/Press." }
+    },
+    "grid": {
+      "line": { "value": "{color.border.subtle}", "type": "color", "description": "Content Block [1.0] (7412:44892) and calender Monthly Block [1.0] (7412:52689) hairlines: Neutrals/Border/Disabled (#f2f2f2), 0.5px." },
+      "frame": { "value": "{color.border.default}", "type": "color", "description": "TimeGrid frame lines: Neutrals/Border/Default (#e1e1e1), 0.5px." },
+      "header": { "value": "{color.overlay.lightX3}", "type": "color", "description": "Week / month header band: Neutrals/Overlays/Light x3." },
+      "now": { "value": "{color.brand.surface.base}", "type": "color", "description": "Time Item [1.0] Active: Brand/Surface/Base (#005cf8) badge and 2px now-line." },
+      "outsideStripe": { "value": "{color.overlay.lightX2}", "type": "color", "description": "Monthly Block State=Disabled Cheque stripes: Neutrals/Overlays/Light x2." },
+      "hover": { "value": "{color.overlay.lightX3}", "type": "color", "description": "orvain.dev calendar blocks: hover wash of an empty slot or month cell (rgba(7,7,7,.02))." },
+      "pressed": { "value": "rgba(7, 7, 7, 0.05)", "type": "color", "description": "orvain.dev calendar blocks: pressed wash of an empty slot (no overlay step at 5%)." },
+      "monthPressed": { "value": "{color.overlay.lightX2}", "type": "color", "description": "orvain.dev monthly block: pressed wash of a day cell (rgba(7,7,7,.04))." },
+      "monthHeader": { "value": "{color.overlay.lightX2}", "type": "color", "description": "orvain.dev monthly block: weekday band (rgba(7,7,7,.04)); the week band stays grid.header." },
+      "today": { "value": "rgba(0, 92, 248, 0.03)", "type": "color", "description": "orvain.dev weekly block: today's column wash (Brand/Surface/Base at 3%)." },
+      "todayHeader": { "value": "{color.brand.surface.clear}", "type": "color", "description": "orvain.dev weekly block: bottom of the today header gradient (#ebf2ff)." }
+    },
+    "chip": {
+      "hoverShadow": { "value": "0 1px 2px rgba(7, 7, 7, 0.02), 0 10px 28px -16px rgba(7, 7, 7, 0.08)", "type": "shadow", "description": "orvain.dev calendar blocks: event chip hover lift." },
+      "tintHover": { "value": "0.2", "type": "other", "description": "orvain.dev calendar blocks: event tint opacity on hover (rest 0.12)." }
+    },
+    "menu": {
+      "shadow": { "value": "0 2px 4px rgba(7, 7, 7, 0.02), 0 12px 24px -4px rgba(7, 7, 7, 0.05), 0 32px 64px -12px rgba(7, 7, 7, 0.09)", "type": "shadow", "description": "orvain.dev calendar headers: popover and menu panel." },
+      "thumbShadow": { "value": "0 1.5px 3px rgba(7, 7, 7, 0.08), 0 0 0 0.8px #f2f2f2", "type": "shadow", "description": "orvain.dev calendar headers: sliding view-switch thumb." },
+      "selectedShadow": { "value": "0 1px 1px rgba(0, 0, 0, 0.03), 0 4px 10px -4px rgba(0, 92, 248, 0.5)", "type": "shadow", "description": "orvain.dev day strip: selected day glow." },
+      "tileShadow": { "value": "0 6px 14px -6px rgba(7, 7, 7, 0.16), 0 1px 2px rgba(0, 0, 0, 0.03)", "type": "shadow", "description": "orvain.dev date tile: hover lift." },
+      "barShadow": { "value": "0 1px 2px rgba(7, 7, 7, 0.04), 0 8px 20px -8px rgba(7, 7, 7, 0.08)", "type": "shadow", "description": "orvain.dev header with date tile: raised bar." }
+    },
+    "motion": {
+      "duration": { "value": "{motion.duration.base}", "type": "other", "description": "orvain.dev --ui-ms: hover and colour transitions." },
+      "press": { "value": "{motion.duration.instant}", "type": "other", "description": "orvain.dev --ui-ms-press: press-in transitions." },
+      "swap": { "value": "380ms", "type": "other", "description": "orvain.dev --ui-swap-ms: event chips fading in." },
+      "stagger": { "value": "40ms", "type": "other", "description": "orvain.dev --ui-stagger: delay between chips fading in." },
+      "easing": { "value": "{motion.easing.standard}", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint)." }
+    }
+  }
+}

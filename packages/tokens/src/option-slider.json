@@ -1,0 +1,75 @@
+{
+  "optionSlider": {
+    "geometry": {
+      "padY":          { "value": "20",  "type": "dimension", "description": "Figma --md-20 — top + bottom inner padding of every state." },
+      "padX":          { "value": "20",  "type": "dimension", "description": "Figma --md-20 — horizontal inner padding." },
+      "rowGap":        { "value": "8",   "type": "dimension", "description": "Figma 8px gap between radio / text / chevron in the header row." },
+      "stackGap":      { "value": "4",   "type": "dimension", "description": "Figma --xxs (4) — gap between title and description in the text column." },
+      "sectionGap":    { "value": "12",  "type": "dimension", "description": "Figma --sm (12) — vertical gap between header row and slider row in the Active state." },
+      "sliderRowGap":  { "value": "16",  "type": "dimension", "description": "Figma 16px gap between Min label, slider and Max label in the Active state." },
+      "borderWidth":   { "value": "1.5", "type": "dimension", "description": "Figma --md (1.5) — bottom border thickness (subtle divider between stacked options)." },
+      "radiusTop":     { "value": "24",  "type": "dimension", "description": "Figma --lg (24) — top-left + top-right corner radius. Options stack in a list so the bottom corners stay square to align with the next option." },
+      "radioSize":     { "value": "24",  "type": "dimension", "description": "Figma Radio [1.0] outer hit area — 24×24 (NOT the existing Radio component's 20×20)." },
+      "radioRingInset": { "value": "10", "type": "dimension", "description": "Figma inset-[10%] — visible radio circle is 19.2×19.2 inside the 24×24 hit area." },
+      "radioInnerInset": { "value": "25", "type": "dimension", "description": "Figma inset-1/4 — inner white disc (12×12) shown when checked; creates a 3.6px ring." },
+      "chevronSize":   { "value": "24",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only — 24×24 chevron button hit area." },
+      "chevronIcon":   { "value": "24",  "type": "dimension", "description": "Figma Button/Icon/Icon Size (24) — chevron glyph rendered size." }
+    },
+    "color": {
+      "bg":             { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — option row background." },
+      "bgHover":        { "value": "#fafafa", "type": "color", "description": "Subtle gray tint on pointer hover — added beyond Figma to signal the row is interactive (no explicit Figma hover variant)." },
+      "border":         { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — bottom divider." },
+      "title":          { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — title in all enabled states." },
+      "description":    { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — description copy." },
+      "label":          { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — Min/Max range labels." },
+      "chevron":        { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — chevron glyph." },
+      "radioRing":      { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default — unselected radio ring." },
+      "radioRingChecked": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Surface/Base — selected radio ring colour." },
+      "radioBg":        { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — unselected radio fill (white)." },
+      "radioInner":     { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — inner disc on the selected radio (creates the ring effect)." },
+      "disabled": {
+        "bg":          { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — flat surface when disabled." },
+        "title":       { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — disabled title." },
+        "description": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — disabled description / labels / chevron." },
+        "ring":        { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — disabled radio ring." },
+        "inner":       { "value": "#f2f2f2", "type": "color", "description": "Matches surface — disabled radio inner disc (no visible ring)." }
+      }
+    },
+    "shadow": {
+      "radioInner":     { "value": "0 -4px 32px 0 rgba(7, 7, 7, 0.08), 0 4px 32px 0 rgba(7, 7, 7, 0.08)", "type": "boxShadow", "description": "Figma Normal Shadows/Default — dual drop shadow on the selected radio's inner disc." }
+    },
+    "focus": {
+      "ring":           { "value": "0 0 0 3px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring tinted 32% — wraps the radio on focus-visible (matches DropdownSlider focusRing)." }
+    },
+    "typography": {
+      "titleUnselected": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/H4/Font." },
+        "fontSize":      { "value": "24",      "type": "dimension", "description": "Figma TypeScale/H4/Size." },
+        "fontWeight":    { "value": "600",     "type": "number", "description": "Figma TypeScale/H4/Weight = SemiBold." },
+        "lineHeight":    { "value": "1.3",     "type": "number", "description": "Figma Heading/H4 Title lineHeight." },
+        "letterSpacing": { "value": "-0.12",   "type": "dimension", "description": "Figma Heading/H4 Title letterSpacing — −0.5% of 24px (px)." }
+      },
+      "titleSelected": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/H5/Font." },
+        "fontSize":      { "value": "18",      "type": "dimension", "description": "Figma TypeScale/H5/Size." },
+        "fontWeight":    { "value": "500",     "type": "number", "description": "Figma TypeScale/H5/Weight = Medium." },
+        "lineHeight":    { "value": "1.3",     "type": "number", "description": "Figma Heading/H5 Title lineHeight." },
+        "letterSpacing": { "value": "0",       "type": "dimension", "description": "Figma Heading/H5 Title letterSpacing." }
+      },
+      "description": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Body-sm/Font." },
+        "fontSize":      { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Body-sm/Size." },
+        "fontWeight":    { "value": "400",     "type": "number", "description": "Figma TypeScale/Body-sm/Weight = Regular." },
+        "lineHeight":    { "value": "1.4",     "type": "number", "description": "Figma Body/Small lineHeight." },
+        "letterSpacing": { "value": "-0.084",  "type": "dimension", "description": "Figma Body/Small letterSpacing — −0.6% of 14px." }
+      },
+      "label": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-l-Medium/Font." },
+        "fontSize":      { "value": "16",      "type": "dimension", "description": "Figma TypeScale/Label-l-Medium/Size." },
+        "fontWeight":    { "value": "500",     "type": "number", "description": "Figma TypeScale/Label-l-Medium/Weight = Medium." },
+        "lineHeight":    { "value": "1.4",     "type": "number", "description": "Figma Label/Large Medium lineHeight." },
+        "letterSpacing": { "value": "-0.24",   "type": "dimension", "description": "Figma Label/Large Medium letterSpacing — −1.5% of 16px." }
+      }
+    }
+  }
+}

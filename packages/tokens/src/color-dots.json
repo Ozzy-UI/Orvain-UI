@@ -1,0 +1,34 @@
+{
+  "colorDots": {
+    "size":          { "value": "24",  "type": "number", "description": "Figma Color Dots [1.0] — outer click target (24×24)" },
+    "dotDefault":    { "value": "16",  "type": "number", "description": "Default dot diameter (Color frame inset 16.667% of 24)" },
+    "dotHover":      { "value": "14",  "type": "number", "description": "Hover dot diameter (Color frame inset 20.833% of 24)" },
+    "dotSelected":   { "value": "12",  "type": "number", "description": "Selected inner disc diameter (16px fill masked by a 2px white stroke at r7)" },
+    "gapRingWidth":  { "value": "2",   "type": "number", "description": "Selected — white gap ring width (Figma white stroke-width 2, r6→r8)" },
+    "outerRingWidth":{ "value": "1.5", "type": "number", "description": "Selected — coloured outer ring width (Figma drop-shadow feMorphology dilate 1.5, r8→r9.5)" },
+    "gap":           { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — white gap ring between disc and outer ring (Selected)" },
+    "disabled":      { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — flat dot fill across every colour when disabled" },
+    "focusRing":     { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Neutral :focus-visible ring (a11y — no Figma focus variant; role-implied for the radio control)" },
+    "color": {
+      "gray":   { "fill": { "value": "#6d6d6d", "type": "color", "description": "Figma Grey/700" },  "ring": { "value": "#afafaf", "type": "color", "description": "Figma Grey/500 — Selected outer ring" } },
+      "blue":   { "fill": { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Blue/700" },  "ring": { "value": "{color.primitive.blue.400}", "type": "color", "description": "Figma Blue/400 — Selected outer ring" } },
+      "orange": { "fill": { "value": "#ff9000", "type": "color", "description": "Figma Orange/700" },"ring": { "value": "#ffbe71", "type": "color", "description": "Figma Orange/500 — Selected outer ring" } },
+      "red":    { "fill": { "value": "#ec0d33", "type": "color", "description": "Figma Red/700" },   "ring": { "value": "#f5778d", "type": "color", "description": "Figma Red/500 — Selected outer ring" } },
+      "green":  { "fill": { "value": "#2ed714", "type": "color", "description": "Figma Green/700" }, "ring": { "value": "#85f371", "type": "color", "description": "Figma Green/500 — Selected outer ring" } },
+      "yellow": { "fill": { "value": "#fdda2a", "type": "color", "description": "Figma Yellow/600" },"ring": { "value": "#fcea91", "type": "color", "description": "Figma Yellow/400 — Selected outer ring" } },
+      "purple": { "fill": { "value": "#9b49dd", "type": "color", "description": "Figma Purple/600" },"ring": { "value": "#b180d8", "type": "color", "description": "Figma Purple/500 — Selected outer ring" } },
+      "sky":    { "fill": { "value": "#47c2ff", "type": "color", "description": "Figma Sky (unbound raw fill)" }, "ring": { "value": "rgba(71,194,255,0.6)", "type": "color", "description": "Sky fill at 60% — Selected outer ring (no distinct light token)" } },
+      "pink":   { "fill": { "value": "#dd49d5", "type": "color", "description": "Figma Pink/600" },  "ring": { "value": "#d880d4", "type": "color", "description": "Figma Pink/500 — Selected outer ring" } },
+      "teal":   { "fill": { "value": "#22d3bb", "type": "color", "description": "Figma Teal (unbound raw fill)" }, "ring": { "value": "rgba(34,211,187,0.6)", "type": "color", "description": "Teal fill at 60% — Selected outer ring (no distinct light token)" } },
+      "blue50":  { "fill": { "value": "{color.primitive.blue.50}",  "type": "color", "description": "Website-match swatch ramp (orvain.dev Choose colour #EBF2FF). A data colour: same in dark." } },
+      "blue100": { "fill": { "value": "{color.primitive.blue.100}", "type": "color", "description": "Website-match swatch ramp (site #CEDFFF ≈ Blue/100)." } },
+      "blue300": { "fill": { "value": "{color.primitive.blue.300}", "type": "color", "description": "Website-match swatch ramp (site #A9C8FF ≈ Blue/300)." } },
+      "blue600": { "fill": { "value": "{color.primitive.blue.600}", "type": "color", "description": "Website-match swatch ramp (site #3582FF)." } },
+      "blue800": { "fill": { "value": "{color.primitive.blue.800}", "type": "color", "description": "Website-match swatch ramp (site #0042B7)." } },
+      "navy":    { "fill": { "value": "{color.primitive.blue.950}", "type": "color", "description": "Website-match swatch ramp (site #000F2D)." } },
+      "black":   { "fill": { "value": "#070707", "type": "color", "description": "Website-match swatch ramp (site #070707, Neutrals/Surface/Dark as a fixed data colour)." } }
+    },
+    "hairline": { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Website match: 1px inset hairline on every swatch (orvain.dev colour pickers). Same in dark (sits on the swatch colour)." },
+    "sizeLg": { "value": "32", "type": "number", "description": "Website match: `size=\"lg\"` swatch (orvain.dev colour pickers, 32×32)." }
+  }
+}

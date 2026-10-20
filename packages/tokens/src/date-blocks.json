@@ -1,0 +1,36 @@
+{
+    "dateBlocks": {
+        "motion": {
+            "duration": {
+                "value": "220ms",
+                "type": "other",
+                "description": "orvain.dev --ui-ms: hover / selection cross-fades, chevron flip, lift on the week day cards."
+            },
+            "pressDuration": {
+                "value": "80ms",
+                "type": "other",
+                "description": "orvain.dev --ui-ms-press: how fast a control settles into its pressed scale."
+            },
+            "swapDuration": {
+                "value": "380ms",
+                "type": "other",
+                "description": "orvain.dev --ui-swap-ms: content that changes (event cards, slot list, month grid, date popover) fades up 6px."
+            },
+            "popDuration": {
+                "value": "320ms",
+                "type": "other",
+                "description": "orvain.dev ody-pop: a newly selected day cell scales 0.82 → 1.06 → 1."
+            },
+            "stagger": {
+                "value": "40ms",
+                "type": "other",
+                "description": "orvain.dev --ui-stagger: delay between consecutive cards / slots entering."
+            },
+            "easing": {
+                "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "type": "other",
+                "description": "orvain.dev --ui-ease (ease-out quint)."
+            }
+        }
+    }
+}

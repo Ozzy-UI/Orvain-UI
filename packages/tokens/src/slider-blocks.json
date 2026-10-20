@@ -1,0 +1,74 @@
+{
+  "sliderBlocks": {
+    "shell": {
+      "radius":      { "value": "24",      "type": "dimension", "description": "Figma Radius/24 — outer card corner" },
+      "borderWidth": { "value": "1",       "type": "dimension", "description": "Figma Border/1" },
+      "borderColor": { "value": "#f2f2f2", "type": "color",  "description": "Figma Neutrals/Border/Subtle" },
+      "background":  { "value": "#ffffff", "type": "color",  "description": "Figma Neutrals/Surface/Clear" }
+    },
+    "priceRange": {
+      "sliderPadding":   { "value": "24", "type": "dimension", "description": "Figma --lg — Range Slider [1.0] padding" },
+      "fieldsPadding":   { "value": "24", "type": "dimension", "description": "Figma --lg — inline/bottom padding on the amount row" },
+      "fieldsGap":       { "value": "24", "type": "dimension", "description": "Figma --lg — field ↔ dash ↔ field" },
+      "dashWidth":       { "value": "15", "type": "dimension", "description": "Figma separator w-[15px] between the two amounts" },
+      "dashColor":       { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default" }
+    },
+    "amountField": {
+      "height":        { "value": "44",      "type": "dimension", "description": "Figma InputField Container h-[44px]" },
+      "radius":        { "value": "12",      "type": "dimension", "description": "Figma TextField/Radius-Default" },
+      "borderWidth":   { "value": "1",       "type": "dimension", "description": "Figma TextField/Border" },
+      "borderColor":   { "value": "#e1e1e1", "type": "color",  "description": "Figma Neutrals/Border/Default" },
+      "background":    { "value": "#ffffff", "type": "color",  "description": "Figma Neutrals/Surface/Clear" },
+      "shadow":        { "value": "0 1px 2px 0 rgba(0, 0, 0, 0.04)", "type": "boxShadow", "description": "Figma TextField Effects/xs" },
+      "paddingInlineStart": { "value": "13", "type": "dimension", "description": "Figma TextField/Left-Padding-Field" },
+      "paddingInlineEnd":   { "value": "7",  "type": "dimension", "description": "Figma TextField/Right-Padding-Field" },
+      "paddingBlock":  { "value": "7",       "type": "dimension", "description": "Figma TextField/Right-Padding-Field reused vertically" },
+      "gap":           { "value": "8",       "type": "dimension", "description": "Figma TextField/Content-Spacing-Field" },
+      "iconSize":      { "value": "18",      "type": "dimension", "description": "Figma dollar-01 18×18 — NOT 16" },
+      "fontSize":      { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+      "fontWeight":    { "value": "500",     "type": "number" },
+      "lineHeight":    { "value": "1.4",     "type": "number" },
+      "letterSpacing": { "value": "-0.21",   "type": "dimension", "description": "Figma -1.5% of 14" },
+      "textColor":     { "value": "#2a2a2a", "type": "color",  "description": "Figma Neutrals/Content/Primary — typed value" },
+      "placeholderColor": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted" },
+      "iconColor":     { "value": "#8f8f8f", "type": "color",  "description": "Figma Neutrals/Content/Muted" },
+      "focusRing":     { "value": "0 0 0 2px #ffffff, 0 0 0 4px rgba(7,7,7,0.2)", "type": "boxShadow", "description": "Neutral field ring (2px white + 2px rgba(7,7,7,.2)) — matches TextInput Focused" }
+    },
+    "skillLevel": {
+      "bodyPadding":   { "value": "24",      "type": "dimension", "description": "Figma --lg — card list padding" },
+      "bodyGap":       { "value": "16",      "type": "dimension", "description": "Figma --md — gap between cards" },
+      "cardPadding":   { "value": "21.5",    "type": "dimension", "description": "Figma --md-20 — Drop Down Slider [1.0] padding" },
+      "cardRadius":    { "value": "24",      "type": "dimension", "description": "Figma Radius/24" },
+      "cardBorderWidth": { "value": "1.5",   "type": "dimension", "description": "Figma Border/1-&-half" },
+      "cardBorderColor": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default — collapsed" },
+      "cardBorderColorOpen": { "value": "#070707", "type": "color", "description": "Figma Neutrals/Border/Strong — expanded" },
+      "cardBackground":  { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" },
+      "cardGap":       { "value": "12",      "type": "dimension", "description": "Figma Spacing/12 — content ↔ slider" },
+      "headerGap":     { "value": "16",      "type": "dimension", "description": "Figma Spacing/16 — text ↔ toggle" },
+      "textGap":       { "value": "4",       "type": "dimension", "description": "Figma gap-[4px] — title ↔ subtitle" },
+      "toggleSize":    { "value": "24",      "type": "dimension", "description": "Figma Flat Buttons 24×24" },
+      "toggleIconSize": { "value": "16",     "type": "dimension", "description": "Figma Icons/arrow-down 16×16" },
+      "toggleColor":   { "value": "#6d6d6d", "type": "color",  "description": "Figma Neutrals/Content/Secondary" },
+      "title": {
+        "fontSize":      { "value": "16",    "type": "dimension", "description": "Figma TypeScale/H6/Size" },
+        "fontWeight":    { "value": "500",   "type": "number", "description": "Figma TypeScale/H6/Weight = Medium" },
+        "lineHeight":    { "value": "1.3",   "type": "number" },
+        "color":         { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary" }
+      },
+      "subtitle": {
+        "fontSize":      { "value": "14",    "type": "dimension", "description": "Figma TypeScale/Body-sm/Size" },
+        "fontWeight":    { "value": "400",   "type": "number" },
+        "lineHeight":    { "value": "1.4",   "type": "number" },
+        "letterSpacing": { "value": "-0.084","type": "dimension", "description": "Figma -0.6% of 14" },
+        "color":         { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary" }
+      },
+      "sliderTrackBackground": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — overrides SteppedSlider's standalone rgba(7,7,7,0.08)" },
+      "sliderTrackFill":       { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — overrides SteppedSlider's standalone brand #3582ff" },
+      "sliderFocusRing":       { "value": "0 0 0 3px rgba(7, 7, 7, 0.2)", "type": "boxShadow", "description": "Neutral ring to match the dark fill" },
+      "sliderSteps":   { "value": "5",       "type": "number", "description": "Figma draws 5 Cuts on the track" }
+    },
+    "footer": {
+      "stepDark": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — active stepper dot on the Option Slider footer" }
+    }
+  }
+}

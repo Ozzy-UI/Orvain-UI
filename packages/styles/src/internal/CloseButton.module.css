@@ -1,0 +1,11 @@
+/* The × of every overlay, banner and toast: a Flat Tertiary icon-only button
+   with Figma's Icons/close. The glyph keeps the size the overlays draw (16px
+   in 24px headers, 20px elsewhere) instead of the button's icon scale;
+   The compound selector lifts it above FlatButton's size rules. */
+.close[data-size] { flex: none; }
+/* The overlays draw the × box at 28 (xs) and 36 (sm), a step below the
+   tertiary FlatButton boxes of those names (32 / 40). */
+.close:is(.glyph16, .glyph20)[data-size='xs'] { --btn-height: 28px; --btn-only-icon-size: 28px; }
+.close:is(.glyph16, .glyph20)[data-size='sm'] { --btn-height: 36px; --btn-only-icon-size: 36px; }
+.close.glyph16[data-size] { --btn-icon-size: 16px; }
+.close.glyph20[data-size] { --btn-icon-size: 20px; }

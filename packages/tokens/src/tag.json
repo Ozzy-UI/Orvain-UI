@@ -1,0 +1,70 @@
+{
+  "tag": {
+    "geometry": {
+      "minHeight":              { "value": "26",  "type": "dimension", "description": "Figma — frame height (4px py + 18px line-box)" },
+      "paddingBlock":           { "value": "4",   "type": "dimension", "description": "Figma --xxs — vertical padding" },
+      "paddingInlineDefault":   { "value": "8",   "type": "dimension", "description": "Figma --xs — horizontal padding for Basic/Icon/Country/Logo leading types" },
+      "paddingInlineAvatarL":   { "value": "4",   "type": "dimension", "description": "Figma --xxs — left padding when leadingType='avatar' (Avatar+Label tightens)" },
+      "gapLeading":             { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between leading glyph and text block" },
+      "gapText":                { "value": "2",   "type": "dimension", "description": "Figma — gap between label, sub-label, and dismiss icon" },
+      "radius":                 { "value": "6",   "type": "dimension", "description": "Figma — outer radius (Pill=No)" },
+      "radiusPill":             { "value": "999", "type": "dimension", "description": "Figma --full — outer radius (Pill=Yes)" },
+      "borderWidth":            { "value": "1",   "type": "dimension", "description": "Figma — solid border applied to every variant" }
+    },
+    "icon": {
+      "smiley":  { "value": "14", "type": "dimension", "description": "Figma — Type=Icon+Label leading glyph size" },
+      "avatar":  { "value": "16", "type": "dimension", "description": "Figma — Type=Avatar+Label leading slot size" },
+      "country": { "value": "16", "type": "dimension", "description": "Figma — Type=Country+Label leading flag size" },
+      "logo":    { "value": "16", "type": "dimension", "description": "Figma — Type=Logos+Label leading logo size" },
+      "dismiss": { "value": "12", "type": "dimension", "description": "Figma Button/Icon/Icon Size — trailing × glyph" }
+    },
+    "color": {
+      "stroke": {
+        "default":  {
+          "bg":     { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear" },
+          "border": { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle" },
+          "text":   { "value": "#6d6d6d",         "type": "color", "description": "Neutrals/Content/Secondary" }
+        },
+        "hover":    {
+          "bg":     { "value": "rgba(7,7,7,0.06)", "type": "color", "description": "Neutrals/Overlays/Light — Figma drops the stroke on hover and replaces with translucent fill" },
+          "border": { "value": "transparent",      "type": "color", "description": "Border removed on hover" },
+          "text":   { "value": "#6d6d6d",         "type": "color", "description": "Neutrals/Content/Secondary (unchanged)" }
+        },
+        "selected": {
+          "bg":     { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear (background stays white)" },
+          "border": { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Border/Default" },
+          "text":   { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Content/Default" }
+        }
+      },
+      "gray": {
+        "default":  {
+          "bg":     { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2" },
+          "border": { "value": "transparent",      "type": "color", "description": "Gray default has no border" },
+          "text":   { "value": "#6d6d6d",         "type": "color", "description": "Neutrals/Content/Secondary" }
+        },
+        "hover":    {
+          "bg":     { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — Figma lifts Gray to white on hover" },
+          "border": { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — hover adds a subtle stroke" },
+          "text":   { "value": "#6d6d6d",         "type": "color", "description": "Neutrals/Content/Secondary (unchanged)" }
+        },
+        "selected": {
+          "bg":     { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Surface/Base" },
+          "border": { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Border/Default" },
+          "text":   { "value": "#ffffff",         "type": "color", "description": "Brand/Content/On-solid" }
+        }
+      },
+      "disabled": {
+        "bg":     { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Surface/Disabled — same for stroke + gray" },
+        "border": { "value": "transparent",      "type": "color", "description": "Disabled has no border" },
+        "text":   { "value": "#cbcbcb",         "type": "color", "description": "Neutrals/Content/Disabled" }
+      },
+      "subLabel": { "value": "#8f8f8f",         "type": "color", "description": "Neutrals/Content/Muted — sub-label colour for default/hover" },
+      "subLabelSelected": { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — sub-label darkens slightly when selected (per Figma)" }
+    },
+    "focusRing": {
+      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "type":  "shadow",
+      "description": "Standard Orvain focus ring — 2px white halo + 2px brand-focused, role-implied for keyboard a11y on the dismiss × button"
+    }
+  }
+}

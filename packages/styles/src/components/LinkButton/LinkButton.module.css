@@ -1,0 +1,216 @@
+/*
+ * LinkButton — Figma "Link Based Buttons" (4804:18665).
+ *
+ * Intents only override custom properties; every state rule below is written
+ * once. State rules pair the real pseudo-class with its `state` preview class
+ * in the SAME selector list, so both always carry identical specificity and
+ * the preview can never drift from the real interaction:
+ *   hover / focus       (0,3,0)-(0,4,0)
+ *   pressed             declared later, same or higher specificity → beats
+ *                       hover while the mouse is down (:hover is still true)
+ *   disabled            every state rule is `:not(.disabled)`, so disabled
+ *                       needs no !important.
+ */
+.button {
+  --lb-text: var(--orvain-button-link-button-color-neutral-default, #6d6d6d); /* Neutrals/Content/Secondary */
+  --lb-text-hover: var(--orvain-button-link-button-color-neutral-hover, #2a2a2a); /* Neutrals/Content/Primary */
+  --lb-text-pressed: var(--orvain-button-link-button-color-neutral-pressed, #070707); /* Neutrals/Content/Inverse */
+  /* Focus ring follows the intent, like the skeuomorphic button. Figma's
+     Neutrals/Border/Focused (1.5:1) is below 3:1, so neutral takes Border/Strong. */
+  --lb-focus-ring: var(--orvain-button-link-button-color-neutral-focus-ring, #070707);
+  --lb-hover-bg: var(--orvain-color-overlay-light, rgba(7, 7, 7, 0.06)); /* Neutrals/Overlays/Light */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; /* button.linkButton.scale.gap */
+  padding: 4px; /* button.linkButton.scale.padding */
+  border: 0;
+  border-radius: 8px; /* button.linkButton.scale.borderRadius */
+  /* Figma focus ring is a 2px OUTSIDE stroke: an outline follows the radius
+     and takes no layout space, so the box stays 156 × 36 in every state. */
+  outline: 2px solid transparent; /* button.linkButton.scale.focusRing */
+  outline-offset: 0;
+
+  background-color: transparent;
+  color: var(--lb-text);
+
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+
+}
+
+/* ── Hover ─────────────────────────────────────────────────────────────── */
+.button:hover:not(.disabled),
+.button.stateHover:not(.disabled) {
+  color: var(--lb-text-hover);
+}
+
+/* Figma: the hover surface exists only on Default Underline = Yes. */
+.button.underline:hover:not(.disabled),
+.button.underline.stateHover:not(.disabled) {
+  background-color: var(--lb-hover-bg);
+}
+
+/* ── Focused ───────────────────────────────────────────────────────────── */
+.button:focus-visible:not(.disabled),
+.button.stateFocused:not(.disabled) {
+  outline-color: var(--lb-focus-ring);
+}
+
+/* ── Pressed (after hover: same/higher specificity, later source) ──────── */
+.button:active:not(.disabled),
+.button.statePressed:not(.disabled) {
+  color: var(--lb-text-pressed);
+}
+
+/* Figma Pressed has no surface, even though :hover is still true. */
+.button.underline:active:not(.disabled),
+.button.underline.statePressed:not(.disabled) {
+  background-color: transparent;
+}
+
+.button:active:not(.disabled) .iconSlot,
+.button.statePressed:not(.disabled) .iconSlot {
+  color: var(--lb-icon-pressed, var(--lb-text-pressed));
+}
+
+/* ── Disabled ──────────────────────────────────────────────────────────── */
+.button.disabled {
+  color: var(--orvain-button-link-button-color-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* On dark, #cbcbcb is the Pressed text colour; disabled must read dimmer,
+   so it takes the muted on-dark text of the Inverse On Dark Flat Button. */
+.button.intentInverseOnDark.disabled,
+.button.intentPlaceholder.disabled {
+  color: var(--orvain-color-content-on-dark-muted);
+}
+
+/* ── Underline ─────────────────────────────────────────────────────────── */
+.label {
+  display: inline-flex;
+  align-items: center;
+  text-decoration-line: none;
+  text-decoration-style: solid;
+  text-decoration-thickness: 0.08em; /* Figma underline 8% of 16px = 1.28px */
+  text-underline-offset: 2px;
+}
+
+/* Shown on hover + focus, and always on Default Underline = Yes.
+   Never on Disabled (Figma Disabled, Underline = Yes has none). */
+.button:hover:not(.disabled) .label,
+.button:focus-visible:not(.disabled) .label,
+.button.stateHover:not(.disabled) .label,
+.button.stateFocused:not(.disabled) .label,
+.button.underline:not(.disabled) .label {
+  text-decoration-line: underline;
+}
+
+/* Figma Pressed, Underline = No: no underline. (0,5,0) beats the (0,4,0)
+   hover/focus rules above, for a real mouse press and the preview alike. */
+.button:not(.underline):active:not(.disabled) .label,
+.button:not(.underline).statePressed:not(.disabled) .label {
+  text-decoration-line: none;
+}
+
+/* ── Intents ───────────────────────────────────────────────────────────── */
+.intentInverseOnDark {
+  --lb-text: var(--orvain-button-link-button-color-inverse-on-dark-default, #ffffff); /* Neutrals/Content/On-solid */
+  --lb-text-hover: var(--orvain-button-link-button-color-inverse-on-dark-hover, #ffffff);
+  --lb-text-pressed: var(--orvain-color-content-on-dark-pressed); /* Figma Inverse On Dark / Pressed — text */
+  --lb-icon-pressed: var(--orvain-color-content-subtle); /* Figma Inverse On Dark / Pressed — icons */
+  /* Figma's light-mode tokens are invisible on dark: use the Button / Fancy
+     Inverse Tertiary hover and a fixed light ring. */
+  --lb-hover-bg: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  --lb-focus-ring: var(--orvain-button-link-button-color-inverse-on-dark-focus-ring, #ffffff);
+}
+
+.intentBrand {
+  --lb-text: var(--orvain-button-link-button-color-brand-default, #005cf8); /* Brand/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-brand-hover, #005cf8);
+  --lb-text-pressed: var(--orvain-button-link-button-color-brand-pressed, #000f2d); /* Brand/Content/Inverse */
+  --lb-focus-ring: var(--orvain-button-link-button-color-brand-focus-ring, #1a6ef8); /* Brand/Tertiary/Focused */
+  --lb-hover-bg: var(--orvain-color-interaction-hover-brand-tertiary, #ebf2ff); /* Interactions/Brand/Tertiary/Hover */
+}
+
+.intentSuccess {
+  --lb-text: var(--orvain-button-link-button-color-success-default, #229a14); /* Success/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-success-hover, #229a14);
+  --lb-text-pressed: var(--orvain-button-link-button-color-success-pressed, #0c2c0b); /* Success/Content/Inverse */
+  --lb-focus-ring: var(--orvain-button-link-button-color-success-focus-ring, #229a14); /* Success/Tertiary/Focused, darkened for 3:1 */
+  --lb-hover-bg: var(--orvain-color-success-surface-clear, #f4fef2); /* Success/Surface/Clear */
+}
+
+.intentWarning {
+  --lb-text: var(--orvain-button-link-button-color-warning-default, #be6a00); /* Warning/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-warning-hover, #be6a00);
+  --lb-text-pressed: var(--orvain-button-link-button-color-warning-pressed, #351d00); /* Warning/Content/Inverse */
+  --lb-focus-ring: var(--orvain-button-link-button-color-warning-focus-ring, #be6a00); /* Warning/Tertiary/Focused, darkened for 3:1 */
+  --lb-hover-bg: var(--orvain-color-warning-surface-clear, #fffaf5); /* Warning/Surface/Clear */
+}
+
+.intentError {
+  --lb-text: var(--orvain-button-link-button-color-error-default, #ec0d33); /* Error/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-error-hover, #ec0d33);
+  --lb-text-pressed: var(--orvain-button-link-button-color-error-pressed, #760619); /* Error/Content/Inverse */
+  --lb-focus-ring: var(--orvain-button-link-button-color-error-focus-ring, #ec0d33); /* Error/Tertiary/Focused, darkened for 3:1 */
+  --lb-hover-bg: var(--orvain-color-error-surface-clear, #fef4f6); /* Error/Surface/Clear */
+}
+
+.intentPlaceholder {
+  --lb-text: var(--orvain-button-link-button-color-placeholder-default, #ffffff); /* Neutrals/Content/On-solid */
+  --lb-text-hover: var(--orvain-button-link-button-color-placeholder-hover, #ffffff);
+  /* Pressed matches Inverse On Dark (Figma's #FFFFFF is identical to Default). */
+  --lb-text-pressed: var(--orvain-color-content-disabled);
+  --lb-icon-pressed: var(--orvain-color-content-subtle);
+  --lb-hover-bg: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  /* White text for dark backgrounds, so it takes the Inverse On Dark ring. */
+  --lb-focus-ring: var(--orvain-button-link-button-color-placeholder-focus-ring, #ffffff);
+}
+
+/* ── Parts ─────────────────────────────────────────────────────────────── */
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* --lb-icon-size: hook for links set at a smaller type scale. */
+  width: var(--lb-icon-size, 28px); /* button.linkButton.scale.iconSize */
+  height: var(--lb-icon-size, 28px);
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   A text link: hover surface, text and icon colour and the focus ring fade,
+   with no press scale. Nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      outline-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .button:active:not(.disabled) {
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .iconSlot {
+    transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .button:active:not(.disabled) .iconSlot {
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+}

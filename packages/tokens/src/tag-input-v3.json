@@ -1,0 +1,75 @@
+{
+  "tagInputV3": {
+    "description": "Sourced from Figma 'Tag Input [v1]' (node 7190:10422). A select-style tag field: a labelled bordered field holding dismissible chips (reuse Tag; avatar/icon leading per item) + a trailing double-chevron selector, a clear-all × button, an optional '…' overflow breaker + count badge, and a footer hint. State axis = Empty / Filled-Avatars / Filled-Icons / Filled-Labels (data-driven: item.avatarSrc/item.icon drive leading, appearance drives palette). Shadow axis = field xs drop shadow.",
+    "geometry": {
+      "fieldHeight":    { "value": "52", "type": "dimension", "description": "TextField/FixedHeight-Field — field height" },
+      "fieldRadius":    { "value": "16", "type": "dimension", "description": "TextField/Radius Default" },
+      "fieldBorder":    { "value": "1",  "type": "dimension", "description": "TextField/Border" },
+      "fieldPad":       { "value": "11", "type": "dimension", "description": "TextField/Right Padding-Field — applied on all sides (rendered value; variable maps to 10/11)" },
+      "fieldGap":       { "value": "8",  "type": "dimension", "description": "TextField/Content Spacing-Field — content ↔ chevron gap" },
+      "labelGap":       { "value": "4",  "type": "dimension", "description": "TextField/Space Between Containers — header → field → footer gap" },
+      "footerGap":      { "value": "6",  "type": "dimension", "description": "TextField/Content Spacing-Footer — footer inner gap" },
+      "chipRowGap":     { "value": "8",  "type": "dimension", "description": "--xs — gap between chips" },
+      "chipRowHeight":  { "value": "26", "type": "dimension", "description": "Figma Combine Tag Items height" },
+      "chevronSize":    { "value": "18", "type": "dimension", "description": "TextField/Icon Scale — double-chevron selector size" },
+      "breakerWidth":   { "value": "20", "type": "dimension", "description": "Figma '…' overflow breaker width" },
+      "badgeSize":      { "value": "26", "type": "dimension", "description": "Overflow count badge size" },
+      "badgeRadius":    { "value": "6",  "type": "dimension", "description": "Overflow count badge radius" },
+      "clearSize":      { "value": "16", "type": "dimension", "description": "Clear-all × button hit area" },
+      "clearIconSize":  { "value": "12", "type": "dimension", "description": "Clear-all × glyph size" },
+      "clearRadius":    { "value": "8",  "type": "dimension", "description": "Button/Radius/Radius-Box — clear-all button radius" },
+      "avatarSize":     { "value": "16", "type": "dimension", "description": "Chip leading avatar size (Filled - Avatars)" },
+      "iconSize":       { "value": "14", "type": "dimension", "description": "Chip leading icon size (Filled - Icons)" }
+    },
+    "field": {
+      "bg":           { "value": "#ffffff",                   "type": "color",  "description": "Neutrals/Surface/Clear — resting field surface" },
+      "border":       { "value": "#e1e1e1",                   "type": "color",  "description": "Neutrals/Border/Default — resting field border" },
+      "shadowXs":     { "value": "0 1px 2px rgba(0,0,0,0.04)", "type": "shadow", "description": "TextField Effects/xs — field drop shadow when Shadow=Yes" },
+      "focusRing":    { "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}", "type": "shadow", "description": "Brand/Border/Focused — keyboard focus halo (role-implied)" },
+      "chevron":      { "value": "#2a2a2a",                   "type": "color",  "description": "Neutrals/Content/Primary — double-chevron selector fill" },
+      "disabledBg":   { "value": "#f2f2f2",                   "type": "color",  "description": "Neutrals/Surface/Disabled — disabled field surface (DS convention; no Figma v1 disabled)" },
+      "disabledText": { "value": "#cbcbcb",                   "type": "color",  "description": "Neutrals/Content/Disabled — disabled placeholder/chevron ink" }
+    },
+    "placeholder": {
+      "color":         { "value": "#8f8f8f",   "type": "color",  "description": "Neutrals/Content/Muted — 'Choose' placeholder ink" },
+      "fontSize":      { "value": "14",        "type": "dimension", "description": "TypeScale/Label-md-Regular/Size" },
+      "fontWeight":    { "value": "400",       "type": "number", "description": "Label/Medium Regular" },
+      "lineHeight":    { "value": "1.4",       "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.154px",  "type": "string", "description": "Figma tracking[-0.154px]" }
+    },
+    "label": {
+      "color":         { "value": "#2a2a2a",   "type": "color",  "description": "Neutrals/Content/Primary — header label ink" },
+      "fontSize":      { "value": "14",        "type": "dimension", "description": "TypeScale/Label-md-Medium/Size" },
+      "fontWeight":    { "value": "500",       "type": "number", "description": "Label/Medium Medium" },
+      "lineHeight":    { "value": "1.4",       "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.21px",   "type": "string", "description": "Figma tracking[-0.21px]" }
+    },
+    "footer": {
+      "color":      { "value": "#6d6d6d", "type": "color",  "description": "Neutrals/Content/Secondary — footer hint ink" },
+      "fontSize":   { "value": "12",      "type": "dimension", "description": "TypeScale/Footnote/Size" },
+      "fontWeight": { "value": "500",     "type": "number", "description": "Help Text/Footnote" },
+      "lineHeight": { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" }
+    },
+    "chipBrand": {
+      "bg":   { "value": "{color.brand.surface.clear}", "type": "color", "description": "Brand/Surface/Clear — 'Labels' chip surface" },
+      "text": { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Content/Default — 'Labels' chip ink + dismiss ×" }
+    },
+    "badge": {
+      "strokeBg":   { "value": "#2a2a2a", "type": "color",  "description": "Neutrals/Content/Primary (dark) — overflow badge bg in stroke palette" },
+      "brandBg":    { "value": "{color.brand.primary.600}", "type": "color",  "description": "Brand/Surface/Base — overflow badge bg in brand palette" },
+      "text":       { "value": "#ffffff", "type": "color",  "description": "Neutrals/Content/On-solid — overflow badge count ink" },
+      "fontSize":   { "value": "12",      "type": "dimension", "description": "TypeScale/Label-sm-Medium/Size" },
+      "fontWeight": { "value": "500",     "type": "number", "description": "Label/Small Medium" },
+      "lineHeight": { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" }
+    },
+    "breaker": {
+      "color":      { "value": "#6d6d6d", "type": "color",  "description": "Neutrals/Content/Secondary — '…' overflow breaker ink" },
+      "fontSize":   { "value": "12",      "type": "dimension", "description": "TypeScale/Label-sm-Semi-Bold/Size" },
+      "fontWeight": { "value": "700",     "type": "number", "description": "Label/Small SemiBold" },
+      "lineHeight": { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" }
+    },
+    "clear": {
+      "color": { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — clear-all × ink" }
+    }
+  }
+}

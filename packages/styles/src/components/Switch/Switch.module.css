@@ -1,0 +1,346 @@
+/* ============================================================
+   Switch — CSS Module
+   Sourced from Figma "Switch/Toggle [1.0]" (5335:74691).
+
+   Variant axes:
+     • size:   md (44×24, Figma Medium) | sm (37×20, Small) |
+               xs (29×16, x-Small) — `size` prop via [data-size]
+     • intent (when checked): grey | brand
+     • icon:   true | false   (shows × when off, ✓ when on)
+     • rings:  true | false   (Figma "Rings" — halo around the track)
+
+   States: default / :hover / :active (pressed) / :focus-visible /
+           :disabled / read-only. ARIA-checked drives the on/off visual.
+
+   Geometry: Figma's padding includes the 1px inside stroke, so the
+   border comes out of the padding. The thumb sits at the content-box
+   start and slides to the end with `transform` (animatable, unlike
+   justify-content).
+
+   Specificity strategy (figma.md Step 4 strategy a): all size / intent /
+   state variable rules use :where(...) to neutralise specificity to
+   0-0-0, so the bare `.disabled` / `:disabled` selectors — and consumer
+   overrides of --swt-w / --swt-h / --swt-pad / --swt-thumb — win
+   without `!important`.
+   ============================================================ */
+
+.root {
+  --swt-track-bg:   var(--orvain-color-surface-subtle);             /* switchToggle.track.off.default.bg */
+  --swt-track-border: transparent;       /* off-hover & off-disabled override */
+  --swt-thumb-bg:   var(--orvain-switch-toggle-state-thumb-bg);             /* switchToggle.thumb.bg (stays light in dark) */
+  --swt-thumb-fg:   var(--orvain-color-content-disabled);             /* switchToggle.thumb.fgOff */
+  --swt-thumb-shadow:
+    0 9px 20px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent),
+    0 36px 36px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),
+    0 80px 48px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),
+    0 143px 57px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 1%, transparent),
+    0 223px 63px 0 transparent;     /* switchToggle.thumb.shadow */
+  /* Figma "Rings" halo + track tint. Doubles as the focus-visible style. */
+  --swt-ring:
+    0 0 0 var(--swt-ring-1) var(--orvain-color-overlay-soft),
+    inset 0 0 0 99px var(--orvain-color-overlay-soft); /* switchToggle.focusRing.off */
+  --swt-focus-outline: var(--orvain-switch-toggle-focus-outline-grey, #070707); /* switchToggle.focusOutline.grey */
+
+  position: relative;                    /* anchors the 24×24 hit area */
+  display: inline-flex;
+  vertical-align: middle;                /* baseline comes from the thumb; avoids a drop while pressed */
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  width:  var(--swt-w);
+  height: var(--swt-h);
+  padding: calc(var(--swt-pad) - 1px);   /* Figma padding includes the 1px stroke */
+  border: 1px solid var(--swt-track-border);
+  border-radius: 999px;                  /* Figma corner radius = Full */
+
+  background-color: var(--swt-track-bg);
+  color: var(--swt-thumb-fg);            /* inherited by glyph (currentColor) */
+
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  /* The track colour fades as the thumb slides across. */
+  transition:
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    padding var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* Invisible hit area — at least 24×24 at every size (WCAG 2.5.8). */
+.root::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width:  max(100%, 24px);
+  height: max(100%, 24px);
+  transform: translate(-50%, -50%);
+}
+
+/* ── Size axis — `size` prop via [data-size] (default md).
+      --swt-thumb is the OFF thumb; checked / pressed rules below
+      resolve the ON and pressed-ON sizes. ──────────────────────────── */
+
+.root:where([data-size='md']) {
+  --swt-w:         44px;                 /* switchToggle.geometry.medium.width */
+  --swt-h:         24px;                 /* switchToggle.geometry.medium.height */
+  --swt-pad:       3px;                  /* switchToggle.geometry.medium.padding */
+  --swt-thumb:     16px;                 /* switchToggle.geometry.medium.thumbOff */
+  --swt-glyph-pad: 4px;                  /* switchToggle.geometry.medium.glyphPadding */
+  --swt-ring-1:    3px;                  /* Figma halo: 12.5% / 25% of track height */
+  --swt-ring-2:    6px;
+}
+
+.root:where([data-size='sm']) {
+  --swt-w:         37px;                 /* switchToggle.geometry.small.width */
+  --swt-h:         20px;                 /* switchToggle.geometry.small.height */
+  --swt-pad:       2px;                  /* switchToggle.geometry.small.padding */
+  --swt-thumb:     16px;                 /* switchToggle.geometry.small.thumb */
+  --swt-glyph-pad: 4px;                  /* switchToggle.geometry.small.glyphPadding */
+  --swt-ring-1:    2.5px;
+  --swt-ring-2:    5px;
+}
+
+.root:where([data-size='xs']) {
+  --swt-w:         29px;                 /* switchToggle.geometry.xSmall.width */
+  --swt-h:         16px;                 /* switchToggle.geometry.xSmall.height */
+  --swt-pad:       2px;                  /* switchToggle.geometry.xSmall.padding */
+  --swt-thumb:     12px;                 /* switchToggle.geometry.xSmall.thumb */
+  --swt-glyph-pad: 3px;                  /* switchToggle.geometry.xSmall.glyphPadding */
+  --swt-ring-1:    2px;
+  --swt-ring-2:    4px;
+}
+
+/* Medium + icon, OFF: thumb fills the track height (Figma 18 at 3,3). */
+.root:where([data-size='md'][data-icon]:not(.checked)) {
+  --swt-thumb: 18px;
+}
+
+/* Medium only: the ON thumb grows 16 → 18px. */
+.root:where([data-size='md'].checked) {
+  --swt-thumb: 18px;                     /* switchToggle.geometry.medium.thumbOn */
+}
+
+/* ── Checked + intent axis (drives track bg + thumb glyph colour +
+      ring colour). Wrapped in :where() to keep specificity 0-0-0. ── */
+
+.root:where(.checked.intentGrey) {
+  --swt-track-bg: var(--orvain-color-surface-dark);               /* switchToggle.track.grey.default.bg */
+  --swt-thumb-fg: var(--orvain-color-content-disabled);               /* switchToggle.thumb.fgOnGrey (Figma Icons/check on grey) */
+  --swt-thumb-bg: var(--orvain-color-content-on-solid);               /* thumb on Surface/Dark: #fff light, #070707 dark (track inverts) */
+  --swt-ring:
+    0 0 0 var(--swt-ring-1) var(--orvain-switch-toggle-state-ring-grey-inner),
+    0 0 0 var(--swt-ring-2) var(--orvain-color-overlay-soft),
+    inset 0 0 0 99px var(--orvain-color-overlay-soft); /* switchToggle.focusRing.grey */
+}
+
+.root:where(.checked.intentBrand) {
+  --swt-track-bg: var(--orvain-color-brand-surface-base);               /* switchToggle.track.brand.default.bg */
+  --swt-thumb-fg: var(--orvain-color-brand-surface-base);               /* switchToggle.thumb.fgOnBrand: the track colour (#005cf8 in both themes) */
+  --swt-ring:
+    0 0 0 var(--swt-ring-1) var(--orvain-switch-toggle-state-ring-brand-inner),
+    0 0 0 var(--swt-ring-2) var(--orvain-switch-toggle-state-ring-brand-outer),
+    inset 0 0 0 99px var(--orvain-switch-toggle-state-ring-brand-inner); /* switchToggle.focusRing.brand */
+}
+
+/* ── Hover. Same :where() neutralisation so .disabled still wins. ── */
+
+.root:where(.checked.intentGrey:hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-surface-inverse);               /* switchToggle.track.grey.hover.bg */
+}
+
+.root:where(.checked.intentBrand:hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-brand-surface-hover);               /* switchToggle.track.brand.hover.bg */
+}
+
+/* Pressed ON keeps the resting colour (Figma State=Active); only the thumb
+   shrinks. Same specificity as hover, so these must stay after it. */
+.root:where(.checked.intentGrey:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-surface-dark);
+}
+
+.root:where(.checked.intentBrand:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-brand-surface-base);
+}
+
+/* Rings + off + hover: track darkens to #cbcbcb under the ring tint (Figma).
+   Not while pressed: the pressed off cell returns to #f2f2f2. */
+.root:where(.rings:hover:not(:active):not(.checked):not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-surface-soft);
+}
+
+/* Off + no rings: Figma draws hover/pressed identical to rest, so the pointer got no
+   feedback (approved proposal). Hover reuses the system border grey, pressed the
+   rings-off hover grey. Must stay after the base .root rule. */
+.root:where(:not(.checked):not(.rings):hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-border-default);
+}
+
+.root:where(:not(.checked):not(.rings):active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-surface-soft);
+}
+
+/* ── Pressed. When ON, padding grows by 1px (thumb shrinks). When OFF,
+      no visual delta (Figma matches the default). ─────────────────── */
+
+.root:where([data-size='md'].checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-pad:   4px;                      /* switchToggle.geometry.medium.paddingPressed */
+  --swt-thumb: 16px;                     /* switchToggle.geometry.medium.thumbPressed */
+}
+
+.root:where([data-size='sm'].checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-pad:   3px;                      /* switchToggle.geometry.small.paddingPressed */
+  --swt-thumb: 14px;                     /* switchToggle.geometry.small.thumbPressed */
+}
+
+.root:where([data-size='xs'].checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-pad:   3px;                      /* switchToggle.geometry.xSmall.paddingPressed */
+  --swt-thumb: 10px;                     /* switchToggle.geometry.xSmall.thumbPressed */
+}
+
+/* The whole switch gives a little while pressed, from itself or from its
+   label, and settles back on release. */
+.root:active:not(:disabled):not(.disabled):not(.readOnly) {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* ── Rings + focus-visible. Figma's Rings look (halo around the track
+      plus a tint over it) doubles as the focus style; focus adds a 2px
+      outline so it passes 3:1 on white even in the Off state. ─────── */
+
+/* The outline follows the intent, like the buttons: neutral for Grey,
+   brand for Brand, whether the switch is on or off. */
+.root:where([data-intent='brand']) {
+  --swt-focus-outline: var(--orvain-switch-toggle-focus-outline-brand, #1a6ef8); /* switchToggle.focusOutline.brand */
+}
+
+.root:where(.rings),
+.root:where(:focus-visible) {
+  box-shadow: var(--swt-ring);
+}
+
+.root:where(:focus-visible) {
+  outline: 2px solid var(--swt-focus-outline);
+  outline-offset: 2px;
+}
+
+/* ── Disabled / read-only. Bare class (0-1-0) — wins over every
+      :where() rule. Read-only looks disabled (Figma) but stays
+      focusable and keeps the default cursor. ─────────────────────── */
+
+.root:disabled,
+.root.disabled {
+  cursor: not-allowed;
+}
+
+.root.readOnly {
+  cursor: default;
+}
+
+/* OFF + disabled: solid white track, grey border, grey thumb, no shadow.
+   No opacity fallback — Figma uses solid tokens here. */
+.root:disabled:not(.checked),
+.root.disabled:not(.checked),
+.root.readOnly:not(.checked) {
+  --swt-track-bg:     var(--orvain-color-surface-light);           /* switchToggle.track.off.disabled.bg */
+  --swt-track-border: var(--orvain-color-border-subtle);           /* switchToggle.track.off.disabled.border */
+  --swt-thumb-bg:     var(--orvain-color-surface-subtle);           /* switchToggle.thumb.bgDisabledOff */
+  --swt-thumb-fg:     var(--orvain-color-content-disabled);           /* switchToggle.thumb.fgDisabled */
+  --swt-thumb-shadow: none;
+}
+
+/* ON + disabled: track keeps colour; whole pill drops to opacity 0.2
+   (this matches Figma's explicit opacity-20 on the checked-disabled
+   variants — solid token substitution would not match the rendered
+   compositing of thumb-over-track). */
+.root:disabled.checked,
+.root.disabled.checked {
+  opacity: 0.2;                         /* switchToggle.track.disabledOnOpacity */
+}
+
+/* ON + read-only: Figma draws a flat, full-opacity track (no 0.2 fade, so
+   the focus outline is not faded either). Grey default, brand override. */
+.root.readOnly.checked {
+  --swt-track-bg:     var(--orvain-switch-toggle-state-read-only-on-grey);           /* Figma read-only on, grey */
+  --swt-thumb-fg:     var(--orvain-switch-toggle-state-read-only-on-grey);
+  --swt-thumb-shadow: none;
+}
+
+.root.readOnly.checked.intentBrand {
+  --swt-track-bg: var(--orvain-switch-toggle-state-read-only-on-brand);               /* Figma read-only on, brand */
+  --swt-thumb-fg: var(--orvain-switch-toggle-state-read-only-on-brand);
+}
+
+/* ── Thumb. Owned by this component (no SwitchCheckIndicator reuse — sizes
+      don't align, and we need conditional glyph rendering). Slides from
+      the content-box start to the end via transform. ──────────────── */
+
+.thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  width:  var(--swt-thumb);
+  height: var(--swt-thumb);
+  padding: var(--swt-glyph-pad, 4px);    /* Figma icon padding inside the thumb */
+  border-radius: 50%;
+  background-color: var(--swt-thumb-bg);
+  box-shadow: var(--swt-thumb-shadow);
+  line-height: 0;                        /* avoid extra height from SVG baseline */
+  transform: translateX(0);
+
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring),
+    width var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    height var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root.checked .thumb {
+  transform: translateX(calc(var(--swt-w) - 2 * var(--swt-pad) - var(--swt-thumb)));
+}
+
+.glyph {
+  display: block;
+  width:  100%;
+  height: 100%;
+}
+
+/* Keep the 0.533px line at every glyph size (Figma). */
+.glyph path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Don't rely only on the global reset: no slide for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .thumb {
+    transition: none;
+  }
+
+  .root:active {
+    scale: none;
+  }
+}
+
+/* Off tint (opt-in, website settings rows): the unchecked track is the brand
+   colour at 20% (35% on hover) instead of grey. */
+.root.offTint:not(.checked):not(:disabled):not(.disabled):not(.readOnly) {
+  --swt-track-bg: color-mix(in srgb, var(--orvain-color-brand-surface-base) 20%, transparent); /* Brand/Surface/Base @ 20% */
+}
+.root.offTint:not(.checked):not(:disabled):not(.disabled):not(.readOnly):hover {
+  --swt-track-bg: color-mix(in srgb, var(--orvain-color-brand-surface-base) 35%, transparent); /* Brand/Surface/Base @ 35% */
+}

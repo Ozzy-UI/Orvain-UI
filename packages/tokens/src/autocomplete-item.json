@@ -1,0 +1,135 @@
+{
+    "autoCompleteItem": {
+        "geometry": {
+            "width": {
+                "value": "326",
+                "type": "dimension",
+                "description": "Figma — reference suggestion width; the item itself stretches to 100% of its listbox container."
+            },
+            "height": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — fixed outer height when Pill=No (content vertically centred, overflow clipped)."
+            },
+            "radius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — corner radius (Pill=No)."
+            },
+            "radiusPill": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --full — full radius when Pill=Yes."
+            },
+            "paddingBlock": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — block padding (Pill=No)."
+            },
+            "paddingInline": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — inline padding (Pill=No)."
+            },
+            "paddingBlockPill": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — block padding (Pill=Yes; height grows with content to 56px)."
+            },
+            "paddingInlinePill": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma --md-20 — inline padding (Pill=Yes)."
+            },
+            "gap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between the leading icon and the text."
+            },
+            "gapText": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between the inline label segments."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px stroke (always on for Grey Outline; added on Focused for Grey Fill)."
+            },
+            "iconSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — leading glyph slot."
+            }
+        },
+        "color": {
+            "surfaceDefault": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Default / Focused surface."
+            },
+            "surfaceHover": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Hover surface overlay."
+            },
+            "surfacePressed": {
+                "value": "rgba(7, 7, 7, 0.08)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Soft — Clicked/Pressed surface overlay."
+            },
+            "borderOutline": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Grey Outline stroke (Default / Hover / Pressed)."
+            },
+            "borderFocused": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Border/Focused — Focused stroke (also the focus-visible ring colour)."
+            },
+            "labelActive": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — the highlighted (priority) label segment."
+            },
+            "labelMuted": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — the non-priority label segments."
+            },
+            "icon": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — leading icon glyph."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-md-Medium/Font."
+            },
+            "labelSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size."
+            },
+            "labelWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-md-Medium/Weight = Medium."
+            },
+            "labelTracking": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma label letter-spacing (-1.5%)."
+            },
+            "lineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium Medium lineHeight."
+            }
+        }
+    }
+}

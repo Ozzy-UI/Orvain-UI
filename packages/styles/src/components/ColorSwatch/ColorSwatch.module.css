@@ -1,0 +1,179 @@
+/* ============================================================
+   ColorSwatch — CSS Module
+   Sourced from Figma "Color Dots [1.0]" (node 4939:9649).
+
+   10 Figma colours + the website swatch ramp × { Default, Hover, Selected, Disabled }.
+
+   Look = orvain.dev colour pickers (website match, design-approved; Figma
+   draws a 16px disc that shrinks on hover and a 12px disc when selected):
+   - Default  → the disc fills the box (24px, or 32px with size="lg") with a
+                1px inset hairline (colorDots.hairline) so light swatches read.
+   - Hover    → disc scales to 110% (active 95%).
+   - Selected → full disc + 2px white gap + 2px ring in the swatch's own colour.
+   - Disabled → flat #f2f2f2 disc, no ring (colour-independent).
+
+   State machine (driven by the native <input type="radio">):
+   - Selected ← :checked
+   - Hover    ← :hover (only on the unselected, enabled dot)
+   - Disabled ← :disabled
+   - Colour   ← .colorXxx modifier on .root (overrides --cmp-fill)
+
+   Specificity strategy (figma.md Step 4a):
+   - Variant/state selectors are wrapped in :where(...) → 0-0-0, so the final
+     .disabled override (last by source order) wins without !important.
+   - Colour modifiers and disabled write to different elements (.root vs .dot),
+     so .dot's own --cmp-fill always beats the inherited colour value.
+   ============================================================ */
+
+.root {
+  /* Geometry. */
+  --cmp-size: 24px; /* colorDots.geometry.size */
+  --cmp-dot-size: var(--cmp-size); /* website match: the disc fills the box */
+  --cmp-scale: 1;
+
+  /* Colour (defaults to Gray — overridden by .colorXxx). */
+  --cmp-fill: #6d6d6d; /* colorDots.color.gray.fill — Grey/700 */
+
+  /* White gap between disc and outer ring (Selected). */
+  --cmp-gap: var(--orvain-color-focus-gap); /* colorDots.gap — Neutrals/Surface/Clear */
+
+  /* Default: 1px inset hairline (website match) so light swatches read on white. */
+  --cmp-ring: inset 0 0 0 1px var(--orvain-color-dots-hairline);
+
+  position: relative;
+  display: inline-flex;
+  width: var(--cmp-size);
+  height: var(--cmp-size);
+  flex-shrink: 0;
+  vertical-align: middle;
+  border-radius: 50%;
+  isolation: isolate;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native input fills the root and captures clicks + keyboard; the visual disc
+   sits on top with pointer-events: none, so the input toggles on click/Space. */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border-radius: 50%;
+  cursor: inherit;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.dot {
+  position: absolute;
+  inset: 0;
+  margin: auto; /* centres the disc within the box */
+  width: var(--cmp-dot-size);
+  height: var(--cmp-dot-size);
+  border-radius: 50%;
+  background: var(--cmp-fill);
+  box-shadow: var(--cmp-ring);
+  transform: scale(var(--cmp-scale));
+  pointer-events: none;
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot { transition: none; }
+}
+
+/* size="lg": 32px swatch (website colour pickers). */
+.sizeLg {
+  --cmp-size: calc(var(--orvain-color-dots-size-lg) * 1px); /* colorDots.sizeLg */
+}
+
+/* ── Per-colour fills + Selected outer-ring colours ──────────
+   Plain class selectors (0-1-0) — equal specificity to .root, so source
+   order (declared after .root) makes the colour win. These write to .root;
+   the disabled override writes to .dot (a different element), so .dot's own
+   --cmp-fill still beats the inherited colour without a specificity battle. */
+.colorGray {
+  --cmp-fill: #6d6d6d; /* Grey/700 */
+}
+.colorBlue {
+  --cmp-fill: #005cf8; /* Blue/700 */
+}
+.colorOrange {
+  --cmp-fill: #ff9000; /* Orange/700 */
+}
+.colorRed {
+  --cmp-fill: #ec0d33; /* Red/700 */
+}
+.colorGreen {
+  --cmp-fill: #2ed714; /* Green/700 */
+}
+.colorYellow {
+  --cmp-fill: #fdda2a; /* Yellow/600 */
+}
+.colorPurple {
+  --cmp-fill: #9b49dd; /* Purple/600 */
+}
+.colorSky {
+  --cmp-fill: #47c2ff; /* Sky (raw) */
+}
+.colorPink {
+  --cmp-fill: #dd49d5; /* Pink/600 */
+}
+.colorTeal {
+  --cmp-fill: #22d3bb; /* Teal (raw) */
+}
+/* Website-match swatch ramp (orvain.dev Choose / Change colour). */
+.colorBlue50 { --cmp-fill: var(--orvain-color-dots-color-blue50-fill); }
+.colorBlue100 { --cmp-fill: var(--orvain-color-dots-color-blue100-fill); }
+.colorBlue300 { --cmp-fill: var(--orvain-color-dots-color-blue300-fill); }
+.colorBlue600 { --cmp-fill: var(--orvain-color-dots-color-blue600-fill); }
+.colorBlue800 { --cmp-fill: var(--orvain-color-dots-color-blue800-fill); }
+.colorNavy { --cmp-fill: var(--orvain-color-dots-color-navy-fill); }
+.colorBlack { --cmp-fill: var(--orvain-color-dots-color-black-fill); }
+
+/* ── Hover (only unselected + enabled): disc grows to 110%, 95% while pressed ── */
+.input:where(:hover:not(:checked):not(:disabled)) ~ .dot {
+  --cmp-scale: 1.1;
+}
+.input:where(:active:not(:checked):not(:disabled)) ~ .dot {
+  --cmp-scale: 0.95;
+}
+
+/* ── Selected (:checked): full disc + 2px white gap + 2px ring in its own colour ── */
+.input:where(:checked:not(:disabled)) ~ .dot {
+  --cmp-ring:
+    0 0 0 2px var(--cmp-gap), /* colorDots.geometry.gapRingWidth */
+    0 0 0 4px var(--cmp-fill); /* website match: 2px ring in the swatch colour */
+}
+
+/* ── Focus-visible ring (a11y, role-implied — no Figma variant) ── */
+.root:has(.input:focus-visible) {
+  /* System focus colour — rgba(7,7,7,.2) was 1.6:1 on white (WCAG 1.4.11). */
+  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8); /* colorDots.focusRing */
+  outline-offset: 2px;
+}
+.root:has(.input:checked:focus-visible) {
+  outline-offset: 6px; /* clears the 4px selected ring */
+}
+
+/* ── Disabled (placed LAST so source order wins) ─────────────
+   Flat #f2f2f2 disc, no ring, colour-independent — matches the single
+   Figma Disabled variant (collapses Selected+Disabled to this look too). */
+.input:disabled ~ .dot {
+  --cmp-fill: var(--orvain-color-surface-disabled); /* colorDots.disabled — Neutrals/Surface/Disabled */
+  --cmp-ring: 0 0 transparent;
+}
+
+.root:has(.input:disabled) {
+  cursor: not-allowed;
+}

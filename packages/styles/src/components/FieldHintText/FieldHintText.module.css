@@ -1,0 +1,86 @@
+/* ============================================================
+   FieldHintText — Figma "Footer Hint Text [1.0]" (4991:29510)
+   Composition: [glyph] · hint text · info text (right-aligned)
+   State (Figma):  default  — 16px glyph #8F8F8F, text #6D6D6D
+                   error    — 20px glyph #2A2A2A, text #EC0D33
+                   disabled — 20px glyph #2A2A2A, text + info #CBCBCB
+                   success  — code-only (Input): glyph + text #229A14
+   The glyph colours are what Figma renders (4991:29512 / 4991:29517
+   export Neutrals/Content/Primary #2A2A2A, not red / grey).
+   States only override custom properties on .root.
+   ============================================================ */
+
+.root {
+  --hint-text:      var(--orvain-color-content-secondary, #6d6d6d); /* Neutrals/Content/Secondary */
+  --hint-info:      var(--orvain-color-content-secondary, #6d6d6d); /* Neutrals/Content/Secondary */
+  --hint-icon:      var(--orvain-color-content-subtle); /* Neutrals/Content/Muted */
+  --hint-icon-size: 16px;    /* Icons/info-circle — State=Default */
+
+  display: flex;
+  align-items: center;
+  gap: 6px; /* TextField/Content Spacing-Footer */
+  min-width: 0;
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif); /* TypeScale/Footnote/Font */
+}
+
+.error {
+  --hint-text:      var(--orvain-color-error-content-default); /* Error/Content/Default, darkened for 4.5:1 */
+  --hint-icon:      var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary — Figma 4991:29512 */
+  --hint-icon-size: 20px;    /* Icons/info-circle — State=Error */
+}
+
+.disabled {
+  --hint-text:      var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
+  --hint-info:      var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
+  --hint-icon:      var(--orvain-color-content-primary, #2a2a2a);  /* Neutrals/Content/Primary — Figma 4991:29517 */
+  --hint-icon-size: 20px;    /* Icons/info-circle — State=Disabled */
+}
+
+/* Code-only state kept for Input's `state="success"` (not in Figma). */
+.success {
+  --hint-text: var(--orvain-color-success-content-default); /* Success/Content/Default, darkened for 4.5:1 */
+  --hint-icon: var(--orvain-color-success-border-focused); /* Success/Content/Default */
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  width: var(--hint-icon-size);
+  height: var(--hint-icon-size);
+  color: var(--hint-icon);
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.text,
+.info {
+  margin: 0;
+  font-size: 12px;   /* TypeScale/Footnote/Size */
+  font-weight: 500;  /* TypeScale/Footnote/Weight Medium */
+  line-height: 1.5;  /* Help Text/Footnote */
+  letter-spacing: 0; /* Help Text/Footnote */
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Long hints wrap inside the row instead of overflowing it. */
+.text {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--hint-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Right-aligned info text keeps its width and takes the remaining space. */
+.info {
+  flex: 1 0 auto;
+  text-align: right;
+  color: var(--hint-info);
+  white-space: nowrap;
+}

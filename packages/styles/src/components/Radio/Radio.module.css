@@ -1,0 +1,413 @@
+/* ============================================================
+   Radio — CSS Module
+   Sourced from Figma "Radio [1.0]" (node 4888:9837).
+
+   Geometry:
+   - 20×20 layout box (root). The native input overhangs it by
+     2px per side → 24×24 hit area (WCAG 2.5.8) without changing
+     the 20×20 layout.
+   - 16×16 visible circle (.box), inset 10% of root. Its stroke is
+     an INSET box-shadow (--cmp-bw / --cmp-bc), drawn inside like
+     Figma — Chrome snaps a 1.5px border to 1px, a shadow keeps it.
+   - 13×13 elevated inner disc (.inner), 65% of root, centred with
+     a transform — an inset of 17.5% (3.5px) gets snapped 0.5px
+     off-centre. Shown when [data-shadow="true"] AND Resting
+     (!checked); on Disabled it becomes the raised #f2f2f2 disc.
+   - 10×10 floating dot (.dot), inset 25% — shown only when
+     [data-shadow="true"] AND :checked. The dot (like .inner)
+     carries the drop shadow; the outer .box never does.
+   - Active=Yes + Shadow=No renders as a hollow 3px ring — the
+     centre stays the resting background colour, NOT a filled dot.
+   - overflow stays visible: Figma clips the 32px soft shadow to
+     the 20×20 frame, which reads as a faint square on tinted
+     surfaces (QA review) — code lets it fade out.
+
+   State machine (driven by the native <input>):
+   - Active         ← :checked
+   - Hover/Focused  ← :hover / :focus-visible on the input
+   - Disabled       ← :disabled on the input
+   - Brand          ← data-brand="true" on the root
+   - Shadow         ← data-shadow="true" on the root
+
+   Specificity strategy:
+   - Variants override CSS custom properties on .root.
+   - Wrapping variant selectors with :where(...) flattens
+     specificity to 0-0-0 so the final :disabled override
+     (placed last by source order) wins without !important
+     — matches figma.md Step 4(a).
+   ============================================================ */
+
+.root {
+  /* Geometry tokens (Figma). */
+  --cmp-size: 20px;
+  --cmp-radius: 50%; /* Figma "Full" = 999 — radio is fully rounded */
+
+  /* Outer (16×16) — defaults match Figma Brand?=No / Resting / Default / Shadow=No. */
+  --cmp-bg: var(--orvain-color-surface-light);  /* neutrals/surface/clear */
+  --cmp-bw: 1.5px;    /* Figma Border/1-&-half — inside stroke width */
+  --cmp-bc: var(--orvain-color-border-default);  /* neutrals/border/default */
+  --cmp-ring: 0 0 transparent;
+
+  /* Inner elevated disc (13×13) — hidden by default. */
+  --cmp-inner-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
+  --cmp-inner-display: none;
+  --cmp-inner-shadow: 0 4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent), 0 -4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent); /* Normal Shadows/Default */
+
+  /* Floating dot (10×10) — hidden by default. Only :checked + Shadow=Yes shows it. */
+  --cmp-dot-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
+  --cmp-dot-display: none;
+  --cmp-dot-shadow: 0 4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent), 0 -4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent); /* Normal Shadows/Default */
+
+  position: relative;
+  display: inline-flex;
+  width: var(--cmp-size);
+  height: var(--cmp-size);
+  flex-shrink: 0;
+  vertical-align: middle;
+  isolation: isolate;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  overflow: visible;
+}
+
+/* Native input overhangs the root by 2px per side (24×24 hit area) and
+   captures clicks; the visual overlays sit on top with pointer-events: none,
+   so the input naturally toggles on click/Space. */
+.input {
+  position: absolute;
+  inset: -2px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: inherit;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.box {
+  position: absolute;
+  inset: 10%; /* 2px of 20 → 16×16 centred */
+  border-radius: var(--cmp-radius);
+  background: var(--cmp-bg);
+  border: 0;
+  /* Inside stroke + optional focus ring. */
+  box-shadow: inset 0 0 0 var(--cmp-bw) var(--cmp-bc), var(--cmp-ring);
+  box-sizing: border-box;
+  pointer-events: none;
+  /* The stroke thickening into the selected ring is the radio's check. */
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 65%;  /* 13px of 20 */
+  height: 65%;
+  transform: translate(-50%, -50%); /* centred and anti-aliased like Figma */
+  border-radius: var(--cmp-radius);
+  background: var(--cmp-inner-bg);
+  box-shadow: var(--cmp-inner-shadow);
+  display: var(--cmp-inner-display);
+  pointer-events: none;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.dot {
+  position: absolute;
+  inset: 25%; /* 5px of 20 → 10×10 centred */
+  border-radius: var(--cmp-radius);
+  background: var(--cmp-dot-bg);
+  box-shadow: var(--cmp-dot-shadow);
+  display: var(--cmp-dot-display);
+  pointer-events: none;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  /* Replays each time the dot is shown (it is display: none otherwise). */
+  animation: radio-dot-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
+}
+
+@keyframes radio-dot-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* The control gives a little while pressed, from its own box or from its
+   label, and settles back on release. */
+.root {
+  transition: scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root:has(> .input:active:not(:disabled)) {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+
+  .root:has(> .input:active:not(:disabled)) {
+    scale: none;
+  }
+}
+
+/* ── State overrides ─────────────────────────────────────────
+   All variant selectors are wrapped in :where(...) so they keep
+   specificity 0-0-0 — source order then determines the winner. */
+
+/* Resting / Hover (neutral). */
+.input:where(:hover:not(:checked):not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-overlay-light); /* matches Checkbox hover tint */
+}
+
+/* Resting / Focused (neutral). Translucent stroke + white gap + 1px neutral ring. */
+.input:where(:focus-visible:not(:checked):not(:disabled)) ~ .box {
+  --cmp-bc: var(--orvain-color-border-focused); /* neutrals/border/focused */
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-surface-light),           /* neutrals/surface/clear (white gap) */
+    0 0 0 2px var(--orvain-color-border-focused); /* neutrals/border/focused */
+}
+
+/* Active / Default (neutral) — hollow 3px ring, centre stays the resting bg (NOT filled). */
+.input:where(:checked:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear — ring centre stays visible */
+  --cmp-bw: 3px;     /* Figma border-3 */
+  --cmp-bc: var(--orvain-color-content-primary); /* neutrals/content/primary */
+}
+
+/* Active / Hover (neutral). */
+.input:where(:hover:checked:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
+  --cmp-bw: 3px;
+  --cmp-bc: var(--orvain-color-content-inverse); /* neutrals/content/inverse */
+}
+
+/* Active / Focused (neutral) — same ring + white gap + outer ring (additive). */
+.input:where(:focus-visible:checked:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-bw: 3px;
+  --cmp-bc: var(--orvain-color-surface-dark);
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-border-focused); /* neutrals/border/focused */
+}
+
+/* ── Brand palette ───────────────────────────────────────────
+   Brand only differs from neutral on Active states (ring + fill colours)
+   and the focus ring colour on Resting+Focused. */
+
+.root[data-brand='true']
+  .input:where(:focus-visible:not(:checked):not(:disabled))
+  ~ .box {
+  /* Resting + Focused (brand): translucent neutral stroke, white gap, brand-blue outer ring. */
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+.root[data-brand='true']
+  .input:where(:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-bw: 3px;
+  --cmp-bc: var(--orvain-color-brand-border-default); /* brand/border/default */
+}
+
+.root[data-brand='true']
+  .input:where(:hover:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-clear, #ebf2ff); /* brand/surface/clear */
+  --cmp-bw: 3px;
+  --cmp-bc: var(--orvain-color-brand-surface-hover); /* brand/border/dark */
+}
+
+.root[data-brand='true']
+  .input:where(:focus-visible:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-bw: 3px;
+  --cmp-bc: var(--orvain-color-brand-border-default);
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+/* ── Shadow variant (elevated disc / floating dot) ───────────
+   - Resting + Shadow=Yes: outer bg recolours, 13×13 inner disc is shown
+     (colour follows hover), no stroke on the outer circle.
+   - Active + Shadow=Yes: outer becomes a SOLID fill (no stroke, no ring),
+     and a 10×10 floating dot appears in its place — this is a different
+     technique from Active+Shadow=No's hollow ring. */
+
+.root[data-shadow='true']
+  .input:where(:not(:checked):not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
+  --cmp-bw: 0px;
+}
+
+.root[data-shadow='true']
+  .input:where(:not(:checked):not(:disabled))
+  ~ .inner {
+  --cmp-inner-display: block;
+  --cmp-inner-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
+}
+
+.root[data-shadow='true']
+  .input:where(:hover:not(:checked):not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-soft); /* neutrals/surface/soft */
+}
+
+.root[data-shadow='true']
+  .input:where(:hover:not(:checked):not(:disabled))
+  ~ .inner {
+  --cmp-inner-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
+}
+
+.root[data-shadow='true']
+  .input:where(:focus-visible:not(:checked):not(:disabled))
+  ~ .box {
+  /* Neutral shadow+resting+focused: subtle bg + standard 2-layer neutral ring. */
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-bw: 0px;
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-border-focused);
+}
+
+.root[data-brand='true'][data-shadow='true']
+  .input:where(:focus-visible:not(:checked):not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-bw: 0px;
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+/* Active + Shadow=Yes (neutral) — solid fill, no stroke/ring; dot carries the shadow. */
+.root[data-shadow='true']
+  .input:where(:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-dark); /* neutrals/surface/dark */
+  --cmp-bw: 0px;
+  --cmp-ring: 0 0 transparent;
+}
+
+.root[data-shadow='true']
+  .input:where(:checked:not(:disabled))
+  ~ .dot {
+  --cmp-dot-display: block;
+  --cmp-dot-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
+}
+
+.root[data-shadow='true']
+  .input:where(:hover:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-content-inverse); /* neutrals/content/inverse */
+}
+
+/* Active + Shadow=Yes + Focused — the full 16px disc stays solid; the 1px white
+   gap and 1px ring sit OUTSIDE it (20px overall), like Figma. */
+.root[data-shadow='true']
+  .input:where(:focus-visible:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-dark);
+  --cmp-bw: 0px;
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-border-focused); /* neutrals/border/focused */
+}
+
+/* Active + Shadow=Yes (brand) — the floating dot diverges to a light-blue fill on Hover only. */
+.root[data-brand='true'][data-shadow='true']
+  .input:where(:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-base); /* brand/primary/default */
+}
+
+.root[data-brand='true'][data-shadow='true']
+  .input:where(:hover:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-hover); /* brand/surface/strong */
+}
+
+.root[data-brand='true'][data-shadow='true']
+  .input:where(:hover:checked:not(:disabled))
+  ~ .dot {
+  --cmp-dot-bg: var(--orvain-color-brand-surface-clear, #ebf2ff); /* brand/surface/clear — diverges from the white dot used elsewhere */
+}
+
+.root[data-brand='true'][data-shadow='true']
+  .input:where(:focus-visible:checked:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-base);
+  --cmp-bw: 0px;
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+/* ── Disabled (placed LAST so source order wins) ─────────────
+   Flat #f2f2f2 surface, no ring; stroke collapses to disabled tone. */
+
+.input:disabled ~ .box {
+  --cmp-bg: var(--orvain-color-surface-disabled); /* neutrals/surface/disabled */
+  --cmp-bw: 1.5px;
+  --cmp-bc: var(--orvain-color-border-disabled); /* neutrals/border/disabled */
+  --cmp-ring: 0 0 transparent;
+}
+
+.input:disabled:checked ~ .box {
+  /* Active + Disabled + Shadow=No: collapse the 3px ring to disabled tone, centre stays white. */
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-bw: 3px;
+  --cmp-bc: var(--orvain-color-border-subtle);
+}
+
+.input:disabled ~ .inner {
+  --cmp-inner-display: none;
+}
+
+/* Resting + Disabled + Shadow=Yes: Figma keeps a raised #f2f2f2 disc on the
+   #f2f2f2 base, with a soft drop shadow (0 8px 10px rgba(7,7,7,.12)). */
+.root[data-shadow='true'] .input:disabled:not(:checked) ~ .box {
+  --cmp-bw: 0px;
+}
+
+.root[data-shadow='true'] .input:disabled:not(:checked) ~ .inner {
+  --cmp-inner-display: block;
+  --cmp-inner-bg: var(--orvain-color-surface-subtle);
+  --cmp-inner-shadow: 0 8px 10px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent);
+}
+
+.root[data-shadow='true'] .input:disabled:checked ~ .box {
+  /* Active + Disabled + Shadow=Yes: flat disabled fill, no stroke (matches the solid-fill technique). */
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-bw: 0px;
+}
+
+.root[data-shadow='true'] .input:disabled:checked ~ .dot {
+  --cmp-dot-display: block;
+  --cmp-dot-bg: var(--orvain-color-surface-light);
+  --cmp-dot-shadow: none; /* disabled floating dot loses its elevation */
+}
+
+.root:has(.input:disabled) {
+  cursor: not-allowed;
+}

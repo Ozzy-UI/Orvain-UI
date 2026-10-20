@@ -1,0 +1,311 @@
+/* ============================================================
+   Checkbox — CSS Module
+   Sourced from Figma "Checkbox [1.0]" (node 4885:35205).
+
+   Geometry:
+   - 20×20 outer slot (root); the invisible native input overhangs
+     it by 2px on every side → 24×24 click target (WCAG 2.5.8).
+   - 16×16 visible surface (.box), inset 10% of root.
+   - 13×13 elevated inner tile (.inner), inset 17.5% — shown
+     only when [data-shadow="true"] AND appearance=Resting AND
+     not disabled. Other appearances/states hide it.
+   - 12×12 icon bounding box (.iconWrapper), inset 20% — holds
+     the check (Active) or minus (Unspecified) glyph.
+
+   State machine (driven by the native <input>):
+   - Appearance     ← :checked / :indeterminate
+   - Hover/Focused  ← :hover / :focus-visible on the input
+   - Disabled       ← :disabled on the input
+   - Brand          ← data-brand="true" on the root
+   - Shadow         ← data-shadow="true" on the root
+   - Invalid        ← data-invalid="true" on the root (not in Figma)
+
+   Specificity strategy:
+   - Variants override CSS custom properties on .root (not bare
+     properties on .box / .inner / .iconWrapper). Wrapping with
+     :where(...) flattens variant specificity to 0-0-0 so the
+     final :disabled override block (placed last by source order)
+     wins without !important — matches `figma.md` Step 4(a).
+   ============================================================ */
+
+.root {
+  /* Geometry tokens (Figma). */
+  --cmp-size: 20px;
+  --cmp-radius: 4px; /* --xs */
+  --cmp-border-w: 1px;
+
+  /* Outer (16×16) — defaults match Figma Brand?=No / Resting / Default / Shadow=No. */
+  --cmp-bg: var(--orvain-color-surface-light);                       /* neutrals/surface/clear */
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-default); /* neutrals/border/default */
+  --cmp-ring: none;
+  --cmp-icon-color: var(--orvain-color-content-on-solid);               /* neutrals/content/on-solid (only visible when Active/Unspecified) */
+
+  /* Inner (13×13) — hidden by default. Only Resting + Shadow=Yes + !disabled shows it. */
+  --cmp-inner-bg: var(--orvain-color-surface-light);
+  --cmp-inner-shadow: 0 8px 10px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent); /* normal-shadows/soft */
+  --cmp-inner-display: none;
+
+  position: relative;
+  display: inline-flex;
+  width: var(--cmp-size);
+  height: var(--cmp-size);
+  flex-shrink: 0;
+  vertical-align: middle;
+  isolation: isolate;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native input covers the root and captures clicks; the visual overlays sit on
+   top with pointer-events: none, so the input naturally toggles on click/Space.
+   It overhangs the 20×20 slot by 2px per side → 24×24 hit area (WCAG 2.5.8)
+   while the drawn box stays 16×16. */
+.input {
+  position: absolute;
+  inset: -2px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: inherit;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.box {
+  position: absolute;
+  inset: 10%; /* 2px of 20 → 16×16 centred */
+  border-radius: var(--cmp-radius);
+  background: var(--cmp-bg);
+  border: var(--cmp-border);
+  box-shadow: var(--cmp-ring);
+  pointer-events: none;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.inner {
+  position: absolute;
+  inset: 17.5%; /* 3.5px of 20 → 13×13 centred */
+  border-radius: var(--cmp-radius);
+  background: var(--cmp-inner-bg);
+  box-shadow: var(--cmp-inner-shadow);
+  display: var(--cmp-inner-display);
+  pointer-events: none;
+}
+
+.iconWrapper {
+  position: absolute;
+  inset: 20%; /* 4px of 20 → 12×12 centred */
+  display: none; /* shown only when Active or Unspecified */
+  align-items: center;
+  justify-content: center;
+  color: var(--cmp-icon-color);
+  pointer-events: none;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.iconCheck,
+.iconMinus {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The mark pops in each time the box is checked (the wrapper is
+     display: none while unchecked, so this replays on every check). */
+  animation: checkbox-mark-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
+}
+
+@keyframes checkbox-mark-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* The control gives a little while pressed, from its own box or from its
+   label, and settles back on release. */
+.root {
+  transition: scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root:has(> .input:active:not(:disabled)) {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconCheck,
+  .iconMinus {
+    animation: none;
+  }
+
+  .root:has(> .input:active:not(:disabled)) {
+    scale: none;
+  }
+}
+
+/* ── State overrides ─────────────────────────────────────────
+   All variant selectors are wrapped in :where(...) so they keep
+   specificity 0-1-0 (matching plain .disabled) — source order
+   then determines the winner. */
+
+/* Resting / Hover (neutral) — :hover only counts when NOT checked / indeterminate. */
+.input:where(:hover:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-overlay-light); /* neutrals/overlays/light */
+}
+
+/* Resting / Focused (neutral). White gap + system #1A6EF8 ring (accessibility decision; was 1.6:1). */
+.input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-focused); /* neutrals/border/focused */
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-surface-light),                 /* neutrals/surface/clear (white gap) */
+    0 0 0 3px var(--orvain-color-brand-border-focused, #1a6ef8); /* system focus ring */
+}
+
+/* Active / Default (neutral). */
+.input:where(:checked:not(:disabled), :indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-strong); /* neutrals/surface/strong */
+  --cmp-border: none;
+}
+
+/* Active / Hover (neutral). */
+.input:where(:hover:checked:not(:disabled), :hover:indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-dark); /* neutrals/surface/dark */
+}
+
+/* Active / Focused (neutral) — distinct from Resting Focused:
+   bg darkens to inverse, white 1px gap + 2px neutral ring drawn outside the 16px fill. */
+.input:where(:focus-visible:checked:not(:disabled), :focus-visible:indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-inverse); /* neutrals/surface/inverse */
+  --cmp-border: none; /* white gap + ring are drawn outside the 16px fill */
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 3px var(--orvain-color-brand-border-focused, #1a6ef8); /* system focus ring */
+}
+
+/* ── Brand palette ───────────────────────────────────────────
+   Brand only differs from neutral on Active states (bg) and the
+   focus ring colour (brand/border/focused var(--orvain-color-brand-border-focused, #1a6ef8)). */
+
+.root[data-brand='true'] .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  /* Resting + Focused (brand): keep neutral default border, brand-blue outer ring. */
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-default);
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+/* Glyph on the brand fill: brand on-solid (stays #fff in dark; the neutral on-solid
+   flips to #070707 there, for the light Surface/Dark fill). Same #fff in light. */
+.root[data-brand='true'] {
+  --cmp-icon-color: var(--orvain-color-brand-content-on-solid);
+}
+
+.root[data-brand='true'] .input:where(:checked:not(:disabled), :indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-base); /* brand/primary/default */
+}
+
+.root[data-brand='true'] .input:where(:hover:checked:not(:disabled), :hover:indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-hover); /* brand/primary/hover */
+}
+
+.root[data-brand='true']
+  .input:where(:focus-visible:checked:not(:disabled), :focus-visible:indeterminate:not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-pressed); /* brand/primary/pressed */
+  --cmp-border: none;
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+/* ── Shadow variant (elevated tile) ──────────────────────────
+   The 13×13 inner white tile + drop shadow is shown only on
+   Resting (not Active / Unspecified) and only when not disabled.
+   When Resting + Shadow, the outer 16×16 also recolours. */
+
+.root[data-shadow='true'] .input:where(:not(:checked):not(:indeterminate):not(:disabled)) ~ .inner {
+  --cmp-inner-display: block;
+}
+
+.root[data-shadow='true'] .input:where(:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
+  --cmp-border: none;
+}
+
+.root[data-shadow='true']
+  .input:where(:hover:not(:checked):not(:indeterminate):not(:disabled))
+  ~ .box {
+  --cmp-bg: var(--orvain-color-surface-soft); /* neutrals/surface/soft */
+}
+
+.root[data-shadow='true']
+  .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled))
+  ~ .box {
+  /* Neutral shadow+resting+focused: subtle bg + standard 2-layer neutral ring. */
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-border: none;
+  --cmp-ring:
+    0 0 0 1px var(--orvain-color-focus-gap),
+    0 0 0 2px var(--orvain-color-border-focused);
+}
+
+.root[data-shadow='true'][data-brand='true']
+  .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled))
+  ~ .box {
+  /* Brand shadow+resting+focused (Figma diverges): subtle bg + 1px white inset border + single 1px brand ring. */
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-focus-gap);
+  --cmp-ring: 0 0 0 1px var(--orvain-color-brand-border-focused, #1a6ef8);
+}
+
+/* ── Invalid (error) ─────────────────────────────────────────
+   Not in Figma — QA review: required consent boxes need an error
+   state. Red Resting border (Error/Content/Default #ec0d33, as Input);
+   hover / focus / shadow keep their fills and rings. Placed after
+   the shadow block so source order wins at equal specificity. */
+
+.root[data-invalid='true'] .input:where(:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-error-content-default, #ec0d33);
+}
+
+/* ── Icon visibility ─────────────────────────────────────────
+   - Check  ← :checked AND NOT :indeterminate
+   - Minus  ← :indeterminate (overrides check) */
+
+.input:where(:checked, :indeterminate) ~ .iconWrapper {
+  display: flex;
+}
+
+.iconWrapper .iconCheck { display: none; }
+.iconWrapper .iconMinus { display: none; }
+
+.input:where(:checked:not(:indeterminate)) ~ .iconWrapper .iconCheck { display: block; }
+.input:where(:indeterminate) ~ .iconWrapper .iconMinus { display: block; }
+
+/* ── Disabled (placed LAST so source order wins) ─────────────
+   Flat #f2f2f2 surface + #cbcbcb glyph, no shadow, no ring. */
+
+.input:disabled ~ .box {
+  --cmp-bg: var(--orvain-color-surface-disabled); /* neutrals/surface/disabled */
+  --cmp-border: none;
+  --cmp-ring: none;
+}
+
+.input:disabled ~ .inner {
+  --cmp-inner-display: none;
+}
+
+.input:disabled ~ .iconWrapper {
+  --cmp-icon-color: var(--orvain-color-content-disabled); /* neutrals/content/disabled */
+}
+
+.root:has(.input:disabled) {
+  cursor: not-allowed;
+}

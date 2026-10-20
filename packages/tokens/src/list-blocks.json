@@ -1,0 +1,26 @@
+{
+  "listBlocks": {
+    "chip": {
+      "brand": {
+        "surface": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Brand icon chip fill (orvain.dev #ebf2ff)" },
+        "content": { "value": "{color.brand.content.default}", "type": "color", "description": "Brand icon chip glyph (#005cf8)" },
+        "ring":    { "value": "#d9e6ff", "type": "color", "description": "Brand icon chip 1px inset ring (orvain.dev, code-only)" }
+      },
+      "danger": {
+        "surface": { "value": "#fdeaea", "type": "color", "description": "Destructive icon chip fill (orvain.dev, code-only)" },
+        "content": { "value": "#d42f2f", "type": "color", "description": "Destructive icon chip glyph (orvain.dev, code-only)" },
+        "ring":    { "value": "#fad7d7", "type": "color", "description": "Destructive icon chip 1px inset ring (orvain.dev, code-only)" }
+      },
+      "success": {
+        "surface": { "value": "#e8f8e4", "type": "color", "description": "Success icon chip fill (orvain.dev, code-only)" },
+        "content": { "value": "#1c8c0c", "type": "color", "description": "Success icon chip glyph (orvain.dev, code-only)" },
+        "ring":    { "value": "#d3f0cc", "type": "color", "description": "Success icon chip 1px inset ring (orvain.dev, code-only)" }
+      }
+    },
+    "row": {
+      "dangerHover":   { "value": "rgba(212, 47, 47, 0.06)", "type": "color", "description": "Hover wash of a destructive list row (orvain.dev, code-only)" },
+      "dangerPressed": { "value": "rgba(212, 47, 47, 0.12)", "type": "color", "description": "Pressed wash of a destructive list row (orvain.dev, code-only)" }
+    },
+    "unreadHalo": { "value": "{color.brand.primary.300}", "type": "color", "description": "1px halo around the unread dot (orvain.dev Brand/Border/Focused, decorative)" }
+  }
+}

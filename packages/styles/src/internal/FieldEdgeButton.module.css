@@ -1,0 +1,148 @@
+/* ============================================================
+   FieldEdgeButton — an icon-only button inside a field box (Copy,
+   Show/Hide, Info, Clear, chevron, filter, "+"). Two shapes, chosen by
+   what Figma draws around the button at rest:
+
+   variant="segment" — the button has its own segment of the field,
+   split off by a divider (Share Link Copy, Combobox v2 chevron). Hover,
+   pressed, focus and the hit target fill that segment: full height,
+   flush to the field's edge, outer corners following the field's
+   radius, inner side straight up to the divider.
+     --field-edge-size       the Figma button box the glyph centres in (default 28px)
+     --field-edge-pad        field padding on that edge; the button absorbs it
+     --field-edge-gap        inner-side space the button also absorbs, e.g. the
+                             gap up to a divider (default 0)
+     --field-edge-pad-block  vertical field padding to absorb (default 0)
+     --field-edge-radius     field radius minus the field's border
+     --field-edge-radius-bottom  bottom outer corner, when it differs
+
+   variant="inline" — the button sits in the field's content with no
+   divider (Password eye, Search clear, Card info, Combobox v1/v3
+   chevrons, Chart header bar). Its states stay on its own frame: Figma's
+   28px icon-only Flat Button chip, radius Button/Radius/Radius-Box; pill
+   fields set the radius to full so the chip follows their shape.
+     --field-edge-size          chip size (default 28px)
+     --field-edge-box           the box the field lays the glyph out in, when
+                                smaller than the chip; the chip overhangs it
+                                evenly so the glyph doesn't move (default: size)
+     --field-edge-chip-radius   chip radius (default 12px)
+   An outlined button (Search, Autocomplete, toolbar filters) puts its
+   Figma box in a child marked `data-edge-box`, styled by the field; the
+   button then shrinks to that box and paints its states on it.
+
+   Hover and pressed washes come from the fieldEdgeButton tokens, so
+   fields don't set them. A segment takes a stronger step than a chip: at
+   the chip's 6% a whole segment barely changes.
+   ============================================================ */
+
+.button {
+  --_size: var(--field-edge-size, 28px);
+  --_bg: transparent;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: var(--_fill, var(--_bg));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.button > svg {
+  flex: none;
+}
+
+.button:hover:not(:disabled) {
+  --_bg: var(--orvain-field-edge-button-color-hover-bg, rgba(7, 7, 7, 0.06)); /* fieldEdgeButton.color.hoverBg */
+}
+
+.button:active:not(:disabled) {
+  --_bg: var(--orvain-field-edge-button-color-pressed-bg, rgba(7, 7, 7, 0.08)); /* fieldEdgeButton.color.pressedBg */
+}
+
+/* Inset, so the field's clipping and rounded edge never cut it off. */
+.button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+/* ── Segment ─────────────────────────────────────────────── */
+
+.segment {
+  --_pad-outer: var(--field-edge-pad, 12px);
+  --_pad-inner: var(--field-edge-gap, 0px);
+  --_pad-block: var(--field-edge-pad-block, 0px);
+  --_radius: var(--field-edge-radius, 15px);
+
+  align-self: stretch;
+  min-width: calc(var(--_size) + var(--_pad-inner) + var(--_pad-outer));
+  margin-block: calc(-1 * var(--_pad-block));
+  margin-inline: calc(-1 * var(--_pad-inner)) calc(-1 * var(--_pad-outer));
+  padding-inline: var(--_pad-inner) var(--_pad-outer);
+  border-radius: 0;
+  border-start-end-radius: var(--_radius);
+  border-end-end-radius: var(--field-edge-radius-bottom, var(--_radius));
+}
+
+.segment:hover:not(:disabled) {
+  --_bg: var(--orvain-field-edge-button-color-segment-hover-bg, rgba(7, 7, 7, 0.1)); /* fieldEdgeButton.color.segmentHoverBg */
+}
+
+.segment:active:not(:disabled) {
+  --_bg: var(--orvain-field-edge-button-color-segment-pressed-bg, rgba(7, 7, 7, 0.14)); /* fieldEdgeButton.color.segmentPressedBg */
+}
+
+.segment.start {
+  margin-inline: calc(-1 * var(--_pad-outer)) calc(-1 * var(--_pad-inner));
+  padding-inline: var(--_pad-outer) var(--_pad-inner);
+  border-radius: 0;
+  border-start-start-radius: var(--_radius);
+  border-end-start-radius: var(--field-edge-radius-bottom, var(--_radius));
+}
+
+/* ── Inline ──────────────────────────────────────────────── */
+
+.inline {
+  align-self: center;
+  width: var(--_size);
+  height: var(--_size);
+  margin: calc((var(--field-edge-box, var(--_size)) - var(--_size)) / 2);
+  border-radius: var(--field-edge-chip-radius, 12px); /* Button/Radius/Radius-Box */
+}
+
+/* Outlined: the field's box is the frame. */
+.inline:has(> [data-edge-box]) {
+  --_fill: transparent;
+
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+
+.inline:is(:hover, :active):not(:disabled) > [data-edge-box] {
+  background-image: linear-gradient(var(--_bg), var(--_bg));
+}
+
+.inline:has(> [data-edge-box]):focus-visible {
+  box-shadow: none;
+}
+
+.inline:focus-visible > [data-edge-box] {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: -2px;
+}

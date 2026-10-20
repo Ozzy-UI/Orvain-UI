@@ -1,0 +1,425 @@
+/* ============================================================
+   Tag — CSS Module
+   Sourced from Figma "Tag [1.0]" (node 4919:18106).
+
+   Variant axes (Figma):
+     • leadingType: none (Basic) | icon | avatar | country | logo
+     • state:       default | hover | selected | disabled
+     • appearance:  stroke | gray
+     • dismissible: false | true
+     • pill:        false | true
+
+   CSS architecture:
+     - Default-state custom properties live on `.root`.
+     - `.appearanceGray` overrides the default-state vars (Gray default).
+     - Live `:hover` (only when state="default") overrides the same vars
+       per appearance.
+     - Forced-state classes (`.stateHover`, `.stateSelected`,
+       `.stateDisabled`) are wrapped in `:where(...)` for the appearance
+       compound so specificity stays flat (0-1-0) and `.stateDisabled`
+       — declared last — wins by source order without `!important`.
+     - Motion (end of file): hover colours fade quickly, Selected
+       cross-fades a little slower, a selectable tag or × shrinks a
+       touch while pressed; nothing moves under reduced motion.
+   ============================================================ */
+
+.root {
+  /* Default state vars (Stroke Default — Figma). */
+  --tag-bg: var(--orvain-color-surface-light);            /* tag.color.stroke.default.bg — Neutrals/Surface/Clear */
+  --tag-border: var(--orvain-color-border-subtle);            /* tag.color.stroke.default.border — Neutrals/Border/Subtle */
+  --tag-text: var(--orvain-color-content-secondary);            /* tag.color.stroke.default.text — Neutrals/Content/Secondary */
+  --tag-sublabel: var(--orvain-color-content-muted-on-fill);            /* tag.color.subLabel — Neutrals/Content/Muted */
+  --tag-icon: var(--orvain-color-content-subtle);            /* tag.color.default.icon — Neutrals/Content/Muted */
+  --tag-dismiss:   currentColor;       /* tag.color.dismiss — follows the label unless a state overrides it */
+  --tag-radius:    6px;                /* tag.geometry.radius */
+  --tag-pad-inline-start: 8px;         /* tag.geometry.paddingInlineDefault */
+  --tag-pad-inline-end:   8px;         /* tag.geometry.paddingInlineDefault */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;                            /* tag.geometry.gapLeading */
+  /* Figma strokes sit INSIDE the box, CSS borders add to it — take the
+     1px border out of the padding so the tag is 26px tall like Figma. */
+  padding: calc(4px - 1px) calc(var(--tag-pad-inline-end) - 1px)
+           calc(4px - 1px) calc(var(--tag-pad-inline-start) - 1px);
+                                       /* tag.geometry.paddingBlock − borderWidth */
+  min-height: 26px;                    /* tag.geometry.minHeight */
+  max-width: 100%;                     /* long labels truncate instead of overflowing */
+  min-width: 0;
+  border-radius: var(--tag-radius);
+  border: 1px solid var(--tag-border); /* tag.geometry.borderWidth */
+  background-color: var(--tag-bg);
+  color: var(--tag-text);
+
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-sm-Medium/Font */
+  font-size: 12px;                     /* TypeScale/Label-sm-Medium/Size */
+  font-weight: 500;                    /* TypeScale/Label-sm-Medium/Weight */
+  line-height: 1.5;                    /* Figma leading[1.5] */
+  letter-spacing: 0;
+  white-space: nowrap;
+  user-select: none;
+  vertical-align: middle;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Keyboard focus on a selectable tag (root is the toggle button, or it
+   holds one next to the ×). Not in Figma Tag [1.0]; same ring as Tag [2.0]:
+   the neutral button ring, or the brand ring once selected (brand colours). */
+.root:focus-visible,
+.root:has(.toggle:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--orvain-color-focus-gap), 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+}
+
+.root.stateSelected:focus-visible,
+.root.stateSelected:has(.toggle:focus-visible) {
+  box-shadow: 0 0 0 1px var(--orvain-color-focus-gap), 0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* tag.focusRing — WCAG-darkened Brand/Border/Focused */
+}
+
+/* ── Selectable (toggle) ──────────────────────────────────── */
+/* Root rendered as a <button>: reset the UA button chrome the root
+   rules don't already override. */
+.selectable {
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Selectable + dismissible: root is a span holding two sibling buttons
+   (toggle + ×). The toggle carries the leading gap; the root gap drops to
+   the text gap so the × keeps its Figma spacing from the sub-label. */
+.hasToggle {
+  position: relative;
+  gap: 2px;                            /* tag.geometry.gapText */
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;                            /* tag.geometry.gapLeading */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle:focus-visible {
+  outline: none;                       /* ring is drawn on the root (see above) */
+}
+
+/* Stretch the toggle's hit area over the whole tag (padding included);
+   the × is positioned and later in the DOM, so it stays on top. */
+.toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* ── Leading glyph slot ───────────────────────────────────── */
+.leading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+/* Figma icon colour follows the state (#8F8F8F / #6D6D6D / #005CF8 / white). */
+.leadingIcon { color: var(--tag-icon); }
+
+/* Per-leadingType slot size (Figma — 14 for icon, 16 for avatar/country/logo). */
+.leadingIcon    { width: 14px; height: 14px; }
+.leadingAvatar  { width: 16px; height: 16px; }
+.leadingCountry { width: 16px; height: 16px; }
+.leadingLogo    { width: 16px; height: 16px; }
+
+.leading > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Avatar / Country + Label tighten left padding (Figma --xxs vs --xs);
+   round flags use the same 4px inset as avatars.
+   Plain class (0-1-0) so it beats `.root` via source order. */
+.leadingTypeAvatar {
+  --tag-pad-inline-start: 4px;         /* tag.geometry.paddingInlineAvatarL */
+}
+
+/* ── Text block (label + sub-label) ───────────────────────── */
+.text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;                            /* tag.geometry.gapText */
+  min-width: 0;
+  /* Figma "Text" container has gap:2px and holds label, sub-label, and the × icon. */
+}
+
+.label,
+.subLabel {
+  /* Chromium draws 12px Satoshi text ~1px higher than Figma; nudge the
+     text only (icon/avatar/×/box stay put). */
+  position: relative;
+  top: 1px;
+}
+
+.label {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;             /* long labels truncate (not in Figma) */
+  color: var(--tag-text);
+  font-weight: 500;                    /* TypeScale/Label-sm-Medium/Weight */
+}
+
+.subLabel {
+  display: inline-block;
+  flex-shrink: 0;                      /* the count stays visible when the label truncates */
+  font-weight: 400;                    /* TypeScale/Label-sm-Regular/Weight */
+  color: var(--tag-sublabel);
+  text-transform: none;
+}
+
+/* ── Dismiss × button ─────────────────────────────────────── */
+.dismiss {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;                         /* tag.icon.dismiss */
+  height: 12px;                        /* tag.icon.dismiss */
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--tag-dismiss);           /* × follows --tag-text unless the state overrides it */
+  cursor: pointer;
+  border-radius: 2px;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 24×24 hit area (WCAG 2.5.8): the × sits next to the selectable toggle overlay, so the
+   spacing exception doesn't apply and the target must be 24px on its own. */
+.dismiss::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/* Not in Figma: subtle hover so the × reads as its own target. */
+.dismiss:hover {
+  background-color: var(--orvain-color-overlay-soft);
+}
+
+/* currentColor ring: visible on white, grey and blue fills, and it stays
+   on the × box instead of spilling over the sub-label. */
+.dismiss:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+}
+
+.dismiss[disabled] {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.dismissIcon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Pill (Pill=Yes) ──────────────────────────────────────── */
+.pill {
+  --tag-radius: 999px;                 /* tag.geometry.radiusPill */
+}
+
+/* ============================================================
+   Gray appearance — default state override.
+   Specificity 0-1-0 (matches `.root`) so source-order tiebreak applies.
+   ============================================================ */
+.appearanceGray {
+  --tag-bg: var(--orvain-color-overlay-light-x2);   /* tag.color.gray.default.bg — Neutrals/Overlays/Light-x2 */
+  --tag-border: transparent;           /* tag.color.gray.default.border */
+}
+
+/* ============================================================
+   Live :hover — only fires when state="default" (no force class).
+   Wrapped in :where() so specificity stays 0-1-0 and forced state
+   classes (declared AFTER) win on source order.
+   ============================================================ */
+:where(.appearanceStroke):hover {
+  --tag-bg: var(--orvain-color-overlay-light);   /* tag.color.stroke.hover.bg — Neutrals/Overlays/Light */
+  --tag-border: transparent;           /* Figma drops the stroke on hover */
+  --tag-icon: var(--orvain-color-content-secondary);               /* tag.color.hover.icon — Neutrals/Content/Secondary */
+}
+
+:where(.appearanceGray):hover {
+  --tag-bg: var(--orvain-color-surface-light);               /* tag.color.gray.hover.bg — Neutrals/Surface/Clear */
+  --tag-border: var(--orvain-color-border-subtle);               /* tag.color.gray.hover.border — Neutrals/Border/Subtle */
+  --tag-icon: var(--orvain-color-content-secondary);               /* tag.color.hover.icon */
+}
+
+/* ============================================================
+   Forced state classes (declared after :hover so source order
+   wins on equal-specificity ties).
+   ============================================================ */
+:where(.appearanceStroke).stateHover {
+  --tag-bg: var(--orvain-color-overlay-light);
+  --tag-border: transparent;
+  --tag-icon: var(--orvain-color-content-secondary);
+}
+
+:where(.appearanceGray).stateHover {
+  --tag-bg: var(--orvain-color-surface-light);
+  --tag-border: var(--orvain-color-border-subtle);
+  --tag-icon: var(--orvain-color-content-secondary);
+}
+
+:where(.appearanceStroke).stateSelected {
+  --tag-bg: var(--orvain-color-surface-light);             /* tag.color.stroke.selected.bg */
+  --tag-border: var(--orvain-color-brand-content-default);             /* tag.color.stroke.selected.border — Brand/Border/Default */
+  --tag-text: var(--orvain-color-brand-content-default);             /* tag.color.stroke.selected.text — Brand/Content/Default */
+  --tag-sublabel: var(--orvain-color-content-secondary);             /* tag.color.subLabelSelected — Neutrals/Content/Secondary */
+  --tag-icon: var(--orvain-color-brand-content-default);             /* tag.color.stroke.selected.icon — Brand/Content/Default */
+  --tag-dismiss: var(--orvain-color-content-secondary);             /* tag.color.stroke.selected.dismiss — Neutrals/Content/Secondary */
+}
+
+:where(.appearanceGray).stateSelected {
+  --tag-bg: var(--orvain-color-brand-surface-base);             /* tag.color.gray.selected.bg — Brand/Surface/Base */
+  --tag-border: var(--orvain-color-brand-surface-base);             /* tag.color.gray.selected.border — Brand/Border/Default */
+  --tag-text: var(--orvain-color-brand-content-on-solid);             /* tag.color.gray.selected.text — Brand/Content/On-solid */
+  /* Figma #6D6D6D on #005CF8 is 1.04:1 (invisible) — white 90% (4.67:1)
+     is a deliberate contrast departure from Figma. */
+  --tag-sublabel: color-mix(in srgb, var(--orvain-color-content-on-dark) 90%, transparent); /* tag.color.gray.selected.subLabel */
+  --tag-icon: var(--orvain-color-brand-content-on-solid);             /* tag.color.gray.selected.icon — Brand/Content/On-solid */
+}
+
+/* × hover on the blue fill. */
+:where(.appearanceGray).stateSelected .dismiss:hover {
+  background-color: color-mix(in srgb, var(--orvain-color-content-on-dark) 16%, transparent);
+}
+
+/* Hover on a selected toggle (proposed, approved) — Figma has no Hover-on-Selected.
+   Reuses Link Button brand tint #EBF2FF and Button brand hover #0042B7. */
+:where(.appearanceStroke).stateSelected:is(.selectable, .hasToggle):hover {
+  --tag-bg: var(--orvain-color-brand-surface-clear);
+}
+
+:where(.appearanceGray).stateSelected:is(.selectable, .hasToggle):hover {
+  --tag-bg: var(--orvain-color-brand-surface-hover);
+  --tag-border: var(--orvain-color-brand-surface-hover);
+}
+
+/* Disabled wins across both appearances — declared last. */
+.stateDisabled {
+  --tag-bg: var(--orvain-color-surface-subtle);             /* tag.color.disabled.bg — Neutrals/Surface/Disabled */
+  --tag-border:   transparent;
+  --tag-text: var(--orvain-color-content-disabled);             /* tag.color.disabled.text — Neutrals/Content/Disabled */
+  --tag-sublabel: var(--orvain-color-content-disabled);             /* sub-label inherits disabled ink */
+  --tag-icon: var(--orvain-color-content-disabled);             /* Figma leaves the icon #2A2A2A (Figma bug) — dim it with the label */
+  cursor: not-allowed;
+}
+
+.stateDisabled .toggle {
+  cursor: not-allowed;
+}
+
+.stateDisabled .dismiss {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Avatar/country/logo leading content is a raster photo or fixed-color
+   glyph — it doesn't inherit `--tag-text`, so Figma dims it via opacity
+   instead (icon-type leadings use currentColor and dim through --tag-text). */
+.stateDisabled .leadingAvatar,
+.stateDisabled .leadingCountry,
+.stateDisabled .leadingLogo {
+  opacity: 0.48;                       /* tag.leading.disabledOpacity — Figma "opacity-48" on Avatar [1.0] */
+}
+
+/* ============================================================
+   Motion
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .leadingIcon,
+  .label,
+  .subLabel {
+    transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .dismiss {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .stateSelected,
+  .stateSelected :is(.leadingIcon, .label, .subLabel, .dismiss) {
+    transition-duration: var(--orvain-motion-duration-base);
+  }
+
+  .selectable:active:not(.stateDisabled),
+  .hasToggle:has(.toggle:active):not(.stateDisabled) {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .dismiss:active:not([disabled]) {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+}
+
+/* Removal (× pressed): the tag shrinks and fades, then the row closes the gap
+   it leaves (`--remove-space`, set by removeAnimation). */
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-removing] {
+    pointer-events: none;
+    animation:
+      ods-tag-remove-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards,
+      ods-tag-remove-collapse var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out)
+        var(--orvain-motion-duration-exit) forwards;
+  }
+}
+
+@keyframes ods-tag-remove-out {
+  to {
+    opacity: 0;
+    scale: var(--orvain-motion-exit-scale);
+  }
+}
+
+@keyframes ods-tag-remove-collapse {
+  to {
+    margin-inline-end: calc(-1 * var(--remove-space, 0px));
+  }
+}

@@ -1,0 +1,404 @@
+{
+    "stringTimePicker": {
+        "geometry": {
+            "cardWidth": {
+                "value": "350",
+                "type": "dimension",
+                "description": "Figma — outer card width (frame 350×600)."
+            },
+            "cardHeight": {
+                "value": "600",
+                "type": "dimension",
+                "description": "Figma — outer card height."
+            },
+            "cardPadding": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — inner card padding on all sides (--lg)."
+            },
+            "cardRadius": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — card corner radius."
+            },
+            "cardBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px border (--sm)."
+            },
+            "sectionGap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — vertical gap between section header and content."
+            },
+            "titleStackGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between section title and description."
+            },
+            "monthSelectorHeight": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — fixed height of the month dropdown trigger."
+            },
+            "monthSelectorGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between month label and chevron."
+            },
+            "monthSelectorIconSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — chevron-down icon size next to the month label."
+            },
+            "dayRowGap": {
+                "value": "0",
+                "type": "dimension",
+                "description": "Figma — day cells are evenly distributed (space-between) across the row."
+            },
+            "wheelColumnGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — gap between hour/min number stack and its unit label."
+            },
+            "wheelColumnsGap": {
+                "value": "0",
+                "type": "dimension",
+                "description": "Figma — the two wheel columns share equal space-between in the row."
+            },
+            "wheelNumberHeight": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — fixed height of each wheel number row."
+            },
+            "wheelNumberGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — vertical gap between wheel numbers."
+            },
+            "sliderStackGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — gap between the big time text and the ticks row."
+            },
+            "sliderTicksGap": {
+                "value": "5",
+                "type": "dimension",
+                "description": "Figma — horizontal gap between TimeStringItem ticks (matches Figma ruler spacing)."
+            },
+            "sliderTicksHeight": {
+                "value": "54",
+                "type": "dimension",
+                "description": "Figma — TimeStringItem slot height (matches timeStringItem.heightSlot)."
+            },
+            "footerGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — gap between Back and forward button (justify-content: space-between drives the layout)."
+            },
+            "footerHeight": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma — fixed height of both Back and forward buttons."
+            },
+            "backHPadding": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/H-Padding — Back button horizontal padding."
+            },
+            "backRadius": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Pill — Back button pill radius."
+            },
+            "forwardSize": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma — forward icon button is a 48×48 round button."
+            },
+            "forwardRadius": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --Full — forward icon button full radius (circle)."
+            },
+            "forwardIconSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — arrow-right glyph size inside the forward button."
+            }
+        },
+        "color": {
+            "cardBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — card surface."
+            },
+            "cardBorder": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — card 1px border."
+            },
+            "titleText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — PICK DATE / PICK TIME heading text."
+            },
+            "descriptionText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — section description text."
+            },
+            "dividerLine": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — section divider line."
+            },
+            "monthText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — month label text."
+            },
+            "monthIcon": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — chevron-down icon next to the month label."
+            },
+            "wheelNumberCenter": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — selected number in the wheel."
+            },
+            "wheelNumberFaded": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Soft — adjacent numbers above/below the selected number."
+            },
+            "wheelUnitLabel": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — \"Hour\" / \"Min\" trailing label."
+            },
+            "wheelDivider": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — vertical 1px line separating the two wheel columns."
+            },
+            "sliderTimeText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — \"12:30\" digits in the slider."
+            },
+            "sliderMeridiemText": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — \"PM\" suffix in the slider."
+            },
+            "backBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Back pill background."
+            },
+            "backBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Back pill outline."
+            },
+            "backText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Back button label."
+            },
+            "forwardBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — forward button bg when active=Yes."
+            },
+            "forwardBgInactive": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Brand/Primary/Surface-Disabled — forward button bg when active=No."
+            },
+            "forwardIcon": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — arrow glyph when active=Yes."
+            },
+            "forwardIconInactive": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Brand/Primary/Content-Disabled — arrow glyph when active=No."
+            },
+            "focusRing": {
+                "value": "rgba(7, 7, 7, 0.2)",
+                "type": "color",
+                "description": "Focus-visible outer ring colour (a11y addition)."
+            }
+        },
+        "typography": {
+            "titleFontFamily": {
+                "value": "Satoshi",
+                "type": "fontFamily",
+                "description": "Figma TypeScale/H6/Font — section heading."
+            },
+            "titleFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/H6/Size — section heading."
+            },
+            "titleFontWeight": {
+                "value": "700",
+                "type": "number",
+                "description": "Figma TypeScale/H6/Weight = Bold — section heading."
+            },
+            "titleLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Heading/H6 lineHeight."
+            },
+            "titleLetterSpacing": {
+                "value": "0.48",
+                "type": "dimension",
+                "description": "Figma — uppercased heading tracking (3% of 16px)."
+            },
+            "descriptionFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Body-sm/Size — section description."
+            },
+            "descriptionFontWeight": {
+                "value": "400",
+                "type": "number",
+                "description": "Figma TypeScale/Body-sm/Weight = Regular."
+            },
+            "descriptionLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Body/Small lineHeight."
+            },
+            "descriptionLetterSpacing": {
+                "value": "-0.084",
+                "type": "dimension",
+                "description": "Figma Body/Small letterSpacing — −0.6% of 14px."
+            },
+            "monthFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size — month label."
+            },
+            "monthFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma Font Weight/Medium — month label."
+            },
+            "monthLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium lineHeight."
+            },
+            "monthLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letterSpacing — −1.5% of 14px."
+            },
+            "wheelNumberFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Size — wheel numbers."
+            },
+            "wheelNumberFontWeight": {
+                "value": "700",
+                "type": "number",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Weight = Bold."
+            },
+            "wheelNumberLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Large SemiBold lineHeight."
+            },
+            "wheelNumberLetterSpacing": {
+                "value": "-0.24",
+                "type": "dimension",
+                "description": "Figma Label/Large SemiBold letterSpacing — −1.5% of 16px."
+            },
+            "wheelUnitFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size — Hour / Min unit label."
+            },
+            "wheelUnitFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma Font Weight/Medium — Hour / Min unit label."
+            },
+            "wheelUnitLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium lineHeight."
+            },
+            "wheelUnitLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letterSpacing — −1.5% of 14px."
+            },
+            "sliderTimeFontSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma TypeScale/H4/Size — big time digits."
+            },
+            "sliderTimeFontWeight": {
+                "value": "600",
+                "type": "number",
+                "description": "Figma TypeScale/H4/Weight = SemiBold — big time digits."
+            },
+            "sliderTimeLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Heading/H4 lineHeight."
+            },
+            "sliderTimeLetterSpacing": {
+                "value": "-0.12",
+                "type": "dimension",
+                "description": "Figma Heading/H4 letterSpacing — −0.5% of 24px."
+            },
+            "buttonFontSize": {
+                "value": "15",
+                "type": "dimension",
+                "description": "Figma Button/Typography/Font Size — Back button label."
+            },
+            "buttonFontWeight": {
+                "value": "{button.typography.fontWeight}",
+                "type": "number",
+                "description": "Button label weight (button.typography.fontWeight)"
+            },
+            "buttonLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma — Back button label line-height."
+            }
+        },
+        "shadow": {
+            "card": {
+                "value": "0 -4px 32px 0 rgba(7, 7, 7, 0.08), 0 4px 32px 0 rgba(7, 7, 7, 0.08)",
+                "type": "shadow",
+                "description": "Figma Normal Shadows/Default — card drop shadow (top + bottom blur stops)."
+            },
+            "forward": {
+                "value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.primary.600}, 0 1.5px 3px rgba(7, 7, 7, 0.08), 0 4px 4px rgba(7, 7, 7, 0.06), 0 12px 6px rgba(7, 7, 7, 0.04), 0 16px 8px rgba(7, 7, 7, 0.02)",
+                "type": "other",
+                "description": "Skeuomorphic Button Effects/Brand - Default with a 1px brand ring, as orvain.dev draws the round next button."
+            }
+        },
+        "motion": {
+            "duration": {
+                "value": "220ms",
+                "type": "other",
+                "description": "orvain.dev --ui-ms: colour/border cross-fade when the selected value changes."
+            },
+            "easing": {
+                "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "type": "other",
+                "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle."
+            }
+        }
+    }
+}

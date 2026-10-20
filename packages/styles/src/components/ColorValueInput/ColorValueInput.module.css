@@ -1,0 +1,291 @@
+/* ============================================================
+   ColorValueInput — Figma node 4940:12989
+   "Color Input Type [1.0]"
+   Composition: format selector (flat bordered listbox-trigger:
+                label + chevron-down) + filled text input.
+   Variant axis:
+     type — Hex | RGB | CSS (drives the trigger label + the
+            per-format placeholder example)
+   Hover / pressed / focused / disabled are role-implied a11y
+   additions; Figma ships only the three resting Type variants.
+   ============================================================ */
+
+.root {
+  /* Shared tokens */
+  --cit-text:        var(--orvain-color-content-primary);          /* Neutrals/Content/Primary */
+  --cit-radius:      8px;              /* xs-8 / TextField/Radius Default */
+  --cit-height:      40px;             /* Button Fixed Height / TextField FixedHeight */
+
+  /* Trigger */
+  --cit-trigger-bg:      transparent;  /* Figma — trigger has no fill */
+  --cit-trigger-border:  var(--orvain-color-border-default);      /* Neutrals/Border/Default */
+  --cit-hover-wash:      var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+  --cit-pressed-wash:    var(--orvain-color-overlay-soft); /* Neutrals/Overlays/Light x3 */
+
+  /* Field */
+  --cit-field-bg:    var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+  --cit-placeholder: var(--orvain-color-content-subtle);          /* Neutrals/Content/Muted */
+
+  /* Focus (a11y, no Figma focus variant) */
+  --cit-focus-ring:   var(--orvain-color-brand-border-focused, #1a6ef8); /* system focus — rgba(7,7,7,.2) was 1.6:1 (WCAG 1.4.11) */
+  --cit-focus-border: var(--orvain-color-content-primary);         /* Neutrals/Content/Primary */
+
+  display: flex;
+  align-items: stretch;
+  gap: 8px;                            /* xs */
+  width: 326px;                        /* Figma fixed width */
+  max-width: 100%;                     /* fluid below the Figma width */
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ============================================================
+   FORMAT SELECTOR — trigger + dropdown popover
+   ============================================================ */
+
+.selector {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.trigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;                            /* Button/Scale-Primary+Secondary/Content Spacing */
+  height: var(--cit-height);
+  padding-inline: 13px;                /* Figma trigger — 80px wide with the 28px chevron box */
+  border: 1px solid var(--cit-trigger-border); /* Button Effect-Spread */
+  border-radius: var(--cit-radius);
+  background: var(--cit-trigger-bg);
+  color: var(--cit-text);
+  font-family: inherit;
+  font-size: 12px;                     /* Button/Typography/Font Size */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.trigger:hover:not(:disabled) {
+  background: var(--cit-hover-wash);
+}
+
+.trigger:active:not(:disabled) {
+  background: var(--cit-pressed-wash);
+}
+
+.trigger:focus-visible {
+  outline: none;
+  border-color: var(--cit-focus-border);
+  box-shadow: 0 0 0 3px var(--cit-focus-ring);
+}
+
+.triggerLabel {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  top: 1px; /* Satoshi 12px glyphs draw ~1px high vs Figma */
+}
+
+/* Spoken after the visible format so the trigger's name keeps its context. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;                         /* Figma chevron frame (glyph at 0.8px stroke, set in the component) */
+  height: 28px;
+  color: var(--cit-text);
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   FORMAT DROPDOWN — listbox popover under the trigger
+   ============================================================ */
+
+.list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  min-width: 120px;
+  background: var(--orvain-color-surface-light);                 /* Neutrals/Surface/Clear */
+  border: 1px solid var(--orvain-color-border-default);           /* Neutrals/Border/Default */
+  border-radius: 12px;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 8px 24px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent);
+  font-family: inherit;
+}
+
+/* Drop-up — used when the list would be clipped by an overflow ancestor. */
+/* Options are SelectOption rows; the focused one shows as the active row. */
+.listItem:focus {
+  outline: none;
+}
+
+/* ============================================================
+   INPUT FIELD — filled, borderless (Figma: subtle overlay fill)
+   ============================================================ */
+
+.field {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;                            /* TextField/Content Spacing-Field */
+  flex: 1 0 0;
+  min-width: 0;
+  height: var(--cit-height);
+  padding-inline-start: 10px;          /* TextField/Left Padding-Field */
+  padding-inline-end: 6px;             /* TextField/Right Padding-Field */
+  padding-block: 6px;                  /* TextField/Right Padding-Field */
+  background: var(--cit-field-bg);
+  border-radius: var(--cit-radius);
+  overflow: clip;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.input {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;                     /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                    /* Label/Medium Medium */
+  line-height: 20px;                   /* 20/14 ≈ 1.4 — matches Figma frame */
+  letter-spacing: -0.21px;             /* Label/Medium Medium (-1.5%) */
+  color: var(--cit-text);
+  /* No text-transform — the value is shown exactly as typed/parsed
+     (capitalize turned "rgba(" into "Rgba("). */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.input::placeholder {
+  color: var(--cit-placeholder);
+  opacity: 1;
+}
+
+.field:hover:not(:focus-within) {
+  background-color: var(--cit-pressed-wash); /* rgba(7,7,7,.08) */
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 3px var(--cit-focus-ring); /* a11y focus ring */
+}
+
+/* Invalid (role-implied — Figma's "Verify" step becomes commit-on-Enter/blur
+   with an error state). Paired with aria-invalid on the input. */
+.fieldInvalid {
+  --cit-field-bg: var(--orvain-color-error-surface-clear, #fef4f6); /* Error/Surface/Clear */
+  box-shadow: inset 0 0 0 1px var(--orvain-color-error-border-subtle, #f34261); /* Error/Border/Subtle */
+}
+
+.fieldInvalid:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--orvain-color-error-border-subtle, #f34261),
+    0 0 0 3px var(--cit-focus-ring);
+}
+
+/* ============================================================
+   DISABLED — flat surfaces, suppressed focus, locked controls.
+   No compound intent selectors here, so a plain .disabled wins.
+   ============================================================ */
+
+.root.disabled {
+  cursor: not-allowed;
+}
+
+.root.disabled .trigger {
+  --cit-trigger-bg: transparent;
+  border-color: var(--orvain-color-border-default);              /* Neutrals/Border/Default */
+  color: var(--orvain-color-content-disabled);                     /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.root.disabled .chevron {
+  color: var(--orvain-color-content-disabled);                     /* Neutrals/Content/Disabled */
+}
+
+.root.disabled .field {
+  --cit-field-bg: var(--orvain-color-surface-subtle);            /* Neutrals/Surface/Subtle */
+  box-shadow: none;
+}
+
+.root.disabled .input {
+  color: var(--orvain-color-content-disabled);                     /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+}
+
+.root.disabled .input::placeholder {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* ── Open motion ──────────────────────────────────────────────
+   A plain fade: the list is measured on open to decide whether it drops
+   up, so it must not be offset or scaled while that happens. */
+.list {
+  animation: color-input-type-list-enter var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
+}
+
+@keyframes color-input-type-list-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list {
+    animation: none;
+  }
+}
+
+/* Closing: the entrance played backwards, quicker (motion.duration.exit). */
+.list[data-closing] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .list[data-closing] {
+    animation: color-input-type-list-exit var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+  }
+}
+
+@keyframes color-input-type-list-exit {
+  to {
+    opacity: 0;
+  }
+}

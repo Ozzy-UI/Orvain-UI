@@ -1,0 +1,202 @@
+{
+    "periodRange": {
+        "geometry": {
+            "width": {
+                "value": "168",
+                "type": "dimension",
+                "description": "Figma — fixed outer width on every variant (4914:15068)."
+            },
+            "height": {
+                "value": "36",
+                "type": "dimension",
+                "description": "Figma — fixed outer height on every variant."
+            },
+            "gap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — gap between left icon, label, right icon."
+            },
+            "iconSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — 16×16 slot for both swap icons (4915:18817, 4915:18657)."
+            },
+            "radius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — Pill=No corner radius."
+            },
+            "radiusPill": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma --pill — Pill=Yes corner radius."
+            },
+            "radiusBrandBorderPill": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --full — Active-Brand-Border + Pill uses full instead of pill."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — Border=Yes solid 1px stroke (all states except Brand Border bottom)."
+            },
+            "borderWidthBrandBorderBottom": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma — Active-Brand-Border + Border=Yes bottom edge is thicker (1.5px)."
+            },
+            "paddingInlineStart": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — left padding for Pill=No and for every Active-Brand-Border variant."
+            },
+            "paddingInlineStartPill": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — left padding for Pill=Yes (except Active-Brand-Border)."
+            },
+            "paddingInlineEnd": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — right padding (slot side) on every variant."
+            },
+            "paddingBlock": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — top + bottom padding (except Active-Brand-Border bottom)."
+            },
+            "paddingBlockEndBrandBorder": {
+                "value": "9.5",
+                "type": "dimension",
+                "description": "Figma — Active-Brand-Border Border=Yes bottom padding (9.5px) compensates for the 1.5px bottom border."
+            }
+        },
+        "color": {
+            "bgDefault": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Default state surface."
+            },
+            "bgHover": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled — Hover surface (no-pill+border variants too)."
+            },
+            "bgActive": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled — Active (selected) surface."
+            },
+            "bgActiveBrandFill": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — Active-Brand + Border=Yes filled surface."
+            },
+            "bgActiveBrandClear": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear — Active-Brand + Border=No tint."
+            },
+            "bgBrandBorderGradientFrom": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Active-Brand-Border gradient start (top)."
+            },
+            "bgBrandBorderGradientTo": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear — Active-Brand-Border gradient end (bottom)."
+            },
+            "bgDisabled": {
+                "value": "transparent",
+                "type": "color",
+                "description": "Figma — Disabled state has no surface fill."
+            },
+            "textDefault": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Default + Hover label colour."
+            },
+            "textActive": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Active label colour."
+            },
+            "textActiveBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — Active-Brand (Border=No) + Active-Brand-Border label colour."
+            },
+            "textActiveBrandFill": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — Active-Brand + Border=Yes label colour over the brand fill."
+            },
+            "textDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — Disabled label colour (flat token)."
+            },
+            "borderDefault": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Default + Hover Border=Yes stroke."
+            },
+            "borderActive": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Active Border=Yes stroke (heavier than Default)."
+            },
+            "borderBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Border/Default — Active-Brand + Active-Brand-Border Border=Yes stroke."
+            },
+            "borderDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Disabled — Disabled Border=Yes stroke (flat token)."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Secondary/Focused — focus-visible outer ring (additive over default look)."
+            }
+        },
+        "effect": {
+            "shadowActiveBrandPillFill": {
+                "value": "0px 1px 1px rgba(0,0,0,0.03)",
+                "type": "shadow",
+                "description": "Figma — only the Active-Brand + Pill=Yes + Border=Yes node carries this drop shadow."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Inter",
+                "type": "string",
+                "description": "Figma Label/Small — Inter Medium 14/20."
+            },
+            "fontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Label/Small size."
+            },
+            "fontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Small weight = Medium."
+            },
+            "lineHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Label/Small lineHeight (px)."
+            },
+            "letterSpacing": {
+                "value": "-0.084",
+                "type": "dimension",
+                "description": "Figma Label/Small letterSpacing (≈ −0.6% of 14px) — tracking[-0.084px]."
+            }
+        }
+    }
+}

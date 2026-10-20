@@ -1,0 +1,204 @@
+/* ============================================================
+   HorizontalTabItem — Figma "Tab Menu Horizontal Items [1.0]" (node 5289:9994).
+
+   A horizontal tab menu item:
+     [dashboard icon 20] + [label + optional red count badge 20] + [flat chevron 16]
+   with a brand-blue active indicator that sits BELOW the content row.
+
+   Figma "🖱️ State" axis (Default/Hover/Active):
+     • Hover  → runtime :hover on a NON-active tab (label + leading icon
+       Content/Secondary → Content/Primary) + forced .stateHover for stories.
+     • Active → persistent .active prop (label + icon → Brand, indicator shown,
+       aria-selected). Hover does not apply while active.
+   Figma "🔳 Weight" axis (Default/Thick) drives ONLY the active indicator:
+     • Default → 2px line, 14px below the row.
+     • Thick   → 8px bar, 20px below the row, top corners rounded 16px.
+   Both indicators share the same top edge (12px below the row); Thick just
+   extends further down.
+
+   The trailing chevron stays Content/Muted across every state; the leading
+   icon tracks the label colour (= currentColor = --tab-content).
+
+   CSS architecture:
+     - Label/icon colour is the single state-driven custom property --tab-content,
+       declared on .root and overridden by :hover / .stateHover / .active.
+     - .active is a bare 0-1-0 selector with no competing compound intent
+       selectors, so no :where() flattening is needed here.
+
+   The indicator overflows below the 20px content row by design (it aligns to a
+   tab-bar's bottom edge); .root is position:relative and is NOT clipped.
+
+   Not in Figma, needed for real content: labels ellipsize at 240px, and a
+   native `disabled` tab greys out (#CBCBCB, not-allowed, no hover change).
+   ============================================================ */
+
+.root {
+  /* state-driven label + leading-icon colour (default = Content/Secondary) */
+  --tab-content: var(--orvain-color-content-secondary);            /* Neutrals/Content/Secondary */
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;                          /* gap-[6px] */
+  height: 20px;                      /* Figma 20px text frame (strip = 14 + 20 + 14) */
+  max-width: 240px;                  /* long labels ellipsize (not in Figma) */
+  flex-shrink: 0;
+  padding: 0 8px;                   /* --xs inline / 0 block */
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--tab-content);
+
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-size: 14px;                   /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                  /* Label/Medium Medium */
+  line-height: 1.4;                  /* Label/Medium lineHeight */
+  letter-spacing: -0.21px;           /* -1.5% of 14px */
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+/* ── Hover (real + forced) — Content/Primary, only on non-active tabs ── */
+.root:where(:hover, .stateHover):not(.active) {
+  --tab-content: var(--orvain-color-content-primary);            /* Neutrals/Content/Primary */
+}
+
+/* ── Active (selected tab) — Brand/Content + indicator ── */
+.root.active {
+  --tab-content: var(--orvain-color-brand-content-default);            /* Brand/Content/Default */
+}
+
+/* ── Disabled (no Figma variant) — muted, no hover change. Declared after
+   the hover rule (same specificity) so it wins. ── */
+.root:disabled,
+.root[aria-disabled='true'] {
+  --tab-content: var(--orvain-color-content-disabled);            /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+}
+
+/* ── Keyboard focus ring (role-implied a11y; no Figma "focused" state).
+   Inset so a scrolling tab list cannot clip it. ── */
+.root:focus-visible {
+  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);        /* Brand/Border/Focused */
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* ── Leading glyph — colour follows currentColor (= --tab-content) ── */
+.leadingIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── Text group: label + count badge ── */
+.text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;                          /* gap-[4px] */
+  min-width: 0;
+  flex-shrink: 1;                    /* lets the label ellipsize inside max-width */
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Count badge (Figma "Badges [1.0]") ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 20px;                   /* 01/Height */
+  height: 20px;                      /* 01/Height */
+  padding: 0 4px;                    /* 01/Equal Padding */
+  border-radius: 256px;              /* Pill */
+  background-color: var(--orvain-color-error-surface-badge);         /* Error/Surface/Base, darkened from #EC0D33 so white text passes 4.5:1 */
+  color: var(--orvain-color-brand-content-on-solid);                    /* Error/Content/On-solid */
+  font-size: 14px;                   /* Figma "Badges [1.0]" inside the tab item */
+  font-weight: 500;                  /* Font Weight/Medium */
+  line-height: 1;
+  letter-spacing: 0.28px;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Trailing chevron — fixed Content/Muted, on a white circle backing ── */
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 1px;                      /* p-px */
+  border-radius: 999px;              /* Full */
+  background-color: var(--orvain-color-surface-light);         /* Neutrals/Surface/Clear */
+  overflow: clip;
+  color: var(--orvain-color-content-subtle);                    /* Neutrals/Content/Muted */
+}
+
+.arrow > :global(svg) {
+  display: block;
+}
+
+/* ── Active indicator — sits BELOW the content row ── */
+.indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;                     /* Weight=Default drop */
+  height: 2px;                       /* Weight=Default height */
+  background-color: var(--orvain-color-brand-surface-base);         /* Brand/Surface/Base */
+}
+
+/* A newly selected tab's indicator slides in from the previous tab
+   (offset and width ratio set by the tab container, see tabIndicatorSlide). */
+.indicator[data-sliding] {
+  transform-origin: left center;
+  animation: ods-tab-indicator-slide var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out);
+}
+
+@keyframes ods-tab-indicator-slide {
+  from {
+    transform:
+      translate(var(--tab-indicator-from-x, 0px), var(--tab-indicator-from-y, 0px))
+      scaleX(var(--tab-indicator-from-scale, 1));
+  }
+}
+
+.root[data-weight='thick'] .indicator {
+  bottom: -20px;                     /* Weight=Thick drop */
+  height: 8px;                       /* Weight=Thick height */
+  border-top-left-radius: 16px;      /* --md */
+  border-top-right-radius: 16px;     /* --md */
+}
+
+/* 24px hit area (WCAG 2.5.8): the 20px tab grows its touch
+   target by 2px each side without changing the drawn size. */
+.root::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root { transition: none; }
+  .indicator[data-sliding] { animation: none; }
+}

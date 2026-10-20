@@ -1,0 +1,129 @@
+/* ============================================================
+   VerticalTabMenu — Figma "Tab Menu Vertical [1.0]" (node 5289:10017).
+
+   A vertical tab-menu container that stacks N VerticalTabItem rows with an
+   optional overline label header:
+
+     .root                      (outer wrapper — ref / className land here)
+       .menu.card|.list          (the Figma frame, 258px)
+         [overline header]?
+         .tabs (role=tablist)  |  ul.tabs (as="nav")
+           [VerticalTabItem] × Quantity   (item 0 active)
+       .panel? × Quantity        (role=tabpanel, only when panels are rendered)
+
+   Two axes:
+     • Type      Card (white surface, 1px subtle inside stroke, 16px padding, 16px
+                 radius, x-small drop shadow) | List (bare stack — no stroke /
+                 padding / radius / shadow)
+     • Quantity  02-08 — purely the number of items (= items.length)
+
+   The header reproduces the Figma "Left Label Divider" reduced to its overline
+   label only (showDash=false → no separator line).
+   ============================================================ */
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;                 /* menu ↔ panel (panels are code-only, not in Figma) */
+}
+
+.root * {
+  box-sizing: border-box;
+}
+
+/* Figma width by default (258px, every Type × Quantity); still shrinks in a
+   narrower column. Override with --tmv-menu-width (e.g. 100%). Overflow stays
+   visible so the items' 2px focus ring (offset 2px) is never clipped. */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;                  /* gap-[8px] */
+  width: var(--tmv-menu-width, 258px);
+  max-width: 100%;
+  background: var(--orvain-color-surface-light);       /* Neutrals/Surface/Clear */
+}
+
+/* ── Type = Card — framed, padded, rounded card with the x-small drop shadow.
+      Figma's stroke is INSIDE (takes no layout space: 258 × 233 for 4 items),
+      so it is drawn as an inset shadow rather than a border. ── */
+.card {
+  padding: 16px;                          /* --md */
+  border: 0;
+  border-radius: 16px;                    /* --radius-16 */
+  box-shadow:
+    inset 0 0 0 1px var(--orvain-color-border-subtle),              /* Neutrals/Border/Subtle — inside stroke */
+    0 1px 2px 0 var(--orvain-color-elevation-drop-slate3);   /* regular-shadow/x-small #0A0D1408 */
+}
+
+/* ── Type = List — bare stack, no chrome ── */
+.list {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ── Item stack — role=tablist, or the <ul> in nav mode ── */
+.tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;                  /* gap-[8px] */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Header — Figma "Left Label Divider" reduced to its overline label (no line) ── */
+.header {
+  display: flex;
+  align-items: center;
+  padding: 2px 8px;          /* py-[2px] px-[--xs,8px] */
+  color: var(--orvain-color-content-subtle);            /* Neutrals/Content/Muted */
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-size: 14px;           /* TypeScale/Overline-md/Size */
+  font-weight: 500;          /* TypeScale/Overline-md/Weight — Medium */
+  line-height: 1.5;          /* Help Text/Overline-md lineHeight */
+  letter-spacing: 0.21px;    /* 1.5% of 14px */
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Each composed item fills the container width — overrides the item's fixed 180px
+   Left-alignment width. Descendant selector (0-2-0) out-ranks the item's own
+   `.root` rule (0-1-0) regardless of stylesheet insertion order. */
+.root .item {
+  width: 100%;
+}
+
+/* Per-item leading glyph (object items with `icon`) — same box as the item's default. */
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── Tab panel (role=tabpanel) — unstyled content region beside the menu ── */
+.panel {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.panel:focus-visible {
+  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);         /* Brand/Border/Focused */
+  outline-offset: 2px;
+}
+
+/* Phones: with panels rendered, the panel
+   stacks under the menu instead of being squeezed beside it. */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .root:has(> .panel) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .root:has(> .panel) > .panel {
+    flex: none;
+  }
+}

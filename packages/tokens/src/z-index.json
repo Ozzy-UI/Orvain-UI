@@ -1,0 +1,13 @@
+{
+  "zIndex": {
+    "base": { "value": "0", "type": "other", "description": "Resting layer. Local paint order inside one component is calc() on base / raised." },
+    "raised": { "value": "1", "type": "other", "description": "One step above siblings inside a component (a selected segment, a hovered card, a thumb over its track)." },
+    "dropdown": { "value": "1000", "type": "other", "description": "Menus, listboxes and popovers anchored to a trigger. They render in the top layer (Popover API); this applies only where that is unavailable." },
+    "sticky": { "value": "1100", "type": "other", "description": "Sticky and fixed page chrome: app bars, mobile tab bars, save bars." },
+    "overlay": { "value": "1200", "type": "other", "description": "Full-screen backdrops (modal, drawer, onboarding scrim)." },
+    "modal": { "value": "1300", "type": "other", "description": "Modals, drawers, lightboxes and tours above their backdrop." },
+    "popover": { "value": "1400", "type": "other", "description": "Popovers that may open from inside a modal (Popover family, context menus)." },
+    "toast": { "value": "1500", "type": "other", "description": "Toast and notification viewports." },
+    "tooltip": { "value": "1600", "type": "other", "description": "Tooltips and hover cards: always on top." }
+  }
+}

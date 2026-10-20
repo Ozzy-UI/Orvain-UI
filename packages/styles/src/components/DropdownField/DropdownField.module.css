@@ -1,0 +1,777 @@
+/* ============================================================
+   DropdownField — Figma "Dropdown Input [1.0]" (node 7926:14299)
+   Composition: Header (title + asterisk / "(Optional)" + info icon,
+                        optional hint line)
+              + Field (Text Input [1.0]-style trigger: optional leading
+                       icon of the selected option + value/sub-label +
+                       chevron/spinner — the whole field is clickable)
+              + Footer (info icon + helper / error / success / warning
+                        text, optional trailing info note)
+              + Menu (floating listbox of SelectOption / SelectGroup rows,
+                      Figma "Drop Down Blocks [1.0]" panel)
+
+   Variants (Figma, shared with Input):
+     shadow — false | true   (xs drop shadow on field)
+     pill   — false | true   (full-radius field)
+     state  — default | error | success | warning
+   Figma has no dedicated size axis; the field geometry is a documented
+   extension of the shared geometry, viewport-driven mobile-first
+   (base = former "sm", 640px = former "md" — pixel-identical to
+   Text Input [1.0] at 60px / 16px radius, 768px = former "lg"), plus a
+   40px `xs` for inline rows (settings lists, toolbars).
+   The menu scales with the field: md / lg use Figma's "Drop Down Blocks
+   [1.0]" panel (drawn under the 60px field); xs / sm use the compact list
+   the system's field dropdowns already use (FieldDropdown).
+   Interaction states (CSS-driven):
+     :hover               → Hover (light wash)
+     :focus-within        → Active / Typing (strong border)
+     :has(:focus-visible) → Focused (white surface + focus ring)
+   Disabled / read-only / open menu popover mirror Input + Combobox.
+   ============================================================ */
+
+.root {
+  /* Mobile-first base = former "sm" size. Grows via the media queries
+     below instead of a `size` prop — see breakpoint table there.
+     Content insets are Figma padding − 1px: Figma strokes sit inside the
+     box, the CSS border adds 1px. The field itself has no padding — the
+     input and chevron stretch to its edges so the whole field is the
+     click target. */
+  --sel-field-bg:           var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  --sel-field-border:       var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  --sel-field-border-color: var(--sel-field-border);
+  --sel-field-radius:       12px;    /* TextField/Radius Default (sm) */
+  --sel-field-height:       48px;    /* TextField/FixedHeight-Field (sm) */
+  --sel-field-shadow:       none;
+  --sel-field-pad-left:     14px;    /* TextField/Left Padding-Field (sm) − border */
+  --sel-field-pad-right:    10px;    /* TextField/Right Padding-Field (sm) − border */
+
+  /* Menu geometry (read by .menu and, through inheritance, SelectOption).
+     Base = compact list; the Figma panel takes over with the 60px field. */
+  --sel-menu-offset:     8px;   /* spacing — xs: gap below the component */
+  --sel-menu-pad:        4px;   /* FieldDropdown list padding */
+  --sel-menu-border:     1px;
+  --sel-menu-radius:     12px;  /* radius — md */
+  --sel-menu-gap:        2px;
+  --sel-menu-max-height: 280px; /* ~7 compact rows */
+  --sel-opt-min-height:  36px;
+  --sel-opt-pad-block:   8px;   /* spacing — xs */
+  --sel-opt-pad-inline:  10px;  /* FieldDropdown item inset */
+  --sel-opt-radius:      8px;   /* radius — sm */
+
+  --sel-text-primary:   var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  --sel-text-secondary: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  --sel-text-muted:     var(--orvain-color-content-subtle); /* Neutrals/Content/Muted (placeholder) */
+  --sel-error:          var(--orvain-color-error-border-focused); /* Error/Content/Default */
+  --sel-success:        var(--orvain-color-success-border-focused); /* Success/Content/Default */
+  --sel-warning:        var(--orvain-color-warning-border-focused); /* Warning/Content/Default */
+  /* 12px footer text needs 4.5:1 — the Content/Default hues above fail it
+     (#EC0D33 4.49, #229A14 3.68, #BE6A00 4.0), so the text uses the next
+     darker primitive step; borders keep the Figma hues. */
+  --sel-error-text:     var(--orvain-forms-theme-select-error-text); /* red.800 — 6.9:1 */
+  --sel-success-text:   var(--orvain-forms-theme-select-success-text); /* green.900 — 7.9:1 */
+  --sel-warning-text:   var(--orvain-forms-theme-select-warning-text); /* orange.900 — 8.6:1 */
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px; /* TextField/Space Between Containers */
+  width: 100%;
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ── Size — viewport-driven (mobile sm / tablet md / desktop lg on the Figma breakpoints), replaces the old `size` prop ────
+   sm(48/12) → md(60/16, pixel-identical to Text Input [1.0]) → lg(68/20) ── */
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root {
+    --sel-field-radius:    16px;
+    --sel-field-height:    60px;
+    --sel-field-pad-left:  18px; /* Figma 19 − border */
+    --sel-field-pad-right: 12px; /* Figma 13 − border */
+    --sel-menu-offset:     16px;  /* Figma: 16px below the field */
+    --sel-menu-pad:        20px;  /* Figma 21.5 − 1.5px border */
+    --sel-menu-border:     1.5px;
+    --sel-menu-radius:     32px;
+    --sel-menu-gap:        4px;   /* --xxs */
+    --sel-menu-max-height: 408px;
+    --sel-opt-min-height:  48px;  /* dropdownItem.geometry.heightBasic */
+    --sel-opt-pad-block:   12px;
+    --sel-opt-pad-inline:  12px;
+    --sel-opt-radius:      12px;  /* dropdownItem.geometry.radius */
+  }
+}
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .root {
+    --sel-field-radius:    20px;
+    --sel-field-height:    68px;
+    --sel-field-pad-left:  20px;
+    --sel-field-pad-right: 14px;
+  }
+}
+
+/* `size` prop — pins one mode regardless of the viewport (2 classes beat
+   the 1-class media-query rules above). xs / sm share the compact menu,
+   md / lg the Figma panel. */
+.root.sizeXs {
+  --sel-field-radius:    10px;
+  --sel-field-height:    40px;
+  --sel-field-pad-left:  11px; /* 12 − border */
+  --sel-field-pad-right: 7px;  /* 8 − border */
+  --sel-menu-offset:     8px;
+  --sel-menu-pad:        4px;
+  --sel-menu-border:     1px;
+  --sel-menu-radius:     12px;
+  --sel-menu-gap:        2px;
+  --sel-menu-max-height: 280px;
+  --sel-opt-min-height:  36px;
+  --sel-opt-pad-block:   8px;
+  --sel-opt-pad-inline:  10px;
+  --sel-opt-radius:      8px;
+}
+.root.sizeSm {
+  --sel-field-radius:    12px;
+  --sel-field-height:    48px;
+  --sel-field-pad-left:  14px;
+  --sel-field-pad-right: 10px;
+  --sel-menu-offset:     8px;
+  --sel-menu-pad:        4px;
+  --sel-menu-border:     1px;
+  --sel-menu-radius:     12px;
+  --sel-menu-gap:        2px;
+  --sel-menu-max-height: 280px;
+  --sel-opt-min-height:  36px;
+  --sel-opt-pad-block:   8px;
+  --sel-opt-pad-inline:  10px;
+  --sel-opt-radius:      8px;
+}
+.root.sizeMd {
+  --sel-field-radius:    16px;
+  --sel-field-height:    60px;
+  --sel-field-pad-left:  18px;
+  --sel-field-pad-right: 12px;
+  --sel-menu-offset:     16px;  /* Figma: 16px below the field */
+  --sel-menu-pad:        20px;  /* Figma 21.5 − 1.5px border */
+  --sel-menu-border:     1.5px;
+  --sel-menu-radius:     32px;
+  --sel-menu-gap:        4px;   /* --xxs */
+  --sel-menu-max-height: 408px;
+  --sel-opt-min-height:  48px;  /* dropdownItem.geometry.heightBasic */
+  --sel-opt-pad-block:   12px;
+  --sel-opt-pad-inline:  12px;
+  --sel-opt-radius:      12px;  /* dropdownItem.geometry.radius */
+}
+.root.sizeLg {
+  --sel-field-radius:    20px;
+  --sel-field-height:    68px;
+  --sel-field-pad-left:  20px;
+  --sel-field-pad-right: 14px;
+  --sel-menu-offset:     16px;  /* Figma: 16px below the field */
+  --sel-menu-pad:        20px;  /* Figma 21.5 − 1.5px border */
+  --sel-menu-border:     1.5px;
+  --sel-menu-radius:     32px;
+  --sel-menu-gap:        4px;   /* --xxs */
+  --sel-menu-max-height: 408px;
+  --sel-opt-min-height:  48px;  /* dropdownItem.geometry.heightBasic */
+  --sel-opt-pad-block:   12px;
+  --sel-opt-pad-inline:  12px;
+  --sel-opt-radius:      12px;  /* dropdownItem.geometry.radius */
+}
+
+/* ── Header — Figma "Field Header Label [1.0]" ─────────────── */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 4px; /* --xxs */
+  row-gap: 4px;    /* TextField/Content Spacing-Header */
+  line-height: 1.4;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--sel-text-primary);
+  white-space: nowrap;
+}
+
+.required {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-error-content-default); /* --sel-error is the ring colour; text needs 4.5:1 */
+  white-space: nowrap;
+}
+
+.optional {
+  font-size: 14px;            /* TypeScale/Label-md-Regular */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.154px;
+  color: var(--sel-text-secondary);
+  white-space: nowrap;
+}
+
+/* 16px info glyph — header (#CBCBCB) and footer (tracks the footer colour). */
+.info {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+}
+
+.hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;            /* TypeScale/Label-sm-Regular */
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--sel-text-secondary);
+}
+
+/* ── Field ────────────────────────────────────────────────── */
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0; /* the 8px content spacing lives on the lead / chevron insets */
+  box-sizing: border-box;
+  height: var(--sel-field-height);
+  padding-inline: 0;
+  background: var(--sel-field-bg);
+  border: 1px solid var(--sel-field-border-color);
+  border-radius: var(--sel-field-radius);
+  box-shadow: var(--sel-field-shadow);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer; /* the whole field is the trigger */
+  transition:
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Leading icon of the selected option (Figma "Filled": 20px, 8px gap). */
+.lead {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0 8px 0 var(--sel-field-pad-left);
+  color: var(--sel-text-primary);
+}
+
+/* Input + (optional) styled value overlay share one grid cell. */
+.control {
+  display: grid;
+  flex: 1 1 0;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.input {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  padding-inline-start: var(--sel-field-pad-left);
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--sel-text-primary);
+  text-overflow: ellipsis;
+  cursor: pointer; /* non-searchable trigger — acts like a button */
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.lead + .control .input,
+.lead + .control .valueDisplay {
+  padding-inline-start: 0;
+}
+
+.root[data-searchable] .input {
+  cursor: text;
+}
+
+.input::placeholder {
+  color: var(--sel-text-muted);
+  opacity: 1;
+  letter-spacing: -0.21px;
+}
+
+/* Label + grey sub-label (Figma "Filled"): the input keeps the full text
+   for AT and form semantics, the overlay paints it in two colours. */
+.inputMasked {
+  color: transparent;
+}
+
+.valueDisplay {
+  grid-area: 1 / 1;
+  align-self: center;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding-inline-start: var(--sel-field-pad-left);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.valueLabel {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  letter-spacing: -0.21px;
+  color: var(--sel-text-primary);
+}
+
+.valueSubLabel {
+  flex-shrink: 0;
+  font-weight: 400;
+  letter-spacing: -0.154px;
+  color: var(--sel-text-secondary);
+}
+
+/* ── Trailing chevron — Figma glyph, rotated while open ──────── */
+
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: content-box;
+  width: auto;
+  height: auto;
+  padding: 0 var(--sel-field-pad-right) 0 8px; /* 8 = TextField/Content Spacing-Field */
+  border: 0;
+  background: transparent;
+  color: var(--sel-text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chevron svg {
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root[data-open] .chevron svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron svg {
+    transition: none;
+  }
+}
+
+.chevron:focus-visible {
+  outline: none;
+}
+
+/* ── Loading spinner (replaces the chevron) ──────────────────── */
+
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0 var(--sel-field-pad-right) 0 8px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--orvain-color-overlay-ink) 12%, transparent); /* Neutrals/Overlays/Light x2 */
+  border-top-color: var(--orvain-color-brand-surface-base);             /* Brand/Surface/Base */
+  animation: sel-spin 700ms linear infinite;
+}
+
+@keyframes sel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1400ms;
+  }
+}
+
+/* ── Shadow=Yes — field gets xs drop shadow ───────────────── */
+
+.root.shadow .field {
+  --sel-field-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent); /* TextField Effects/xs */
+}
+
+/* ── Pill — rounds the field to a full pill ─────────────────── */
+
+.root.pill .field {
+  --sel-field-radius:   9999px; /* Radius/Full — --pill */
+  --sel-field-pad-left: 18px;   /* TextField/Pill Padding (sm) − border */
+}
+
+/* Pill left-padding also scales with the size breakpoints above. */
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root.pill .field {
+    --sel-field-pad-left: 22px; /* TextField/Pill Padding (md) − border */
+  }
+}
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .root.pill .field {
+    --sel-field-pad-left: 24px; /* TextField/Pill Padding (lg) − border */
+  }
+}
+
+/* Pinned sizes; disabled / read-only keep their own inset. */
+.root.pill.sizeXs:not(.disabled, .readonly) .field { --sel-field-pad-left: 15px; }
+.root.pill.sizeSm:not(.disabled, .readonly) .field { --sel-field-pad-left: 18px; }
+.root.pill.sizeMd:not(.disabled, .readonly) .field { --sel-field-pad-left: 22px; }
+.root.pill.sizeLg:not(.disabled, .readonly) .field { --sel-field-pad-left: 24px; }
+
+/* ── State — error / success / warning ───────────────────────
+   Plain 0-1-0 selectors after the geometry blocks; `.disabled`
+   is declared last so it still wins by source order. ──────── */
+
+.root.error .field {
+  --sel-field-border:       var(--sel-error);
+  --sel-field-border-color: var(--sel-error);
+}
+
+.root.success .field {
+  --sel-field-border:       var(--sel-success);
+  --sel-field-border-color: var(--sel-success);
+}
+
+.root.warning .field {
+  --sel-field-border:       var(--sel-warning);
+  --sel-field-border-color: var(--sel-warning);
+}
+
+/* ── Footer — info icon + message + trailing info note ────── */
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* TextField/Content Spacing-Footer */
+  font-size: 12px;
+  font-weight: 500; /* Figma "Help Text/Footnote" = Satoshi Medium 12/1.5 */
+  line-height: 1.5;
+  color: var(--sel-text-secondary);
+}
+
+.footerRow .info {
+  color: var(--orvain-color-content-subtle); /* Figma footer icon stroke */
+}
+
+.footerRow.errorText .info,
+.footerRow.successText .info,
+.footerRow.warningText .info {
+  color: currentColor; /* status icons keep the text colour */
+}
+
+.info svg [stroke] {
+  stroke-width: 1.5px; /* 1.5 × 16/24 = 1px, as Figma */
+}
+
+.lead svg {
+  fill: none;
+}
+
+.lead svg [stroke] {
+  stroke-width: 1.8px; /* 1.8 × 20/24 = 1.5px */
+}
+
+.footerText {
+  flex: 1 1 auto;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.trailing {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--sel-text-secondary);
+  white-space: nowrap;
+}
+
+.footerRow.errorText {
+  color: var(--sel-error-text);
+}
+
+.footerRow.successText {
+  color: var(--sel-success-text);
+}
+
+.footerRow.warningText {
+  color: var(--sel-warning-text);
+}
+
+/* ── Interaction states ──────────────────────────────────────
+   - :hover              → Hover (light wash)
+   - :focus-within       → shared by Active + Focused: border=strong
+   - .active             → Active (JS-driven: pointer-focused + nothing
+                            selected yet, no ring) — `data-open` (menu
+                            open) still applies the same wash via the
+                            shared rule below.
+   - .focusedRing        → Focused (JS-driven: has a selection, or
+                            keyboard-focused — ring)
+   `.active` / `.focusedRing` are applied from JS (see the component) — a
+   plain `:has(:focus-visible)` can't tell these apart, since browsers
+   treat text fields as focus-visible on click as well as keyboard, even
+   when `readOnly` (the non-searchable trigger case). See the same note
+   on TextArea.module.css. ─────────────────────────────────────────── */
+
+.root:not(.disabled, .readonly) .field:hover {
+  --sel-field-bg: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+}
+
+.root:not(.disabled):not(.readonly) .field:focus-within {
+  --sel-field-border-color: var(--orvain-color-border-strong); /* Neutrals/Border/Strong */
+}
+
+.root:not(.disabled, .readonly) .field.active {
+  --sel-field-bg:           var(--orvain-color-overlay-light-x3); /* Neutrals/Overlays/Light x3 */
+  --sel-field-border-color: var(--orvain-color-border-strong);             /* Neutrals/Border/Strong */
+}
+
+/* Open menu — website blocks (design-approved): white fill and a mid-grey 1px
+   border, no ring (Figma "Focused": strong border + 2px white + 4px ring).
+   Keyboard focus still adds the ring via .focusedRing below. */
+.root[data-open]:not(.disabled, .readonly) .field {
+  --sel-field-bg:           var(--orvain-color-surface-light);
+  --sel-field-border-color: color-mix(in srgb, var(--orvain-color-border-strong) 35%, transparent);
+  --sel-field-shadow:       none;
+}
+
+.root:not(.disabled) .field.focusedRing {
+  --sel-field-bg:           var(--orvain-color-surface-light);
+  --sel-field-border-color: var(--orvain-color-border-strong);
+  --sel-field-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),
+    0 0 0 4px var(--orvain-color-border-focused);
+}
+
+/* Status colour survives focus and the open menu — the border is the only
+   field-level cue while the user fixes the value. Declared after the
+   strong-border rules above so it wins at equal/greater specificity. */
+.root.error:not(.disabled, .readonly) .field:focus-within,
+.root.error:not(.disabled, .readonly) .field.active,
+.root.error:not(.disabled) .field.focusedRing,
+.root.error[data-open]:not(.disabled, .readonly) .field {
+  --sel-field-border-color: var(--sel-error);
+}
+
+.root.success:not(.disabled, .readonly) .field:focus-within,
+.root.success:not(.disabled, .readonly) .field.active,
+.root.success:not(.disabled) .field.focusedRing,
+.root.success[data-open]:not(.disabled, .readonly) .field {
+  --sel-field-border-color: var(--sel-success);
+}
+
+.root.warning:not(.disabled, .readonly) .field:focus-within,
+.root.warning:not(.disabled, .readonly) .field.active,
+.root.warning:not(.disabled) .field.focusedRing,
+.root.warning[data-open]:not(.disabled, .readonly) .field {
+  --sel-field-border-color: var(--sel-warning);
+}
+
+/* ── Read-only — locked value, no open, no chevron, stays focusable ── */
+
+.root.readonly .field {
+  --sel-field-bg:           var(--orvain-color-surface-light);
+  --sel-field-border-color: transparent;
+  --sel-field-shadow:       none;
+  --sel-field-pad-left:     17px; /* Figma 18 − (transparent) border */
+  cursor: default;
+}
+
+.root.readonly .input {
+  padding-inline-end: var(--sel-field-pad-left);
+  color: var(--sel-text-primary);
+  cursor: default;
+}
+
+/* ── Disabled — flat surface, no border, no chevron, locked ── */
+
+.root.disabled {
+  cursor: not-allowed;
+}
+
+.root.disabled .field {
+  --sel-field-bg:           var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
+  --sel-field-border-color: transparent;
+  --sel-field-shadow:       none;
+  --sel-field-pad-left:     17px; /* Figma 18 − (transparent) border */
+  cursor: not-allowed;
+}
+
+.root.disabled .input {
+  padding-inline-end: var(--sel-field-pad-left);
+}
+
+.root.disabled .input,
+.root.disabled .lead,
+.root.disabled .valueLabel,
+.root.disabled .valueSubLabel {
+  color: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+}
+
+/* The masked input stays transparent under the readonly / disabled colour
+   rules above (higher specificity, not source order). */
+.root .control .input.inputMasked {
+  color: transparent;
+}
+
+.root.disabled .input::placeholder {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* ── Menu — Figma "Drop Down Blocks [1.0]" panel ─────────────
+   --sel-menu-offset below the component (below the helper / error text
+   when there is one, so it is never covered); flips above when there's
+   no room below. Rendered in the top layer by useFloating, so clipping
+   ancestors can't cut it off. At least as wide as the trigger, it grows
+   to fit its longest row (up to 320px, or the trigger when that is wider)
+   so short labels never truncate. ── */
+
+.menu {
+  width: max-content;
+  min-width: var(--ods-anchor-width, 0px);
+  max-width: max(var(--ods-anchor-width, 0px), min(320px, 100vw - 16px));
+  box-sizing: border-box;
+  max-height: var(--sel-menu-max-height);
+  padding: var(--sel-menu-pad);
+  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  border: var(--sel-menu-border) solid var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  border-radius: var(--sel-menu-radius);
+  box-shadow:
+    0 18px 40px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 5%, transparent),
+    0 74px 74px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent),
+    0 166px 99px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 3%, transparent),
+    0 294px 118px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 1%, transparent); /* Normal Shadows/Hover */
+  overflow: hidden auto;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sel-menu-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupWrapper {
+  display: contents;
+}
+
+.groupList {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupLabel {
+  display: block;
+  padding: 8px var(--sel-opt-pad-inline) 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--sel-text-secondary, var(--orvain-color-content-subtle));
+}
+
+.empty {
+  padding: 16px var(--sel-opt-pad-inline);
+  font-size: 14px;
+  color: var(--sel-text-muted, var(--orvain-color-content-subtle));
+  text-align: center;
+}
+
+/* ── Open motion ──────────────────────────────────────────────
+   The panel fades in and settles from just above its resting place. */
+.menu {
+  transform-origin: top center;
+  animation: select-menu-enter var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
+}
+
+/* Opening upwards it rises into place instead. */
+.menu[data-side='top'] {
+  transform-origin: bottom center;
+  animation-name: select-menu-enter-up;
+}
+
+@keyframes select-menu-enter {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--orvain-motion-enter-offset));
+    scale: var(--orvain-motion-enter-scale);
+  }
+}
+
+@keyframes select-menu-enter-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--orvain-motion-enter-offset);
+    scale: var(--orvain-motion-enter-scale);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+/* Closing: the entrance played backwards, quicker (motion.duration.exit). */
+.menu[data-closing] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu[data-closing] {
+    animation: select-menu-exit var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+  }
+
+  .menu[data-side='top'][data-closing] {
+    animation-name: select-menu-exit-up;
+  }
+}
+
+@keyframes select-menu-exit {
+  to {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--orvain-motion-enter-offset));
+    scale: var(--orvain-motion-enter-scale);
+  }
+}
+
+@keyframes select-menu-exit-up {
+  to {
+    opacity: 0;
+    translate: 0 var(--orvain-motion-enter-offset);
+    scale: var(--orvain-motion-enter-scale);
+  }
+}

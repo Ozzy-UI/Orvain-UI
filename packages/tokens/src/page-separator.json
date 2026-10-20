@@ -1,0 +1,73 @@
+{
+    "pageSeparator": {
+        "geometry": {
+            "chevronBox": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Chevron 01 frame — 14×14 box (the 16px glyph overflows, centred)."
+            },
+            "iconBox": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma frame for Right Arrow Head / Arrow Head / more-Horizontal / more-vertical — 16×16."
+            },
+            "textBox": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma frame for Forward Slash / • — 20×20 text box."
+            },
+            "doubleDotWidth": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma Double Dot frame width."
+            },
+            "doubleDotHeight": {
+                "value": "18",
+                "type": "dimension",
+                "description": "Figma Double Dot frame height."
+            },
+            "doubleDotOffset": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma Double Dot — each bullet centre offset ±4px from the vertical midline."
+            },
+            "glyphSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — rendered Icon size for the glyph separators."
+            },
+            "chevronStroke": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Right Arrow Head stroke width (Figma Flat Arrow Set, stroke 2)."
+            },
+            "arrowStroke": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Arrow Head stroke width (Figma Button/Icon/Icon Weight = 1)."
+            },
+            "fontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Label/Small — Inter Medium 14px for the / • : text separators."
+            },
+            "lineHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Label/Small lineHeight — 20px."
+            },
+            "letterSpacing": {
+                "value": "-0.084",
+                "type": "dimension",
+                "description": "Figma Label/Small tracking — -0.6% of 14px."
+            }
+        },
+        "color": {
+            "glyph": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Faint — every separator glyph (single resting colour)."
+            }
+        }
+    }
+}

@@ -1,0 +1,324 @@
+{
+    "comboboxV2": {
+        "geometry": {
+            "fieldHeight": {
+                "value": "48",
+                "type": "dimension"
+            },
+            "fieldRadius": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "rootBorder": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "rootPad": {
+                "value": "0.5",
+                "type": "dimension"
+            },
+            "fieldPadLeft": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "fieldPadInnerRight": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "leftPadRight": {
+                "value": "15",
+                "type": "dimension"
+            },
+            "separatorBorder": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "chevronWidth": {
+                "value": "28",
+                "type": "dimension"
+            },
+            "chevronIcon": {
+                "value": "20",
+                "type": "dimension"
+            },
+            "fieldTagGapFlat": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "fieldTagGapSkeuo": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "tagRadiusFlat": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "tagRadiusSkeuo": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "tagPadXFlat": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "tagPadXSkeuo": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "tagPadY": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "tagInnerGapFlat": {
+                "value": "2",
+                "type": "dimension"
+            },
+            "tagInnerGapSkeuo": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "tagDismissFlat": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "tagDismissSkeuo": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "countSize": {
+                "value": "26",
+                "type": "dimension"
+            },
+            "countRadius": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "clearSize": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "clearIcon": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "searchHeight": {
+                "value": "48",
+                "type": "dimension"
+            },
+            "searchPadLeft": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "searchPadRight": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "searchIcon": {
+                "value": "18",
+                "type": "dimension"
+            },
+            "searchRadiusFocused": {
+                "value": "10",
+                "type": "dimension"
+            },
+            "menuPad": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "menuGap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "optionGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "checkboxSize": {
+                "value": "20",
+                "type": "dimension"
+            },
+            "checkboxRadius": {
+                "value": "4",
+                "type": "dimension"
+            }
+        },
+        "color": {
+            "rootBorder": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "fieldBg": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "separator": {
+                "value": "#e1e1e1",
+                "type": "color"
+            },
+            "placeholder": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "chevron": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "tagBgFlat": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "tagBorderFlat": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "tagLabel": {
+                "value": "#6d6d6d",
+                "type": "color"
+            },
+            "tagDismiss": {
+                "value": "#6d6d6d",
+                "type": "color"
+            },
+            "clearIcon": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "countBg": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "countText": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "countBorderSkeuo": {
+                "value": "#070707",
+                "type": "color"
+            },
+            "searchText": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "searchIcon": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "searchIconFocused": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "searchBgFocused": {
+                "value": "rgba(7,7,7,0.02)",
+                "type": "color"
+            },
+            "searchBorderFocused": {
+                "value": "#070707",
+                "type": "color"
+            },
+            "optionLabel": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "checkboxCheckedBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "checkboxUncheckedBg": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "checkboxUncheckedBorder": {
+                "value": "#e1e1e1",
+                "type": "color"
+            },
+            "checkboxTick": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "divider": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "disabledBg": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "disabledText": {
+                "value": "#cbcbcb",
+                "type": "color"
+            }
+        },
+        "shadow": {
+            "field": {
+                "value": "0 1px 2px rgba(0,0,0,0.04)",
+                "type": "boxShadow"
+            },
+            "tagSkeuoDrops": {
+                "value": "0 -4px 12px rgba(7,7,7,0.02), 0 -2px 6px rgba(7,7,7,0.02), 0 1px 1px rgba(7,7,7,0.03), 0 1.5px 3px rgba(7,7,7,0.04), 0 0 0 1px #f2f2f2",
+                "type": "boxShadow"
+            },
+            "tagSkeuoHighlight": {
+                "value": "inset -2px 2px 4px rgba(255,255,255,0.32), inset -1px 1px 2px rgba(255,255,255,0.12), inset 2px -2px 4px rgba(255,255,255,0.24), inset 1px -1px 2px rgba(255,255,255,0.12)",
+                "type": "boxShadow"
+            },
+            "countSkeuoDrops": {
+                "value": "0 16px 8px rgba(7,7,7,0.02), 0 12px 6px rgba(7,7,7,0.04), 0 4px 4px rgba(7,7,7,0.06), 0 1.5px 3px rgba(7,7,7,0.08), 0 0 0 1.5px #070707",
+                "type": "boxShadow"
+            },
+            "countSkeuoHighlight": {
+                "value": "inset 0 1px 2px rgba(255,255,255,0.12)",
+                "type": "boxShadow"
+            }
+        },
+        "typography": {
+            "tagLabelSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "tagLabelWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "tagLineHeight": {
+                "value": "1.5",
+                "type": "number"
+            },
+            "countSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "optionLabelSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "optionLabelWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "optionTracking": {
+                "value": "-0.21",
+                "type": "dimension"
+            },
+            "placeholderSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "placeholderTracking": {
+                "value": "-0.154",
+                "type": "dimension"
+            },
+            "lineHeight": {
+                "value": "1.4",
+                "type": "number"
+            },
+            "fontFamily": {
+                "value": "'Satoshi', system-ui, sans-serif",
+                "type": "string"
+            }
+        },
+        "description": {
+            "value": "Combobox [v2] — Figma node 7179:49721. A multi-select combobox: a labelled trigger field that renders selected options as removable Tag chips (flat OR skeuomorphic per the Shadow axis), with an overflow ellipsis + count badge + clear-all. Opening reveals a unified bordered panel with a Search field and a checkbox listbox (Checkbox Label [1.0]) split by a Section Divider. The State (Empty/Filled) and Interaction (Default/Opened/Search) axes are RUNTIME (selection + open + search-focus); only Shadow is a prop.",
+            "type": "string"
+        }
+    }
+}

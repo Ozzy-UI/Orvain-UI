@@ -1,0 +1,568 @@
+{
+    "color": {
+        "brand": {
+            "primary": {
+                "$description": "The one brand ramp. Every brand colour in the system (semantic brand tokens and component tokens) aliases a step of it, so overriding these steps rebrands the UI. The odd steps (75, 150, …) are Figma's Primitives/Blue values that sit between the code ramp's steps. color.primitive.blue is the blue hue ramp (data colours, swatches), not a brand source.",
+                "50": {
+                    "value": "#f0f6ff",
+                    "type": "color"
+                },
+                "75": {
+                    "value": "#ebf2ff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/50 (Brand/Surface/Clear)"
+                },
+                "100": {
+                    "value": "#dae8ff",
+                    "type": "color"
+                },
+                "150": {
+                    "value": "#c9dcff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/100"
+                },
+                "175": {
+                    "value": "#bcd3ff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/200"
+                },
+                "200": {
+                    "value": "#b3d0ff",
+                    "type": "color"
+                },
+                "250": {
+                    "value": "#a6c5ff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/300 (Brand/Surface/Subtle)"
+                },
+                "300": {
+                    "value": "#87b3ff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/400 (brand/secondary/focused). Not the focus ring: brand.border.focused is darker for contrast."
+                },
+                "350": {
+                    "value": "#629dff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/500"
+                },
+                "400": {
+                    "value": "#4d91ff",
+                    "type": "color"
+                },
+                "450": {
+                    "value": "#3582ff",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/600 (Brand/Surface/Default, Brand/Border/Subtle)"
+                },
+                "475": {
+                    "value": "#2371ed",
+                    "type": "color",
+                    "description": "Primitives/Blue/600 (#3582ff) darkened in OKLCH lightness only until white passes: 4.51:1 (brand.surface.solid)."
+                },
+                "500": {
+                    "value": "#1a6ef8",
+                    "type": "color",
+                    "description": "Focus ring (brand.border.focused): 4.54:1 on white"
+                },
+                "600": {
+                    "value": "#005cf8",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/700 (brand/primary/default)"
+                },
+                "650": {
+                    "value": "#0046c3",
+                    "type": "color",
+                    "description": "Primitives/Blue/700 (#005cf8) darkened in OKLCH lightness only to 4.5:1 on Brand/Surface/Subtle #a6c5ff: 4.52:1 (brand.content.onTint)."
+                },
+                "700": {
+                    "value": "#0042b7",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/800 (brand/primary/hover)"
+                },
+                "800": {
+                    "value": "#003395",
+                    "type": "color"
+                },
+                "900": {
+                    "value": "#002873",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/900 (brand/primary/pressed)"
+                },
+                "950": {
+                    "value": "#000f2d",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/950 (Brand/Content/Inverse)"
+                }
+            },
+            "surface": {
+                "clear": {
+                    "value": "{color.brand.primary.75}",
+                    "type": "color",
+                    "description": "Figma Brand/Surface/Clear (#EBF2FF = Primitives/Blue/50) — brand badge / tint / selected surface"
+                },
+                "subtle": {
+                    "value": "{color.brand.primary.250}",
+                    "type": "color",
+                    "description": "Figma Brand/Surface/Subtle — brand hover tint"
+                },
+                "default": {
+                    "value": "{color.brand.primary.450}",
+                    "type": "color",
+                    "description": "Figma Brand/Surface/Default (#3582ff) — lighter brand fill (product / stepped slider progress). Unchanged in dark."
+                },
+                "solid": {
+                    "value": "{color.brand.primary.475}",
+                    "type": "color",
+                    "description": "Solid info fill behind white text (Solid Inline Alert). Brand/Surface/Default #3582ff darkened so white passes: 4.51:1 (was 3.63:1). Same in dark."
+                }
+            },
+            "border": {
+                "subtle": {
+                    "value": "{color.brand.primary.450}",
+                    "type": "color",
+                    "description": "Figma Brand/Border/Subtle"
+                },
+                "focused": {
+                    "value": "#1a6ef8",
+                    "type": "color",
+                    "description": "Focus rings. Fixed on purpose: it does not follow a rebrand of brand.primary, so the ring keeps its contrast whatever the brand colour. Darkened from Figma Brand/Border/Focused (#87b3ff, 2.12:1 on white) to meet WCAG 2.2 SC 1.4.11 non-text contrast. Now 4.54:1 on neutral-0, 4.08:1 on neutral-100. Rings are drawn over a white gap, so neutral-0 is the reference background."
+                },
+                "default": {
+                    "value": "{color.brand.content.default}",
+                    "type": "color",
+                    "description": "Figma Brand/Border/Default (#005cf8) — selected card / radio ring stroke. Follows brand.content.default in dark (#629dff, 7.5:1 on #070707)."
+                }
+            },
+            "content": {
+                "default": {
+                    "value": "{color.brand.primary.600}",
+                    "type": "color",
+                    "description": "Figma Brand/Content/Default"
+                },
+                "onTint": {
+                    "value": "{color.brand.primary.650}",
+                    "type": "color",
+                    "description": "Brand text on brand tints (Badge Tint, pressed secondary/tertiary buttons). Brand/Content/Default darkened to 4.5:1 on Brand/Surface/Subtle #a6c5ff: 4.52:1 (was 3.10:1)."
+                },
+                "onSolid": {
+                    "value": "#ffffff",
+                    "type": "color",
+                    "description": "Figma Brand/Content/On-solid"
+                }
+            }
+        },
+        "neutral": {
+            "0": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "50": {
+                "value": "#f8f9fa",
+                "type": "color"
+            },
+            "100": {
+                "value": "#f1f3f5",
+                "type": "color"
+            },
+            "200": {
+                "value": "#e9ecef",
+                "type": "color"
+            },
+            "300": {
+                "value": "#dee2e6",
+                "type": "color"
+            },
+            "400": {
+                "value": "#ced4da",
+                "type": "color"
+            },
+            "500": {
+                "value": "#adb5bd",
+                "type": "color"
+            },
+            "600": {
+                "value": "#868e96",
+                "type": "color"
+            },
+            "700": {
+                "value": "#495057",
+                "type": "color"
+            },
+            "800": {
+                "value": "#343a40",
+                "type": "color"
+            },
+            "900": {
+                "value": "#212529",
+                "type": "color"
+            },
+            "1000": {
+                "value": "#000000",
+                "type": "color"
+            }
+        },
+        "surface": {
+            "dark": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Dark"
+            },
+            "light": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "muted": {
+                "value": "#f1f3f5",
+                "type": "color"
+            },
+            "default": {
+                "value": "#fcfcfc",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Default — read-only fields"
+            },
+            "disabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled"
+            },
+            "subtle": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Subtle"
+            },
+            "inverse": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Inverse"
+            },
+            "soft": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Soft — neutral filled control, disabled-checked / pressed-subtle states."
+            }
+        },
+        "border": {
+            "default": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default"
+            },
+            "soft": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Soft"
+            },
+            "subtle": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle"
+            },
+            "strong": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Strong"
+            },
+            "disabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Disabled"
+            },
+            "focused": {
+                "value": "rgba(7, 7, 7, 0.2)",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Focused"
+            }
+        },
+        "overlay": {
+            "heavy": {
+                "value": "rgba(7, 7, 7, 0.4)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Heavy (#07070766) — Modal Overlay [1.0] scrim behind Dialog and Drawer"
+            },
+            "light": {
+                "value": "rgba(7, 7, 7, 0.06)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light"
+            },
+            "lightX2": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — hover wash"
+            },
+            "lightX3": {
+                "value": "rgba(7, 7, 7, 0.02)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x3 — focus wash"
+            },
+            "soft": {
+                "value": "rgba(7, 7, 7, 0.08)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Soft"
+            },
+            "white": {
+                "value": "rgba(252, 252, 252, 0.24)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/White (#FCFCFC3D) — translucent surface on photos (Badge overlay, SkeuomorphicButton translucent)"
+            },
+            "onColorHover": {
+                "value": "rgba(255, 255, 255, 0.16)",
+                "type": "color",
+                "description": "Hover wash for icon and link buttons on saturated brand / status fills (Filled Banner, Solid Premium Banner). The neutral washes are dark ink and vanish on colour. Same in dark: those fills stay saturated."
+            },
+            "onColorPressed": {
+                "value": "rgba(255, 255, 255, 0.24)",
+                "type": "color",
+                "description": "Pressed wash paired with overlay.onColorHover. Same in dark."
+            },
+            "medium": {
+                "value": "rgba(7, 7, 7, 0.12)",
+                "type": "color",
+                "description": "Neutrals/Overlays at 12% (#0707071F) — text selection tint, pressed wash on subtle fills."
+            }
+        },
+        "content": {
+            "onSolid": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Content/On-solid"
+            },
+            "primary": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "secondary": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary"
+            },
+            "muted": {
+                "value": "#737373",
+                "type": "color",
+                "description": "Placeholder, counter. Darkened from Figma Neutrals/Content/Muted (#8f8f8f, 3.23:1 on white) to meet WCAG AA 4.5:1. Now 4.74:1 on neutral-0, 4.26:1 on neutral-100 — avoid on surfaces darker than neutral-100."
+            },
+            "disabled": {
+                "value": "#cbcbcb",
+                "type": "color"
+            },
+            "mutedOnFill": {
+                "value": "{color.content.secondary}",
+                "type": "color",
+                "description": "Muted text (placeholders, meta, counters) that sits on a grey or tinted fill (#f2f2f2, #f5f5f5, #ebf2ff). content.muted #737373 is 4.23:1 on #f2f2f2, so light uses Neutrals/Content/Secondary (4.62:1). Dark: content.muted."
+            },
+            "secondaryOnFill": {
+                "value": "#686868",
+                "type": "color",
+                "description": "Secondary text on the darker grey fills and chips (#e8e8e8 to #ededed, purple tint #eae7ed). Neutrals/Content/Secondary #6d6d6d darkened to 4.55:1 on #e8e8e8. Dark: content.secondary."
+            },
+            "outsideMonth": {
+                "value": "#949494",
+                "type": "color",
+                "description": "Out-of-month day numbers (date pickers, calendar). Inactive days are kept visibly lighter than in-month days (#6d6d6d) on purpose, so the month boundary still reads: Neutrals/Content/Disabled #cbcbcb darkened to the 3:1 level (3.03:1 on white) rather than 4.5:1, which would look like an in-month day. Design decision."
+            },
+            "inverted": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "inverse": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Inverse"
+            },
+            "onSolidSecondary": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Secondary text on Surface/Dark (selection block headers). Figma draws Content/Secondary #6d6d6d there (2.77:1, Figma as drawn). Same value in dark, where Surface/Dark is #fcfcfc (5.1:1); content.secondary would flip to #e1e1e1 (1.3:1)."
+            }
+        },
+        "success": {
+            "100": {
+                "value": "#d3f9d8",
+                "type": "color"
+            },
+            "surface": {
+                "base": {
+                    "value": "#2ed714",
+                    "type": "color",
+                    "description": "Figma Success/Surface/Base. Behind a label, pair it with content.onLight (white is 1.93:1)."
+                },
+                "solid": {
+                    "value": "#1d8511",
+                    "type": "color",
+                    "description": "Solid success fill behind white text (Banner, Inline Alert, Value Tip). Figma #229a14 darkened so white passes: 4.76:1 (was 3.68:1)."
+                },
+                "subtle": {
+                    "value": "#cbfac2",
+                    "type": "color",
+                    "description": "Figma Success/Surface/Subtle"
+                },
+                "clear": {
+                    "value": "#f4fef2",
+                    "type": "color",
+                    "description": "Figma Success/Surface/Clear"
+                }
+            },
+            "border": {
+                "subtle": {
+                    "value": "#56ee3d",
+                    "type": "color",
+                    "description": "Figma Success/Border/Subtle"
+                },
+                "focused": {
+                    "value": "#229a14",
+                    "type": "color",
+                    "description": "Success focus rings. Darkened from Figma Success/Border/Focused (#acf79e, 1.27:1 on white) to primitive green-800 to meet WCAG 2.2 SC 1.4.11 non-text contrast: 3.68:1 on neutral-0, 3.56:1 on Success/Surface/Clear, 3.37:1 on the success hover tint #E2FCDC, 3.16:1 on Success/Surface/Subtle. Decorative Figma strokes (Badge, PremiumBanner) keep #acf79e as literals."
+                }
+            },
+            "content": {
+                "default": {
+                    "value": "#1d8511",
+                    "type": "color",
+                    "description": "Darkened from Figma Success/Content/Default (#229a14, 3.68:1 on white) to meet WCAG AA 4.5:1. Now 4.76:1 on neutral-0, 4.60:1 on Success/Surface/Clear."
+                },
+                "onTint": {
+                    "value": "#1c7d10",
+                    "type": "color",
+                    "description": "Success text on success tints (Badge Tint, button hover/pressed tints, stat pills). Figma #229a14 darkened to 4.5:1 on Success/Surface/Subtle: 4.51:1 on #cbfac2, 4.81:1 on #e2fcdc, 5.26:1 on white."
+                },
+                "onPressed": {
+                    "value": "#0e7000",
+                    "type": "color",
+                    "description": "Success text on the pressed secondary fill #85f371: 4.51:1 (onTint #1c7d10 is 3.77:1 there)."
+                }
+            }
+        },
+        "warning": {
+            "100": {
+                "value": "#fff3bf",
+                "type": "color"
+            },
+            "surface": {
+                "base": {
+                    "value": "#ff9000",
+                    "type": "color",
+                    "description": "Figma Warning/Surface/Base. Behind a label, pair it with content.onLight (white is 2.27:1)."
+                },
+                "subtle": {
+                    "value": "#ffe2c4",
+                    "type": "color",
+                    "description": "Figma Warning/Surface/Subtle"
+                },
+                "clear": {
+                    "value": "#fffaf5",
+                    "type": "color",
+                    "description": "Figma Warning/Surface/Clear"
+                }
+            },
+            "border": {
+                "subtle": {
+                    "value": "#ffa83c",
+                    "type": "color",
+                    "description": "Figma Warning/Border/Subtle"
+                },
+                "focused": {
+                    "value": "#be6a00",
+                    "type": "color",
+                    "description": "Warning focus rings. Darkened from Figma Warning/Border/Focused (#ffd19f, 1.41:1 on white) to primitive orange-800 to meet WCAG 2.2 SC 1.4.11 non-text contrast: 4.00:1 on neutral-0, 3.86:1 on Warning/Surface/Clear, 3.55:1 on the warning hover tint #FFEFDF, 3.22:1 on Warning/Surface/Subtle. Decorative Figma strokes (Badge, PremiumBanner) keep #ffd19f as literals."
+                }
+            },
+            "content": {
+                "default": {
+                    "value": "#ad6000",
+                    "type": "color",
+                    "description": "Darkened from Figma Warning/Content/Default (#be6a00, 4.00:1 on white) to meet WCAG AA 4.5:1. Now 4.72:1 on neutral-0, 4.55:1 on Warning/Surface/Clear."
+                },
+                "onTint": {
+                    "value": "#9b5700",
+                    "type": "color",
+                    "description": "Warning text on warning tints (Badge Tint, button hover/pressed tints, stat pills). Figma #be6a00 darkened to 4.5:1 on Warning/Surface/Subtle: 4.51:1 on #ffe2c4, 4.97:1 on #ffefdf, 5.59:1 on white."
+                },
+                "onPressed": {
+                    "value": "#814700",
+                    "type": "color",
+                    "description": "Warning text on the pressed secondary fill #ffbe71: 4.54:1 (onTint #9b5700 is 3.42:1 there)."
+                }
+            }
+        },
+        "error": {
+            "100": {
+                "value": "#ffe3e3",
+                "type": "color"
+            },
+            "surface": {
+                "base": {
+                    "value": "#ec0d33",
+                    "type": "color",
+                    "description": "Figma Error/Surface/Base"
+                },
+                "solid": {
+                    "value": "#e10c31",
+                    "type": "color",
+                    "description": "Solid error fill behind white text (Badge Fill, primary buttons, Banner, Inline Alert, today tile). Figma #ec0d33 darkened so white passes: 4.89:1 (was 4.49:1)."
+                },
+                "subtle": {
+                    "value": "#fac6d0",
+                    "type": "color",
+                    "description": "Figma Error/Surface/Subtle"
+                },
+                "clear": {
+                    "value": "#fef4f6",
+                    "type": "color",
+                    "description": "Figma Error/Surface/Clear"
+                }
+            },
+            "border": {
+                "subtle": {
+                    "value": "#f34261",
+                    "type": "color",
+                    "description": "Figma Error/Border/Subtle"
+                },
+                "focused": {
+                    "value": "#ec0d33",
+                    "type": "color",
+                    "description": "Error focus rings. Darkened from Figma Error/Border/Focused (#f8a3b3, 1.93:1 on white) to primitive red-700 to meet WCAG 2.2 SC 1.4.11 non-text contrast: 4.49:1 on neutral-0, 4.17:1 on Error/Surface/Clear, 3.60:1 on the error hover tint #FCDFE5, 3.01:1 on Error/Surface/Subtle. Decorative Figma strokes (Badge, PremiumBanner) keep #f8a3b3 as literals."
+                }
+            },
+            "content": {
+                "default": {
+                    "value": "#e10c31",
+                    "type": "color",
+                    "description": "Darkened from Figma Error/Content/Default (#ec0d33, 4.49:1 on white) to meet WCAG AA 4.5:1 on white and on Error/Surface/Clear: 4.89:1 on neutral-0, 4.76:1 on #fcfcfc, 4.53:1 on #fef4f6."
+                },
+                "onTint": {
+                    "value": "#b80a28",
+                    "type": "color",
+                    "description": "Error text on error tints (Badge Tint, button hover/pressed tints, stat pills). Figma #ec0d33 darkened to 4.5:1 on Error/Surface/Subtle: 4.52:1 on #fac6d0, 5.41:1 on #fcdfe5, 6.26:1 on #fef4f6, 6.75:1 on white."
+                }
+            }
+        },
+        "interaction": {
+            "hover": {
+                "brandSecondary": {
+                    "value": "{color.brand.primary.75}",
+                    "type": "color",
+                    "description": "Figma Interactions/Brand/Secondary/Hover"
+                },
+                "brandTertiary": {
+                    "value": "{color.brand.primary.75}",
+                    "type": "color",
+                    "description": "Figma Interactions/Brand/Tertiary/Hover"
+                },
+                "successSecondary": {
+                    "value": "#E2FCDC",
+                    "type": "color",
+                    "description": "Figma Interactions/Success/Secondary/Hover"
+                },
+                "warningSecondary": {
+                    "value": "#FFEFDF",
+                    "type": "color",
+                    "description": "Figma Interactions/Warning/Secondary/Hover"
+                },
+                "errorPrimary": {
+                    "value": "#B30A26",
+                    "type": "color",
+                    "description": "Figma Interactions/Error/Primary/Hover"
+                }
+            }
+        }
+    }
+}

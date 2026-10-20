@@ -1,0 +1,175 @@
+/* ============================================================
+   FileDropZone — CSS Module
+   Sourced from Figma "Upload Action Items [1.0] / Single Container"
+   (node 5436:46815), the drop zone of "Upload DOCS/Field". Same
+   geometry as UploadDropzoneButtons; the root is a <label> around a
+   visually hidden native file input.
+
+   Variant axis:
+     • style: flat (dashed border, no shadow)
+            | fancy (solid border + Skeuomorphic/Clear shadow stack)
+   ============================================================ */
+
+.root {
+  /* ── Geometry vars ── */
+  --fdz-radius:            16px;                                                 /* fileDropZone.geometry.radius — Figma 16 */
+  --fdz-border-width:      1px;                                                  /* website match (orvain.dev drop zones): 1px dashed; Figma draws 2px */
+  --fdz-padding:           21px 41px;                                            /* Figma 22/42 inset incl. the (now 1px) stroke */
+  --fdz-icon-label-gap:    12px;                                                 /* fileDropZone.geometry.iconLabelGap */
+  --fdz-label-caption-gap: 12px;                                                 /* fileDropZone.geometry.labelCaptionGap */
+  --fdz-icon-size:         28px;                                                 /* fileDropZone.geometry.iconSize */
+
+  /* ── Color vars (defaults = style="flat") ── */
+  --fdz-bg:                var(--orvain-color-surface-default);                                              /* fileDropZone.color.flatBg */
+  /* Figma #F2F2F2 is 1.09:1 on #FCFCFC; the QA review recommends #CBCBCB so
+     the boundary is visible (still decorative — the label carries meaning). */
+  --fdz-border-color:      var(--orvain-color-border-default);                                           /* website match: light #E1E1E1 dashed edge (was border-soft #CBCBCB) */
+  --fdz-border-style:      dashed;
+  --fdz-shadow:            0 0 transparent;                                            /* no shadow; a valid list item so the focus ring can append */
+  --fdz-icon:              var(--orvain-color-brand-content-default);                                              /* fileDropZone.color.icon */
+  --fdz-label:             var(--orvain-color-content-primary);                                              /* fileDropZone.color.label */
+  --fdz-label-accent:      var(--orvain-color-brand-content-default);                                              /* fileDropZone.color.labelAccent */
+  --fdz-caption:           var(--orvain-color-content-subtle);                                              /* fileDropZone.color.caption */
+  --fdz-hover-overlay:     var(--orvain-color-overlay-light-x2);                                  /* fileDropZone.color.hoverOverlay */
+  --fdz-pressed-overlay:   var(--orvain-color-overlay-soft);                                  /* fileDropZone.color.pressedOverlay */
+
+  /* fileDropZone.focusRing — white gap + brand-300 */
+  --fdz-focus-ring: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fdz-icon-label-gap);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--fdz-padding);
+  background-color: var(--fdz-bg);
+  border: var(--fdz-border-width) var(--fdz-border-style) var(--fdz-border-color);
+  border-radius: var(--fdz-radius);
+  box-shadow: var(--fdz-shadow);
+  cursor: pointer;
+  text-align: center;
+
+  font-family: 'Satoshi', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ── Style: fancy (solid border + skeuomorphic shadow) ── */
+.styleFancy {
+  --fdz-bg:           var(--orvain-color-surface-light);                                                   /* fileDropZone.color.fancyBg */
+  --fdz-border-color: var(--orvain-color-border-subtle);                                                   /* fileDropZone.color.fancyBorder */
+  --fdz-border-style: solid;
+  --fdz-border-width: 1px;
+  --fdz-padding:      21px 41px;                                                 /* same outer box as flat */
+  --fdz-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12.2%, transparent),
+    0 0 0 0.8px var(--orvain-color-border-subtle),
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 7.8%, transparent),
+    0 4px 4px  color-mix(in srgb, var(--orvain-color-elevation-shadow) 5.9%, transparent),
+    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 3.9%, transparent),
+    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);
+}
+
+/* ── Interactive states ── */
+.root:hover:not([data-disabled]) {
+  background-image: linear-gradient(var(--fdz-hover-overlay), var(--fdz-hover-overlay));
+}
+
+.root:active:not([data-disabled]) {
+  background-image: linear-gradient(var(--fdz-pressed-overlay), var(--fdz-pressed-overlay));
+}
+
+/* Drag-over — not in Figma (QA review proposal, tested): a drop must
+   visibly land. */
+.root[data-dragover='true'] {
+  --fdz-border-color: var(--orvain-color-brand-content-default);                                                   /* fileDropZone.color.dragOverBorder */
+  --fdz-bg:           var(--orvain-forms-theme-drop-zone-dragover-bg);                                                   /* fileDropZone.color.dragOverBg */
+}
+
+/* Keyboard focus lands on the hidden input; draw the ring on the zone. */
+.root:has(.input:focus-visible) {
+  box-shadow: var(--fdz-shadow), var(--fdz-focus-ring);
+}
+
+.root[data-disabled] {
+  cursor: not-allowed;
+  --fdz-icon:         var(--orvain-color-content-disabled);                                                   /* Neutrals/Content/Disabled */
+  --fdz-label:        var(--orvain-color-content-disabled);
+  --fdz-label-accent: var(--orvain-color-content-disabled);
+  --fdz-caption:      var(--orvain-color-content-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root { transition: none; }
+}
+
+/* Visually hidden but focusable native input. */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+/* ── Icon slot ── */
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fdz-icon-size);
+  height: var(--fdz-icon-size);
+  color: var(--fdz-icon);
+  flex-shrink: 0;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.iconSlot > * { display: block; }
+
+/* ── Text column ── */
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fdz-label-caption-gap);
+  max-width: 100%;
+}
+
+.label {
+  display: block;
+  color: var(--fdz-label);
+  font-size: 14px;                                                               /* fileDropZone.typography.labelFontSize */
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;                                                       /* Figma -1.5% of 14px */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.labelAccent {
+  color: var(--fdz-label-accent);
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.caption {
+  display: block;
+  color: var(--fdz-caption);
+  font-size: 12px;                                                               /* fileDropZone.typography.captionFontSize */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}

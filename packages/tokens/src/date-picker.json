@@ -1,0 +1,182 @@
+{
+    "datePicker": {
+        "geometry": {
+            "width": {
+                "value": "368",
+                "type": "dimension",
+                "description": "Figma — fixed outer width of the panel (4914:15089)."
+            },
+            "radius": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg / xl-24 — panel corner radius."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px Neutrals/Border/Subtle stroke around the panel (rendered as p-px + inner border)."
+            },
+            "headerPaddingTop": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — top padding of the Date Picker Items section."
+            },
+            "headerPaddingBottom": {
+                "value": "21",
+                "type": "dimension",
+                "description": "Figma — bottom padding of the Date Picker Items section (separates last row from divider)."
+            },
+            "headerPaddingInline": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — inline padding of the Date Picker Items section."
+            },
+            "rowGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — vertical gap between selector / weekday row / day rows."
+            },
+            "cellGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — horizontal gap between cells in a row."
+            },
+            "weekdayPaddingBlock": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma — vertical padding around the weekday label (gives the 40px row a slim look)."
+            },
+            "footerPadding": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — padding around the footer actions row."
+            },
+            "footerGap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — gap between footer buttons (Reset · Cancel · Save)."
+            },
+            "footerButtonHeight": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — Cancel/Save button height (Button/Scale-Primary+Secondary)."
+            },
+            "footerButtonRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — Cancel/Save button radius (lg button radius variant)."
+            },
+            "footerButtonPaddingInline": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/H-Padding — Cancel/Save button horizontal padding."
+            },
+            "footerButtonBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — Cancel button outer 1px ring shadow width."
+            },
+            "tertiaryHeight": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/Fixed Height — Reset button height."
+            },
+            "tertiaryPaddingInline": {
+                "value": "9.5",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/H-Padding — Reset button horizontal padding."
+            },
+            "tertiaryPaddingBlock": {
+                "value": "9.5",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/V-Padding — Reset button vertical padding."
+            }
+        },
+        "color": {
+            "panelBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — panel background."
+            },
+            "panelBorder": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — panel border + inner section divider."
+            },
+            "footerCancelBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Cancel button background."
+            },
+            "footerCancelBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Cancel button 1px outer ring."
+            },
+            "footerCancelText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Cancel button label."
+            },
+            "footerSaveBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — Save button background."
+            },
+            "footerSaveBgHover": {
+                "value": "{color.brand.primary.700}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Hover — Save button hover background."
+            },
+            "footerSaveBgPressed": {
+                "value": "{color.brand.primary.900}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Pressed — Save button pressed background."
+            },
+            "footerSaveText": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — Save button label."
+            },
+            "footerResetText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Reset button label."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Secondary/Focused — focus-visible ring colour for all footer buttons."
+            }
+        },
+        "effect": {
+            "panelShadow": {
+                "value": "0 2px 4px rgba(7,7,7,0.06)",
+                "type": "shadow",
+                "description": "Figma Normal Shadows/Subtle — panel drop shadow."
+            }
+        },
+        "typography": {
+            "footerLabelFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma Font Family/Primary — footer button label font."
+            },
+            "footerLabelFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Typography/Font Size — footer button label size."
+            },
+            "footerLabelFontWeight": {
+                "value": "{button.typography.fontWeight}",
+                "type": "fontWeight",
+                "description": "Button label weight (button.typography.fontWeight)"
+            },
+            "footerLabelLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma — footer button label line-height (unitless)."
+            }
+        }
+    }
+}

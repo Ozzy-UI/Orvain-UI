@@ -1,0 +1,63 @@
+{
+  "radioLabel": {
+    "maxWidth":         { "value": "300", "type": "dimension", "description": "Figma Radio Button Card Label [1.0] — fixed 300px frame" },
+    "gap": {
+      "radioToText":    { "value": "8",   "type": "dimension", "description": "Figma --xs — gap between Radio and content column" },
+      "textItems":      { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between title/description/link rows" }
+    },
+    "typography": {
+      "label": {
+        "fontFamily":   { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-md-Medium/Font" },
+        "fontSize":     { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+        "fontWeight":   { "value": "500",     "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight = Medium" },
+        "lineHeight":   { "value": "1.4",     "type": "number", "description": "Figma label-md line-height" },
+        "letterSpacing":{ "value": "-0.21",   "type": "dimension", "description": "Figma -1.5% of 14 ≈ -0.21px" }
+      },
+      "subLabel": {
+        "fontFamily":   { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-md-Regular/Font" },
+        "fontSize":     { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Label-md-Regular/Size" },
+        "fontWeight":   { "value": "400",     "type": "number", "description": "Figma TypeScale/Label-md-Regular/Weight = Regular" },
+        "lineHeight":   { "value": "1.4",     "type": "number" },
+        "letterSpacing":{ "value": "-0.154",  "type": "dimension", "description": "Figma -1.1% of 14 ≈ -0.154px" }
+      },
+      "description": {
+        "fontFamily":   { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Body-sm/Font" },
+        "fontSize":     { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Body-sm/Size" },
+        "fontWeight":   { "value": "400",     "type": "number" },
+        "lineHeight":   { "value": "1.4",     "type": "number" },
+        "letterSpacing":{ "value": "-0.084",  "type": "dimension", "description": "Figma -0.6% of 14 ≈ -0.084px" }
+      },
+      "linkLabel": {
+        "fontFamily":   { "value": "Satoshi", "type": "string", "description": "Figma Font Family/Primary" },
+        "fontSize":     { "value": "12",      "type": "dimension", "description": "Figma Button/Typography/Font Size" },
+        "fontWeight":   { "value": "{button.typography.fontWeight}",     "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+        "lineHeight":   { "value": "1.5",     "type": "number", "description": "Figma leading-[1.5]" }
+      }
+    },
+    "badge": {
+      "height":         { "value": "20",  "type": "dimension", "description": "Figma 01/Height — small badge height" },
+      "paddingX":       { "value": "8",   "type": "dimension", "description": "Figma 01/Equal Padding Pill" },
+      "radius":         { "value": "256", "type": "dimension", "description": "Figma --pill — full pill radius" },
+      "fontSize":       { "value": "10",  "type": "dimension", "description": "Figma 01/Font Size — small badge font" },
+      "fontWeight":     { "value": "500", "type": "number", "description": "Figma Font Weight/Medium" },
+      "lineHeight":     { "value": "12",  "type": "dimension", "description": "Figma leading-[12px]" },
+      "letterSpacing":  { "value": "0.28","type": "dimension", "description": "Figma tracking-[0.28px]" }
+    },
+    "link": {
+      "padding":        { "value": "4",   "type": "dimension", "description": "Figma --xxs (p-1)" },
+      "radius":         { "value": "8",   "type": "dimension", "description": "Figma --xs-8 (rounded-[8px])" },
+      "gap":            { "value": "4",   "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing" }
+    },
+    "color": {
+      "label":          { "value": "#2a2a2a", "type": "color", "description": "Figma neutrals/content/primary" },
+      "subLabel":       { "value": "#6d6d6d", "type": "color", "description": "Figma neutrals/content/secondary" },
+      "description":    { "value": "#6d6d6d", "type": "color", "description": "Figma neutrals/content/secondary" },
+      "link":           { "value": "#6d6d6d", "type": "color", "description": "Figma neutrals/content/secondary — Link Label resting" },
+      "linkHover":      { "value": "#2a2a2a", "type": "color", "description": "Matches LinkButton neutral hover — neutrals/content/primary" },
+      "linkFocusRing":  { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Matches LinkButton neutral focus ring — neutrals/border/focused" },
+      "disabled":       { "value": "#cbcbcb", "type": "color", "description": "Figma neutrals/content/disabled" },
+      "badgeBackground":{ "value": "{color.brand.surface.clear}", "type": "color", "description": "Figma brand/surface/clear" },
+      "badgeText":      { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/content/default" }
+    }
+  }
+}

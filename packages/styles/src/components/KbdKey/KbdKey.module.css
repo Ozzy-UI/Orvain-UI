@@ -1,0 +1,133 @@
+/* ============================================================
+   KbdKey — "Kbd Items [1.0]" (Figma node 7188:5273)
+   Static keyboard key cap rendered as a <kbd> element. White
+   surface, 1px border, optional directional arrow glyph + label.
+   Shadow=Yes appends a skeuomorphic depth stack. Presentational,
+   non-interactive — no states beyond the shadow modifier.
+   ============================================================ */
+
+.root {
+  --kbd-height: 32px;       /* Button/Scale-Primary+Secondary/Fixed Height */
+  --kbd-h-padding: 12px;    /* Button/Scale-Primary+Secondary/H-Padding (Pill) */
+  --kbd-gap: 4px;           /* Button/Scale-Primary+Secondary/Content Spacing */
+  --kbd-radius: 8px;        /* Button/Radius/Radius-Box */
+  --kbd-bg: var(--orvain-color-surface-light);        /* Neutrals/Surface/Clear */
+  --kbd-border: var(--orvain-color-border-default);    /* Neutrals/Border/Default */
+  --kbd-ink: var(--orvain-color-content-secondary);       /* Neutrals/Content/Secondary */
+  /* Skeuomorphic Button Effects/Clear - Default — applied only on .shadow.
+     Layer order matters: CSS paints the FIRST box-shadow on top. The dark
+     drops are listed first so they paint over the #f2f2f2 spread ring's bottom
+     edge and blend into a single soft edge — otherwise the light ring sits on
+     top of the drops and reads as a doubled bottom border. Matches the rest of
+     the DS skeuo stacks (e.g. AccordionV2). Same Figma values, just ordered. */
+  --kbd-shadow:
+    0 16px 8px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),            /* #07070705 */
+    0 12px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),            /* #0707070A */
+    0 4px 4px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),             /* #0707070F */
+    0 1.5px 3px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),           /* #07070714 */
+    0 0 0 0.8px var(--orvain-color-border-subtle),                          /* Neutrals/Border/Subtle spread ring */
+    inset 0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* #FFFFFF1F top highlight */
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kbd-gap);
+  height: var(--kbd-height);
+  padding-inline: var(--kbd-h-padding);
+  border: 1px solid var(--kbd-border);
+  border-radius: var(--kbd-radius);
+  background: var(--kbd-bg);
+  color: var(--kbd-ink);
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;         /* TypeScale/Label-md-Medium/Weight (Medium) */
+  line-height: 1.4;         /* Label/Medium Medium lineHeight */
+  letter-spacing: -0.21px;  /* -1.5% of 14px */
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Shadow=Yes — the skeuomorphic depth stack. Figma has no stroke on this
+   variant (the 0.8px #f2f2f2 ring inside the stack supplies the edge), so the
+   border is removed outright: the cap is 12px + content + 12px wide
+   (36 / 45 / 65px), 2px narrower than Shadow=No. Height stays 32px
+   (box-sizing: border-box). */
+.shadow {
+  border: 0;
+  box-shadow: var(--kbd-shadow);
+}
+
+/* Icon-only cap (arrow with no label): fixed 32×32 square, zero inline
+   padding. Reproduces the Figma Input=⌘ + arrow variants, which drop the
+   label and render the arrow glyph alone. */
+.iconOnly {
+  width: var(--kbd-height);
+  padding-inline: 0;
+}
+
+/* Visually hidden accessible name (aria-label) — per the WAI-ARIA visually
+   hidden idiom. Replaces aria-label on <kbd>, whose generic role may not be
+   named (ARIA 1.2); screen readers read this as a plain text node. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Interactive cap (`interactive`): the <kbd> sits inside a <button>. Press
+   feedback darkens the cap face and shrinks it slightly. */
+.button {
+  all: unset;
+  display: inline-flex;
+  border-radius: 8px;       /* Button/Radius/Radius-Box (matches the cap) */
+  cursor: pointer;
+  transition: transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.button > .root {
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.button:hover > .root {
+  background-image: linear-gradient(var(--orvain-color-overlay-light-x2), var(--orvain-color-overlay-light-x2)); /* Neutrals/Overlays/Light x2 */
+}
+
+.button:active > .root {
+  background-image: linear-gradient(var(--orvain-color-overlay-soft), var(--orvain-color-overlay-soft)); /* Neutrals/Overlays/Soft */
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button > .root {
+    transition: none;
+  }
+
+  .button:active {
+    transform: none;
+  }
+}

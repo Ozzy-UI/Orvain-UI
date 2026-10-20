@@ -1,0 +1,72 @@
+{
+    "color": {
+        "focus": {
+            "ring": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Theme-aware focus ring (alias of brand.border.focused): #1a6ef8 in light, #629dff in dark. Use for every :focus-visible ring except the neutral field-box ring (color.border.focused)."
+            },
+            "gap": {
+                "value": "{color.surface.light}",
+                "type": "color",
+                "description": "The gap drawn between a control and its focus ring (Figma draws it as Neutrals/Surface/Clear #ffffff). Follows the page surface, so it is #070707 in dark. Use instead of a literal #fff in focus box-shadows."
+            },
+            "onColor": {
+                "value": "{button.skeuomorphic.focusRing.inverseOnDark}",
+                "type": "color",
+                "description": "Focus ring for controls on saturated brand / status fills, where the blue ring disappears: the white Inverse On Dark ring. Same in dark."
+            },
+            "onColorGap": {
+                "value": "{button.skeuomorphic.focusRing.inverseOnDarkGap}",
+                "type": "color",
+                "description": "Dark gap inside focus.onColor. White alone is below 3:1 on the lighter fills (2.2:1 on Warning #ff9000); the dark gap keeps the ring visible on every fill. Same in dark."
+            }
+        },
+        "elevation": {
+            "edge": {
+                "value": "rgba(7, 7, 7, 0)",
+                "type": "color",
+                "description": "Hairline edge for raised surfaces (cards, popovers, menus, modals). Transparent in light, so adding it changes nothing there; rgba(252,252,252,0.08) in dark, where shadows alone no longer separate a surface from the page. Use as `box-shadow: 0 0 0 1px var(--orvain-color-elevation-edge), var(--orvain-shadow-…)` or as a border colour."
+            },
+            "drop": {
+                "slate3": {
+                    "value": "rgba(10, 13, 20, 0.03)",
+                    "type": "color",
+                    "description": "Drop-shadow colour, #0a0d14 3% (media tile xs shadow). Darker in dark mode."
+                },
+                "navy3": {
+                    "value": "rgba(14, 18, 27, 0.03)",
+                    "type": "color",
+                    "description": "Drop-shadow colour, #0e121b 3% (slider thumb). Darker in dark mode."
+                },
+                "navy6": {
+                    "value": "rgba(14, 18, 27, 0.06)",
+                    "type": "color",
+                    "description": "Drop-shadow colour, #0e121b 6% (popover drop). Darker in dark mode."
+                }
+            }
+        }
+    },
+    "shadow": {
+        "light": {
+            "value": "0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 0 6px 0 rgba(0, 0, 0, 0.02)",
+            "type": "shadow",
+            "description": "Figma Normal Shadows/Light (both stops). Darker in dark mode."
+        },
+        "soft": {
+            "value": "0 8px 10px 0 rgba(7, 7, 7, 0.12)",
+            "type": "shadow",
+            "description": "Figma Normal Shadows/Soft. Darker in dark mode."
+        },
+        "default": {
+            "value": "0 -4px 32px 0 rgba(7, 7, 7, 0.08), 0 4px 32px 0 rgba(7, 7, 7, 0.08)",
+            "type": "shadow",
+            "description": "Figma Normal Shadows/Default (above + below): cards, popovers, panels. Darker in dark mode."
+        },
+        "hover": {
+            "value": "0 18px 40px 0 rgba(0, 0, 0, 0.05), 0 74px 74px 0 rgba(0, 0, 0, 0.04), 0 166px 99px 0 rgba(0, 0, 0, 0.03), 0 294px 118px 0 rgba(0, 0, 0, 0.01), 0 460px 129px 0 rgba(0, 0, 0, 0)",
+            "type": "shadow",
+            "description": "Figma Normal Shadows/Hover. Darker in dark mode."
+        }
+    }
+}

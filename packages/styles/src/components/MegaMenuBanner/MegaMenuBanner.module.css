@@ -1,0 +1,308 @@
+/* ============================================================
+   MegaMenuBanner — Figma "Menu Banners / Contents" (7323:83441)
+   Type: Brand Content (7323:83440) · Catalogue Preview (7323:83439,
+   the default) · Blog Content (7323:83437) · Sub List (7323:83438).
+   All: 400 wide in Figma, radius 24, 1px Neutrals/Border/Subtle.
+   ============================================================ */
+
+.root {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;             /* fills its slot: Figma 400 × 486 frames */
+  padding: 32px;            /* --xl (border-box + 1px border = Figma 33) */
+  border: 1px solid var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  border-radius: 24px;      /* --lg */
+  overflow: hidden;
+  isolation: isolate;
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ---------- Catalogue Preview: cover photo + bottom gradient ---------- */
+
+.cataloguePreview {
+  justify-content: flex-end;
+  gap: 16px;                /* --md */
+  background: var(--orvain-color-brand-surface-base);      /* Brand/Surface/Base */
+}
+
+/* Media layer sits behind the text (inset -1px covers the border seam). */
+.media {
+  position: absolute;
+  inset: -1px;
+  z-index: var(--orvain-z-index-base);
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--orvain-color-surface-placeholder);      /* Figma image placeholder fill */
+}
+
+.imageImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* Rings artwork (website contact forms): the brand gradient instead of a
+   photo, with concentric rings drawn over its top 54%. */
+.mediaRings {
+  background: linear-gradient(160deg, var(--orvain-color-brand-surface-hover) 0%, var(--orvain-color-brand-surface-base) 100%); /* Brand/Primary/Hover → Brand/Surface/Base */
+  color: var(--orvain-color-brand-content-on-solid); /* rings + glow, via currentColor */
+}
+
+.rings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 54%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Figma "Overlay": 314px Neutrals/Surface/Inverse → transparent, bottom-up,
+   its foot 33px below the card edge (207px from the top of the 486 card). */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -33px;
+  height: 314px;
+  background: linear-gradient(to top, var(--orvain-color-surface-inverse), transparent); /* Neutrals/Surface/Inverse */
+  pointer-events: none;
+}
+
+.title {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  min-width: 100%;
+  margin: 0;
+  font-size: 28px;          /* TypeScale/H3/Size */
+  font-weight: 700;         /* Heading/H3 Title */
+  line-height: 1.3;
+  letter-spacing: -0.28px;
+  color: var(--orvain-color-brand-content-on-solid);           /* Brand/Content/On-solid */
+  white-space: pre-line;    /* honour the `\n` two-line treatment */
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.description {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  min-width: 100%;
+  margin: 0;
+  font-size: 16px;          /* TypeScale/Body-md/Size */
+  font-weight: 400;         /* Body/Medium */
+  line-height: 1.5;
+  letter-spacing: -0.176px;
+  color: var(--orvain-color-brand-content-on-solid);           /* Brand/Content/On-solid */
+  opacity: 0.8;
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Footer "Flat Buttons" (Get Started): white, 52 tall, radius 16, 16px semibold. */
+.root .action[data-size] {
+  --btn-height: 52px;       /* Button/Scale-Primary+Secondary/Fixed Height */
+  --btn-h-padding: 20px;    /* Button/Scale-Primary+Secondary/H-Padding */
+  --btn-radius: 16px;       /* Button/Radius/Radius-Box */
+  --btn-font-size: 16px;    /* Button/Typography/Font Size */
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  flex-shrink: 0;
+  width: 100%;
+}
+
+/* ---------- Brand Content: brand card, framed photo, two soft circles ---------- */
+
+.brandContent {
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--orvain-color-brand-surface-base);      /* Brand/Surface/Base */
+}
+
+.brandContent .content {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 20px;                /* --md-20 */
+  width: 100%;
+  min-height: 0;
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.brandContent .figure {
+  height: 153px;
+  border-radius: 16px;      /* --md */
+}
+
+/* Figma Ellipse 1: 250px, #FCFCFC at 8%. */
+.circleTop,
+.circleBottom {
+  position: absolute;
+  z-index: var(--orvain-z-index-base);
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--orvain-color-border-on-dark-line) 8%, transparent); /* Neutrals/Surface/Default @ 8% */
+  pointer-events: none;
+}
+
+.circleTop {
+  left: 223.5px;            /* Figma 224.5 from the outer edge */
+  top: -124.5px;
+}
+
+.circleBottom {
+  left: -76.5px;
+  top: 339.5px;
+}
+
+.figure {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.figure .image {
+  position: absolute;
+}
+
+/* ---------- Blog Content: picture, title, body, Dismiss / Changelog ---------- */
+
+.blogContent {
+  height: auto;             /* hugs its content (Figma 429); stretches inside a flex row */
+  gap: 16px;                /* --md */
+  background: var(--orvain-color-surface-default);      /* Neutrals/Surface/Default */
+}
+
+.blogContent .figure {
+  height: 200px;
+  border-radius: 24px;      /* Radius/24 */
+}
+
+.blogContent .content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;                 /* --xs */
+  width: 100%;
+}
+
+.blogContent .title {
+  font-size: 16px;          /* TypeScale/Label-l-Semi-Bold/Size */
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.24px;
+  color: var(--orvain-color-content-primary);           /* Neutrals/Content/Primary */
+}
+
+.blogContent .description {
+  color: var(--orvain-color-content-secondary);           /* Neutrals/Content/Secondary */
+  opacity: 1; /* the 0.8 fade of the solid banner drops grey text below 4.5:1 */
+}
+
+.links {
+  display: flex;
+  gap: 8px;                 /* --xs */
+}
+
+/* LinkButton in the banners: project focus ring; Neutral-tone links take
+   the neutral ring, like Neutral buttons. */
+.root .link {
+  --lb-focus-ring: var(--orvain-color-brand-border-focused, #1a6ef8);
+}
+
+.root .linkNeutral {
+  --lb-focus-ring: var(--orvain-menu-banner-color-focus-ring-neutral, #070707); /* menuBanner.color.focusRingNeutral */
+}
+
+/* ---------- Sub List: header, image rows, "View all" ---------- */
+
+.subList {
+  gap: 8px;                 /* --xs */
+  padding: 12px 20px;       /* --sm / --md-20 (+1px border = Figma 13 / 21) */
+  background: var(--orvain-color-success-surface-clear, #f4fef2); /* Success/Surface/Clear */
+}
+
+.header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;                /* --sm */
+  width: 100%;
+  padding: 8px;             /* --xs */
+}
+
+.heading {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--orvain-color-content-secondary);           /* Neutrals/Content/Secondary */
+  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Header link: Button/Typography/Font Size 12 in this banner. */
+.root .headerLink {
+  font-size: 12px;
+}
+
+/* Figma icon boxes: link 16, arrow 24 (LinkButton's slot is 28). */
+.root .headerLink > span[aria-hidden='true'] {
+  width: 16px;
+  height: 16px;
+}
+
+.root .footerLink > span[aria-hidden='true'] {
+  width: 24px;
+  height: 24px;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;                 /* --xxs */
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows are MegaMenuLink type="image" (Image Mega Menu Card [1.0], 7322:83305). */
+
+.footerLink {
+  flex-shrink: 0;
+}
+
+/* Website blocks (phone, not drawn in Figma): a stacked catalogue banner keeps
+   its text at the bottom under the artwork — orvain.dev contact forms at 375. */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .cataloguePreview {
+    padding: 24px;          /* --lg */
+  }
+
+  .cataloguePreview .title {
+    font-size: 24px;        /* TypeScale/H4/Size */
+  }
+
+  .cataloguePreview .description {
+    font-size: 15px;        /* orvain.dev phone body (between Body-sm 14 / Body-md 16) */
+  }
+}

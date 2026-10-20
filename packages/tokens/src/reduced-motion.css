@@ -1,0 +1,21 @@
+/*
+ * Global reduced-motion guard (WCAG 2.2 SC 2.3.3). build.mjs appends it to
+ * tokens.css and tokens.full.css: every page that uses the components loads
+ * one of them, so the guard ships exactly once and reaches every component
+ * transition and keyframe animation however the components are imported
+ * (barrel, subpath, deep file, or a bundler that rewrites barrel imports).
+ *
+ * A component that legitimately needs motion under the OS preference (e.g. a
+ * progress indicator whose meaning depends on movement) can opt back in with
+ * its own `@media not (prefers-reduced-motion: reduce)` block.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

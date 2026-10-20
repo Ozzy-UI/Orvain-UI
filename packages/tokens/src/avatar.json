@@ -1,0 +1,58 @@
+{
+  "avatar": {
+    "description": "Sourced from Figma Avatar [1.0] (node 4895:11061). 9 sizes × 6 style modes.",
+    "size": {
+      "xs":  { "value": "24",  "type": "dimension" },
+      "sm":  { "value": "32",  "type": "dimension" },
+      "md":  { "value": "40",  "type": "dimension" },
+      "lg":  { "value": "48",  "type": "dimension" },
+      "xl":  { "value": "56",  "type": "dimension" },
+      "2xl": { "value": "64",  "type": "dimension" },
+      "3xl": { "value": "72",  "type": "dimension" },
+      "4xl": { "value": "80",  "type": "dimension" },
+      "5xl": { "value": "100", "type": "dimension" }
+    },
+    "fontSize": {
+      "xs":  { "value": "10", "type": "dimension" },
+      "sm":  { "value": "12", "type": "dimension" },
+      "md":  { "value": "14", "type": "dimension" },
+      "lg":  { "value": "16", "type": "dimension" },
+      "xl":  { "value": "18", "type": "dimension" },
+      "2xl": { "value": "20", "type": "dimension" },
+      "3xl": { "value": "24", "type": "dimension" },
+      "4xl": { "value": "28", "type": "dimension" },
+      "5xl": { "value": "32", "type": "dimension" }
+    },
+    "innerBorderWidth": {
+      "description": "Figma uses border-2 (2px) at sizes ≥ 56, border (1px) at sizes ≤ 48.",
+      "xs":  { "value": "1", "type": "dimension" },
+      "sm":  { "value": "1", "type": "dimension" },
+      "md":  { "value": "1", "type": "dimension" },
+      "lg":  { "value": "1", "type": "dimension" },
+      "xl":  { "value": "2", "type": "dimension" },
+      "2xl": { "value": "2", "type": "dimension" },
+      "3xl": { "value": "2", "type": "dimension" },
+      "4xl": { "value": "2", "type": "dimension" },
+      "5xl": { "value": "2", "type": "dimension" }
+    },
+    "outerBorderWidth":  { "value": "1", "type": "dimension" },
+    "color": {
+      "outerBorder": { "value": "#e1e1e1", "type": "color", "description": "Figma neutrals/border/default" },
+      "innerBorder": { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/border/subtle" },
+      "surface":     { "value": "#fcfcfc", "type": "color", "description": "Figma neutrals/surface/default" },
+      "initials":    { "value": "#2a2a2a", "type": "color", "description": "Figma neutrals/content/primary" }
+    },
+    "typography": {
+      "fontFamily":  { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily" },
+      "fontWeight":  { "value": "700", "type": "number" },
+      "lineHeight":  { "value": "1.2", "type": "number" },
+      "fontFeatureSettings": { "value": "'calt' 0, 'liga' 0", "type": "string" }
+    },
+    "statusSlot": {
+      "fraction":   { "value": "0.4",  "type": "number", "description": "Slot edge length as a fraction of avatar size" },
+      "edgeOffset": { "value": "0.64", "type": "dimension", "description": "Inner edge offset (top of bottom slot, bottom of top slot)" },
+      "overhang":   { "value": "-0.04","type": "dimension", "description": "Corner overhang past the avatar circle" },
+      "shadow":     { "value": "0px -4px 16px rgba(7,7,7,0.08), 0px 4px 16px rgba(7,7,7,0.08)", "type": "shadow" }
+    }
+  }
+}

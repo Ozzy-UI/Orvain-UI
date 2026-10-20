@@ -1,0 +1,97 @@
+{
+  "radioCard": {
+    "width":              { "value": "360", "type": "dimension", "description": "Figma Radio Button Card [1.0] — fixed 360px frame" },
+    "padding":            { "value": "16",  "type": "dimension", "description": "Figma --md — uniform 16px padding" },
+    "gap":                { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between content column and radio tile (interactive states)" },
+    "gapDisabled":        { "value": "0",   "type": "dimension", "description": "Figma — gap collapses to 0 in Read-Only and Disabled (no radio slot)" },
+    "stackGap":           { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between title/description and title row items" },
+    "borderWidth":        { "value": "1",   "type": "dimension", "description": "Figma 1px outer border" },
+    "radius":             { "value": "12",  "type": "dimension", "description": "Figma --sm — Curved Radius=No corner radius" },
+    "radiusCurved":       { "value": "24",  "type": "dimension", "description": "Figma --lg — Curved Radius=Yes corner radius" },
+    "avatarSize":         { "value": "48",  "type": "dimension", "description": "Figma Avatar [1.0] lg slot for Type=Avatars" },
+    "logoSize":           { "value": "40",  "type": "dimension", "description": "Figma logo glyph slot for Type=Logos" },
+    "contentGap":         { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between avatar/logo and text column" },
+    "tile": {
+      "size":             { "value": "20",  "type": "dimension", "description": "Figma Radio [1.0] outer 20×20 hit area" },
+      "boxSize":          { "value": "16",  "type": "dimension", "description": "Visible 16×16 circle (inset 10% of 20)" },
+      "borderWidth":      { "value": "1.5", "type": "dimension", "description": "Figma Border/1-&-half — resting ring thickness" },
+      "borderWidthActive":{ "value": "3",   "type": "dimension", "description": "Figma border-3 — active ring thickness, same width/token as the standalone Radio component" }
+    },
+    "typography": {
+      "label": {
+        "fontFamily":     { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-md-Medium/Font" },
+        "fontSize":       { "value": "14",      "type": "dimension" },
+        "fontWeight":     { "value": "500",     "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight = Medium" },
+        "lineHeight":     { "value": "1.4",     "type": "number" },
+        "letterSpacing":  { "value": "-0.21",   "type": "dimension", "description": "Figma -1.5% of 14" }
+      },
+      "subLabel": {
+        "fontFamily":     { "value": "Satoshi", "type": "string" },
+        "fontSize":       { "value": "14",      "type": "dimension" },
+        "fontWeight":     { "value": "400",     "type": "number" },
+        "lineHeight":     { "value": "1.4",     "type": "number" },
+        "letterSpacing":  { "value": "-0.154",  "type": "dimension", "description": "Figma -1.1% of 14" }
+      },
+      "description": {
+        "fontFamily":     { "value": "Satoshi", "type": "string" },
+        "fontSize":       { "value": "14",      "type": "dimension" },
+        "fontWeight":     { "value": "400",     "type": "number" },
+        "lineHeight":     { "value": "1.4",     "type": "number" },
+        "letterSpacing":  { "value": "-0.084",  "type": "dimension", "description": "Figma -0.6% of 14" }
+      }
+    },
+    "badge": {
+      "height":           { "value": "20",  "type": "dimension", "description": "Figma 01/Height — small badge" },
+      "paddingX":         { "value": "8",   "type": "dimension", "description": "Figma 01/Equal Padding Pill" },
+      "radius":           { "value": "256", "type": "dimension", "description": "Figma --pill" },
+      "fontSize":         { "value": "10",  "type": "dimension", "description": "Figma 01/Font Size" },
+      "fontWeight":       { "value": "500", "type": "number", "description": "Figma Font Weight/Medium" },
+      "lineHeight":       { "value": "12",  "type": "dimension" },
+      "letterSpacing":    { "value": "0.28","type": "dimension" }
+    },
+    "color": {
+      "label":            { "value": "#2a2a2a",        "type": "color", "description": "Figma neutrals/content/primary" },
+      "subLabel":         { "value": "#6d6d6d",        "type": "color", "description": "Figma neutrals/content/secondary" },
+      "description":      { "value": "#6d6d6d",        "type": "color", "description": "Figma neutrals/content/secondary" },
+      "badgeBg":          { "value": "{color.brand.surface.clear}",        "type": "color", "description": "Figma brand/surface/clear (resolves to #EBF2FF in Radio Button Card [1.0])" },
+      "badgeText":        { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/content/default" },
+      "disabledContent":  { "value": "#cbcbcb",        "type": "color", "description": "Figma neutrals/content/disabled" },
+      "default": {
+        "bg":             { "value": "#ffffff",        "type": "color", "description": "Figma neutrals/surface/clear" },
+        "border":         { "value": "#e1e1e1",        "type": "color", "description": "Figma neutrals/border/default" },
+        "tileBg":         { "value": "#ffffff",        "type": "color" },
+        "tileBorder":     { "value": "#e1e1e1",        "type": "color" }
+      },
+      "hover": {
+        "bg":             { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma neutrals/overlays/light x2" },
+        "border":         { "value": "#e1e1e1",          "type": "color" },
+        "tileBg":         { "value": "#ffffff",          "type": "color", "description": "Figma Hover cells keep the Radio [1.0] Default tile (neutrals/surface/clear)" },
+        "tileBorder":     { "value": "#e1e1e1",          "type": "color" }
+      },
+      "neutralActive": {
+        "bg":             { "value": "#ffffff",        "type": "color" },
+        "border":         { "value": "#070707",        "type": "color", "description": "Figma neutrals/border/strong — card's own outer border" },
+        "tileBg":         { "value": "#ffffff",        "type": "color", "description": "Tile centre stays white — the thick coloured border creates the ring" },
+        "tileBorder":     { "value": "#2a2a2a",        "type": "color", "description": "Figma neutrals/content/primary — tile ring diverges from the card's own #070707 outer border" }
+      },
+      "brandActive": {
+        "bg":             { "value": "#ffffff",        "type": "color" },
+        "border":         { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/border/default" },
+        "tileBg":         { "value": "#ffffff",        "type": "color" },
+        "tileBorder":     { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/border/default — brand ring" }
+      },
+      "readOnly": {
+        "bg":             { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/surface/disabled" },
+        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/disabled" }
+      },
+      "disabled": {
+        "bg":             { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/surface/disabled" },
+        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/disabled" }
+      },
+      "focusRing": {
+        "neutral":        { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Shared neutral ring (#070707, white in dark), as on Neutral buttons. Figma draws no card focus state" },
+        "brand":          { "value": "{button.skeuomorphic.focusRing.brand}", "type": "color", "description": "Shared brand ring (#1a6ef8); Figma #87b3ff fails 3:1" }
+      }
+    }
+  }
+}

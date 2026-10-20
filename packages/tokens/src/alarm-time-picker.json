@@ -1,0 +1,578 @@
+{
+    "alarmTimePicker": {
+        "geometry": {
+            "cardWidth": {
+                "value": "452",
+                "type": "dimension",
+                "description": "Figma — fixed AlarmTimePicker card width."
+            },
+            "cardPadding": {
+                "value": "25",
+                "type": "dimension",
+                "description": "Figma --lg (literal 25px in the design)."
+            },
+            "cardRadius": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg — card corner radius."
+            },
+            "cardBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px outer card border."
+            },
+            "cardStackGap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — vertical gap between header / divider / fields when expanded."
+            },
+            "titleGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — gap between label, sublabel, and badge in the title row."
+            },
+            "titleStackGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — gap between title row and description in the text column."
+            },
+            "fieldsStackGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — gap between the note field and the set-alarm field."
+            },
+            "fieldHeight": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma TextField/FixedHeight-Field — input row fixed height."
+            },
+            "fieldRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TextField/Radius Default — input corner radius."
+            },
+            "fieldBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma TextField/Border — input 1px stroke."
+            },
+            "fieldPaddingLeft": {
+                "value": "15",
+                "type": "dimension",
+                "description": "Figma — input left padding (literal 15px in the rendered design)."
+            },
+            "fieldPaddingRight": {
+                "value": "9",
+                "type": "dimension",
+                "description": "Figma — input right padding (literal 9px in the rendered design)."
+            },
+            "fieldPaddingY": {
+                "value": "9",
+                "type": "dimension",
+                "description": "Figma — input vertical padding (literal 9px in the rendered design)."
+            },
+            "fieldContentGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma TextField/Content Spacing-Field — gap between icon / field / chevron."
+            },
+            "fieldIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — leading icon slot dimension inside the field."
+            },
+            "fieldChevronSize": {
+                "value": "18",
+                "type": "dimension",
+                "description": "Figma — trailing chevron icon slot dimension inside the field."
+            },
+            "badgeHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma 01/Height — inline brand pill badge height."
+            },
+            "badgePaddingX": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma 01/Equal Padding Pill — badge horizontal padding."
+            },
+            "badgeRadius": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma Pill — full pill corner radius."
+            },
+            "toggleWidth": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — switch toggle track width (matches SwitchToggle medium)."
+            },
+            "toggleHeight": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — switch toggle track height (matches SwitchToggle medium)."
+            },
+            "panelPadding": {
+                "value": "21",
+                "type": "dimension",
+                "description": "Figma --md-20 (literal 21px in the rendered design) — time picker panel padding."
+            },
+            "panelRadius": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg — time picker panel corner radius."
+            },
+            "panelBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — time picker panel 1px outer border."
+            },
+            "panelStackGap": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — vertical gap between picker content / divider / actions."
+            },
+            "panelContentPaddingX": {
+                "value": "34",
+                "type": "dimension",
+                "description": "Figma — horizontal padding inside the picker content row."
+            },
+            "numberStackGap": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — vertical gap between stacked minute values."
+            },
+            "numberColumnPaddingX": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — horizontal padding around the numbers column."
+            },
+            "minLabelPaddingX": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — horizontal padding around the trailing unit (Min) label."
+            },
+            "calloutWidth": {
+                "value": "144",
+                "type": "dimension",
+                "description": "Figma — callout-bubble fixed width."
+            },
+            "calloutPaddingLeft": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg — callout-bubble left padding."
+            },
+            "calloutPaddingRight": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma --xxl — callout-bubble right padding (reserves space for the tail)."
+            },
+            "calloutPaddingY": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — callout-bubble vertical padding."
+            },
+            "calloutTailWidth": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — width of the callout tail SVG that points to the selected number."
+            },
+            "calloutTailHeight": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — height of the callout tail SVG."
+            },
+            "actionsGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — gap between Cancel / Reset / Save buttons."
+            },
+            "cancelHeight": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/Fixed Height — Cancel button height."
+            },
+            "cancelPaddingX": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/H-Padding — Cancel button horizontal padding."
+            },
+            "primaryHeight": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — Reset/Save button height."
+            },
+            "primaryPaddingX": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/H-Padding — Reset/Save horizontal padding."
+            },
+            "buttonRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — action button corner radius."
+            },
+            "secondaryBorderWidth": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — Reset button outline width."
+            }
+        },
+        "color": {
+            "cardBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — card background."
+            },
+            "cardBorder": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — card 1px outer border."
+            },
+            "titleText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — main label text."
+            },
+            "subLabelText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — sublabel text."
+            },
+            "descriptionText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — description body text."
+            },
+            "badgeBg": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear — inline badge surface."
+            },
+            "badgeText": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — inline badge label."
+            },
+            "fieldBg": {
+                "value": "rgba(7, 7, 7, 0.02)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x3 — input surface."
+            },
+            "fieldBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — input default 1px stroke."
+            },
+            "fieldBorderActive": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Strong — input stroke while the picker is open."
+            },
+            "fieldText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — committed input text."
+            },
+            "fieldPlaceholder": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — input placeholder text."
+            },
+            "fieldIcon": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma — leading/trailing icon glyph colour inside the field."
+            },
+            "panelBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — time picker panel surface."
+            },
+            "panelBorder": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — time picker panel 1px outer border."
+            },
+            "numberColor": {
+                "value": "{color.brand.primary.450}",
+                "type": "color",
+                "description": "Figma Brand/Content/Subtle — minute value text."
+            },
+            "minLabel": {
+                "value": "#1c6ae5",
+                "type": "color",
+                "description": "Trailing unit (Min) label on the highlighted row (#f0f5ff). Figma Brand/Border/Subtle #3582ff (3.32:1) darkened in OKLCH lightness to 4.53:1."
+            },
+            "calloutText": {
+                "value": "{color.brand.primary.950}",
+                "type": "color",
+                "description": "Figma Brand/Content/Inverse — callout label text."
+            },
+            "calloutBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma — callout-bubble surface."
+            },
+            "calloutBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — callout-bubble 1px stroke."
+            },
+            "cancelText": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — Cancel button label."
+            },
+            "resetBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Reset button outline (interactive)."
+            },
+            "resetBorderDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Disabled — Reset button outline when actions are inactive."
+            },
+            "resetText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Reset button label (interactive)."
+            },
+            "resetTextDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — Reset button label when inactive."
+            },
+            "saveBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — Save button background (interactive)."
+            },
+            "saveBgHover": {
+                "value": "{color.brand.primary.700}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Hover — Save button hover background."
+            },
+            "saveBgDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Brand/Primary/Surface-Disabled — Save background when inactive."
+            },
+            "saveText": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-Solid — Save button label (interactive)."
+            },
+            "saveTextDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Brand/Primary/Content-Disabled — Save button label when inactive."
+            },
+            "focusRing": {
+                "value": "rgba(7, 7, 7, 0.2)",
+                "type": "color",
+                "description": "Focus-visible outer ring colour (a11y addition)."
+            }
+        },
+        "typography": {
+            "labelFontFamily": {
+                "value": "Satoshi",
+                "type": "fontFamily"
+            },
+            "labelFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/H6/Size — main label."
+            },
+            "labelFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma TypeScale/H6/Weight = Medium."
+            },
+            "labelLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Heading/H6 line-height."
+            },
+            "subLabelFontSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size."
+            },
+            "subLabelFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma TypeScale/Label-sm-Medium/Weight = Medium."
+            },
+            "subLabelLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Label/Small Medium line-height."
+            },
+            "descriptionFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Body-sm/Size."
+            },
+            "descriptionFontWeight": {
+                "value": "400",
+                "type": "number",
+                "description": "Figma TypeScale/Body-sm/Weight = Regular."
+            },
+            "descriptionLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Body/Small line-height."
+            },
+            "descriptionLetterSpacing": {
+                "value": "-0.084",
+                "type": "dimension",
+                "description": "Figma Body/Small letter-spacing (px)."
+            },
+            "badgeFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma 01/Font Size — badge label (12px line-height applied as fixed)."
+            },
+            "badgeFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma Font Weight/Medium — badge label."
+            },
+            "badgeLineHeight": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — badge label fixed 12px line-height (centers inside 20px badge)."
+            },
+            "badgeLetterSpacing": {
+                "value": "0.28",
+                "type": "dimension",
+                "description": "Figma — badge label letter-spacing (px)."
+            },
+            "fieldFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Regular/Size — placeholder + value."
+            },
+            "fieldPlaceholderFontWeight": {
+                "value": "400",
+                "type": "number",
+                "description": "Figma TypeScale/Label-md-Regular/Weight = Regular."
+            },
+            "fieldValueFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma TypeScale/Label-md-Medium/Weight = Medium."
+            },
+            "fieldLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium line-height."
+            },
+            "fieldPlaceholderLetterSpacing": {
+                "value": "-0.154",
+                "type": "dimension",
+                "description": "Figma Label/Medium Regular letter-spacing (px)."
+            },
+            "fieldValueLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letter-spacing (px)."
+            },
+            "numberFontSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma TypeScale/H4/Size — minute value."
+            },
+            "numberFontWeight": {
+                "value": "900",
+                "type": "number",
+                "description": "Figma Font Weight/Black — minute value weight."
+            },
+            "numberLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Heading/H4 line-height."
+            },
+            "numberLetterSpacing": {
+                "value": "-0.12",
+                "type": "dimension",
+                "description": "Figma Heading/H4 letter-spacing (px)."
+            },
+            "minLabelFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — trailing unit label font-size."
+            },
+            "minLabelFontWeight": {
+                "value": "700",
+                "type": "number",
+                "description": "Figma — trailing unit label weight (Satoshi Bold)."
+            },
+            "calloutFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size — callout label."
+            },
+            "calloutFontWeight": {
+                "value": "500",
+                "type": "number",
+                "description": "Figma TypeScale/Label-md-Medium/Weight = Medium — callout label."
+            },
+            "calloutLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma — callout label line-height."
+            },
+            "calloutLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letter-spacing (px)."
+            },
+            "buttonFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — action button label rendered font-size."
+            },
+            "buttonFontWeight": {
+                "value": "{button.typography.fontWeight}",
+                "type": "number",
+                "description": "Button label weight (button.typography.fontWeight)"
+            },
+            "buttonLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma — action button line-height."
+            }
+        },
+        "shadow": {
+            "card": {
+                "value": "0 -4px 32px 0 rgba(7, 7, 7, 0.08), 0 4px 32px 0 rgba(7, 7, 7, 0.08)",
+                "type": "shadow",
+                "description": "Figma Normal Shadows/Default — card drop shadow (above + below)."
+            },
+            "panel": {
+                "value": "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
+                "type": "shadow",
+                "description": "Figma — time picker panel light drop shadow."
+            },
+            "save": {
+                "value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.primary.600}, 0 1.5px 3px rgba(7, 7, 7, 0.08), 0 4px 4px rgba(7, 7, 7, 0.06), 0 12px 6px rgba(7, 7, 7, 0.04), 0 16px 8px rgba(7, 7, 7, 0.02)",
+                "type": "other",
+                "description": "Skeuomorphic Button Effects/Brand - Default with a 1px brand ring, as orvain.dev draws the Save button."
+            }
+        },
+        "motion": {
+            "duration": {
+                "value": "220ms",
+                "type": "other",
+                "description": "orvain.dev --ui-ms: colour/border cross-fade when the selected value changes."
+            },
+            "easing": {
+                "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "type": "other",
+                "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle."
+            }
+        }
+    }
+}

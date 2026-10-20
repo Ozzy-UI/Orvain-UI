@@ -1,0 +1,409 @@
+/* ============================================================
+   SkeuomorphicTag — CSS Module
+   Sourced from Figma "Skeuomorphic Tag" (node 4989:35593).
+
+   Variant axes:
+     • state: default | hover | focused | activeGrey | activeBrand | disabled
+     • pill:  false (radius 8) | true (radius 256)
+
+   Architecture:
+     - `.root` pins default-state CSS custom properties.
+     - State classes (`.state-X`) override only the vars they need to.
+     - The painted background and inner highlight live in absolute-inset
+       overlays so the same root box accepts both effects in any state
+       (matching the Figma rendering order).
+     - `:where(...)` not needed here — every state class has equal
+       specificity (0-1-0) and `.state-disabled` is declared last so
+       it wins by source order.
+     - Compound shadows are composed from `--skt-ambient` + `--skt-ring`
+       (+ optional focus halo). The focus state APPENDS the halo, never
+       replaces the ring.
+     - Hover / Focused also fire from real interaction: :hover on a
+       default-state tag, and keyboard focus on the toggle. The dismiss
+       button draws its own outline.
+   ============================================================ */
+
+.root {
+  /* Default-state vars (Figma: Default/Pill=No). */
+  --skt-bg: var(--orvain-color-surface-light);            /* color.default.bg — Neutrals/Surface/Clear */
+  --skt-text: var(--orvain-color-content-secondary);            /* color.default.text — Neutrals/Content/Secondary */
+  --skt-icon: var(--orvain-color-content-primary);            /* color.default.icon — Neutrals/Content/Primary */
+
+  /* 1px outer ring (subtle by default). */
+  --skt-ring-color: var(--orvain-color-border-subtle);            /* color.default.ringSubtle — Neutrals/Border/Subtle */
+  /* Focus ring follows the tone, like the buttons: neutral for Grey, brand
+     for Brand. Figma's #87B3FF is 2.12:1 and fails WCAG 1.4.11. */
+  --skt-focus-color: var(--orvain-skeuomorphic-tag-color-focused-halo-neutral, #070707);
+  --skt-ring-width:   1px;                /* skeuomorphicTag.geometry.ringWidth (1px subtle) */
+
+  /* Drop-shadow ambient stack (negative-y "lifted from above"). */
+  --skt-ambient:
+    0 -4px 12px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),
+    0 -2px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),
+    0 1px 1px color-mix(in srgb, var(--orvain-color-elevation-shadow) 3%, transparent),
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent);      /* shadow.ambientGrey */
+
+  /* Inner top/edge highlight overlay — Default state. */
+  --skt-highlight:
+    inset -2px 2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 32%, transparent),
+    inset -1px 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset 2px -2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset 1px -1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* shadow.innerHighlightDefault */
+
+  /* Outer ring is composed from one stop on the root box-shadow. */
+  --skt-ring: 0 0 0 var(--skt-ring-width) var(--skt-ring-color);
+
+  /* Layout. */
+  --skt-pad-block:   4px;                 /* geometry.paddingBlock — --xxs */
+  --skt-pad-inline:  6px;                 /* geometry.paddingInline */
+  --skt-radius:      8px;                 /* geometry.radius — --xs-8 */
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  gap: 4px;                               /* geometry.gap — --button/scale-primary+secondary/content-spacing */
+  padding: var(--skt-pad-block) var(--skt-pad-inline);
+  border: 0 solid transparent;
+  border-radius: var(--skt-radius);
+  background: var(--skt-bg);
+  color: var(--skt-text);
+  box-shadow: var(--skt-ambient), var(--skt-ring);
+
+  font-family: 'Satoshi', system-ui, sans-serif; /* typography.fontFamily */
+  font-size: 12px;                        /* typography.fontSize */
+  font-weight: 500;                       /* typography.fontWeight */
+  line-height: 1.5;                       /* typography.lineHeight */
+  letter-spacing: 0;
+  white-space: nowrap;
+  user-select: none;
+  vertical-align: middle;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Pill modifier — overrides outer radius only. */
+.pill {
+  --skt-radius: 256px;                    /* geometry.radiusPill — --pill */
+}
+
+/* ── Inner highlight overlay ───────────────────────────────────
+   Sits above the background but below content (z-0 background,
+   z-1 highlight, z-2 content). Pointer-events disabled so it
+   never intercepts dismiss-button clicks. */
+.highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--skt-highlight);
+  z-index: var(--orvain-z-index-base);
+}
+
+/* ── Slots ───────────────────────────────────────────────────── */
+.iconSlot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;                            /* geometry.iconSize — Figma Icons/user-circle 16×16 */
+  height: 16px;
+  color: var(--skt-icon);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.label {
+  position: relative;
+  flex-shrink: 0;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.dismiss {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 14px;                            /* geometry.dismissSize */
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--skt-icon);
+  cursor: pointer;
+  border-radius: 4px;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+/* Hit area: 24×24 (WCAG 2.5.8) around the 14px glyph without changing
+   layout — the pseudo-element extends the button's clickable box. */
+.dismiss::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 6px;
+}
+
+/* Keyboard focus on the × gets its own outline around the glyph. It must NOT reuse the
+   whole-tag Focused ring (that is the toggle's focus look), otherwise Tab from the toggle
+   to the × changes nothing and keyboard users can't tell toggle from remove. */
+.dismiss:focus-visible {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
+  outline-offset: 1px;
+}
+
+.dismiss:disabled {
+  cursor: not-allowed;
+}
+
+/* ── Selectable tag toggle ─────────────────────────────────────
+   Present only when the tag is interactive (`selected` /
+   `onSelectedChange`). Covers the icon + label; the × (z-index 2) stays a
+   separate sibling button on top. cursor: pointer only — Figma's hover is
+   visually identical to Default (0px diff), so no hover fill is invented
+   here; design still needs to draw one. */
+.toggle {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: inherit;
+}
+/* Overlay sized to the whole tag (root is position: relative), so the 6px
+   side padding and 4px top/bottom strips are part of the control. The
+   Remove button (z-index 2) stays above it. */
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+/* Decorative × (no onDismiss): let clicks fall through to the toggle. */
+span.dismiss {
+  pointer-events: none;
+}
+.toggle:disabled {
+  cursor: not-allowed;
+}
+
+/* ── Default-icon SVG defaults (cake + ×) ─────────────────────
+   Both glyphs use currentColor so they inherit --skt-icon via slot. */
+.glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+
+/* ============================================================
+   STATE OVERRIDES — only redeclare vars that change.
+   Source order: hover → focused → activeGrey → activeBrand → disabled.
+   Disabled is last so it wins ties at equal specificity (0-1-0).
+   ============================================================ */
+
+/* Hover — bg/text/ring unchanged; only the inner highlight dims. */
+.state-hover {
+  --skt-highlight:
+    inset -1px 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset -2px 2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset 1px -1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset 2px -2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent); /* shadow.innerHighlightHover */
+}
+
+/* Real hover on an unpinned tag — Figma's Hover variant (only the white
+   highlights reorder, so it is invisible on the white fill, as in Figma). */
+.root[data-state='default']:hover {
+  --skt-highlight:
+    inset -1px 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset -2px 2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset 1px -1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset 2px -2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent); /* shadow.innerHighlightHover */
+}
+
+/* Pointer feedback on the toggle and ×, from the component's own tokens (proposed,
+   approved): Focused inset #E1E1E1 + engaged text #2A2A2A; pressed one step darker.
+   The × reuses the Tag × hover fills. */
+.root[data-state='default']:has(.toggle:hover) {
+  --skt-text: var(--orvain-color-content-primary);
+  --skt-ring-color: var(--orvain-color-border-default);
+}
+
+.root[data-state='default']:has(.toggle:active) {
+  --skt-ring-color: var(--orvain-color-border-soft);
+}
+
+button.dismiss:hover:not(:disabled) {
+  background-color: var(--orvain-color-overlay-soft);
+}
+
+.state-activeBrand button.dismiss:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--orvain-color-content-on-dark) 16%, transparent);
+}
+
+/* Brand tone, or pinned Active - Brand: brand focus ring. */
+.root:is([data-tone='brand'], [data-state='activeBrand']) {
+  --skt-focus-color: var(--orvain-skeuomorphic-tag-color-focused-halo-brand, #1a6ef8);
+}
+
+/* Focused — Figma's 1px #E1E1E1 stroke sits INSIDE the frame, so it is an
+   inset shadow (not a border) and the default 6/4 padding is kept: the tag
+   never grows on focus. White halo + tone ring are appended outside.
+   (The dismiss button has its own focus outline, see `.dismiss:focus-visible`.) */
+.state-focused {
+  --skt-highlight:
+    inset -2px 2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset -1px 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset 2px -2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset 1px -1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* shadow.innerHighlightFocused */
+  /* Focus halo + tone ring, then the default ambient + 1px ring, then the
+     inside stroke. */
+  box-shadow:
+    0 0 0 2.5px var(--orvain-color-focus-gap),                  /* color.focused.haloWhite */
+    0 0 0 4px var(--skt-focus-color),                           /* color.focused.haloNeutral / haloBrand */
+    var(--skt-ambient),
+    var(--skt-ring),
+    inset 0 0 0 1px var(--orvain-color-border-default);              /* color.focused.border — Neutrals/Border/Default, inside */
+}
+
+/* Active - Grey — strong dark 1px ring, primary text. */
+.state-activeGrey {
+  --skt-text: var(--orvain-color-content-primary);              /* color.activeGrey.text — Neutrals/Content/Primary */
+  --skt-ring-color: var(--orvain-color-border-strong);              /* color.activeGrey.ringStrong — Neutrals/Border/Strong */
+  --skt-highlight:
+    inset -2px 2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset -1px 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset 2px -2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset 1px -1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* shadow.innerHighlightActiveGrey */
+}
+
+/* Active - Brand — solid brand fill, white ink, positive-y elevation drops,
+   0.8px brand outer ring, simplified single-stop highlight. */
+.state-activeBrand {
+  --skt-bg: var(--orvain-color-brand-surface-base);              /* color.activeBrand.bg — Brand/Surface/Base */
+  --skt-text: var(--orvain-color-brand-content-on-solid);              /* color.activeBrand.text — Brand/Content/On-solid */
+  --skt-icon: var(--orvain-color-brand-content-on-solid);              /* color.activeBrand.icon */
+  --skt-ring-color: var(--orvain-color-brand-surface-base);              /* color.activeBrand.ring — Brand/Primary/Default */
+  --skt-ring-width: 0.8px;                /* geometry.ringSpread */
+  --skt-ambient:
+    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),
+    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent);      /* shadow.ambientBrand */
+  --skt-highlight:
+    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* shadow.innerHighlightActiveBrand */
+}
+
+/* Disabled — flat surface, no shadow, no highlight, no ring. Last block:
+   wins ties at equal specificity by source order. */
+.state-disabled {
+  --skt-bg: var(--orvain-color-surface-subtle);              /* color.disabled.bg — Neutrals/Surface/Disabled */
+  --skt-text: var(--orvain-color-content-disabled);              /* color.disabled.text — Neutrals/Content/Disabled */
+  --skt-icon: var(--orvain-color-content-disabled);              /* color.disabled.icon */
+  --skt-highlight:  none;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.state-disabled .dismiss {
+  cursor: not-allowed;
+}
+
+/* Keyboard focus on the toggle = Figma "Focused" (same stack as .state-focused). */
+.root[data-state='default']:has(.toggle:focus-visible) {
+  --skt-highlight:
+    inset -2px 2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset -1px 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),
+    inset 2px -2px 4px color-mix(in srgb, var(--orvain-color-elevation-highlight) 24%, transparent),
+    inset 1px -1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
+  box-shadow:
+    0 0 0 2.5px var(--orvain-color-focus-gap),
+    0 0 0 4px var(--skt-focus-color),
+    var(--skt-ambient),
+    var(--skt-ring),
+    inset 0 0 0 1px var(--orvain-color-border-default);
+}
+
+/* Focused while selected: keep the selected ring (#070707 / #005CF8) on top
+   of the focus ring. */
+.root:is([data-state='activeGrey'], [data-state='activeBrand']):has(.toggle:focus-visible) {
+  box-shadow:
+    var(--skt-ring),
+    0 0 0 2.5px var(--orvain-color-focus-gap),
+    0 0 0 4px var(--skt-focus-color),
+    var(--skt-ambient);
+}
+
+/* ── Motion ──────────────────────────────────────────────────
+   Hover text, ring and highlights fade quickly, a pinned Active state
+   cross-fades a little slower, the tag shrinks a touch while its toggle
+   is pressed (the × on its own). Nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .highlight {
+    transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .iconSlot {
+    transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .dismiss {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .state-activeGrey,
+  .state-activeBrand,
+  :is(.state-activeGrey, .state-activeBrand) :is(.highlight, .iconSlot, .dismiss) {
+    transition-duration: var(--orvain-motion-duration-base);
+  }
+
+  .root:not(.state-disabled):has(.toggle:active:not(:disabled)) {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  button.dismiss:active:not(:disabled) {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+}
+
+/* Removal (× pressed): the tag shrinks and fades, then the row closes the gap
+   it leaves (`--remove-space`, set by removeAnimation). */
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-removing] {
+    pointer-events: none;
+    animation:
+      ods-tag-remove-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards,
+      ods-tag-remove-collapse var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out)
+        var(--orvain-motion-duration-exit) forwards;
+  }
+}
+
+@keyframes ods-tag-remove-out {
+  to {
+    opacity: 0;
+    scale: var(--orvain-motion-exit-scale);
+  }
+}
+
+@keyframes ods-tag-remove-collapse {
+  to {
+    margin-inline-end: calc(-1 * var(--remove-space, 0px));
+  }
+}

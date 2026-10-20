@@ -1,0 +1,55 @@
+{
+  "rangeSlider": {
+    "geometry": {
+      "headerGap":     { "value": "4",   "type": "dimension", "description": "Figma — gap between label row (y=0..18) and slider row (y=22..38) = 4" },
+      "labelGap":      { "value": "2",   "type": "dimension", "description": "Figma — gap between Label (ends x=30) and (Optional) (starts x=32) = 2" },
+      "sliderHeight":  { "value": "16",  "type": "dimension", "description": "Figma Slider frame height — driven by thumb diameter" },
+      "trackHeight":   { "value": "6",   "type": "dimension", "description": "Figma BG / Progress Line height = 6 (same as Slider)" },
+      "trackRadius":   { "value": "999", "type": "dimension", "description": "Figma corner radius = Full (999) on both BG and Progress Line" },
+      "thumbSize":     { "value": "16",  "type": "dimension", "description": "Figma Dot frame = 16×16 (Base ellipse fills it) — both thumbs" },
+      "thumbDotSize":  { "value": "6",   "type": "dimension", "description": "Figma Top ellipse = 6×6 centered inside the 16×16 Base (radius 3px)" }
+    },
+    "track": {
+      "bg":   { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — BG track unfilled (matches Slider)" },
+      "fill": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Surface/Base — Progress Line filled portion between thumbs" }
+    },
+    "thumb": {
+      "bg":          { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — Base ellipse fill" },
+      "dotAtMin":    { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Subtle — Top ellipse when no fill segment (lower==upper)" },
+      "dotActive":   { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Surface/Base — Top ellipse when fill segment exists (lower<upper)" },
+      "dotDisabled": { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — inner dot when disabled" },
+      "shadow":      { "value": "0 2px 4px 0 rgba(14, 18, 27, 0.03), 0 6px 10px 0 rgba(14, 18, 27, 0.06)", "type": "boxShadow", "description": "Figma toggle/switch effect — drop shadow on Base ellipse" }
+    },
+    "focusRing": { "value": "0 0 0 2px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring (matches Slider.focusRing)" },
+    "typography": {
+      "label": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-sm-Medium/Font" },
+        "fontSize":      { "value": "12",      "type": "number", "description": "Figma TypeScale/Label-sm-Medium/Size" },
+        "fontWeight":    { "value": "500",     "type": "number", "description": "Figma weight = Medium" },
+        "lineHeight":    { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" },
+        "letterSpacing": { "value": "0",       "type": "number", "description": "Figma tracking[0]" }
+      },
+      "optional": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-sm-Regular/Font" },
+        "fontSize":      { "value": "12",      "type": "number", "description": "Figma TypeScale/Label-sm-Regular/Size" },
+        "fontWeight":    { "value": "400",     "type": "number", "description": "Figma weight = Regular" },
+        "lineHeight":    { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" },
+        "letterSpacing": { "value": "0",       "type": "number", "description": "Figma tracking[0]" }
+      },
+      "value": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-sm-Regular/Font" },
+        "fontSize":      { "value": "12",      "type": "number", "description": "Figma TypeScale/Label-sm-Regular/Size" },
+        "fontWeight":    { "value": "400",     "type": "number", "description": "Figma weight = Regular" },
+        "lineHeight":    { "value": "1.5",     "type": "number", "description": "Figma leading[1.5]" },
+        "letterSpacing": { "value": "0",       "type": "number", "description": "Figma tracking[0]" }
+      }
+    },
+    "color": {
+      "label":         { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — Label text" },
+      "optional":      { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — (Optional) text" },
+      "value":         { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — value text" },
+      "labelDisabled": { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — label when disabled" },
+      "valueDisabled": { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — value when disabled" }
+    }
+  }
+}

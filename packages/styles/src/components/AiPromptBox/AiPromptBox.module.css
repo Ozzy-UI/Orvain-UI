@@ -1,0 +1,457 @@
+/* ============================================================
+   AiPromptBox — Figma node 4874:13385
+   "Text Area [3.0]" — a large multi-line AI composer with hint
+   top, upload strip, separator and a two-cluster footer toolbar.
+
+   Variant axes (Figma):
+     shadow  — false (flat outer) | true (Md - Strong drop stack)
+     state   — Default | Action Required Focused | In TextArea Focus |
+               Active | Typing | Epistle | Place Holder |
+               Upload Single + Empty | Upload Multiple + Empty |
+               Upload Multiple + Typing | Generating/processing | Disabled
+   Most "states" are content/CSS-driven:
+     value.length > 0   → "Typing"/"Epistle" (send button turns brand-primary)
+     uploads slot       → "Upload *" rows render above the textarea
+     `generating` prop  → send button becomes dark stop square
+     :focus-within      → strong inner border ("In TextArea Focus" / "Active")
+     focus in the hint row → additive outer halo ("Action Required Focused")
+     .disabled          → flat surface + disabled content
+   ============================================================ */
+
+.root {
+  /* ── Outer container tokens ───────────────────────────────────── */
+  --ta3-outer-bg:           var(--orvain-color-surface-default);             /* Neutrals/Surface/Default */
+  --ta3-outer-radius:       32px;                /* --xl */
+  /* Use a transparent zero-radius shadow as the "off" slot so we can
+     safely concatenate `halo, drops` even when one of them is absent. */
+  --ta3-outer-shadow-drops: 0 0 transparent;           /* Md - Strong drop stack (Yes only) */
+  --ta3-outer-shadow-halo:  0 0 transparent;           /* additive focus halo */
+  --ta3-outer-shadow:       var(--ta3-outer-shadow-halo), var(--ta3-outer-shadow-drops);
+
+  /* ── Field tokens ─────────────────────────────────────────────── */
+  --ta3-field-bg:           var(--orvain-color-surface-light);             /* Neutrals/Surface/Clear */
+  --ta3-field-border:       var(--orvain-color-border-subtle);             /* Neutrals/Border/Subtle */
+  --ta3-field-radius:       32px;                /* --xl */
+
+  /* ── Color tokens ─────────────────────────────────────────────── */
+  --ta3-text-primary:       var(--orvain-color-content-primary);             /* Neutrals/Content/Primary */
+  --ta3-text-secondary:     var(--orvain-color-content-secondary);             /* Neutrals/Content/Secondary */
+  --ta3-text-muted:         var(--orvain-color-content-subtle);             /* Neutrals/Content/Muted */
+  --ta3-icon-disabled:      var(--orvain-color-content-disabled);             /* Brand/Primary/Content-Disabled */
+
+  /* ── Send button tokens (switches with value / generating) ─────── */
+  /* Figma draws the send button dark in every state (Default, Active,
+     Typing, Generating, Place Holder). */
+  --ta3-send-bg:            var(--orvain-color-surface-dark);             /* Neutrals/Surface/Dark */
+  --ta3-send-icon:          var(--orvain-color-content-on-solid);             /* Neutrals/Content/On-solid */
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;                                      /* --xxs */
+  width: 800px;                                  /* Figma container width */
+  max-width: 100%;
+  background: var(--ta3-outer-bg);
+  border-radius: var(--ta3-outer-radius);
+  box-shadow: var(--ta3-outer-shadow);
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Shadow=Yes — outer container gains the Md - Strong drop stack. */
+.root.shadow {
+  --ta3-outer-shadow-drops:
+    inset 0 -1px 1px -0.5px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),   /* Neutrals/Overlays/Soft inner */
+    0 0 0 1px var(--orvain-color-overlay-soft),                 /* Neutrals/Overlays/Soft 1px ring */
+    0 48px 48px -24px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),          /* Neutrals/Overlays/Light x2 — 6-stop drop pyramid */
+    0 24px 24px -12px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 12px 12px -6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 6px 6px -3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 3px 3px -1.5px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 1px 1px 0.5px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent);
+  --ta3-outer-shadow: var(--ta3-outer-shadow-drops);
+}
+
+/* ============================================================
+   HINT TOP — optional header row ("Please Connect Your Account").
+   Renders only when consumer passes `hintTitle`.
+   ============================================================ */
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;                               /* responsive: the action drops under the title when they don't fit */
+  align-items: center;
+  gap: 6px;                                      /* TextField/Content Spacing-Footer */
+  padding: 12px 32px 8px 32px;                   /* --sm --xl --xs --xl */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hintIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 28px;                                   /* Button/Icon/Icon Size */
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+}
+
+.hintTitle {
+  flex: 1 1 120px;                               /* fills the row; 120px basis lets the action wrap first on narrow widths */
+  min-width: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 16px;                               /* TypeScale/Label-l-Medium/Size */
+  font-weight: 500;                              /* Medium */
+  line-height: 1.4;
+  letter-spacing: -0.24px;                       /* -1.5% × 16 */
+  color: var(--ta3-text-secondary);
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Hint action: an underlined brand Link Button with a 20px arrow. */
+.hint .hintAction {
+  --lb-hover-bg: var(--orvain-text-area3-state-hint-action-hover-bg);
+}
+
+.hintAction :has(> .hintActionIcon) {
+  width: 20px;                                   /* Figma Icons/arrow-up-right 20×20 */
+  height: 20px;
+}
+
+.hintActionIcon {
+  display: inline-flex;
+}
+
+/* ============================================================
+   FIELD — the rounded white container holding textarea + footer.
+   Border is the 1.5px Effect-Spread outline; becomes #070707 when
+   focused. Fixed 180px height (Figma).
+   ============================================================ */
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 180px;
+  padding: 16px 20px 20px;                       /* --md --md-20 --md-20 */
+  background: var(--ta3-field-bg);
+  border: 1.5px solid var(--ta3-field-border);   /* Button/Scale-Primary+Secondary/Effect-Spread */
+  border-radius: var(--ta3-field-radius);
+  transition:
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* When uploads are present the field grows so the textarea (and its placeholder)
+   keeps comfortable headroom above the separator + footer cluster. */
+.root[data-state^='upload'] .field {
+  height: auto;
+  min-height: 220px;
+}
+
+/* ============================================================
+   BODY — top half of the field: optional upload strip + textarea.
+   Grows to fill the space above the separator/footer.
+   ============================================================ */
+
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 0 0;
+  min-height: 0;
+  gap: 16px;                                     /* --md — gap between uploads and textarea */
+  overflow: hidden;
+}
+
+.uploads {
+  display: flex;
+  align-items: center;
+  gap: 8px;                                      /* --xs */
+  flex-shrink: 0;
+}
+
+.uploads:empty {
+  display: none;
+}
+
+.textarea {
+  flex: 1 0 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  overflow-y: auto;
+  font-family: inherit;
+  font-size: 16px;                               /* TypeScale/Label-l-Regular/Size */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.24px;
+  color: var(--ta3-text-primary);
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.textarea::placeholder {
+  color: var(--ta3-text-muted);
+  opacity: 1;
+  text-transform: none;                          /* placeholder stays sentence case */
+}
+
+/* ============================================================
+   SEPARATOR — thin horizontal line above the footer row.
+   ============================================================ */
+
+.separator {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  margin: 0 0 12px 0;                            /* --sm gap to footer */
+  background: var(--orvain-color-border-subtle);                           /* Neutrals/Border/Subtle */
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   FOOTER — two clusters (secondary actions ⟷ send cluster).
+   ============================================================ */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;                               /* responsive: clusters wrap on narrow widths */
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;                                     /* --sm */
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.footerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;                                     /* --sm */
+  flex-wrap: wrap;                               /* responsive: buttons wrap on narrow widths */
+  min-width: 0;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;                                     /* --sm */
+  flex-shrink: 0;
+  margin-left: auto;                             /* stays right-aligned when it wraps onto its own row */
+}
+
+/* ============================================================
+   ICON BUTTON (plus / attachment / globe) — 48×48 secondary neutral
+   icon Flat Button: 1.5px Border/Default outline, radius 12px.
+   ============================================================ */
+
+.iconBtn[data-size]:not(:disabled) {
+  --btn-text: var(--ta3-text-primary);           /* Figma glyphs #2A2A2A */
+}
+
+/* ============================================================
+   MODEL BUTTON — "Andreno" — 48px secondary neutral Flat Button,
+   label + chevron, same outline as iconBtn.
+   ============================================================ */
+
+.modelBtn[data-size] {
+  --btn-h-padding: 16px;                         /* Button/Scale-Primary+Secondary/H-Padding */
+  --btn-gap: 8px;                                /* Button/Scale-Primary+Secondary/Content Spacing */
+  --btn-font-size: 16px;                         /* Button/Typography/Font Size */
+}
+
+.modelIcon {
+  display: inline-flex;
+  width: 20px;                                   /* Figma logo slot 20×20 */
+  height: 20px;
+}
+
+/* ============================================================
+   RIGHT MODEL BUTTON — "SupaMode 2.1" — 44px tertiary Flat Button.
+   ============================================================ */
+
+.rightModelBtn[data-size] {
+  --btn-gap: 8px;                                /* Button/Scale-Tetiary/Content Spacing */
+}
+
+/* ============================================================
+   MIC BUTTON — 28×28 tertiary icon-only Flat Button.
+   ============================================================ */
+
+.micBtn[data-size] {
+  --btn-icon-size: 20px;
+  --btn-radius: 12px;
+}
+
+/* ============================================================
+   SEND BUTTON — 48×48 neutral primary icon Flat Button. Figma keeps
+   the dark surface while the field is empty (disabled), typing or
+   generating; only the glyph changes (arrow-up-right → stop ring).
+   ============================================================ */
+
+.sendBtn[data-size] {
+  --btn-bg: var(--ta3-send-bg);
+  --btn-text: var(--ta3-send-icon);
+}
+
+.sendBtn[data-size]:disabled {
+  --btn-bg: var(--ta3-send-bg);
+  --btn-text: var(--ta3-send-icon);
+}
+
+/* ============================================================
+   INTERACTION STATES
+   - :hover (no focus)  → subtle wash, matching the same hover
+     treatment used on TextArea / MessageComposer's field.
+   - .focusedRing (JS-driven, see the component) → Figma "In TextArea
+     Focus": strong border + ring. Applied when the textarea has
+     content, or focus arrived via keyboard.
+   - Figma "Active" (pointer-focused + still empty) is visually
+     IDENTICAL to Default for the container (subtle border, no ring —
+     confirmed against node 4874:13384; the only difference is the
+     native blinking caret), so it needs no CSS rule of its own: it's
+     simply what renders when neither .focusedRing nor the outer halo
+     below applies. A plain `:has(.textarea:focus)` can't make this
+     distinction, since browsers treat text fields as focus-visible on
+     click as well as keyboard (see the same note on TextArea.module.css).
+   :where(...) used so variant rules above don't out-specify
+   .disabled at the source-order tier.
+   ============================================================ */
+
+:where(.root):not(.disabled) .field:hover {
+  --ta3-field-bg: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+}
+
+/* A control inside the field (+, attach, web, model pickers, mic, send)
+   is part of the same input, so focusing or clicking it keeps the field's
+   own ring, exactly as while typing; the control adds its own ring only
+   on keyboard focus (:focus-visible). */
+:where(.root):not(.disabled) .field.focusedRing,
+:where(.root):not(.disabled) .field:focus-within:not(:has(.textarea:focus)) {
+  --ta3-field-border: var(--orvain-color-border-strong);                   /* Neutrals/Border/Strong */
+  box-shadow:                                    /* Text Area Shadow/Md - Focused */
+    0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent),
+    0 0 0 1.5px var(--orvain-color-surface-light),                         /* Effect-Focus-Base · Neutrals/Surface/Clear */
+    0 0 0 2.5px var(--orvain-color-border-focused);                 /* Effect-Focus-Ring · Neutrals/Border/Focused */
+}
+
+/* "Action Required Focused" — outer halo wraps the WHOLE composer (hint
+   row included) when focus lives in the hint row, outside the field (the
+   Connect Account link). Layered: 1.5px dark ring + 2px white gap + 2px
+   halo, kept thin to match the rest of the design-system focus pattern
+   (Input, MessageComposer). Appended over any existing drops. */
+:where(.root):not(.disabled):focus-within:not(:has(.field:focus-within)) {
+  /* Figma 4874:13378: 1.5px Neutrals/Border/Strong stroke INSIDE the
+     container (+1.5px padding so the children don't cover it) and the
+     Text Area Shadow/Md - Focused ring outside. */
+  padding: 1.5px;
+  --ta3-outer-shadow-halo:
+    inset 0 0 0 1.5px var(--orvain-color-border-strong),
+    0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent),
+    0 0 0 1.5px var(--orvain-color-focus-gap),
+    0 0 0 2.5px var(--orvain-color-border-focused);
+  --ta3-outer-shadow: var(--ta3-outer-shadow-halo), var(--ta3-outer-shadow-drops);
+}
+
+/* ============================================================
+   DISABLED — locks everything to flat surface/content tokens.
+   Plain `.disabled` would lose to compound `.root.shadow` etc.,
+   so the disabled block comes AFTER all variant rules and uses
+   the same single-class specificity ordering.
+   ============================================================ */
+
+.root.disabled {
+  --ta3-outer-shadow: none;
+  --ta3-send-bg:      var(--orvain-color-surface-subtle);
+  --ta3-send-icon:    var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.root.disabled .field {
+  --ta3-field-bg:     var(--orvain-color-surface-subtle);                   /* Brand/Primary/Surface-Disabled */
+  --ta3-field-border: transparent;
+}
+
+.root.disabled .textarea,
+.root.disabled .hintTitle {
+  color: var(--orvain-color-content-disabled);                                /* Brand/Primary/Content-Disabled */
+  cursor: not-allowed;
+}
+
+.root.disabled .textarea::placeholder {
+  color: var(--orvain-color-content-disabled);
+}
+
+.root.disabled .hintActionIcon {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* ============================================================
+   RESPONSIVE — Figma draws no mobile frame.
+   Below tablet the footer clusters can wrap onto extra rows, so the
+   field grows from its 180px Figma height instead of clipping, and the
+   text area keeps its desktop height (81px).
+   ============================================================ */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .field {
+    height: auto;
+    min-height: 180px;
+  }
+  .body {
+    flex: 1 0 auto;
+    min-height: 81px;
+  }
+  .root[data-state^='upload'] .body {
+    min-height: 121px; /* upload strip + text area, as at desktop */
+  }
+
+  /* Website match (design-approved, orvain.dev "Prompt field" on a phone):
+     compact 32px controls, a one-line hint bar, and the footer in two
+     rows — attach / web / model, then mode on the left with voice + send
+     on the right. */
+  .hint {
+    padding: 12px 16px 8px;                      /* --sm --md --xs */
+  }
+  .hintTitle,
+  .hintActionLabel {
+    font-size: 13px;                             /* site: smaller phone hint */
+  }
+  .footer,
+  .footerLeft,
+  .footerRight {
+    gap: 8px;                                    /* --xs */
+  }
+  .iconBtn[data-size],
+  .sendBtn[data-size] {
+    --btn-only-icon-size: 32px;                  /* site: compact phone control */
+  }
+  .modelBtn[data-size] {
+    --btn-height: 32px;
+    --btn-h-padding: 12px;
+  }
+  .footerRight {
+    flex-basis: 100%;
+  }
+  .footerRight > :first-child {
+    margin-inline-end: auto;
+  }
+}
+
+/* muteSendWhenEmpty (website match): the disabled, empty-field send button is
+   a light grey square with a muted arrow instead of the dark Figma fill. */
+.muteSend .sendBtn[data-size]:disabled {
+  --ta3-send-bg: var(--orvain-color-surface-subtle);   /* Neutrals/Surface/Subtle */
+  --ta3-send-icon: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+}

@@ -1,0 +1,51 @@
+{
+  "fileUploadImageItem": {
+    "geometry": {
+      "vertical": {
+        "width":  { "value": "484", "type": "dimension", "description": "Figma Type=Vertical — outer width" },
+        "height": { "value": "175", "type": "dimension", "description": "Figma Type=Vertical — outer height" }
+      },
+      "portrait": {
+        "width":  { "value": "484", "type": "dimension", "description": "Figma Type=Portrait — outer width" },
+        "height": { "value": "568", "type": "dimension", "description": "Figma Type=Portrait — outer height" }
+      },
+      "square": {
+        "width":  { "value": "281", "type": "dimension", "description": "Figma Type=Square — outer width / height" },
+        "height": { "value": "281", "type": "dimension", "description": "Figma Type=Square — outer width / height" }
+      },
+      "radius":              { "value": "24", "type": "dimension", "description": "Figma --lg (24) — container border-radius" },
+      "borderWidth":         { "value": "1",  "type": "dimension", "description": "Figma — 1px solid border on container" },
+      "actionsInset":        { "value": "12", "type": "dimension", "description": "Figma — bottom + right inset of the actions row" },
+      "actionsGap":          { "value": "12", "type": "dimension", "description": "Figma --sm (12) — gap between action buttons" },
+      "actionButtonSize":    { "value": "40", "type": "dimension", "description": "Figma — fixed 40x40 round action button" },
+      "actionButtonRadius":  { "value": "256","type": "dimension", "description": "Figma --pill (256) — action button border-radius" },
+      "actionButtonBorderWidth": { "value": "1", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — 1px border on action button" },
+      "actionIconSize":      { "value": "24", "type": "dimension", "description": "Figma --lg (24) — icon glyph size inside the action button" },
+      "overlayHeight":       { "value": "164","type": "dimension", "description": "Figma Overlay Opacity — height of the blurred dark blob behind actions" },
+      "overlayBlur":         { "value": "50", "type": "dimension", "description": "Figma Overlay Opacity — blur radius (px) of the dark blob" },
+      "overlayWidthVertical":{ "value": "491","type": "dimension", "description": "Figma Vertical Overlay Opacity — width of blurred blob" },
+      "overlayWidthPortrait":{ "value": "504","type": "dimension", "description": "Figma Portrait Overlay Opacity — width of blurred blob" },
+      "overlayWidthSquare":  { "value": "504","type": "dimension", "description": "Figma Square Overlay Opacity — width of blurred blob" },
+      "overlayLeftVertical": { "value": "-8", "type": "dimension", "description": "Figma Vertical Overlay Opacity — left offset of blurred blob" },
+      "overlayLeftPortrait": { "value": "-11","type": "dimension", "description": "Figma Portrait Overlay Opacity — left offset of blurred blob" },
+      "overlayLeftSquare":   { "value": "-78","type": "dimension", "description": "Figma Square Overlay Opacity — left offset of blurred blob" },
+      "overlayCenterYOffsetVertical":{ "value": "96.5", "type": "dimension", "description": "Figma Vertical Overlay Opacity — center-Y offset from container midline" },
+      "overlayCenterYOffsetPortrait":{ "value": "202",  "type": "dimension", "description": "Figma Portrait Overlay Opacity — center-Y offset from container midline" },
+      "overlayCenterYOffsetSquare":  { "value": "129.5","type": "dimension", "description": "Figma Square Overlay Opacity — center-Y offset from container midline" }
+    },
+    "color": {
+      "bg":           { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — container background" },
+      "border":       { "value": "#e1e1e1",         "type": "color", "description": "Neutrals/Border/Default — container border" },
+      "actionBg":     { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — action button background" },
+      "actionBorder": { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — action button border" },
+      "reUploadIcon": { "value": "#2a2a2a",         "type": "color", "description": "Neutrals/Content/Primary — re-upload glyph color" },
+      "deleteIcon":   { "value": "#ec0d33",         "type": "color", "description": "Error/Secondary/Content — delete glyph color" },
+      "overlay":      { "value": "rgba(0,0,0,0.5)", "type": "color", "description": "Figma Overlay Opacity — blurred dark blob color" }
+    },
+    "focusRing": {
+      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "type":  "shadow",
+      "description": "Standard Orvain focus ring (white gap + brand-300) for action buttons"
+    }
+  }
+}

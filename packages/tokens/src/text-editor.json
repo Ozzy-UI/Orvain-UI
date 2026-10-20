@@ -1,0 +1,68 @@
+{
+  "textEditor": {
+    "container": {
+      "bg":           { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — toolbar card surface" },
+      "shadow":       { "value": "0 18px 40px 0 rgba(0,0,0,0.05), 0 74px 74px 0 rgba(0,0,0,0.04), 0 166px 99px 0 rgba(0,0,0,0.03), 0 294px 118px 0 rgba(0,0,0,0.01), 0 460px 129px 0 rgba(0,0,0,0)", "type": "string", "description": "Figma Normal Shadows/Hover — 5-stop ambient lift under the toolbar" },
+      "radiusBasic":  { "value": "16", "type": "dimension", "description": "Figma --md (16) — Basic/Segmented card radius" },
+      "radiusLarge":  { "value": "24", "type": "dimension", "description": "Figma --lg (24) — Large Container card radius" },
+      "radiusPill":   { "value": "999", "type": "dimension", "description": "Figma --full (999) — Pill card radius (all types)" },
+      "paddingBasic": { "value": "12", "type": "dimension", "description": "Figma --sm (12) — Basic/Segmented card padding" },
+      "paddingInlinePill": { "value": "24", "type": "dimension", "description": "Figma --lg (24) — Basic/Segmented card padding-inline when Pill" },
+      "paddingLarge": { "value": "14", "type": "dimension", "description": "Figma p-[--sm] resolved 14 — Large Container card padding" },
+      "gapBasic":     { "value": "12", "type": "dimension", "description": "Figma --sm (12) — gap between Basic/Segmented row items" },
+      "gapSegments":  { "value": "12", "type": "dimension", "description": "Figma --sm (12) — gap between the two Segmented cards" },
+      "gapLarge":     { "value": "32", "type": "dimension", "description": "Figma --xl (32) — gap between Large Container groups" },
+      "borderLarge":  { "value": "2px solid #e1e1e1", "type": "string", "description": "Neutrals/Border/Default — Large Container 2px outline" }
+    },
+    "group": {
+      "gapTight": { "value": "0",  "type": "dimension", "description": "Figma --none (0) — touching icon buttons inside a Secondary Actions group" },
+      "gapLarge": { "value": "8",  "type": "dimension", "description": "Figma --xs (8) — Large Container Secondary Actions gap" },
+      "gapCta":   { "value": "12", "type": "dimension", "description": "Figma 12px — Large Container CTA's group gap" }
+    },
+    "separator": {
+      "width": { "value": "1",       "type": "dimension", "description": "Figma 1px vertical rule" },
+      "color": { "value": "#f2f2f2", "type": "color",  "description": "Neutrals/Border/Subtle — separator line" }
+    },
+    "flat": {
+      "height":     { "value": "40",      "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height — Basic flat dropdown" },
+      "radius":     { "value": "12",      "type": "dimension", "description": "Figma Button/Radius/Radius-Box (12) — flat dropdown radius" },
+      "padInline":  { "value": "4",       "type": "dimension", "description": "Figma --xxs (4) — flat dropdown px" },
+      "padBlock":   { "value": "9.5",     "type": "dimension", "description": "Figma Button/Scale-Tetiary/V-Padding — flat dropdown py" },
+      "gap":        { "value": "6",       "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing — label↔chevron gap" },
+      "fontSize":   { "value": "16",      "type": "dimension", "description": "Figma Button/Typography/Font Size (resolved 16) — flat dropdown label" },
+      "fontWeight": { "value": "{button.typography.fontWeight}",     "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+      "color":      { "value": "#6d6d6d", "type": "color",  "description": "Neutrals/Content/Secondary — flat dropdown label/chevron" },
+      "chevron":    { "value": "16",      "type": "dimension", "description": "Figma Sorting Icons/Drop down chevron glyph size" }
+    },
+    "flatLarge": {
+      "height":    { "value": "48",      "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — Large flat dropdown" },
+      "radius":    { "value": "12",      "type": "dimension", "description": "Figma Button/Radius/Radius-Box (12)" },
+      "padInline": { "value": "16",      "type": "dimension", "description": "Figma --md (16) — Large flat dropdown px" },
+      "gap":       { "value": "8",       "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing" },
+      "bg":        { "value": "#f2f2f2", "type": "color",  "description": "Neutrals/Surface/Disabled — Large flat tile fill" },
+      "tileSize":  { "value": "48",      "type": "dimension", "description": "Figma 48×48 — Large color/avatar/attachment square tiles" }
+    },
+    "orb": {
+      "basicWidth":   { "value": "17.4",         "type": "dimension", "description": "Figma Black Orb w-[17.4px] — Basic color swatch" },
+      "basicHeight":  { "value": "13.4",         "type": "dimension", "description": "Figma Black Orb h-[13.4px]" },
+      "basicBorder":  { "value": "0.7px solid #ffffff", "type": "string", "description": "Figma Button/Outline/Clicked 0.7px + Neutrals/Content/On-solid" },
+      "largeSize":    { "value": "32",           "type": "dimension", "description": "Figma Large Black Orb (aspect 41/41, fills 48 tile inner)" },
+      "largeBorder":  { "value": "1.5px solid #ffffff", "type": "string", "description": "Figma Button/Outline/Clicked 1.5px + Neutrals/Content/On-solid" },
+      "radius":       { "value": "256",          "type": "dimension", "description": "Figma --pill (256) — orb radius" },
+      "ring":         { "value": "0 0 0 1px #070707", "type": "string", "description": "Neutrals/Border/Strong — orb outer ring" },
+      "fillBrand":    { "value": "{color.brand.primary.600}",      "type": "color",  "description": "Brand/Surface/Base — Basic/Segmented swatch fill" },
+      "fillBlack":    { "value": "#070707",      "type": "color",  "description": "Neutrals/Surface/Inverse — Large swatch fill" }
+    },
+    "more": {
+      "size":   { "value": "40",      "type": "dimension", "description": "Figma 40×40 — More skeuomorphic button" },
+      "radius": { "value": "8",       "type": "dimension", "description": "Figma Button/Radius/Radius-Box (8)" },
+      "bg":     { "value": "#ffffff", "type": "color",  "description": "Neutrals/Surface/Clear" },
+      "ring":   { "value": "0 0 0 1px #e1e1e1", "type": "string", "description": "Skeuomorphic Neutral-Secondary-Default — 1px border ring" },
+      "icon":   { "value": "#2a2a2a", "type": "color",  "description": "Neutrals/Content/Primary — More glyph" },
+      "iconSize": { "value": "16",    "type": "dimension", "description": "Figma dots-vertical glyph 16px" }
+    },
+    "state": {
+      "tileHoverBg": { "value": "#e8e8e8", "type": "color", "description": "Hover on the grey (#f2f2f2) toolbar tile: one step darker (QA proposal, approved)." }
+    }
+  }
+}

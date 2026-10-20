@@ -1,0 +1,10 @@
+{
+  "formField": {
+    "color": {
+      "required": { "value": "#d92020", "type": "color", "description": "Field block required asterisk (code-only colour, no Figma variable)." },
+      "messageError": { "value": "#d92020", "type": "color", "description": "Field block error message (code-only)." },
+      "messageSuccess": { "value": "#1b883e", "type": "color", "description": "Field block success message (code-only). #2b9348 darkened in OKLCH lightness to 4.53:1 on white (was 3.91:1)." },
+      "messageWarning": { "value": "#b76e00", "type": "color", "description": "Field block warning message (code-only)." }
+    }
+  }
+}

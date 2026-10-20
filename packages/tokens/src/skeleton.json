@@ -1,0 +1,31 @@
+{
+  "skeleton": {
+    "geometry": {
+      "width":            { "value": "256",  "type": "dimension", "description": "Figma — default container width on every variant (w-[256px])" },
+      "barRadius":        { "value": "8",    "type": "dimension", "description": "Figma --radius/rounded-md (8) — bar / image-block corner radius" },
+      "circleRadius":     { "value": "9999", "type": "dimension", "description": "Figma --radius/rounded-full (9999) — Avatar circle" },
+      "barHeightLg":      { "value": "16",   "type": "dimension", "description": "Figma --height/h-4 (16) — bar height in size=Lg" },
+      "barHeightMd":      { "value": "12",   "type": "dimension", "description": "Figma --xs (12) — bar height in size=Md" },
+      "barHeightSm":      { "value": "8",    "type": "dimension", "description": "Figma --xxs (8) — bar height in size=Sm" },
+      "avatarSizeLg":     { "value": "48",   "type": "dimension", "description": "Figma --height/h-12 (48) — Avatar circle in size=Lg" },
+      "avatarSizeMd":     { "value": "40",   "type": "dimension", "description": "Figma — Avatar circle in size=Md" },
+      "avatarSizeSm":     { "value": "24",   "type": "dimension", "description": "Figma — Avatar circle in size=Sm" },
+      "rowGap":           { "value": "8",    "type": "dimension", "description": "Figma --spacing/2 (8) — Avatar row gap (circle ↔ text col)" },
+      "barsGapLg":        { "value": "8",    "type": "dimension", "description": "Figma --spacing/2 (8) — gap between stacked bars in size=Lg" },
+      "barsGapMd":        { "value": "8",    "type": "dimension", "description": "Figma --spacing/2 (8) — gap between stacked bars in size=Md" },
+      "barsGapSm":        { "value": "4",    "type": "dimension", "description": "Figma --xxs/2 (4) — gap between stacked bars in size=Sm" },
+      "cardOuterGapLg":   { "value": "12",   "type": "dimension", "description": "Figma — Card flex-col gap in size=Lg (image area ↔ text col)" },
+      "cardOuterGapMd":   { "value": "8",    "type": "dimension", "description": "Figma --spacing/2 (8) — Card flex-col gap in size=Md" },
+      "cardOuterGapSm":   { "value": "8",    "type": "dimension", "description": "Figma --spacing/2 (8) — Card flex-col gap in size=Sm" },
+      "cardHeightLg":     { "value": "177",  "type": "dimension", "description": "Figma — Card total height in size=Lg" },
+      "cardHeightMd":     { "value": "131",  "type": "dimension", "description": "Figma — Card total height in size=Md" },
+      "cardHeightSm":     { "value": "100",  "type": "dimension", "description": "Figma — Card total height in size=Sm" },
+      "secondBarPrText":  { "value": "64",   "type": "dimension", "description": "Figma --xxxl (64) — right-padding on the trailing bar in intent=Double Text (shortens it)" },
+      "secondBarPrAvatar":{ "value": "48",   "type": "dimension", "description": "Figma --xxl (48) — right-padding on the trailing bar in intent=Avatar" },
+      "secondBarPrCard":  { "value": "64",   "type": "dimension", "description": "Figma --xxxl (64) — right-padding on the trailing bar in intent=Card" }
+    },
+    "color": {
+      "fill": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Subtle — every skeleton bar / circle / block fill (constant across every variant)" }
+    }
+  }
+}

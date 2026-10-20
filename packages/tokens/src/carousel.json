@@ -1,0 +1,9 @@
+{
+  "carousel": {
+    "geometry": {
+      "gap":         { "value": "16",  "type": "dimension", "description": "Figma --md (16) — spacing between buttons and track / between slides" },
+      "buttonSize":  { "value": "60",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height (60) — prev/next icon-only button" },
+      "iconSize":    { "value": "28",  "type": "dimension", "description": "Figma Button/Icon/Icon Size (28) — chevron glyph size inside the prev/next button" }
+    }
+  }
+}

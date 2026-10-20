@@ -1,0 +1,137 @@
+{
+  "badge": {
+    "geometry": {
+      "height":               { "value": "26", "type": "dimension", "description": "Figma Badges [1.0] — 01/Height" },
+      "radius":               { "value": "4",  "type": "dimension", "description": "Figma --xs (4) — Pill=No" },
+      "radiusPill":           { "value": "256","type": "dimension", "description": "Figma --pill (256) — Pill=Yes" },
+      "paddingInlineEqual":   { "value": "8",  "type": "dimension", "description": "Figma 01/Equal Padding (px when no leading/trailing icon)" },
+      "paddingInlinePill":    { "value": "12", "type": "dimension", "description": "Figma 01/Equal Padding Pill" },
+      "paddingInlineIcon":    { "value": "4",  "type": "dimension", "description": "Figma 01/Padding With Icon — icon-side padding (rect)" },
+      "paddingInlineIconPill":{ "value": "5",  "type": "dimension", "description": "Figma 01/Padding With Icon Pill — icon-side padding (pill)" },
+      "paddingBlockBordered": { "value": "1",  "type": "dimension", "description": "py compensation when an Outline appearance adds a 1px border" },
+      "paddingInlineBordered":{ "value": "9",  "type": "dimension", "description": "px compensation when an Outline appearance adds a 1px border" },
+      "gap":                  { "value": "4",  "type": "dimension", "description": "Figma 01/Space Between Elements — gap between leading/trailing slot and label" },
+      "iconSize":             { "value": "14", "type": "dimension", "description": "Figma 01/Icon Size — leading/trailing glyph slot" },
+      "borderWidth":          { "value": "1",  "type": "dimension", "description": "Figma --sm (1) — Outline appearances" },
+      "dotSize":              { "value": "4",  "type": "dimension", "description": "Figma With Dot — inner ellipse rendered at ~25% of the 14px slot" },
+      "dotSizeV2":            { "value": "6",  "type": "dimension", "description": "Figma With Dot v2 — inner ellipse expanded by ~28% over v1" }
+    },
+    "geometryLg": {
+      "height":               { "value": "32", "type": "number", "description": "Figma Badges [1.0] 32px mode — 01/Height (Card page badges)" },
+      "paddingInlinePill":    { "value": "12", "type": "number", "description": "Figma 32px mode — 01/Equal Padding Pill" },
+      "paddingInlineIconPill":{ "value": "6",  "type": "number", "description": "Figma 32px mode — 01/Padding WIth Icon Pill" },
+      "gap":                  { "value": "8",  "type": "number", "description": "Figma 32px mode — 01/Space Between Elements" },
+      "iconSize":             { "value": "16", "type": "number", "description": "Figma 32px mode — 01/Icon Size" },
+      "fontSize":             { "value": "16", "type": "number", "description": "Figma 32px mode — Label/Large Medium size" },
+      "lineHeight":           { "value": "1.4","type": "number", "description": "Figma 32px mode — Label/Large Medium line-height" },
+      "letterSpacing":        { "value": "-0.24","type": "number", "description": "Figma 32px mode — Label/Large Medium tracking (-1.5%)" }
+    },
+    "geometrySm": {
+      "height":               { "value": "24", "type": "number", "description": "Figma Badges [1.0] 24px mode — 01/Height (Flight Info status badge)" },
+      "paddingInlinePill":    { "value": "10", "type": "number", "description": "Figma 24px mode — 01/Equal Padding Pill" }
+    },
+    "geometryXs": {
+      "height":               { "value": "24", "type": "number", "description": "Compact 24px badge with a 12px label (dense cards, table cells, stat deltas)" },
+      "paddingInline":        { "value": "6",  "type": "number", "description": "Label-side padding, square corners" },
+      "paddingInlinePill":    { "value": "8",  "type": "number", "description": "Label-side padding, pill" },
+      "paddingInlineIcon":    { "value": "4",  "type": "number", "description": "Icon-side padding (square and pill)" },
+      "gap":                  { "value": "4",  "type": "number", "description": "Gap between icon/dot slot and label" },
+      "iconSize":             { "value": "12", "type": "number", "description": "Leading/trailing glyph slot" },
+      "fontSize":             { "value": "12", "type": "number", "description": "Label size" },
+      "lineHeight":           { "value": "1.4","type": "number", "description": "Label line-height" },
+      "letterSpacing":        { "value": "0",  "type": "number", "description": "Label tracking" }
+    },
+    "typography": {
+      "fontFamily":   { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily", "description": "Figma Font Family/Primary" },
+      "fontSize":     { "value": "14", "type": "dimension", "description": "Figma 01/Font Size" },
+      "fontWeight":   { "value": "500", "type": "fontWeight", "description": "Figma Font Weight/Medium" },
+      "lineHeight":   { "value": "12", "type": "dimension", "description": "Figma label leading[12px]" },
+      "letterSpacing":{ "value": "0.28", "type": "dimension", "description": "Figma Badges label tracking[0.28px]" }
+    },
+    "color": {
+      "shared": {
+        "surfaceClear":   { "value": "{color.surface.light}", "type": "color", "description": "Neutrals/Surface/Clear — Outline+Colored* base" },
+        "borderDefault":  { "value": "{color.border.default}", "type": "color", "description": "Neutrals/Border/Default — Outline+Colored* border" },
+        "contentPrimary": { "value": "{color.content.primary}", "type": "color", "description": "Neutrals/Content/Primary — Outline+ColoredIcon text" }
+      },
+      "soft": {
+        "black":   { "surface": { "value": "{color.surface.subtle}", "type": "color", "description": "Soft look: Neutrals/Surface/Subtle (#f2f2f2)" },
+                     "content": { "value": "{color.content.primary}", "type": "color", "description": "#2a2a2a, 12.6:1 on #f2f2f2" } },
+        "neutral": { "surface": { "value": "{color.surface.subtle}", "type": "color", "description": "Soft look: grey chip #f2f2f2" },
+                     "content": { "value": "{color.content.secondary}", "type": "color", "description": "#6d6d6d, 4.62:1 on #f2f2f2" } },
+        "brand":   { "surface": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Soft look: Brand/Surface/Clear (#ebf2ff)" },
+                     "content": { "value": "{color.brand.content.default}", "type": "color", "description": "#005cf8, 4.81:1 on #ebf2ff" } },
+        "success": { "surface": { "value": "#e8f8e4", "type": "color", "description": "Soft look: pale green chip (orvain.dev)" },
+                     "content": { "value": "#177a0a", "type": "color", "description": "Dark green, 4.96:1 on #e8f8e4 (success content #229a14 is 3.33:1 there)" } },
+        "warning": { "surface": { "value": "#fdf1e0", "type": "color", "description": "Soft look: pale warm chip (orvain.dev)" },
+                     "content": { "value": "#945900", "type": "color", "description": "Dark amber, 5.11:1 on #fdf1e0 (warning content #be6a00 is 3.59:1 there)" } },
+        "error":   { "surface": { "value": "#fdeaea", "type": "color", "description": "Soft look: pale red chip (orvain.dev)" },
+                     "content": { "value": "#c42020", "type": "color", "description": "orvain.dev red, 5.07:1 on #fdeaea" } },
+        "purple":  { "surface": { "value": "{color.purple.surface.clear}", "type": "color", "description": "Soft look: purple lighter surface (#eae7ed)" },
+                     "content": { "value": "{color.purple.content.default}", "type": "color", "description": "#801ecc, 5.76:1 on #eae7ed" } }
+      },
+      "intent": {
+        "black": {
+          "base":           { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — Fill bg" },
+          "subtle":         { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Neutrals/Overlays/Soft — Tint bg" },
+          "clear":          { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Subtle — Lighter bg" },
+          "borderSubtle":   { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Border/Soft — Tint+Outline border" },
+          "borderFocused":  { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — Lighter+Outline border" },
+          "contentDefault": { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — non-Fill text" },
+          "contentOnSolid": { "value": "#ffffff", "type": "color", "description": "Neutrals/Content/On-solid — Fill text" }
+        },
+        "neutral": {
+          "base":           { "value": "#767676", "type": "color", "description": "Neutrals/Surface/Muted (#8f8f8f) darkened so the white Fill label passes: 4.54:1 (was 3.23:1) — Fill bg" },
+          "subtle":         { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light x2 — Tint bg" },
+          "clear":          { "value": "#fcfcfc", "type": "color", "description": "Neutrals/Surface/Default — Lighter bg" },
+          "borderSubtle":   { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Border/Soft — Tint+Outline border" },
+          "borderFocused":  { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — Lighter+Outline border" },
+          "contentDefault": { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — non-Fill text" },
+          "contentOnSolid": { "value": "#ffffff", "type": "color" }
+        },
+        "brand": {
+          "base":           { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Surface/Base — Fill bg" },
+          "subtle":         { "value": "{color.brand.primary.250}", "type": "color", "description": "Brand/Surface/Subtle — Tint bg" },
+          "clear":          { "value": "{color.brand.surface.clear}", "type": "color", "description": "Brand/Surface/Clear — Lighter bg" },
+          "borderSubtle":   { "value": "{color.brand.primary.450}", "type": "color", "description": "Brand/Border/Subtle — Tint+Outline border" },
+          "borderFocused":  { "value": "{color.brand.primary.300}", "type": "color", "description": "Brand/Border/Focused — Lighter+Outline border" },
+          "contentDefault": { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Content/Default — non-Fill text" },
+          "contentOnSolid": { "value": "#ffffff", "type": "color" }
+        },
+        "success": {
+          "base":           { "value": "#2ed714", "type": "color", "description": "Success/Surface/Base — Fill bg" },
+          "subtle":         { "value": "#cbfac2", "type": "color", "description": "Success/Surface/Subtle — Tint bg" },
+          "clear":          { "value": "#f4fef2", "type": "color", "description": "Success/Surface/Clear — Lighter bg" },
+          "borderSubtle":   { "value": "#56ee3d", "type": "color", "description": "Success/Border/Subtle — Tint+Outline border" },
+          "borderFocused":  { "value": "#acf79e", "type": "color", "description": "Success/Border/Focused — Lighter+Outline border" },
+          "contentDefault": { "value": "#229a14", "type": "color", "description": "Success/Content/Default — non-Fill text" },
+          "contentOnSolid": { "value": "#ffffff", "type": "color" }
+        },
+        "warning": {
+          "base":           { "value": "#ff9000", "type": "color", "description": "Warning/Surface/Base — Fill bg" },
+          "subtle":         { "value": "#ffe2c4", "type": "color", "description": "Warning/Surface/Subtle — Tint bg" },
+          "clear":          { "value": "#fffaf5", "type": "color", "description": "Warning/Surface/Clear — Lighter bg" },
+          "borderSubtle":   { "value": "#ffa83c", "type": "color", "description": "Warning/Border/Subtle — Tint+Outline border" },
+          "borderFocused":  { "value": "#ffd19f", "type": "color", "description": "Warning/Border/Focused — Lighter+Outline border" },
+          "contentDefault": { "value": "#be6a00", "type": "color", "description": "Warning/Content/Default — non-Fill text" },
+          "contentOnSolid": { "value": "#ffffff", "type": "color" }
+        },
+        "error": {
+          "base":           { "value": "#ec0d33", "type": "color", "description": "Error/Surface/Base — Fill bg" },
+          "subtle":         { "value": "#fac6d0", "type": "color", "description": "Error/Surface/Subtle — Tint bg" },
+          "clear":          { "value": "#fef4f6", "type": "color", "description": "Error/Surface/Clear — Lighter bg" },
+          "borderSubtle":   { "value": "#f34261", "type": "color", "description": "Error/Border/Subtle — Tint+Outline border" },
+          "borderFocused":  { "value": "#f8a3b3", "type": "color", "description": "Error/Border/Focused — Lighter+Outline border" },
+          "contentDefault": { "value": "#ec0d33", "type": "color", "description": "Error/Content/Default — non-Fill text" },
+          "contentOnSolid": { "value": "#ffffff", "type": "color" }
+        },
+        "disabled": {
+          "surface":        { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — every appearance" },
+          "content":        { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — text + icon" },
+          "borderFlat":     { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Disabled — Tint+Outline / Outline+Colored*" },
+          "borderRaised":   { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — Lighter+Outline only" }
+        }
+      }
+    }
+  }
+}

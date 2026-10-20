@@ -1,0 +1,27 @@
+{
+  "progressBarStack": {
+    "flatVertical": {
+      "width":  { "value": "32",  "type": "dimension", "description": "Figma Sizing/32 — item width." },
+      "height": { "value": "6",   "type": "dimension", "description": "Item height." },
+      "radius": { "value": "999", "type": "dimension", "description": "Figma Radius/999 — pill." }
+    },
+    "flatHorizontal": {
+      "width":  { "value": "20", "type": "dimension", "description": "Figma Sizing/20 — item width." },
+      "height": { "value": "60", "type": "dimension", "description": "Item height." },
+      "radius": { "value": "4",  "type": "dimension", "description": "Figma Radius/4 — xs." }
+    },
+    "fancy": {
+      "width":  { "value": "20", "type": "dimension" },
+      "height": { "value": "60", "type": "dimension" },
+      "path":   { "value": "M2.44555 6.0804C2.55247 3.94196 2.60593 2.87274 3.05621 2.06054C3.45255 1.34563 4.05841 0.769305 4.79222 0.409158C5.62589 0 6.69645 0 8.83756 0L10.6616 0C12.8027 0 13.8732 0 14.7069 0.409158C15.4407 0.769305 16.0466 1.34563 16.4429 2.06054C16.8932 2.87274 16.9467 3.94196 17.0536 6.0804L19.4136 53.2804C19.5306 55.6209 19.5891 56.7911 19.1699 57.6902C18.8014 58.4806 18.1847 59.1289 17.4137 59.5364C16.5366 60 15.365 60 13.0216 60H6.47756C4.13418 60 2.96249 60 2.08539 59.5364C1.31441 59.1289 0.697716 58.4806 0.329222 57.6902C-0.0899894 56.7911 -0.0314779 55.6209 0.0855451 53.2804L2.44555 6.0804Z", "type": "string", "description": "Figma Fancy item SVG path (19.4991×60 viewBox, tapered)." },
+      "viewBox": { "value": "0 0 19.4991 60", "type": "string" }
+    },
+    "color": {
+      "empty":  { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Soft." },
+      "blue":   { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Brand/Surface/Base." },
+      "orange": { "value": "#ff9000", "type": "color", "description": "Figma Warning/Surface/Base." },
+      "green":  { "value": "#2ed714", "type": "color", "description": "Figma Success/Surface/Base." },
+      "red":    { "value": "#ec0d33", "type": "color", "description": "Figma Error/Surface/Base." }
+    }
+  }
+}

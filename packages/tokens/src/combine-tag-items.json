@@ -1,0 +1,46 @@
+{
+  "combineTagItems": {
+    "description": "Sourced from Figma 'Combine Tag Items [1.0]' (node 7189:27151). A horizontal collection of dismissible tag chips with overflow collapse (… + total-count badge) and an optional trailing clear-all button. Tag chips reuse Tag (Shadow=No) / SkeuomorphicTag (Shadow=Yes); the overflow badge, breaker and clear button are private leaves.",
+    "geometry": {
+      "gapFlat":      { "value": "8", "type": "dimension", "description": "Figma --xs — gap between flat tags / breaker / badge / clear" },
+      "gapShadow":    { "value": "6", "type": "dimension", "description": "Figma — gap between skeuomorphic (Shadow=Yes) tags / breaker / badge / clear" },
+      "badgeSize":    { "value": "26", "type": "dimension", "description": "Figma — square dark count badge" },
+      "badgeRadius":  { "value": "6", "type": "dimension", "description": "Figma Tag radius" },
+      "breakerWidth": { "value": "20", "type": "dimension", "description": "Figma — '…' breaker slot width" },
+      "clearSize":    { "value": "16", "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only" },
+      "clearRadius":  { "value": "8", "type": "dimension", "description": "Figma Button/Radius/Radius-Box" },
+      "clearIconSize":{ "value": "12", "type": "dimension", "description": "Figma Button/Icon/Icon Size — clear × glyph" }
+    },
+    "color": {
+      "badgeBg":     { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — count badge fill" },
+      "badgeText":   { "value": "#ffffff", "type": "color", "description": "Neutrals/Content/On-solid — count badge ink" },
+      "badgeRing":   { "value": "#070707", "type": "color", "description": "Neutrals/Border/Strong — 0.8px ring on Shadow=Yes badge" },
+      "breakerText": { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — '…' breaker ink" },
+      "clearIcon":   { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — clear × glyph" }
+    },
+    "badgeShadow": {
+      "ambient": {
+        "value": "0px 16px 8px rgba(7,7,7,0.02), 0px 12px 6px rgba(7,7,7,0.04), 0px 4px 4px rgba(7,7,7,0.06), 0px 1.5px 3px rgba(7,7,7,0.08)",
+        "type": "shadow",
+        "description": "Figma Skeuomorphic Button Effects/Neutral - Default ambient drops (Shadow=Yes count badge)"
+      },
+      "ring": {
+        "value": "0px 0px 0px 0.8px #070707",
+        "type": "shadow",
+        "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread 0.8px ring — Neutrals/Border/Strong"
+      },
+      "innerHighlight": {
+        "value": "inset 0px 1px 2px rgba(255,255,255,0.12)",
+        "type": "shadow",
+        "description": "Figma Neutral - Default inner top highlight (#FFFFFF1F, 0/1, blur 2)"
+      }
+    },
+    "typography": {
+      "fontFamily":        { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-sm-Medium/Font" },
+      "fontSize":          { "value": "12", "type": "dimension", "description": "TypeScale/Label-sm-Medium/Size" },
+      "lineHeight":        { "value": "1.5", "type": "number", "description": "Figma leading[1.5]" },
+      "labelFontWeight":   { "value": "500", "type": "number", "description": "TypeScale/Label-sm-Medium/Weight — badge number" },
+      "breakerFontWeight": { "value": "700", "type": "number", "description": "TypeScale/Label-sm-Semi-Bold/Weight — '…' breaker" }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+    "datePickerItem": {
+        "geometry": {
+            "width": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma — outer width on Inactive (all types) + Active Line."
+            },
+            "widthActiveBorder": {
+                "value": "43",
+                "type": "dimension",
+                "description": "Figma — outer width on Active Curved/Pill (40 + 1.5px stroke each side)."
+            },
+            "height": {
+                "value": "68",
+                "type": "dimension",
+                "description": "Figma — outer height on Inactive variants."
+            },
+            "heightActive": {
+                "value": "70",
+                "type": "dimension",
+                "description": "Figma — outer height on Active variants (Curved/Pill/Line)."
+            },
+            "dateSlotSize": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma — 40×40 slot containing the date number."
+            },
+            "borderWidth": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma --md — 1.5px brand stroke around the date slot on Active Curved/Pill."
+            },
+            "radiusCurved": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — corner radius for Active Curved date slot."
+            },
+            "radiusPill": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --Full — corner radius for Active Pill date slot (circle)."
+            },
+            "lineWidth": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — width of the horizontal separator on Active Line."
+            },
+            "lineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma --md — thickness of the horizontal separator on Active Line."
+            },
+            "gap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — vertical gap between date slot, separator (Line active), and weekday."
+            }
+        },
+        "color": {
+            "dateDefault": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — date number on Inactive (all types) + Active Curved/Pill where date is overridden."
+            },
+            "dateActive": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — date number on Active (all types)."
+            },
+            "weekdayDefault": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — weekday on Inactive Line + Active Line."
+            },
+            "weekdayActiveBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — weekday on Active Curved/Pill."
+            },
+            "border": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Border/Default — 1.5px stroke on Active Curved/Pill."
+            },
+            "line": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — horizontal separator on Active Line."
+            },
+            "dateDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — date number when state=disabled (a11y addition)."
+            },
+            "weekdayDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — weekday when state=disabled (a11y addition)."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Secondary/Focused — focus-visible outer ring (a11y addition)."
+            }
+        },
+        "typography": {
+            "dateFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Font."
+            },
+            "dateFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Size."
+            },
+            "dateFontWeight": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Weight = Bold."
+            },
+            "dateLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Large SemiBold lineHeight."
+            },
+            "dateLetterSpacing": {
+                "value": "-0.24",
+                "type": "dimension",
+                "description": "Figma Label/Large SemiBold letterSpacing — −1.5% of 16px."
+            },
+            "weekdayFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-md-Medium/Font."
+            },
+            "weekdayFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size."
+            },
+            "weekdayFontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-md-Medium/Weight = Medium."
+            },
+            "weekdayLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium Medium lineHeight."
+            },
+            "weekdayLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letterSpacing — −1.5% of 14px."
+            }
+        }
+    }
+}

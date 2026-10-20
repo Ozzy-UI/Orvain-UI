@@ -1,0 +1,62 @@
+{
+  "hoverPopUp": {
+    "geometry": {
+      "solid": {
+        "paddingInline": { "value": "10.5", "type": "dimension", "description": "Figma Solid+Border — px-[10.5px]" },
+        "paddingBlock":  { "value": "4",    "type": "dimension", "description": "Figma Solid+Border — py-[4px]" }
+      },
+      "flat": {
+        "paddingInline": { "value": "11.5", "type": "dimension", "description": "Figma Flat — px-[11.5px] (inside 1px border)" },
+        "paddingBlock":  { "value": "5",    "type": "dimension", "description": "Figma Flat — py-[5px] (inside 1px border)" },
+        "borderWidth":   { "value": "1",    "type": "dimension", "description": "Figma Flat — 1px solid border (Solid+Border has none)" }
+      },
+      "radiusDefault": { "value": "8",     "type": "dimension", "description": "Figma --xs-8 (8) — Pill=No radius" },
+      "radiusPill":    { "value": "256",   "type": "dimension", "description": "Figma --pill (256) — Pill=Yes radius" },
+      "gap":           { "value": "10",    "type": "dimension", "description": "Figma gap-[10px] between inline content items" },
+      "tailWidth":     { "value": "8.774", "type": "dimension", "description": "Figma point — arrow width (Solid+Border only)" },
+      "tailHeight":    { "value": "4.857", "type": "dimension", "description": "Figma point — arrow height (Solid+Border only)" },
+      "tailOverlap":   { "value": "2",     "type": "dimension", "description": "Figma point top-[24px] vs 26px surface — 2px overlap" }
+    },
+    "color": {
+      "solid": {
+        "light": {
+          "bg":   { "value": "{color.surface.default}", "type": "color", "description": "Neutrals/Surface/Default — Solid+Border light fill + arrow" },
+          "text": { "value": "{color.content.primary}", "type": "color", "description": "Neutrals/Content/Primary — Solid+Border light label" }
+        },
+        "dark": {
+          "bg":   { "value": "{color.surface.staticDarkRaised}", "type": "color", "description": "Neutrals/Surface/Dark — Solid+Border dark fill + arrow" },
+          "text": { "value": "{color.content.onDark}", "type": "color", "description": "Neutrals/Content/On-solid — Solid+Border dark label" }
+        }
+      },
+      "flat": {
+        "light": {
+          "gradientFrom": { "value": "{color.surface.light}", "type": "color",  "description": "Neutrals/Surface/Clear — Flat light gradient top" },
+          "gradientTo":   { "value": "{color.surface.default}", "type": "color",  "description": "Neutrals/Surface/Default — Flat light gradient bottom" },
+          "border":       { "value": "{color.border.subtle}", "type": "color",  "description": "Neutrals/Border/Subtle — Flat light border" },
+          "text":         { "value": "{color.content.primary}", "type": "color",  "description": "Neutrals/Content/Primary — Flat light label" },
+          "inset":        { "value": "inset 0px -1px 4px 0px rgba(0,0,0,0.08)", "type": "string", "description": "Figma Flat light inset highlight" }
+        },
+        "dark": {
+          "gradientFrom": { "value": "{color.surface.staticDarkRaised}", "type": "color",  "description": "Neutrals/Surface/Dark — Flat dark gradient top" },
+          "gradientTo":   { "value": "{color.surface.staticDark}", "type": "color",  "description": "Neutrals/Surface/Inverse — Flat dark gradient bottom" },
+          "border":       { "value": "{color.surface.staticDark}", "type": "color",  "description": "Neutrals/Border/Strong — Flat dark border" },
+          "text":         { "value": "{color.content.onDark}", "type": "color",  "description": "Neutrals/Content/On-solid — Flat dark label" },
+          "inset":        { "value": "inset 0px 2px 8px 0px rgba(255,255,255,0.06)", "type": "string", "description": "Figma Flat dark inset highlight" }
+        }
+      }
+    },
+    "shadow": {
+      "heavy": { "value": "0px 25px 55px 0px rgba(7,7,7,0.24), 0px 100px 100px 0px rgba(7,7,7,0.12), 0px 225px 135px 0px rgba(7,7,7,0.08), 0px 400px 160px 0px rgba(0,0,0,0.01), 0px 625px 175px 0px rgba(0,0,0,0)", "type": "string", "description": "Figma Normal Shadows/Heavy — Solid+Border drop stack (tight→wide)" },
+      "hover": { "value": "0px 18px 40px 0px rgba(0,0,0,0.05), 0px 74px 74px 0px rgba(0,0,0,0.04), 0px 166px 99px 0px rgba(0,0,0,0.03), 0px 294px 118px 0px rgba(0,0,0,0.01), 0px 460px 129px 0px rgba(0,0,0,0)", "type": "string", "description": "Figma Normal Shadows/Hover — Flat drop stack (tight→wide)" }
+    },
+    "typography": {
+      "label": {
+        "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-sm-Medium/Font" },
+        "fontSize":      { "value": "12",  "type": "dimension", "description": "TypeScale/Label-sm-Medium/Size" },
+        "fontWeight":    { "value": "500", "type": "number", "description": "TypeScale/Label-sm-Medium/Weight" },
+        "lineHeight":    { "value": "1.5", "type": "number", "description": "Figma leading[1.5]" },
+        "letterSpacing": { "value": "0",   "type": "dimension", "description": "Figma tracking 0" }
+      }
+    }
+  }
+}

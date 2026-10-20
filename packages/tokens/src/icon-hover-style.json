@@ -1,0 +1,43 @@
+{
+    "iconHoverStyle": {
+        "geometry": {
+            "size": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — icon glyph box (= interactive hit area)."
+            },
+            "iconWeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Button/Icon/Icon Weight — glyph stroke width."
+            },
+            "tooltipGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma gap-[4px] — gap between the tooltip tail tip and the icon (Attribute style)."
+            }
+        },
+        "color": {
+            "iconDefault": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Default state glyph."
+            },
+            "iconHover": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Hover + Active+Hover glyph (hover wins over active)."
+            },
+            "iconActive": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Inverse — Active state glyph."
+            },
+            "focusRing": {
+                "value": "{button.skeuomorphic.focusRing.neutral}",
+                "type": "color",
+                "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral) — keyboard focus ring (role-implied a11y)."
+            }
+        }
+    }
+}

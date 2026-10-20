@@ -1,0 +1,69 @@
+{
+  "accordionV2": {
+    "geometry": {
+      "gap": { "value": "20", "type": "dimension", "description": "Figma md-20 — header gap between text and toggle" },
+      "padInlineStart": { "value": "24", "type": "dimension", "description": "Figma lg — leading inline padding" },
+      "padInlineEnd": { "value": "6", "type": "dimension", "description": "Figma trailing inline padding (collapsed + open, hugs the 48px toggle)" },
+      "padBlock": { "value": "6", "type": "dimension", "description": "Figma block padding (collapsed + open)" },
+      "padInlineReadOnly": { "value": "24", "type": "dimension", "description": "Figma lg — symmetric inline padding when there is no toggle (read-only)" },
+      "padBlockReadOnly": { "value": "12", "type": "dimension", "description": "Figma read-only block padding" },
+      "radiusPill": { "value": "256", "type": "dimension", "description": "Figma Pill — collapsed corner radius" },
+      "radiusOpen": { "value": "32", "type": "dimension", "description": "Figma xl — expanded card corner radius" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Figma sm — expanded card hairline" },
+      "toggleSize": { "value": "48", "type": "dimension", "description": "Figma Button/Scale Fixed Height — circular toggle footprint" },
+      "toggleIcon": { "value": "20", "type": "dimension", "description": "Figma Button/Icon/Icon Size — plus/close glyph" },
+      "textGap": { "value": "16", "type": "dimension", "description": "Figma md — gap between title, description and link" },
+      "textPadBlock": { "value": "12", "type": "dimension", "description": "Figma — expanded text column block padding" }
+    },
+    "color": {
+      "surfaceNeutral": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled (default) = Surface/Subtle (hover) — neutral pill/read-only surface" },
+      "surfaceOpen": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — active (open) card surface" },
+      "surfaceBrand": { "value": "{color.brand.primary.75}", "type": "color", "description": "Figma Brand/Surface/Clear — brand pill/read-only surface" },
+      "surfaceBrandHover": { "value": "{color.brand.primary.250}", "type": "color", "description": "Figma Brand/Surface/Subtle — brand hover/focused surface" },
+      "border": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — expanded card hairline" },
+      "borderFancy": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default — fancy surface 1px ring" },
+      "title": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — title" },
+      "titleDisabled": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — disabled title + glyph" },
+      "description": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — description" },
+      "link": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Tertiary/Content — link label" },
+      "toggleSurface": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — collapsed toggle surface" },
+      "toggleSurfaceDisabled": { "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Surface/Default — disabled toggle surface" },
+      "toggleSurfaceOpen": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — open (active) toggle surface (neutral)" },
+      "toggleSurfaceOpenBrand": { "value": "{color.brand.primary.75}", "type": "color", "description": "Figma Brand/Secondary/Hover — open (active) toggle surface (brand)" },
+      "glyph": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — plus/close glyph" },
+      "focusGap": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — focus ring inner white gap" },
+      "focusRingNeutral": { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma Neutrals/Border/Focused — neutral focus ring" },
+      "focusRingBrand": { "value": "{color.brand.border.focused}", "type": "color", "description": "Figma Brand/Border/Focused — brand focus ring" }
+    },
+    "shadow": {
+      "surfaceFancy": {
+        "value": "0 -4px 12px 0 rgba(7,7,7,0.02), 0 -2px 6px 0 rgba(7,7,7,0.02), 0 1px 1px 0 rgba(7,7,7,0.03), 0 1.5px 3px 0 rgba(7,7,7,0.04), 0 0 0 1px #e1e1e1, inset -2px 2px 4px 0 rgba(255,255,255,0.32), inset -1px 1px 2px 0 rgba(255,255,255,0.12), inset 2px -2px 4px 0 rgba(255,255,255,0.24), inset 1px -1px 2px 0 rgba(255,255,255,0.12)",
+        "type": "shadow",
+        "description": "Figma Fancy surface — drop stack + Border/Default ring + inner white highlights"
+      },
+      "toggleFancy": {
+        "value": "0 16px 8px 0 rgba(7,7,7,0.02), 0 12px 6px 0 rgba(7,7,7,0.04), 0 4px 4px 0 rgba(7,7,7,0.06), 0 1.5px 3px 0 rgba(7,7,7,0.08), 0 0 0 1.5px #f2f2f2, inset 0 1px 2px 0 rgba(255,255,255,0.12)",
+        "type": "shadow",
+        "description": "Figma Skeuomorphic Buttons/Clear-Default — fancy toggle drop stack + Border/Subtle 1.5px ring + inner highlight"
+      },
+      "focusRing": {
+        "value": "0 0 0 4px #ffffff, 0 0 0 6px rgba(7,7,7,0.2)",
+        "type": "shadow",
+        "description": "Figma Focused — white gap (Surface/Clear) + per-intent ring (neutral shown; brand uses #87b3ff). Appended to the surface shadow."
+      }
+    },
+    "typography": {
+      "titleSize": { "value": "18", "type": "dimension", "description": "Figma TypeScale/H5/Size" },
+      "titleWeight": { "value": "500", "type": "number", "description": "Figma TypeScale/H5/Weight (Medium)" },
+      "titleLineHeight": { "value": "1.3", "type": "number", "description": "Figma H5 line-height" },
+      "descSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Body-sm/Size" },
+      "descWeight": { "value": "400", "type": "number", "description": "Figma Body-sm weight (Regular)" },
+      "descLineHeight": { "value": "1.4", "type": "number", "description": "Figma Body/Small line-height" },
+      "descTracking": { "value": "-0.084", "type": "dimension", "description": "Figma -0.6% of 14px" },
+      "linkSize": { "value": "14", "type": "dimension", "description": "Figma Button/Typography/Font Size (14 in this file) — link" },
+      "linkWeight": { "value": "{button.typography.fontWeight}", "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+      "linkLineHeight": { "value": "1.5", "type": "number", "description": "Figma link line-height" },
+      "fontFamily": { "value": "Satoshi, sans-serif", "type": "string", "description": "Figma Font Family/Primary" }
+    }
+  }
+}

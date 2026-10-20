@@ -1,0 +1,120 @@
+{
+  "kanban": {
+    "column": {
+      "width": { "value": "400", "type": "number", "description": "Figma Grouped Kanband Component [1.0] (7314:23272) width" },
+      "radiusV1": { "value": "32", "type": "number", "description": "Figma Radius/32 — Style=v1 column" },
+      "radiusV2": { "value": "16", "type": "number", "description": "Figma Radius/16 — Style=v2 column" },
+      "border": { "value": "1.5", "type": "number", "description": "Figma Border/1-&-half — Neutrals/Border/Subtle stroke" },
+      "padding": { "value": "12", "type": "number", "description": "Figma Spacing/sm — inside the 1.5px stroke (cards sit 13.5 from the edge)" },
+      "gap": { "value": "12", "type": "number", "description": "Figma Spacing/sm — header → cards → cards" },
+      "headerPaddingStart": { "value": "12", "type": "number", "description": "Figma Spacing/sm — header left padding" },
+      "headerPadding": { "value": "4", "type": "number", "description": "Figma Spacing/xxs — header top/right/bottom padding" },
+      "headerGap": { "value": "12", "type": "number", "description": "Figma Spacing/sm — marker, title, count" },
+      "actionsGapV1": { "value": "8", "type": "number", "description": "Figma Spacing/xs — v1 header actions gap" },
+      "actionsGapV2": { "value": "4", "type": "number", "description": "Figma Spacing/xxs — v2 header actions gap" },
+      "buttonSize": { "value": "28", "type": "number", "description": "Figma Skeuomorphic Buttons (tertiary, icon only) in the column header" },
+      "buttonRadius": { "value": "12", "type": "number", "description": "Figma Button/Radius/Radius-Box" },
+      "buttonIcon": { "value": "28", "type": "number", "description": "Figma header action glyph (28-unit Icons/add, more-horizontal, more-vertical at 1:1)" },
+      "shadow": { "value": "0 12px 48px 0 rgba(0,0,0,0.08)", "type": "shadow", "description": "Figma Overlay - Floating Actions/Sticky" }
+    },
+    "card": {
+      "metaMuted": { "value": "{color.content.secondary}", "type": "color", "description": "Muted card meta (Visual=Muted) on the grey card fill #f2f2f2. Figma Neutrals/Content/Muted; content.muted #737373 is 4.23:1 there, so light uses content.secondary (4.62:1). Dark: content.muted." },
+      "width": { "value": "320", "type": "number", "description": "Figma Kanban Cards [1.0] (7314:21787) width" },
+      "radius": { "value": "24", "type": "number", "description": "Figma Radius/24 — card shell and v1 content panel" },
+      "paddingV1": { "value": "20", "type": "number", "description": "Figma Spacing/md-20 — v1 block padding" },
+      "insetV1": { "value": "24", "type": "number", "description": "Figma Spacing/lg — v1 header/footer inline padding" },
+      "gapV1": { "value": "16", "type": "number", "description": "Figma Spacing/md — v1 header → panel → footer" },
+      "paddingV2": { "value": "20", "type": "number", "description": "Figma Spacing/md-20 — v2 padding (content 20 from the outer edge)" },
+      "gapV2": { "value": "24", "type": "number", "description": "Figma Spacing/lg — v2 header content → footer content" },
+      "sectionGap": { "value": "12", "type": "number", "description": "Figma Spacing/sm — v2 header content and footer content stacks; v1 header right group" },
+      "headerGap": { "value": "8", "type": "number", "description": "Figma Spacing/xs — logo → name; badge group" },
+      "logoSize": { "value": "28", "type": "number", "description": "Figma Technology logo frame" },
+      "panelPadding": { "value": "16", "type": "number", "description": "Figma Spacing/md — v1 content panel (inside its 1px stroke)" },
+      "panelGap": { "value": "4", "type": "number", "description": "Figma Spacing/xxs — info row → divider → info row" },
+      "panelShadow": { "value": "0 2px 4px 0 rgba(7,7,7,0.06)", "type": "shadow", "description": "Figma Normal Shadows/Subtle" },
+      "imageHeight": { "value": "153", "type": "number", "description": "Figma v2 Image Container height" },
+      "imageRadius": { "value": "16", "type": "number", "description": "Figma Spacing/md used as radius on the v2 image" },
+      "descriptionGap": { "value": "8", "type": "number", "description": "Figma Spacing/xs — title → description" },
+      "shadowV1": { "value": "inset 0 -1px 1px -0.5px rgba(51,51,51,0.06), 0 0 0 1px rgba(51,51,51,0.1), 0 48px 48px -24px rgba(51,51,51,0.04), 0 24px 24px -12px rgba(51,51,51,0.04), 0 12px 12px -6px rgba(51,51,51,0.04), 0 6px 6px -3px rgba(51,51,51,0.04), 0 3px 3px -1.5px rgba(51,51,51,0.02), 0 1px 1px 0.5px rgba(51,51,51,0.04)", "type": "shadow", "description": "Figma Component/Strong — v1 card" },
+      "shadowV2": { "value": "0 12px 48px 0 rgba(0,0,0,0.08)", "type": "shadow", "description": "Figma Overlay - Floating Actions/Sticky — v2 card" },
+      "shadowLifted": { "value": "0 24px 48px -8px rgba(7,7,7,0.16), 0 12px 48px 0 rgba(0,0,0,0.08)", "type": "shadow", "description": "Not drawn in Figma: card being dragged — Floating Actions/Sticky plus a deeper drop" },
+      "chipRadius": { "value": "8", "type": "number", "description": "Figma Radius/xs-8 — v2 footer counters chip" },
+      "chipPaddingBlock": { "value": "4", "type": "number", "description": "Figma Spacing/xxs — counters chip (inside the 1px stroke)" },
+      "chipPaddingInline": { "value": "8", "type": "number", "description": "Figma Spacing/xs — counters chip (inside the 1px stroke)" },
+      "chipGap": { "value": "12", "type": "number", "description": "Figma Spacing/sm — counters chip gap" },
+      "chipShadow": { "value": "0 1px 2px 0 rgba(0,0,0,0.03)", "type": "shadow", "description": "Figma Normal Shadows/Light" },
+      "footerGapV1": { "value": "16", "type": "number", "description": "Figma Spacing/md — v1 footer counters" },
+      "counterPaddingBlockV1": { "value": "4", "type": "number", "description": "orvain.dev Deal board — clickable v1 counter hit area, pulled back by an equal negative margin so the layout does not move" },
+      "counterPaddingInlineV1": { "value": "6", "type": "number", "description": "orvain.dev Deal board — clickable v1 counter hit area (inline)" },
+      "counterRadiusV1": { "value": "8", "type": "number", "description": "orvain.dev Deal board — clickable v1 counter wash radius" },
+      "counterHoverV1": { "value": "rgba(7, 7, 7, 0.05)", "type": "color", "description": "orvain.dev Deal board — v1 counter hover wash (Figma draws no state)" },
+      "counterPressedV1": { "value": "rgba(7, 7, 7, 0.09)", "type": "color", "description": "orvain.dev Deal board — v1 counter pressed wash (Figma draws no state)" },
+      "counterPaddingBlockV2": { "value": "2", "type": "number", "description": "orvain.dev Task board — clickable v2 chip counter hit area, pulled back by an equal negative margin" },
+      "counterPaddingInlineV2": { "value": "4", "type": "number", "description": "orvain.dev Task board — clickable v2 chip counter hit area (inline)" },
+      "counterRadiusV2": { "value": "6", "type": "number", "description": "orvain.dev Task board — clickable v2 chip counter wash radius" },
+      "counterHoverV2": { "value": "{color.overlay.lightX2}", "type": "color", "description": "orvain.dev Task board — v2 chip counter hover (#F2F2F2 on the #FCFCFC chip)" },
+      "counterPressedV2": { "value": "{color.overlay.soft}", "type": "color", "description": "orvain.dev Task board — v2 chip counter pressed (#E9E9E9 on the chip, within 1 step)" },
+      "counterPressedScale": { "value": "0.94", "type": "number", "description": "orvain.dev Deal / Task board — counter press scale" }
+    },
+    "info": {
+      "height": { "value": "40", "type": "number", "description": "Figma Kanban Info Items [1.0] (7314:15601) height" },
+      "paddingInline": { "value": "8", "type": "number", "description": "Figma Spacing/xs" },
+      "gap": { "value": "16", "type": "number", "description": "Figma Spacing/md — key → value" },
+      "radius": { "value": "12", "type": "number", "description": "Figma Radius/12" },
+      "keyWidth": { "value": "100", "type": "number", "description": "Figma fixed key column width" },
+      "badgeHeight": { "value": "24", "type": "number", "description": "Figma Badges [1.0] 24px mode with the 14px label (Categories row)" },
+      "badgePaddingPill": { "value": "10", "type": "number", "description": "Figma 01/Equal-Padding-Pill at the 24px mode" }
+    },
+    "iconLabel": {
+      "gapSm": { "value": "4", "type": "number", "description": "Figma ↔️ Space=Sm (Spacing/xxs)" },
+      "gapMd": { "value": "8", "type": "number", "description": "Figma ↔️ Space=Md (Spacing/xs)" },
+      "iconMd": { "value": "16", "type": "number", "description": "Figma 📏 Size=Md icon" },
+      "iconLg": { "value": "20", "type": "number", "description": "Figma 📏 Size=L icon" }
+    },
+    "color": {
+      "grey": { "value": "{color.border.soft}", "type": "color", "description": "Figma Color Items ⚪️ Grey — Neutrals/Surface/Soft" },
+      "orange": { "value": "{color.primitive.orange.500}", "type": "color", "description": "Figma Color Items 🟠 Orange — Warning/Surface/Default #ffbe71" },
+      "brand": { "value": "{color.brand.primary.450}", "type": "color", "description": "Figma Color Items 🔵 Brand — Brand/Surface/Default #3582ff" },
+      "brandPurple": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Figma Color Items 🟣 Brand Purple — Brand/Surface/Base, purple mode #9b49dd" },
+      "red": { "value": "{color.primitive.red.700}", "type": "color", "description": "Figma Color Items 🔴 Red — Error/Surface/Base #ec0d33" },
+      "markerWidth": { "value": "8", "type": "number", "description": "Figma Sizing/8" },
+      "markerHeight": { "value": "24", "type": "number", "description": "Figma Sizing/24" }
+    },
+    "progress": {
+      "size": { "value": "24", "type": "number", "description": "Figma Progress Bar (Kanban) (7314:13294) frame" },
+      "default": { "value": "{color.border.default}", "type": "color", "description": "Figma State=Default — dashed Neutrals/Border/Default ring" },
+      "p20": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma State=20% — Brand/Surface/Base #005cf8" },
+      "p50": { "value": "{color.primitive.orange.700}", "type": "color", "description": "Figma State=50% — Warning/Surface/Base #ff9000" },
+      "p75": { "value": "{color.primitive.red.700}", "type": "color", "description": "Figma State=75% — Error/Surface/Base #ec0d33" },
+      "p100": { "value": "{color.primitive.green.800}", "type": "color", "description": "Figma State=100% / 100% + Check — #229a14" }
+    },
+    "purple": {
+      "surface": { "value": "{dataTheme.purple.surface}", "type": "color", "description": "Figma Brand/Surface/Clear in the purple brand mode (#eae7ed) — 'Ai' badge" },
+      "border": { "value": "{color.primitive.purple.400}", "type": "color", "description": "Figma Brand/Border/Focused in the purple brand mode (#c4a9da)" },
+      "content": { "value": "{dataTheme.purple.content}", "type": "color", "description": "Figma Brand/Content/Default in the purple brand mode (#9b49dd)" }
+    },
+    "board": {
+      "gap": { "value": "40", "type": "number", "description": "KanbanBoard column gutter (the Figma page lays the Grouped Kanband styles 40 apart)" },
+      "padding": { "value": "8", "type": "number", "description": "board inset so focus rings and shadows are not clipped by the scroller" },
+      "paddingBottom": { "value": "48", "type": "number", "description": "room for the column Sticky shadow (0 12 48) under the scroller" },
+      "dropLine": { "value": "2", "type": "number", "description": "drop position line (the system's 2px brand selected line)" }
+    },
+    "empty": {
+      "minHeight": { "value": "120", "type": "number", "description": "empty column drop area height" },
+      "padding": { "value": "24", "type": "number", "description": "Spacing/lg — empty column box" },
+      "gap": { "value": "12", "type": "number", "description": "Spacing/sm — text → add button" }
+    },
+    "type": {
+      "title": {
+        "size": { "value": "24", "type": "number", "description": "Figma TypeScale/H4/Size (Heading/H4 Title)" },
+        "lineHeight": { "value": "1.3", "type": "number", "description": "Figma Heading/H4 Title" },
+        "letterSpacing": { "value": "-0.12", "type": "number", "description": "Figma Heading/H4 Title -0.5% of 24px" }
+      },
+      "body": {
+        "size": { "value": "16", "type": "number", "description": "Figma TypeScale/Body-md/Size" },
+        "lineHeight": { "value": "1.5", "type": "number", "description": "Figma Body/Medium" },
+        "letterSpacing": { "value": "-0.176", "type": "number", "description": "Figma Body/Medium -1.1% of 16px" }
+      }
+    }
+  }
+}

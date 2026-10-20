@@ -1,0 +1,46 @@
+{
+  "compactAvatarGroup": {
+    "description": "Sourced from Figma 'Compact Avatar Group [1.0]' (node 4906:23754). Pill-shaped container with 3 overlapping avatars + trailing '+N' text label. 6 variants: appearance (solid|outline) x size (xs=24, sm=32, md=40).",
+    "shape": {
+      "paddingLeft":  { "value": "4",   "type": "dimension", "description": "Figma var --xxs" },
+      "paddingRight": { "value": "16",  "type": "dimension", "description": "Figma var --md" },
+      "paddingY":     { "value": "4",   "type": "dimension", "description": "Figma var --xxs" },
+      "borderRadius": { "value": "9999","type": "dimension", "description": "Figma radius-full" },
+      "borderWidth":  { "value": "1",   "type": "dimension", "description": "Outline appearance only" },
+      "avatarOverlap":{ "value": "2",   "type": "dimension", "description": "Negative right-margin per avatar (Figma mr-[-2px])" }
+    },
+    "gap": {
+      "xs": { "value": "6",  "type": "dimension" },
+      "sm": { "value": "8",  "type": "dimension" },
+      "md": { "value": "10", "type": "dimension" }
+    },
+    "avatarSize": {
+      "solid":   { "xs": { "value": "24", "type": "dimension" }, "sm": { "value": "32", "type": "dimension" }, "md": { "value": "40", "type": "dimension" } },
+      "outline": { "xs": { "value": "24", "type": "dimension" }, "sm": { "value": "32", "type": "dimension" }, "md": { "value": "48", "type": "dimension", "description": "Figma quirk: outline-md uses 48px avatars (one notch up)" } }
+    },
+    "typography": {
+      "fontFamily":   { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily" },
+      "fontWeight":   { "value": "500", "type": "number", "description": "Figma Font Weight/Medium" },
+      "lineHeight":   { "value": "24",  "type": "dimension" },
+      "fontFeatureSettings": { "value": "'calt' 0, 'liga' 0", "type": "string" },
+      "fontSize": {
+        "xs": { "value": "12", "type": "dimension" },
+        "sm": { "value": "14", "type": "dimension" },
+        "md": { "value": "16", "type": "dimension" }
+      },
+      "letterSpacing": {
+        "xs": { "value": "-0.132", "type": "dimension" },
+        "sm": { "value": "-0.154", "type": "dimension" },
+        "md": { "value": "-0.176", "type": "dimension" }
+      }
+    },
+    "color": {
+      "surface":     { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear" },
+      "border":      { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/border/subtle - outline appearance only" },
+      "labelText":   { "value": "#6d6d6d", "type": "color", "description": "Figma neutrals/content/secondary" }
+    },
+    "shadow": {
+      "default": { "value": "0px -4px 32px rgba(7,7,7,0.08), 0px 4px 32px rgba(7,7,7,0.08)", "type": "shadow", "description": "Figma 'Normal Shadows/Default'" }
+    }
+  }
+}

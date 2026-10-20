@@ -1,0 +1,22 @@
+{
+  "modal": {
+    "color": {
+      "border":             { "value": "{color.border.subtle}", "type": "color", "description": "Figma Neutrals/Border/Subtle — Modal Header [1.0] bottom rule, Modal Icons Default ring, Drawer header divider" },
+      "glyph":              { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary — Modal Icons Default glyph, header × glyph, Drawer Left Icon" },
+      "iconErrorSurface":   { "value": "{color.error.surface.soft}", "type": "color", "description": "Figma Error/Surface/Soft — Modal Icons Error container" },
+      "iconError":          { "value": "{color.error.surface.base}", "type": "color", "description": "Figma Error/Surface/Base — Modal Icons Error glyph" },
+      "iconWarningSurface": { "value": "{color.warning.surface.soft}", "type": "color", "description": "Figma Warning/Surface/Soft — Modal Icons Warning container" },
+      "iconWarning":        { "value": "{color.warning.surface.base}", "type": "color", "description": "Figma Warning/Surface/Base — Modal Icons Warning glyph" },
+      "iconSuccessSurface": { "value": "{color.success.surface.soft}", "type": "color", "description": "Figma Success/Surface/Soft — Modal Icons Success container" },
+      "iconSuccess":        { "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Surface/Base — Modal Icons Success glyph" },
+      "iconInfo":           { "value": "{color.brand.content.default}", "type": "color", "description": "Figma Brand/Surface/Base — Modal Icons Info glyph (its container uses --orvain-color-brand-surface-clear)" },
+      "footerInfoIcon":     { "value": "{color.content.disabled}", "type": "color", "description": "Figma Neutrals/Content/Disabled — Modal/Drawer Footer Type=Information info-circle glyph" }
+    },
+    "shadow": {
+      "keyIconFancy": { "value": "0 1px 2px 0 rgba(0,0,0,0.03)", "type": "shadow", "description": "Figma Drawer Header Fancy=Yes — Key Icons [1.0] 48px tile drop shadow" }
+    },
+    "geometry": {
+      "backdropBlur": { "value": "5", "type": "number", "description": "Figma Modal Overlay [1.0] background blur (px)" }
+    }
+  }
+}

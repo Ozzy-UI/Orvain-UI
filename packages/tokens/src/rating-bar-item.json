@@ -1,0 +1,52 @@
+{
+    "ratingBarItem": {
+        "colors": {
+            "vehicleTrack": {
+                "value": "{color.brand.primary.75}",
+                "type": "color"
+            },
+            "vehicleTrackOpacity": {
+                "value": "0.3",
+                "type": "number"
+            },
+            "vehicleFill": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "waveTrack": {
+                "value": "#070707",
+                "type": "color"
+            },
+            "waveTrackOpacity": {
+                "value": "0.08",
+                "type": "number"
+            },
+            "waveFill": {
+                "value": "#2ed714",
+                "type": "color"
+            }
+        },
+        "geometry": {
+            "vehicleEmptyViewBox": {
+                "value": "0 0 400 400",
+                "type": "string"
+            },
+            "vehicleHalfViewBox": {
+                "value": "0 0 400 385",
+                "type": "string"
+            },
+            "vehicleCompletedViewBox": {
+                "value": "0 0 400 372",
+                "type": "string"
+            },
+            "waveViewBox": {
+                "value": "0 0 400 214",
+                "type": "string"
+            }
+        },
+        "description": {
+            "value": "RatingBarItem — Figma 'Rating Bar Items [3.0]' (5307:15333). A decorative gauge atom used by parent Rating compositions. Two 'type' families (Vehicle=semicircular tick gauge with car glyph, Wave=arc of vertical bars) each in three 'state' variants (empty/half/completed). Colors sourced verbatim from mcp_figma_get_variable_defs + mcp_figma_download_assets (SVG export). Geometry is the raw Figma SVG export inlined per variant — nothing is approximated.",
+            "type": "string"
+        }
+    }
+}

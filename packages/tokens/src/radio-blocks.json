@@ -1,0 +1,410 @@
+{
+    "radioBlocks": {
+        "shell": {
+            "radius": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "borderColor": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "background": {
+                "value": "#ffffff",
+                "type": "color"
+            }
+        },
+        "header": {
+            "paddingBlock": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "paddingInline": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "gap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "textGap": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "sm": {
+                "discSize": {
+                    "value": "40",
+                    "type": "dimension"
+                },
+                "discPadding": {
+                    "value": "10",
+                    "type": "dimension"
+                },
+                "discBackground": {
+                    "value": "#4c4c4c",
+                    "type": "color"
+                },
+                "discBorderColor": {
+                    "value": "transparent",
+                    "type": "string"
+                },
+                "iconSize": {
+                    "value": "20",
+                    "type": "dimension"
+                },
+                "titleSize": {
+                    "value": "16",
+                    "type": "dimension"
+                },
+                "titleLineHeight": {
+                    "value": "1.3",
+                    "type": "number"
+                },
+                "descriptionSize": {
+                    "value": "12",
+                    "type": "dimension"
+                },
+                "descriptionLetterSpacing": {
+                    "value": "0",
+                    "type": "dimension"
+                }
+            },
+            "md": {
+                "discSize": {
+                    "value": "52",
+                    "type": "dimension"
+                },
+                "discPadding": {
+                    "value": "11",
+                    "type": "dimension"
+                },
+                "discBackground": {
+                    "value": "#ffffff",
+                    "type": "color"
+                },
+                "discBorderColor": {
+                    "value": "#f2f2f2",
+                    "type": "color"
+                },
+                "iconSize": {
+                    "value": "24",
+                    "type": "dimension"
+                },
+                "titleSize": {
+                    "value": "18",
+                    "type": "dimension"
+                },
+                "titleLineHeight": {
+                    "value": "1.3",
+                    "type": "number"
+                },
+                "descriptionSize": {
+                    "value": "14",
+                    "type": "dimension"
+                },
+                "descriptionLetterSpacing": {
+                    "value": "-0.084",
+                    "type": "dimension"
+                }
+            },
+            "surface": {
+                "dark": {
+                    "value": "#2a2a2a",
+                    "type": "color"
+                },
+                "subtle": {
+                    "value": "#f2f2f2",
+                    "type": "color"
+                }
+            },
+            "content": {
+                "onDark": {
+                    "value": "#ffffff",
+                    "type": "color"
+                },
+                "primary": {
+                    "value": "#2a2a2a",
+                    "type": "color"
+                },
+                "secondary": {
+                    "value": "#6d6d6d",
+                    "type": "color"
+                }
+            }
+        },
+        "sectionLabel": {
+            "gap": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "textGap": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "titleSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "titleLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension"
+            },
+            "descriptionSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "descriptionLetterSpacing": {
+                "value": "-0.084",
+                "type": "dimension"
+            }
+        },
+        "row": {
+            "paddingBlock": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "paddingInline": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "gap": {
+                "value": "8",
+                "type": "dimension"
+            }
+        },
+        "section": {
+            "padding": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "gap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "cardGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "cardWidth": {
+                "value": "360",
+                "type": "dimension"
+            }
+        },
+        "footer": {
+            "height": {
+                "value": "68",
+                "type": "dimension"
+            },
+            "heightStretch": {
+                "value": "72",
+                "type": "dimension"
+            },
+            "paddingInline": {
+                "value": "20",
+                "type": "dimension"
+            },
+            "gap": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "noteGap": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "noteIconSize": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "actionsGap": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "stepperGap": {
+                "value": "10",
+                "type": "dimension"
+            },
+            "stepSize": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "stepActive": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "stepInactive": {
+                "value": "#f2f2f2",
+                "type": "color"
+            }
+        },
+        "plan": {
+            "listPadding": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "listGap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "cardPadding": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "cardRadius": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "cardBorderWidth": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "cardBorderColor": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "cardBackground": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "selectedBackground": {
+                "value": "{color.brand.primary.75}",
+                "type": "color"
+            },
+            "selectedBorderColor": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "selectedLabel": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "selectedDescription": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "bodyGap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "titleSize": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "titleLetterSpacing": {
+                "value": "-0.24",
+                "type": "dimension"
+            },
+            "priceSize": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "priceLetterSpacing": {
+                "value": "-0.24",
+                "type": "dimension"
+            },
+            "priceUnitSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "priceUnitColor": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "priceUnitLineHeight": {
+                "value": "1.5",
+                "type": "number"
+            },
+            "featureGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "featureIndent": {
+                "value": "28",
+                "type": "dimension"
+            },
+            "featureIconSize": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "featureSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "toolbarPadding": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "toolbarSurface": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "toggleWidth": {
+                "value": "191",
+                "type": "dimension"
+            },
+            "togglePadding": {
+                "value": "5",
+                "type": "dimension"
+            },
+            "toggleFontSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "badgeBackground": {
+                "value": "{color.brand.primary.75}",
+                "type": "color"
+            },
+            "badgeBorderColor": {
+                "value": "{color.brand.primary.300}",
+                "type": "color"
+            },
+            "badgeText": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            }
+        },
+        "paymentMark": {
+            "width": {
+                "value": "26.667",
+                "type": "dimension"
+            },
+            "height": {
+                "value": "20",
+                "type": "dimension"
+            },
+            "radius": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "borderColor": {
+                "value": "#e1e4ea",
+                "type": "color"
+            }
+        },
+        "badge": {
+            "neutralBackground": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "neutralText": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "brandBackground": {
+                "value": "{color.brand.primary.75}",
+                "type": "color"
+            },
+            "brandText": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            }
+        },
+        "description": {
+            "value": "Figma 'Radio Block' (node 8517:19271) — the four composed radio layouts: Settings · email frequency, Plan selector, Workspace defaults, and the payment-method selector. Mirrored by the radioBlocksTokens export in packages/tokens/src/index.ts.",
+            "type": "string"
+        }
+    }
+}

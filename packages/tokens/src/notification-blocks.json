@@ -1,0 +1,176 @@
+{
+    "notificationBlocks": {
+        "geometry": {
+            "radius": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "gap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "paddingBlockDefault": {
+                "value": "0",
+                "type": "dimension"
+            },
+            "paddingBlockExpanded": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "headerPaddingBlock": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "headerPaddingBlockExpanded": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "headerPaddingInline": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "headerContentGap": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "headerTextGap": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "iconPadding": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "iconRadius": {
+                "value": "999",
+                "type": "dimension"
+            },
+            "iconSize": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "sectionGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "sectionItemGapDefault": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "contentPaddingDefault": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "contentPaddingExpanded": {
+                "value": "24",
+                "type": "dimension"
+            },
+            "labelPaddingExpanded": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "actionPadding": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "actionRadius": {
+                "value": "8",
+                "type": "dimension"
+            }
+        },
+        "color": {
+            "surface": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "headerSurfaceDefault": {
+                "value": "#fcfcfc",
+                "type": "color"
+            },
+            "title": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "description": {
+                "value": "#6d6d6d",
+                "type": "color"
+            },
+            "sectionLabel": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "action": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "iconBorder": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "iconSurface": {
+                "value": "#ffffff",
+                "type": "color"
+            }
+        },
+        "shadow": {
+            "icon": {
+                "value": "0px 1px 2px 0px rgba(10, 13, 20, 0.03)",
+                "type": "boxShadow"
+            }
+        },
+        "typography": {
+            "titleSize": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "titleWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "titleLineHeight": {
+                "value": "1.4",
+                "type": "number"
+            },
+            "titleTracking": {
+                "value": "-0.24",
+                "type": "dimension"
+            },
+            "descriptionSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "descriptionWeight": {
+                "value": "400",
+                "type": "number"
+            },
+            "descriptionLineHeight": {
+                "value": "1.4",
+                "type": "number"
+            },
+            "actionSize": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "actionWeight": {
+                "value": "700",
+                "type": "number"
+            },
+            "actionLineHeight": {
+                "value": "1.5",
+                "type": "number"
+            },
+            "labelSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "labelWeight": {
+                "value": "400",
+                "type": "number"
+            },
+            "labelLineHeight": {
+                "value": "1.5",
+                "type": "number"
+            }
+        }
+    }
+}

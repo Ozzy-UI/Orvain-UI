@@ -1,0 +1,32 @@
+{
+  "colorTypeIcon": {
+    "geometry": {
+      "size":       { "value": "20", "type": "number", "description": "Figma — swatch footprint (20×20), the Default-state size" },
+      "radius":     { "value": "4",  "type": "number", "description": "Figma xs — square swatch corner radius (Pill=No)" },
+      "border":     { "value": "1",  "type": "number", "description": "Figma sm — swatch border width" },
+      "haloHover":  { "value": "32", "type": "number", "description": "Figma — Hover/Active halo box (xs-8 sized, 32×32)" },
+      "haloFocus":  { "value": "24", "type": "number", "description": "Figma — Focused halo box (24×24)" },
+      "haloInset":  { "value": "6",  "type": "number", "description": "Figma — Hover/Active halo grows 6px beyond the 20px swatch on every side" },
+      "focusInset": { "value": "2",  "type": "number", "description": "Figma — Focused halo grows 2px beyond the swatch on every side" },
+      "haloRadius": { "value": "8",  "type": "number", "description": "Figma xs-8 — Hover/Active halo corner radius (Pill=No)" }
+    },
+    "swatch": {
+      "border":       { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default — swatch border (gradient-family types, non-active)" },
+      "borderStrong": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — swatch border (Image/Video, and any type when Active)" },
+      "surface":      { "value": "#ffffff", "type": "color", "description": "Figma Constants/White — Solid swatch fill + Image/Video backdrop" }
+    },
+    "halo": {
+      "hoverBg":      { "value": "rgba(7,7,7,0.04)", "type": "color",  "description": "Figma Neutrals/Overlays/Light x2 (#0707070a) — Hover halo background" },
+      "focusBorder":  { "value": "rgba(7,7,7,0.2)",  "type": "color",  "description": "Figma Neutrals/Border/Focused (#07070733) — Focused halo border" },
+      "activeBg":     { "value": "#ffffff",          "type": "color",  "description": "Figma Neutrals/Surface/Clear — Active halo background" },
+      "activeShadow": { "value": "0 1px 2px rgba(0,0,0,0.031), 0 0 6px rgba(0,0,0,0.02)", "type": "shadow", "description": "Figma Normal Shadows/Light — Active halo elevation (#00000008 0/1/2 + #00000005 0/0/6)" }
+    },
+    "fill": {
+      "white":  { "value": "#ffffff", "type": "color", "description": "Figma Constants/White — gradient stop 0" },
+      "subtle": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Subtle — linear gradient mid stop" },
+      "muted":  { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Surface/Muted — radial/angular/diamond mid stop" },
+      "strong": { "value": "#4c4c4c", "type": "color", "description": "Figma Neutrals/Surface/Strong — radial/angular/diamond stop" },
+      "dark":   { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — gradient end stop" }
+    }
+  }
+}

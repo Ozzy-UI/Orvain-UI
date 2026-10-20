@@ -1,0 +1,35 @@
+/* Figma: Modal Icons (node 5259:4100) — Type × Container.
+   Container=No: bare 24px glyph. Container=Yes: 40px circle, 20px glyph. */
+
+.root {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--orvain-modal-color-glyph);
+}
+.root > svg { display: block; }
+
+.container {
+  width: 40px;
+  height: 40px;
+}
+
+/* Type=Default, Container=Yes: white circle, 1px Neutrals/Border/Subtle ring. */
+.container[data-type="default"] {
+  background: var(--orvain-color-surface-light);
+  border: 1px solid var(--orvain-modal-color-border);
+}
+
+.root[data-type="error"]   { color: var(--orvain-modal-color-icon-error); }
+.root[data-type="warning"] { color: var(--orvain-modal-color-icon-warning); }
+.root[data-type="success"] { color: var(--orvain-modal-color-icon-success); }
+.root[data-type="info"]    { color: var(--orvain-modal-color-icon-info); }
+
+.container[data-type="error"]   { background: var(--orvain-modal-color-icon-error-surface); }
+.container[data-type="warning"] { background: var(--orvain-modal-color-icon-warning-surface); }
+.container[data-type="success"] { background: var(--orvain-modal-color-icon-success-surface); }
+.container[data-type="info"]    { background: var(--orvain-color-brand-surface-clear); }

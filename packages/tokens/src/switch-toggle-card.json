@@ -1,0 +1,81 @@
+{
+  "switchToggleCard": {
+    "width":              { "value": "360", "type": "dimension", "description": "Figma Switch/Toggle Card [1.0] — fixed 360px frame" },
+    "padding":            { "value": "16",  "type": "dimension", "description": "Figma --md — uniform 16px padding" },
+    "gap":                { "value": "14",  "type": "dimension", "description": "Figma 14px auto-layout gap between text column and switch" },
+    "contentGap":         { "value": "14",  "type": "dimension", "description": "Figma 14px auto-layout gap between media slot and text column" },
+    "stackGap":           { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between title row and description" },
+    "borderWidth":        { "value": "1",   "type": "dimension", "description": "Figma 1px outer border" },
+    "radius":             { "value": "12",  "type": "dimension", "description": "Figma --sm — outer corner radius" },
+    "media": {
+      "size":             { "value": "40",  "type": "dimension", "description": "Figma media slot — 40×40 for Type=Avatar/LeftIcon/Brand/Company" },
+      "cardWidth":        { "value": "37.333", "type": "dimension", "description": "Figma Card Providers instance — 37.33×28 card aspect" },
+      "cardHeight":       { "value": "28",  "type": "dimension", "description": "Figma Card Providers instance height" },
+      "squareRadius":     { "value": "8",   "type": "dimension", "description": "Figma --xs — rounded-square frame for Brand/Company/Card Provider" },
+      "circleRadius":     { "value": "999", "type": "dimension", "description": "Figma --full — circular frame for LeftIcon/Avatar" },
+      "leftIconBorderWidth": { "value": "1", "type": "dimension", "description": "Outlined circle border for Type=LeftIcon" }
+    },
+    "typography": {
+      "label": {
+        "fontFamily":     { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/H5/Font" },
+        "fontSize":       { "value": "18",      "type": "dimension", "description": "Figma TypeScale/H5/Size" },
+        "fontWeight":     { "value": "500",     "type": "number", "description": "Figma TypeScale/H5/Weight = Medium" },
+        "lineHeight":     { "value": "1.3",     "type": "number" },
+        "letterSpacing":  { "value": "0",       "type": "dimension" }
+      },
+      "subLabel": {
+        "fontFamily":     { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-sm-Regular/Font" },
+        "fontSize":       { "value": "12",      "type": "dimension" },
+        "fontWeight":     { "value": "400",     "type": "number" },
+        "lineHeight":     { "value": "1.5",     "type": "number" },
+        "letterSpacing":  { "value": "0",       "type": "dimension" }
+      },
+      "description": {
+        "fontFamily":     { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Body-sm/Font" },
+        "fontSize":       { "value": "14",      "type": "dimension" },
+        "fontWeight":     { "value": "400",     "type": "number" },
+        "lineHeight":     { "value": "1.4",     "type": "number" },
+        "letterSpacing":  { "value": "-0.084",  "type": "dimension", "description": "Figma -0.6% of 14" }
+      }
+    },
+    "badge": {
+      "height":           { "value": "20",  "type": "dimension", "description": "Figma 01/Height" },
+      "paddingX":         { "value": "8",   "type": "dimension", "description": "Figma 01/Equal Padding Pill" },
+      "radius":           { "value": "256", "type": "dimension", "description": "Figma --pill" },
+      "fontSize":         { "value": "10",  "type": "dimension", "description": "Figma 01/Font Size" },
+      "fontWeight":       { "value": "500", "type": "number", "description": "Figma Font Weight/Medium" },
+      "lineHeight":       { "value": "12",  "type": "dimension" },
+      "letterSpacing":    { "value": "0.28","type": "dimension" }
+    },
+    "color": {
+      "label":            { "value": "#2a2a2a",        "type": "color", "description": "Figma neutrals/content/primary" },
+      "subLabel":         { "value": "#6d6d6d",        "type": "color", "description": "Figma neutrals/content/secondary" },
+      "description":      { "value": "#6d6d6d",        "type": "color", "description": "Figma neutrals/content/secondary" },
+      "badgeBg":          { "value": "{color.brand.surface.clear}",        "type": "color", "description": "Figma brand/surface/clear (resolves to #EBF2FF in Switch/Toggle Card [1.0])" },
+      "badgeText":        { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/content/default" },
+      "leftIconBorder":   { "value": "{color.border.subtle}",        "type": "color", "description": "Figma neutrals/border/subtle — outline circle of the Key Icons [1.0] frame (Type=LeftIcon)" },
+      "default": {
+        "bg":             { "value": "#ffffff",        "type": "color", "description": "Figma neutrals/surface/clear" },
+        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/subtle" }
+      },
+      "readOnly": {
+        "bg":             { "value": "#ffffff",        "type": "color", "description": "Figma neutrals/surface/clear — Read-Only keeps the white surface" },
+        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/disabled" }
+      },
+      "disabled": {
+        "bg":             { "value": "#ffffff",        "type": "color", "description": "Figma neutrals/surface/clear — Disabled keeps the white surface" },
+        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/disabled" },
+        "label":          { "value": "#8f8f8f",        "type": "color", "description": "Figma neutrals/content/muted — label dimmed in Disabled" },
+        "subLabel":       { "value": "#cbcbcb",        "type": "color", "description": "Figma neutrals/content/disabled" },
+        "description":    { "value": "#cbcbcb",        "type": "color", "description": "Figma neutrals/content/disabled" }
+      }
+    },
+    "shadow": {
+      "default": {
+        "value":          "0 1px 2px 0 color-mix(in srgb, {color.elevation.shadow-black} 3%, transparent)",
+        "type":           "shadow",
+        "description":    "Figma Normal Shadows/Light (visible layer) — Default and Hover; none in Read-Only / Disabled"
+      }
+    }
+  }
+}

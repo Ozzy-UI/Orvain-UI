@@ -1,0 +1,221 @@
+/* ============================================================
+   OtpInput — Figma node 7112:23521
+   "OTP Input Field Component [1.0]"
+   Composition: Cells (row of square single-char <input>) + Footer
+                (info icon + footnote hint).
+   The Figma "State" axis is RUNTIME:
+     Default / 1st–6th Active / Valid Fields → value + native :focus
+     Empty + Error / Filled + Error          → .error
+     All Fields Disabled                      → .disabled
+   Prop axes:
+     length   — number of cells (Figma prop6thField → 5/6)
+     error    — red border + red ink + red footer
+     shadow   — xs drop shadow on each cell
+     disabled — flat disabled surface, border removed, non-interactive
+
+   Specificity strategy: state rules (.root.error, .root.disabled) are
+   compound (0-3-0 with the descendant .cell) and beat the bare
+   `.cell:focus` (0-2-0), so error/disabled win without !important. The
+   disabled block is placed LAST so it wins any error+disabled overlap.
+   ============================================================ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  gap: 10px; /* otpInput.geometry.rootGap — cells row → footer */
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ---- Cells row ---- */
+
+.cells {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* otpInput.geometry.cellGap — --xs */
+  max-width: 100%;
+}
+
+.cell {
+  --otp-cell-bg:     var(--orvain-color-surface-light); /* otpInput.cell.bg — Neutrals/Surface/Clear */
+  --otp-cell-border: var(--orvain-color-border-default); /* otpInput.cell.border — Neutrals/Border/Default */
+  --otp-cell-shadow: none;
+
+  box-sizing: border-box;
+  /* --otp-cell-size: hook for composing layouts that stretch the cells
+     (e.g. SignInForm, where Figma fills the 404px card width). */
+  width: var(--otp-cell-size, 52px);  /* otpInput.geometry.cellSize */
+  /* Responsive: in a container narrower than the row
+     (6 × 52 + gaps = 352px) the cells narrow down to 32px wide, keeping
+     their height; at Figma width nothing changes. */
+  flex: 0 1 auto;
+  min-width: 32px;
+  height: var(--otp-cell-size, 52px);
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  background: var(--otp-cell-bg);
+  border: 1px solid var(--otp-cell-border); /* otpInput.geometry.cellBorder */
+  border-radius: 12px; /* otpInput.geometry.cellRadius — Radius/sm */
+  box-shadow: var(--otp-cell-shadow);
+
+  font-family: inherit;
+  font-size: 14px;        /* otpInput.digit.fontSize — TypeScale/Label-md-Bold */
+  font-weight: 700;       /* otpInput.digit.fontWeight */
+  line-height: 1.4;       /* otpInput.digit.lineHeight */
+  letter-spacing: -0.21px;/* otpInput.digit.letterSpacing */
+  text-transform: uppercase; /* Figma "capitalize all characters the user enters" */
+  color: var(--orvain-color-content-primary);         /* otpInput.digit.color — Neutrals/Content/Primary */
+  caret-color: var(--orvain-color-content-inverse);   /* otpInput.cell.caret — Neutrals/Content/Inverse */
+
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* "Active" state — the focused cell gets the dark border (caret is native). */
+.cell:focus {
+  --otp-cell-border: var(--orvain-color-border-strong); /* otpInput.cell.activeBorder */
+}
+
+/* Hover tint (proposed, approved — Figma has no hover state). Reuses Input's 4 %
+   hover tint: rgba(7,7,7,.04) on white = #F6F6F6. Not on the focused, read-only
+   or disabled cells. */
+.root:not(.disabled):not(.readOnly) .cell:hover:not(:focus) {
+  --otp-cell-bg: var(--orvain-otp-input-state-cell-bg-hover);
+}
+
+/* ---- Shadow axis ---- */
+
+.root.shadow .cell {
+  --otp-cell-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent); /* otpInput.cell.shadowXs — TextField Effects/xs */
+}
+
+/* ---- Pill axis — rounds each cell to a full pill ---- */
+
+.root.pill .cell {
+  border-radius: 9999px; /* Radius/Full — --pill */
+}
+
+/* ---- Error state (Empty + Error / Filled + Error) ---- */
+
+.root.error .cell {
+  --otp-cell-border: var(--orvain-color-error-border-focused); /* otpInput.cell.errorBorder — Error/Content/Default */
+  color: var(--orvain-color-error-content-default);            /* otpInput.digit.errorColor */
+  caret-color: var(--orvain-color-error-border-focused);
+}
+
+/* ---- Valid state — green border + trailing check glyph ---- */
+
+.root.valid .cell {
+  --otp-cell-border: var(--orvain-color-success-border-focused); /* Success/Border/Default */
+}
+
+.validIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;   /* otpInput.geometry.validIconSize */
+  height: 20px;
+  color: var(--orvain-color-success-content-default); /* Success/Content/Default */
+}
+
+.root.valid .footerIcon,
+.root.valid .footerText {
+  /* #229A14 text is 3.68:1 on white (fails WCAG 4.5:1) — QA review: darken to ~#1B7F10. */
+  color: var(--orvain-otp-input-state-valid-text);
+}
+
+/* ---- Read-only state — locked value, legible, no caret ----
+   Figma cell "Read Only": flat #F2F2F2 surface, no stroke, #2A2A2A digits.
+   Declared before .disabled so disabled wins when both are set. */
+
+.root.readOnly .cell {
+  --otp-cell-bg:     var(--orvain-color-surface-disabled);     /* Neutrals/Surface/Disabled */
+  --otp-cell-border: transparent;
+  --otp-cell-shadow: none;
+  color: var(--orvain-color-content-primary);                 /* Neutrals/Content/Primary */
+  caret-color: transparent;
+  cursor: default;
+}
+
+/* ---- Focus ring on state-coloured cells ----
+   The border carries the state colour here, so the Active border can't show focus.
+   Field boxes keep the neutral field ring (= Input
+   "Focused"): 2px white gap + 2px rgba(7,7,7,.2). */
+
+.root:is(.error, .valid, .readOnly) .cell:focus-visible {
+  --otp-cell-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),            /* TextField Effects/Focused Rings — white gap */
+    0 0 0 4px var(--orvain-color-border-focused); /* TextField Effects/Focused Rings — halo */
+}
+
+/* ---- Disabled state (All Fields Disabled) ---- */
+
+.root.disabled {
+  cursor: not-allowed;
+}
+
+.root.disabled .cell {
+  --otp-cell-bg:     var(--orvain-color-surface-disabled);     /* otpInput.cell.disabledBg — Neutrals/Surface/Disabled */
+  --otp-cell-border: transparent; /* Figma disabled cell has no visible border */
+  --otp-cell-shadow: none;
+  color: var(--orvain-color-content-disabled);                 /* Figma cell "Disabled" digit — Neutrals/Content/Disabled */
+  cursor: not-allowed;
+}
+
+/* ---- Footer hint (info icon + footnote) ---- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* otpInput.geometry.footerGap — TextField/Content Spacing-Footer */
+}
+
+.footerIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;  /* otpInput.geometry.iconSize */
+  height: 16px;
+  color: var(--orvain-color-content-subtle); /* Figma info-circle — Neutrals/Content/Tertiary */
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Figma draws the info-circle with a 1px stroke: 1.5 in the 24px viewBox at 16px. */
+.footerIcon svg path {
+  stroke-width: 1.5;
+}
+
+.footerText {
+  margin: 0;
+  font-size: 12px;   /* otpInput.footer.fontSize — TypeScale/Footnote */
+  font-weight: 500;  /* otpInput.footer.fontWeight */
+  line-height: 1.5;  /* otpInput.footer.lineHeight */
+  color: var(--orvain-color-content-secondary);    /* otpInput.footer.color — Neutrals/Content/Secondary */
+  position: relative;
+  top: 1px;          /* Satoshi 12px glyphs draw ~1px above Figma; nudge text only */
+  white-space: nowrap;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root.error .footerIcon,
+.root.error .footerText {
+  color: var(--orvain-color-error-content-default); /* otpInput.footer.errorColor — Error/Content/Default */
+}
+
+/* Error footer: Figma uses a 20px icon (the 16px span was squeezing it). */
+.root.error .footerIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.root.error .footerIcon svg path {
+  stroke-width: 1.2; /* = 1px at 20px */
+}

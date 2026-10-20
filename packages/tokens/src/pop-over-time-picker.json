@@ -1,0 +1,442 @@
+{
+    "popOverTimePicker": {
+        "geometry": {
+            "triggerPaddingInline": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg — trigger horizontal padding."
+            },
+            "triggerPaddingBlock": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — trigger vertical padding."
+            },
+            "triggerGap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — gap between clock icon and time digits inside the trigger."
+            },
+            "triggerRadius": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — trigger corner radius."
+            },
+            "triggerBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px stroke around the trigger pill."
+            },
+            "triggerIconSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — clock-add icon dimension inside the trigger."
+            },
+            "triggerOverlap": {
+                "value": "-8",
+                "type": "dimension",
+                "description": "Figma `mb-[-8px]` — open-state trigger overlap with the popover so they fuse visually."
+            },
+            "timeDigitGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — gap between time digit / colon segments."
+            },
+            "tailWidth": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — width of the directional tail SVG."
+            },
+            "tailHeight": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — height of the directional tail SVG."
+            },
+            "tailOffsetInline": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma px-[20px] — horizontal inset of the tail from the popover left edge."
+            },
+            "panelRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — popover panel corner radius."
+            },
+            "panelBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — popover panel 1px outer border."
+            },
+            "panelPadding": {
+                "value": "25",
+                "type": "dimension",
+                "description": "Figma --lg — popover panel padding (literal 25px in Figma)."
+            },
+            "panelStackGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — vertical gap between time picker / divider / actions row."
+            },
+            "columnsGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — horizontal gap between Hours / colon / Minutes / colon / Seconds columns."
+            },
+            "columnStackGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — vertical gap between column label and the up/cell/down stack."
+            },
+            "columnButtonHeight": {
+                "value": "42",
+                "type": "dimension",
+                "description": "Figma — up/down button row height inside the column stack."
+            },
+            "columnButtonRadius": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — chevron button corner radius."
+            },
+            "columnButtonIconWidth": {
+                "value": "28",
+                "type": "dimension",
+                "description": "Figma — chevron icon slot width inside the up/down button."
+            },
+            "columnButtonIconHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — chevron icon slot height inside the up/down button."
+            },
+            "valueCellPadding": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — value cell padding (inside hour/minute/second column)."
+            },
+            "valueCellRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — value cell corner radius."
+            },
+            "valueCellBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px stroke around the value cell."
+            },
+            "colonPaddingBlock": {
+                "value": "70",
+                "type": "dimension",
+                "description": "Figma — vertical padding around the colon separator so it sits between the value cells."
+            },
+            "actionsGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — gap between Cancel / Reset / Save buttons in the actions row."
+            },
+            "tertiaryButtonHeight": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — Cancel (tertiary) button height."
+            },
+            "tertiaryButtonPaddingInline": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma button/scale-tetiary/h-padding — Cancel button horizontal padding."
+            },
+            "tertiaryButtonRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — Cancel button corner radius."
+            },
+            "primaryButtonHeight": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma — Reset/Save button height."
+            },
+            "primaryButtonPaddingInline": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma button/scale-primary+secondary/h-padding — Reset/Save horizontal padding."
+            },
+            "primaryButtonRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — Reset/Save corner radius."
+            },
+            "primaryButtonGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma button/scale-primary+secondary/content-spacing — gap between primary button icon and label."
+            },
+            "secondaryButtonBorderWidth": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma button/scale-primary+secondary/effect-spread — Reset (secondary) button outline width."
+            }
+        },
+        "color": {
+            "triggerBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — trigger surface (Default / Active / Selecting / Saved)."
+            },
+            "triggerBgHover": {
+                "value": "rgba(7, 7, 7, 0.02)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x3 — trigger surface on hover."
+            },
+            "triggerBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — trigger 1px stroke."
+            },
+            "triggerIconClosed": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — clock-add glyph when the popover is closed (Default / Hover / Saved)."
+            },
+            "triggerIconOpen": {
+                "value": "#a4a4a4",
+                "type": "color",
+                "description": "Figma — clock-add glyph when the popover is open (Active / Selecting). Derived from imgVector1 in Figma."
+            },
+            "timeText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — time digit + colon text."
+            },
+            "panelBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — popover panel surface."
+            },
+            "panelBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — popover panel outer 1px stroke."
+            },
+            "panelBorderInset": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — 0.8px spread inset ring around the popover."
+            },
+            "panelHighlight": {
+                "value": "rgba(255, 255, 255, 0.12)",
+                "type": "color",
+                "description": "Figma Skeuomorphic Button Effects/Clear-Default INNER_SHADOW — 12% white top highlight inside the panel."
+            },
+            "columnLabel": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Hours / Minutes / Seconds heading."
+            },
+            "valueCellBg": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — value cell background fill."
+            },
+            "valueCellBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — value cell 1px stroke."
+            },
+            "valueCellText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — value cell number text."
+            },
+            "chevronColor": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma — up/down chevron glyph colour."
+            },
+            "chevronBgHover": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — chevron button hover surface."
+            },
+            "cancelText": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — Cancel button text (Selecting/interactive)."
+            },
+            "cancelTextDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — Cancel button text when actions are inactive (Active state)."
+            },
+            "resetText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Reset button text (Selecting/interactive)."
+            },
+            "resetTextDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — Reset button text when actions are inactive."
+            },
+            "resetBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Reset button 1.5px outline (Selecting)."
+            },
+            "resetBorderDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Disabled — Reset button outline when inactive."
+            },
+            "saveBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — Save button background (Selecting/interactive)."
+            },
+            "saveBgHover": {
+                "value": "{color.brand.primary.700}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Hover — Save button hover background."
+            },
+            "saveBgDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Brand/Primary/Surface-Disabled — Save background when actions are inactive."
+            },
+            "saveText": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-Solid — Save button text (Selecting/interactive)."
+            },
+            "saveTextDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Brand/Primary/Content-Disabled — Save button text when actions are inactive."
+            },
+            "focusRing": {
+                "value": "rgba(7, 7, 7, 0.2)",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Focused — focus-visible outer ring (a11y addition)."
+            }
+        },
+        "typography": {
+            "timeDigitFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-l-Medium/Font."
+            },
+            "timeDigitFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-l-Medium/Size."
+            },
+            "timeDigitFontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-l-Medium/Weight = Medium."
+            },
+            "timeDigitLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Large Medium lineHeight."
+            },
+            "timeDigitLetterSpacing": {
+                "value": "-0.24",
+                "type": "dimension",
+                "description": "Figma Label/Large Medium letterSpacing (px)."
+            },
+            "timeColonFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-sm-Semi-Bold/Font."
+            },
+            "timeColonFontSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Semi-Bold/Size."
+            },
+            "timeColonFontWeight": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-sm-Semi-Bold/Weight = Bold."
+            },
+            "timeColonLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Label/Small SemiBold lineHeight."
+            },
+            "columnLabelFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/H6/Font."
+            },
+            "columnLabelFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/H6/Size."
+            },
+            "columnLabelFontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/H6/Weight = Medium."
+            },
+            "columnLabelLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Heading/H6 lineHeight."
+            },
+            "valueCellFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/H4/Font."
+            },
+            "valueCellFontSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma TypeScale/H4/Size."
+            },
+            "valueCellFontWeight": {
+                "value": "600",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/H4/Weight = SemiBold."
+            },
+            "valueCellLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Heading/H4 lineHeight."
+            },
+            "valueCellLetterSpacing": {
+                "value": "-0.12",
+                "type": "dimension",
+                "description": "Figma Heading/H4 letterSpacing (px)."
+            },
+            "buttonFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma Font Family/Primary — action button label."
+            },
+            "buttonFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma Button/Typography/Font-Size — action button label."
+            },
+            "buttonFontWeight": {
+                "value": "{button.typography.fontWeight}",
+                "type": "fontWeight",
+                "description": "Button label weight (button.typography.fontWeight)"
+            },
+            "buttonLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma — action button line-height."
+            }
+        },
+        "shadow": {
+            "panel": {
+                "value": "0 16px 8px 0 rgba(7, 7, 7, 0.02), 0 12px 6px 0 rgba(7, 7, 7, 0.04), 0 4px 4px 0 rgba(7, 7, 7, 0.06), 0 1.5px 3px 0 rgba(7, 7, 7, 0.08), 0 0 0 0.8px #f2f2f2",
+                "type": "boxShadow",
+                "description": "Figma popover stack — four drop-shadow stops + 0.8px subtle outer ring."
+            },
+            "panelHighlight": {
+                "value": "inset 0 1px 2px 0 rgba(255, 255, 255, 0.12)",
+                "type": "boxShadow",
+                "description": "Figma Skeuomorphic Button Effects/Clear-Default INNER_SHADOW — 12% white top highlight inside the panel."
+            }
+        }
+    }
+}

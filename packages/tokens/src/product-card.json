@@ -1,0 +1,352 @@
+{
+  "productCard": {
+    "width": {
+      "value": "478",
+      "type": "number",
+      "description": "Figma Product Card Components [v1]/[v2] fixed width"
+    },
+    "radius": {
+      "value": "32",
+      "type": "number",
+      "description": "Figma Radius/32 — card shell"
+    },
+    "innerRadius": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Radius/24 — v1 content panel and v2 image"
+    },
+    "paddingTop": {
+      "value": "8",
+      "type": "number",
+      "description": "Figma Spacing/xs — shell top + inline padding"
+    },
+    "paddingBottom": {
+      "value": "20",
+      "type": "number",
+      "description": "Figma Spacing/md-20 — shell bottom padding"
+    },
+    "gapV1": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Spacing/lg — v1 shell + panel gap"
+    },
+    "gapV2": {
+      "value": "16",
+      "type": "number",
+      "description": "Figma Spacing/md — v2 shell gap"
+    },
+    "panelPaddingBlock": {
+      "value": "32",
+      "type": "number",
+      "description": "Figma Spacing/xl — v1 content panel block padding (inside the 1px border)"
+    },
+    "panelPaddingInline": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Spacing/lg — v1 content panel + footer inline padding"
+    },
+    "insetV2": {
+      "value": "20",
+      "type": "number",
+      "description": "Figma Spacing/md-20 — v2 content/stats/footer inline padding"
+    },
+    "imageHeight": {
+      "value": "250",
+      "type": "number",
+      "description": "Figma v2 Image frame height"
+    },
+    "badgeOffset": {
+      "value": "20",
+      "type": "number",
+      "description": "Figma v2 Badges [1.0] left/top offset over the image"
+    },
+    "headerGap": {
+      "value": "14",
+      "type": "number",
+      "description": "Figma v1 Header Contents gap"
+    },
+    "statsHeight": {
+      "value": "32",
+      "type": "number",
+      "description": "Figma v2 Context row height (= vertical divider length)"
+    },
+    "tagsGap": {
+      "value": "12",
+      "type": "number",
+      "description": "Figma Spacing/sm — Tags row gap"
+    },
+    "actionsGap": {
+      "value": "20",
+      "type": "number",
+      "description": "Figma Spacing/md-20 — v2 Actions gap"
+    },
+    "priceRowHeight": {
+      "value": "36",
+      "type": "number",
+      "description": "Figma v1 Footer Context row height"
+    },
+    "shadowHover": {
+      "value": "0 25px 54px 0 rgba(0,0,0,0.04), 0 99px 99px 0 rgba(0,0,0,0.03), 0 223px 134px 0 rgba(0,0,0,0.02), 0 396px 158px 0 rgba(0,0,0,0.01), 0 619px 173px 0 rgba(0,0,0,0)",
+      "type": "shadow",
+      "description": "Figma Overlay - Floating Actions/Overlay — State=Hover / Hover?=Yes"
+    },
+    "title": {
+      "size": {
+        "value": "28",
+        "type": "number",
+        "description": "Figma TypeScale/H3/Size (Heading/H3 Title)"
+      },
+      "lineHeight": {
+        "value": "1.3",
+        "type": "number",
+        "description": "Figma Heading/H3 Title line-height"
+      },
+      "letterSpacing": {
+        "value": "-0.28",
+        "type": "number",
+        "description": "Figma Heading/H3 Title letter-spacing -1% of 28px"
+      }
+    },
+    "body": {
+      "size": {
+        "value": "16",
+        "type": "number",
+        "description": "Figma TypeScale/Body-md/Size"
+      },
+      "lineHeight": {
+        "value": "1.5",
+        "type": "number",
+        "description": "Figma Body/Medium line-height"
+      },
+      "letterSpacing": {
+        "value": "-0.176",
+        "type": "number",
+        "description": "Figma Body/Medium letter-spacing -1.1% of 16px"
+      }
+    },
+    "imageHeightTall": {
+      "value": "400",
+      "type": "number",
+      "description": "Figma v2 Apartment Listing Image frame height"
+    },
+    "vacationHeight": {
+      "value": "735",
+      "type": "number",
+      "description": "Figma v2 Vacation listing v1/v2 card height (image fills it)"
+    },
+    "paddingBottomLarge": {
+      "value": "32",
+      "type": "number",
+      "description": "Figma Spacing/xl — v2 Apartment / APT. for Sale bottom padding, Vacation contents padding"
+    },
+    "locationGap": {
+      "value": "10",
+      "type": "number",
+      "description": "Figma Vacation v2 Address row gap (map icon ↔ text)"
+    },
+    "secondary": {
+      "size": {
+        "value": "16",
+        "type": "number",
+        "description": "Figma TypeScale/H6/Size (Heading/H6 Title, Medium 500)"
+      },
+      "lineHeight": {
+        "value": "1.3",
+        "type": "number",
+        "description": "Figma Heading/H6 line-height"
+      }
+    },
+    "vacation": {
+      "textFaint": {
+        "value": "{color.content.faint}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Faint — address on the dark overlay"
+      },
+      "subInfo": {
+        "value": "{color.content.subtle}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Muted as drawn — the WCAG-darkened muted token (#737373) would drop contrast on the dark overlay"
+      },
+      "divider": {
+        "value": "rgba(242, 242, 242, 0.4)",
+        "type": "color",
+        "description": "Figma New Content Divider (Neutrals/Border/Subtle) at 40%, soft-light blend"
+      },
+      "overlayBlur": {
+        "value": "30",
+        "type": "number",
+        "description": "Figma Overlay layer blur (px)"
+      },
+      "badgeBg": {
+        "value": "rgba(252, 252, 252, 0.24)",
+        "type": "color",
+        "description": "Figma Neutrals/Overlays/White — Vacation v1 badge + \"$650\" button surface"
+      }
+    }
+  },
+  "cardItemTag": {
+    "gap": {
+      "value": "8",
+      "type": "number",
+      "description": "Figma Spacing/xs — icon ↔ content (inline styles, Info Style row)"
+    },
+    "stackGap": {
+      "value": "4",
+      "type": "number",
+      "description": "Figma Spacing/xxs — stacked rows + label ↔ sub-info"
+    },
+    "height": {
+      "value": "22",
+      "type": "number",
+      "description": "Figma Card Item Tags inline styles height"
+    },
+    "iconSize": {
+      "value": "16",
+      "type": "number",
+      "description": "Figma Icons/info-circle 16px"
+    },
+    "label": {
+      "size": {
+        "value": "16",
+        "type": "number",
+        "description": "Figma TypeScale/Label-l-Semi-Bold/Size (Label/Large SemiBold, Bold 700)"
+      },
+      "lineHeight": {
+        "value": "1.4",
+        "type": "number",
+        "description": "Figma Label/Large line-height"
+      },
+      "letterSpacing": {
+        "value": "-0.24",
+        "type": "number",
+        "description": "Figma Label/Large letter-spacing -1.5% of 16px"
+      }
+    },
+    "subInfo": {
+      "size": {
+        "value": "14",
+        "type": "number",
+        "description": "Figma TypeScale/Label-md-Medium/Size (Label/Medium Medium)"
+      },
+      "lineHeight": {
+        "value": "1.4",
+        "type": "number",
+        "description": "Figma Label/Medium line-height"
+      },
+      "letterSpacing": {
+        "value": "-0.21",
+        "type": "number",
+        "description": "Figma Label/Medium letter-spacing -1.5% of 14px"
+      }
+    }
+  },
+  "productCardV3": {
+    "width": {
+      "value": "520",
+      "type": "number",
+      "description": "Figma Product Card Components [v3] width"
+    },
+    "padding": {
+      "value": "32",
+      "type": "number",
+      "description": "Figma Spacing/xl — Profile Stats padding (inside the 1px border) and Flight Info contents padding"
+    },
+    "gap": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Spacing/lg — Profile Stats gap"
+    },
+    "fieldsGap": {
+      "value": "20",
+      "type": "number",
+      "description": "Figma Spacing/md-20 — Profile Stats field grid gap"
+    },
+    "avatarGap": {
+      "value": "14",
+      "type": "number",
+      "description": "Figma Header Contents gap"
+    },
+    "overlineGap": {
+      "value": "10",
+      "type": "number",
+      "description": "Figma Info Header gap (icon container ↔ overline)"
+    },
+    "iconContainerSize": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Icon Container 24px"
+    },
+    "iconContainerRadius": {
+      "value": "8",
+      "type": "number",
+      "description": "Figma Spacing/xs-8 radius"
+    },
+    "imageBlockSize": {
+      "value": "64",
+      "type": "number",
+      "description": "Figma Image Block — square, as tall as the 64px avatar row"
+    },
+    "imageBlockPadding": {
+      "value": "4",
+      "type": "number",
+      "description": "Figma image block padding"
+    },
+    "imageBlockRadius": {
+      "value": "4",
+      "type": "number",
+      "description": "Figma image block radius"
+    },
+    "headerPaddingBlock": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Flight Info Header Actions padding-top (bottom 25.5 incl. 1.5 border)"
+    },
+    "headerBorder": {
+      "value": "1.5",
+      "type": "number",
+      "description": "Figma Flight Info Header Actions bottom border"
+    },
+    "contentsGap": {
+      "value": "16",
+      "type": "number",
+      "description": "Figma Spacing/md — Flight Info contents gap"
+    },
+    "routeGap": {
+      "value": "32",
+      "type": "number",
+      "description": "Figma Spacing/xl — Flight Info route row gap"
+    },
+    "routeStackGap": {
+      "value": "12",
+      "type": "number",
+      "description": "Figma Spacing/sm — From/To + status stack gap"
+    },
+    "panelRadius": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Radius/24 — stats panel"
+    },
+    "panelPadding": {
+      "value": "24",
+      "type": "number",
+      "description": "Figma Spacing/lg — stats panel padding"
+    },
+    "route": {
+      "size": {
+        "value": "32",
+        "type": "number",
+        "description": "Figma TypeScale/H2/Size (Heading/H2 Title, Bold)"
+      },
+      "lineHeight": {
+        "value": "1.2",
+        "type": "number",
+        "description": "Figma Heading/H2 line-height"
+      },
+      "letterSpacing": {
+        "value": "-0.32",
+        "type": "number",
+        "description": "Figma Heading/H2 letter-spacing -1% of 32px"
+      }
+    }
+  }
+}

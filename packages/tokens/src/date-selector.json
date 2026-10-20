@@ -1,0 +1,162 @@
+{
+    "dateSelector": {
+        "geometry": {
+            "width": {
+                "value": "288",
+                "type": "dimension",
+                "description": "Figma — fixed outer width on every variant (4914:15075)."
+            },
+            "heightNoNav": {
+                "value": "36",
+                "type": "dimension",
+                "description": "Figma — outer height when neither nav button is shown (padding 6/8/8/6 + label 20)."
+            },
+            "heightWithNav": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — outer height when at least one 32-tall nav button is shown (padding 6/6 + 32)."
+            },
+            "gap": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — gap between label and nav button(s)."
+            },
+            "paddingBlockNoNav": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — vertical padding when no nav button is shown (label-only)."
+            },
+            "paddingBlockWithNav": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — vertical padding when at least one nav button is shown."
+            },
+            "paddingInlineEdge": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — inline padding on the side that has (or could have) a nav button."
+            },
+            "paddingInlineEmpty": {
+                "value": "36",
+                "type": "dimension",
+                "description": "Figma — extra inline padding applied on the side where a nav button is absent (asymmetric one-icon layout)."
+            },
+            "radius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — Pill=No corner radius."
+            },
+            "radiusPill": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma --pill — Pill=Yes corner radius."
+            },
+            "navButtonSize": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — nav button is 32×32."
+            },
+            "navButtonPaddingInline": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/H-Padding — nav button horizontal padding."
+            },
+            "navButtonIconSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — chevron icon rendered at 12×12 inside the nav button."
+            },
+            "navButtonBorderWidth": {
+                "value": "0.8",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — 0.8px border on unfilled non-shadow nav buttons; also the 0.8px ring stop in the shadow stack."
+            }
+        },
+        "color": {
+            "containerBgFill": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled — container surface when Fill=Yes."
+            },
+            "containerBgClear": {
+                "value": "transparent",
+                "type": "color",
+                "description": "Figma — container surface when Fill=No."
+            },
+            "labelText": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — label colour."
+            },
+            "navButtonBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — nav button surface for Fill=Yes OR Shadow=Yes variants."
+            },
+            "navButtonBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — 0.8px stroke on flat unfilled nav buttons."
+            },
+            "navButtonRing": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — 0.8px outer ring stop in the shadow stack."
+            },
+            "navButtonText": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — chevron icon stroke colour."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Secondary/Focused — nav button focus-visible ring."
+            }
+        },
+        "effect": {
+            "navButtonShadow": {
+                "value": "0 1.5px 3px rgba(7,7,7,0.08), 0 4px 4px rgba(7,7,7,0.06), 0 12px 6px rgba(7,7,7,0.04), 0 16px 8px rgba(7,7,7,0.02)",
+                "type": "shadow",
+                "description": "Figma Skeuomorphic Button Effects/Clear-Default — drop-shadow stack (4 stops in render order)."
+            },
+            "navButtonRingShadow": {
+                "value": "0 0 0 0.8px #f2f2f2",
+                "type": "shadow",
+                "description": "Figma — 0.8px outer ring stop (Neutrals/Border/Subtle) appended after the drop-shadow stack."
+            },
+            "navButtonInnerHighlight": {
+                "value": "inset 0 1px 2px rgba(255,255,255,0.12)",
+                "type": "shadow",
+                "description": "Figma Skeuomorphic Button Effects/Clear-Default — inset top highlight on Shadow=Yes nav buttons."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Inter",
+                "type": "string",
+                "description": "Figma Label/Small — Inter Medium 14/20."
+            },
+            "fontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Label/Small size."
+            },
+            "fontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Small weight = Medium."
+            },
+            "lineHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Label/Small lineHeight (px)."
+            },
+            "letterSpacing": {
+                "value": "-0.084",
+                "type": "dimension",
+                "description": "Figma Label/Small letterSpacing — tracking[-0.084px]."
+            }
+        }
+    }
+}

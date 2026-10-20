@@ -1,0 +1,51 @@
+/* ============================================================
+   RatingBar — CSS Module
+   Figma "Rating Bar [1.0]" (5288:222): Type = Emoji / Number / Star /
+   Heart × Selected Off/On. Five "Rating Bar Items [1.0]" cells
+   (RatingBarOption, 64 × 36) stretched to the 44px row.
+
+   Borders: Figma's row and cell strokes (1px Neutrals/Border/Subtle) sit
+   inside and overlap, so the visible result is a 1px outer ring plus a 1px
+   line between cells. CSS draws both as inset box-shadows so they take no
+   layout space and the 20px glyph stays centred in each 64px cell exactly
+   like Figma.
+
+   Each cell is a RatingBarOption, which draws its own full 1px ring when
+   used alone. Here `.root .cell` (two classes) replaces that ring with the
+   row ring + dividers; `.root .cell:focus-visible` wins over
+   `.root .cell + .cell` by source order.
+   ============================================================ */
+
+.root {
+  display: flex;
+  width: 320px; /* Figma Rating Bar [1.0] row width (5 × Sizing/64) */
+  max-width: 100%; /* fluid below 320px (cells shrink) */
+  height: 44px; /* Figma Rating Bar [1.0] row height */
+  box-sizing: border-box;
+  background: var(--orvain-color-surface-light, #ffffff); /* Neutrals/Surface/Clear */
+  box-shadow: inset 0 0 0 1px var(--orvain-color-border-subtle, #f2f2f2); /* Neutrals/Border/Subtle, Border/1 */
+  overflow: hidden;
+}
+
+.root .cell {
+  flex: 1 0 0;
+  width: auto;
+  min-width: 0;
+  background-color: transparent; /* the row's white + ring show through */
+  box-shadow: none;
+}
+
+/* Emoji / Number Selected: RatingBarOption's grey cell, restored over the
+   transparent reset above. */
+.root .cellSelected {
+  background-color: var(--orvain-color-surface-disabled, #f2f2f2); /* Neutrals/Surface/Disabled */
+}
+
+.root .cell + .cell {
+  box-shadow: inset 1px 0 0 var(--orvain-color-border-subtle, #f2f2f2); /* Neutrals/Border/Subtle — cell divider */
+}
+
+.root .cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8);
+}

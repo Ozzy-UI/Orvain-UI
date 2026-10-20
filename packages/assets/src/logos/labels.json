@@ -1,0 +1,1769 @@
+{
+  "aave": {
+    "label": "Aave (AAVE)",
+    "figma": "11001:62462",
+    "category": "Cryptocurrencies"
+  },
+  "adobe": {
+    "label": "Adobe",
+    "figma": "11001:61689",
+    "category": "Adobe Products"
+  },
+  "adobe-acrobat-reader": {
+    "label": "Adobe Acrobat Reader",
+    "figma": "11001:61686",
+    "category": "Adobe Products"
+  },
+  "adobe-aero": {
+    "label": "Adobe Aero",
+    "figma": "11001:61692",
+    "category": "Adobe Products"
+  },
+  "adobe-after-effects": {
+    "label": "Adobe After Effects",
+    "figma": "11001:61695",
+    "category": "Adobe Products"
+  },
+  "adobe-animate": {
+    "label": "Adobe Animate",
+    "figma": "11001:61698",
+    "category": "Adobe Products"
+  },
+  "adobe-audition": {
+    "label": "Adobe Audition",
+    "figma": "11001:61701",
+    "category": "Adobe Products"
+  },
+  "adobe-dimension": {
+    "label": "Adobe Dimension",
+    "figma": "11001:61707",
+    "category": "Adobe Products"
+  },
+  "adobe-dreamweaver": {
+    "label": "Adobe Dreamweaver",
+    "figma": "11001:61710",
+    "category": "Adobe Products"
+  },
+  "adobe-express": {
+    "label": "Adobe Express",
+    "figma": "11001:61713",
+    "category": "Adobe Products"
+  },
+  "adobe-fill-and-sign": {
+    "label": "Adobe Fill & Sign",
+    "figma": "11001:61716",
+    "category": "Adobe Products"
+  },
+  "adobe-illustrator": {
+    "label": "Adobe Illustrator",
+    "figma": "11001:61719",
+    "category": "Adobe Products"
+  },
+  "adobe-incopy": {
+    "label": "Adobe Incopy",
+    "figma": "11001:61722",
+    "category": "Adobe Products"
+  },
+  "adobe-indesign": {
+    "label": "Adobe Indesign",
+    "figma": "11001:61725",
+    "category": "Adobe Products"
+  },
+  "adobe-lightroom": {
+    "label": "Adobe Lightroom",
+    "figma": "11001:61728",
+    "category": "Adobe Products"
+  },
+  "adobe-photoshop": {
+    "label": "Adobe Photoshop",
+    "figma": "11001:61731",
+    "category": "Adobe Products"
+  },
+  "adobe-photoshop-express": {
+    "label": "Adobe Photoshop Express",
+    "figma": "11001:61734",
+    "category": "Adobe Products"
+  },
+  "adobe-premiere-pro": {
+    "label": "Adobe Premiere Pro",
+    "figma": "11001:61737",
+    "category": "Adobe Products"
+  },
+  "adobe-premiere-rush": {
+    "label": "Adobe Premiere Rush",
+    "figma": "11001:61740",
+    "category": "Adobe Products"
+  },
+  "adobe-spark": {
+    "label": "Adobe Spark",
+    "figma": "11001:61743",
+    "category": "Adobe Products"
+  },
+  "adobe-stock": {
+    "label": "Adobe Stock",
+    "figma": "11001:61746",
+    "category": "Adobe Products"
+  },
+  "adobe-xd": {
+    "label": "Adobe XD",
+    "figma": "11001:61749",
+    "category": "Adobe Products"
+  },
+  "airbnb": {
+    "label": "Airbnb",
+    "figma": "11001:61851",
+    "category": "Booking & E-commerce"
+  },
+  "airtable": {
+    "label": "Airtable",
+    "figma": "11001:63096",
+    "category": "Technology"
+  },
+  "alfa-bank": {
+    "label": "Alfa Bank",
+    "figma": "11001:61760",
+    "category": "Banking & Finance"
+  },
+  "algorand": {
+    "label": "Algorand (ALGO)",
+    "figma": "11001:62465",
+    "category": "Cryptocurrencies"
+  },
+  "amazon": {
+    "label": "Amazon",
+    "figma": "11001:61854",
+    "category": "Booking & E-commerce"
+  },
+  "amazon-pay": {
+    "label": "Amazon Pay",
+    "figma": "11001:62738",
+    "category": "Digital Wallets"
+  },
+  "amazon-prime": {
+    "label": "Amazon Prime",
+    "figma": "11001:63207",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "amazon-web-service": {
+    "label": "Amazon Web Service",
+    "figma": "11001:63093",
+    "category": "Technology"
+  },
+  "amd": {
+    "label": "AMD",
+    "figma": "11001:63091",
+    "category": "Technology"
+  },
+  "american-express": {
+    "label": "American Express",
+    "figma": "11001:61763",
+    "category": "Banking & Finance"
+  },
+  "andreno": {
+    "label": "Andreno",
+    "category": "Other Logos"
+  },
+  "android": {
+    "label": "Android",
+    "figma": "11001:62957",
+    "category": "Operating Systems"
+  },
+  "android-studio": {
+    "label": "Android Studio",
+    "figma": "11001:62013",
+    "category": "Development"
+  },
+  "angular": {
+    "label": "Angular",
+    "figma": "11001:62020",
+    "category": "Development"
+  },
+  "app-store": {
+    "label": "App Store",
+    "figma": "11001:63247",
+    "category": "Other Logos"
+  },
+  "apple": {
+    "label": "Apple",
+    "figma": "11001:63101",
+    "category": "Technology"
+  },
+  "apple-music": {
+    "label": "Apple Music",
+    "figma": "11001:62909",
+    "category": "Music"
+  },
+  "apple-pay": {
+    "label": "Apple Pay",
+    "figma": "11001:62741",
+    "category": "Digital Wallets"
+  },
+  "arc": {
+    "label": "Arc",
+    "figma": "11001:61881",
+    "category": "Browsers"
+  },
+  "asana": {
+    "label": "Asana",
+    "figma": "11001:62410",
+    "category": "Collaboration & Meeting"
+  },
+  "askfm": {
+    "label": "Askfm",
+    "figma": "11001:62990",
+    "category": "Social Media & Messaging"
+  },
+  "atlassian": {
+    "label": "Atlassian",
+    "figma": "11001:63103",
+    "category": "Technology"
+  },
+  "atom": {
+    "label": "Atom",
+    "figma": "11001:62024",
+    "category": "Development"
+  },
+  "autodesk": {
+    "label": "Autodesk",
+    "figma": "11001:63106",
+    "category": "Technology"
+  },
+  "avalanche": {
+    "label": "Avalanche (AVAX)",
+    "figma": "11001:62570",
+    "category": "Cryptocurrencies"
+  },
+  "badoo": {
+    "label": "Badoo",
+    "figma": "11001:62993",
+    "category": "Social Media & Messaging"
+  },
+  "bank-of-america": {
+    "label": "Bank of America",
+    "figma": "11001:61766",
+    "category": "Banking & Finance"
+  },
+  "basecamp": {
+    "label": "Basecamp",
+    "figma": "11001:63110",
+    "category": "Technology"
+  },
+  "behance": {
+    "label": "Behance",
+    "figma": "11001:62996",
+    "category": "Social Media & Messaging"
+  },
+  "binance": {
+    "label": "Binance",
+    "figma": "11001:62634",
+    "category": "Cryptocurrency Markets"
+  },
+  "binance-coin": {
+    "label": "Binance Coin (BNB)",
+    "figma": "11001:62467",
+    "category": "Cryptocurrencies"
+  },
+  "bitbucket": {
+    "label": "Bitbucket",
+    "figma": "11001:62029",
+    "category": "Development"
+  },
+  "bitcoin": {
+    "label": "Bitcoin (BTC)",
+    "figma": "11001:62473",
+    "category": "Cryptocurrencies"
+  },
+  "bitcoin-cash": {
+    "label": "Bitcoin Cash (BCH)",
+    "figma": "11001:62476",
+    "category": "Cryptocurrencies"
+  },
+  "bitfinex": {
+    "label": "Bitfinex",
+    "figma": "11001:62640",
+    "category": "Cryptocurrency Markets"
+  },
+  "bitstamp": {
+    "label": "Bitstamp",
+    "figma": "11001:62643",
+    "category": "Cryptocurrency Markets"
+  },
+  "blackberry": {
+    "label": "Blackberry",
+    "figma": "11001:62959",
+    "category": "Operating Systems"
+  },
+  "bluetooth": {
+    "label": "Bluetooth",
+    "figma": "11001:63250",
+    "category": "Other Logos"
+  },
+  "booking-com": {
+    "label": "Booking.com",
+    "figma": "11001:61857",
+    "category": "Booking & E-commerce"
+  },
+  "brave": {
+    "label": "Brave",
+    "figma": "11001:61886",
+    "category": "Browsers"
+  },
+  "bybit": {
+    "label": "Bybit",
+    "figma": "11001:62649",
+    "category": "Cryptocurrency Markets"
+  },
+  "c-plus-plus": {
+    "label": "C++",
+    "figma": "11001:62039",
+    "category": "Development"
+  },
+  "c-sharp": {
+    "label": "C#",
+    "figma": "11001:62033",
+    "category": "Development"
+  },
+  "canva": {
+    "label": "Canva",
+    "figma": "11001:62685",
+    "category": "Design"
+  },
+  "card-amazon-pay": {
+    "label": "Amazon Pay",
+    "figma": "4586:36564",
+    "category": "Card Providers"
+  },
+  "card-amex": {
+    "label": "Amex",
+    "figma": "4586:36567",
+    "category": "Card Providers"
+  },
+  "card-apple-pay": {
+    "label": "Apple Pay",
+    "figma": "4586:36569",
+    "category": "Card Providers"
+  },
+  "card-binance": {
+    "label": "Binance",
+    "figma": "4586:36571",
+    "category": "Card Providers"
+  },
+  "card-bitcoin": {
+    "label": "Bitcoin",
+    "figma": "4586:36573",
+    "category": "Card Providers"
+  },
+  "card-bitcoin-cash": {
+    "label": "Bitcoin Cash",
+    "figma": "4586:36576",
+    "category": "Card Providers"
+  },
+  "card-citadele": {
+    "label": "Citadele",
+    "figma": "4586:36579",
+    "category": "Card Providers"
+  },
+  "card-coinbase": {
+    "label": "Coinbase",
+    "figma": "4586:36581",
+    "category": "Card Providers"
+  },
+  "card-interac": {
+    "label": "Interac",
+    "figma": "4586:36584",
+    "category": "Card Providers"
+  },
+  "card-klarna": {
+    "label": "Klarna",
+    "figma": "4586:36589",
+    "category": "Card Providers"
+  },
+  "card-maestro": {
+    "label": "Maestro",
+    "figma": "4586:36591",
+    "category": "Card Providers"
+  },
+  "card-mastercard": {
+    "label": "Mastercard",
+    "figma": "4586:36595",
+    "category": "Card Providers"
+  },
+  "card-paypal": {
+    "label": "Paypal",
+    "figma": "4586:36599",
+    "category": "Card Providers"
+  },
+  "card-placeholder": {
+    "label": "Placeholder",
+    "figma": "4586:36559",
+    "category": "Card Providers"
+  },
+  "card-revolut": {
+    "label": "Revolut",
+    "figma": "4586:36603",
+    "category": "Card Providers"
+  },
+  "card-shopify": {
+    "label": "Shopify",
+    "figma": "4586:36605",
+    "category": "Card Providers"
+  },
+  "card-stripe": {
+    "label": "Stripe",
+    "figma": "4586:36609",
+    "category": "Card Providers"
+  },
+  "card-swift": {
+    "label": "Swift",
+    "figma": "4586:36611",
+    "category": "Card Providers"
+  },
+  "card-visa": {
+    "label": "Visa",
+    "figma": "4586:36613",
+    "category": "Card Providers"
+  },
+  "card-wise": {
+    "label": "Wise",
+    "figma": "4586:36615",
+    "category": "Card Providers"
+  },
+  "cardano": {
+    "label": "Cardano (ADA)",
+    "figma": "11001:62479",
+    "category": "Cryptocurrencies"
+  },
+  "cash-app": {
+    "label": "Cash App",
+    "figma": "11001:62743",
+    "category": "Digital Wallets"
+  },
+  "chainlink": {
+    "label": "Chainlink (LINK)",
+    "figma": "11001:62481",
+    "category": "Cryptocurrencies"
+  },
+  "chatgpt": {
+    "label": "ChatGPT",
+    "figma": "11001:63116",
+    "category": "Technology"
+  },
+  "chrome": {
+    "label": "Chrome",
+    "figma": "11001:61890",
+    "category": "Browsers"
+  },
+  "chrome-os": {
+    "label": "Chrome OS",
+    "figma": "11001:62962",
+    "category": "Operating Systems"
+  },
+  "citibank": {
+    "label": "Citibank",
+    "figma": "11001:61772",
+    "category": "Banking & Finance"
+  },
+  "clickup": {
+    "label": "ClickUp",
+    "figma": "11001:63119",
+    "category": "Technology"
+  },
+  "codepen": {
+    "label": "Codepen",
+    "figma": "11001:62050",
+    "category": "Development"
+  },
+  "coinbase": {
+    "label": "Coinbase",
+    "figma": "11001:62655",
+    "category": "Cryptocurrency Markets"
+  },
+  "coinbase-wallet": {
+    "label": "Coinbase Wallet",
+    "figma": "11001:62746",
+    "category": "Digital Wallets"
+  },
+  "compound": {
+    "label": "Compound (COMP)",
+    "figma": "11001:62483",
+    "category": "Cryptocurrencies"
+  },
+  "confluence": {
+    "label": "Confluence",
+    "figma": "11001:62053",
+    "category": "Development"
+  },
+  "cosmos": {
+    "label": "Cosmos (ATOM)",
+    "figma": "11001:62486",
+    "category": "Cryptocurrencies"
+  },
+  "creative-cloud": {
+    "label": "Creative Cloud",
+    "figma": "11001:61704",
+    "category": "Adobe Products"
+  },
+  "css-3": {
+    "label": "CSS 3",
+    "figma": "11001:62046",
+    "category": "Development"
+  },
+  "dai": {
+    "label": "Dai (DAI)",
+    "figma": "11001:62496",
+    "category": "Cryptocurrencies"
+  },
+  "deezer": {
+    "label": "Deezer",
+    "figma": "11001:62912",
+    "category": "Music"
+  },
+  "dell": {
+    "label": "Dell",
+    "figma": "11001:63122",
+    "category": "Technology"
+  },
+  "direct-debit": {
+    "label": "Direct Debit",
+    "figma": "11001:61778",
+    "category": "Banking & Finance"
+  },
+  "discord": {
+    "label": "Discord",
+    "figma": "11001:62999",
+    "category": "Social Media & Messaging"
+  },
+  "disney-plus": {
+    "label": "Disney+",
+    "figma": "11001:63215",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "docker": {
+    "label": "Docker",
+    "figma": "11001:62056",
+    "category": "Development"
+  },
+  "dogecoin": {
+    "label": "Dogecoin (DOGE)",
+    "figma": "11001:62499",
+    "category": "Cryptocurrencies"
+  },
+  "dribbble": {
+    "label": "Dribbble",
+    "figma": "11001:63002",
+    "category": "Social Media & Messaging"
+  },
+  "dropbox": {
+    "label": "Dropbox",
+    "figma": "11001:63124",
+    "category": "Technology"
+  },
+  "drupal": {
+    "label": "Drupal",
+    "figma": "11001:62059",
+    "category": "Development"
+  },
+  "dwolla": {
+    "label": "Dwolla",
+    "figma": "11001:62751",
+    "category": "Digital Wallets"
+  },
+  "edge": {
+    "label": "Edge",
+    "figma": "11001:61896",
+    "category": "Browsers"
+  },
+  "elementary": {
+    "label": "Elementary",
+    "figma": "11001:62971",
+    "category": "Operating Systems"
+  },
+  "envato": {
+    "label": "Envato",
+    "figma": "11001:63127",
+    "category": "Technology"
+  },
+  "eos": {
+    "label": "EOS (EOS)",
+    "figma": "11001:62502",
+    "category": "Cryptocurrencies"
+  },
+  "ethereum": {
+    "label": "Ethereum (ETH)",
+    "figma": "11001:62504",
+    "category": "Cryptocurrencies"
+  },
+  "ethereum-classic": {
+    "label": "Ethereum Classic (ETC)",
+    "figma": "11001:62572",
+    "category": "Cryptocurrencies"
+  },
+  "evernote": {
+    "label": "Evernote",
+    "figma": "11001:62413",
+    "category": "Collaboration & Meeting"
+  },
+  "excel": {
+    "label": "Excel",
+    "figma": "11001:62809",
+    "category": "Microsoft Products"
+  },
+  "f-droid": {
+    "label": "F-Droid",
+    "figma": "11001:63130",
+    "category": "Technology"
+  },
+  "facebook": {
+    "label": "Facebook",
+    "figma": "11001:63004",
+    "category": "Social Media & Messaging"
+  },
+  "facebook-messenger": {
+    "label": "Facebook Messenger",
+    "figma": "11001:63006",
+    "category": "Social Media & Messaging"
+  },
+  "facetime": {
+    "label": "Facetime",
+    "figma": "11001:63009",
+    "category": "Social Media & Messaging"
+  },
+  "figma": {
+    "label": "Figma",
+    "figma": "11001:62692",
+    "category": "Design"
+  },
+  "filecoin": {
+    "label": "Filecoin (FIL)",
+    "figma": "11001:62577",
+    "category": "Cryptocurrencies"
+  },
+  "finder": {
+    "label": "Finder",
+    "figma": "11001:63253",
+    "category": "Other Logos"
+  },
+  "firefox": {
+    "label": "Firefox",
+    "figma": "11001:61904",
+    "category": "Browsers"
+  },
+  "flickr": {
+    "label": "Flickr",
+    "figma": "11001:63220",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "formcarry": {
+    "label": "Formcarry",
+    "figma": "11001:63154",
+    "category": "Technology"
+  },
+  "framer": {
+    "label": "Framer",
+    "figma": "11001:62698",
+    "category": "Design"
+  },
+  "galaxy-store": {
+    "label": "Galaxy Store",
+    "figma": "11001:63257",
+    "category": "Other Logos"
+  },
+  "gate-io": {
+    "label": "Gate.io",
+    "figma": "11001:62658",
+    "category": "Cryptocurrency Markets"
+  },
+  "gemini": {
+    "label": "Gemini",
+    "figma": "11001:62662",
+    "category": "Cryptocurrency Markets"
+  },
+  "giphy": {
+    "label": "Giphy",
+    "figma": "11001:63260",
+    "category": "Other Logos"
+  },
+  "git": {
+    "label": "Git",
+    "figma": "11001:62062",
+    "category": "Development"
+  },
+  "github": {
+    "label": "GitHub",
+    "figma": "11001:62065",
+    "category": "Development"
+  },
+  "gitlab": {
+    "label": "GitLab",
+    "figma": "11001:62067",
+    "category": "Development"
+  },
+  "gmail": {
+    "label": "Gmail",
+    "figma": "11001:61582",
+    "category": "Google Products"
+  },
+  "gnome": {
+    "label": "Gnome",
+    "figma": "11001:62075",
+    "category": "Development"
+  },
+  "godaddy": {
+    "label": "GoDaddy",
+    "figma": "11001:63158",
+    "category": "Technology"
+  },
+  "google": {
+    "label": "Google",
+    "figma": "11001:61591",
+    "category": "Google Products"
+  },
+  "google-ads": {
+    "label": "Google Ads",
+    "figma": "11001:61596",
+    "category": "Google Products"
+  },
+  "google-analytics": {
+    "label": "Google Analytics",
+    "figma": "11001:61600",
+    "category": "Google Products"
+  },
+  "google-authenticator": {
+    "label": "Google Authenticator",
+    "figma": "11001:61604",
+    "category": "Google Products"
+  },
+  "google-calendar": {
+    "label": "Google Calendar",
+    "figma": "11001:61610",
+    "category": "Google Products"
+  },
+  "google-docs": {
+    "label": "Google Docs",
+    "figma": "11001:61625",
+    "category": "Google Products"
+  },
+  "google-drive": {
+    "label": "Google Drive",
+    "figma": "11001:61633",
+    "category": "Google Products"
+  },
+  "google-maps": {
+    "label": "Google Maps",
+    "figma": "11001:61653",
+    "category": "Google Products"
+  },
+  "google-meet": {
+    "label": "Google Meet",
+    "figma": "11001:61660",
+    "category": "Google Products"
+  },
+  "google-pay": {
+    "label": "Google Pay",
+    "figma": "11001:62753",
+    "category": "Digital Wallets"
+  },
+  "google-play": {
+    "label": "Google Play",
+    "figma": "11001:61670",
+    "category": "Google Products"
+  },
+  "google-play-music": {
+    "label": "Google Play Music",
+    "figma": "11001:62924",
+    "category": "Music"
+  },
+  "grammar-ly": {
+    "label": "Grammar.ly",
+    "figma": "11001:63269",
+    "category": "Other Logos"
+  },
+  "grove-shark": {
+    "label": "Grove Shark",
+    "figma": "11001:62929",
+    "category": "Music"
+  },
+  "hangouts": {
+    "label": "Hangouts",
+    "figma": "11001:61675",
+    "category": "Google Products"
+  },
+  "hedera": {
+    "label": "Hedera (HBAR)",
+    "figma": "11001:62579",
+    "category": "Cryptocurrencies"
+  },
+  "hsbc": {
+    "label": "HSBC",
+    "figma": "11001:61781",
+    "category": "Banking & Finance"
+  },
+  "html-5": {
+    "label": "HTML 5",
+    "figma": "11001:62077",
+    "category": "Development"
+  },
+  "huawei-store": {
+    "label": "Huawei Store",
+    "figma": "11001:63272",
+    "category": "Other Logos"
+  },
+  "hulu": {
+    "label": "Hulu",
+    "figma": "11001:63223",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "ibm": {
+    "label": "IBM",
+    "figma": "11001:63160",
+    "category": "Technology"
+  },
+  "ig-tv": {
+    "label": "IG TV",
+    "figma": "11001:63226",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "injective": {
+    "label": "Injective (INJ)",
+    "figma": "11001:62581",
+    "category": "Cryptocurrencies"
+  },
+  "instagram": {
+    "label": "Instagram",
+    "figma": "11001:63012",
+    "category": "Social Media & Messaging"
+  },
+  "instagram-mono": {
+    "label": "Instagram (one colour)",
+    "category": "Other Logos"
+  },
+  "intel": {
+    "label": "Intel",
+    "figma": "11001:63162",
+    "category": "Technology"
+  },
+  "internet-computer": {
+    "label": "Internet Computer (ICP)",
+    "figma": "11001:62583",
+    "category": "Cryptocurrencies"
+  },
+  "invision": {
+    "label": "Invision",
+    "figma": "11001:62703",
+    "category": "Design"
+  },
+  "ios": {
+    "label": "iOS",
+    "figma": "11001:62979",
+    "category": "Operating Systems"
+  },
+  "iota": {
+    "label": "IOTA (MIOTA)",
+    "figma": "11001:62511",
+    "category": "Cryptocurrencies"
+  },
+  "java": {
+    "label": "Java",
+    "figma": "11001:62270",
+    "category": "Development"
+  },
+  "jb-appcode": {
+    "label": "JB Appcode",
+    "figma": "11001:62081",
+    "category": "Development"
+  },
+  "jb-clion": {
+    "label": "JB Clion",
+    "figma": "11001:62090",
+    "category": "Development"
+  },
+  "jb-datagrip": {
+    "label": "JB Datagrip",
+    "figma": "11001:62099",
+    "category": "Development"
+  },
+  "jb-dotcover": {
+    "label": "JB Dotcover",
+    "figma": "11001:62109",
+    "category": "Development"
+  },
+  "jb-dotmemory": {
+    "label": "JB Dotmemory",
+    "figma": "11001:62117",
+    "category": "Development"
+  },
+  "jb-dotpeek": {
+    "label": "JB Dotpeek",
+    "figma": "11001:62125",
+    "category": "Development"
+  },
+  "jb-dottace": {
+    "label": "JB Dottace",
+    "figma": "11001:62134",
+    "category": "Development"
+  },
+  "jb-goland": {
+    "label": "JB Goland",
+    "figma": "11001:62141",
+    "category": "Development"
+  },
+  "jb-hub": {
+    "label": "JB Hub",
+    "figma": "11001:62151",
+    "category": "Development"
+  },
+  "jb-intellij-idea": {
+    "label": "JB IntelliJ IDEA",
+    "figma": "11001:62160",
+    "category": "Development"
+  },
+  "jb-kotlin": {
+    "label": "JB Kotlin",
+    "figma": "11001:62169",
+    "category": "Development"
+  },
+  "jb-phpstorm": {
+    "label": "JB Phpstorm",
+    "figma": "11001:62173",
+    "category": "Development"
+  },
+  "jb-pycharm": {
+    "label": "JB Pycharm",
+    "figma": "11001:62182",
+    "category": "Development"
+  },
+  "jb-resharper": {
+    "label": "JB Resharper",
+    "figma": "11001:62192",
+    "category": "Development"
+  },
+  "jb-resharper-c-plus-plus": {
+    "label": "JB Resharper C++",
+    "figma": "11001:62201",
+    "category": "Development"
+  },
+  "jb-rider": {
+    "label": "JB Rider",
+    "figma": "11001:62210",
+    "category": "Development"
+  },
+  "jb-rubymine": {
+    "label": "JB Rubymine",
+    "figma": "11001:62218",
+    "category": "Development"
+  },
+  "jb-teamcity": {
+    "label": "JB Teamcity",
+    "figma": "11001:62226",
+    "category": "Development"
+  },
+  "jb-toolbox": {
+    "label": "JB Toolbox",
+    "figma": "11001:62235",
+    "category": "Development"
+  },
+  "jb-upsource": {
+    "label": "JB Upsource",
+    "figma": "11001:62239",
+    "category": "Development"
+  },
+  "jb-webstorm": {
+    "label": "JB Webstorm",
+    "figma": "11001:62251",
+    "category": "Development"
+  },
+  "jb-youtrack": {
+    "label": "JB Youtrack",
+    "figma": "11001:62259",
+    "category": "Development"
+  },
+  "jcb": {
+    "label": "JCB",
+    "figma": "11001:61783",
+    "category": "Banking & Finance"
+  },
+  "jira": {
+    "label": "Jira",
+    "figma": "11001:62273",
+    "category": "Development"
+  },
+  "joomla": {
+    "label": "Joomla",
+    "figma": "11001:62277",
+    "category": "Development"
+  },
+  "jpmorgan-chase": {
+    "label": "JPMorgan Chase",
+    "figma": "11001:61788",
+    "category": "Banking & Finance"
+  },
+  "jquery": {
+    "label": "Jquery",
+    "figma": "11001:62282",
+    "category": "Development"
+  },
+  "js": {
+    "label": "JS",
+    "figma": "11001:62267",
+    "category": "Development"
+  },
+  "kakao-talk": {
+    "label": "Kakao Talk",
+    "figma": "11001:63014",
+    "category": "Social Media & Messaging"
+  },
+  "kraken": {
+    "label": "Kraken",
+    "figma": "11001:62665",
+    "category": "Cryptocurrency Markets"
+  },
+  "kucoin": {
+    "label": "KuCoin",
+    "figma": "11001:62668",
+    "category": "Cryptocurrency Markets"
+  },
+  "lemon-squeezy": {
+    "label": "Lemon Squeezy",
+    "figma": "11001:61790",
+    "category": "Banking & Finance"
+  },
+  "line": {
+    "label": "Line",
+    "figma": "11001:63017",
+    "category": "Social Media & Messaging"
+  },
+  "linear": {
+    "label": "Linear",
+    "figma": "11001:62416",
+    "category": "Collaboration & Meeting"
+  },
+  "linkedin": {
+    "label": "Linkedin",
+    "figma": "11001:63023",
+    "category": "Social Media & Messaging"
+  },
+  "linux": {
+    "label": "Linux",
+    "figma": "11001:62285",
+    "category": "Development"
+  },
+  "linux-mint": {
+    "label": "Linux Mint",
+    "figma": "11001:62308",
+    "category": "Development"
+  },
+  "litecoin": {
+    "label": "Litecoin (LTC)",
+    "figma": "11001:62513",
+    "category": "Cryptocurrencies"
+  },
+  "loom": {
+    "label": "Loom",
+    "figma": "11001:62419",
+    "category": "Collaboration & Meeting"
+  },
+  "lyft": {
+    "label": "Lyft",
+    "figma": "11001:61862",
+    "category": "Booking & E-commerce"
+  },
+  "macos": {
+    "label": "MacOS",
+    "figma": "11001:62973",
+    "category": "Operating Systems"
+  },
+  "mailchimp": {
+    "label": "Mailchimp",
+    "figma": "11001:63165",
+    "category": "Technology"
+  },
+  "maker": {
+    "label": "Maker (MKR)",
+    "figma": "11001:62516",
+    "category": "Cryptocurrencies"
+  },
+  "marvel": {
+    "label": "Marvel",
+    "figma": "11001:62706",
+    "category": "Design"
+  },
+  "mastercard": {
+    "label": "Mastercard",
+    "figma": "11001:61795",
+    "category": "Banking & Finance"
+  },
+  "maxthon": {
+    "label": "Maxthon",
+    "figma": "11001:61900",
+    "category": "Browsers"
+  },
+  "medium": {
+    "label": "Medium",
+    "figma": "11001:63025",
+    "category": "Social Media & Messaging"
+  },
+  "messages": {
+    "label": "Messages",
+    "figma": "11001:63276",
+    "category": "Other Logos"
+  },
+  "meta": {
+    "label": "Meta",
+    "figma": "11001:63168",
+    "category": "Technology"
+  },
+  "metamask": {
+    "label": "MetaMask",
+    "figma": "11001:62761",
+    "category": "Digital Wallets"
+  },
+  "microsoft": {
+    "label": "Microsoft",
+    "figma": "11001:62820",
+    "category": "Microsoft Products"
+  },
+  "microsoft-authenticator": {
+    "label": "Microsoft Authenticator",
+    "figma": "11001:62825",
+    "category": "Microsoft Products"
+  },
+  "microsoft-office": {
+    "label": "Microsoft Office",
+    "figma": "11001:62829",
+    "category": "Microsoft Products"
+  },
+  "microsoft-teams": {
+    "label": "Microsoft Teams",
+    "figma": "11001:62831",
+    "category": "Microsoft Products"
+  },
+  "monday-com": {
+    "label": "Monday.com",
+    "figma": "11001:62421",
+    "category": "Collaboration & Meeting"
+  },
+  "monero": {
+    "label": "Monero (XMR)",
+    "figma": "11001:62519",
+    "category": "Cryptocurrencies"
+  },
+  "nem": {
+    "label": "NEM (XEM)",
+    "figma": "11001:62523",
+    "category": "Cryptocurrencies"
+  },
+  "neo": {
+    "label": "Neo (NEO)",
+    "figma": "11001:62528",
+    "category": "Cryptocurrencies"
+  },
+  "netflix": {
+    "label": "Netflix",
+    "figma": "11001:63229",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "node-js": {
+    "label": "Node JS",
+    "figma": "11001:62318",
+    "category": "Development"
+  },
+  "notepad-plus-plus": {
+    "label": "Notepad++",
+    "figma": "11001:62320",
+    "category": "Development"
+  },
+  "notion": {
+    "label": "Notion",
+    "figma": "11001:62425",
+    "category": "Collaboration & Meeting"
+  },
+  "npm": {
+    "label": "NPM",
+    "figma": "11001:62315",
+    "category": "Development"
+  },
+  "ok": {
+    "label": "OK",
+    "figma": "11001:63027",
+    "category": "Social Media & Messaging"
+  },
+  "okb": {
+    "label": "OKB (OKB)",
+    "figma": "11001:62587",
+    "category": "Cryptocurrencies"
+  },
+  "okx": {
+    "label": "OKX",
+    "figma": "11001:62671",
+    "category": "Cryptocurrency Markets"
+  },
+  "onedrive": {
+    "label": "OneDrive",
+    "figma": "11001:62841",
+    "category": "Microsoft Products"
+  },
+  "onenote": {
+    "label": "Onenote",
+    "figma": "11001:62847",
+    "category": "Microsoft Products"
+  },
+  "ontology": {
+    "label": "Ontology (ONT)",
+    "figma": "11001:62531",
+    "category": "Cryptocurrencies"
+  },
+  "openai": {
+    "label": "OpenAI",
+    "figma": "11001:63172",
+    "category": "Technology"
+  },
+  "opensea": {
+    "label": "OpenSea",
+    "figma": "11001:63279",
+    "category": "Other Logos"
+  },
+  "opera": {
+    "label": "Opera",
+    "figma": "11001:61917",
+    "category": "Browsers"
+  },
+  "outlook": {
+    "label": "Outlook",
+    "figma": "11001:62854",
+    "category": "Microsoft Products"
+  },
+  "patreon": {
+    "label": "Patreon",
+    "figma": "11001:61799",
+    "category": "Banking & Finance"
+  },
+  "paypal": {
+    "label": "PayPal",
+    "figma": "11001:61803",
+    "category": "Banking & Finance"
+  },
+  "pexels": {
+    "label": "Pexels",
+    "figma": "11001:63282",
+    "category": "Other Logos"
+  },
+  "php": {
+    "label": "PHP",
+    "figma": "11001:62342",
+    "category": "Development"
+  },
+  "pinterest": {
+    "label": "Pinterest",
+    "figma": "11001:63030",
+    "category": "Social Media & Messaging"
+  },
+  "playstation": {
+    "label": "Playstation",
+    "figma": "11001:63174",
+    "category": "Technology"
+  },
+  "polkadot": {
+    "label": "Polkadot (DOT)",
+    "figma": "11001:62534",
+    "category": "Cryptocurrencies"
+  },
+  "polygon": {
+    "label": "Polygon (MATIC)",
+    "figma": "11001:62596",
+    "category": "Cryptocurrencies"
+  },
+  "powerpoint": {
+    "label": "Powerpoint",
+    "figma": "11001:62868",
+    "category": "Microsoft Products"
+  },
+  "procreate": {
+    "label": "Procreate",
+    "figma": "11001:62709",
+    "category": "Design"
+  },
+  "product-hunt": {
+    "label": "Product Hunt",
+    "figma": "11001:63176",
+    "category": "Technology"
+  },
+  "python": {
+    "label": "Python",
+    "figma": "11001:62345",
+    "category": "Development"
+  },
+  "qiwi": {
+    "label": "Qiwi",
+    "figma": "11001:61807",
+    "category": "Banking & Finance"
+  },
+  "quora": {
+    "label": "Quora",
+    "figma": "11001:63032",
+    "category": "Social Media & Messaging"
+  },
+  "react": {
+    "label": "React",
+    "figma": "11001:62348",
+    "category": "Development"
+  },
+  "reddit": {
+    "label": "Reddit",
+    "figma": "11001:63034",
+    "category": "Social Media & Messaging"
+  },
+  "redux": {
+    "label": "Redux",
+    "figma": "11001:62350",
+    "category": "Development"
+  },
+  "revolut": {
+    "label": "Revolut",
+    "category": "Other Logos"
+  },
+  "ripple": {
+    "label": "Ripple (XRP)",
+    "figma": "11001:62536",
+    "category": "Cryptocurrencies"
+  },
+  "ruby": {
+    "label": "Ruby",
+    "figma": "11001:62352",
+    "category": "Development"
+  },
+  "safari": {
+    "label": "Safari",
+    "figma": "11001:61920",
+    "category": "Browsers"
+  },
+  "samsung-wallet": {
+    "label": "Samsung Wallet",
+    "figma": "11001:62786",
+    "category": "Digital Wallets"
+  },
+  "sberbank": {
+    "label": "Sberbank",
+    "figma": "11001:61810",
+    "category": "Banking & Finance"
+  },
+  "sharepoint": {
+    "label": "Sharepoint",
+    "figma": "11001:62877",
+    "category": "Microsoft Products"
+  },
+  "shazam": {
+    "label": "Shazam",
+    "figma": "11001:62932",
+    "category": "Music"
+  },
+  "shiba-inu": {
+    "label": "Shiba Inu (SHIB)",
+    "figma": "11001:62598",
+    "category": "Cryptocurrencies"
+  },
+  "shopify": {
+    "label": "Shopify",
+    "figma": "11001:61864",
+    "category": "Booking & E-commerce"
+  },
+  "signal": {
+    "label": "Signal",
+    "figma": "11001:63037",
+    "category": "Social Media & Messaging"
+  },
+  "sketch": {
+    "label": "Sketch",
+    "figma": "11001:62720",
+    "category": "Design"
+  },
+  "skype": {
+    "label": "Skype",
+    "figma": "11001:62427",
+    "category": "Collaboration & Meeting"
+  },
+  "slack": {
+    "label": "Slack",
+    "figma": "11001:62429",
+    "category": "Collaboration & Meeting"
+  },
+  "snapchat": {
+    "label": "Snapchat",
+    "figma": "11001:63040",
+    "category": "Social Media & Messaging"
+  },
+  "solana": {
+    "label": "Solana (SOL)",
+    "figma": "11001:62568",
+    "category": "Cryptocurrencies"
+  },
+  "soundcloud": {
+    "label": "SoundCloud",
+    "figma": "11001:62935",
+    "category": "Music"
+  },
+  "sourcetree": {
+    "label": "Sourcetree",
+    "figma": "11001:62371",
+    "category": "Development"
+  },
+  "spotify": {
+    "label": "Spotify",
+    "figma": "11001:62938",
+    "category": "Music"
+  },
+  "stack-overflow": {
+    "label": "Stack Overflow",
+    "figma": "11001:62374",
+    "category": "Development"
+  },
+  "steam": {
+    "label": "Steam",
+    "figma": "11001:63179",
+    "category": "Technology"
+  },
+  "stellar": {
+    "label": "Stellar (XLM)",
+    "figma": "11001:62539",
+    "category": "Cryptocurrencies"
+  },
+  "stripe": {
+    "label": "Stripe",
+    "figma": "11001:61813",
+    "category": "Banking & Finance"
+  },
+  "sublime-text": {
+    "label": "Sublime Text",
+    "figma": "11001:62377",
+    "category": "Development"
+  },
+  "swift": {
+    "label": "Swift",
+    "figma": "11001:61820",
+    "category": "Banking & Finance"
+  },
+  "synthetix": {
+    "label": "Synthetix (SNX)",
+    "figma": "11001:62542",
+    "category": "Cryptocurrencies"
+  },
+  "tech-crunch": {
+    "label": "Tech Crunch",
+    "figma": "11001:63182",
+    "category": "Technology"
+  },
+  "telegram": {
+    "label": "Telegram",
+    "figma": "11001:63044",
+    "category": "Social Media & Messaging"
+  },
+  "tether-usdt": {
+    "label": "Tether USDT",
+    "figma": "11001:62566",
+    "category": "Cryptocurrencies"
+  },
+  "tezos": {
+    "label": "Tezos (XTZ)",
+    "figma": "11001:62545",
+    "category": "Cryptocurrencies"
+  },
+  "thread": {
+    "label": "Thread",
+    "figma": "11001:63047",
+    "category": "Social Media & Messaging"
+  },
+  "tidal": {
+    "label": "Tidal",
+    "figma": "11001:62940",
+    "category": "Music"
+  },
+  "tiktok": {
+    "label": "Tiktok",
+    "figma": "11001:63049",
+    "category": "Social Media & Messaging"
+  },
+  "tinder": {
+    "label": "Tinder",
+    "figma": "11001:63055",
+    "category": "Social Media & Messaging"
+  },
+  "todoist": {
+    "label": "Todoist",
+    "figma": "11001:62434",
+    "category": "Collaboration & Meeting"
+  },
+  "toncoin": {
+    "label": "Toncoin (TON)",
+    "figma": "11001:62621",
+    "category": "Cryptocurrencies"
+  },
+  "trello": {
+    "label": "Trello",
+    "figma": "11001:62437",
+    "category": "Collaboration & Meeting"
+  },
+  "tripadvisor": {
+    "label": "TripAdvisor",
+    "figma": "11001:61868",
+    "category": "Booking & E-commerce"
+  },
+  "tron": {
+    "label": "Tron (TRX)",
+    "figma": "11001:62547",
+    "category": "Cryptocurrencies"
+  },
+  "trustpilot": {
+    "label": "Trustpilot",
+    "figma": "11001:63285",
+    "category": "Other Logos"
+  },
+  "tumblr": {
+    "label": "Tumblr",
+    "figma": "11001:63058",
+    "category": "Social Media & Messaging"
+  },
+  "twitch": {
+    "label": "Twitch",
+    "figma": "11001:63233",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "twitter": {
+    "label": "Twitter",
+    "figma": "11001:63061",
+    "category": "Social Media & Messaging"
+  },
+  "twitter-x": {
+    "label": "Twitter-X",
+    "figma": "11001:63063",
+    "category": "Social Media & Messaging"
+  },
+  "uber": {
+    "label": "Uber",
+    "figma": "11001:61871",
+    "category": "Booking & E-commerce"
+  },
+  "ubuntu": {
+    "label": "Ubuntu",
+    "figma": "11001:62976",
+    "category": "Operating Systems"
+  },
+  "uc": {
+    "label": "UC",
+    "figma": "11001:61928",
+    "category": "Browsers"
+  },
+  "uniswap": {
+    "label": "Uniswap (UNI)",
+    "figma": "11001:62624",
+    "category": "Cryptocurrencies"
+  },
+  "unity": {
+    "label": "Unity",
+    "figma": "11001:62382",
+    "category": "Development"
+  },
+  "unreal-engine": {
+    "label": "Unreal Engine",
+    "figma": "11001:62384",
+    "category": "Development"
+  },
+  "unsplash": {
+    "label": "Unsplash",
+    "figma": "11001:63288",
+    "category": "Other Logos"
+  },
+  "usd-coin": {
+    "label": "USD Coin (USDC)",
+    "figma": "11001:62549",
+    "category": "Cryptocurrencies"
+  },
+  "vechain": {
+    "label": "VeChain (VET)",
+    "figma": "11001:62553",
+    "category": "Cryptocurrencies"
+  },
+  "venmo": {
+    "label": "Venmo",
+    "figma": "11001:62792",
+    "category": "Digital Wallets"
+  },
+  "viber": {
+    "label": "Viber",
+    "figma": "11001:63068",
+    "category": "Social Media & Messaging"
+  },
+  "vimeo": {
+    "label": "Vimeo",
+    "figma": "11001:63235",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "visa": {
+    "label": "Visa",
+    "figma": "11001:61823",
+    "category": "Banking & Finance"
+  },
+  "visual-studio-code": {
+    "label": "Visual Studio Code",
+    "figma": "11001:62390",
+    "category": "Development"
+  },
+  "vivaldi": {
+    "label": "Vivaldi",
+    "figma": "11001:61930",
+    "category": "Browsers"
+  },
+  "vk": {
+    "label": "VK",
+    "figma": "11001:63065",
+    "category": "Social Media & Messaging"
+  },
+  "vs-code": {
+    "label": "VS Code",
+    "figma": "11001:62386",
+    "category": "Development"
+  },
+  "vue": {
+    "label": "Vue",
+    "figma": "11001:62396",
+    "category": "Development"
+  },
+  "walmart-pay": {
+    "label": "Walmart Pay",
+    "figma": "11001:62795",
+    "category": "Digital Wallets"
+  },
+  "webflow": {
+    "label": "Webflow",
+    "figma": "11001:62727",
+    "category": "Design"
+  },
+  "webmoney": {
+    "label": "Webmoney",
+    "figma": "11001:61826",
+    "category": "Banking & Finance"
+  },
+  "wechat": {
+    "label": "WeChat",
+    "figma": "11001:63072",
+    "category": "Social Media & Messaging"
+  },
+  "weebly": {
+    "label": "Weebly",
+    "figma": "11001:63185",
+    "category": "Technology"
+  },
+  "weibo": {
+    "label": "Weibo",
+    "figma": "11001:63074",
+    "category": "Social Media & Messaging"
+  },
+  "western-union": {
+    "label": "Western Union",
+    "figma": "11001:61829",
+    "category": "Banking & Finance"
+  },
+  "whatsapp": {
+    "label": "WhatsApp",
+    "figma": "11001:63079",
+    "category": "Social Media & Messaging"
+  },
+  "windows": {
+    "label": "Windows",
+    "figma": "11001:63187",
+    "category": "Technology"
+  },
+  "wise": {
+    "label": "Wise",
+    "figma": "11001:61833",
+    "category": "Banking & Finance"
+  },
+  "word": {
+    "label": "Word",
+    "figma": "11001:62886",
+    "category": "Microsoft Products"
+  },
+  "wordpress": {
+    "label": "Wordpress",
+    "figma": "11001:62399",
+    "category": "Development"
+  },
+  "workflowy": {
+    "label": "Workflowy",
+    "figma": "11001:62439",
+    "category": "Collaboration & Meeting"
+  },
+  "world-pay": {
+    "label": "World Pay",
+    "figma": "11001:61836",
+    "category": "Banking & Finance"
+  },
+  "xbox": {
+    "label": "Xbox",
+    "figma": "11001:63189",
+    "category": "Technology"
+  },
+  "yahoo": {
+    "label": "Yahoo",
+    "figma": "11001:61937",
+    "category": "Browsers"
+  },
+  "yammer": {
+    "label": "Yammer",
+    "figma": "11001:62894",
+    "category": "Microsoft Products"
+  },
+  "yandex": {
+    "label": "Yandex",
+    "figma": "11001:61934",
+    "category": "Browsers"
+  },
+  "yandex-kassa": {
+    "label": "Yandex Kassa",
+    "figma": "11001:61839",
+    "category": "Banking & Finance"
+  },
+  "yandex-music": {
+    "label": "Yandex Music",
+    "figma": "11001:62942",
+    "category": "Music"
+  },
+  "yearn-finance": {
+    "label": "Yearn.finance (YFI)",
+    "figma": "11001:62557",
+    "category": "Cryptocurrencies"
+  },
+  "youtube": {
+    "label": "Youtube",
+    "figma": "11001:63237",
+    "category": "Video & Movie & TV Streaming"
+  },
+  "youtube-music": {
+    "label": "Youtube Music",
+    "figma": "11001:62945",
+    "category": "Music"
+  },
+  "zapier": {
+    "label": "Zapier",
+    "figma": "11001:63195",
+    "category": "Technology"
+  },
+  "zcash": {
+    "label": "Zcash (ZEC)",
+    "figma": "11001:62562",
+    "category": "Cryptocurrencies"
+  },
+  "zelle": {
+    "label": "Zelle",
+    "figma": "11001:62798",
+    "category": "Digital Wallets"
+  },
+  "zendesk": {
+    "label": "Zendesk",
+    "figma": "11001:63197",
+    "category": "Technology"
+  },
+  "zoom": {
+    "label": "Zoom",
+    "figma": "11001:62451",
+    "category": "Collaboration & Meeting"
+  }
+}

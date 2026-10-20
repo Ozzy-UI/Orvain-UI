@@ -1,0 +1,362 @@
+/* ============================================================
+   ContentDivider — CSS Module
+   Sourced from Figma "New Content Divider [1.0]" (node 5194:3119).
+
+   Figma axes:
+     • Type:         sectionDivider | centerLabelDivider | orbDivider |
+                     leftLabelDivider | solidTextDivider | iconButton |
+                     textButton | groupedIconButtons | groupedTextButtons
+     • Style:        Subtle only — baked into the `.root` defaults (no prop)
+     • Solid/Dashed: pattern = solid | dashed
+     • Show Dash:    trailing line on leftLabelDivider / solidTextDivider
+
+   CSS architecture:
+     - Default-state custom properties live on `.root`.
+     - `.type-X` overrides padding / gap / background vars only.
+     - The line itself is a flex-1 child rendered via `background-image`
+       (linear-gradient for solid, repeating-linear-gradient for dashed).
+     - Type overrides MUST keep equal-or-higher specificity than `.root`
+       (which also sets the same custom-property defaults), so they are
+       plain class selectors — never `:where(...)`. The dashed override
+       targets `.line` and already wins on its own (0-2-0 vs 0-1-0).
+   ============================================================ */
+
+.root {
+  --div-line: var(--orvain-color-border-subtle);          /* divider.color.line — Neutrals/Border/Subtle */
+  --div-label: var(--orvain-color-content-secondary);          /* divider.color.label — Neutrals/Content/Secondary */
+  --div-left-label: var(--orvain-color-content-subtle);          /* divider.color.leftLabel — Neutrals/Content/Muted */
+  --div-solid-bg: var(--orvain-color-overlay-light-x3); /* divider.color.solidBg — Neutrals/Overlays/Light x3 */
+  --div-orb-fill: var(--orvain-color-surface-light);          /* divider.color.orbFill — Neutrals/Surface/Clear */
+  --div-orb-stroke: var(--orvain-color-border-default);          /* divider.color.orbStroke — Neutrals/Border/Default */
+
+  --div-gap:         12px;             /* divider.geometry.gap — Figma --sm */
+  --div-pad-inline:  0;
+  --div-pad-block:   0;
+  --div-bg:          transparent;
+
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--div-gap);
+  padding: var(--div-pad-block) var(--div-pad-inline);
+  background-color: var(--div-bg);
+  box-sizing: border-box;
+}
+
+/* ── Line segment ─────────────────────────────────────────────
+   1px tall, fills remaining width. Rendered via background-image
+   so we can switch solid ↔ dashed without changing the box model.
+   ──────────────────────────────────────────────────────────── */
+.line {
+  flex: 1 1 0;
+  height: 1px;                          /* divider.geometry.lineThickness */
+  min-width: 0;
+  background-color: var(--div-line);
+  background-repeat: repeat-x;
+  background-size: 100% 1px;
+  background-position: center;
+}
+
+/* Dashed: switch to a 2px-on / 2px-off horizontal pattern.
+   Matches Figma stroke-dasharray="2 2" exactly. */
+.pattern-dashed .line {
+  background-color: transparent;
+  background-image: linear-gradient(
+    to right,
+    var(--div-line) 0,
+    var(--div-line) 2px,             /* divider.geometry.dashLength */
+    transparent 2px,
+    transparent 4px                  /* divider.geometry.dashLength + dashGap */
+  );
+  background-size: 4px 1px;
+  /* Anchor the tile at each line's left end (Figma: every line starts with a
+     full dash). `center` put the 2px dashes on half pixels, blurring them
+     over 3px at 1x. */
+  background-position: 0 50%;
+}
+
+/* ── Center label slot ───────────────────────────────────── */
+.centerLabel {
+  flex: 0 0 auto;
+  color: var(--div-label);
+  white-space: nowrap;
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-md-Medium/Font */
+  font-size: 14px;                              /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                             /* TypeScale/Label-md-Medium/Weight */
+  line-height: 20px;                            /* Figma text box 20px (leading 1.4 of 14 rounded) */
+  letter-spacing: -0.21px;                      /* Figma tracking -1.5% of 14 */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Left/solid label slot (Overline) ────────────────────── */
+.leftLabel {
+  flex: 0 0 auto;
+  color: var(--div-left-label);
+  white-space: nowrap;
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Overline-md/Font */
+  font-size: 14px;                              /* TypeScale/Overline-md/Size */
+  font-weight: 500;                             /* TypeScale/Overline-md/Weight */
+  line-height: 1.5;                             /* Figma leading[1.5] */
+  letter-spacing: 0.21px;                       /* Figma tracking 1.5% of 14 */
+  text-transform: uppercase;                    /* Figma uppercase */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Icon button slot ────────────────────────────────────
+   32×32 skeuomorphic button: white surface, 8px radius,
+   0.8px outset shadow that reads as a 1px border in the
+   Figma render. Used by `type=iconButton`.
+   ──────────────────────────────────────────────────────── */
+.iconButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;                                  /* divider.geometry.iconButtonSize */
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;                           /* button.radius.radiusBox */
+  background-color: var(--div-icon-btn-bg, var(--orvain-color-surface-light));
+  box-shadow: 0 0 0 0.8px var(--div-icon-btn-border, var(--orvain-color-border-default)); /* Button/Scale-Primary+Secondary/Effect-Spread · Neutrals/Border/Default */
+  color: var(--div-icon-btn-fg, var(--orvain-color-content-secondary));
+  cursor: pointer;
+  font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.iconButton:hover:not(:disabled) {
+  background-color: var(--div-icon-btn-bg-hover, var(--orvain-color-overlay-light-x2));
+}
+
+.iconButton:active:not(:disabled) {
+  background-color: var(--div-icon-btn-bg-active, var(--orvain-color-overlay-soft));
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: 2px;
+}
+
+/* Sensible default sizing for an inline SVG passed as content. */
+.iconButton > svg {
+  width: 12px;                                  /* Figma Icons size-[12px] */
+  height: 12px;
+  display: block;
+}
+
+/* ── Text button slot ────────────────────────────────────
+   Same skeuomorphic chrome as `.iconButton` but auto-width
+   with 12px horizontal padding. Used by `type=textButton`.
+   ──────────────────────────────────────────────────────── */
+.textButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;                                 /* divider.geometry.textButtonHeight */
+  padding: 2px 12px 0;                          /* Button/Scale-Primary+Secondary/H Padding, +1px top nudge for Satoshi rendering */
+  margin: 0;
+  border: 0;
+  border-radius: 8px;                           /* button.radius.radiusBox */
+  background-color: var(--div-text-btn-bg, var(--orvain-color-surface-light));
+  box-shadow: 0 0 0 0.8px var(--div-text-btn-border, var(--orvain-color-border-default));
+  color: var(--div-text-btn-fg, var(--orvain-color-content-secondary));
+  cursor: pointer;
+  font-family: 'Satoshi', system-ui, sans-serif; /* Font Family/Primary */
+  font-size: 11px;                              /* Button/Typography/Font Size */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 1.5;                             /* Figma leading[1.5] */
+  white-space: nowrap;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.textButton:hover:not(:disabled) {
+  background-color: var(--div-text-btn-bg-hover, var(--orvain-color-overlay-light-x2));
+}
+
+.textButton:active:not(:disabled) {
+  background-color: var(--div-text-btn-bg-active, var(--orvain-color-overlay-soft));
+}
+
+.textButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.textButton:focus-visible {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: 2px;
+}
+
+/* ── Grouped button slot ─────────────────────────────────
+   Figma "Button Group [1.0]": white, 8px-radius, overflow-clip
+   container with a 1px INSIDE stroke (Neutrals/Border/Subtle).
+   Every "Button Group Items [1.0]" cell also carries its own 1px
+   inside stroke, so adjacent cells render a 2px seam exactly as
+   in Figma. Strokes are drawn with inset box-shadows so they never
+   affect layout (Figma inside strokes don't either); the container
+   stroke is an `::after` overlay so it paints above the cells and
+   keeps its rounded corners.
+   ──────────────────────────────────────────────────────── */
+.groupContainer {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: stretch;
+  background-color: var(--orvain-color-surface-light);                    /* Neutrals/Surface/Clear */
+  border-radius: 8px;                           /* radius/8 */
+  overflow: hidden;
+}
+
+.groupContainer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--div-group-border, var(--orvain-color-border-subtle)); /* border/1 · Neutrals/Border/Subtle */
+  pointer-events: none;
+}
+
+.groupButton,
+.groupTextButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  background-color: var(--div-group-btn-bg, var(--orvain-color-surface-light));
+  box-shadow: inset 0 0 0 1px var(--div-group-border, var(--orvain-color-border-subtle)); /* border/1 · Neutrals/Border/Subtle */
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+}
+
+.groupButton:hover:not(:disabled),
+.groupTextButton:hover:not(:disabled) {
+  background-color: var(--div-group-btn-bg-hover, var(--orvain-color-overlay-light-x2));
+}
+
+.groupButton:active:not(:disabled),
+.groupTextButton:active:not(:disabled) {
+  background-color: var(--div-group-btn-bg-active, var(--orvain-color-overlay-soft));
+}
+
+.groupButton:disabled,
+.groupTextButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Keyboard focus: an inset ring, because the container's overflow:hidden
+   clips any outline drawn outside the cell. Raised above its neighbours so
+   the adjacent cell strokes don't paint over it. */
+.groupButton:focus-visible,
+.groupTextButton:focus-visible {
+  outline: none;
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+}
+
+/* Icon cell: 34×34 = 8px padding + 18px icon + 8px padding (Figma p-[8px]). */
+.groupButton {
+  padding: 8px;                                 /* Figma p-[8px] */
+  color: var(--div-group-btn-fg, var(--orvain-color-content-primary));       /* Neutrals/Content/Primary */
+  font: inherit;
+}
+
+/* Inline SVG sizing — descendant selector so a v-html'd wrapper still matches. */
+.groupButton svg {
+  width: 18px;                                  /* Figma Icons size-[18px] */
+  height: 18px;
+  display: block;
+}
+
+/* Text cell: 36px tall = 8px + 20px line-height + 8px (Figma px-16 py-8). */
+.groupTextButton {
+  padding: 8px 16px;                            /* spacing/8 · spacing/16 */
+  color: var(--div-group-txt-fg, var(--orvain-color-content-secondary));      /* Neutrals/Content/Secondary */
+  font-family: 'Satoshi', system-ui, sans-serif; /* Font Family/Primary */
+  font-size: 14px;                              /* Figma text-[14px] */
+  font-weight: 500;                             /* Font Weight/Medium */
+  line-height: 20px;                            /* Figma leading-[20px] */
+  letter-spacing: -0.084px;                     /* Figma tracking -0.6% of 14px */
+  text-align: center;
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Orb slot ────────────────────────────────────────────── */
+.orb {
+  flex: 0 0 auto;
+  width: 14px;                                  /* divider.geometry.orbSize — Figma circle 14px */
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--div-orb-fill);
+  /* Figma draws the 1px stroke INSIDE the 14px circle, so the divider is
+     14px tall and the lines stop 12px (the gap) from the stroke. */
+  border: 1px solid var(--div-orb-stroke);      /* divider.geometry.orbBorderWidth */
+}
+
+/* ────────────────────────────────────────────────────────────
+   Type: layout / padding / background.
+   Every type not listed keeps the `.root` defaults (12px gap,
+   no padding, transparent bg).
+   ──────────────────────────────────────────────────────────── */
+
+.type-sectionDivider {
+  --div-gap: 0;
+}
+
+.type-leftLabelDivider {
+  --div-pad-inline: 8px;                        /* divider.geometry.leftLabelPaddingInline */
+  --div-pad-block:  2px;                        /* divider.geometry.leftLabelPaddingBlock */
+}
+
+.type-solidTextDivider {
+  --div-pad-inline: 16px;                       /* divider.geometry.solidTextPaddingInline */
+  --div-pad-block:  4px;                        /* divider.geometry.solidTextPaddingBlock */
+  --div-bg:         var(--div-solid-bg);
+}
+
+/* ── Motion ──────────────────────────────────────────────
+   Button slots: hover / pressed fills and the inset focus ring fade in
+   quickly, a press lands at once. The free-standing icon and text buttons
+   also scale down while pressed; grouped cells share their strokes and stay
+   put. Nothing moves under reduced motion.
+   ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .iconButton,
+  .textButton,
+  .groupButton,
+  .groupTextButton {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .iconButton:active:not(:disabled),
+  .textButton:active:not(:disabled),
+  .groupButton:active:not(:disabled),
+  .groupTextButton:active:not(:disabled) {
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .iconButton:active:not(:disabled),
+  .textButton:active:not(:disabled) {
+    scale: var(--orvain-motion-press-scale-small);
+  }
+}

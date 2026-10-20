@@ -1,0 +1,449 @@
+/* IconTile — Figma "Key Icons [1.0]" (5270:926).
+ *
+ * A round tile holding one registry glyph. Appearance / intent / size classes
+ * only set custom properties; `.root` and `.icon` read them, so later tile
+ * families (outline, solid, ghost, pill…) slot in as new modifier blocks.
+ * Modifiers are single-class selectors (0-1-0) and never combine, so source
+ * order alone decides; no compound selectors, no :where() needed.
+ */
+
+.root {
+  --icon-tile-size: 62px;              /* Size=2X-Large (64) — drawn 62×62 */
+  --icon-tile-icon-size: 30px;
+  --icon-tile-stroke: 1.5px;           /* Button/Icon/Icon Weight */
+  --icon-tile-bg: var(--orvain-icon-tile-surface-stroke);
+  --icon-tile-fg: var(--orvain-icon-tile-icon-gray);
+  --icon-tile-border-color: var(--orvain-icon-tile-border-stroke);
+  --icon-tile-shadow: var(--orvain-icon-tile-shadow-stroke);
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--icon-tile-size);
+  block-size: var(--icon-tile-size);
+  overflow: clip;
+  border: 1px solid var(--icon-tile-border-color); /* border.1 — Figma inside stroke, does not change the box */
+  border-radius: 999px;                /* radius.999 */
+  background: var(--icon-tile-bg);
+  color: var(--icon-tile-fg);
+  box-shadow: var(--icon-tile-shadow);
+}
+
+/* Glyph: Figma scales the 24-unit vector into the slot but keeps the stroke in
+ * screen pixels (1.5 / 1 / 0.8px by size), so the stroke is non-scaling. */
+.icon {
+  display: block;
+  flex-shrink: 0;
+  inline-size: var(--icon-tile-icon-size);
+  block-size: var(--icon-tile-icon-size);
+  stroke-width: var(--icon-tile-stroke);
+}
+
+.icon * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Appearance (Figma "Style") ─────────────────────────────────────────── */
+.appearanceStroke {
+  --icon-tile-bg: var(--orvain-icon-tile-surface-stroke);
+  --icon-tile-border-color: var(--orvain-icon-tile-border-stroke);
+  --icon-tile-shadow: var(--orvain-icon-tile-shadow-stroke); /* Normal Shadows/Light */
+}
+
+.appearanceLighter {
+  --icon-tile-border-color: transparent;
+  --icon-tile-shadow: none;
+  --icon-tile-bg: var(--icon-tile-tint);
+}
+
+/* ── Intent (Figma "Intent") — glyph colour + Lighter tint ──────────────── */
+.intentGray {
+  --icon-tile-fg: var(--orvain-icon-tile-icon-gray);
+  --icon-tile-tint: var(--orvain-icon-tile-surface-gray);
+}
+
+.intentBrand {
+  --icon-tile-fg: var(--orvain-icon-tile-icon-brand);
+  --icon-tile-tint: var(--orvain-icon-tile-surface-brand);
+}
+
+.intentOrange {
+  --icon-tile-fg: var(--orvain-icon-tile-icon-orange);
+  --icon-tile-tint: var(--orvain-icon-tile-surface-orange);
+}
+
+.intentRed {
+  --icon-tile-fg: var(--orvain-icon-tile-icon-red);
+  --icon-tile-tint: var(--orvain-icon-tile-surface-red);
+}
+
+.intentGreen {
+  --icon-tile-fg: var(--orvain-icon-tile-icon-green);
+  --icon-tile-tint: var(--orvain-icon-tile-surface-green);
+}
+
+.intentYellow {
+  --icon-tile-fg: var(--orvain-icon-tile-icon-yellow);
+  --icon-tile-tint: var(--orvain-icon-tile-surface-yellow);
+}
+
+/* ── Size (Figma "Size"; label value in brackets, drawn box first) ──────── */
+.size2xl {
+  --icon-tile-size: 62px;              /* 2X-Large (64): 16 + 30 + 16 */
+  --icon-tile-icon-size: 30px;
+  --icon-tile-stroke: 1.5px;
+}
+
+.sizeXl {
+  --icon-tile-size: 56px;              /* X-Large (56): 14 + 28 + 14 */
+  --icon-tile-icon-size: 28px;
+  --icon-tile-stroke: 1.5px;
+}
+
+.sizeLg {
+  --icon-tile-size: 48px;              /* Large (48): 12 + 24 + 12 */
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 1.5px;
+}
+
+.sizeMd {
+  --icon-tile-size: 40px;              /* Medium (40): 10 + 20 + 10 */
+  --icon-tile-icon-size: 20px;
+  --icon-tile-stroke: 1px;
+}
+
+.sizeSm {
+  --icon-tile-size: 28px;              /* Small (32): 6 + 16 + 6 — drawn 28×28 */
+  --icon-tile-icon-size: 16px;
+  --icon-tile-stroke: 0.8px;
+}
+
+/* ── Appearance "bare" (Figma Chart Stat Progress Icon [1.0], 7432:62725) ──
+ * Glyph only: no surface, border or shadow, and the box is the glyph slot
+ * (sm → 16, md → 20). Declared after the size blocks so its box size wins
+ * by source order. Glyph strokes keep their own registry stroke widths. */
+.appearanceBare {
+  --icon-tile-bg: transparent;
+  --icon-tile-shadow: none;
+  --icon-tile-size: var(--icon-tile-icon-size);
+
+  border: 0;
+  border-radius: 0;
+}
+
+/* ══ Icon containers ═══════════════════════════════
+ * Figma "Context Menu Icon Container" (7315:30620) and "Mega Menu Icon
+ * Container" (7322:61157). Additive: none of the classes below is applied
+ * unless a new appearance / intent / size / shape value is passed, so the
+ * Key Icons tiles render exactly as before.
+ *
+ * Each intent publishes one palette; each appearance picks from it:
+ *   --icon-tile-fg             glyph on clear surfaces (set by the intents above)
+ *   --icon-tile-tint           Ghost surface (set by the intents above)
+ *   --icon-tile-ghost-fg       glyph on Ghost (defaults to fg)
+ *   --icon-tile-line           Outline / Border stroke
+ *   --icon-tile-line-soft      Ghost + Outline stroke
+ *   --icon-tile-solid          Solid surface
+ *   --icon-tile-on-solid       glyph on Solid
+ *   --icon-tile-solid-line-bg  Solid + Outline surface (defaults to solid)
+ *   --icon-tile-solid-line     Solid + Outline stroke (defaults to line-soft)
+ *   --icon-tile-ring           Fancy 0.8px ring (defaults to solid)
+ *   --icon-tile-white-line     White Fill + Shadow stroke (default none)
+ * The glyph colour goes through --icon-tile-color so an appearance can swap
+ * it without fighting the intent blocks over --icon-tile-fg. */
+.root {
+  --icon-tile-color: initial;
+  --icon-tile-ghost-fg: var(--icon-tile-fg);
+  --icon-tile-line: var(--icon-tile-fg);
+  --icon-tile-line-soft: var(--icon-tile-tint);
+  --icon-tile-solid: var(--icon-tile-fg);
+  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
+  --icon-tile-solid-line-bg: var(--icon-tile-solid);
+  --icon-tile-solid-line: var(--icon-tile-line-soft);
+  --icon-tile-ring: var(--icon-tile-solid);
+  --icon-tile-white-line: transparent;
+
+  color: var(--icon-tile-color, var(--icon-tile-fg));
+}
+
+/* ── Intents (Figma Type / Colors) ──────────────────────────────────────── */
+.intentBrand {
+  --icon-tile-line: var(--orvain-color-brand-border-default);        /* Brand/Border/Default #005cf8 */
+  --icon-tile-line-soft: var(--orvain-icon-tile-line-soft-brand);   /* Figma Brand/Border/Focused #87b3ff: decorative stroke, not a focus ring */
+  --icon-tile-solid: var(--orvain-color-brand-surface-base);       /* Brand/Surface/Base #005cf8 */
+  --icon-tile-on-solid: var(--orvain-color-brand-content-on-solid); /* glyph on the #005cf8 fill stays #fff in dark */
+}
+
+/* Context Menu Type=Grey / Black */
+.intentBlack {
+  --icon-tile-fg: var(--orvain-color-content-primary);             /* #2a2a2a */
+  --icon-tile-tint: var(--orvain-color-overlay-light-x2);          /* rgba(7,7,7,.04) */
+  --icon-tile-line: var(--orvain-color-border-subtle);             /* #f2f2f2 */
+  --icon-tile-line-soft: var(--orvain-color-border-default);       /* #e1e1e1 */
+  --icon-tile-solid: var(--orvain-color-surface-inverse);          /* #070707 */
+  --icon-tile-solid-line-bg: var(--orvain-color-surface-dark);     /* #2a2a2a */
+  --icon-tile-solid-line: var(--orvain-color-border-subtle);       /* #f2f2f2 */
+  --icon-tile-ring: var(--orvain-color-border-strong);             /* #070707 */
+}
+
+/* Context Menu Type=Grey / Light (white glyph, meant for dark surfaces) */
+.intentLight {
+  --icon-tile-fg: var(--orvain-color-content-on-solid);            /* #ffffff */
+  --icon-tile-tint: var(--orvain-color-overlay-light-x2);
+  --icon-tile-line: var(--orvain-color-border-subtle);
+  --icon-tile-line-soft: var(--orvain-color-border-focused);       /* Neutrals/Border/Focused rgba(7,7,7,.2) */
+  --icon-tile-solid: var(--orvain-color-surface-light);                /* #ffffff */
+  --icon-tile-on-solid: var(--orvain-color-content-primary);       /* #2a2a2a */
+  --icon-tile-solid-line-bg: var(--orvain-color-overlay-white);    /* rgba(252,252,252,.24) */
+  --icon-tile-solid-line: var(--orvain-color-border-focused);
+  --icon-tile-ring: var(--orvain-color-border-subtle);
+}
+
+/* Context Menu Type=Success (Figma Success/*; brighter than Key Icons `green`) */
+.intentSuccess {
+  --icon-tile-fg: var(--orvain-color-success-surface-base);         /* Success/Content/Subtle #2ed714 */
+  --icon-tile-tint: var(--orvain-color-success-surface-clear);     /* #f4fef2 */
+  --icon-tile-line: var(--orvain-color-success-border-focused);       /* Success/Border/Default #229a14 */
+  --icon-tile-line-soft: var(--orvain-icon-tile-line-soft-success);  /* #acf79e */
+  --icon-tile-solid: var(--orvain-color-success-surface-base);     /* #2ed714 */
+}
+
+/* Context Menu Type=Warning */
+.intentWarning {
+  --icon-tile-fg: var(--orvain-color-warning-surface-base);        /* #ff9000 */
+  --icon-tile-tint: var(--orvain-color-warning-surface-clear);     /* #fffaf5 */
+  --icon-tile-line: var(--orvain-color-warning-surface-base);
+  --icon-tile-line-soft: var(--orvain-icon-tile-line-soft-warning); /* #ffd19f */
+  --icon-tile-solid: var(--orvain-color-warning-surface-base);     /* #ff9000 */
+}
+
+/* Context Menu Type=Error */
+.intentError {
+  --icon-tile-fg: var(--orvain-color-error-border-focused);           /* #ec0d33 */
+  --icon-tile-tint: var(--orvain-color-error-surface-clear);       /* #fef4f6 */
+  --icon-tile-line: var(--orvain-color-error-border-focused);
+  --icon-tile-line-soft: var(--orvain-icon-tile-line-soft-error);    /* #f8a3b3 */
+  --icon-tile-solid: var(--orvain-color-error-surface-base);       /* #ec0d33 */
+}
+
+/* Mega Menu Colors=Grey/Neutrals */
+.intentNeutral {
+  --icon-tile-fg: var(--orvain-icon-tile-neutral-icon);            /* #8f8f8f */
+  --icon-tile-ghost-fg: var(--orvain-color-content-primary);       /* Ghost draws #2a2a2a */
+  --icon-tile-tint: var(--orvain-color-overlay-light-x2);
+  --icon-tile-line: var(--orvain-color-border-default);            /* #e1e1e1 */
+  --icon-tile-solid: var(--orvain-color-surface-inverse);          /* #070707 */
+  --icon-tile-ring: var(--orvain-color-border-strong);
+  --icon-tile-white-line: var(--orvain-color-border-subtle);       /* #f2f2f2 */
+}
+
+/* ── Appearances (Figma Visual / Style) ─────────────────────────────────── */
+/* Icon Only: the box keeps its size, nothing is drawn behind the glyph. */
+.appearanceIconOnly {
+  --icon-tile-bg: transparent;
+  --icon-tile-border-color: transparent;
+  --icon-tile-shadow: none;
+}
+
+/* Outline (Context Menu) = Border (Mega Menu) */
+.appearanceOutline {
+  --icon-tile-bg: transparent;
+  --icon-tile-border-color: var(--icon-tile-line);
+  --icon-tile-shadow: none;
+}
+
+/* Mega Menu Border + White Fill */
+.appearanceOutlineWhite {
+  --icon-tile-bg: var(--orvain-color-surface-light);
+  --icon-tile-border-color: var(--icon-tile-line);
+  --icon-tile-shadow: none;
+}
+
+/* Mega Menu White Fill + Shadow */
+.appearanceWhiteShadow {
+  --icon-tile-bg: var(--orvain-color-surface-light);
+  --icon-tile-border-color: var(--icon-tile-white-line);
+  --icon-tile-shadow: var(--orvain-icon-tile-shadow-white-fill);
+}
+
+.appearanceGhost {
+  --icon-tile-bg: var(--icon-tile-tint);
+  --icon-tile-border-color: transparent;
+  --icon-tile-shadow: none;
+  --icon-tile-color: var(--icon-tile-ghost-fg);
+}
+
+.appearanceGhostOutline {
+  --icon-tile-bg: var(--icon-tile-tint);
+  --icon-tile-border-color: var(--icon-tile-line-soft);
+  --icon-tile-shadow: none;
+  --icon-tile-color: var(--icon-tile-ghost-fg);
+}
+
+.appearanceSolid {
+  --icon-tile-bg: var(--icon-tile-solid);
+  --icon-tile-border-color: transparent;
+  --icon-tile-shadow: none;
+  --icon-tile-color: var(--icon-tile-on-solid);
+}
+
+.appearanceSolidOutline {
+  --icon-tile-bg: var(--icon-tile-solid-line-bg);
+  --icon-tile-border-color: var(--icon-tile-solid-line);
+  --icon-tile-shadow: none;
+  --icon-tile-color: var(--icon-tile-on-solid);
+}
+
+/* Fancy (Context Menu) = Solid + Shadow (Mega Menu): Skeuomorphic Button
+ * Effects/<intent> - Default (inner highlight, 0.8px intent ring, 4 drops). */
+.appearanceFancy {
+  --icon-tile-bg: var(--icon-tile-solid);
+  --icon-tile-border-color: transparent;
+  --icon-tile-shadow:
+    var(--orvain-icon-tile-shadow-highlight),
+    0 0 0 0.8px var(--icon-tile-ring), /* Button/Scale-Primary+Secondary/Effect-Spread */
+    var(--orvain-icon-tile-shadow-fancy);
+  --icon-tile-color: var(--icon-tile-on-solid);
+}
+
+/* ── Shape (Mega Menu "Pill"; Context Menu tiles are always rounded) ────── */
+.shapeRounded {
+  border-radius: var(--icon-tile-radius, 12px); /* radius.12 */
+}
+
+/* ── Numeric sizes: the Figma size label is the box ───────────────────────
+ * Glyph slot 24 at every size (Mega Menu Icons); stroke and corner radius
+ * step down with the box. --icon-tile-bare-size is the Mega Menu "Default"
+ * box (a bare glyph); --icon-tile-logo-size is the Type=Logos slot. */
+.size60 {
+  --icon-tile-size: 60px;
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 2px;
+  --icon-tile-radius: 12px;            /* radius.12 */
+  --icon-tile-bare-size: 32px;
+  --icon-tile-logo-size: 28px;
+}
+
+.size52 {
+  --icon-tile-size: 52px;
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 1.5px;
+  --icon-tile-radius: 12px;            /* radius.12 */
+  --icon-tile-bare-size: 32px;
+  --icon-tile-logo-size: 28px;
+}
+
+.size48 {
+  --icon-tile-size: 48px;
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 1.5px;
+  --icon-tile-radius: 12px;            /* radius.12 */
+  --icon-tile-bare-size: 28px;
+  --icon-tile-logo-size: 28px;
+}
+
+.size40 {
+  --icon-tile-size: 40px;
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 1.5px;
+  --icon-tile-radius: 12px;            /* radius.12 */
+  --icon-tile-bare-size: 24px;
+  --icon-tile-logo-size: 28px;
+}
+
+.size32 {
+  --icon-tile-size: 32px;
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 1px;
+  --icon-tile-radius: 8px;             /* radius.8 */
+  --icon-tile-bare-size: 24px;
+  --icon-tile-logo-size: 24px;
+}
+
+.size24 {
+  --icon-tile-size: 24px;
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 0.8px;
+  --icon-tile-radius: 4px;             /* radius.4 */
+  --icon-tile-bare-size: 20px;
+  --icon-tile-logo-size: 20px;
+}
+
+/* ── Glyph-slot override (Context Menu Medium 20px / Small 16px) ────────── */
+.iconSize28 {
+  --icon-tile-icon-size: 28px;
+  --icon-tile-stroke: 1.5px;
+}
+
+.iconSize24 {
+  --icon-tile-icon-size: 24px;
+  --icon-tile-stroke: 1.5px;
+}
+
+.iconSize20 {
+  --icon-tile-icon-size: 20px;
+  --icon-tile-stroke: 1.5px;
+}
+
+.iconSize16 {
+  --icon-tile-icon-size: 16px;
+  --icon-tile-stroke: 1px;
+}
+
+/* Mega Menu Style=Default: the box shrinks to Figma's drawn size. Declared
+ * after the size blocks so it wins; named sizes keep the earlier behaviour
+ * (box = glyph slot) because they never set --icon-tile-bare-size. */
+.appearanceBare {
+  --icon-tile-size: var(--icon-tile-bare-size, var(--icon-tile-icon-size));
+}
+
+/* ── Content slot (Mega Menu Type=Logos) ────────────────────────────────── */
+.content {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--icon-tile-logo-size, var(--icon-tile-icon-size));
+  block-size: var(--icon-tile-logo-size, var(--icon-tile-icon-size));
+}
+
+.content > :is(img, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ══ Calendar icon containers ═════════════════════
+ * Calendar Component Icon Container v1 (7384:20787): Type Outline →
+ * `outline-white`, Solid → `solid`, 20px rounded square (6px corners).
+ * v2 (7384:24625): 38px circle, `ghost` on Neutrals/Overlays/Light x2.
+ * Application → intent: Grey/Neutral → `black` (Outline) / `gray` (Solid),
+ * 🔵 Brand → `brand`, 🟣 Brand → `purple`, Success → `green`, Warning →
+ * `orange`, Error → `red`. Only the purple intent and the two sizes are new. */
+.intentPurple {
+  --icon-tile-fg: var(--orvain-icon-tile-purple-icon);        /* 🟣 Brand/Surface/Base #9b49dd */
+  --icon-tile-tint: var(--orvain-icon-tile-purple-tint);       /* 🟣 Brand/Surface/Clear #eae7ed */
+}
+
+.size38 {
+  --icon-tile-size: 38px;              /* v2: 9 + 20 + 9 */
+  --icon-tile-icon-size: 20px;
+  --icon-tile-stroke: 1.25px;          /* see .size20 */
+  --icon-tile-radius: 12px;            /* radius.12 */
+  --icon-tile-bare-size: 20px;
+  --icon-tile-logo-size: 20px;
+}
+
+.size20 {
+  --icon-tile-size: 20px;              /* v1: 4 + 12 + 4 */
+  --icon-tile-icon-size: 12px;
+  /* Figma fills the calendar glyphs; the outlines that replace them read
+   * lighter at 12–20px, so they are drawn 0.25px heavier than the size's
+   * default line (1px), here and in .size38. */
+  --icon-tile-stroke: 1.25px;
+  --icon-tile-radius: 6px;             /* Figma 6, no radius token */
+  --icon-tile-bare-size: 12px;
+  --icon-tile-logo-size: 12px;
+}

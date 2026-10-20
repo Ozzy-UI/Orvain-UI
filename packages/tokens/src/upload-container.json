@@ -1,0 +1,44 @@
+{
+  "uploadContainer": {
+    "geometry": {
+      "radius":             { "value": "24", "type": "dimension", "description": "Figma --lg (24) — outer container border-radius (matches FileUpload family)" },
+      "borderWidth":        { "value": "1",  "type": "dimension", "description": "Figma — 1px border on flat (dashed) variant" },
+      "padding":            { "value": "24", "type": "dimension", "description": "Figma — symmetric container padding (derived: 24+28(icon)+16+20(label)+4+17(caption)+24 = 133, matches flat container height)" },
+      "iconLabelGap":       { "value": "16", "type": "dimension", "description": "Figma --md (16) — vertical gap between upload icon and label row" },
+      "labelCaptionGap":    { "value": "4",  "type": "dimension", "description": "Figma --xxs (4) — vertical gap between label and caption rows" },
+      "iconSize":           { "value": "28", "type": "dimension", "description": "Figma Button/Icon/Icon Size (28) — upload arrow size" },
+      "iconStrokeWidth":    { "value": "1.5", "type": "dimension", "description": "Figma Button/Icon/Icon Weight (1.5) — upload arrow stroke" }
+    },
+    "color": {
+      "flatBg":              { "value": "#fcfcfc",         "type": "color", "description": "Neutrals/Surface/Default — flat variant container background" },
+      "flatBorder":          { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — flat variant dashed border color" },
+      "fancyBg":             { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — fancy variant container background" },
+      "fancyBorder":         { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — fancy variant solid 1px border (matches inner ring of skeu shadow stack)" },
+      "icon":                { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Surface/Base — upload icon color" },
+      "label":               { "value": "#2a2a2a",         "type": "color", "description": "Neutrals/Content/Primary — main label text (\"Click To Upload From Device\")" },
+      "labelAccent":         { "value": "{color.brand.primary.600}",         "type": "color", "description": "Brand/Content/Default — highlighted \"Upload\" word inside the label" },
+      "caption":             { "value": "#8f8f8f",         "type": "color", "description": "Neutrals/Content/Muted — secondary caption (\"(Max. File size: 25 MB)\")" },
+      "hoverOverlay":        { "value": "rgba(7,7,7,0.02)","type": "color", "description": "Composed — subtle hover wash applied on top of the variant background to signal interactivity" },
+      "pressedOverlay":      { "value": "rgba(7,7,7,0.04)","type": "color", "description": "Composed — pressed wash, slightly stronger than hover" }
+    },
+    "shadow": {
+      "fancyDefault":  { "value": "inset 0 1px 2px rgba(255,255,255,0.122), 0 0 0 0.8px #f2f2f2, 0 1.5px 3px rgba(7,7,7,0.078), 0 4px 4px rgba(7,7,7,0.059), 0 12px 6px rgba(7,7,7,0.039), 0 16px 8px rgba(7,7,7,0.020)", "type": "shadow", "description": "Figma Skeuomorphic Button Effects/Clear - Default — exact stop order from get_variable_defs (INNER #FFFFFF1F 0/1/2/0; DROP Neutrals/Border/Subtle 0/0/0/0.8; DROP #07070714 0/1.5/3/0; DROP #0707070F 0/4/4/0; DROP #0707070A 0/12/6/0; DROP #07070705 0/16/8/0)" }
+    },
+    "typography": {
+      "fontFamily":           { "value": "Satoshi", "type": "fontFamily", "description": "Figma Font Family/Primary" },
+      "labelFontSize":        { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size — label text size" },
+      "labelFontWeight":      { "value": "500",     "type": "number", "description": "Figma Label/Medium Medium weight (Medium=500)" },
+      "labelLineHeight":      { "value": "1.4",     "type": "number", "description": "Figma Label/Medium Medium unitless line-height" },
+      "labelLetterSpacing":   { "value": "-1.5",    "type": "dimension", "description": "Figma Label/Medium Medium letter-spacing (px, negative tracking)" },
+      "captionFontSize":      { "value": "12",      "type": "dimension", "description": "Figma TypeScale/Body-xs/Size — caption text size" },
+      "captionFontWeight":    { "value": "400",     "type": "number", "description": "Figma Body/X Small weight (Regular=400)" },
+      "captionLineHeight":    { "value": "1.4",     "type": "number", "description": "Figma Body/X Small unitless line-height" },
+      "captionLetterSpacing": { "value": "0",       "type": "dimension", "description": "Figma Body/X Small letter-spacing (px)" }
+    },
+    "focusRing": {
+      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "type":  "shadow",
+      "description": "Standard Orvain focus ring (white gap + brand-300) on the interactive UploadContainer button"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "banner": {
+    "geometry": {
+      "paddingInline": { "value": "48", "type": "dimension", "description": "Figma Spacing/48 — root padding-inline" },
+      "paddingBlock": { "value": "12", "type": "dimension", "description": "Figma Spacing/12 — root padding-block" },
+      "gap": { "value": "12", "type": "dimension", "description": "Figma Spacing/12 — gap between icon / text / action" },
+      "textGap": { "value": "8", "type": "dimension", "description": "Figma gap-[8px] — gap between title, separator, description" },
+      "iconSize": { "value": "20", "type": "dimension", "description": "Figma Button/Icon/Icon Size — left icon + dismiss icon" },
+      "actionGap": { "value": "8", "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content-Spacing — action label/icon gap" },
+      "actionPadding": { "value": "4", "type": "dimension", "description": "Figma p-[4px] — action button padding" },
+      "actionRadius": { "value": "8", "type": "dimension", "description": "Figma --xs-8 — action button radius" },
+      "dismissInset": { "value": "12", "type": "dimension", "description": "Figma right-[12px] — dismiss icon offset from edge" },
+      "dismissOpacity": { "value": "0.72", "type": "number", "description": "Figma Icons/close group opacity — default (non-hover) dismiss icon" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Stroke appearance — bottom border" }
+    },
+    "typography": {
+      "title": {
+        "fontFamily": { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily", "description": "Figma TypeScale/Label-md-Medium/Font" },
+        "fontSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+        "fontWeight": { "value": "500", "type": "fontWeight", "description": "Figma TypeScale/Label-md-Medium/Weight = Medium" },
+        "lineHeight": { "value": "1.4", "type": "number", "description": "Figma TypeScale/Label-md-Medium — line-height" },
+        "letterSpacing": { "value": "-0.21", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium — tracking (-1.5%)" }
+      },
+      "description": {
+        "fontFamily": { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily", "description": "Figma TypeScale/Label-md-Regular/Font" },
+        "fontSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Regular/Size" },
+        "fontWeight": { "value": "400", "type": "fontWeight", "description": "Figma TypeScale/Label-md-Regular/Weight = Regular" },
+        "lineHeight": { "value": "1.4", "type": "number", "description": "Figma TypeScale/Label-md-Regular — line-height" },
+        "letterSpacing": { "value": "-0.154", "type": "dimension", "description": "Figma TypeScale/Label-md-Regular — tracking (-1.1%)" }
+      },
+      "separator": {
+        "fontFamily": { "value": "'Inter', system-ui, sans-serif", "type": "fontFamily", "description": "Figma Label/Small — the '∙' glyph uses Inter, not Satoshi" },
+        "fontSize": { "value": "14", "type": "dimension", "description": "Figma Label/Small/Size" },
+        "fontWeight": { "value": "500", "type": "fontWeight", "description": "Figma Label/Small/Weight = Medium" },
+        "lineHeight": { "value": "20", "type": "dimension", "description": "Figma Label/Small — line-height (px)" },
+        "letterSpacing": { "value": "-0.084", "type": "dimension", "description": "Figma Label/Small — tracking (-0.6%)" }
+      },
+      "action": {
+        "fontFamily": { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily", "description": "Figma Font Family/Primary" },
+        "fontSize": { "value": "16", "type": "dimension", "description": "Figma Button/Typography/Font Size" },
+        "fontWeight": { "value": "{button.typography.fontWeight}", "type": "fontWeight", "description": "Button label weight (button.typography.fontWeight)" },
+        "lineHeight": { "value": "1.5", "type": "number", "description": "Figma action label — line-height" }
+      }
+    },
+    "color": {
+      "shared": {
+        "neutralText": { "value": "{color.content.primary}", "type": "color", "description": "Neutrals/Content/Primary — text + icon for Light/Lighter/Stroke, every intent" },
+        "strokeSurface": { "value": "{color.surface.light}", "type": "color", "description": "Neutrals/Surface/Clear — Stroke appearance bg" },
+        "strokeBorder": { "value": "{color.border.subtle}", "type": "color", "description": "Neutrals/Border/Subtle — Stroke appearance bottom border" }
+      },
+      "intent": {
+        "error": {
+          "base": { "value": "{color.error.surface.base}", "type": "color", "description": "Error/Surface/Base — Filled bg" },
+          "light": { "value": "{color.error.surface.subtle}", "type": "color", "description": "Error/Surface/Subtle — Light bg" },
+          "lighter": { "value": "{color.error.surface.clear}", "type": "color", "description": "Error/Surface/Clear — Lighter bg" },
+          "onSolid": { "value": "{color.brand.content.onSolid}", "type": "color", "description": "Error/Content/On-solid — Filled text + icon" },
+          "content": { "value": "{color.error.border.focused}", "type": "color", "description": "Error/Content/Default — non-Filled icon" }
+        },
+        "warning": {
+          "base": { "value": "{color.warning.surface.base}", "type": "color", "description": "Warning/Surface/Base — Filled bg" },
+          "light": { "value": "{color.warning.surface.subtle}", "type": "color", "description": "Warning/Surface/Subtle — Light bg" },
+          "lighter": { "value": "{color.warning.surface.clear}", "type": "color", "description": "Warning/Surface/Clear — Lighter bg" },
+          "onSolid": { "value": "{color.brand.content.onSolid}", "type": "color", "description": "Warning/Content/On-solid — Filled text + icon" },
+          "content": { "value": "{color.warning.surface.base}", "type": "color", "description": "Warning/Content/Subtle — non-Filled icon" }
+        },
+        "success": {
+          "base": { "value": "{color.success.surface.hover}", "type": "color", "description": "Success/Surface/Strong — Filled bg" },
+          "light": { "value": "{color.success.surface.subtle}", "type": "color", "description": "Success/Surface/Subtle — Light bg" },
+          "lighter": { "value": "{color.success.surface.clear}", "type": "color", "description": "Success/Surface/Clear — Lighter bg" },
+          "onSolid": { "value": "{color.brand.content.onSolid}", "type": "color", "description": "Success/Content/On-solid — Filled text + icon" },
+          "content": { "value": "{color.success.border.focused}", "type": "color", "description": "Success/Content/Default — non-Filled icon" }
+        },
+        "information": {
+          "base": { "value": "{color.brand.surface.base}", "type": "color", "description": "Brand/Surface/Base — Filled bg" },
+          "light": { "value": "{color.brand.surface.soft}", "type": "color", "description": "Brand/Surface/Soft — Light bg" },
+          "lighter": { "value": "rgba(206,223,255,0.4)", "type": "color", "description": "Figma literal (no named variable) — Lighter bg. Dark: brand tint (themes/dark.json)." },
+          "onSolid": { "value": "{color.brand.content.onSolid}", "type": "color", "description": "Brand/Content/On-solid — Filled text + icon" },
+          "content": { "value": "{color.brand.content.default}", "type": "color", "description": "Brand/Content/Default — non-Filled icon" }
+        },
+        "feature": {
+          "base": { "value": "{color.surface.strong}", "type": "color", "description": "Neutrals/Surface/Strong — Filled bg" },
+          "light": { "value": "{color.surface.disabled}", "type": "color", "description": "Neutrals/Surface/Disabled — Light bg" },
+          "lighter": { "value": "{color.surface.default}", "type": "color", "description": "Neutrals/Surface/Default — Lighter bg" },
+          "onSolid": { "value": "{color.content.onSolid}", "type": "color", "description": "Neutrals/Content/On-solid — Filled text + icon" },
+          "content": { "value": "{color.content.primary}", "type": "color", "description": "Neutrals/Content/Primary — non-Filled icon (Feature has no hue)" }
+        }
+      }
+    }
+  }
+}

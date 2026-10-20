@@ -1,0 +1,489 @@
+/* ============================================================
+   Badge — CSS Module
+   Sourced from Figma "Badges [1.0]" (4885:45176).
+
+   Variant axes (Figma):
+     • intent:     black | brand | neutral | success | warning | error | disabled
+     • appearance: fill | tint | tintOutline | lighter | lighterOutline
+                   outlineColored | outlineColoredIcon | soft
+     • size:       xs (24, 12px label) | sm (24) | md (26) | lg (32)
+     • pill:       false (radius 4) | true (radius 256)
+     • leading:    none | icon (14) | dot (3.5) | dotV2 (5.5 incl. ring) — left slot
+     • trailing:   none | icon (14)                       — right slot
+     • iconOnly:   square 26×26 (no label)
+     • numberOnly: square 26×26 with numeric label (grows for 3+ chars)
+
+   CSS architecture:
+     - Defaults declared via custom properties on .root.
+     - Intent classes set the COLOR PALETTE (--bdg-c-base, --bdg-c-subtle, …).
+     - Appearance classes pick ROLES from the palette into --bdg-bg /
+       --bdg-border / --bdg-text / --bdg-icon.
+     - State + slot modifiers tweak --bdg-pl / --bdg-pr / --bdg-py only.
+     - Intent classes (.intentDisabled etc.) and appearance classes share
+       specificity 0-1-0; placing .intentDisabled AFTER all .appXxx rules
+       in source order lets it win without !important.
+   ============================================================ */
+
+.root {
+  /* ── Geometry vars ── */
+  --bdg-h:           26px;                  /* badge.geometry.height */
+  --bdg-radius:      4px;                   /* badge.geometry.radius */
+  --bdg-pl:          8px;                   /* badge.geometry.paddingInlineEqual */
+  --bdg-pr:          8px;                   /* badge.geometry.paddingInlineEqual */
+  --bdg-py:          0;
+  --bdg-gap:         0;                     /* badge.geometry.gap (set when slot is present) */
+  --bdg-border-w:    0;                     /* badge.geometry.borderWidth (set on Outline*) */
+  --bdg-icon-size:   14px;                  /* badge.geometry.iconSize */
+  --bdg-dot-size:    3.5px;                 /* badge.geometry.dotSize */
+
+  /* ── Intent palette (defaults = brand). Intent classes override these. ── */
+  --bdg-c-base: var(--orvain-color-brand-surface-base);          /* brand/surface/base */
+  --bdg-c-subtle: var(--orvain-color-brand-surface-subtle);          /* brand/surface/subtle */
+  --bdg-c-clear:          var(--orvain-color-brand-surface-clear, #ebf2ff);          /* brand/surface/clear */
+  --bdg-c-border-subtle: var(--orvain-color-brand-border-subtle);          /* brand/border/subtle */
+  --bdg-c-border-focused: var(--orvain-color-brand-border-soft);          /* brand/border/focused (not the focus-ring blue) */
+  --bdg-c-content: var(--orvain-color-brand-content-on-tint);          /* brand/content/default, darkened for 4.5:1 on its tints */
+  --bdg-c-on-solid: var(--orvain-color-brand-content-on-solid);          /* brand/content/on-solid */
+  --bdg-c-soft:           var(--orvain-badge-color-soft-brand-surface);  /* badge.color.soft.brand.surface */
+  --bdg-c-soft-content:   var(--orvain-badge-color-soft-brand-content);  /* badge.color.soft.brand.content */
+  --bdg-c-dot:            var(--bdg-c-content);        /* dot on non-Fill appearances */
+  --bdg-c-dot-ring:       var(--bdg-c-border-focused); /* Dot v2 ring — intent Border/Focused */
+
+  /* NOTE: --bdg-bg / --bdg-border / --bdg-text / --bdg-icon are intentionally
+     NOT set on .root. The appearance class (always applied) is the SOLE
+     source of these resolved roles, so appearance overrides won't lose to
+     .root specificity. The intentDisabled class then re-overrides them
+     because it appears later in source order. */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  height: var(--bdg-h);
+  padding: var(--bdg-py) var(--bdg-pr) var(--bdg-py) var(--bdg-pl);
+  gap: var(--bdg-gap);
+  border-radius: var(--bdg-radius);
+  border: var(--bdg-border-w) solid var(--bdg-border);
+  background-color: var(--bdg-bg);
+  color: var(--bdg-text);
+  box-sizing: border-box;
+  user-select: none;
+
+  font-family: 'Satoshi', system-ui, sans-serif; /* badge.typography.fontFamily */
+  font-size:      14px;                          /* badge.typography.fontSize */
+  font-weight:    500;                           /* badge.typography.fontWeight */
+  line-height:    12px;                          /* badge.typography.lineHeight */
+  letter-spacing: 0.28px;                        /* badge.typography.letterSpacing */
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Numeric labels render uppercase per Figma "Number Only" variant. ── */
+.numeric {
+}
+
+/* ── Pill (Pill=Yes) ───────────────────────────────────────── */
+.pill { --bdg-radius: 256px; --bdg-pl: 12px; --bdg-pr: 12px; }   /* badge.geometry.radiusPill / paddingInlinePill */
+
+/* ── Leading slot (Left Icon / With Dot / With Dot v2) ───── */
+.hasLeading { --bdg-pl: 4px; --bdg-gap: 4px; }                    /* badge.geometry.paddingInlineIcon / gap */
+.hasLeading.pill { --bdg-pl: 5px; }                               /* badge.geometry.paddingInlineIconPill */
+
+/* ── Trailing slot (Right Icon) ──────────────────────────── */
+.hasTrailing { --bdg-pr: 4px; --bdg-gap: 4px; }                   /* badge.geometry.paddingInlineIcon / gap */
+.hasTrailing.pill { --bdg-pr: 5px; }                              /* badge.geometry.paddingInlineIconPill */
+
+/* ── Icon-only / Number-only / Empty: square frame ──────── */
+.square {
+  width: var(--bdg-h);
+  /* 8px equal padding still applies horizontally — same as Figma "Icon Only" / "Number Only" / "Empty". */
+  --bdg-pl: 8px;
+  --bdg-pr: 8px;
+  --bdg-gap: 0;
+}
+.square.pill { --bdg-pl: 12px; --bdg-pr: 12px; }
+
+/* ── Outline + Coloured Contents / Icon: 1px border INSIDE the box ──
+   Figma measures 9 / 5 px from the outer edge, i.e. the regular 8 / 4
+   padding + the 1px stroke, so the padding vars are left untouched.
+   Pills keep 12 / 5 + stroke (13 / 6 outer), as in Figma. */
+.outlineBorder {
+  --bdg-border-w: 1px;                                            /* badge.geometry.borderWidth */
+  --bdg-py:       1px;                                            /* badge.geometry.paddingBlockBordered */
+}
+
+/* ── Tint + Outline / Lighter + Outline: 1px stroke OUTSIDE the box ──
+   Figma draws these strokes outside the 26px frame (58×26 box, 60×28
+   visible), so they get a ring instead of the .outlineBorder border and
+   keep the plain appearances' box and padding. */
+.appTintOutline,
+.appLighterOutline {
+  box-shadow: 0 0 0 1px var(--bdg-border);
+}
+
+/* ───────────────────────────────────────────────────────────
+   Intent palettes — set the per-intent CSS-var palette.
+   ─────────────────────────────────────────────────────────── */
+.intentBlack {
+  --bdg-c-base: var(--orvain-color-surface-dark);          /* neutrals/surface/dark */
+  --bdg-c-subtle: var(--orvain-color-overlay-soft); /* neutrals/overlays/soft */
+  --bdg-c-clear: var(--orvain-color-surface-subtle);          /* neutrals/surface/subtle */
+  --bdg-c-border-subtle: var(--orvain-color-border-soft);          /* neutrals/border/soft */
+  --bdg-c-border-focused: var(--orvain-color-border-default);          /* neutrals/border/default */
+  --bdg-c-content: var(--orvain-color-content-primary);          /* neutrals/content/primary */
+  --bdg-c-on-solid: var(--orvain-color-content-on-solid);          /* neutrals/content/on-solid */
+  --bdg-c-dot: var(--orvain-color-surface-strong);          /* neutrals/surface/strong */
+  --bdg-c-dot-ring: var(--orvain-color-border-subtle);          /* neutrals/surface/subtle */
+  --bdg-c-soft: var(--orvain-badge-color-soft-black-surface);          /* badge.color.soft.black.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-black-content);  /* badge.color.soft.black.content */
+}
+.intentNeutral {
+  --bdg-c-base:           var(--orvain-color-content-subtle);          /* neutrals/surface/muted */
+  --bdg-c-subtle: var(--orvain-color-overlay-light-x2); /* neutrals/overlays/light x2 */
+  --bdg-c-clear: var(--orvain-color-surface-default);          /* neutrals/surface/default */
+  --bdg-c-border-subtle: var(--orvain-color-border-soft);          /* neutrals/border/soft */
+  --bdg-c-border-focused: var(--orvain-color-border-default);          /* neutrals/border/default */
+  --bdg-c-content: var(--orvain-color-content-secondary);          /* neutrals/content/secondary */
+  --bdg-c-on-solid: var(--orvain-color-content-on-solid);
+  --bdg-c-dot: var(--orvain-color-surface-strong);          /* neutrals/surface/strong */
+  --bdg-c-dot-ring: var(--orvain-color-border-subtle);          /* neutrals/surface/subtle */
+  --bdg-c-soft: var(--orvain-badge-color-soft-neutral-surface);          /* badge.color.soft.neutral.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-neutral-content);  /* badge.color.soft.neutral.content */
+}
+.intentBrand {
+  --bdg-c-base: var(--orvain-color-brand-surface-base);          /* brand/surface/base */
+  --bdg-c-subtle: var(--orvain-color-brand-surface-subtle);          /* brand/surface/subtle */
+  --bdg-c-clear:          var(--orvain-color-brand-surface-clear, #ebf2ff);          /* brand/surface/clear */
+  --bdg-c-border-subtle: var(--orvain-color-brand-border-subtle);          /* brand/border/subtle */
+  --bdg-c-border-focused: var(--orvain-color-brand-border-soft);          /* brand/border/focused (not the focus-ring blue) */
+  --bdg-c-content: var(--orvain-color-brand-content-on-tint);          /* brand/content/default, darkened for 4.5:1 on its tints */
+  --bdg-c-on-solid: var(--orvain-color-brand-content-on-solid);
+  --bdg-c-soft: var(--orvain-badge-color-soft-brand-surface);          /* badge.color.soft.brand.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-brand-content);  /* badge.color.soft.brand.content */
+}
+.intentSuccess {
+  --bdg-c-base: var(--orvain-color-success-surface-base);          /* success/surface/base */
+  --bdg-c-subtle: var(--orvain-color-success-surface-subtle);          /* success/surface/subtle */
+  --bdg-c-clear: var(--orvain-color-success-surface-clear);          /* success/surface/clear */
+  --bdg-c-border-subtle: var(--orvain-color-success-border-subtle);          /* success/border/subtle */
+  --bdg-c-border-focused: var(--orvain-color-success-border-soft);          /* success/border/focused */
+  --bdg-c-content: var(--orvain-color-success-content-on-tint);          /* success/content/default, darkened for 4.5:1 on its tints */
+  --bdg-c-on-solid: var(--orvain-color-content-on-bright); /* white is under 3:1 on Success/Surface/Base */
+  --bdg-c-soft: var(--orvain-badge-color-soft-success-surface);          /* badge.color.soft.success.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-success-content);  /* badge.color.soft.success.content */
+}
+.intentWarning {
+  --bdg-c-base: var(--orvain-color-warning-surface-base);          /* warning/surface/base */
+  --bdg-c-subtle: var(--orvain-color-warning-surface-subtle);          /* warning/surface/subtle */
+  --bdg-c-clear: var(--orvain-color-warning-surface-clear);          /* warning/surface/clear */
+  --bdg-c-border-subtle: var(--orvain-color-warning-border-subtle);          /* warning/border/subtle */
+  --bdg-c-border-focused: var(--orvain-color-warning-border-soft);          /* warning/border/focused */
+  --bdg-c-content: var(--orvain-color-warning-content-on-tint);          /* warning/content/default, darkened for 4.5:1 on its tints */
+  --bdg-c-on-solid: var(--orvain-color-content-on-bright); /* white is under 3:1 on Warning/Surface/Base */
+  --bdg-c-soft: var(--orvain-badge-color-soft-warning-surface);          /* badge.color.soft.warning.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-warning-content);  /* badge.color.soft.warning.content */
+}
+.intentError {
+  --bdg-c-base: var(--orvain-color-error-surface-solid);          /* error/surface/base, darkened for the white label */
+  --bdg-c-subtle: var(--orvain-color-error-surface-subtle);          /* error/surface/subtle */
+  --bdg-c-clear: var(--orvain-color-error-surface-clear);          /* error/surface/clear */
+  --bdg-c-border-subtle: var(--orvain-color-error-border-subtle);          /* error/border/subtle */
+  --bdg-c-border-focused: var(--orvain-color-error-border-soft);          /* error/border/focused */
+  --bdg-c-content: var(--orvain-color-error-content-on-tint);          /* error/content/default, darkened for 4.5:1 on its tints */
+  --bdg-c-on-solid: var(--orvain-color-brand-content-on-solid);
+  --bdg-c-soft: var(--orvain-badge-color-soft-error-surface);          /* badge.color.soft.error.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-error-content);  /* badge.color.soft.error.content */
+}
+.intentPurple {
+  /* Website match (wm-foundation): orvain.dev purple badges ("GPT-5.2", table tags). Not in Figma. */
+  --bdg-c-base: var(--orvain-color-purple-surface-base);          /* purple/surface/base */
+  --bdg-c-subtle: var(--orvain-color-purple-surface-subtle);      /* purple/surface/subtle */
+  --bdg-c-clear: var(--orvain-color-purple-surface-clear);        /* purple/surface/clear */
+  --bdg-c-border-subtle: var(--orvain-color-purple-border-subtle); /* purple/border/subtle */
+  --bdg-c-border-focused: var(--orvain-color-purple-border-soft);  /* purple/border/soft */
+  --bdg-c-content: var(--orvain-color-purple-content-default);     /* purple/content/default */
+  --bdg-c-on-solid: var(--orvain-color-purple-content-on-solid);
+  --bdg-c-soft: var(--orvain-badge-color-soft-purple-surface);          /* badge.color.soft.purple.surface */
+  --bdg-c-soft-content: var(--orvain-badge-color-soft-purple-content);  /* badge.color.soft.purple.content */
+}
+
+/* ───────────────────────────────────────────────────────────
+   Appearance roles — pick from the palette.
+   `appFill` is the default, but kept explicit for parity with
+   the data-appearance attribute used in audits.
+   ─────────────────────────────────────────────────────────── */
+.appFill {
+  --bdg-bg:     var(--bdg-c-base);
+  --bdg-border: transparent;
+  --bdg-text:   var(--bdg-c-on-solid);
+  --bdg-icon:   var(--bdg-c-on-solid);
+  --bdg-dot:    var(--bdg-c-on-solid);
+}
+.appTint {
+  --bdg-bg:     var(--bdg-c-subtle);
+  --bdg-border: transparent;
+  --bdg-text:   var(--bdg-c-content);
+  --bdg-icon:   var(--bdg-c-content);
+}
+.appTintOutline {
+  --bdg-bg:     var(--bdg-c-subtle);
+  --bdg-border: var(--bdg-c-border-subtle);
+  --bdg-text:   var(--bdg-c-content);
+  --bdg-icon:   var(--bdg-c-content);
+}
+.appLighter {
+  --bdg-bg:     var(--bdg-c-clear);
+  --bdg-border: transparent;
+  --bdg-text:   var(--bdg-c-content);
+  --bdg-icon:   var(--bdg-c-content);
+}
+.appLighterOutline {
+  --bdg-bg:     var(--bdg-c-clear);
+  --bdg-border: var(--bdg-c-border-focused);
+  --bdg-text:   var(--bdg-c-content);
+  --bdg-icon:   var(--bdg-c-content);
+}
+.appOutlineColored {
+  /* "Outline + Colored Contents" — both text and icon take the intent colour. */
+  --bdg-bg: var(--orvain-color-surface-light);                    /* neutrals/surface/clear */
+  --bdg-border: var(--orvain-color-border-default);                    /* neutrals/border/default */
+  --bdg-text:   var(--bdg-c-content);
+  --bdg-icon:   var(--bdg-c-content);
+}
+.appOutlineColoredIcon {
+  /* "Outline + Colored Icon" — text stays neutral, only the icon is coloured. */
+  --bdg-bg: var(--orvain-color-surface-light);                    /* neutrals/surface/clear */
+  --bdg-border: var(--orvain-color-border-default);                    /* neutrals/border/default */
+  --bdg-text: var(--orvain-color-content-primary);                    /* neutrals/content/primary */
+  --bdg-icon:   var(--bdg-c-content);
+}
+
+/* Soft — pale intent fill with a darker label, for dense status chips and
+   stat deltas. Code-only (not on the Figma Badge page); every label passes
+   4.5:1 at 12px on its fill (values in badge.color.soft.*). */
+.appSoft {
+  --bdg-bg:     var(--bdg-c-soft);
+  --bdg-border: transparent;
+  --bdg-text:   var(--bdg-c-soft-content);
+  --bdg-icon:   var(--bdg-c-soft-content);
+}
+
+/* "On image" appearances — Figma Card page (7006:32851) badges over photos
+   and in card footers (Spicy Choice, Prime Pick, Guest Favorite, Hourly…).
+   Not drawn on the Badge page; values from the Card-page instances. */
+.appClear {
+  /* Neutrals/Surface/Clear, no stroke; label Neutrals/Content/Primary,
+     icon in the intent's Surface/Base (Warning → #FF9000 star). */
+  --bdg-bg:     var(--orvain-badge-color-shared-surface-clear, #ffffff);
+  --bdg-border: transparent;
+  --bdg-text:   var(--orvain-badge-color-shared-content-primary, #2a2a2a);
+  --bdg-icon:   var(--bdg-c-base);
+}
+.appOverlay {
+  /* Neutrals/Overlays/White (translucent) with On-solid label + icon. */
+  --bdg-bg:     var(--orvain-color-overlay-white, rgba(252, 252, 252, 0.24));
+  --bdg-border: transparent;
+  --bdg-text:   var(--orvain-color-content-on-solid, #ffffff);
+  --bdg-icon:   var(--orvain-color-content-on-solid, #ffffff);
+}
+
+/* ───────────────────────────────────────────────────────────
+   Disabled intent — flat surface/content for EVERY appearance.
+   Border varies by appearance: only Lighter+Outline shows the
+   raised #e1e1e1 stroke; Outline*+Tint+Outline use the flat
+   #f2f2f2 disabled border per Figma.
+   ─────────────────────────────────────────────────────────── */
+.intentDisabled {
+  --bdg-bg: var(--orvain-color-surface-subtle);                    /* neutrals/surface/disabled */
+  --bdg-text: var(--orvain-color-content-disabled);                    /* neutrals/content/disabled */
+  --bdg-icon: var(--orvain-color-content-disabled);
+  --bdg-dot:    var(--orvain-color-content-disabled);
+  --bdg-border: transparent;
+}
+.intentDisabled.appTintOutline,
+.intentDisabled.appOutlineColored,
+.intentDisabled.appOutlineColoredIcon {
+  --bdg-border: var(--orvain-color-border-subtle);                    /* neutrals/border/disabled */
+}
+.intentDisabled.appLighterOutline {
+  --bdg-border: var(--orvain-color-border-default);                    /* neutrals/border/default — Figma keeps the visible stroke */
+}
+
+/* ── Size lg — Figma Badges [1.0] 32px mode (Card page) ──────
+   Height 32, Label/Large Medium 16/1.4/-1.5%, gap 8, 16px icon,
+   12px label-side / 6px icon-side padding. Figma only draws the
+   pill at this size; the square-corner badge reuses the same paddings. */
+.sizeLg {
+  --bdg-h:         calc(var(--orvain-badge-geometry-lg-height, 32) * 1px);
+  --bdg-pl:        calc(var(--orvain-badge-geometry-lg-padding-inline-pill, 12) * 1px);
+  --bdg-pr:        calc(var(--orvain-badge-geometry-lg-padding-inline-pill, 12) * 1px);
+  --bdg-icon-size: calc(var(--orvain-badge-geometry-lg-icon-size, 16) * 1px);
+  font-size:       calc(var(--orvain-badge-geometry-lg-font-size, 16) * 1px);
+  line-height:     var(--orvain-badge-geometry-lg-line-height, 1.4);
+  letter-spacing:  calc(var(--orvain-badge-geometry-lg-letter-spacing, -0.24) * 1px);
+}
+.sizeLg.hasLeading {
+  --bdg-pl:  calc(var(--orvain-badge-geometry-lg-padding-inline-icon-pill, 6) * 1px);
+  --bdg-gap: calc(var(--orvain-badge-geometry-lg-gap, 8) * 1px);
+}
+.sizeLg.hasTrailing {
+  --bdg-pr:  calc(var(--orvain-badge-geometry-lg-padding-inline-icon-pill, 6) * 1px);
+  --bdg-gap: calc(var(--orvain-badge-geometry-lg-gap, 8) * 1px);
+}
+.sizeLg.square { --bdg-pl: 8px; --bdg-pr: 8px; --bdg-gap: 0; }
+/* Figma's 16px icon frame hugs its glyph (the 14-wide star), so the slot
+   is 16 tall and as wide as the icon. */
+.sizeLg .leading,
+.sizeLg .trailing { width: auto; min-width: 0; }
+
+/* ── Size sm — Figma Badges [1.0] 24px mode (Flight Info card status) ──
+   Height 24, Label/Large Medium 16/1.4/-1.5%, 10px pill padding, gap 4.
+   Icon slot and icon-side padding are not drawn at this size and keep md's. */
+.sizeSm {
+  --bdg-h:   calc(var(--orvain-badge-geometry-sm-height, 24) * 1px);
+  --bdg-pl:  calc(var(--orvain-badge-geometry-sm-padding-inline-pill, 10) * 1px);
+  --bdg-pr:  calc(var(--orvain-badge-geometry-sm-padding-inline-pill, 10) * 1px);
+  font-size:      calc(var(--orvain-badge-geometry-lg-font-size, 16) * 1px);
+  line-height:    var(--orvain-badge-geometry-lg-line-height, 1.4);
+  letter-spacing: calc(var(--orvain-badge-geometry-lg-letter-spacing, -0.24) * 1px);
+}
+.sizeSm.hasLeading.pill { --bdg-pl: 5px; }
+.sizeSm.hasTrailing.pill { --bdg-pr: 5px; }
+.sizeSm.hasLeading:not(.pill) { --bdg-pl: 4px; }
+.sizeSm.hasTrailing:not(.pill) { --bdg-pr: 4px; }
+.sizeSm.square { --bdg-pl: 8px; --bdg-pr: 8px; }
+
+/* ── Size xs — compact 24px badge with a 12px label ──────────
+   Code-only step for dense layouts (stat deltas, status chips in lists).
+   md's geometry scaled down: 6 / 8 (pill) label-side padding, 4 icon-side,
+   4 gap, 12px icon slot. */
+.sizeXs {
+  --bdg-h:         calc(var(--orvain-badge-geometry-xs-height, 24) * 1px);
+  --bdg-pl:        calc(var(--orvain-badge-geometry-xs-padding-inline, 6) * 1px);
+  --bdg-pr:        calc(var(--orvain-badge-geometry-xs-padding-inline, 6) * 1px);
+  --bdg-icon-size: calc(var(--orvain-badge-geometry-xs-icon-size, 12) * 1px);
+  font-size:       calc(var(--orvain-badge-geometry-xs-font-size, 12) * 1px);
+  line-height:     var(--orvain-badge-geometry-xs-line-height, 1.4);
+  letter-spacing:  calc(var(--orvain-badge-geometry-xs-letter-spacing, 0) * 1px);
+}
+.sizeXs.pill {
+  --bdg-pl: calc(var(--orvain-badge-geometry-xs-padding-inline-pill, 8) * 1px);
+  --bdg-pr: calc(var(--orvain-badge-geometry-xs-padding-inline-pill, 8) * 1px);
+}
+.sizeXs.hasLeading {
+  --bdg-pl:  calc(var(--orvain-badge-geometry-xs-padding-inline-icon, 4) * 1px);
+  --bdg-gap: calc(var(--orvain-badge-geometry-xs-gap, 4) * 1px);
+}
+.sizeXs.hasTrailing {
+  --bdg-pr:  calc(var(--orvain-badge-geometry-xs-padding-inline-icon, 4) * 1px);
+  --bdg-gap: calc(var(--orvain-badge-geometry-xs-gap, 4) * 1px);
+}
+.sizeXs.square {
+  --bdg-pl: calc(var(--orvain-badge-geometry-xs-padding-inline, 6) * 1px);
+  --bdg-pr: calc(var(--orvain-badge-geometry-xs-padding-inline, 6) * 1px);
+  --bdg-gap: 0;
+}
+
+.sizeLg .label,
+.sizeSm .label,
+.sizeXs .label { transform: none; } /* 1.4 line-height centres the glyphs; no optical nudge */
+
+/* ── Slots ──────────────────────────────────────────────── */
+.leading,
+.trailing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--bdg-icon-size);
+  height: var(--bdg-icon-size);
+  color: var(--bdg-icon);
+  line-height: 0;
+}
+
+.leading > *,
+.trailing > * {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Icon stroke: the shared `Icon` set hard-codes stroke-width="2" on the
+   check-badge paths in its 24px viewBox, so it draws at 1.17px inside this
+   14px slot instead of Figma's 1px. Force the geometric stroke back to 1px
+   and stop it scaling with the slot. */
+.leading svg *,
+.trailing svg * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+
+/* The card star is an outline standing in for the one Figma fills; it reads
+   light at 14px, so it draws 0.25px heavier. */
+.leading svg[data-icon-name='card-star'] *,
+.trailing svg[data-icon-name='card-star'] * {
+  stroke-width: 1.25px;
+}
+
+/* Dot (With Dot / With Dot v2) — coloured ellipse rendered inside the icon slot.
+   Fill → on-solid; other appearances → the intent content colour, except
+   Black / Neutral (Neutrals/Surface/Strong #4c4c4c); Disabled → #cbcbcb. */
+.dot {
+  /* Chromium snaps a background box to whole device pixels, so a 3.5px box
+     paints ~4.1px wide. Lay it out as a whole-pixel box and scale it down —
+     transforms don't snap — with -0.25px margins so the layout width stays
+     3.5px and the label doesn't move. */
+  width: 4px;
+  height: 4px;
+  margin: 0 -0.25px;
+  transform: scale(0.875);                  /* 3.5px */
+  border-radius: 50%;
+  background-color: var(--bdg-dot, var(--bdg-c-dot));
+  box-sizing: border-box;
+}
+/* Dot v2 — Figma 4.5px dot with a centred 1px stroke in the intent's
+   Border/Focused colour = 5.5px outer. Disabled is a plain 3.5px dot.
+   Same whole-pixel snap fix as .dot above. */
+.dotV2 {
+  --bdg-dot-size: 5.5px;                    /* badge.geometry.dotSizeV2 */
+  width: 6px;
+  height: 6px;
+  margin: 0 -0.25px;
+  transform: scale(0.916667);               /* 5.5px */
+  border: 1px solid var(--bdg-c-dot-ring);
+}
+.intentDisabled .dotV2 {
+  --bdg-dot-size: 3.5px;
+  width: 4px;
+  height: 4px;
+  transform: scale(0.875);                  /* 3.5px, no ring */
+  border: 0;
+}
+
+.label {
+  display: inline-block;
+  color: inherit;
+  /* Optical vertical-centering fix: Satoshi's font-metrics ascent (14px at this
+     size) is much larger than its descent (3px), but the 12px line-height
+     (badge.typography.lineHeight, matches Figma) compresses both by an equal
+     absolute amount — so the baseline ends up only ~0.5px from the line box's
+     bottom edge vs ~11.5px from its top, which visibly pushes the glyphs
+     toward the top of the badge no matter how the row is flex-centered.
+     Nudge the rendered line down by that measured asymmetry so the label
+     lands on the same visual center as the leading/trailing icon slots. */
+  transform: translateY(-0.5px);
+}
+
+/* ── Number Only: grow for 3+ characters instead of spilling out ──
+   Code-only (Figma draws single digits). 1–2 digits keep the 26×26
+   square; "99+" widens. 6px inline padding on square and pill alike so
+   both grow the same way. Kept last so it beats .square.pill /
+   .outlineBorder.pill (same specificity). */
+.numeric.square {
+  width: auto;
+  min-width: var(--bdg-h);
+  --bdg-pl: 6px;
+  --bdg-pr: 6px;
+}

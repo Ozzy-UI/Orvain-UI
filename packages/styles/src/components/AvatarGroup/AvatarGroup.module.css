@@ -1,0 +1,127 @@
+/* ============================================================
+   AvatarGroup — CSS Module
+   Sourced from Figma "Avatar Group [1.0]" (4906:23690).
+
+   Layout:
+   - Inline-flex row, items-center, no gap.
+   - Each avatar gets `margin-right: -<overlap>` so the next sibling
+     (avatar or counter) is pulled over it. The last child adds no
+     negative margin, so the box hugs the last avatar (Figma hug width).
+   - The "More" counter is a flat #fcfcfc disc sized at
+     `avatar size + 4 px` (2px ring each side), Satoshi-Bold label.
+
+   Sizing — one token row per Figma "Size" (24 … 100):
+   - `data-size` on the root (the `size` prop) picks the row.
+   - Without it, a responsive fallback (40 / 48 / 56 at the Figma
+     breakpoints) drives counter/overlap and the slotted avatars alike.
+   - Data-driven avatars also receive the group `size` as their own
+     `size` prop. The group additionally drives the Avatar's --avatar-*
+     variables (size, text, ring, badge frames) on every slotted avatar
+     (`.item > [class]`), so children and the responsive fallback follow
+     the group size even though Avatar itself defaults to 40.
+   ============================================================ */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  /* Avatars have absolutely-positioned status badges that overhang —
+     allow them to render past the row's bounding box. */
+  isolation: isolate;
+}
+
+/* ── 1. Size prop: Figma "Size" token rows ───────────────────
+   --ag-avatar / --ag-avatar-text / --ag-avatar-border / --ag-badge-*
+   mirror the Avatar size ladder; --ag-overlap / --ag-counter-* are the group's.
+   ───────────────────────────────────────────────────────────── */
+
+.root[data-size='24']  { --ag-avatar: 24px;  --ag-avatar-text: 10px; --ag-avatar-border: 1px; --ag-overlap: 4px;  --ag-counter-size: 28px;  --ag-counter-text: 10px; --ag-badge-top: 12px; --ag-badge-bottom: 12px; }
+.root[data-size='32']  { --ag-avatar: 32px;  --ag-avatar-text: 12px; --ag-avatar-border: 1px; --ag-overlap: 4px;  --ag-counter-size: 36px;  --ag-counter-text: 12px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
+.root[data-size='40']  { --ag-avatar: 40px;  --ag-avatar-text: 14px; --ag-avatar-border: 1px; --ag-overlap: 8px;  --ag-counter-size: 44px;  --ag-counter-text: 14px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
+.root[data-size='48']  { --ag-avatar: 48px;  --ag-avatar-text: 16px; --ag-avatar-border: 1px; --ag-overlap: 8px;  --ag-counter-size: 52px;  --ag-counter-text: 14px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
+.root[data-size='56']  { --ag-avatar: 56px;  --ag-avatar-text: 18px; --ag-avatar-border: 2px; --ag-overlap: 12px; --ag-counter-size: 60px;  --ag-counter-text: 16px; --ag-badge-top: 20px; --ag-badge-bottom: 20px; }
+.root[data-size='64']  { --ag-avatar: 64px;  --ag-avatar-text: 20px; --ag-avatar-border: 2px; --ag-overlap: 16px; --ag-counter-size: 68px;  --ag-counter-text: 18px; --ag-badge-top: 20px; --ag-badge-bottom: 20px; }
+.root[data-size='72']  { --ag-avatar: 72px;  --ag-avatar-text: 24px; --ag-avatar-border: 2px; --ag-overlap: 16px; --ag-counter-size: 76px;  --ag-counter-text: 24px; --ag-badge-top: 24px; --ag-badge-bottom: 20px; }
+.root[data-size='80']  { --ag-avatar: 80px;  --ag-avatar-text: 28px; --ag-avatar-border: 2px; --ag-overlap: 20px; --ag-counter-size: 84px;  --ag-counter-text: 24px; --ag-badge-top: 24px; --ag-badge-bottom: 24px; }
+.root[data-size='100'] { --ag-avatar: 100px; --ag-avatar-text: 32px; --ag-avatar-border: 2px; --ag-overlap: 20px; --ag-counter-size: 104px; --ag-counter-text: 24px; --ag-badge-top: 32px; --ag-badge-bottom: 32px; }
+
+/* ── 2. No size prop: responsive fallback ────────────────────
+   Figma breakpoints only: 40 on mobile (<768), 48 on tablet,
+   56 on desktop (≥1024). Rows match the data-size rows above.
+   ───────────────────────────────────────────────────────────── */
+
+.root:not([data-size]) {
+  --ag-avatar: 40px; --ag-avatar-text: 14px; --ag-avatar-border: 1px;
+  --ag-overlap: 8px; --ag-counter-size: 44px; --ag-counter-text: 14px;
+  --ag-badge-top: 16px; --ag-badge-bottom: 16px;
+}
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root:not([data-size]) { --ag-avatar: 48px;  --ag-avatar-text: 16px; --ag-avatar-border: 1px; --ag-overlap: 8px;  --ag-counter-size: 52px;  --ag-counter-text: 14px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
+}
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .root:not([data-size]) { --ag-avatar: 56px;  --ag-avatar-text: 18px; --ag-avatar-border: 2px; --ag-overlap: 12px; --ag-counter-size: 60px;  --ag-counter-text: 16px; --ag-badge-top: 20px; --ag-badge-bottom: 20px; }
+}
+
+/* ── Avatar slot ──────────────────────────────────────────── */
+
+.item {
+  /* Negative right-margin pulls the next sibling leftward by
+     --ag-overlap so successive avatars overlap consistently. */
+  margin-right: calc(-1 * var(--ag-overlap));
+  flex-shrink: 0;
+  position: relative;
+}
+
+.item:last-child {
+  /* No counter follows: the box ends at the last avatar's edge. */
+  margin-right: 0;
+}
+
+/* Avatars follow the group size. The slotted avatar's root declares
+   its own --avatar-* on itself (`.root`, or `.root[data-size]`), so
+   they are overridden here with a higher-specificity selector (0,3,0)
+   rather than inherited. */
+.root .item > [class] {
+  --avatar-size:         var(--ag-avatar);
+  --avatar-text-size:    var(--ag-avatar-text);
+  --avatar-inner-border: var(--ag-avatar-border);
+  --avatar-badge-top:    var(--ag-badge-top);
+  --avatar-badge-bottom: var(--ag-badge-bottom);
+}
+
+/* ── More counter ─────────────────────────────────────────── */
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* Circle for "+9"; long custom labels ("+99+") grow into a pill
+     instead of spilling over the ring. */
+  min-width: var(--ag-counter-size);
+  height: var(--ag-counter-size);
+  padding-inline: calc(var(--ag-counter-text) / 4);
+  border-radius: 9999px;
+  /* Figma: bg + border use the same colour, so the border isn't
+     visually distinct — captured here for parity with the source. */
+  background: var(--orvain-color-surface-default);
+  border: 2px solid var(--orvain-color-surface-default);
+  box-sizing: border-box;
+  position: relative;
+  z-index: var(--orvain-z-index-base);
+}
+
+.counterLabel {
+  font-family: 'Satoshi', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: var(--ag-counter-text);
+  line-height: normal;
+  color: var(--orvain-color-content-primary);
+  text-align: center;
+  white-space: nowrap;
+  /* Figma disables ligatures + contextual alternates so "+9" / "+99"
+     render literally without numeric ligature substitution. */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  user-select: none;
+}

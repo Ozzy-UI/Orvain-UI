@@ -1,0 +1,69 @@
+.viewport {
+  position: fixed;
+  z-index: var(--orvain-z-index-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  pointer-events: none;
+  max-width: none;
+}
+.viewport > * { pointer-events: auto; }
+/* Toasts drift in from (and back out toward) the edge they are anchored to. */
+.viewport { --t-enter-y: var(--orvain-motion-enter-offset); }
+.pos-top-right,
+.pos-top-left,
+.pos-top-center { --t-enter-y: calc(-1 * var(--orvain-motion-enter-offset)); }
+
+.pos-top-right    { top: 0; right: 0; }
+.pos-top-left     { top: 0; left: 0; }
+.pos-bottom-right { bottom: 0; right: 0; }
+.pos-bottom-left  { bottom: 0; left: 0; }
+.pos-top-center   { top: 0; left: 50%; transform: translateX(-50%); align-items: center; }
+.pos-bottom-center{ bottom: 0; left: 50%; transform: translateX(-50%); align-items: center; }
+
+.toast {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px; box-sizing: border-box;
+  width: min(534px, calc(100vw - 32px)); background: var(--orvain-color-surface-light); border: 1px solid var(--orvain-color-border-default); border-radius: 24px;
+  /* No box-shadow: Figma 4878:20555 ("Alert & Notification & Toast") has no effect on any variant. */
+  font-family: var(--orvain-typography-font-family-primary);
+  overflow-wrap: anywhere;
+  animation: ods-toast-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+@keyframes ods-toast-in {
+  from { opacity: 0; transform: translateY(var(--t-enter-y)) scale(var(--orvain-motion-enter-scale)); }
+}
+
+/* Exit: quicker, accelerating away; the toast is removed when it ends. */
+.toast[data-leaving] {
+  pointer-events: none;
+  animation: ods-toast-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+@keyframes ods-toast-out {
+  to { opacity: 0; transform: translateY(var(--t-enter-y)) scale(var(--orvain-motion-enter-scale)); }
+}
+
+.intent-info    { --t-accent: var(--orvain-color-brand-content-default); }
+.intent-success { --t-accent: var(--orvain-color-success-border-focused); }
+.intent-warning { --t-accent: var(--orvain-color-warning-border-focused); }
+.intent-error   { --t-accent: var(--orvain-color-error-border-focused); }
+
+.icon {
+  flex: none; width: 38px; height: 38px; box-sizing: border-box; display: grid; place-items: center;
+  background: var(--orvain-color-surface-light); border: 1px solid var(--orvain-color-border-subtle); border-radius: 12px; color: var(--t-accent);
+}
+.intent-warning .icon { color: var(--orvain-color-warning-surface-base); }
+.icon svg { width: 24px; height: 24px; }
+.icon svg * { stroke-width: 1.5; } /* Figma Icons/* export: stroke-width 1.5 @24 */
+
+.body  { flex: 1 1 auto; min-width: 0; padding: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+.title { font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: -0.21px; color: var(--orvain-color-content-primary); }
+.desc  { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: -0.154px; color: var(--orvain-color-content-secondary); }
+
+/* Text action: an underlined Link Button at the toast's 13px scale. */
+.body .action { align-self: flex-start; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast[data-leaving] { animation: none; }
+}

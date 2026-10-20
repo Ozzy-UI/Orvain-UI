@@ -1,0 +1,299 @@
+{
+  "button": {
+    "scale": {
+      "primary": {
+        "fixedHeight":    { "value": "60", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height" },
+        "hPadding":       { "value": "32", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding" },
+        "contentSpacing": { "value": "8",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing" },
+        "effectFocusBase": { "value": "3", "type": "dimension", "description": "Figma focus inner white gap spread (px)" },
+        "effectFocusRing": { "value": "6", "type": "dimension", "description": "Figma focus outer colour ring spread (px)" },
+        "borderWidth":    { "value": "2", "type": "dimension", "description": "Secondary button border-width; also innermost shadow ring on focused secondary" }
+      },
+      "effectSpread": {
+        "xs": { "value": "0.8", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread at 32px (24/32 sizes) — secondary stroke / ring (decision G3)" },
+        "sm": { "value": "1",   "type": "dimension", "description": "Figma Effect-Spread at 40px and 44px — secondary stroke / ring (decision G3)" },
+        "md": { "value": "1.5", "type": "dimension", "description": "Figma Effect-Spread at 48px and 52px — secondary stroke / ring (decision G3)" },
+        "lg": { "value": "2",   "type": "dimension", "description": "Figma Effect-Spread at 60px (master size, also 72) — secondary stroke / ring (decision G3)" }
+      },
+      "tertiary": {
+        "fixedHeight":    { "value": "52", "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height" },
+        "hPadding":       { "value": "12", "type": "dimension", "description": "Figma Button/Scale-Tetiary/H-Padding" },
+        "contentSpacing": { "value": "8",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing" }
+      },
+      "group": {
+        "sm": {
+          "fixedHeight": { "value": "36", "type": "dimension", "description": "Figma ButtonGroupItems/Size=Small(36) — item height" },
+          "hPadding":    { "value": "16", "type": "dimension", "description": "Figma ButtonGroupItems h-padding" }
+        },
+        "md": {
+          "fixedHeight": { "value": "40", "type": "dimension", "description": "Figma ButtonGroupItems/Size=Medium(40) — item height" },
+          "hPadding":    { "value": "16", "type": "dimension" }
+        },
+        "lg": {
+          "fixedHeight": { "value": "44", "type": "dimension", "description": "Figma ButtonGroupItems/Size=Large(44) — item height" },
+          "hPadding":    { "value": "16", "type": "dimension" }
+        },
+        "contentSpacing": { "value": "8", "type": "dimension" },
+        "borderRadius": { "value": "{borderRadius.sm}", "type": "number", "description": "Group item border-radius" },
+        "borderWidth":  { "value": "{borderWidth.sm}", "type": "number" }
+      }
+    },
+    "radius": {
+      "box":  { "value": "{borderRadius.xl}", "type": "number", "description": "Figma Button/Radius/Radius-Box" },
+      "pill": { "value": "{borderRadius.full}", "type": "number" }
+    },
+    "typography": {
+      "fontSize":   { "value": "{typography.fontSize.md}",       "type": "number", "description": "Figma Button/Typography/Font Size" },
+      "fontWeight": { "value": "{typography.fontWeight.medium}", "type": "number", "description": "Medium (500) for every button label, design decision overriding Figma SemiBold; all button-like labels point here" },
+      "fontFamily": { "value": "{typography.fontFamily.primary}",  "type": "string" }
+    },
+    "icon": {
+      "size": { "value": "28", "type": "dimension", "description": "Figma Button/Icon/Icon Size" }
+    },
+    "color": {
+      "brand": {
+        "default":          { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/primary/default" },
+        "hover":            { "value": "{color.brand.primary.700}", "type": "color", "description": "Figma brand/primary/hover" },
+        "pressed":          { "value": "{color.brand.primary.900}", "type": "color", "description": "Figma brand/primary/pressed" },
+        "focused":          { "value": "{color.brand.border.focused}", "type": "color", "description": "Focus ring — system colour (WCAG-darkened Brand/Border/Focused; Figma #87b3ff fails 3:1)" },
+        "secondaryHoverBg":   { "value": "#f0f4ff", "type": "color", "description": "Figma brand/surface/hover — secondary bg on hover" },
+        "secondaryPressedBg": { "value": "#e0e9ff", "type": "color", "description": "Figma brand/surface/pressed — secondary bg on pressed" }
+      },
+      "neutral": {
+        "default": { "value": "{color.neutral.800}", "type": "color" },
+        "hover":   { "value": "{color.neutral.900}", "type": "color" },
+        "pressed": { "value": "{color.neutral.1000}", "type": "color" },
+        "focused": { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Same neutral ring as every button (Figma Neutrals/Border/Focused fails 3:1)" }
+      },
+      "inverseOnDark": {
+        "focused":  { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Same white ring as every Inverse On Dark button" },
+        "focusGap": { "value": "{button.skeuomorphic.focusRing.inverseOnDarkGap}", "type": "color", "description": "Dark gap between the Primary face and its white ring" },
+        "primary": {
+          "default": { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear" },
+          "hover":   { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/surface/subtle" },
+          "pressed": { "value": "#cbcbcb", "type": "color", "description": "Figma neutrals/surface/soft" },
+          "content": { "value": "#2a2a2a", "type": "color", "description": "Figma neutrals/content/primary" }
+        },
+        "secondary": {
+          "default": { "value": "rgba(255,255,255,0)", "type": "color" },
+          "hover":   { "value": "rgba(255,255,255,0.01)", "type": "color" },
+          "pressed": { "value": "rgba(255,255,255,0.24)", "type": "color" },
+          "focused": { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Same white ring as every Inverse On Dark button (Figma white .25 is below 3:1)" },
+          "border":  { "value": "#e1e1e1", "type": "color", "description": "Figma neutrals/border/default" },
+          "content": { "value": "{color.content.onSolid}", "type": "color" }
+        },
+        "tertiary": {
+          "default": { "value": "rgba(255,255,255,0)", "type": "color" },
+          "hover":   { "value": "rgba(255,255,255,0.08)", "type": "color" },
+          "pressed": { "value": "rgba(255,255,255,0.16)", "type": "color" },
+          "content": { "value": "{color.content.onSolid}", "type": "color" }
+        }
+      },
+      "onSolid": { "value": "{color.content.onSolid}", "type": "color" }
+    },
+    "skeuomorphic": {
+      "shelf": {
+        "offset":      { "value": "6",  "type": "dimension", "description": "3D shelf vertical offset behind the button face — Figma '3D-Style/Shadow-Size' divided by 10 (60→6px)" },
+        "borderWidth": { "value": "2",  "type": "dimension", "description": "Secondary shelf outline width (Figma Button/Scale-Primary+Secondary/Effect-Spread)" },
+        "tertiaryFocusRing":     { "value": "2", "type": "dimension", "description": "Figma Button/Scale-Tetiary/Focus-Ring — tertiary focus ring width" },
+        "primaryFocusRingBase":  { "value": "5", "type": "dimension", "description": "Figma Button/3D-Style/Focus Ring Base — inner white halo around shelf" },
+        "primaryFocusRing":      { "value": "9", "type": "dimension", "description": "Figma Button/3D-Style/Focus Ring — outer colored ring around shelf" },
+        "primary": {
+          "neutral": { "value": "#070707", "type": "color", "description": "Figma Neutrals/Surface/Inverse — neutral primary shelf bg" },
+          "brand":   { "value": "{color.brand.primary.900}", "type": "color", "description": "Figma Brand/Primary/Pressed — brand primary shelf bg" },
+          "success": { "value": "#186112", "type": "color", "description": "Figma Success/Primary/Pressed — success primary shelf bg" },
+          "warning": { "value": "#7a4400", "type": "color", "description": "Figma Warning/Primary/Pressed — warning primary shelf bg" },
+          "error":   { "value": "#760619", "type": "color", "description": "Figma Error/Primary/Pressed — error primary shelf bg" }
+        },
+        "primaryRing": {
+          "neutral": { "value": "rgba(7,7,7,0.24)",     "type": "color", "description": "Figma Neutrals/Overlays/Strong — 2px ring on neutral primary face" },
+          "brand":   { "value": "rgba(0,40,115,0.24)",  "type": "color", "description": "Brand pressed @ 24% — 2px ring on brand primary face" },
+          "success": { "value": "rgba(24,97,18,0.24)",  "type": "color", "description": "Success pressed @ 24% — 2px ring on success primary face" },
+          "warning": { "value": "rgba(122,68,0,0.24)",  "type": "color", "description": "Warning pressed @ 24% — 2px ring on warning primary face" },
+          "error":   { "value": "rgba(118,6,25,0.24)",  "type": "color", "description": "Error pressed @ 24% — 2px ring on error primary face" }
+        },
+        "secondaryBorder": {
+          "neutral": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default — secondary face ring + shelf outline" },
+          "brand":   { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Border/Default" },
+          "success": { "value": "#229a14", "type": "color", "description": "Figma Success/Border/Default" },
+          "warning": { "value": "#ff9000", "type": "color", "description": "Figma Warning/Border/Default" },
+          "error":   { "value": "#ec0d33", "type": "color", "description": "Figma Error/Border/Default" }
+        }
+      },
+      "borderStrong": { "value": "{color.border.strong}", "type": "color", "description": "Figma Neutrals/Border/Strong — outline ring on neutral skeuomorphic button" },
+      "borderSubtle": { "value": "{color.border.subtle}", "type": "color", "description": "Figma Neutrals/Border/Subtle — outline ring on inverse-on-dark skeuomorphic button" },
+      "surfaceDark":  { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — neutral primary skeuomorphic bg" },
+      "surfaceClear": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — inverse-on-dark primary skeuomorphic bg" },
+      "shadow": {
+        "neutral": {
+          "default": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #070707, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Neutral - Default" },
+          "focused": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #070707, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02), 0px 0px 0px 3px #ffffff, 0px 0px 0px 6px rgba(7,7,7,0.2)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Neutral - Focused" }
+        },
+        "brand": {
+          "default": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px {color.brand.primary.600}, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Brand - Default" },
+          "focused": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px {color.brand.primary.600}, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02), 0px 0px 0px 3px #ffffff, 0px 0px 0px 6px {color.brand.border.focused}", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Brand - Focused" }
+        },
+        "success": {
+          "default": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #2ed714, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Success - Default" },
+          "focused": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #2ed714, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02), 0px 0px 0px 3px #ffffff, 0px 0px 0px 6px {color.success.border.focused}", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Success - Focused" }
+        },
+        "warning": {
+          "default": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #ff9000, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Warning - Default" },
+          "focused": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #ff9000, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02), 0px 0px 0px 3px #ffffff, 0px 0px 0px 6px {color.warning.border.focused}", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Warning - Focused" }
+        },
+        "error": {
+          "default": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #ec0d33, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Error - Default" },
+          "focused": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #ec0d33, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02), 0px 0px 0px 3px #ffffff, 0px 0px 0px 6px {color.error.border.focused}", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Error - Focused" }
+        },
+        "inverseOnDark": {
+          "default": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #f2f2f2, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Clear - Default" },
+          "focused": { "value": "inset 0px 1px 2px rgba(255,255,255,0.12), 0px 0px 0px 2px #f2f2f2, 0px 1.5px 3px rgba(7,7,7,0.08), 0px 4px 4px rgba(7,7,7,0.06), 0px 12px 6px rgba(7,7,7,0.04), 0px 16px 8px rgba(7,7,7,0.02), 0px 0px 0px 3px #ffffff, 0px 0px 0px 6px rgba(7,7,7,0.2)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Clear - Focused" }
+        }
+      },
+      "focusRing": {
+        "neutral":      { "value": "{color.border.strong}", "type": "color", "description": "Neutral focus ring (#070707 light, #ffffff dark). Figma Neutrals/Border/Focused (#07070733) is 1.5:1 on white, below 3:1" },
+        "brand":        { "value": "{color.brand.border.focused}",          "type": "color", "description": "Figma Brand/Primary/Focused — system focus colour (#87b3ff fails 3:1)" },
+        "success":      { "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Primary/Focused (#acf79e) darkened for 3:1 — see color.success.border.focused" },
+        "warning":      { "value": "{color.warning.border.focused}", "type": "color", "description": "Figma Warning/Primary/Focused (#ffd19f) darkened for 3:1 — see color.warning.border.focused" },
+        "error":        { "value": "{color.error.border.focused}", "type": "color", "description": "Figma Error/Primary/Focused (#f8a3b3) darkened for 3:1 — see color.error.border.focused" },
+        "inverseOnDark":{ "value": "{color.content.onDark}", "type": "color", "description": "Fixed white ring that reads on the dark surface these buttons sit on (Figma Neutrals/Border/Focused is invisible there)" },
+        "inverseOnDarkGap": { "value": "{color.surface.staticDark}", "type": "color", "description": "Gap between a white Inverse On Dark face and its white ring. Figma draws it white, which merges with the ring; dark keeps the ring separate" }
+      },
+      "disabled": {
+        "surface": { "value": "{color.surface.disabled}", "type": "color", "description": "Figma Neutrals/Surface/Disabled — all-intent disabled bg" },
+        "content": { "value": "{color.content.disabled}", "type": "color", "description": "Figma Neutrals/Content/Disabled — all-intent disabled text" }
+      },
+      "neutralText": {
+        "default": { "value": "{color.content.secondary}", "type": "color", "description": "Figma Neutrals/Content/Secondary — neutral secondary/tertiary text in resting state (Figma 4791:7615/7503)" },
+        "engaged": { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary — neutral secondary/tertiary text on hover/pressed/focused (Figma 4791:7595/7570/7525/7491/7717)" }
+      }
+    },
+    "flatTertiary": {
+      "scale": {
+        "fixedHeight":     { "value": "52", "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height" },
+        "iconOnlyHeight":  { "value": "42", "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only" },
+        "hPadding":        { "value": "12", "type": "dimension", "description": "Figma Button/Scale-Tetiary/H-Padding" },
+        "contentSpacing":  { "value": "8",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing" },
+        "iconSize":        { "value": "28", "type": "dimension", "description": "Figma Button/Icon/Icon Size" },
+        "borderRadius":    { "value": "16", "type": "dimension", "description": "Figma Button/Radius/Radius-Box (16px)" },
+        "underlineHeight": { "value": "2",   "type": "number", "description": "Underline thickness — Figma Button/Scale-Tetiary/Focus-Ring (2px)" },
+        "underlineOffset": { "value": "-10", "type": "dimension", "description": "Underline offset below button bottom for default/hover/focused (Figma Line bottom: -10px on labelled variants)" },
+        "underlineActive": { "value": "0",   "type": "dimension", "description": "Underline offset for active/active-tint — sits at button bottom edge" }
+      },
+      "color": {
+        "neutral": {
+          "default":     { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — neutral default text + icon + line" },
+          "engaged":     { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — neutral hover/active/active-tint text + icon + line" },
+          "tintBg":      { "value": "#0707070a", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — tinted bg on hover and active-tint" },
+          "focusRing":   { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Same neutral ring as every button (Figma Neutrals/Border/Focused fails 3:1)" }
+        },
+        "inverseOnDark": {
+          "default":     { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Content/On-solid — inverse text + icon + line" },
+          "engaged":     { "value": "#ffffff", "type": "color" },
+          "tintBg":      { "value": "rgba(255,255,255,0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Dark — inverse tinted bg" },
+          "focusRing":   { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Same white ring as every Inverse On Dark button" }
+        },
+        "brand": {
+          "default":     { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Tertiary/Content" },
+          "engaged":     { "value": "{color.brand.primary.600}", "type": "color" },
+          "tintBg":      { "value": "#cedfff", "type": "color", "description": "Figma Brand/Tertiary/Hover" },
+          "focusRing":   { "value": "{color.brand.border.focused}", "type": "color", "description": "Figma Brand/Tertiary/Focused" }
+        },
+        "success": {
+          "default":     { "value": "#229a14", "type": "color", "description": "Figma Success/Tertiary/Content" },
+          "engaged":     { "value": "#229a14", "type": "color" },
+          "tintBg":      { "value": "#f4fef2", "type": "color", "description": "Figma Success/Tertiary/Hover" },
+          "focusRing":   { "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
+        },
+        "warning": {
+          "default":     { "value": "#be6a00", "type": "color", "description": "Figma Warning/Tertiary/Content" },
+          "engaged":     { "value": "#be6a00", "type": "color" },
+          "tintBg":      { "value": "#fffaf5", "type": "color", "description": "Figma Warning/Tertiary/Hover" },
+          "focusRing":   { "value": "{color.warning.border.focused}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
+        },
+        "error": {
+          "default":     { "value": "#ec0d33", "type": "color", "description": "Figma Error/Tertiary/Content" },
+          "engaged":     { "value": "#ec0d33", "type": "color" },
+          "tintBg":      { "value": "#fef4f6", "type": "color", "description": "Figma Error/Tertiary/Hover" },
+          "focusRing":   { "value": "{color.error.border.focused}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
+        },
+        "disabled":      { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — flat solid disabled text + icon" }
+      }
+    },
+    "linkButton": {
+      "scale": {
+        "padding":      { "value": "4",  "type": "dimension", "description": "Figma Link Based Buttons — outer padding" },
+        "gap":          { "value": "8",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing" },
+        "iconSize":     { "value": "28", "type": "dimension", "description": "Figma Button/Icon/Icon Size" },
+        "borderRadius": { "value": "8",  "type": "dimension", "description": "Figma xs-8 — link button radius" },
+        "focusRing":    { "value": "2",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Focus-Ring" }
+      },
+      "color": {
+        "neutral": {
+          "default":  { "value": "{color.content.secondary}", "type": "color", "description": "Figma Neutrals/Content/Secondary" },
+          "hover":    { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary" },
+          "pressed":  { "value": "{color.content.inverse}", "type": "color", "description": "Figma Neutrals/Content/Inverse" },
+          "focusRing":{ "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Same neutral ring as the skeuomorphic button (Figma Neutrals/Border/Focused fails 3:1)" }
+        },
+        "inverseOnDark": {
+          "default":  { "value": "{color.content.onDark}", "type": "color", "description": "Figma Neutrals/Content/On-solid" },
+          "hover":    { "value": "{color.content.onDark}", "type": "color" },
+          "pressed":  { "value": "{color.content.onDark}", "type": "color" },
+          "focusRing":{ "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Same light ring as the skeuomorphic Inverse On Dark button" }
+        },
+        "brand": {
+          "default":  { "value": "{color.brand.content.default}", "type": "color", "description": "Figma Brand/Tertiary/Content" },
+          "hover":    { "value": "{color.brand.content.default}", "type": "color" },
+          "pressed":  { "value": "{color.brand.content.pressed}", "type": "color", "description": "Figma Brand/Content/Inverse" },
+          "focusRing":{ "value": "{color.brand.border.focused}", "type": "color", "description": "Figma Brand/Tertiary/Focused" }
+        },
+        "success": {
+          "default":  { "value": "{color.success.content.default}", "type": "color", "description": "Figma Success/Tertiary/Content, darkened for 4.5:1" },
+          "hover":    { "value": "{color.success.content.default}", "type": "color" },
+          "pressed":  { "value": "{color.success.content.pressed}", "type": "color", "description": "Figma Success/Content/Inverse" },
+          "focusRing":{ "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
+        },
+        "warning": {
+          "default":  { "value": "{color.warning.content.default}", "type": "color", "description": "Figma Warning/Tertiary/Content, darkened for 4.5:1" },
+          "hover":    { "value": "{color.warning.content.default}", "type": "color" },
+          "pressed":  { "value": "{color.warning.content.pressed}", "type": "color", "description": "Figma Warning/Content/Inverse" },
+          "focusRing":{ "value": "{color.warning.border.focused}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
+        },
+        "error": {
+          "default":  { "value": "{color.error.content.default}", "type": "color", "description": "Figma Error/Tertiary/Content, darkened for 4.5:1" },
+          "hover":    { "value": "{color.error.content.default}", "type": "color" },
+          "pressed":  { "value": "{color.error.content.pressed}", "type": "color", "description": "Figma Error/Content/Inverse" },
+          "focusRing":{ "value": "{color.error.border.focused}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
+        },
+        "placeholder": {
+          "default":  { "value": "{color.content.onDark}", "type": "color", "description": "Figma Neutrals/Content/On-solid — Place-Holder default" },
+          "hover":    { "value": "{color.content.onDark}", "type": "color" },
+          "pressed":  { "value": "{color.content.onDark}", "type": "color" },
+          "focusRing":{ "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "White ring, as Inverse On Dark: Place-Holder sits on dark too" }
+        },
+        "disabled": { "value": "{color.content.disabled}", "type": "color", "description": "Figma Neutrals/Content/Disabled — link button disabled text" }
+      }
+    },
+    "groupedToggle": {
+      "scale": {
+        "lg":  { "padding": { "value": "8",  "type": "dimension" }, "gap": { "value": "8",  "type": "dimension" }, "containerRadius": { "value": "24", "type": "dimension" }, "faceHeight": { "value": "52", "type": "dimension" }, "faceRadius": { "value": "16", "type": "dimension" }, "hPadding": { "value": "20", "type": "dimension" }, "hPaddingPill": { "value": "32", "type": "dimension" }, "contentSpacing": { "value": "8", "type": "dimension" }, "faceSpread":     { "value": "1.5", "type": "dimension" } },
+        "md":  { "padding": { "value": "8",  "type": "dimension" }, "gap": { "value": "8",  "type": "dimension" }, "containerRadius": { "value": "16", "type": "dimension" }, "faceHeight": { "value": "48", "type": "dimension" }, "faceRadius": { "value": "12", "type": "dimension" }, "hPadding": { "value": "16", "type": "dimension" }, "hPaddingPill": { "value": "24", "type": "dimension" }, "contentSpacing": { "value": "8", "type": "dimension" }, "faceSpread":     { "value": "1.5", "type": "dimension" } },
+        "sm":  { "padding": { "value": "4",  "type": "dimension" }, "gap": { "value": "4",  "type": "dimension" }, "containerRadius": { "value": "16", "type": "dimension" }, "faceHeight": { "value": "44", "type": "dimension" }, "faceRadius": { "value": "12", "type": "dimension" }, "hPadding": { "value": "14", "type": "dimension" }, "hPaddingPill": { "value": "20", "type": "dimension" }, "contentSpacing": { "value": "6", "type": "dimension" }, "faceSpread":     { "value": "1",   "type": "dimension" } },
+        "xs":  { "padding": { "value": "4",  "type": "dimension" }, "gap": { "value": "4",  "type": "dimension" }, "containerRadius": { "value": "12", "type": "dimension" }, "faceHeight": { "value": "40", "type": "dimension" }, "faceRadius": { "value": "8",  "type": "dimension" }, "hPadding": { "value": "12", "type": "dimension" }, "hPaddingPill": { "value": "16", "type": "dimension" }, "contentSpacing": { "value": "4", "type": "dimension" }, "faceSpread":     { "value": "1",   "type": "dimension" } },
+        "xxs": { "padding": { "value": "4",  "type": "dimension" }, "gap": { "value": "4",  "type": "dimension" }, "containerRadius": { "value": "12", "type": "dimension" }, "faceHeight": { "value": "32", "type": "dimension" }, "faceRadius": { "value": "8",  "type": "dimension" }, "hPadding": { "value": "12", "type": "dimension" }, "hPaddingPill": { "value": "12", "type": "dimension" }, "contentSpacing": { "value": "4", "type": "dimension" }, "faceSpread":     { "value": "0.8", "type": "dimension" } }
+      },
+      "color": {
+        "containerBg":     { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — grouped toggle outer surface" },
+        "containerBorder": { "value": "#f2f2f2",          "type": "color", "description": "Figma Neutrals/Border/Subtle — grouped toggle outer border" },
+        "containerShadow": { "value": "0px 1px 2px 0px rgba(0,0,0,0.031), 0px 0px 6px 0px rgba(0,0,0,0.020)", "type": "boxShadow", "description": "Figma Normal Shadows/Light — outer container drop shadow" },
+        "activeFaceBg":    { "value": "#ffffff",          "type": "color", "description": "Figma Neutrals/Surface/Clear — active tab face fill" },
+        "activeText":      { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — active tab text" },
+        "inactiveText":    { "value": "#6d6d6d",          "type": "color", "description": "Figma Neutrals/Content/Secondary — inactive tab text" },
+        "inactiveTextHover": { "value": "#2a2a2a",        "type": "color", "description": "Figma Neutrals/Content/Primary — inactive text on hover" },
+        "disabledText":    { "value": "#cbcbcb",          "type": "color", "description": "Figma Neutrals/Content/Disabled" },
+        "focusRing":       { "value": "rgba(7,7,7,0.2)",  "type": "color", "description": "Figma Neutrals/Border/Focused — focus ring on inactive items / outer ring of active focus stack" },
+        "activeShadow":    { "value": "inset 0 1px 2px rgba(255,255,255,0.122), 0 0 0 var(--gtb-face-spread,1.5px) #f2f2f2, 0 1.5px 3px rgba(7,7,7,0.078), 0 4px 4px rgba(7,7,7,0.059), 0 12px 6px rgba(7,7,7,0.039), 0 16px 8px rgba(7,7,7,0.020)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Clear - Default — applied to active tab when shadow=true" }
+      }
+    }
+  }
+}

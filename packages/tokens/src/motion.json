@@ -1,0 +1,36 @@
+{
+  "motion": {
+    "ui": {
+      "duration": { "value": "220ms", "type": "other", "description": "orvain.dev --ui-ms: hover / press colour and transform transitions, panel open / close." },
+      "easing": { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle." }
+    },
+    "duration": {
+      "instant": { "value": "80ms", "type": "other", "description": "Press-in feedback (scale down, darker wash) so a click feels immediate." },
+      "fast": { "value": "140ms", "type": "other", "description": "Hover colour, border and icon colour changes; focus ring fade." },
+      "base": { "value": "220ms", "type": "other", "description": "Default for state changes that move or resize: toggles, checks, chevrons, indicators, tooltips. Same as motion.ui.duration." },
+      "slow": { "value": "320ms", "type": "other", "description": "Larger surfaces entering: popovers, menus, dropdowns, accordion bodies, toasts." },
+      "slower": { "value": "420ms", "type": "other", "description": "Big surfaces: modals, drawers, sheets, page-level panels." },
+      "exit": { "value": "160ms", "type": "other", "description": "Anything leaving the screen; exits are quicker than entrances." }
+    },
+    "easing": {
+      "standard": { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "other", "description": "Default (ease-out quint, orvain.dev --ui-ease): hover, press release, state changes, entrances." },
+      "inOut": { "value": "cubic-bezier(0.65, 0, 0.35, 1)", "type": "other", "description": "Things that move from one place to another on screen: sliding indicators, thumbs, carousels." },
+      "exit": { "value": "cubic-bezier(0.4, 0, 1, 1)", "type": "other", "description": "Leaving the screen: accelerate away." },
+      "spring": { "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "type": "other", "description": "Small playful overshoot for tiny confirmations: check marks, switch knobs, badges popping in. Use sparingly." }
+    },
+    "press": {
+      "scale": { "value": "0.97", "type": "other", "description": "Scale applied while a button or clickable card is pressed." },
+      "scaleSmall": { "value": "0.94", "type": "other", "description": "Press scale for small controls (icon buttons, chips, nav items)." }
+    },
+    "enter": {
+      "offset": { "value": "6px", "type": "other", "description": "Distance a popover / menu / toast travels while fading in." },
+      "scale": { "value": "0.98", "type": "other", "description": "Start scale for popovers, menus and modals as they fade in." }
+    },
+    "exit": {
+      "scale": { "value": "0.8", "type": "other", "description": "Scale a removed item (a tag dismissed with its ×) shrinks to while it fades out." }
+    },
+    "shimmer": {
+      "duration": { "value": "1600ms", "type": "other", "description": "One sweep of the skeleton loading shimmer; slow so it reads as calm." }
+    }
+  }
+}

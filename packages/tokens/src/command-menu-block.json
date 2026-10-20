@@ -1,0 +1,76 @@
+{
+  "commandMenuBlock": {
+    "width":   { "value": "451", "type": "dimension", "description": "Figma Comand Menu Block container width" },
+    "radius":  { "value": "16", "type": "dimension", "description": "Figma Radius/16" },
+    "gap":     { "value": "8", "type": "dimension", "description": "Figma Spacing/8 — gap between sections" },
+    "padding": { "value": "8", "type": "dimension", "description": "Figma xs/8 — container padding (Default variant)" },
+    "color": {
+      "bg":           { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" },
+      "borderSubtle":  { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle" },
+      "borderDefault": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default" },
+      "borderSoft":    { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Border/Soft" },
+      "surfaceDark":   { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark" },
+      "surfaceSubtle": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Subtle" },
+      "surfaceDefault":{ "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Surface/Default" },
+      "overlayLight":  { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma Neutrals/Overlays/Light-x2" },
+      "contentPrimary":   { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary" },
+      "contentSecondary": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary" },
+      "contentMuted":     { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted" },
+      "contentOnSolid":   { "value": "#ffffff", "type": "color", "description": "Figma Brand/Content/On-Solid" },
+      "successBg":        { "value": "#f4fef2", "type": "color", "description": "Figma Success/Surface/Clear" },
+      "successContent":   { "value": "#229a14", "type": "color", "description": "Figma Success/Content/Default" },
+      "triggerBorderHover": { "value": "#cfcfcf", "type": "color", "description": "orvain.dev command menu trigger: hovered stroke, between Border/Default and Border/Soft" },
+      "triggerBorderOpen":  { "value": "#a3a3a3", "type": "color", "description": "orvain.dev command menu trigger: stroke while its menu is open" }
+    },
+    "searchInput": {
+      "height":        { "value": "48", "type": "dimension", "description": "Figma search input row height" },
+      "radius":        { "value": "12", "type": "dimension", "description": "Figma Radius/12" },
+      "paddingLeft":   { "value": "15", "type": "dimension", "description": "Figma TextField/Left-Padding-Field" },
+      "paddingRight":  { "value": "9", "type": "dimension", "description": "Figma Spacing/8 right padding" },
+      "iconSize":      { "value": "18", "type": "dimension", "description": "Figma search icon 18px" },
+      "pillPadding":   { "value": "18", "type": "dimension", "description": "Figma TextField/Pill-Padding (Variant3)" }
+    },
+    "tagFilter": {
+      "radius":       { "value": "6", "type": "dimension", "description": "Figma tag filter border-radius" },
+      "paddingH":     { "value": "8", "type": "dimension", "description": "Figma xs/8 — horizontal padding" },
+      "paddingV":     { "value": "4", "type": "dimension", "description": "Figma vertical padding" },
+      "gap":          { "value": "4", "type": "dimension", "description": "Figma gap inside tag" },
+      "iconSize":     { "value": "14", "type": "dimension", "description": "Figma tag icon size" },
+      "filterBtnSize":{ "value": "32", "type": "dimension", "description": "Figma filter/settings button size" }
+    },
+    "item": {
+      "heightCompact":  { "value": "48", "type": "dimension", "description": "Figma Variant2 item height" },
+      "heightDetailed": { "value": "64", "type": "dimension", "description": "Figma Variant3 item height" },
+      "gapCompact":     { "value": "12", "type": "dimension", "description": "Figma Variant2 item gap" },
+      "gapDetailed":    { "value": "16", "type": "dimension", "description": "Figma Variant3 item gap (Spacing/16)" },
+      "radius":         { "value": "16", "type": "dimension", "description": "Figma Radius/16 / md" },
+      "iconSize":       { "value": "24", "type": "dimension", "description": "Figma item leading icon size" },
+      "modalIconSize":  { "value": "40", "type": "dimension", "description": "Figma Modal Icons container size" },
+      "modalIconRadius":{ "value": "12", "type": "dimension", "description": "Figma sm/12 modal icon radius" }
+    },
+    "footer": {
+      "arrowBtnSize":  { "value": "28", "type": "dimension", "description": "Figma footer arrow button size" },
+      "arrowBtnRadius":{ "value": "8", "type": "dimension", "description": "Figma footer arrow button radius" }
+    },
+    "font": {
+      "labelMd": {
+        "family":        { "value": "Satoshi", "type": "fontFamily", "description": "Figma TypeScale/Label-md-Medium/Font" },
+        "size":          { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+        "weight":        { "value": "500", "type": "number", "description": "Figma Medium" },
+        "lineHeight":    { "value": "1.4", "type": "number" },
+        "letterSpacing": { "value": "-0.21", "type": "dimension" }
+      },
+      "labelSm": {
+        "size":          { "value": "12", "type": "dimension", "description": "Figma TypeScale/Label-sm-Medium/Size" },
+        "weight":        { "value": "500", "type": "number", "description": "Figma Medium" },
+        "lineHeight":    { "value": "1.5", "type": "number" }
+      },
+      "bodySm": {
+        "size":          { "value": "14", "type": "dimension", "description": "Figma TypeScale/Body-sm/Size" },
+        "weight":        { "value": "400", "type": "number", "description": "Figma Regular" },
+        "lineHeight":    { "value": "1.4", "type": "number" },
+        "letterSpacing": { "value": "-0.084", "type": "dimension" }
+      }
+    }
+  }
+}

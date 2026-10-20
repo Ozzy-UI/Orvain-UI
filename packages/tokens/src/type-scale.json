@@ -1,0 +1,1660 @@
+{
+    "typeScale": {
+        "mobile": {
+            "h1": {
+                "fontSize": {
+                    "value": "42",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H1/Size"
+                },
+                "fontWeight": {
+                    "value": "900",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H1/Weight (Black)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H1/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H1/Letter-Spacing (% of font size)"
+                }
+            },
+            "h2": {
+                "fontSize": {
+                    "value": "32",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H2/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H2/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H2/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H2/Letter-Spacing (% of font size)"
+                }
+            },
+            "h3": {
+                "fontSize": {
+                    "value": "28",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H3/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H3/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H3/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H3/Letter-Spacing (% of font size)"
+                }
+            },
+            "h4": {
+                "fontSize": {
+                    "value": "24",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H4/Size"
+                },
+                "fontWeight": {
+                    "value": "600",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H4/Weight (SemiBold)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H4/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-0.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H4/Letter-Spacing (% of font size)"
+                }
+            },
+            "h5": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H5/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H5/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H5/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H5/Letter-Spacing (% of font size)"
+                }
+            },
+            "h6": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H6/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H6/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H6/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/H6/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyL": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-l/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-l/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-l/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-l/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyMd": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-md/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-md/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-md/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodySm": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-sm/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-sm/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-0.6000000238418579",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyXs": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-xs/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-xs/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-xs/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Body-xs/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionMd": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-md/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-md/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-md/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionSm": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-sm/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-sm/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionXs": {
+                "fontSize": {
+                    "value": "10",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-xs/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-xs/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-xs/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Caption-xs/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLSemiBold": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Semi-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Semi-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Semi-Bold/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Semi-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLMedium": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Medium/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLRegular": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Regular/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-l-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdBold": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Bold/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdMedium": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Medium/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdRegular": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Regular/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-md-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmSemiBold": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Semi-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Semi-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Semi-Bold/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Semi-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmMedium": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Medium/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmRegular": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Regular/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Label-sm-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "overlineMd": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-md/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-md/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-md/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "overlineSm": {
+                "fontSize": {
+                    "value": "10",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-sm/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-sm/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Overline-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "footnote": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Footnote/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Footnote/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Footnote/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/mobile/TypeScale/Footnote/Letter-Spacing (% of font size)"
+                }
+            }
+        },
+        "tablet": {
+            "h1": {
+                "fontSize": {
+                    "value": "52",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H1/Size"
+                },
+                "fontWeight": {
+                    "value": "900",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H1/Weight (Black)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H1/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H1/Letter-Spacing (% of font size)"
+                }
+            },
+            "h2": {
+                "fontSize": {
+                    "value": "40",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H2/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H2/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H2/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H2/Letter-Spacing (% of font size)"
+                }
+            },
+            "h3": {
+                "fontSize": {
+                    "value": "32",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H3/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H3/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H3/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H3/Letter-Spacing (% of font size)"
+                }
+            },
+            "h4": {
+                "fontSize": {
+                    "value": "28",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H4/Size"
+                },
+                "fontWeight": {
+                    "value": "600",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H4/Weight (SemiBold)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H4/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-0.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H4/Letter-Spacing (% of font size)"
+                }
+            },
+            "h5": {
+                "fontSize": {
+                    "value": "20",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H5/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H5/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H5/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H5/Letter-Spacing (% of font size)"
+                }
+            },
+            "h6": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H6/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H6/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H6/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/H6/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyL": {
+                "fontSize": {
+                    "value": "22",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-l/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-l/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-l/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-l/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyMd": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-md/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-md/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-md/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodySm": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-sm/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-sm/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-0.6000000238418579",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyXs": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-xs/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-xs/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-xs/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Body-xs/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionMd": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-md/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-md/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-md/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionSm": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-sm/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-sm/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionXs": {
+                "fontSize": {
+                    "value": "10",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-xs/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-xs/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-xs/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Caption-xs/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLSemiBold": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Semi-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Semi-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Semi-Bold/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Semi-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLMedium": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Medium/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLRegular": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Regular/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-l-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdBold": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Bold/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdMedium": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Medium/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdRegular": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Regular/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-md-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmSemiBold": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Semi-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Semi-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Semi-Bold/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Semi-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmMedium": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Medium/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmRegular": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Regular/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Label-sm-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "overlineMd": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-md/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-md/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-md/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "overlineSm": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-sm/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-sm/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Overline-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "footnote": {
+                "fontSize": {
+                    "value": "13",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Footnote/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Footnote/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Footnote/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/tablet/TypeScale/Footnote/Letter-Spacing (% of font size)"
+                }
+            }
+        },
+        "desktop": {
+            "h1": {
+                "fontSize": {
+                    "value": "62",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H1/Size"
+                },
+                "fontWeight": {
+                    "value": "900",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H1/Weight (Black)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H1/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H1/Letter-Spacing (% of font size)"
+                }
+            },
+            "h2": {
+                "fontSize": {
+                    "value": "48",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H2/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H2/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.2",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H2/Line-Height (120%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H2/Letter-Spacing (% of font size)"
+                }
+            },
+            "h3": {
+                "fontSize": {
+                    "value": "40",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H3/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H3/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H3/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H3/Letter-Spacing (% of font size)"
+                }
+            },
+            "h4": {
+                "fontSize": {
+                    "value": "32",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H4/Size"
+                },
+                "fontWeight": {
+                    "value": "600",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H4/Weight (SemiBold)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H4/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-0.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H4/Letter-Spacing (% of font size)"
+                }
+            },
+            "h5": {
+                "fontSize": {
+                    "value": "24",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H5/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H5/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H5/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H5/Letter-Spacing (% of font size)"
+                }
+            },
+            "h6": {
+                "fontSize": {
+                    "value": "20",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H6/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H6/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H6/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/H6/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyL": {
+                "fontSize": {
+                    "value": "24",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-l/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-l/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-l/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-l/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyMd": {
+                "fontSize": {
+                    "value": "20",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-md/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-md/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-md/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodySm": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-sm/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-sm/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "-0.6000000238418579",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "bodyXs": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-xs/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-xs/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-xs/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Body-xs/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionMd": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-md/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-md/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-md/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionSm": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-sm/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-sm/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "captionXs": {
+                "fontSize": {
+                    "value": "12",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-xs/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-xs/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.3",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-xs/Line-Height (130%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Caption-xs/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLSemiBold": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Semi-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Semi-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Semi-Bold/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Semi-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLMedium": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Medium/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelLRegular": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Regular/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-l-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdBold": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Bold/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdMedium": {
+                "fontSize": {
+                    "value": "16",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Medium/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelMdRegular": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.4",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Regular/Line-Height (140%)"
+                },
+                "letterSpacing": {
+                    "value": "-1.100000023841858",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-md-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmSemiBold": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Semi-Bold/Size"
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Semi-Bold/Weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Semi-Bold/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Semi-Bold/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmMedium": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Medium/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Medium/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Medium/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Medium/Letter-Spacing (% of font size)"
+                }
+            },
+            "labelSmRegular": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Regular/Size"
+                },
+                "fontWeight": {
+                    "value": "400",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Regular/Weight (Regular)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Regular/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Label-sm-Regular/Letter-Spacing (% of font size)"
+                }
+            },
+            "overlineMd": {
+                "fontSize": {
+                    "value": "18",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-md/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-md/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-md/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-md/Letter-Spacing (% of font size)"
+                }
+            },
+            "overlineSm": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-sm/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-sm/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-sm/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Overline-sm/Letter-Spacing (% of font size)"
+                }
+            },
+            "footnote": {
+                "fontSize": {
+                    "value": "14",
+                    "type": "dimension",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Footnote/Size"
+                },
+                "fontWeight": {
+                    "value": "500",
+                    "type": "fontWeight",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Footnote/Weight (Medium)"
+                },
+                "lineHeight": {
+                    "value": "1.5",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Footnote/Line-Height (150%)"
+                },
+                "letterSpacing": {
+                    "value": "0",
+                    "type": "number",
+                    "description": "Figma Responsive Tokens/desktop/TypeScale/Footnote/Letter-Spacing (% of font size)"
+                }
+            }
+        }
+    }
+}

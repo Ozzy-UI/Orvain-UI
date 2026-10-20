@@ -1,0 +1,484 @@
+/* ============================================================
+   Tooltip — CSS Module
+   Sourced from Figma "Tooltip [1.0]" (node 5289:8646).
+
+   Variant axes:
+     • placement: top-left | top-center | top-right
+                  bottom-left | bottom-center | bottom-right
+                  left | right
+     • size:      2xs | xs (`data-size`; the Large card sets "large")
+     • theme:     light | dark
+
+   CSS architecture:
+     - All defaults pinned on `.root` via custom properties
+       (geometry + colors + typography), set to the smallest tier.
+     - `[data-size="xs"]` scales label geometry up to X-Small. Size is
+       a prop (Figma "Size" axis), never the viewport.
+     - `.card` overrides geometry vars whenever the rich
+       title/icon/dismiss content is shown.
+     - `.theme-dark` overrides color vars only.
+     - `.placement-*` overrides flex direction + tail alignment vars.
+   ============================================================ */
+
+.root {
+  /* ── Geometry defaults (2X-Small) ───────────────────────── */
+  --tt-padding-inline: 6px;          /* tooltip.geometry.size2xs.paddingInline */
+  --tt-padding-block:  2px;          /* tooltip.geometry.size2xs.paddingBlock */
+  --tt-radius:         4px;          /* tooltip.geometry.size2xs.radius */
+  --tt-tail-w:         8px;          /* tooltip.geometry.size2xs.tailWidth */
+  --tt-tail-h:         4px;          /* tooltip.geometry.size2xs.tailHeight */
+  --tt-tail-offset:    8px;          /* tooltip.geometry.size2xs.tailOffset */
+  --tt-border-w:       1px;          /* tooltip.geometry.borderWidth */
+
+  /* Large-only geometry (unused at small sizes; harmless). */
+  --tt-gap:            12px;         /* tooltip.geometry.sizeLarge.gap */
+  --tt-label-gap:      4px;          /* tooltip.geometry.sizeLarge.labelGap */
+  --tt-icon-size:      20px;         /* tooltip.geometry.sizeLarge.iconSize */
+  --tt-dismiss-hit:    20px;         /* tooltip.geometry.sizeLarge.dismissHitArea */
+  --tt-dismiss-icon:   20px;         /* Figma close glyph in a 20px box (no half-pixel offset) */
+  --tt-large-width:    268px;        /* tooltip.geometry.sizeLarge.defaultWidth (label column 180px) */
+
+  /* ── Color defaults (Light) ─────────────────────────────── */
+  --tt-bg: var(--orvain-color-surface-light);          /* tooltip.color.light.bg */
+  --tt-border: var(--orvain-color-border-subtle);          /* tooltip.color.light.border */
+  --tt-title: var(--orvain-color-content-primary);          /* tooltip.color.light.title */
+  --tt-description: var(--orvain-color-content-secondary);          /* tooltip.color.light.description */
+  --tt-icon: var(--orvain-color-content-subtle);          /* tooltip.color.light.icon */
+
+  /* ── Effects ────────────────────────────────────────────── */
+  --tt-shadow: 0px 12px 24px 0px var(--orvain-color-elevation-drop-navy6),
+                    0px 1px 2px 0px var(--orvain-color-elevation-drop-navy3); /* tooltip.shadow */
+  --tt-focus-ring: 0 0 0 2px var(--orvain-color-surface-light), 0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* tooltip.focusRing */
+
+  /* ── Typography defaults (2X-Small label) ───────────────── */
+  --tt-font-family:    'Satoshi', system-ui, sans-serif; /* TypeScale/Label-sm-Medium/Font */
+  --tt-font-size:      12px;                              /* TypeScale/Label-sm-Medium/Size */
+  --tt-font-weight:    500;                               /* TypeScale/Label-sm-Medium/Weight */
+  --tt-line-height:    1.5;                               /* Figma leading[1.5] */
+  --tt-letter-spacing: 0;                                 /* Figma tracking 0 */
+
+  /* ── Layout defaults (top-left placement) ───────────────── */
+  --tt-flex-direction: column;                            /* column for top/bottom, row for left/right */
+  --tt-tail-justify:   flex-start;                        /* flex-start | center | flex-end */
+  --tt-tail-pad-left:  var(--tt-tail-offset);             /* per-placement offset */
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    0deg;                              /* 0 = up; 180 = down; 90 = right; -90 = left */
+
+  /* ── Outer container ────────────────────────────────────── */
+  display: inline-flex;
+  flex-direction: var(--tt-flex-direction);
+  align-items: stretch;
+  isolation: isolate;
+}
+
+/* Behaviour: TooltipTrigger (or `open={false}`) sets the hidden attribute. */
+.root[hidden] {
+  display: none;
+}
+
+/* ── Tail wrapper (positions the SVG within its placement axis) ─────── */
+.tailWrap {
+  /* The tail sits fully outside the bubble and paints ON TOP of its inset
+     stroke: its fill runs 1px under the base and hides the stroke there,
+     so the join is seamless (Figma's "Safe" rect). */
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  display: flex;
+  flex: 0 0 auto;
+  /* For top/bottom: full row, justify horizontally.
+     For left/right: full column, align vertically (centered). */
+  align-items: center;
+  justify-content: var(--tt-tail-justify);
+  padding-inline: var(--tt-tail-pad-left) var(--tt-tail-pad-right);
+}
+
+/* ── Tail SVG (always drawn pointing UP, then rotated via CSS) ──────── */
+.tail {
+  display: block;
+  width: var(--tt-tail-w);
+  height: var(--tt-tail-h);
+  transform: rotate(var(--tt-tail-rotate));
+  overflow: visible;
+  /* Color is applied via the SVG inline (fill=var(--tt-bg), stroke=var(--tt-border)). */
+}
+
+/* ── Surface (the rounded rect that holds the content) ──────────────── */
+.surface {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  background: var(--tt-bg);
+  /* Figma strokes are INSIDE: draw the 1px edge as an inset shadow so it
+     takes no layout space (a CSS border would add 2px on each axis). */
+  border: 0;
+  border-radius: var(--tt-radius);
+  box-shadow: inset 0 0 0 var(--tt-border-w) var(--tt-border), var(--tt-shadow);
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* ── Default surface inner layout (small sizes — single text label) ──── */
+.label {
+  margin: 0;
+  padding: var(--tt-padding-block) var(--tt-padding-inline);
+  color: var(--tt-title);
+  font-family: var(--tt-font-family);
+  font-size:   var(--tt-font-size);
+  font-weight: var(--tt-font-weight);
+  line-height: var(--tt-line-height);
+  letter-spacing: var(--tt-letter-spacing);
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* 2X-Small label sits 1px lower than the symmetric padding gives (Figma). */
+.root[data-size='2xs'] .label {
+  padding: 3px 6px 1px;
+}
+
+/* ── Large surface inner layout (icon + label + dismiss) ─────────────── */
+.large {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tt-gap);
+  padding: 12px;                       /* tooltip.geometry.sizeLarge.padding */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.iconSlot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width:  var(--tt-icon-size);
+  height: var(--tt-icon-size);
+  color:  var(--tt-icon);
+}
+
+.labelStack {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tt-label-gap);
+  min-width: 0;                        /* allow text wrapping inside flex */
+}
+
+.title {
+  margin: 0;
+  color: var(--tt-title);
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/H6/Font */
+  font-size: 16px;                                /* TypeScale/H6/Size */
+  font-weight: 500;                               /* TypeScale/H6/Weight */
+  line-height: 1.3;                               /* Figma leading[1.3] */
+  letter-spacing: 0;                              /* Figma tracking 0 */
+  position: relative;
+  top: 1px;                                       /* Figma title sits 1px lower */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.description {
+  margin: 0;
+  color: var(--tt-description);
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Body-sm/Font */
+  font-size: 14px;                                /* TypeScale/Body-sm/Size */
+  font-weight: 400;                               /* TypeScale/Body-sm/Weight */
+  line-height: 20px;                              /* Figma renders 14 × 1.4 on a 20px pitch */
+  letter-spacing: -0.084px;                       /* Figma tracking[-0.084px] */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.dismiss {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width:  var(--tt-dismiss-hit);
+  height: var(--tt-dismiss-hit);
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;                  /* button/radius/radius-box */
+  color: var(--orvain-color-content-secondary);                      /* Figma close X = #6D6D6D in both themes */
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* 24x24 target (WCAG 2.5.8) without changing the 20px Figma box. */
+.dismiss::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+}
+
+/* Pointer feedback (no Figma state; overlay tokens the other overlays use). */
+.dismiss:hover {
+  background: var(--orvain-color-overlay-light);
+  color: var(--tt-title);
+}
+
+.dismiss:active {
+  background: var(--orvain-color-overlay-medium);
+}
+
+.root.theme-dark .dismiss:hover {
+  background: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  color: var(--orvain-color-content-on-dark);
+}
+
+.root.theme-dark .dismiss:active {
+  background: color-mix(in srgb, var(--orvain-color-content-on-dark) 20%, transparent);
+}
+
+.dismiss:focus-visible {
+  box-shadow: var(--tt-focus-ring);
+}
+
+.dismissIcon {
+  display: block;
+  flex: none;
+  width:  var(--tt-dismiss-icon);
+  height: var(--tt-dismiss-icon);
+  color: inherit;
+}
+
+/* ============================================================
+   Size variants (Figma "Size" axis). `.root` above already carries
+   the 2X-Small tier; `data-size="xs"` scales the single-line label
+   up to X-Small.
+   ============================================================ */
+
+.root[data-size='xs'] {
+  --tt-padding-inline: 10px;
+  --tt-padding-block:  4px;
+  --tt-radius:         8px;
+  --tt-tail-w:         12px;
+  --tt-tail-h:         6px;
+  --tt-tail-offset:    12px;
+  --tt-font-size:      14px;
+  --tt-font-weight:    500;
+  --tt-line-height:    1.4;
+  --tt-letter-spacing: -0.21px;
+}
+
+/* ============================================================
+   Card variant (Figma Size = Large) — applied whenever the rich
+   content (title / icon / dismiss button) is rendered. The bubble
+   is a fixed 268px in every placement; the root shrink-wraps it,
+   so left/right placements add the tail beside the card instead
+   of stretching it to its max-content width.
+   ============================================================ */
+
+.root.card {
+  --tt-radius:         16px;
+  --tt-tail-w:         12px;
+  --tt-tail-h:         6px;
+  --tt-tail-offset:    16px;
+  width: auto;
+}
+
+.card .surface {
+  width: var(--tt-large-width);
+  flex: 0 0 auto;
+}
+
+/* ============================================================
+   Theme variants — override color vars only.
+   ============================================================ */
+
+.root.theme-dark {
+  --tt-bg: var(--orvain-color-surface-static-dark);
+  --tt-border: var(--orvain-color-surface-static-dark);
+  --tt-title: var(--orvain-color-content-on-dark);
+  --tt-description: color-mix(in srgb, var(--orvain-color-content-on-dark-pressed) 70%, transparent);
+  --tt-icon: var(--orvain-color-content-on-dark-muted);          /* Figma dark icons */
+  /* theme="dark" renders a dark island (data-theme="dark"), so semantic tokens inside it
+     take their dark values; the Figma dark tooltip keeps its own fixed shadow and close X. */
+  --tt-shadow: 0px 12px 24px 0px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 6%, transparent),
+               0px 1px 2px 0px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 3%, transparent);
+}
+
+.root.theme-dark .dismiss {
+  color: var(--orvain-color-content-on-dark-muted); /* Figma close X = #6D6D6D in both themes */
+}
+
+/* ============================================================
+   Placement variants — control flex direction, tail position
+   and tail rotation.
+   ============================================================ */
+
+/* ── Top placements: tail above, surface below ─────────────── */
+.root.placement-topLeft {
+  --tt-flex-direction: column;
+  --tt-tail-justify:   flex-start;
+  --tt-tail-pad-left:  var(--tt-tail-offset);
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    0deg;
+}
+
+.root.placement-topCenter {
+  --tt-flex-direction: column;
+  --tt-tail-justify:   center;
+  --tt-tail-pad-left:  0;
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    0deg;
+}
+
+.root.placement-topRight {
+  --tt-flex-direction: column;
+  --tt-tail-justify:   flex-end;
+  --tt-tail-pad-left:  0;
+  --tt-tail-pad-right: var(--tt-tail-offset);
+  --tt-tail-rotate:    0deg;
+}
+
+/* ── Bottom placements: surface above, tail below ──────────── */
+.root.placement-bottomLeft {
+  --tt-flex-direction: column-reverse;
+  --tt-tail-justify:   flex-start;
+  --tt-tail-pad-left:  var(--tt-tail-offset);
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    180deg;
+}
+
+.root.placement-bottomCenter {
+  --tt-flex-direction: column-reverse;
+  --tt-tail-justify:   center;
+  --tt-tail-pad-left:  0;
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    180deg;
+}
+
+.root.placement-bottomRight {
+  --tt-flex-direction: column-reverse;
+  --tt-tail-justify:   flex-end;
+  --tt-tail-pad-left:  0;
+  --tt-tail-pad-right: var(--tt-tail-offset);
+  --tt-tail-rotate:    180deg;
+}
+
+/* ── Left placement: tail on left of surface, pointing left ── */
+.root.placement-left {
+  --tt-flex-direction: row;
+  --tt-tail-justify:   center;
+  --tt-tail-pad-left:  0;
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    -90deg;
+}
+
+/* ── Right placement: surface on left, tail on right ───────── */
+.root.placement-right {
+  --tt-flex-direction: row-reverse;
+  --tt-tail-justify:   center;
+  --tt-tail-pad-left:  0;
+  --tt-tail-pad-right: 0;
+  --tt-tail-rotate:    90deg;
+}
+
+/* For row layouts, the tail wrapper needs swapped axis behaviour:
+   it occupies a column slot whose width = tail's HEIGHT (because the
+   tail's natural width=12 is rotated 90° → effective width=6 = its height). */
+.root.placement-left .tailWrap,
+.root.placement-right .tailWrap {
+  flex-direction: column;
+  width: var(--tt-tail-h);             /* post-rotation width */
+  height: auto;
+  align-self: center;
+  padding-inline: 0;
+  padding-block:  0;
+}
+
+/* ============================================================
+   TooltipTrigger — wraps the trigger and floats the bubble next
+   to it (top layer via useFloating: 4px from the tail tip, flip +
+   shift to stay 8px inside the viewport).
+   ============================================================ */
+
+.trigger {
+  display: inline-flex;
+  position: relative;
+}
+
+.floating {
+  position: fixed;
+  z-index: var(--orvain-z-index-tooltip);
+}
+
+/* ============================================================
+   Motion
+   - Dismiss ×: hover fill and focus ring fade in quickly, a press
+     lands at once and shrinks the button a touch.
+   - A floating bubble (TooltipTrigger) fades in while travelling a
+     few px away from its trigger and growing from 98% (the `translate`
+     / `scale` properties). A static bubble (Tooltip on its own) does not animate.
+   Nothing moves under reduced motion.
+   ============================================================ */
+
+.floating {
+  --tt-enter-x: 0px;
+  --tt-enter-y: calc(var(--orvain-motion-enter-offset) * -1); /* tail on top: bubble below the trigger */
+}
+
+.floating:is(.placement-bottomLeft, .placement-bottomCenter, .placement-bottomRight) {
+  --tt-enter-y: var(--orvain-motion-enter-offset);              /* bubble above the trigger */
+}
+
+.floating.placement-left {
+  --tt-enter-x: calc(var(--orvain-motion-enter-offset) * -1);   /* bubble right of the trigger */
+  --tt-enter-y: 0px;
+}
+
+.floating.placement-right {
+  --tt-enter-x: var(--orvain-motion-enter-offset);              /* bubble left of the trigger */
+  --tt-enter-y: 0px;
+}
+
+@keyframes tt-enter {
+  from {
+    opacity: 0;
+    translate: var(--tt-enter-x) var(--tt-enter-y);
+    scale: var(--orvain-motion-enter-scale);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dismiss {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .dismiss:active {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .floating:not([hidden]) {
+    animation: tt-enter var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+  }
+}
+
+/* Closing: the entrance played backwards, quicker (motion.duration.exit). */
+.floating[data-closing] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .floating[data-closing] {
+    animation: tt-exit var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+  }
+}
+
+@keyframes tt-exit {
+  to {
+    opacity: 0;
+    translate: var(--tt-enter-x) var(--tt-enter-y);
+    scale: var(--orvain-motion-enter-scale);
+  }
+}

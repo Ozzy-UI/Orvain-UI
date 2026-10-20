@@ -1,0 +1,327 @@
+{
+  "navbar": {
+    "height": {
+      "value": "92px",
+      "type": "string",
+      "description": "Figma Nav Bar (7330:139170) — fixed height, both styles"
+    },
+    "borderWidth": {
+      "value": "1.5px",
+      "type": "string",
+      "description": "orvain.dev navbar blocks: 1.5px card stroke (border-[1.5px]), matching Figma Border/1 & Half"
+    },
+    "mobileHeight": {
+      "value": "72px",
+      "type": "string",
+      "description": "orvain.dev website (design-approved): bar height below 768px"
+    },
+    "mobilePadding": {
+      "value": "24px",
+      "type": "string",
+      "description": "orvain.dev Marketing navbar: v1 bar padding-inline once the links collapse (--blk-pad × 1.5); v2 keeps navbar.v2.padding"
+    },
+    "itemFontSize": {
+      "value": "16px",
+      "type": "string",
+      "description": "orvain.dev website (design-approved): menu / action label size (Flat Tertiary sm draws 13px)"
+    },
+    "actionsGap": {
+      "value": "16px",
+      "type": "string",
+      "description": "Figma md — gap between the right-side actions"
+    },
+    "color": {
+      "surface": {
+        "value": "{color.surface.light}",
+        "type": "color",
+        "description": "Figma Neutrals/Surface/Clear"
+      },
+      "item": {
+        "value": "{color.content.secondary}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Secondary — menu / Log in labels"
+      },
+      "chevron": {
+        "value": "{color.content.subtle}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Muted — menu chevron (decorative; known #8F8F8F contrast issue)"
+      },
+      "brand": {
+        "value": "{color.content.primary}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Primary — wordmark"
+      },
+      "itemHover": {
+        "value": "{color.overlay.lightX2}",
+        "type": "color",
+        "description": "orvain.dev: nav item / trigger hover and open wash rgba(7,7,7,.04)"
+      },
+      "itemPressed": {
+        "value": "{color.overlay.soft}",
+        "type": "color",
+        "description": "orvain.dev: nav item pressed wash rgba(7,7,7,.08)"
+      }
+    },
+    "v1": {
+      "paddingInline": {
+        "value": "100px",
+        "type": "string",
+        "description": "Figma v1 — mega-menu panel inset (logo starts at x 101.5 = 1.5 border + 100)"
+      },
+      "barPadding": {
+        "value": "32px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): v1 card padding-inline"
+      },
+      "radius": {
+        "value": "24px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): v1 is a rounded card like v2 (Figma: square full-width bar)"
+      },
+      "itemGap": {
+        "value": "12px",
+        "type": "string",
+        "description": "Figma sm — gap between menu buttons"
+      },
+      "border": {
+        "value": "{color.border.subtle}",
+        "type": "color",
+        "description": "Figma Neutrals/Border/Subtle"
+      }
+    },
+    "v2": {
+      "width": {
+        "value": "800px",
+        "type": "string",
+        "description": "Figma v2 card width"
+      },
+      "padding": {
+        "value": "21.5px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): card padding-inline (Figma md-20)"
+      },
+      "itemsStart": {
+        "value": "0px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): menus start at the card padding (Figma Menus frame padding-left 20)"
+      },
+      "itemGap": {
+        "value": "4px",
+        "type": "string",
+        "description": "Figma xxs — gap between menu buttons"
+      },
+      "radius": {
+        "value": "24px",
+        "type": "string",
+        "description": "Figma Radius/24"
+      },
+      "border": {
+        "value": "{color.border.default}",
+        "type": "color",
+        "description": "Figma Neutrals/Border/Default"
+      },
+      "shadow": {
+        "value": "{shadow.hover}",
+        "type": "shadow",
+        "description": "Figma Normal Shadows/Hover — the effect on the v2 card, all 5 stops in Figma order"
+      }
+    },
+    "logo": {
+      "size": {
+        "value": "36px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): logo mark (Figma My Image 2, 32px round)"
+      },
+      "sizeMobile": {
+        "value": "32px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): logo mark below 768px"
+      },
+      "radius": {
+        "value": "12px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): rounded-square mark (Figma: round)"
+      },
+      "gap": {
+        "value": "10px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): mark ↔ wordmark (Figma sm 12)"
+      },
+      "fontSize": {
+        "value": "16px",
+        "type": "string",
+        "description": "Figma TypeScale/Label-l-Semi-Bold/Size"
+      },
+      "fontSizeMobile": {
+        "value": "16px",
+        "type": "string",
+        "description": "orvain.dev navbar blocks: the wordmark keeps 16px when the bar collapses"
+      },
+      "fontWeight": {
+        "value": "700",
+        "type": "string",
+        "description": "Figma TypeScale/Label-l-Semi-Bold/Weight (Bold)"
+      },
+      "lineHeight": {
+        "value": "1.4",
+        "type": "string",
+        "description": "Figma Label/Large SemiBold lineHeight"
+      },
+      "letterSpacing": {
+        "value": "-0.24px",
+        "type": "string",
+        "description": "Figma Label/Large SemiBold letterSpacing -1.5% of 16px"
+      }
+    },
+    "action": {
+      "height": {
+        "value": "52px",
+        "type": "string",
+        "description": "Figma Button/Scale-Primary+Secondary/Fixed Height"
+      },
+      "paddingInline": {
+        "value": "20px",
+        "type": "string",
+        "description": "Figma Button/Scale-Primary+Secondary/H-Padding"
+      },
+      "gap": {
+        "value": "8px",
+        "type": "string",
+        "description": "Figma Button/Scale-Primary+Secondary/Content Spacing"
+      },
+      "radius": {
+        "value": "9999px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): pill actions (Figma Button/Radius/Radius-Box 16)"
+      },
+      "fontSize": {
+        "value": "16px",
+        "type": "string",
+        "description": "orvain.dev website (design-approved): action label size (Figma 15px)"
+      },
+      "ringWidth": {
+        "value": "1.5px",
+        "type": "string",
+        "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread (Brand - Default ring)"
+      },
+      "iconSize": {
+        "value": "28px",
+        "type": "string",
+        "description": "Figma Icons/arrow-down instance on the signed-in account button"
+      },
+      "accountPaddingStart": {
+        "value": "12px",
+        "type": "string",
+        "description": "Figma sm — account button padding-left (avatar side)"
+      }
+    },
+    "motion": {
+      "duration": {
+        "value": "220ms",
+        "type": "string",
+        "description": "orvain.dev --ui-ms: hover / colour / scale transitions"
+      },
+      "pressDuration": {
+        "value": "80ms",
+        "type": "string",
+        "description": "orvain.dev --ui-ms-press: press-in scale"
+      },
+      "enterDuration": {
+        "value": "380ms",
+        "type": "string",
+        "description": "orvain.dev --ui-swap-ms: panel / sheet enter (fade + 6px rise)"
+      },
+      "exitDuration": {
+        "value": "160ms",
+        "type": "string",
+        "description": "orvain.dev ody-swap-out: panel / sheet exit (fade + 4px lift); NavbarMega CLOSE_ANIMATION mirrors it"
+      },
+      "stagger": {
+        "value": "40ms",
+        "type": "string",
+        "description": "orvain.dev --ui-stagger: delay between panel rows on enter"
+      },
+      "easing": {
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "type": "string",
+        "description": "orvain.dev --ui-ease (ease-out quint)"
+      },
+      "chevronDuration": {
+        "value": "280ms",
+        "type": "string",
+        "description": "orvain.dev: trigger chevron flip"
+      },
+      "chevronEasing": {
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "type": "string",
+        "description": "orvain.dev: trigger chevron flip, slight overshoot"
+      },
+      "pressScale": {
+        "value": "0.94",
+        "type": "string",
+        "description": "orvain.dev: nav items shrink to 94% while pressed"
+      },
+      "openDelay": {
+        "value": "120ms",
+        "type": "string",
+        "description": "orvain.dev hover intent: a panel opens after the pointer rests 120ms (instant when another panel is open); NavbarMega OPEN_DELAY"
+      },
+      "closeDelay": {
+        "value": "300ms",
+        "type": "string",
+        "description": "orvain.dev hover intent: a hover-opened panel closes 300ms after the pointer leaves; NavbarMega CLOSE_DELAY"
+      }
+    },
+    "panel": {
+      "offset": {
+        "value": "12px",
+        "type": "string",
+        "description": "orvain.dev: gap between the bar and a mega panel (pt-3), both styles"
+      },
+      "gutter": {
+        "value": "24px",
+        "type": "string",
+        "description": "orvain.dev: minimum inset of a panel from the bar edges (--blk-pad × 1.5)"
+      }
+    },
+    "sheet": {
+      "offset": {
+        "value": "8px",
+        "type": "string",
+        "description": "orvain.dev: gap between the collapsed bar and its menu sheet (mt-2)"
+      },
+      "radius": {
+        "value": "24px",
+        "type": "string",
+        "description": "orvain.dev: menu sheet radius (rounded-3xl)"
+      },
+      "padding": {
+        "value": "12px",
+        "type": "string",
+        "description": "orvain.dev: menu sheet padding (p-3)"
+      }
+    },
+    "breakpoint": {
+      "v1Collapse": {
+        "value": "660px",
+        "type": "string",
+        "description": "orvain.dev Marketing navbar: below this bar width the links move into the sheet (container query)"
+      },
+      "v1Compact": {
+        "value": "860px",
+        "type": "string",
+        "description": "orvain.dev Marketing navbar: below this bar width secondary links and the tertiary action hide"
+      },
+      "v2Collapse": {
+        "value": "600px",
+        "type": "string",
+        "description": "orvain.dev Compact navbar: below this bar width the pills move into the sheet"
+      },
+      "v2Compact": {
+        "value": "760px",
+        "type": "string",
+        "description": "Compact navbar: below this bar width secondary links hide (orvain.dev uses 720px; Satoshi sets the labels a few px wider, so at 720–760px \"Talk to sales\" would touch \"Log in\")"
+      }
+    }
+  }
+}

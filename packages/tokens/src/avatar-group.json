@@ -1,0 +1,50 @@
+{
+  "avatarGroup": {
+    "description": "Sourced from Figma Avatar Group [1.0] (node 4906:23690). 9 sizes; avatars overlap via per-size negative right-margin; trailing +N counter is avatar size + 4 px.",
+    "overlap": {
+      "xs":  { "value": "4",  "type": "dimension" },
+      "sm":  { "value": "4",  "type": "dimension" },
+      "md":  { "value": "8",  "type": "dimension" },
+      "lg":  { "value": "8",  "type": "dimension" },
+      "xl":  { "value": "12", "type": "dimension" },
+      "2xl": { "value": "16", "type": "dimension" },
+      "3xl": { "value": "16", "type": "dimension" },
+      "4xl": { "value": "20", "type": "dimension" },
+      "5xl": { "value": "20", "type": "dimension" }
+    },
+    "counterSize": {
+      "xs":  { "value": "28",  "type": "dimension" },
+      "sm":  { "value": "36",  "type": "dimension" },
+      "md":  { "value": "44",  "type": "dimension" },
+      "lg":  { "value": "52",  "type": "dimension" },
+      "xl":  { "value": "60",  "type": "dimension" },
+      "2xl": { "value": "68",  "type": "dimension" },
+      "3xl": { "value": "76",  "type": "dimension" },
+      "4xl": { "value": "84",  "type": "dimension" },
+      "5xl": { "value": "104", "type": "dimension" }
+    },
+    "counterTextSize": {
+      "xs":  { "value": "10", "type": "dimension" },
+      "sm":  { "value": "12", "type": "dimension" },
+      "md":  { "value": "14", "type": "dimension" },
+      "lg":  { "value": "14", "type": "dimension" },
+      "xl":  { "value": "16", "type": "dimension" },
+      "2xl": { "value": "18", "type": "dimension" },
+      "3xl": { "value": "24", "type": "dimension" },
+      "4xl": { "value": "24", "type": "dimension" },
+      "5xl": { "value": "24", "type": "dimension" }
+    },
+    "counterRingWidth": { "value": "2", "type": "dimension" },
+    "color": {
+      "counterBg":     { "value": "#fcfcfc", "type": "color", "description": "Figma neutrals/surface/default" },
+      "counterBorder": { "value": "#fcfcfc", "type": "color", "description": "Figma neutrals/border/light — same as bg per Figma" },
+      "counterText":   { "value": "#2a2a2a", "type": "color", "description": "Figma neutrals/content/primary" }
+    },
+    "typography": {
+      "fontFamily":  { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily" },
+      "fontWeight":  { "value": "700", "type": "number" },
+      "lineHeight":  { "value": "normal", "type": "string" },
+      "fontFeatureSettings": { "value": "'calt' 0, 'liga' 0", "type": "string" }
+    }
+  }
+}

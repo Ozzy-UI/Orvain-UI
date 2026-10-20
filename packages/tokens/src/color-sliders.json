@@ -1,0 +1,29 @@
+{
+  "colorSliders": {
+    "geometry": {
+      "width":               { "value": "232", "type": "number", "description": "Figma — slider track width (232px)" },
+      "frameHeightSingle":   { "value": "20",  "type": "number", "description": "Figma — frame height for Hue/Opacity (20px)" },
+      "frameHeightGradient": { "value": "40",  "type": "number", "description": "Figma — frame height for Gradient (40px)" },
+      "trackHeightSingle":   { "value": "10",  "type": "number", "description": "Figma — track height for Hue/Opacity (BG top-1/4 bottom-1/4 of 20px)" },
+      "trackHeightGradient": { "value": "20",  "type": "number", "description": "Figma — track height for Gradient (BG top-1/4 bottom-1/4 of 40px)" },
+      "trackBorder":         { "value": "1",   "type": "number", "description": "Figma — track border width" },
+      "trackRadius":         { "value": "999", "type": "number", "description": "Figma radius-full — track corner radius" },
+      "thumbSingle":         { "value": "20",  "type": "number", "description": "Figma — thumb diameter for Hue/Opacity" },
+      "thumbGradient":       { "value": "32",  "type": "number", "description": "Figma — thumb diameter for Gradient" },
+      "thumbRing":           { "value": "2",   "type": "number", "description": "Figma — white ring width around the default thumb" },
+      "thumbCore":           { "value": "75",  "type": "number", "description": "Gradient thumb — blue core radius (% of thumb); white ring begins here. Measured from Figma 4940:12854/12857" },
+      "thumbRingOuter":      { "value": "87",  "type": "number", "description": "Active gradient thumb — white ring outer radius (% of thumb); a thin blue rim fills 87→100%. Measured from Figma 4940:12857" }
+    },
+    "color": {
+      "trackBorder": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — track outer border" },
+      "base":        { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — opacity/gradient track white base" },
+      "color":       { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Blue/700 / Brand/Border/Default — opacity & gradient track end colour (prop-overridable)" },
+      "thumbFill":   { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Blue/700 — thumb fill" },
+      "thumbRing":   { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Content/On-solid — thumb white ring" },
+      "focusRing":   { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" }
+    },
+    "shadow": {
+      "thumb": { "value": "0 2px 4px 0 rgba(14,18,27,0.03), 0 6px 10px 0 rgba(14,18,27,0.06)", "type": "boxShadow", "description": "Figma toggle/switch effect — thumb drop shadow (DROP_SHADOW #0E121B08 0/2/4, #0E121B0F 0/6/10)" }
+    }
+  }
+}

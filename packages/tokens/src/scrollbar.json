@@ -1,0 +1,37 @@
+{
+  "scrollbar": {
+    "geometry": {
+      "trackPaddingBlock":     { "value": "4", "type": "dimension", "description": "Figma — track py across every variant" },
+      "trackPaddingInlineMd":  { "value": "6", "type": "dimension", "description": "Figma — Default+Medium px (Outline/Tint visually 6+1px border)" },
+      "trackPaddingInlineSm":  { "value": "4", "type": "dimension", "description": "Figma — Default+Small px (Outline/Tint visually 4+1px border)" },
+      "trackPaddingInlineXs":  { "value": "2", "type": "dimension", "description": "Figma — Default+x-Small px (Outline/Tint visually 2+1px border)" },
+      "trackBorderWidth":      { "value": "1", "type": "dimension", "description": "Figma — left border on Outline/Tint styles" },
+      "trackBorderRadius":     { "value": "0", "type": "dimension", "description": "Figma — track is a rectangle, no rounding on the wrapper" },
+      "thumbWidth":            { "value": "4", "type": "dimension", "description": "Figma — fixed thumb width across every size" },
+      "thumbHeight":           { "value": "79", "type": "dimension", "description": "Figma — thumb height shown in the static preview (frame is 377px tall)" },
+      "thumbBorderRadius":     { "value": "999", "type": "dimension", "description": "Figma `Full` — pill-shaped thumb" }
+    },
+    "color": {
+      "thumb":       { "value": "#cbcbcb",         "type": "color", "description": "Neutrals/Content/Faint — thumb fill (constant across every variant)" },
+      "trackBorder": { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — Outline+Tint left border" },
+      "tintSurface": { "value": "rgba(7,7,7,0.02)", "type": "color", "description": "Neutrals/Overlays/Light x3 — Tint track background" }
+    }
+  },
+  "scrollIndicator": {
+    "geometry": {
+      "trackWidth":         { "value": "2",   "type": "dimension", "description": "Figma — track width is constant across every variant" },
+      "trackBorderRadius":  { "value": "999", "type": "dimension", "description": "Figma `Full` — track is fully rounded (pill)" },
+      "thumbWidthMd":       { "value": "8",   "type": "dimension", "description": "Figma — Medium thumb width" },
+      "thumbWidthSm":       { "value": "6",   "type": "dimension", "description": "Figma — Small thumb width" },
+      "thumbWidthXs":       { "value": "4",   "type": "dimension", "description": "Figma — x-Small thumb width" },
+      "thumbHeight":        { "value": "39",  "type": "dimension", "description": "Figma — sample thumb height shown in the 379px preview frame" },
+      "thumbTop":           { "value": "17",  "type": "dimension", "description": "Figma — sample thumb top offset shown in the preview frame" },
+      "thumbRadiusDefault": { "value": "0",   "type": "dimension", "description": "Figma `Default` style — square thumb (no rounding)" },
+      "thumbRadiusPill":    { "value": "256", "type": "dimension", "description": "Figma `Pill` style — pill-shaped thumb" }
+    },
+    "color": {
+      "track": { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Subtle — track background (constant across every variant)" },
+      "thumb": { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Surface/Base — thumb fill (constant across every variant)" }
+    }
+  }
+}

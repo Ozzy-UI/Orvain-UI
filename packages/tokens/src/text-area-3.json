@@ -1,0 +1,103 @@
+{
+  "textArea3": {
+    "geometry": {
+      "width":              { "value": "800", "type": "dimension", "description": "Figma Text Area [3.0] container fixed width (4874:13385)" },
+      "outerRadius":        { "value": "32",  "type": "dimension", "description": "Figma --xl — outer container corner radius" },
+      "outerGap":           { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between hint top and field container" },
+      "hintPaddingTop":     { "value": "12",  "type": "dimension", "description": "Figma --sm — hint Field Top padding-top" },
+      "hintPaddingBottom":  { "value": "8",   "type": "dimension", "description": "Figma --xs — hint Field Top padding-bottom" },
+      "hintPaddingInline":  { "value": "32",  "type": "dimension", "description": "Figma --xl — hint Field Top padding-inline" },
+      "hintGap":            { "value": "6",   "type": "dimension", "description": "Figma TextField/Content Spacing-Footer — gap inside hint row" },
+      "hintIconSize":       { "value": "28",  "type": "dimension", "description": "Figma Button/Icon/Icon Size — hint leading icon glyph" },
+      "hintActionPadding":  { "value": "4",   "type": "dimension", "description": "Figma --xxs — hint action LinkButton inner padding" },
+      "hintActionRadius":   { "value": "8",   "type": "dimension", "description": "Figma --xs-8 — hint action LinkButton corner radius" },
+      "hintActionGap":      { "value": "8",   "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing — hint action LinkButton icon/label gap" },
+      "fieldHeight":        { "value": "180", "type": "dimension", "description": "Figma Field Container fixed height" },
+      "fieldBorder":        { "value": "1.5", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — field outline width" },
+      "fieldRadius":        { "value": "32",  "type": "dimension", "description": "Figma --xl — field container corner radius" },
+      "fieldPaddingTop":    { "value": "16",  "type": "dimension", "description": "Figma --md — field padding-top" },
+      "fieldPaddingBottom": { "value": "20",  "type": "dimension", "description": "Figma --md-20 — field padding-bottom" },
+      "fieldPaddingInline": { "value": "20",  "type": "dimension", "description": "Figma --md-20 — field padding-inline" },
+      "innerGap":           { "value": "12",  "type": "dimension", "description": "Figma --sm — vertical gap between separator and footer row" },
+      "footerLeftGap":      { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between left cluster buttons" },
+      "footerRightGap":     { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between right cluster buttons" },
+      "iconBtnSize":        { "value": "48",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — secondary icon-only button" },
+      "iconBtnRadius":      { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — secondary icon-only button radius" },
+      "iconSize":           { "value": "28",  "type": "dimension", "description": "Figma Button/Icon/Icon Size — every button glyph" },
+      "modelBtnGap":        { "value": "8",   "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing — model selector inner gap" },
+      "modelBtnPaddingX":   { "value": "16",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding — model selector horizontal padding" },
+      "rightModelHeight":   { "value": "44",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height — right tertiary model selector height" },
+      "rightModelPaddingX": { "value": "4",   "type": "dimension", "description": "Figma --xxs — right tertiary model selector horizontal padding" },
+      "rightModelPaddingY": { "value": "10",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/V-Padding — right tertiary model selector vertical padding" },
+      "rightModelGap":      { "value": "8",   "type": "dimension", "description": "Figma Button/Scale-Tetiary/Content Spacing — right model label / chevron gap" },
+      "micSize":            { "value": "28",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only — mic icon-only tertiary" },
+      "uploadGap":          { "value": "8",   "type": "dimension", "description": "Figma --xs — gap between upload strip items" },
+      "uploadItemSize":     { "value": "48",  "type": "dimension", "description": "Avatar/Doc-thumb cell size in the upload strip" },
+      "uploadStripGap":     { "value": "16",  "type": "dimension", "description": "Figma --md — gap between upload strip and textarea (above separator)" },
+      "maxRows":            { "value": "8",   "type": "number", "description": "Cap on auto-grow rows before scrolling inside the 180px field" }
+    },
+    "color": {
+      "outerBg":            { "value": "#fcfcfc", "type": "color", "description": "Neutrals/Surface/Default — outer container background" },
+      "fieldBg":            { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — field container background" },
+      "fieldBorder":        { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — field default border" },
+      "fieldBorderActive":  { "value": "#070707", "type": "color", "description": "Neutrals/Border/Strong — field border when focused/active" },
+      "separator":          { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — horizontal separator stroke" },
+      "iconBtnBorder":      { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — secondary icon button outline" },
+      "iconDefault":        { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — default icon tint" },
+      "iconDisabled":       { "value": "#cbcbcb", "type": "color", "description": "Brand/Primary/Content-Disabled — disabled icon tint" },
+      "textPrimary":        { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — typed text + right model label" },
+      "textSecondary":      { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — hint title + Andreno label" },
+      "textMuted":          { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — placeholder" },
+      "hintAction":         { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Tertiary/Content — hint action link color" },
+      "sendIdleBg":         { "value": "#f2f2f2", "type": "color", "description": "Brand/Primary/Surface-Disabled — send button when empty" },
+      "sendIdleIcon":       { "value": "#cbcbcb", "type": "color", "description": "Brand/Primary/Content-Disabled — send glyph when empty" },
+      "sendActiveBg":       { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Primary/Default — send button when typing" },
+      "sendActiveIcon":     { "value": "#ffffff", "type": "color", "description": "Brand/Content/On-solid — send glyph when typing" },
+      "sendStopBg":         { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — send button while generating" },
+      "sendStopIcon":       { "value": "#ffffff", "type": "color", "description": "Neutrals/Content/On-solid — stop glyph while generating" },
+      "disabledSurface":    { "value": "#f2f2f2", "type": "color", "description": "Brand/Primary/Surface-Disabled — disabled flat surface" },
+      "disabledContent":    { "value": "#cbcbcb", "type": "color", "description": "Brand/Primary/Content-Disabled — disabled flat content" },
+      "focusRingHalo":      { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Neutrals/Border/Focused — outer halo color" },
+      "focusRingGap":       { "value": "#ffffff", "type": "color", "description": "Inner white gap inside the additive focus halo" }
+    },
+    "shadow": {
+      "outerStrong":        {
+        "value": "inset 0 -1px 1px -0.5px rgba(7,7,7,0.078), 0 0 0 1px rgba(7,7,7,0.078), 0 48px 48px -24px rgba(7,7,7,0.04), 0 24px 24px -12px rgba(7,7,7,0.04), 0 12px 12px -6px rgba(7,7,7,0.04), 0 6px 6px -3px rgba(7,7,7,0.04), 0 3px 3px -1.5px rgba(7,7,7,0.04), 0 1px 1px 0.5px rgba(7,7,7,0.04)",
+        "type": "boxShadow",
+        "description": "Text Area Shadow/Md - Strong — outer container drop stack when Shadow=Yes"
+      },
+      "outerFocused":       {
+        "value": "0 0 0 4px #ffffff, 0 0 0 8px rgba(7,7,7,0.2)",
+        "type": "boxShadow",
+        "description": "Text Area Shadow/Md - Focused — additive halo when component receives keyboard focus"
+      }
+    },
+    "typography": {
+      "hintTitle": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "TypeScale/Label-l-Medium/Font" },
+        "fontSize":      { "value": "16",      "type": "dimension", "description": "TypeScale/Label-l-Medium/Size" },
+        "fontWeight":    { "value": "500",     "type": "number", "description": "TypeScale/Label-l-Medium/Weight (Medium)" },
+        "lineHeight":    { "value": "1.4",     "type": "number", "description": "Label/Large Medium line-height" },
+        "letterSpacing": { "value": "-0.24",   "type": "dimension", "description": "Label/Large Medium letter-spacing (px) — Figma -1.5% × 16px" },
+        "textTransform": { "value": "none", "type": "string", "description": "Sentence case: text renders as authored (design decision)" }
+      },
+      "input": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "TypeScale/Label-l-Regular/Font" },
+        "fontSize":      { "value": "16",      "type": "dimension", "description": "TypeScale/Label-l-Regular/Size" },
+        "fontWeight":    { "value": "400",     "type": "number", "description": "TypeScale/Label-l-Regular/Weight (Regular)" },
+        "lineHeight":    { "value": "1.4",     "type": "number", "description": "Label/Large Regular line-height" },
+        "letterSpacing": { "value": "-0.24",   "type": "dimension", "description": "Label/Large Regular letter-spacing (px)" }
+      },
+      "buttonLabel": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Font Family/Primary" },
+        "fontSize":      { "value": "16",      "type": "dimension", "description": "Button/Typography/Font Size — note: 16 across both model selectors" },
+        "fontWeight":    { "value": "{button.typography.fontWeight}",     "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+        "lineHeight":    { "value": "1.5",     "type": "number", "description": "Figma leading-[1.5]" },
+        "textTransform": { "value": "none", "type": "string", "description": "Sentence case: text renders as authored (design decision)" }
+      }
+    },
+    "state": {
+      "hintActionHoverBg": { "value": "rgba(0, 92, 248, 0.06)", "type": "color", "description": "Hint action hover wash: Brand/Surface/Base at 6%." }
+    }
+  }
+}

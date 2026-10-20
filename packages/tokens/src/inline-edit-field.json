@@ -1,0 +1,8 @@
+{
+  "inlineEditField": {
+    "hover": {
+      "bg": { "value": "{color.neutral.50}", "type": "color", "description": "Read button hover fill (code-only, #f8f9fa)." },
+      "border": { "value": "{color.neutral.200}", "type": "color", "description": "Read button hover border (code-only, #e9ecef)." }
+    }
+  }
+}

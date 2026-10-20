@@ -1,0 +1,49 @@
+{
+  "color": {
+    "elevation": {
+      "shadow-slate": {
+        "value": "#0e121b",
+        "type": "color",
+        "description": "Ink of the cool drop shadows drawn with rgba(14,18,27,a) (Tooltip [1.0] bubble, Calendar popover panel, Timeline content card): `color-mix(in srgb, var(--orvain-color-elevation-shadow-slate) 6%, transparent)`. Dark: #000000."
+      },
+      "shadow-grey": {
+        "value": "#b1b1b1",
+        "type": "color",
+        "description": "Ink of the grey MetricCard drop shadow (rgba(177,177,177,.08)), used through color-mix. Dark: #000000 (a grey glow would read as a halo on the dark page)."
+      }
+    }
+  },
+  "dataTheme": {
+    "block": {
+      "surface-soft": { "value": "{color.neutral.50}", "type": "color", "description": "Code-only data blocks (DataTable header + row hover, List / ActivityFeed hover, Card muted variant) #f8f9fa. Dark: overlay.lightX2." },
+      "chip":         { "value": "{color.neutral.300}", "type": "color", "description": "Timeline default dot #dee2e6 (text is content.secondary). Dark: #2a2a2a, so content.secondary #e1e1e1 stays 11:1 on it." }
+    },
+    "chart": {
+      "track": { "value": "#e9e9e9", "type": "color", "description": "Bar track / axis line, Figma Dark-Tertiary/tr100 (BarChartHorizontal, ChartAxes). Dark: #2a2a2a." }
+    },
+    "metric": {
+      "border": { "value": "#efefef", "type": "color", "description": "MetricCard border, Figma Dark-Tertiary/tr110. Dark: border.subtle." }
+    },
+    "brand-tint": { "value": "{color.brand.primary.50}", "type": "color", "description": "InfoCard icon tile tint #f0f6ff (code-only, lighter than Brand/Surface/Clear). Dark: brand.surface.clear." },
+    "image-placeholder": { "value": "#d9d9d9", "type": "color", "description": "Figma image placeholder fill (Kanban card cover, ProductCard media). Dark: #2a2a2a." },
+    "send-button": {
+      "bg": { "value": "#1c1c1c", "type": "color", "description": "ActivityFeedCommentInput send button (code literal, Surface/Inverse family). Dark: surface.dark, so it inverts with its content.onSolid ink like FlatButton neutral primary." }
+    },
+    "trend": {
+      "up": { "value": "#16a34a", "type": "color", "description": "StatCard trend-up text (code-only green). Dark: success.content.default." }
+    },
+    "status-dot": {
+      "success": { "value": "#16a34a", "type": "color", "description": "Timeline success dot fill (code-only, white glyph). Same in dark on purpose: a saturated fill with a white glyph reads on the dark page." },
+      "warning": { "value": "#d97706", "type": "color", "description": "Timeline warning dot fill (code-only, white glyph)." },
+      "error":   { "value": "#d92020", "type": "color", "description": "Timeline error dot fill (code-only, white glyph)." }
+    },
+    "purple": {
+      "surface": { "value": "{color.primitive.purple.50}",  "type": "color", "description": "Purple tint (Figma purple clear #eae7ed): TableRowCell 2nd badge, Timeline purple tone, Kanban / Calendar purple items. Dark: Purple/600 at 16%." },
+      "content": { "value": "{color.content.purple}", "type": "color", "description": "Purple label on the purple tint: Figma #9b49dd (3.91:1) darkened to content.purple #913dd1 (4.52:1). Dark: Purple/400 #c4a9da (#9b49dd is 4.2:1 on #070707)." }
+    },
+    "yellow": {
+      "surface": { "value": "{color.primitive.yellow.50}",  "type": "color", "description": "Timeline yellow tone tint (#fefae7). Dark: Yellow/600 at 12%." },
+      "content": { "value": "{color.primitive.yellow.600}", "type": "color", "description": "Timeline yellow tone glyph (#fdda2a, as drawn). Same in dark (13:1 on #070707)." }
+    }
+  }
+}

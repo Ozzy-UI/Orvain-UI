@@ -1,0 +1,119 @@
+{
+  "textArea4": {
+    "geometry": {
+      "width":              { "value": "796", "type": "dimension", "description": "Figma Text Area [4.0] container fixed width (4876:20699)" },
+      "height":             { "value": "312", "type": "dimension", "description": "Figma outer container fixed height" },
+      "outerRadius":        { "value": "32",  "type": "dimension", "description": "Figma --xl — outer container corner radius" },
+      "outerBorder":        { "value": "2",   "type": "dimension", "description": "Figma --lg — outer container border width" },
+      "outerPadding":       { "value": "26",  "type": "dimension", "description": "Figma Frame padding-inline / padding-block" },
+      "outerGap":           { "value": "20",  "type": "dimension", "description": "Figma --md-20 — gap between drag handle column and contents" },
+      "contentsGap":        { "value": "20",  "type": "dimension", "description": "Figma --md-20 — vertical gap between tabs / textarea / toolbar group" },
+      "innerGap":           { "value": "12",  "type": "dimension", "description": "Figma --sm — gap inside toolbar group (separator → toolbar)" },
+      "tabsGap":            { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between adjacent tab buttons" },
+      "tabHeight":          { "value": "44",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/Fixed Height — tab button height" },
+      "tabPaddingInline":   { "value": "10",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/H-Padding — tab horizontal padding" },
+      "tabPaddingBlock":    { "value": "10",  "type": "dimension", "description": "Figma Button/Scale-Tetiary/V-Padding — tab vertical padding" },
+      "tabRadiusTop":       { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — tab top corner radius (bottom is square)" },
+      "tabUnderline":       { "value": "2",   "type": "dimension", "description": "Figma --lg — active tab underline thickness" },
+      "dragHandleSize":     { "value": "24",  "type": "dimension", "description": "Figma drag-drop/Move Icons glyph size" },
+      "dragHandlePaddingY": { "value": "12",  "type": "dimension", "description": "Figma --sm — drag handle wrapper vertical padding" },
+      "toolbarGap":         { "value": "20",  "type": "dimension", "description": "Figma Toolbar row gap — between clusters and divider" },
+      "toolbarClusterGap":  { "value": "8",   "type": "dimension", "description": "Figma --xs — gap inside a single toolbar cluster" },
+      "selectHeight":       { "value": "40",  "type": "dimension", "description": "Figma Font / Size select button height" },
+      "selectPaddingInline":{ "value": "4",   "type": "dimension", "description": "Figma --xxs — select horizontal padding" },
+      "selectPaddingBlock": { "value": "9.5", "type": "dimension", "description": "Figma Select V-Padding — vertical padding" },
+      "selectGap":          { "value": "6",   "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing — label↔chevron gap" },
+      "selectRadius":       { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — select corner radius" },
+      "selectChevronWidth": { "value": "28",  "type": "dimension", "description": "Figma chevron icon slot width" },
+      "selectChevronHeight":{ "value": "16",  "type": "dimension", "description": "Figma chevron icon slot height" },
+      "iconBtnSize":        { "value": "24",  "type": "dimension", "description": "Figma toolbar icon-only button size" },
+      "iconBtnRadius":      { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — icon button corner radius" },
+      "iconGlyphSize":      { "value": "28",  "type": "dimension", "description": "Figma icon glyph size (overflows the 24px hit area, like Figma)" },
+      "colorOrbWidth":      { "value": "30",  "type": "dimension", "description": "Figma Black Orb — color indicator width" },
+      "colorOrbHeight":     { "value": "18",  "type": "dimension", "description": "Figma Black Orb — color indicator height" },
+      "colorOrbBorder":     { "value": "1.5", "type": "dimension", "description": "Figma Button/Outline/Clicked — white inner ring width" },
+      "alignActiveSize":    { "value": "28",  "type": "dimension", "description": "Figma active alignment button hit-area" },
+      "alignActiveRadius":  { "value": "8",   "type": "dimension", "description": "Figma --xs-8 — active alignment button corner radius" },
+      "sendHeight":         { "value": "40",  "type": "dimension", "description": "Figma send button height" },
+      "sendPaddingInline":  { "value": "16",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding (Pill) — send horizontal padding" },
+      "sendGap":            { "value": "4",   "type": "dimension", "description": "Figma --xxs — send label↔icon gap" },
+      "sendRadius":         { "value": "12",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — send corner radius" },
+      "sendIconHeight":     { "value": "14",  "type": "dimension", "description": "Figma send arrow icon slot height" },
+      "sendIconWidth":      { "value": "28",  "type": "dimension", "description": "Figma send arrow icon slot width" },
+      "verticalDividerH":   { "value": "21",  "type": "dimension", "description": "Figma vertical separator height between toolbar clusters" }
+    },
+    "color": {
+      "outerBg":            { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — outer container background" },
+      "outerBorder":        { "value": "#f2f2f2",            "type": "color", "description": "Neutrals/Border/Subtle — default outer border" },
+      "outerBorderFocused": { "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — outer border on container focus" },
+      "fieldBg":            { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — inner textarea wrapper bg when text-field focused" },
+      "fieldBorderFocused": { "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — textarea wrapper border when text-field focused" },
+      "separator":          { "value": "#f2f2f2",            "type": "color", "description": "Neutrals/Border/Subtle — horizontal/vertical separators" },
+      "textPrimary":        { "value": "#2a2a2a",            "type": "color", "description": "Neutrals/Content/Primary — typed text + active tab + color orb" },
+      "textSecondary":      { "value": "#6d6d6d",            "type": "color", "description": "Neutrals/Content/Secondary — select labels + default icons" },
+      "textMuted":          { "value": "#8f8f8f",            "type": "color", "description": "Neutrals/Content/Muted — placeholder + inactive tabs" },
+      "tabUnderline":       { "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — active tab underline" },
+      "toggleActiveBg":     { "value": "rgba(166,197,255,0.2)", "type": "color", "description": "Brand/Surface/Clear @ 20% — pressed toolbar toggle background" },
+      "iconDefault":        { "value": "#2a2a2a",            "type": "color", "description": "Neutrals/Content/Primary — default toolbar icon tint" },
+      "iconDisabled":       { "value": "#cbcbcb",            "type": "color", "description": "Brand/Primary/Content-Disabled — disabled icon tint" },
+      "sendIdleBg":         { "value": "#f2f2f2",            "type": "color", "description": "Brand/Primary/Surface-Disabled — send bg when empty" },
+      "sendIdleIcon":       { "value": "#cbcbcb",            "type": "color", "description": "Brand/Primary/Content-Disabled — send glyph when empty" },
+      "sendActiveBg":       { "value": "{color.brand.primary.600}",            "type": "color", "description": "Brand/Primary/Default — send bg when typing" },
+      "sendActiveIcon":     { "value": "#ffffff",            "type": "color", "description": "Brand/Content/On-solid — send glyph when typing" },
+      "colorOrbBg":         { "value": "#070707",            "type": "color", "description": "Neutrals/Surface/Inverse — color picker indicator fill" },
+      "colorOrbInner":      { "value": "#ffffff",            "type": "color", "description": "Neutrals/Content/On-solid — color orb inner ring" },
+      "colorOrbRing":       { "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — color orb outer ring" },
+      "disabledSurface":    { "value": "#f2f2f2",            "type": "color", "description": "Brand/Primary/Surface-Disabled — disabled flat surface" },
+      "disabledContent":    { "value": "#cbcbcb",            "type": "color", "description": "Brand/Primary/Content-Disabled — disabled flat content" },
+      "focusRingHalo":      { "value": "rgba(7,7,7,0.2)",    "type": "color", "description": "Neutrals/Border/Focused — additive halo color" },
+      "focusRingGap":       { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — inner white gap inside focus halo" }
+    },
+    "shadow": {
+      "outerSoft": {
+        "value": "inset 0 -1px 1px -0.5px rgba(7,7,7,0.078), 0 0 0 1px rgba(7,7,7,0.078), 0 48px 48px -24px rgba(7,7,7,0.04), 0 24px 24px -12px rgba(7,7,7,0.04), 0 12px 12px -6px rgba(7,7,7,0.04), 0 6px 6px -3px rgba(7,7,7,0.04), 0 3px 3px -1.5px rgba(7,7,7,0.04), 0 1px 1px 0.5px rgba(7,7,7,0.04)",
+        "type": "boxShadow",
+        "description": "Component/Soft — outer container drop stack when Shadow=Yes (Figma inset highlight + 1px ring + 6-stop drop pyramid)"
+      },
+      "containerFocused": {
+        "value": "0 0 0 4px #ffffff, 0 0 0 6px rgba(7,7,7,0.2)",
+        "type": "boxShadow",
+        "description": "Additive focus halo on the outer container when Container Focused (4px white gap + 6px tinted ring)"
+      },
+      "textFieldFocused": {
+        "value": "0 0 0 4px #ffffff, 0 0 0 6px rgba(7,7,7,0.2)",
+        "type": "boxShadow",
+        "description": "Additive focus halo around inner textarea wrapper when Text Field Focused"
+      }
+    },
+    "typography": {
+      "tab": {
+        "fontFamily":    { "value": "Satoshi",    "type": "string", "description": "Font Family/Primary" },
+        "fontSize":      { "value": "16",         "type": "dimension", "description": "Button/Typography/Font Size — tab label" },
+        "fontWeight":    { "value": "600",        "type": "number", "description": "Font Weight/SemiBold" },
+        "lineHeight":    { "value": "1.5",        "type": "number", "description": "Figma leading-[1.5]" },
+        "textTransform": { "value": "none", "type": "string", "description": "Sentence case: text renders as authored (design decision)" }
+      },
+      "input": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "TypeScale/Label-l-Regular/Font" },
+        "fontSize":      { "value": "16",      "type": "dimension", "description": "TypeScale/Label-l-Regular/Size" },
+        "fontWeight":    { "value": "400",     "type": "number", "description": "Regular" },
+        "lineHeight":    { "value": "1.4",     "type": "number", "description": "Label/Large Regular line-height" },
+        "letterSpacing": { "value": "-0.24",   "type": "dimension", "description": "Figma -1.5% × 16px" }
+      },
+      "selectLabel": {
+        "fontFamily":    { "value": "Satoshi",    "type": "string", "description": "Font Family/Primary" },
+        "fontSize":      { "value": "16",         "type": "dimension", "description": "Button/Typography/Font Size — select label" },
+        "fontWeight":    { "value": "{button.typography.fontWeight}",        "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+        "lineHeight":    { "value": "1.5",        "type": "number", "description": "Figma leading-[1.5]" },
+        "textTransform": { "value": "none", "type": "string", "description": "Sentence case: text renders as authored (design decision)" }
+      },
+      "sendLabel": {
+        "fontFamily":    { "value": "Satoshi",    "type": "string", "description": "Font Family/Primary" },
+        "fontSize":      { "value": "16",         "type": "dimension", "description": "Button/Typography/Font Size — send button label" },
+        "fontWeight":    { "value": "{button.typography.fontWeight}",        "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+        "lineHeight":    { "value": "1.5",        "type": "number", "description": "Figma leading-[1.5]" },
+        "textTransform": { "value": "none", "type": "string", "description": "Sentence case: text renders as authored (design decision)" }
+      }
+    }
+  }
+}

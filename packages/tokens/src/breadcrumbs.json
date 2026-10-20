@@ -1,0 +1,26 @@
+{
+    "breadcrumbs": {
+        "geometry": {
+            "gapDefault": {
+                "value": "6px",
+                "type": "spacing",
+                "description": "Figma Breadcrumbs Group autolayout gap for Right Arrow Head / Forward Slash / Dot / more-vertical dividers."
+            },
+            "gapChevron": {
+                "value": "8px",
+                "type": "spacing",
+                "description": "Figma Breadcrumbs Group autolayout gap for the Chevron 01 divider."
+            },
+            "gapArrowHead": {
+                "value": "8px",
+                "type": "spacing",
+                "description": "Figma Breadcrumbs Group autolayout gap for the Arrow Head divider."
+            },
+            "gapDoubleDot": {
+                "value": "12px",
+                "type": "spacing",
+                "description": "Figma Breadcrumbs Group autolayout gap for the Double Dot divider."
+            }
+        }
+    }
+}

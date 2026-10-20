@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-free
+free-package
+coverage
+*.tsbuildinfo
+.DS_Store

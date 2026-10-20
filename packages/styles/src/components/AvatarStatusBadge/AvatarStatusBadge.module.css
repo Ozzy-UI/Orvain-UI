@@ -1,0 +1,103 @@
+/* ============================================================
+   AvatarStatusBadge — CSS Module
+   Sourced from Figma "Status/Activity Icons/Badges" (4900:11102).
+
+   Layout:    32×32 outer frame, inline non-interactive (or a
+              button when `onClick` is set).
+   Shadow:    Figma "Normal Shadows/Default" — two opposing
+              drop-shadow(0 ±4px 32px #07070714) stops. Only the
+              status-dot types (Online/Offline/Busy/Away/
+              Notifications) carry it; Badge, Info, Rating, Add,
+              Button Function and Remove have none.
+              Implemented via `filter: drop-shadow` so the soft
+              halo traces the SVG silhouette (NOT the rectangular
+              wrapper bounding box).
+   ============================================================ */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.root[data-type='online'],
+.root[data-type='offline'],
+.root[data-type='busy'],
+.root[data-type='away'],
+.root[data-type='notifications'] {
+  filter:
+    drop-shadow(0 -4px 32px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent))
+    drop-shadow(0 4px 32px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent));
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Rendered instead of .root's default <span> when `onClick` is set — makes
+   Add / Remove / Button Function focusable and operable by mouse and keyboard. */
+.button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--orvain-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Hover / pressed halo (proposed, approved) — 32px halo behind the 28px ring */
+.button {
+  position: relative;
+  isolation: isolate;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: transparent;
+  z-index: calc(var(--orvain-z-index-base) - 1);
+}
+
+.button:hover::before {
+  background: var(--orvain-color-overlay-soft);
+}
+
+.button:active::before {
+  background: color-mix(in srgb, var(--orvain-color-overlay-ink) 16%, transparent);
+}
+
+/* Motion: the halo fades in on hover, darkens and the glyph shrinks at once
+   on press, then both settle back. Nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .button::before {
+    transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .button > svg {
+    transition: scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .button:active::before {
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .button:active > svg {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+}

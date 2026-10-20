@@ -1,0 +1,225 @@
+/* ============================================================
+   ColorSlider — CSS Module
+   Sourced from Figma "Color Sliders [1.0]" (node 4939:9730).
+
+   Figma Type axis → component props:
+     • Hue Slider             → type="hue"     (rainbow track, one thumb)
+     • Opacity                → type="opacity"  (white→colour track, one thumb)
+     • Gradient - Left Active → type="gradient" + activeStop=0 (two thumbs)
+     • Gradient - Right Active→ type="gradient" + activeStop=1
+
+   The hue spectrum and white→colour tracks are rasterised image fills in
+   Figma; they are reconstructed here as deterministic CSS gradients (hue =
+   the canonical HSL wheel; opacity/gradient = transparent→colour over white),
+   the same approach used by ColorSpectrum.
+
+   Composition
+   - .root   → relative 232px frame (20px single / 40px gradient).
+   - .track  → vertically-centred pill (10px single / 20px gradient), 1px
+               subtle border, the type-specific gradient fill.
+   - .thumb  → circular handle (20px single / 32px gradient). Default = blue
+               disc + 2px white ring; .thumbActive = blue/white/blue donut.
+               Each thumb is role="slider"; the active one wears the ring.
+
+   Variants drive only custom properties on .root; states read them — no
+   per-type state duplication. Thumb travel is inset by half a thumb so the
+   handle stays within the track (matches the gradient variants' flush ends).
+   ============================================================ */
+
+.root {
+  /* Geometry (single / Hue+Opacity defaults). */
+  --cmp-width: 232px; /* colorSliders.geometry.width */
+  --cmp-frame-h: 20px; /* colorSliders.geometry.frameHeightSingle */
+  --cmp-track-h: 10px; /* colorSliders.geometry.trackHeightSingle */
+  --cmp-thumb: 20px; /* colorSliders.geometry.thumbSingle */
+  --cmp-track-border: 1px; /* colorSliders.geometry.trackBorder */
+  --cmp-radius: 999px; /* colorSliders.geometry.trackRadius */
+  --cmp-ring: 2px; /* colorSliders.geometry.thumbRing */
+
+  /* Colour. */
+  --cmp-border-color: var(--orvain-color-border-subtle); /* colorSliders.color.trackBorder — Neutrals/Border/Subtle */
+  --cmp-base: var(--orvain-color-surface-light); /* colorSliders.color.base — Neutrals/Surface/Clear */
+  --cmp-color: var(--orvain-color-brand-content-default); /* colorSliders.color.color — Blue/700 (opacity/gradient end, prop-overridable) */
+  --cmp-thumb-fill: var(--orvain-color-brand-surface-base); /* colorSliders.color.thumbFill — Blue/700 */
+  --cmp-thumb-ring: #ffffff; /* colorSliders.color.thumbRing — Neutrals/Content/On-solid */
+  /* System focus colour — Figma's Neutrals/Border/Focused rgba(7,7,7,.2) is
+     1.6:1 on white and fails WCAG 1.4.11; #1a6ef8 is 4.5:1. */
+  --cmp-focus-ring: var(--orvain-color-brand-border-focused, #1a6ef8); /* colorSliders.color.focusRing */
+  --cmp-shadow:
+    0 2px 4px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 3%, transparent),
+    0 6px 10px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent); /* colorSliders.shadow.thumb — toggle/switch */
+
+  /* Track fill — Hue (default): the canonical HSL hue wheel (0°→360°). */
+  --cmp-track-bg: linear-gradient(
+    to right,
+    #ff0000 0%, /* hue 0° */
+    #ffff00 16.66%, /* hue 60° */
+    #00ff00 33.33%, /* hue 120° */
+    #00ffff 50%, /* hue 180° */
+    #0000ff 66.66%, /* hue 240° */
+    #ff00ff 83.33%, /* hue 300° */
+    #ff0000 100% /* hue 360° */
+  );
+
+  position: relative;
+  box-sizing: border-box;
+  width: var(--cmp-width);
+  height: var(--cmp-frame-h);
+  flex-shrink: 0;
+  touch-action: none; /* pointer drag owns the gesture */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hit area (WCAG 2.5.8) — extend the pointer target 4px above and below the
+   frame (20px → 28px single, 40px → 48px gradient) without changing layout.
+   The pseudo-element belongs to .root, so its pointer handlers catch it. */
+.root::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* Opacity & Gradient share a transparent→colour fill over a white base. */
+.typeOpacity,
+.typeGradient {
+  --cmp-track-bg: linear-gradient(to right, transparent 0%, var(--cmp-color) 100%);
+}
+
+/* Opacity — 8px checkerboard under the fill so the transparent end reads as
+   transparent, not white. */
+.typeOpacity .track {
+  background-image:
+    var(--cmp-track-bg),
+    repeating-conic-gradient(var(--orvain-color-border-default) 0 25%, var(--orvain-color-surface-light) 0 50%); /* Neutrals/Border/Default · Surface/Clear */
+  background-size: 100% 100%, 8px 8px;
+}
+
+/* Gradient — taller frame, taller track, larger thumbs. */
+.typeGradient {
+  --cmp-frame-h: 40px; /* colorSliders.geometry.frameHeightGradient */
+  --cmp-track-h: 20px; /* colorSliders.geometry.trackHeightGradient */
+  --cmp-thumb: 32px; /* colorSliders.geometry.thumbGradient */
+}
+
+/* Track — vertically-centred pill carrying the type-specific gradient. */
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: var(--cmp-track-h);
+  box-sizing: border-box;
+  border: var(--cmp-track-border) solid var(--cmp-border-color);
+  border-radius: var(--cmp-radius);
+  /* White base shows through the transparent→colour overlay (opacity/gradient);
+     for hue the gradient is opaque so the base is irrelevant. */
+  background-color: var(--cmp-base);
+  background-image: var(--cmp-track-bg);
+  pointer-events: none;
+}
+
+/* Thumb — circular handle. Centre travels from half-thumb to width−half-thumb
+   so the handle never leaves the track. `--cmp-pos` (0..1) is set inline. */
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(
+    var(--cmp-thumb) / 2 + var(--cmp-pos, 0) * (100% - var(--cmp-thumb))
+  );
+  width: var(--cmp-thumb);
+  height: var(--cmp-thumb);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--cmp-thumb-fill);
+  border: var(--cmp-ring) solid var(--cmp-thumb-ring);
+  box-shadow: var(--cmp-shadow);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root:not(.disabled) .thumb:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.root:not(.disabled) .thumb:active {
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}
+
+/* Gradient handles carry a thicker, inset white ring than the hue/opacity
+   default handle (Figma 4940:12854 / 4940:12857). `closest-side` makes 100% the
+   visible circle edge (not the square's farthest corner) so the ring radii are
+   exact. */
+
+/* Inactive stop — blue disc + white outer ring (white meets the edge). */
+.typeGradient .thumb {
+  border: none;
+  background: radial-gradient(
+    circle closest-side,
+    var(--cmp-thumb-fill) 0 87.5%, /* blue disc (28px of 32) */
+    var(--cmp-thumb-ring) 87.5% 100% /* 2px white ring */
+  );
+}
+
+/* Active stop — blue disc + inset white ring + thin blue rim (the "focus
+   circle"). Placed after .typeGradient .thumb so it wins by source order. */
+.typeGradient .thumbActive {
+  background: radial-gradient(
+    circle closest-side,
+    var(--cmp-thumb-fill) 0 87.5%,
+    var(--cmp-thumb-ring) 87.5% 100%
+  );
+  /* 1.5px blue ring outside the disc (Figma active stop, 35px). */
+  box-shadow:
+    var(--cmp-shadow),
+    0 0 0 1.5px var(--orvain-color-brand-content-default); /* fixed blue: a white / light stop colour must not lose the ring */
+}
+
+/* Hue / opacity thumbs take the colour under them (Figma Color Sliders). */
+.root:not(.typeOpacity):not(.typeGradient):not(.disabled) .thumb {
+  background: hsl(calc(var(--cmp-pos) * 360) 100% 50%);
+}
+
+.typeOpacity:not(.disabled) .thumb {
+  background: var(--cmp-color);
+}
+
+/* Focus ring (a11y, role-implied — Figma has no focus variant).
+   A box-shadow ring (not outline) so it always follows border-radius — a true
+   circle on the round thumb (incl. the 32px gradient handle) — and APPENDS to
+   the drop shadow rather than replacing it. The white spacer ring reproduces
+   the outline-offset gap. */
+.thumb:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--cmp-shadow),
+    0 0 0 2px var(--cmp-base), /* white gap (offset) */
+    0 0 0 4px var(--cmp-focus-ring); /* colored ring */
+}
+
+/* Disabled (role-implied — no Figma variant). Non-interactive; colours kept. */
+.disabled .thumb {
+  cursor: not-allowed;
+}
+
+/* ── Touch target (no visual change) ─────────────────────────
+   Invisible hit area of at least 24×24 around the control (WCAG 2.5.8). */
+.thumb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 25px);   /* 24px minimum + 1px for sub-pixel rounding */
+  height: max(100%, 25px);
+  transform: translate(-50%, -50%);
+}

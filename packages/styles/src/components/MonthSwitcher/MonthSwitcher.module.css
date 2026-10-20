@@ -1,0 +1,200 @@
+/* ============================================================
+   MonthSwitcher — CSS Module
+   Sourced from Figma "Date Selector [1.0]" (node 4914:15075).
+
+   Variant axes (32 total = 2^5):
+     • leftIcon  — show previous nav button
+     • rightIcon — show next nav button
+     • fill      — container surface filled (#f2f2f2)
+     • pill      — pill border-radius on container + nav buttons
+     • shadow    — nav buttons use skeuomorphic shadow stack
+                   instead of flat 0.8px border
+
+   CSS architecture:
+     - `.root` is the container. Custom properties drive container
+       padding-inline (asymmetric for one-icon variants), radius and
+       background.
+     - `.navButton` carries its own CSS custom properties for bg,
+       border, shadow — toggled by `.navFlat` (default) vs `.navShadow`.
+     - Variant rules use bare/compound class selectors at 0-1-0 or 0-2-0
+       (matching `.root` / `.navButton` defaults) and win by source order.
+       Hover / focus / disabled are placed AFTER all variants so they
+       continue to win without `!important`.
+   ============================================================ */
+
+.root {
+  /* Defaults — Left=Off, Right=Off, Fill=No, Pill=No, Shadow=No */
+  --ds-bg:               transparent;       /* dateSelector.color.containerBgClear */
+  --ds-radius:           8px;               /* dateSelector.geometry.radius — Figma --xs-8 */
+  --ds-pad-block:        8px;               /* dateSelector.geometry.paddingBlockNoNav */
+  --ds-pad-inline-start: 6px;               /* dateSelector.geometry.paddingInlineEdge */
+  --ds-pad-inline-end:   6px;               /* dateSelector.geometry.paddingInlineEdge */
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 6px;                                 /* dateSelector.geometry.gap */
+  width: 288px;                             /* dateSelector.geometry.width */
+
+  padding-block:        var(--ds-pad-block);
+  padding-inline-start: var(--ds-pad-inline-start);
+  padding-inline-end:   var(--ds-pad-inline-end);
+  border-radius:        var(--ds-radius);
+  background:           var(--ds-bg);
+}
+
+/* ── Pill axis ─────────────────────────────────────────────── */
+.pill {
+  --ds-radius: 256px;                       /* dateSelector.geometry.radiusPill — Figma --pill */
+}
+
+/* ── Fill axis ─────────────────────────────────────────────── */
+.fill {
+  --ds-bg: var(--orvain-color-surface-disabled);                         /* dateSelector.color.containerBgFill — Neutrals/Surface/Disabled */
+}
+
+/* ── Padding & block-padding when nav button(s) are present ── */
+/* Both buttons OR only one button → block-padding becomes 6 */
+.hasNav {
+  --ds-pad-block: 6px;                      /* dateSelector.geometry.paddingBlockWithNav */
+}
+
+/* Only RIGHT button → left side gets 36px (empty side) */
+.padLeftEmpty {
+  --ds-pad-inline-start: 36px;              /* dateSelector.geometry.paddingInlineEmpty */
+  --ds-pad-inline-end:   6px;               /* dateSelector.geometry.paddingInlineEdge */
+}
+
+/* Only LEFT button → right side gets 36px (empty side) */
+.padRightEmpty {
+  --ds-pad-inline-start: 6px;               /* dateSelector.geometry.paddingInlineEdge */
+  --ds-pad-inline-end:   36px;              /* dateSelector.geometry.paddingInlineEmpty */
+}
+
+/* ── Label ─────────────────────────────────────────────────── */
+.label {
+  flex: 1 0 0;
+  min-width: 0;
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif; /* dateSelector.typography.fontFamily */
+  font-size: 14px;                             /* dateSelector.typography.fontSize */
+  font-weight: 500;                            /* dateSelector.typography.fontWeight */
+  line-height: 20px;                           /* dateSelector.typography.lineHeight */
+  letter-spacing: -0.084px;                    /* dateSelector.typography.letterSpacing */
+  color: var(--orvain-color-content-secondary);                              /* dateSelector.color.labelText — Neutrals/Content/Secondary */
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-feature-settings: 'cv09' 1, 'ss11' 1, 'calt' 0, 'liga' 0;
+}
+
+/* ── Nav button (32×32 chevron button) ─────────────────────── */
+.navButton {
+  /* Per-variant custom properties */
+  --ds-nav-bg:     transparent;             /* default: flat unfilled */
+  --ds-nav-border: 0;
+  --ds-nav-shadow: 0 0 transparent;
+  --ds-nav-ring:   0 0 transparent;               /* Fill=No, Shadow=No outline ring (see .navOutlined) */
+
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  width: 32px;                              /* dateSelector.geometry.navButtonSize */
+  height: 32px;                             /* dateSelector.geometry.navButtonSize */
+  padding-inline: 6px;                      /* 32px button − 20px icon box (Figma chevron sits in a 20px frame) */
+  padding-block: 0;
+
+  border: var(--ds-nav-border);
+  border-radius: var(--ds-radius);          /* matches container radius (8 or 256) */
+  background: var(--ds-nav-bg);
+  box-shadow: var(--ds-nav-ring), var(--ds-nav-shadow);
+  color: var(--orvain-color-content-secondary);                           /* dateSelector.color.navButtonText — Figma chevron stroke, Neutrals/Content/Secondary */
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Compositor-only transitions — bg + box-shadow only. */
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Flat unfilled (Fill=No, Shadow=No) — 0.8px outline */
+.navFlat.navOutlined {
+  --ds-nav-bg:     transparent;
+  --ds-nav-border: 0;
+  /* Figma 0.8px inside stroke (Button/Scale-Primary+Secondary/Effect-Spread).
+     A CSS border would snap to 1px; an inset ring keeps 0.8px. */
+  --ds-nav-ring:   inset 0 0 0 0.8px var(--orvain-color-border-default); /* dateSelector.color.navButtonBorder — Neutrals/Border/Default */
+}
+
+/* Flat filled (Fill=Yes, Shadow=No) — solid white face, no border */
+.navFlat.navFilled {
+  --ds-nav-bg:     var(--orvain-color-surface-light);                 /* dateSelector.color.navButtonBg — Neutrals/Surface/Clear */
+  --ds-nav-border: 0;
+  color: var(--orvain-color-content-primary);                           /* dateSelector.color.navButtonTextOnSurface — Figma chevron on a white face is Neutrals/Content/Primary */
+}
+
+/* Shadow=Yes — full skeuomorphic stack (white face, inner highlight,
+   0.8px ring, 4 drop-shadow stops). Identical for fill=yes/no. */
+.navShadow {
+  --ds-nav-bg:     var(--orvain-color-surface-light);                 /* dateSelector.color.navButtonBg — Neutrals/Surface/Clear */
+  --ds-nav-border: 0;
+  color: var(--orvain-color-content-primary);                           /* dateSelector.color.navButtonTextOnSurface — Neutrals/Content/Primary */
+  --ds-nav-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent),   /* dateSelector.effect.navButtonInnerHighlight */
+    0 0 0 0.8px var(--orvain-color-border-subtle),                          /* dateSelector.effect.navButtonRingShadow — Neutrals/Border/Subtle */
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),
+    0 4px 4px   color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 12px 6px  color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 16px 8px  color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);              /* dateSelector.effect.navButtonShadow */
+}
+
+/* ── Hover ─────────────────────────────────────────────────── */
+.navButton:hover:not(:disabled) {
+  background: var(--orvain-color-overlay-light-x2);
+}
+
+/* ── Pressed: flat solid, no effects (Figma convention) ────── */
+.navButton:active:not(:disabled) {
+  --ds-nav-shadow: 0 0 transparent;
+  background: var(--orvain-color-overlay-soft);
+}
+
+/* ── Focus-visible: neutral button ring (additive over default shadow stack) ── */
+.navButton:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),                            /* focus inner gap — Neutrals/Surface/Clear */
+    0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707), /* neutral button ring */
+    var(--ds-nav-ring),
+    var(--ds-nav-shadow);                         /* preserve variant shadow stack (additive) */
+}
+
+/* ── Disabled ─────────────────────────────────────────────── */
+.navButton:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  color: var(--orvain-color-content-disabled);                                 /* Neutrals/Content/Disabled */
+  background: transparent;
+  box-shadow: var(--ds-nav-ring);
+}
+
+/* ── Chevron icon slot ─────────────────────────────────────── */
+.navIcon {
+  width: 20px;                                    /* dateSelector.geometry.navButtonIconSize — 20px box, ~6×12 chevron glyph */
+  height: 20px;                                   /* dateSelector.geometry.navButtonIconSize */
+  display: block;
+  flex-shrink: 0;
+}

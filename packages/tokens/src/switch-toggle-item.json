@@ -1,0 +1,45 @@
+{
+  "switchToggleItem": {
+    "scale": {
+      "medium":  { "value": "16", "type": "dimension", "description": "Figma 📏 Scale=Medium — 16×16 outer circle" },
+      "small":   { "value": "14", "type": "dimension", "description": "Figma 📏 Scale=Small — 14×14 outer circle" },
+      "xSmall":  { "value": "12", "type": "dimension", "description": "Figma 📏 Scale=x-Small — 12×12 outer circle" }
+    },
+    "padding": {
+      "medium":      { "value": "4", "type": "dimension", "description": "Figma px-4 — 8px glyph" },
+      "small":       { "value": "4", "type": "dimension", "description": "Figma px-4 — 6px glyph (Default / Disabled)" },
+      "smallActive": { "value": "3", "type": "dimension", "description": "Figma px-3 — 8px glyph (Active)" },
+      "xSmall":      { "value": "3", "type": "dimension", "description": "Figma px-3 — 6px glyph" }
+    },
+    "glyph": {
+      "strokeWidth": { "value": "0.533", "type": "dimension", "description": "Figma Icons/check + Icons/close line weight (screen px, non-scaling)" }
+    },
+    "shadow": {
+      "value": "0 9px 20px 0 rgba(7,7,7,0.12), 0 36px 36px 0 rgba(7,7,7,0.08), 0 80px 48px 0 rgba(7,7,7,0.08), 0 143px 57px 0 rgba(0,0,0,0.01), 0 223px 63px 0 rgba(0,0,0,0)",
+      "type": "shadow",
+      "description": "Figma Normal Shadows/Strong — every state except Disabled"
+    },
+    "color": {
+      "light": {
+        "default":  { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" }, "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Faint" } },
+        "active":   { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" }, "fg": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary" } },
+        "disabled": { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled" }, "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled" } }
+      },
+      "dark": {
+        "default":  { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" }, "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Faint" } },
+        "active":   { "bg": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark" },  "fg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Content/On-solid" } },
+        "disabled": { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled" }, "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled" } }
+      },
+      "brand": {
+        "default":  { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" },  "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Faint" } },
+        "active":   { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Constants/White" },          "fg": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Content/Default" } },
+        "disabled": { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Constants/White — Brand Disabled keeps the white face" }, "fg": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Content/Default — Brand Disabled keeps the brand tick" } }
+      },
+      "greyX": {
+        "default":  { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" },    "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Faint" } },
+        "active":   { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — Grey X stays neutral when 'active'" }, "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Faint" } },
+        "disabled": { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled" }, "fg": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled" } }
+      }
+    }
+  }
+}

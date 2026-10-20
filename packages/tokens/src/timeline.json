@@ -1,0 +1,14 @@
+{
+  "timeline": {
+    "color": {
+      "rail":           { "value": "#e6e6e6", "type": "color", "description": "orvain.dev timeline blocks: 2px rail between event nodes and the 1.5px node ring" },
+      "checkboxBorder": { "value": "#c4c4c4", "type": "color", "description": "orvain.dev Day checklist: resting task checkbox ring (1.5px)" },
+      "yellowGlyph":    { "value": "#d4a300", "type": "color", "description": "orvain.dev File and call: glyph on the yellow event node (#FDDA2A fails 3:1 on #FEFAE7)" },
+      "avatarWarm":     { "value": "#fff1e6", "type": "color", "description": "orvain.dev timeline blocks: warm disc behind Morgan's memoji" }
+    },
+    "motion": {
+      "duration": { "value": "{motion.duration.base}", "type": "other", "description": "orvain.dev --ui-ms: chip lift, file-row press and check pop" },
+      "easing":   { "value": "{motion.easing.standard}", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint)" }
+    }
+  }
+}

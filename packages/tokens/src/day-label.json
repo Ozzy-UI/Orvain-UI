@@ -1,0 +1,285 @@
+{
+    "dayLabel": {
+        "geometry": {
+            "radius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — Pill=No corner radius."
+            },
+            "radiusPill": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma --pill — Pill=Yes corner radius."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px solid stroke (Border=Yes Basic/Marked; always-on for Today)."
+            },
+            "rootGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between weekday / date / footer rows."
+            },
+            "paddingY": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — block padding when FooterTag=No."
+            },
+            "paddingX": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — inline padding when Pill=No, FooterTag=No."
+            },
+            "paddingXPill": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — inline padding when Pill=Yes, FooterTag=No."
+            },
+            "paddingYFooter": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — block padding when FooterTag=Yes."
+            },
+            "paddingXFooter": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg — inline padding when Pill=No, FooterTag=Yes."
+            },
+            "weekdayWidth": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma — fixed weekday paragraph width (centred)."
+            },
+            "dateWidth": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma — fixed date paragraph width (centred)."
+            },
+            "markDotSize": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — 4×4 marker dot below the date (Marked + Today types)."
+            },
+            "markDotInset": {
+                "value": "9",
+                "type": "dimension",
+                "description": "Figma — dot edge 9px from the OUTER cell bottom edge."
+            },
+            "footerGap": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Figma — gap between footer icon and label."
+            },
+            "footerIconSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — footer tag icon 12×12."
+            },
+            "badgeSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — notification badge container 24×24 (halo + dot)."
+            },
+            "badgeOffsetX": {
+                "value": "-2",
+                "type": "dimension",
+                "description": "Figma — badge left offset (overflows outer edge by ~1.5–2px)."
+            },
+            "badgeOffsetY": {
+                "value": "-2",
+                "type": "dimension",
+                "description": "Figma — badge top offset (overflows outer edge by ~2–3px)."
+            },
+            "badgeHaloRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — badge white halo radius (inset 25% of 24px → 12px diameter)."
+            },
+            "badgeDotRadius": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — badge red dot radius (inset 31.25% of 24px → 9px diameter, slightly inside halo)."
+            }
+        },
+        "color": {
+            "bgDefault": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — chip background (Default/Hover/Disabled)."
+            },
+            "bgActive": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — Active (selected) flat fill."
+            },
+            "bgHoverOverlay": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear — Hover overlay colour (full opacity)."
+            },
+            "hoverOverlayOpacity": {
+                "value": "1",
+                "type": "number",
+                "description": "Hover overlay opacity — full Clear (design decision; Figma draws 0.4)."
+            },
+            "textWeekday": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — weekday label colour (Default/Hover/Disabled)."
+            },
+            "textDate": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — date colour for Basic/Marked Default+Hover."
+            },
+            "textDateBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — date colour for Today Default+Hover."
+            },
+            "textDateDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — date colour when state=disabled."
+            },
+            "textActive": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — weekday + date + footer label when state=active."
+            },
+            "weekdayActiveOpacity": {
+                "value": "0.89",
+                "type": "number",
+                "description": "Weekday text opacity in Active state. Figma's 0.6 leaves the white label at 2.86:1 on Brand/Surface/Base; 0.89 is the lowest that passes 4.5:1."
+            },
+            "borderNeutral": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Border=Yes stroke for Basic/Marked."
+            },
+            "borderBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Border/Default — always-on stroke for Today (Default+Hover)."
+            },
+            "markDot": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — marker dot fill for Marked + Today (Default/Hover)."
+            },
+            "markDotActive": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma — marker dot fill when state=active."
+            },
+            "markDotDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma — marker dot fill when state=disabled."
+            },
+            "footerLabel": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — footer tag label colour."
+            },
+            "badgeHalo": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma — notification badge white halo."
+            },
+            "badgeDot": {
+                "value": "#ec0d33",
+                "type": "color",
+                "description": "Figma Error/Surface/Base — notification badge red dot."
+            },
+            "badgeShadow": {
+                "value": "rgba(7, 7, 7, 0.08)",
+                "type": "color",
+                "description": "Figma Normal Shadows/Default — opposing drop-shadow stops around badge."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Secondary/Focused — focus-visible outer ring."
+            }
+        },
+        "typography": {
+            "weekdayFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-sm-Medium/Font."
+            },
+            "weekdayFontSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size."
+            },
+            "weekdayFontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-sm-Medium/Weight = Medium."
+            },
+            "weekdayLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Label/Small Medium lineHeight."
+            },
+            "weekdayLetterSpacing": {
+                "value": "0",
+                "type": "dimension",
+                "description": "Figma Label/Small Medium letterSpacing."
+            },
+            "dateFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Font."
+            },
+            "dateFontSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Size."
+            },
+            "dateFontWeight": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-l-Semi-Bold/Weight = Bold."
+            },
+            "dateLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Large SemiBold lineHeight."
+            },
+            "dateLetterSpacing": {
+                "value": "-0.24",
+                "type": "dimension",
+                "description": "Figma Label/Large SemiBold letterSpacing — −1.5% of 16px."
+            },
+            "footerFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Caption-xs/Font."
+            },
+            "footerFontSize": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma TypeScale/Caption-xs/Size."
+            },
+            "footerFontWeight": {
+                "value": "400",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Caption-xs/Weight = Regular."
+            },
+            "footerLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Caption/X Small lineHeight."
+            },
+            "footerLetterSpacing": {
+                "value": "-0.11",
+                "type": "dimension",
+                "description": "Figma Caption/X Small letterSpacing — −1.1% of 10px."
+            }
+        }
+    }
+}

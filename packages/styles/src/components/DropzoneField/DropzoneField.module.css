@@ -1,0 +1,97 @@
+/* ============================================================
+   DropzoneField — CSS Module
+   Figma "Upload DOCS/Field" (node 4931:54026): header (label row + hint)
+   + body (drop zone / file rows) + footer, 8px apart.
+   ============================================================ */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  font-family: Satoshi, system-ui, sans-serif;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.header { display: flex; flex-direction: column; gap: 4px; }
+.labelRow { display: flex; align-items: center; gap: 4px; }
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-content-primary);
+}
+
+.required {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-error-content-default);
+}
+
+.optional {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.154px;
+  color: var(--orvain-color-content-secondary);
+}
+
+/* Wrapper spans carry the colour: <Icon> sets an inline `color`, which would beat a class on the svg. */
+.infoIcon { display: inline-flex; width: 16px; height: 16px; flex: none; color: var(--orvain-color-content-faint); }
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--orvain-color-content-secondary);
+}
+
+.fieldFooter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--orvain-color-content-secondary);
+}
+
+.footerIcon { display: inline-flex; width: 16px; height: 16px; flex: none; color: var(--orvain-color-content-subtle);
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+
+.fieldFooter[data-error] .footerText,
+.fieldFooter[data-error] .footerIcon { color: var(--orvain-color-error-content-default); }
+
+.footerAside { flex: 1 1 0; text-align: right; }
+
+/* Body wrappers. */
+.stack { display: flex; flex-direction: column; gap: 8px; }
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--orvain-color-border-subtle);
+  border-radius: 12px;
+  background: var(--orvain-color-surface-light);
+}
+
+.list > hr {
+  margin: -1px 0 0;
+  border: 0;
+  border-top: 1px solid var(--orvain-color-border-subtle);
+  height: 0;
+}
+
+/* Basic <UploadedFile> rows inside the list. */
+.list > :not(hr) {
+  border-width: 0;
+  padding: 12px 16px;
+  --uf-content-gap: 16px;
+}

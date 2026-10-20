@@ -1,0 +1,405 @@
+{
+    "color": {
+        "primitive": {
+            "blue": {
+                "50": {
+                    "value": "#EBF2FF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/50"
+                },
+                "100": {
+                    "value": "#C9DCFF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/100"
+                },
+                "200": {
+                    "value": "#BCD3FF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/200"
+                },
+                "300": {
+                    "value": "#A6C5FF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/300"
+                },
+                "400": {
+                    "value": "#87B3FF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/400"
+                },
+                "500": {
+                    "value": "#629DFF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/500"
+                },
+                "600": {
+                    "value": "#3582FF",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/600"
+                },
+                "700": {
+                    "value": "#005CF8",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/700"
+                },
+                "800": {
+                    "value": "#0042B7",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/800"
+                },
+                "900": {
+                    "value": "#002873",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/900"
+                },
+                "950": {
+                    "value": "#000F2D",
+                    "type": "color",
+                    "description": "Figma Primitives/Blue/950"
+                }
+            },
+            "purple": {
+                "50": {
+                    "value": "#EAE7ED",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/50"
+                },
+                "100": {
+                    "value": "#E8E4EB",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/100"
+                },
+                "200": {
+                    "value": "#E0D9E6",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/200"
+                },
+                "300": {
+                    "value": "#D4C6DF",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/300"
+                },
+                "400": {
+                    "value": "#C4A9DA",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/400"
+                },
+                "500": {
+                    "value": "#B180D8",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/500"
+                },
+                "600": {
+                    "value": "#9B49DD",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/600"
+                },
+                "700": {
+                    "value": "#801ECC",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/700"
+                },
+                "800": {
+                    "value": "#5F1199",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/800"
+                },
+                "900": {
+                    "value": "#3B075F",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/900"
+                },
+                "950": {
+                    "value": "#13011F",
+                    "type": "color",
+                    "description": "Figma Primitives/Purple/950"
+                }
+            },
+            "pink": {
+                "50": {
+                    "value": "#EDE7EC",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/50"
+                },
+                "100": {
+                    "value": "#EBE4EB",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/100"
+                },
+                "200": {
+                    "value": "#E6D9E5",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/200"
+                },
+                "300": {
+                    "value": "#DFC6DE",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/300"
+                },
+                "400": {
+                    "value": "#DAA9D7",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/400"
+                },
+                "500": {
+                    "value": "#D880D4",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/500"
+                },
+                "600": {
+                    "value": "#DD49D5",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/600"
+                },
+                "700": {
+                    "value": "#CC1EC1",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/700"
+                },
+                "800": {
+                    "value": "#99118F",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/800"
+                },
+                "900": {
+                    "value": "#5F0757",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/900"
+                },
+                "950": {
+                    "value": "#1F011C",
+                    "type": "color",
+                    "description": "Figma Primitives/Pink/950"
+                }
+            },
+            "green": {
+                "50": {
+                    "value": "#F4FEF2",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/50"
+                },
+                "100": {
+                    "value": "#EFFEED",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/100"
+                },
+                "200": {
+                    "value": "#E2FCDC",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/200"
+                },
+                "300": {
+                    "value": "#CBFAC2",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/300"
+                },
+                "400": {
+                    "value": "#ACF79E",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/400"
+                },
+                "500": {
+                    "value": "#85F371",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/500"
+                },
+                "600": {
+                    "value": "#56EE3D",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/600"
+                },
+                "700": {
+                    "value": "#2ED714",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/700"
+                },
+                "800": {
+                    "value": "#229A14",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/800"
+                },
+                "900": {
+                    "value": "#186112",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/900"
+                },
+                "950": {
+                    "value": "#0C2C0B",
+                    "type": "color",
+                    "description": "Figma Primitives/Green/950"
+                }
+            },
+            "yellow": {
+                "50": {
+                    "value": "#FEFAE7",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/50"
+                },
+                "100": {
+                    "value": "#FEF9E2",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/100"
+                },
+                "200": {
+                    "value": "#FDF6D1",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/200"
+                },
+                "300": {
+                    "value": "#FDF1B6",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/300"
+                },
+                "400": {
+                    "value": "#FCEA91",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/400"
+                },
+                "500": {
+                    "value": "#FCE262",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/500"
+                },
+                "600": {
+                    "value": "#FDDA2A",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/600"
+                },
+                "700": {
+                    "value": "#EBC200",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/700"
+                },
+                "800": {
+                    "value": "#AB8900",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/800"
+                },
+                "900": {
+                    "value": "#685000",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/900"
+                },
+                "950": {
+                    "value": "#231A00",
+                    "type": "color",
+                    "description": "Figma Primitives/Yellow/950"
+                }
+            },
+            "orange": {
+                "50": {
+                    "value": "#FFFAF5",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/50"
+                },
+                "100": {
+                    "value": "#FFF7EF",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/100"
+                },
+                "200": {
+                    "value": "#FFEFDF",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/200"
+                },
+                "300": {
+                    "value": "#FFE2C4",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/300"
+                },
+                "400": {
+                    "value": "#FFD19F",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/400"
+                },
+                "500": {
+                    "value": "#FFBE71",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/500"
+                },
+                "600": {
+                    "value": "#FFA83C",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/600"
+                },
+                "700": {
+                    "value": "#FF9000",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/700"
+                },
+                "800": {
+                    "value": "#BE6A00",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/800"
+                },
+                "900": {
+                    "value": "#7A4400",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/900"
+                },
+                "950": {
+                    "value": "#351D00",
+                    "type": "color",
+                    "description": "Figma Primitives/Orange/950"
+                }
+            },
+            "red": {
+                "50": {
+                    "value": "#FEF4F6",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/50"
+                },
+                "100": {
+                    "value": "#FEEFF2",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/100"
+                },
+                "200": {
+                    "value": "#FCDFE5",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/200"
+                },
+                "300": {
+                    "value": "#FAC6D0",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/300"
+                },
+                "400": {
+                    "value": "#F8A3B3",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/400"
+                },
+                "500": {
+                    "value": "#F5778D",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/500"
+                },
+                "600": {
+                    "value": "#F34261",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/600"
+                },
+                "700": {
+                    "value": "#EC0D33",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/700"
+                },
+                "800": {
+                    "value": "#B30A26",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/800"
+                },
+                "900": {
+                    "value": "#760619",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/900"
+                },
+                "950": {
+                    "value": "#38030C",
+                    "type": "color",
+                    "description": "Figma Primitives/Red/950"
+                }
+            }
+        }
+    }
+}

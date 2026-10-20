@@ -1,0 +1,340 @@
+{
+    "threadActivityFeedItemV2": {
+        "geometry": {
+            "width": {
+                "value": "749",
+                "type": "dimension",
+                "description": "Figma — reference width; the feed stretches to 100% of its container."
+            },
+            "rootGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between the item card, the message field, and the nested reply."
+            },
+            "rootPaddingBottom": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — bottom padding of the column-layout (Upload / Code Preview) feed."
+            },
+            "itemRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — item-card corner radius."
+            },
+            "itemPadding": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — item-card padding."
+            },
+            "itemGap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — gap between avatar and text inside the item card."
+            },
+            "avatarSize": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma Avatar [1.0] size 32 (Avatar size=sm)."
+            },
+            "contentGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between heading / body / footer rows."
+            },
+            "infoGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — Slack-UI gap between the brand logo and the time label."
+            },
+            "logoSize": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — Slack brand-logo disc size."
+            },
+            "logoGlyphSize": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma — Slack brand-logo glyph size inside the disc."
+            },
+            "slackTime": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-l-Medium/Size — Slack-UI rail time label."
+            },
+            "messageFieldPadLeft": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — left gutter of the message field that holds the thread connector."
+            },
+            "connectorWidth": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Figma --lg — Slack-UI connector stroke width (brand); Upload / Code use 1px subtle."
+            },
+            "connectorRadius": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — thread-connector bottom-left corner radius (Upload / Code / nested)."
+            },
+            "forwardedRadius": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TextField/Radius Default — Slack-UI forwarded-message box radius."
+            },
+            "forwardedHeight": {
+                "value": "120",
+                "type": "dimension",
+                "description": "Figma — Slack-UI forwarded-message box height."
+            },
+            "forwardedPadInlineStart": {
+                "value": "19",
+                "type": "dimension",
+                "description": "Figma TextField/Left Padding-Field."
+            },
+            "forwardedPadInlineEnd": {
+                "value": "13",
+                "type": "dimension",
+                "description": "Figma TextField/Right Padding-Field."
+            },
+            "externalLinkSize": {
+                "value": "28",
+                "type": "dimension",
+                "description": "Figma — Slack-UI external-link button box."
+            },
+            "externalLinkRadius": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — external-link button radius."
+            },
+            "skeuoRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — Add-to-Library / Copy button radius."
+            },
+            "skeuoHeight": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — Add-to-Library button height."
+            },
+            "filesGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between (and below) file cards."
+            },
+            "repliesGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between replies avatar group / labels / chevron."
+            },
+            "repliesPadY": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — vertical padding of the replies expander row."
+            },
+            "avatarOverlap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — overlap between replies-group avatars."
+            },
+            "chevronButtonSize": {
+                "value": "28",
+                "type": "dimension",
+                "description": "Figma — replies expander chevron button box."
+            },
+            "codeRadius": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma — Code Preview snippet outer radius."
+            },
+            "codeHeaderHeight": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma — Code Preview header (file name + copy) height."
+            },
+            "codeBodyPad": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma --md-20 — Code Preview body padding."
+            },
+            "codeLineNumWidth": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma — Code Preview gutter (line-number) width."
+            },
+            "nestedPadLeft": {
+                "value": "65",
+                "type": "dimension",
+                "description": "Figma — nested-reply (Active) left indent."
+            }
+        },
+        "color": {
+            "surface": {
+                "value": "transparent",
+                "type": "color",
+                "description": "Figma — Default item-card surface."
+            },
+            "surfaceHover": {
+                "value": "{color.overlay.lightX2}",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Hover item-card surface."
+            },
+            "surfaceClear": {
+                "value": "{color.surface.light}",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — logo disc / forwarded box / buttons / code header."
+            },
+            "surfaceDefault": {
+                "value": "{color.surface.default}",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Default — Code Preview snippet background."
+            },
+            "name": {
+                "value": "{color.content.primary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — name / channel / replies count / code filename."
+            },
+            "detail": {
+                "value": "{color.content.secondary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — detail / description / Slack rail time / forwarded text."
+            },
+            "meta": {
+                "value": "{color.content.subtle}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — separator dot / timestamp / unread-replies count."
+            },
+            "border": {
+                "value": "{color.border.default}",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — avatar / forwarded box / button strokes."
+            },
+            "borderSubtle": {
+                "value": "{color.border.subtle}",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — external-link / file-card / code / connector strokes."
+            },
+            "brand": {
+                "value": "{color.brand.content.default}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — Reply link, Slack connector, code keywords."
+            },
+            "slackBlue": {
+                "value": "#36c5f0",
+                "type": "color",
+                "description": "Figma — Slack brand logo, top-left petal."
+            },
+            "slackGreen": {
+                "value": "#2eb67d",
+                "type": "color",
+                "description": "Figma — Slack brand logo, top-right petal."
+            },
+            "slackRed": {
+                "value": "#e01e5a",
+                "type": "color",
+                "description": "Figma — Slack brand logo, bottom-left petal."
+            },
+            "slackYellow": {
+                "value": "#ecb22e",
+                "type": "color",
+                "description": "Figma — Slack brand logo, bottom-right petal."
+            },
+            "successContent": {
+                "value": "{color.success.content.onTint}",
+                "type": "color",
+                "description": "Figma Success/Content/Default (#229a14), darkened for 4.5:1 on white and the success tint — Uploaded badge / code numbers / line numbers."
+            },
+            "codeString": {
+                "value": "{color.warning.content.default}",
+                "type": "color",
+                "description": "Figma Warning/Content/Subtle (#ff9000, 2.27:1), darkened to Warning/Content/Default for 4.5:1 — code string literals."
+            },
+            "codeType": {
+                "value": "#008470",
+                "type": "color",
+                "description": "Figma #4ec9b0 (a dark-editor colour) darkened in OKLCH lightness to 4.5:1 on the light code card — code type identifiers (CounterProps). Dark keeps #4ec9b0."
+            },
+            "codeFunc": {
+                "value": "#787749",
+                "type": "color",
+                "description": "Figma #dcdcaa darkened in OKLCH lightness to 4.5:1 on the light code card — code function names (Counter / useState / setCount). Dark keeps #dcdcaa."
+            },
+            "codeKeywordField": {
+                "value": "{color.brand.primary.475}",
+                "type": "color",
+                "description": "Code keywords in the white Text Area code card (Code Preview Active=Yes). Figma Blue/600 #3582ff (3.63:1) darkened one brand step to 4.51:1. Dark keeps #3582ff."
+            },
+            "codeVariable": {
+                "value": "#3d7c9a",
+                "type": "color",
+                "description": "Figma #9cdcfe darkened in OKLCH lightness to 4.5:1 on the light code card — code variable identifiers / whitespace runs. Dark keeps #9cdcfe."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma Font Family/Primary."
+            },
+            "nameSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md/Size — name / detail / channel / file name."
+            },
+            "nameWeightMedium": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Medium Medium."
+            },
+            "nameWeightBold": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma Label/Medium SemiBold — Slack-UI user name + separator dot."
+            },
+            "nameTracking": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma heading letter-spacing (-1.5%)."
+            },
+            "timeSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Regular/Size — timestamp."
+            },
+            "bodySize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size — description / file footer."
+            },
+            "repliesSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-l-Medium/Size — replies count labels + Slack rail time."
+            },
+            "repliesTracking": {
+                "value": "-0.24",
+                "type": "dimension",
+                "description": "Figma label-l letter-spacing (-1.5%)."
+            },
+            "codeSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma — Code Preview source text size."
+            },
+            "codeLineNumSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size — Code Preview gutter line numbers."
+            },
+            "lineHeightTight": {
+                "value": "1.4",
+                "type": "dimension",
+                "description": "Figma Label/Medium lineHeight — headings / code text."
+            },
+            "lineHeightLoose": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma Label/Small lineHeight — timestamp / description / line numbers."
+            }
+        }
+    }
+}

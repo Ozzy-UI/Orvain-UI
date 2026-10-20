@@ -1,0 +1,54 @@
+{
+  "combobox": {
+    "description": "Sourced from Figma 'Combobox [v1]' (node 7178:26537). A labelled text-input trigger (Text Input [1.0], 48px field) that opens a floating menu of options, each a flag + label + selection checkbox (Dropdown Items [1.0]), with a decorative scrollbar (Scroll [1.0]). The Figma 'State' axis (Default / Active / Typing / Selected / Item Selected) is RUNTIME — it emerges from open + query + selection + active-option, not props. Real prop axes are options, label, placeholder, value/defaultValue, defaultOpen, scroll and disabled. Composes the existing Checkbox (selection indicator) and Scrollbar (decorative track) components.",
+    "geometry": {
+      "rootGap":        { "value": "12", "type": "dimension", "description": "--sm — gap between the input block and the menu block" },
+      "headerGap":      { "value": "4",  "type": "dimension", "description": "TextField/Space Between Containers — header → field gap" },
+      "fieldHeight":    { "value": "48", "type": "dimension", "description": "TextField/FixedHeight-Field" },
+      "fieldRadius":    { "value": "12", "type": "dimension", "description": "TextField/Radius Default" },
+      "fieldBorder":    { "value": "1",  "type": "dimension", "description": "TextField/Border" },
+      "fieldPadLeft":   { "value": "14", "type": "dimension", "description": "TextField/Left Padding-Field" },
+      "fieldPadRight":  { "value": "8",  "type": "dimension", "description": "TextField/Right Padding-Field" },
+      "fieldGap":       { "value": "8",  "type": "dimension", "description": "TextField/Content Spacing-Field — leading/value/chevron gap" },
+      "iconSize":       { "value": "18", "type": "dimension", "description": "TextField/Icon Scale — Flat Arrow Set chevron" },
+      "flagSize":       { "value": "20", "type": "dimension", "description": "Leading flag glyph size" },
+      "menuPadding":    { "value": "12", "type": "dimension", "description": "--sm — menu inner padding" },
+      "menuRadius":     { "value": "24", "type": "dimension", "description": "--lg — menu corner radius" },
+      "menuGap":        { "value": "4",  "type": "dimension", "description": "--xxs — gap between dropdown items" },
+      "itemHeight":     { "value": "48", "type": "dimension", "description": "Dropdown Items [1.0] fixed height" },
+      "itemRadius":     { "value": "12", "type": "dimension", "description": "--sm — dropdown item radius" },
+      "itemPadX":       { "value": "12", "type": "dimension", "description": "--sm — dropdown item inline padding" },
+      "itemGap":        { "value": "8",  "type": "dimension", "description": "Dropdown item gap (flag → text → checkbox)" },
+      "checkboxSize":   { "value": "20", "type": "dimension", "description": "Checkbox [1.0] outer slot" },
+      "maxVisibleRows": { "value": "6",  "type": "number", "description": "Visible rows before the menu scrolls (Figma 332px menu)" }
+    },
+    "color": {
+      "label":            { "value": "#2a2a2a",            "type": "color", "description": "Neutrals/Content/Primary — header, value & item label" },
+      "placeholder":      { "value": "#8f8f8f",            "type": "color", "description": "Neutrals/Content/Muted — placeholder & query caret rest" },
+      "fieldBg":          { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — field surface (Default)" },
+      "fieldBorder":      { "value": "#e1e1e1",            "type": "color", "description": "Neutrals/Border/Default — field border (Default)" },
+      "fieldBgActive":    { "value": "rgba(7,7,7,0.02)",   "type": "color", "description": "Neutrals/Overlays/Light x3 — field surface (Active/Typing)" },
+      "fieldBorderActive":{ "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — field border (Active/Typing/focus)" },
+      "menuBg":           { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — menu surface" },
+      "menuShadow":       { "value": "0 1px 2px rgba(7,7,7,0.06), 0 12px 32px rgba(7,7,7,0.10)", "type": "shadow", "description": "Role-implied popover elevation (menu floats above content; not a static Figma effect)" },
+      "itemBg":           { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — dropdown item surface" },
+      "itemHoverBg":      { "value": "rgba(7,7,7,0.04)",   "type": "color", "description": "Neutrals/Overlays/Light x2 — item hover wash" },
+      "itemActiveBg":     { "value": "rgba(0,92,248,0.04)","type": "color", "description": "Brand/Surface/Base @4% — active/selected item surface (Item Selected)" },
+      "itemActiveBorder": { "value": "#f2f2f2",            "type": "color", "description": "Neutrals/Border/Subtle — active item 1px border" },
+      "itemActiveLabel":  { "value": "{color.brand.primary.600}",            "type": "color", "description": "Brand/Content/Default — active item label (Item Selected)" },
+      "chevron":          { "value": "#2a2a2a",            "type": "color", "description": "Neutrals/Content/Primary — Flat Arrow Set glyph" },
+      "disabledBg":       { "value": "{color.surface.disabled}",            "type": "color", "description": "Neutrals/Surface/Disabled — disabled field surface" },
+      "disabledText":     { "value": "{color.content.disabled}",            "type": "color", "description": "Neutrals/Content/Disabled — disabled ink" }
+    },
+    "typography": {
+      "labelSize":         { "value": "14",      "type": "dimension", "description": "TypeScale/Label-md-Medium/Size — header & item label" },
+      "labelWeight":       { "value": "500",     "type": "number", "description": "Label/Medium Medium" },
+      "labelTracking":     { "value": "-0.21px", "type": "string", "description": "Figma tracking[-0.21px] — medium" },
+      "valueSize":         { "value": "14",      "type": "dimension", "description": "TypeScale/Label-md-Regular/Size — field value & placeholder" },
+      "valueWeight":       { "value": "400",     "type": "number", "description": "Label/Medium Regular" },
+      "valueTracking":     { "value": "-0.154px","type": "string", "description": "Figma tracking[-0.154px] — regular" },
+      "lineHeight":        { "value": "1.4",     "type": "number", "description": "Figma leading[1.4]" },
+      "fontFamily":        { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md/Font" }
+    }
+  }
+}

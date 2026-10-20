@@ -1,0 +1,61 @@
+{
+    "borderRadius": {
+        "none": {
+            "value": "0",
+            "type": "number"
+        },
+        "sm": {
+            "value": "4",
+            "type": "number"
+        },
+        "tag": {
+            "value": "6",
+            "type": "number"
+        },
+        "md": {
+            "value": "8",
+            "type": "number"
+        },
+        "lg": {
+            "value": "12",
+            "type": "number"
+        },
+        "xl": {
+            "value": "16",
+            "type": "number",
+            "description": "Figma Button/Radius/Radius-Box"
+        },
+        "2xl": {
+            "value": "24",
+            "type": "number"
+        },
+        "full": {
+            "value": "9999",
+            "type": "number",
+            "description": "pill"
+        }
+    },
+    "borderWidth": {
+        "none": {
+            "value": "0",
+            "type": "number"
+        },
+        "sm": {
+            "value": "1",
+            "type": "number"
+        },
+        "md": {
+            "value": "2",
+            "type": "number"
+        },
+        "lg": {
+            "value": "4",
+            "type": "number"
+        },
+        "hair": {
+            "value": "0.5",
+            "type": "number",
+            "description": "Figma Raw Numbers Border/Half — used by Semantics Border/xs"
+        }
+    }
+}

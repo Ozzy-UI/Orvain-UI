@@ -1,0 +1,75 @@
+{
+  "tagInput": {
+    "description": "Sourced from Figma 'Tag Input [v3]' (node 7199:8113). A multi-select tag combobox: a labelled trigger field that shows a 'Select' placeholder or dismissible colour-tag chips, plus a floating listbox panel of colour options (dot + label + count + brand check). Chips reuse Tag (leadingType=icon + ColorDot); the chevron + check reuse Icon. State axis = open/closed/filled/stack; Shadow axis = field xs drop shadow + panel soft shadow.",
+    "geometry": {
+      "fieldHeight":   { "value": "48", "type": "dimension", "description": "TextField/FixedHeight-Field — closed/non-stack field height" },
+      "fieldRadius":   { "value": "12", "type": "dimension", "description": "TextField/Radius Default" },
+      "fieldBorder":   { "value": "1",  "type": "dimension", "description": "TextField/Border" },
+      "fieldPadLeft":  { "value": "14", "type": "dimension", "description": "TextField/Left Padding-Field" },
+      "fieldPadRight": { "value": "8",  "type": "dimension", "description": "TextField/Right Padding-Field" },
+      "fieldPadBlock": { "value": "8",  "type": "dimension", "description": "TextField/Right Padding-Field — vertical padding" },
+      "fieldGap":      { "value": "8",  "type": "dimension", "description": "TextField/Content Spacing-Field — gap between chips area and chevron" },
+      "labelGap":      { "value": "4",  "type": "dimension", "description": "TextField/Space Between Containers — header→field gap" },
+      "chevronSize":   { "value": "18", "type": "dimension", "description": "TextField/Icon Scale — trailing chevron box" },
+      "chipGap":       { "value": "8",  "type": "dimension", "description": "--xs — gap between chips" },
+      "chipRowHeight": { "value": "26", "type": "dimension", "description": "Figma Combine Tag Items single-line height" },
+      "panelGap":      { "value": "8",  "type": "dimension", "description": "Figma root gap — field bottom → panel top offset" }
+    },
+    "field": {
+      "closedBg":      { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — closed field surface" },
+      "closedBorder":  { "value": "#e1e1e1",            "type": "color", "description": "Neutrals/Border/Default — closed field border" },
+      "openBg":        { "value": "rgba(7,7,7,0.02)",   "type": "color", "description": "Neutrals/Overlays/Light x3 (#07070705) — open/active field wash" },
+      "openBorder":    { "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — open/active field border" },
+      "shadowXs":      { "value": "0 1px 2px rgba(0,0,0,0.04)", "type": "shadow", "description": "TextField Effects/xs — field drop shadow when Shadow=Yes" },
+      "focusRing":     { "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}", "type": "shadow", "description": "Keyboard focus halo (role-implied): 2px white gap + 2px system focus blue (designer rule: all tag inputs use the brand ring)" },
+      "placeholder":   { "value": "#8f8f8f",            "type": "color", "description": "Neutrals/Content/Muted — 'Select' placeholder ink" },
+      "chevron":       { "value": "#2a2a2a",            "type": "color", "description": "Neutrals/Content/Primary — trailing chevron stroke" },
+      "disabledBg":    { "value": "#f2f2f2",            "type": "color", "description": "Neutrals/Surface/Disabled — disabled field surface" },
+      "disabledText":  { "value": "#cbcbcb",            "type": "color", "description": "Neutrals/Content/Disabled — disabled placeholder/ink" }
+    },
+    "label": {
+      "color":         { "value": "#2a2a2a", "type": "color",  "description": "Neutrals/Content/Primary — header label ink" },
+      "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md-Medium/Font" },
+      "fontSize":      { "value": "14",      "type": "dimension", "description": "TypeScale/Label-md-Medium/Size" },
+      "fontWeight":    { "value": "500",     "type": "number", "description": "Label/Medium Medium" },
+      "lineHeight":    { "value": "1.4",     "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.21px", "type": "string", "description": "Figma tracking[-0.21px]" }
+    },
+    "panel": {
+      "bg":            { "value": "#ffffff", "type": "color",  "description": "Neutrals/Surface/Clear — panel surface" },
+      "border":        { "value": "#f2f2f2", "type": "color",  "description": "Neutrals/Border/Subtle — panel border" },
+      "radius":        { "value": "16",      "type": "dimension", "description": "--md — panel radius" },
+      "padding":       { "value": "12",      "type": "dimension", "description": "--sm — panel inner padding" },
+      "rowGap":        { "value": "4",       "type": "dimension", "description": "--xxs — gap between option rows" },
+      "shadowDefault": { "value": "0px -4px 32px 0px rgba(7,7,7,0.08), 0px 4px 32px 0px rgba(7,7,7,0.08)", "type": "shadow", "description": "Normal Shadows/Default — always-on panel shadow" },
+      "shadowSoft":    { "value": "0px 8px 10px 0px rgba(7,7,7,0.12)", "type": "shadow", "description": "Normal Shadows/Soft (#0707071F) — appended when Shadow=Yes" }
+    },
+    "option": {
+      "height":        { "value": "44", "type": "dimension", "description": "Figma tag Input Card Items height" },
+      "radius":        { "value": "12", "type": "dimension", "description": "--sm — option row radius" },
+      "padLeft":       { "value": "8",  "type": "dimension", "description": "--xs — option row left padding" },
+      "padRight":      { "value": "12", "type": "dimension", "description": "--sm — option row right padding" },
+      "padBlock":      { "value": "12", "type": "dimension", "description": "--sm — option row vertical padding" },
+      "gap":           { "value": "8",  "type": "dimension", "description": "--xs — gap between check / dot / label / count" },
+      "checkSize":     { "value": "20", "type": "dimension", "description": "Figma Checks/Checkboxes/Good slot" },
+      "dotSize":       { "value": "13", "type": "dimension", "description": "Figma Tag Input Color Dots (list)" },
+      "hoverBg":       { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light x2 — active/hover row wash (role-implied)" },
+      "labelColor":    { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — option label ink" },
+      "countColor":    { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — trailing count ink" },
+      "checkColor":    { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Content/Default — selected check glyph" }
+    },
+    "chip": {
+      "dotSize":       { "value": "14", "type": "dimension", "description": "Figma chip color dot (Tag leadingType=icon slot)" }
+    },
+    "dot": {
+      "white":       { "value": "#ffffff", "type": "color", "description": "⚪️ White swatch fill (Neutrals/Surface/Clear)" },
+      "whiteBorder": { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — 1px ring on the white swatch only" },
+      "black":       { "value": "#070707", "type": "color", "description": "⚫️ Black swatch (Neutrals/Surface/Inverse)" },
+      "blue":        { "value": "{color.primitive.blue.700}", "type": "color", "description": "🔵 Blue swatch (Brand/Content/Default)" },
+      "purple":      { "value": "#9b49dd", "type": "color", "description": "🟣 Purple swatch" },
+      "yellow":      { "value": "#fdda2a", "type": "color", "description": "🟡 Yellow swatch" },
+      "green":       { "value": "#2ed714", "type": "color", "description": "🟢 Green swatch (Success/Surface/Base)" },
+      "red":         { "value": "#ec0d33", "type": "color", "description": "🔴 Red swatch (Error/Surface/Base)" }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "steppedSlider": {
+    "geometry": {
+      "trackHeight":      { "value": "32",  "type": "dimension", "description": "Figma Range Slider Items frame height — 300×32, the entire row is the track." },
+      "trackRadius":      { "value": "999", "type": "dimension", "description": "Figma Full (999) corner radius — pill track." },
+      "trackPadding":     { "value": "4",   "type": "dimension", "description": "Figma --xxs (4) — inner padding so the white thumb sits 4px inset on top, bottom, and both edges of the track." },
+      "thumbSize":        { "value": "24",  "type": "dimension", "description": "Figma circular thumb diameter — trackHeight (32) − 2×trackPadding (4) = 24." },
+      "thumbRadius":      { "value": "999", "type": "dimension", "description": "Figma Full — circular thumb (dots/gradient variants)." },
+      "chevronTrackHeight": { "value": "12", "type": "dimension", "description": "Figma \"Progress Bar Items [2.0]\" sub-frame — Type 03's track is thin (12px), vertically centred in the 32px row, unlike Types 01/02 where the track fills the full row." },
+      "chevronWidth":     { "value": "52",  "type": "dimension", "description": "Figma \"Action\" pill outer width." },
+      "chevronHeight":    { "value": "30",  "type": "dimension", "description": "Figma \"Action\" pill outer height — floats over the thin 12px track, centred in the 32px row." },
+      "chevronInset":     { "value": "1",   "type": "dimension", "description": "Figma \"Progress\" wrapper — 1px inset from the track's left edge at pos=0." },
+      "chevronGap":       { "value": "14",  "type": "dimension", "description": "Figma gap between the arrow-left/arrow-right icons inside the Action pill (33px icon x − (5px icon x + 14px icon width))." },
+      "chevronPadX":      { "value": "5",   "type": "dimension", "description": "Figma --xxs (5) — inline padding inside the Action pill." },
+      "chevronPadY":      { "value": "9",   "type": "dimension", "description": "Figma --xs (9) — block padding inside the Action pill." },
+      "dotSize":          { "value": "8",   "type": "dimension", "description": "Figma Cuts SVG bounding box — 8×8 box containing a 6×6 inner circle with a 2px white stroke." },
+      "dotStrokeWidth":   { "value": "2",   "type": "dimension", "description": "Figma Cuts SVG stroke-width — the white ring around the dot's dark inner core." },
+      "iconSize":         { "value": "14",  "type": "dimension", "description": "Figma Icons/arrow-left, arrow-right glyph size (Type 03)." },
+      "gripIconSize":     { "value": "16",  "type": "dimension", "description": "Figma \"Menu Icons\" instance size (Type 02) — distinct from the 14px arrow icons on Type 03." }
+    },
+    "track": {
+      "bgEmpty":          { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — track surface when not yet filled." },
+      "bgDisabled":       { "value": "#f2f2f2",   "type": "color", "description": "Figma Neutrals/Surface/Disabled — flat track when disabled." },
+      "fill":             { "value": "{color.brand.primary.450}",   "type": "color", "description": "Figma Brand/Surface/Default — solid fill for dots/chevron variants." },
+      "fillDisabled":     { "value": "#f2f2f2",   "type": "color", "description": "Neutrals/Surface/Disabled — fill hidden when disabled (matches bg)." },
+      "gradientStart":    { "value": "{color.brand.primary.450}",   "type": "color", "description": "Figma Brand/Surface/Default — gradient left stop (Type 02)." },
+      "gradientMidStop":  { "value": "58.173",    "type": "dimension", "description": "Figma gradient mid-stop position (%) — the gradient is anchored to the full fixed track width, not the shrinking fill, so a short fill only reveals the early part of the gradient." },
+      "gradientMid":      { "value": "{color.brand.primary.600}",   "type": "color", "description": "Figma Brand/Surface/Base — gradient mid stop (Type 02)." },
+      "gradientEnd":      { "value": "{color.brand.primary.700}",   "type": "color", "description": "Figma Brand/Surface/Strong — gradient right stop (Type 02)." }
+    },
+    "dot": {
+      "fill":             { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Figma Cuts SVG fill — #070707 at 8% opacity, the dot's dark inner core (same value on blue fill and gray track)." },
+      "stroke":           { "value": "#ffffff",             "type": "color", "description": "Figma Cuts SVG stroke — solid white ring around the dark core, gives the dot its visible silhouette on any background." }
+    },
+    "thumb": {
+      "bg":               { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear / Constants/White — thumb fill." },
+      "border":           { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — chevron pill border." },
+      "icon":             { "value": "{color.brand.primary.450}", "type": "color", "description": "Figma Brand/Content/Subtle — chevron glyph color." },
+      "iconGrip":         { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — grip-square glyph color (Type 02)." },
+      "iconDisabled":     { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — icon color when disabled." },
+      "shadow":           { "value": "0 8px 10px 0 rgba(7, 7, 7, 0.12)", "type": "boxShadow", "description": "Figma Normal Shadows/Soft — DROP_SHADOW color #0707071F (12% black) offset (0, 8) radius 10 spread 0." }
+    },
+    "focusRing":         { "value": "0 0 0 3px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring — matches Slider.focusRing (Brand/Surface/Default @ 0.36)." }
+  }
+}

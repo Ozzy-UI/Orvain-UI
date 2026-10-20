@@ -1,0 +1,314 @@
+/* ============================================================
+   VerticalTabItem — Figma "Tab Menu Vertical Items [1.0]" (node 5289:10116).
+
+   A vertical sidebar/nav menu item:
+     [dashboard icon 20] + [label (+ optional red count badge 20)]
+       + [optional trailing arrow in a 20px white circle]
+
+   Seven variant axes:
+     • Type        Fill (rounded-8 card, no border) | Outline (square, 1.5px left rail, pl 16)
+     • State       Default | Hover  (Hover is runtime :hover on a non-active item, or forced
+                   .stateHover for stories)
+     • Active      Off | On  (.active — persistent selection, aria-selected)
+     • Fancy Style No | Yes  (.fancy — adds the skeuomorphic drop shadow to hover + active)
+     • Appearance  Grey | Light | Brand  (drives hover/active surface + content + raised ring)
+     • Alignment   Left (fixed 180px, label grows) | Centered (.centered — hug, content centred)
+     • Pill        No | Yes  (.pill — 999px radius)
+
+   Shadow model (the skeuomorphic "Clear"/"Brand" stack, ring spread 0.8px):
+     raised  ⇔  (Active && Brand)  OR  (Fancy && (Active || Hover))
+     ring    =  Brand → #005cf8, else #f2f2f2
+   Grey/Light active and every non-fancy hover are FLAT (no shadow); Brand active is
+   always raised; Fancy lifts hover + active for all appearances.
+
+   CSS architecture — defaults live as custom properties on .root; appearance/state
+   selectors override ONLY those properties. Appearance + variant selectors are wrapped
+   in :where(...) so they stay specificity 0-0-0 and never out-rank the bare state rules.
+   ============================================================ */
+
+.root {
+  /* state-driven custom properties (defaults = Fill, Grey, Left, Default, Off) */
+  --tmv-bg: var(--orvain-color-surface-light);                 /* Neutrals/Surface/Clear */
+  --tmv-content: var(--orvain-color-content-secondary);            /* Neutrals/Content/Secondary */
+  --tmv-rail: var(--orvain-color-border-subtle);               /* Neutrals/Border/Subtle (Outline rail, Off) */
+  --tmv-ring: var(--orvain-color-border-subtle);               /* skeuo ring (Clear stack) */
+  --tmv-shadow: none;
+
+  /* the skeuomorphic raised stack — composed once, switched on via --tmv-shadow */
+  --tmv-skeuo:
+    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent), /* INNER_SHADOW #FFFFFF1F */
+    0 0 0 0.8px var(--tmv-ring),               /* ring, spread 0.8 (Effect-Spread) */
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),           /* #07070714 */
+    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),             /* #0707070F */
+    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),            /* #0707070A */
+    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);            /* #07070705 */
+
+  box-sizing: border-box;
+  position: relative;                /* anchors the selected surface */
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;                          /* gap-[8px] */
+  width: 180px;                      /* w-[180px] — Left alignment */
+  padding: 8px;                      /* p-[8px] — Fill */
+  border: 0;
+  border-radius: 8px;                /* --xs-8 — Fill */
+  margin: 0;
+  background: var(--tmv-bg);
+  color: var(--tmv-content);
+  box-shadow: var(--tmv-shadow);
+
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-size: 14px;                   /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                  /* Label/Medium Medium */
+  line-height: 1.4;                  /* Label/Medium lineHeight */
+  letter-spacing: -0.21px;           /* -1.5% of 14px */
+  text-transform: none;              /* author sets the case — capitalize rewrote user text ("and" → "And") */
+  text-align: left;
+  text-decoration: none;             /* `href` items render as <a> */
+  -webkit-font-smoothing: antialiased;
+
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+/* ── Type = Outline — square box with a 1.5px left accent rail ── */
+.root:where(.outline) {
+  padding: 8px 8px 8px 16px;         /* py 8 / pr 8 / pl 16 */
+  border-radius: 0;
+  border-left: 0;                    /* rail painted as a 1.5px background layer (inside stroke, no layout space) */
+  background: linear-gradient(var(--tmv-rail), var(--tmv-rail)) left top / 1.5px 100% no-repeat, var(--tmv-bg);
+}
+
+/* ── Alignment = Centered — hug width, content centred, label does not grow ── */
+.root:where(.centered) {
+  width: fit-content;
+  justify-content: center;
+}
+
+/* ── Pill — fully rounded ── */
+.root:where(.pill) {
+  border-radius: 999px;              /* --full */
+}
+
+/* Centered · Pill (fill) — Figma keeps 12px side padding */
+.root:where(.centered):where(.pill):not(.outline) {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* ── Appearance ring (Brand raised stack uses the brand ring) ── */
+.root:where(.brand) {
+  --tmv-ring: var(--orvain-color-brand-border-default);               /* Brand/Primary/Default */
+}
+
+/* ============================================================
+   Content colour (label + leading icon = currentColor)
+   ============================================================ */
+.root:where(:hover, .stateHover):not(.active) {
+  --tmv-content: var(--orvain-color-content-primary);            /* Neutrals/Content/Primary */
+}
+.root.active:where(.grey, .light) {
+  --tmv-content: var(--orvain-color-content-primary);            /* Neutrals/Content/Primary */
+}
+.root.active:where(.brand) {
+  --tmv-content: var(--orvain-color-brand-content-on-solid);            /* Brand/Content/On-solid */
+}
+
+/* ============================================================
+   Background surface
+   ============================================================ */
+.root:where(.grey, .light):where(:hover, .stateHover):not(.active) {
+  --tmv-bg: var(--orvain-color-overlay-light-x3);     /* Neutrals/Overlays/Light x3 */
+}
+.root:where(.brand):where(:hover, .stateHover):not(.active) {
+  --tmv-bg: var(--orvain-color-brand-surface-clear, #ebf2ff);                 /* Brand/Surface/Clear (Figma hover fill) */
+}
+.root.active:where(.grey) {
+  --tmv-bg: var(--orvain-color-overlay-light);     /* Neutrals/Overlays/Light */
+}
+.root.active:where(.light) {
+  --tmv-bg: var(--orvain-color-surface-light);                 /* Neutrals/Surface/Clear */
+}
+.root.active:where(.brand) {
+  --tmv-bg: var(--orvain-color-brand-surface-base);                 /* Brand/Surface/Base */
+}
+
+/* ============================================================
+   Outline left-rail colour
+   ============================================================ */
+.root:where(.outline):where(:hover, .stateHover):not(.active) {
+  --tmv-rail: var(--orvain-color-border-default);               /* Neutrals/Border/Default */
+}
+.root:where(.outline):where(.brand):where(:hover, .stateHover):not(.active) {
+  --tmv-rail: var(--orvain-color-brand-border-soft);               /* Figma Outline · Brand hover rail (hover hint only — not 3:1) */
+}
+.root:where(.outline).active:where(.grey, .light) {
+  --tmv-rail: var(--orvain-color-surface-inverse);               /* border-black */
+}
+.root:where(.outline).active:where(.brand) {
+  --tmv-rail: var(--orvain-color-brand-border-soft);               /* Figma active brand rail (same as brand hover) — focus blue is invisible on the #005cf8 fill */
+}
+
+/* ============================================================
+   Raised skeuomorphic shadow
+     raised ⇔ (Active && Brand) OR (Fancy && (Active || Hover))
+   ============================================================ */
+.root.active:where(.brand) {
+  --tmv-shadow: var(--tmv-skeuo);
+}
+.root:where(.fancy).active {
+  --tmv-shadow: var(--tmv-skeuo);
+}
+.root:where(.fancy):where(:hover, .stateHover):not(.active) {
+  --tmv-shadow: var(--tmv-skeuo);
+}
+
+/* Light active edge (proposed — Figma Light Active is #FFF on
+   #FFF): the More-button edge (border #E1E4EA + xs shadow) so the selected item
+   reads on white and on grey. Fancy keeps its skeuo shadow, Outline its rail. */
+.root.active:where(.light):not(.fancy):not(.outline) {
+  --tmv-shadow: 0 0 0 1px var(--orvain-color-border-cool), 0 1px 2px var(--orvain-color-elevation-drop-slate3);
+}
+
+/* ── Keyboard focus ring (role-implied a11y; no Figma "focused" state) ──
+   Neutral on the Grey and Light looks, like Neutral buttons; brand on Brand. */
+.root:focus-visible {
+  outline: 2px solid var(--orvain-tab-menu-vertical-item-color-focus-ring, #1a6ef8);  /* tabMenuVerticalItem.color.focusRing */
+  outline-offset: 2px;
+}
+
+.root:is(.grey, .light):focus-visible {
+  outline-color: var(--orvain-tab-menu-vertical-item-color-focus-ring-neutral, #070707); /* tabMenuVerticalItem.color.focusRingNeutral */
+}
+
+/* ── Disabled — native button disabled, or aria-disabled on a link. Figma defines
+      no Disabled variant: muted content, no fill / shadow, no hover (like Button
+      Group). Placed after the state rules so it wins at equal specificity. ── */
+.root:is(:disabled, [aria-disabled='true']) {
+  --tmv-content: var(--orvain-color-content-disabled);            /* Neutrals/Content/Disabled */
+  --tmv-bg: transparent;
+  --tmv-shadow: none;
+  cursor: not-allowed;
+}
+.root:is(:disabled, [aria-disabled='true']):hover {
+  --tmv-content: var(--orvain-color-content-disabled);
+  --tmv-bg: transparent;
+  --tmv-rail: var(--orvain-color-surface-subtle);               /* Outline keeps its resting rail */
+}
+
+/* ── Selected surface (Fill) — the active background and raised shadow sit on
+   a layer of their own under the content, so a tab container can slide it
+   over from the previously selected item (see tabIndicatorSlide). ── */
+.root.active:not(.outline) {
+  background: transparent;
+  box-shadow: none;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  border-radius: inherit;
+  background: var(--tmv-bg);
+  box-shadow: var(--tmv-shadow);
+  pointer-events: none;
+}
+
+/* ── Leading glyph — colour follows currentColor (= --tmv-content) ── */
+.leadingIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── Label ── */
+.label {
+  color: inherit;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  overflow-wrap: anywhere;
+}
+.root:not(.centered) .label {
+  flex: 1 0 0;                       /* fills the row on Left alignment */
+  min-width: 0;
+}
+.root.centered .label {
+  white-space: nowrap;
+}
+
+/* ── Count badge (Figma "Badges [1.0]") ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 20px;                   /* 01/Height */
+  height: 20px;                      /* 01/Height */
+  padding: 0 4px;                    /* 01/Equal Padding */
+  border-radius: 256px;              /* Pill */
+  background-color: var(--orvain-color-error-surface-solid);        /* Error/Surface/Base, darkened for the white label */
+  color: var(--orvain-color-brand-content-on-solid);                    /* Error/Content/On-solid */
+  font-size: 14px;                   /* Figma Badges [1.0] — 14px Medium */
+  font-weight: 500;                  /* Font Weight/Medium */
+  line-height: 12px;
+  letter-spacing: 0.28px;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Trailing arrow — fixed Content/Muted glyph on a white circle backing ── */
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;                       /* Arrow box */
+  height: 20px;
+  padding: 1px;                      /* p-px */
+  border-radius: 999px;              /* Full */
+  background-color: var(--orvain-color-surface-light);         /* Neutrals/Surface/Clear */
+  overflow: clip;
+  color: var(--orvain-color-content-subtle);                    /* Neutrals/Content/Muted */
+}
+
+.arrow > :global(svg) {
+  display: block;
+}
+
+/* ── Motion: selecting an item settles a little slower than a hover; the
+   row gives slightly while pressed. ── */
+.root.active {
+  transition-duration: var(--orvain-motion-duration-base);
+}
+
+.root:not(:disabled):not([aria-disabled='true']):active {
+  scale: var(--orvain-motion-press-scale);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* A newly selected surface slides in from the previous item (offset and
+   width ratio set by the tab container). */
+.surface[data-sliding] {
+  transform-origin: left center;
+  animation: ods-tmv-surface-slide var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out);
+}
+
+@keyframes ods-tmv-surface-slide {
+  from {
+    transform:
+      translate(var(--tab-indicator-from-x, 0px), var(--tab-indicator-from-y, 0px))
+      scaleX(var(--tab-indicator-from-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root { transition: none; }
+  .root:active { scale: none; }
+  .surface[data-sliding] { animation: none; }
+}

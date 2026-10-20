@@ -1,0 +1,63 @@
+{
+  "name": "@orvain/assets",
+  "version": "0.1.3",
+  "description": "Orvain Design System — multi-colour artwork (brand logos, country flags, emoji, file-type badges, empty-state illustrations), one module per asset",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/gen-assets.mjs && vite build && tsc --emitDeclarationOnly --outDir dist && node ../../scripts/fix-declarations.mjs dist",
+    "dev": "node scripts/gen-assets.mjs && vite build --watch",
+    "gen:assets": "node scripts/gen-assets.mjs",
+    "lint": "eslint src",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.1",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ozzy-UI/Orvain-UI.git",
+    "directory": "packages/assets"
+  },
+  "homepage": "https://github.com/Ozzy-UI/Orvain-UI/tree/main/packages/assets#readme",
+  "bugs": {
+    "url": "https://github.com/Ozzy-UI/Orvain-UI/issues"
+  },
+  "keywords": [
+    "design-system",
+    "logos",
+    "flags",
+    "emoji",
+    "illustrations",
+    "svg"
+  ]
+}

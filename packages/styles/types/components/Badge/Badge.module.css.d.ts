@@ -1,0 +1,37 @@
+// Generated from src/components/Badge/Badge.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly appClear: string;
+  readonly appFill: string;
+  readonly appLighter: string;
+  readonly appLighterOutline: string;
+  readonly appOutlineColored: string;
+  readonly appOutlineColoredIcon: string;
+  readonly appOverlay: string;
+  readonly appSoft: string;
+  readonly appTint: string;
+  readonly appTintOutline: string;
+  readonly dot: string;
+  readonly dotV2: string;
+  readonly hasLeading: string;
+  readonly hasTrailing: string;
+  readonly intentBlack: string;
+  readonly intentBrand: string;
+  readonly intentDisabled: string;
+  readonly intentError: string;
+  readonly intentNeutral: string;
+  readonly intentPurple: string;
+  readonly intentSuccess: string;
+  readonly intentWarning: string;
+  readonly label: string;
+  readonly leading: string;
+  readonly numeric: string;
+  readonly outlineBorder: string;
+  readonly pill: string;
+  readonly root: string;
+  readonly sizeLg: string;
+  readonly sizeSm: string;
+  readonly sizeXs: string;
+  readonly square: string;
+  readonly trailing: string;
+};
+export default styles;

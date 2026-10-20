@@ -1,0 +1,7 @@
+{
+  "text": {
+    "caption": {
+      "fontSize": { "value": "13px", "type": "dimension", "description": "Text variant=\"caption\": 13px, a step under Body so captions read as secondary. Line height comes from the variant's snug leading (1.375, about 18px)." }
+    }
+  }
+}

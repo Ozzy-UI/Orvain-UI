@@ -1,0 +1,130 @@
+{
+    "rangePicker": {
+        "geometry": {
+            "width": {
+                "value": "936",
+                "type": "dimension",
+                "description": "Figma — fixed outer width of the Range Picker panel (4914:15143)."
+            },
+            "panelRadius": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma --lg — panel corner radius."
+            },
+            "panelBorderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px Neutrals/Border/Subtle stroke around the panel."
+            },
+            "panelPadding": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma p-px — inner 1px gap between border and content."
+            },
+            "timeFilterWidth": {
+                "value": "168",
+                "type": "dimension",
+                "description": "orvain.dev — fixed width of the left Time Filter rail (Figma 200)."
+            },
+            "timeFilterPaddingTop": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — top padding of the Time Filter rail."
+            },
+            "timeFilterPaddingBottom": {
+                "value": "20",
+                "type": "dimension",
+                "description": "orvain.dev — bottom padding of the Time Filter rail."
+            },
+            "timeFilterPaddingLeft": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — left padding of the Time Filter rail."
+            },
+            "timeFilterPaddingRight": {
+                "value": "12",
+                "type": "dimension",
+                "description": "orvain.dev — right padding of the Time Filter rail."
+            },
+            "timeFilterGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — vertical gap between preset chips in the Time Filter rail."
+            },
+            "monthPaddingTop": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — top padding of each month column."
+            },
+            "monthPaddingBottom": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — bottom padding of each month column."
+            },
+            "monthPaddingLeft": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — left padding of each month column."
+            },
+            "monthPaddingRight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "orvain.dev — month column right padding (same as the other sides)."
+            },
+            "monthRowGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — vertical gap between selector / weekday row / day rows in a month."
+            },
+            "monthCellGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "orvain.dev — gap between the 7 day / weekday columns."
+            },
+            "rangeBarRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — corner radius of the range-row tint bar."
+            }
+        },
+        "color": {
+            "panelBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — panel background."
+            },
+            "panelBorder": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — panel border + inner section dividers."
+            },
+            "monthDivider": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — vertical divider between months / between Time Filter and content / between header and footer."
+            },
+            "rangeBarBg": {
+                "value": "rgba(0, 92, 248, 0.1)",
+                "type": "color",
+                "description": "Figma — Brand/Primary/Default @ 10% opacity. Tint applied to each row that contains in-range cells."
+            },
+            "rangeMaskBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — opaque mask laid over out-of-range cells in a tinted row to terminate the range bar."
+            }
+        },
+        "effect": {
+            "panelShadow": {
+                "value": "0 2px 4px rgba(7,7,7,0.06)",
+                "type": "shadow",
+                "description": "Figma Normal Shadows/Subtle — panel drop shadow (Shadow=No variant)."
+            },
+            "saveShadow": {
+                "value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.primary.600}, 0 1.5px 3px rgba(7, 7, 7, 0.08), 0 4px 4px rgba(7, 7, 7, 0.06), 0 12px 6px rgba(7, 7, 7, 0.04), 0 16px 8px rgba(7, 7, 7, 0.02)",
+                "type": "shadow",
+                "description": "Skeuomorphic Button Effects/Brand - Default with a 1px brand ring, as orvain.dev draws the footer Save button."
+            }
+        }
+    }
+}

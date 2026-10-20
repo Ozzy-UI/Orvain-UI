@@ -1,0 +1,145 @@
+{
+    "alarmPicker": {
+        "geometry": {
+            "width": {
+                "value": "160",
+                "type": "dimension",
+                "description": "Figma — fixed outer width of the Alarm Time Picker Item."
+            },
+            "height": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — fixed outer height of the Alarm Time Picker Item."
+            },
+            "padding": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — inner padding (12px on all sides)."
+            },
+            "radius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — corner radius."
+            },
+            "gap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma — gap between icon and text inside Left/Right Content groups."
+            },
+            "iconSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma — 14×14 slot for optional left/right icons."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px stroke for Hover (neutral) and Active (strong)."
+            }
+        },
+        "color": {
+            "bgDefault": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Default surface."
+            },
+            "bgHover": {
+                "value": "rgba(7, 7, 7, 0.06)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light — Hover surface."
+            },
+            "bgActive": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Active surface (same fill as Default, strong border)."
+            },
+            "bgDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled — Disabled flat surface."
+            },
+            "borderHover": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Hover stroke."
+            },
+            "borderActive": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Strong — Active stroke."
+            },
+            "label": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — label text colour for every state."
+            },
+            "time": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — time text colour for Default/Hover/Active."
+            },
+            "timeDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — time text colour when disabled."
+            },
+            "focusRing": {
+                "value": "rgba(7, 7, 7, 0.2)",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Focused — focus-visible outer ring (a11y addition)."
+            }
+        },
+        "typography": {
+            "labelFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-sm-Medium/Font."
+            },
+            "labelFontSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size."
+            },
+            "labelFontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-sm-Medium/Weight = Medium."
+            },
+            "labelLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Label/Small Medium lineHeight."
+            },
+            "labelLetterSpacing": {
+                "value": "0",
+                "type": "dimension",
+                "description": "Figma Label/Small Medium letterSpacing."
+            },
+            "timeFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-sm-Semi-Bold/Font."
+            },
+            "timeFontSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Semi-Bold/Size."
+            },
+            "timeFontWeight": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-sm-Semi-Bold/Weight = Bold."
+            },
+            "timeLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Label/Small SemiBold lineHeight."
+            },
+            "timeLetterSpacing": {
+                "value": "0",
+                "type": "dimension",
+                "description": "Figma Label/Small SemiBold letterSpacing."
+            }
+        }
+    }
+}

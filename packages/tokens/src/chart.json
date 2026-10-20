@@ -1,0 +1,169 @@
+{
+  "chart": {
+    "fill": {
+      "neutral": { "value": "{color.surface.subtle}", "type": "color", "description": "ChartColor neutral — Figma Neutrals/Surface/Subtle (#f2f2f2): Chart Legend Dots v2 🩶 Neutral, bar items 🩶." },
+      "grey": { "value": "{color.surface.dark}", "type": "color", "description": "ChartColor grey — Figma Neutrals/Surface/Dark (#2a2a2a): Legend Dots v2 🖤 Grey, Legend Border 🩶 Gray." },
+      "blue": { "value": "{color.primitive.blue.700}", "type": "color", "description": "ChartColor blue — Figma Brand/Surface/Base (#005cf8): 💙 Brand / Blue." },
+      "purple": { "value": "{color.primitive.purple.600}", "type": "color", "description": "ChartColor purple — Figma Brand/Surface/Base, purple brand mode (#9b49dd): 💜 Brand / Purple." },
+      "yellow": { "value": "{color.primitive.yellow.600}", "type": "color", "description": "ChartColor yellow — Figma Brand/Surface/Base, yellow mode (#fdda2a): 💛 Yellow." },
+      "orange": { "value": "{color.primitive.orange.700}", "type": "color", "description": "ChartColor orange — Figma Warning/Surface/Base (#ff9000): 🧡 Orange." },
+      "green": { "value": "{color.primitive.green.700}", "type": "color", "description": "ChartColor green — Figma Success/Surface/Base (#2ed714): 💚 Green." },
+      "red": { "value": "{color.primitive.red.700}", "type": "color", "description": "ChartColor red — Figma Error/Surface/Base (#ec0d33): ❤️ Red." },
+      "blue-light": { "value": "{color.primitive.blue.600}", "type": "color", "description": "ChartShade blue-light (#3582ff): Chart page lighter blue (Donut v1/v2 slice, Bar Chart Item v2 accent)." },
+      "blue-lighter": { "value": "{color.primitive.blue.300}", "type": "color", "description": "ChartShade blue-lighter (#a6c5ff): Chart page lightest blue (Donut v1/v2 slice)." },
+      "blue-dark": { "value": "{color.primitive.blue.800}", "type": "color", "description": "ChartShade blue-dark (#0042b7): Chart page dark blue (Donut v1/v2 slice)." },
+      "yellow-light": { "value": "{color.primitive.yellow.500}", "type": "color", "description": "ChartShade yellow-light (#fce262): Chart page light yellow (Bar Chart Item v2 accent)." },
+      "orange-light": { "value": "{color.primitive.orange.500}", "type": "color", "description": "ChartShade orange-light (#ffbe71): Chart page light orange (Donut v4 ring)." },
+      "green-dark": { "value": "{color.primitive.green.800}", "type": "color", "description": "ChartShade green-dark (#229a14): Chart page dark green, Success/Surface/Strong (stacked and grouped bars, heatmap)." },
+      "green-darker": { "value": "{color.primitive.green.900}", "type": "color", "description": "ChartShade green-darker (#186112): Success/Surface/Dark (Bar Chart Vertical v4 heatmap)." }
+    },
+    "dot": {
+      "neutral": { "value": "{color.surface.subtle}", "type": "color", "description": "Chart Legend Dots v1 (7431:59469) 🤍 Light Gray — Neutrals/Surface/Subtle (#f2f2f2)." },
+      "grey": { "value": "{color.surface.strong}", "type": "color", "description": "Legend Dots v1 🩶 Gray — Neutrals/Surface/Strong (#4c4c4c)." },
+      "blue": { "value": "{color.primitive.blue.700}", "type": "color", "description": "Legend Dots v1 💙 Blue — Brand/Surface/Base (#005cf8)." },
+      "purple": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Legend Dots v1 💜 Purple (#9b49dd)." },
+      "yellow": { "value": "{color.primitive.yellow.600}", "type": "color", "description": "Legend Dots v1 💛 Yellow (#fdda2a)." },
+      "orange": { "value": "{color.primitive.orange.700}", "type": "color", "description": "Legend Dots v1 🧡 Orange — Warning/Surface/Base (#ff9000)." },
+      "green": { "value": "{color.primitive.green.800}", "type": "color", "description": "Legend Dots v1 💚 Green — Success/Surface/Strong (#229a14)." },
+      "red": { "value": "{color.primitive.red.700}", "type": "color", "description": "Legend Dots v1 💔 Red — Error/Surface/Base (#ec0d33)." },
+      "ring": { "value": "{color.surface.light}", "type": "color", "description": "Legend Dots v1 2px inside ring — Neutrals/Surface/Clear (#ffffff)." },
+      "shadow": { "value": "0 2px 4px rgba(27, 28, 29, 0.04)", "type": "shadow", "description": "Legend Dots v1 drop shadow (exported SVG filter: dy 2, blur 4, #1b1c1d 4%)." },
+      "blue-light": { "value": "{color.primitive.blue.600}", "type": "color", "description": "ChartShade blue-light (#3582ff): Chart page lighter blue (Donut v1/v2 slice, Bar Chart Item v2 accent)." },
+      "blue-lighter": { "value": "{color.primitive.blue.300}", "type": "color", "description": "ChartShade blue-lighter (#a6c5ff): Chart page lightest blue (Donut v1/v2 slice)." },
+      "blue-dark": { "value": "{color.primitive.blue.800}", "type": "color", "description": "ChartShade blue-dark (#0042b7): Chart page dark blue (Donut v1/v2 slice)." },
+      "yellow-light": { "value": "{color.primitive.yellow.500}", "type": "color", "description": "ChartShade yellow-light (#fce262): Chart page light yellow (Bar Chart Item v2 accent)." },
+      "orange-light": { "value": "{color.primitive.orange.500}", "type": "color", "description": "ChartShade orange-light (#ffbe71): Chart page light orange (Donut v4 ring)." },
+      "green-dark": { "value": "{color.primitive.green.800}", "type": "color", "description": "ChartShade green-dark (#229a14): Chart page dark green, Success/Surface/Strong (stacked and grouped bars, heatmap)." },
+      "green-darker": { "value": "{color.primitive.green.900}", "type": "color", "description": "ChartShade green-darker (#186112): Success/Surface/Dark (Bar Chart Vertical v4 heatmap)." }
+    },
+    "line": {
+      "neutral": { "value": "{color.border.soft}", "type": "color", "description": "Chart Legend Border (7432:59978) 🤍 Light Gray — Neutrals/Surface/Soft (#cbcbcb)." },
+      "grey": { "value": "{color.surface.dark}", "type": "color", "description": "Legend Border 🩶 Gray — Neutrals/Surface/Dark (#2a2a2a)." },
+      "blue": { "value": "{color.primitive.blue.700}", "type": "color", "description": "Legend Border 💙 Blue (#005cf8)." },
+      "purple": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Legend Border 💜 Purple (#9b49dd)." },
+      "yellow": { "value": "{color.primitive.yellow.600}", "type": "color", "description": "Legend Border 💛 Yellow (#fdda2a)." },
+      "orange": { "value": "{color.primitive.orange.700}", "type": "color", "description": "Legend Border 🧡 Orange (#ff9000)." },
+      "green": { "value": "{color.primitive.green.700}", "type": "color", "description": "Legend Border 💚 Green — Success/Surface/Base (#2ed714)." },
+      "red": { "value": "{color.primitive.red.700}", "type": "color", "description": "Legend Border 💔 Red (#ec0d33)." },
+      "blue-light": { "value": "{color.primitive.blue.600}", "type": "color", "description": "ChartShade blue-light (#3582ff): Chart page lighter blue (Donut v1/v2 slice, Bar Chart Item v2 accent)." },
+      "blue-lighter": { "value": "{color.primitive.blue.300}", "type": "color", "description": "ChartShade blue-lighter (#a6c5ff): Chart page lightest blue (Donut v1/v2 slice)." },
+      "blue-dark": { "value": "{color.primitive.blue.800}", "type": "color", "description": "ChartShade blue-dark (#0042b7): Chart page dark blue (Donut v1/v2 slice)." },
+      "yellow-light": { "value": "{color.primitive.yellow.500}", "type": "color", "description": "ChartShade yellow-light (#fce262): Chart page light yellow (Bar Chart Item v2 accent)." },
+      "orange-light": { "value": "{color.primitive.orange.500}", "type": "color", "description": "ChartShade orange-light (#ffbe71): Chart page light orange (Donut v4 ring)." },
+      "green-dark": { "value": "{color.primitive.green.800}", "type": "color", "description": "ChartShade green-dark (#229a14): Chart page dark green, Success/Surface/Strong (stacked and grouped bars, heatmap)." },
+      "green-darker": { "value": "{color.primitive.green.900}", "type": "color", "description": "ChartShade green-darker (#186112): Success/Surface/Dark (Bar Chart Vertical v4 heatmap)." }
+    },
+    "accent": {
+      "neutral": { "value": "{color.border.default}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, neutral (#e1e1e1)." },
+      "grey": { "value": "{color.border.soft}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, grey (#cbcbcb, not drawn in Figma)." },
+      "blue": { "value": "{color.primitive.blue.600}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, blue (#3582ff)." },
+      "purple": { "value": "{color.primitive.purple.300}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, purple (#d4c6df, not drawn as a border)." },
+      "yellow": { "value": "{color.primitive.yellow.500}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, yellow (#fce262)." },
+      "orange": { "value": "{color.primitive.orange.500}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, orange (#ffbe71, not drawn as a border)." },
+      "green": { "value": "{color.primitive.green.600}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, green (#56ee3d)." },
+      "red": { "value": "{color.primitive.red.700}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, red (#ec0d33, not drawn as a border)." },
+      "blue-light": { "value": "{color.primitive.blue.300}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, blue-light (#a6c5ff)." },
+      "blue-lighter": { "value": "{color.primitive.blue.600}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, blue-lighter (#3582ff)." },
+      "blue-dark": { "value": "{color.primitive.blue.600}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, blue-dark (#3582ff)." },
+      "yellow-light": { "value": "{color.primitive.yellow.500}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, yellow-light (#fce262)." },
+      "orange-light": { "value": "{color.primitive.orange.500}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, orange-light (#ffbe71)." },
+      "green-dark": { "value": "{color.primitive.green.600}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, green-dark (#56ee3d)." },
+      "green-darker": { "value": "{color.primitive.green.600}", "type": "color", "description": "Accent edge of Bar Chart Item v2 'Border' states, green-darker (#56ee3d)." }
+    },
+    "soft": {
+      "neutral": { "value": "{color.surface.subtle}", "type": "color", "description": "Soft tint, neutral: area gradient top and v3 line nodes (#f2f2f2)." },
+      "grey": { "value": "{color.surface.subtle}", "type": "color", "description": "Soft tint, grey: area gradient top and v3 line nodes (#f2f2f2)." },
+      "blue": { "value": "{color.primitive.blue.50}", "type": "color", "description": "Soft tint, blue: area gradient top and v3 line nodes (#ebf2ff)." },
+      "purple": { "value": "{color.primitive.purple.300}", "type": "color", "description": "Soft tint, purple: area gradient top and v3 line nodes (#d4c6df)." },
+      "yellow": { "value": "{color.primitive.orange.50}", "type": "color", "description": "Soft tint, yellow: area gradient top and v3 line nodes (#fffaf5, not drawn)." },
+      "orange": { "value": "{color.primitive.orange.200}", "type": "color", "description": "Soft tint, orange: area gradient top and v3 line nodes (#ffefdf)." },
+      "green": { "value": "{color.primitive.green.200}", "type": "color", "description": "Soft tint, green: area gradient top and v3 line nodes (#e2fcdc)." },
+      "red": { "value": "{color.primitive.red.50}", "type": "color", "description": "Soft tint, red: area gradient top and v3 line nodes (#fef4f6)." },
+      "blue-light": { "value": "{color.primitive.blue.50}", "type": "color", "description": "Soft tint, blue-light: area gradient top and v3 line nodes (#ebf2ff)." },
+      "blue-lighter": { "value": "{color.primitive.blue.50}", "type": "color", "description": "Soft tint, blue-lighter: area gradient top and v3 line nodes (#ebf2ff)." },
+      "blue-dark": { "value": "{color.primitive.blue.50}", "type": "color", "description": "Soft tint, blue-dark: area gradient top and v3 line nodes (#ebf2ff)." },
+      "yellow-light": { "value": "{color.primitive.orange.50}", "type": "color", "description": "Soft tint, yellow-light: area gradient top and v3 line nodes (#fffaf5, not drawn)." },
+      "orange-light": { "value": "{color.primitive.orange.200}", "type": "color", "description": "Soft tint, orange-light: area gradient top and v3 line nodes (#ffefdf)." },
+      "green-dark": { "value": "{color.primitive.green.200}", "type": "color", "description": "Soft tint, green-dark: area gradient top and v3 line nodes (#e2fcdc)." },
+      "green-darker": { "value": "{color.primitive.green.200}", "type": "color", "description": "Soft tint, green-darker: area gradient top and v3 line nodes (#e2fcdc)." }
+    },
+    "ghost": {
+      "20": { "value": "0.2", "type": "number", "description": "Theme=Ghost 20% — opacity of the fill layer." },
+      "8": { "value": "0.08", "type": "number", "description": "Theme=Ghost 8% — opacity of the fill layer." }
+    },
+    "hatch": {
+      "color": { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Legend Dots v2 Fancy Grids lines — Neutrals/Overlays/Soft; the line layer itself is at 80% opacity." },
+      "surface": { "value": "{color.surface.light}", "type": "color", "description": "Legend Dots v2 swatch background under ghost fills — Neutrals/Surface/Clear (#ffffff)." }
+    },
+    "text": {
+      "primary": { "value": "{color.content.primary}", "type": "color", "description": "Neutrals/Content/Primary (#2a2a2a)." },
+      "secondary": { "value": "{color.content.secondary}", "type": "color", "description": "Neutrals/Content/Secondary (#6d6d6d)." },
+      "muted": { "value": "{color.content.muted}", "type": "color", "description": "Neutrals/Content/Muted, darkened from Figma's #8f8f8f (3.23:1) to #737373 (4.74:1 on white)." },
+      "faint": { "value": "{color.border.soft}", "type": "color", "description": "Neutrals/Content/Faint (#cbcbcb) — info-circle glyph." },
+      "brand": { "value": "{color.brand.content.default}", "type": "color", "description": "Brand/Content/Default (#005cf8)." },
+      "success": { "value": "{color.success.content.default}", "type": "color", "description": "Figma Success/Content/Default (#229a14, darkened for 4.5:1) — Key Value v12 percentage." },
+      "group-title": { "value": "{color.content.muted}", "type": "color", "description": "Grouped Chart Legend title — Figma Dark-Tertiary/tr70 (#878787, 3.59:1), darkened to content.muted (#737373, 4.74:1)." }
+    },
+    "tip": {
+      "neutral": { "value": "{color.surface.inverse}", "type": "color", "description": "Chart Force Tip 🖤 Neutral — Neutrals/Surface/Inverse (#070707)." },
+      "brand": { "value": "{color.brand.primary.600}", "type": "color", "description": "Force Tip 💙 Brand — Brand/Surface/Base (#005cf8)." },
+      "warning": { "value": "{color.primitive.orange.700}", "type": "color", "description": "Force Tip 🧡 Warning — Warning/Surface/Base (#ff9000)." },
+      "negative": { "value": "{color.error.surface.solid}", "type": "color", "description": "Force Tip ❤️ Negative — Error/Surface/Base (#ec0d33), darkened so the white label passes 4.5:1." },
+      "positive": { "value": "{color.success.surface.solid}", "type": "color", "description": "Force Tip 💚 Positive — Success/Surface/Strong (#229a14), darkened so the white label passes 4.5:1." },
+      "text": { "value": "{color.content.onSolid}", "type": "color", "description": "Content/On-solid (#ffffff)." },
+      "shadow": { "value": "0 12px 24px rgba(14, 18, 27, 0.06), 0 1px 2px rgba(14, 18, 27, 0.03)", "type": "shadow", "description": "Tooltip [1.0] bubble shadow." }
+    },
+    "reference": {
+      "grey": { "value": "{color.surface.inverse}", "type": "color", "description": "Chart Item (7432:62991) 🖤 Grey tag + line (#070707)." },
+      "brand": { "value": "{color.brand.primary.600}", "type": "color", "description": "Chart Item 💙 Brand tag + line (#005cf8)." }
+    },
+    "summary": {
+      "neutral-bg": { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Chart Stats Summary 🩶 Neutral pill — Neutrals/Overlays/Light x2." },
+      "neutral-border": { "value": "{color.border.subtle}", "type": "color", "description": "🩶 Neutral pill border — Neutrals/Border/Subtle (#f2f2f2)." },
+      "neutral-fg": { "value": "{color.content.primary}", "type": "color", "description": "🩶 Neutral text + glyph — Neutrals/Content/Primary (#2a2a2a)." },
+      "warning-bg": { "value": "{color.primitive.orange.200}", "type": "color", "description": "🧡 Warning pill — Warning/Surface/Soft (#ffefdf)." },
+      "warning-border": { "value": "{color.primitive.orange.700}", "type": "color", "description": "🧡 Warning border — Warning/Border/Default (#ff9000)." },
+      "warning-fg": { "value": "{color.warning.content.onTint}", "type": "color", "description": "🧡 Warning text + glyph — Warning/Content/Default (#be6a00), darkened for 4.5:1 on the pill." },
+      "success-bg": { "value": "{color.primitive.green.200}", "type": "color", "description": "💚 Success pill — Success/Surface/Soft (#e2fcdc)." },
+      "success-border": { "value": "{color.primitive.green.800}", "type": "color", "description": "💚 Success border — Success/Border/Default (#229a14)." },
+      "success-fg": { "value": "{color.success.content.onTint}", "type": "color", "description": "💚 Success text + glyph — Figma Success/Content/Default (#229a14), darkened for 4.5:1 on the pill." },
+      "error-bg": { "value": "{color.primitive.red.200}", "type": "color", "description": "❤️ Error pill — Error/Surface/Soft (#fcdfe5)." },
+      "error-border": { "value": "{color.primitive.red.700}", "type": "color", "description": "❤️ Error border — Error/Border/Default (#ec0d33)." },
+      "error-fg": { "value": "{color.error.content.onTint}", "type": "color", "description": "❤️ Error text + glyph — Figma Error/Content/Default (#ec0d33), darkened for 4.5:1 on the pill." }
+    },
+    "caption": {
+      "$description": "Text-safe version of a series colour, for tinted captions (Stacked Bar Metrics v1 footer). Only hues whose dot colour fails 4.5:1 as text are listed; the others use the dot colour.",
+      "orange": { "value": "{color.warning.content.default}", "type": "color", "description": "🧡 Orange caption — Warning/Surface/Base #ff9000 (2.27:1) darkened to Warning/Content/Default (4.72:1)." },
+      "green": { "value": "{color.success.content.default}", "type": "color", "description": "💚 Green caption — Success/Surface/Strong #229a14 (3.68:1) darkened to Success/Content/Default (4.76:1)." },
+      "red": { "value": "{color.error.content.default}", "type": "color", "description": "💔 Red caption — Error/Surface/Base #ec0d33 (4.49:1) darkened to Error/Content/Default (4.89:1)." }
+    },
+    "footer-date": {
+      "text": { "value": "{color.content.muted}", "type": "color", "description": "Chart Footer Date Default — Neutrals/Content/Muted, darkened from Figma's #8f8f8f (3.23:1) to #737373 (4.74:1)." },
+      "text-hover": { "value": "{color.content.secondary}", "type": "color", "description": "Hover — Neutrals/Content/Secondary (#6d6d6d)." },
+      "bg-hover": { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Hover — Neutrals/Overlays/Light x2." },
+      "text-active": { "value": "{color.brand.content.default}", "type": "color", "description": "Active/Focused — Brand/Content/Default (#005cf8)." },
+      "bg-active": { "value": "rgba(0, 92, 248, 0.12)", "type": "color", "description": "Active/Focused — Brand/Surface/Base (#005cf8) at 12% opacity over Neutrals/Surface/Clear." },
+      "text-active-plain": { "value": "{color.content.primary}", "type": "color", "description": "Active - No Container — Neutrals/Content/Primary (#2a2a2a)." }
+    },
+    "heat": {
+      "1": { "value": "#f1f4f2", "type": "color", "description": "Soft heatmap step 1 of 5, fewest (orvain.dev Metrics 'Hour heatmap' cells and key)." },
+      "2": { "value": "#dcede3", "type": "color", "description": "Soft heatmap step 2 of 5." },
+      "3": { "value": "#b5dcc5", "type": "color", "description": "Soft heatmap step 3 of 5." },
+      "4": { "value": "#6fbf94", "type": "color", "description": "Soft heatmap step 4 of 5." },
+      "5": { "value": "#2f8a63", "type": "color", "description": "Soft heatmap step 5 of 5, most." },
+      "ink": { "value": "#064438", "type": "color", "description": "Soft heatmap dark: selected day pill and the peak tag (white text 11.1:1)." },
+      "ink-accent": { "value": "#59eaa9", "type": "color", "description": "Soft heatmap peak value on the ink tag (7.3:1)." },
+      "wash": { "value": "#f1faf5", "type": "color", "description": "Soft heatmap selected-column wash." },
+      "trend": { "value": "#0f7d56", "type": "color", "description": "Soft heatmap card: trend pill text and peak dot (4.6:1 on its pill)." },
+      "trend-surface": { "value": "#e3f6ec", "type": "color", "description": "Soft heatmap card: trend pill fill." },
+      "tip": { "value": "#0d1f1a", "type": "color", "description": "Soft heatmap cell tooltip fill (white text 16.6:1)." }
+    },
+    "header": {
+      "border": { "value": "{color.border.default}", "type": "color", "description": "Chart Header Buttons container / Skeuomorphic Neutral Secondary ring — Neutrals/Border/Default (#e1e1e1)." },
+      "shadow": { "value": "0 1px 1px rgba(0, 0, 0, 0.03)", "type": "shadow", "description": "Chart Header Buttons container drop shadow." },
+      "icon": { "value": "{color.content.secondary}", "type": "color", "description": "Header action glyphs — Neutrals/Content/Secondary (#6d6d6d)." },
+      "icon-strong": { "value": "{color.content.primary}", "type": "color", "description": "Large header arrow glyph — Neutrals/Content/Primary (#2a2a2a)." },
+      "media-icon": { "value": "{color.brand.content.default}", "type": "color", "description": "Chart Header Content 'With Icon' glyph (Icons/users) — #005cf8." }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "tag2": {
+    "geometry": {
+      "height":                  { "value": "32",  "type": "dimension", "description": "Figma — fixed outer height for every variant" },
+      "size":                    { "value": "32",  "type": "dimension", "description": "Figma — outer width when Only Icon=Yes (32×32 square)" },
+      "radius":                  { "value": "8",   "type": "dimension", "description": "Figma --xs-8 — outer radius (Pill=No)" },
+      "radiusPill":              { "value": "256", "type": "dimension", "description": "Figma --pill — outer radius (Pill=Yes)" },
+      "iconSquareRadius":        { "value": "4",   "type": "dimension", "description": "Figma --xs — inner icon-square radius (Pill=No)" },
+      "iconSquareRadiusPill":    { "value": "256", "type": "dimension", "description": "Figma --pill — inner icon-square radius (Pill=Yes)" },
+      "borderWidth":             { "value": "1",   "type": "dimension", "description": "Figma — 1px solid border applied across all variants" },
+      "paddingBlock":            { "value": "4",   "type": "dimension", "description": "Figma --xxs — vertical padding for label variants" },
+      "paddingInlineLeading":    { "value": "4",   "type": "dimension", "description": "Figma --xxs — left padding (icon-square side) for label variants" },
+      "paddingInlineTrailing":   { "value": "12",  "type": "dimension", "description": "Figma — right padding for label variants (default/hover/focused/read-only/disabled)" },
+      "paddingInlineTrailingSelected": { "value": "8", "type": "dimension", "description": "Figma --xs — right padding when state=selected (tightens to make room for the × close icon)" },
+      "paddingOnlyIcon":         { "value": "8",   "type": "dimension", "description": "Figma --xs — inset on every side when Only Icon=Yes and state ≠ selected" },
+      "paddingOnlyIconSelected": { "value": "4",   "type": "dimension", "description": "Figma --xxs — inset on every side when Only Icon=Yes and state=selected (inner icon-square gets a visible bg)" },
+      "gapLeading":              { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between icon-square and text block" },
+      "gapText":                 { "value": "2",   "type": "dimension", "description": "Figma — gap between label and sub-label (default/hover/focused/read-only/disabled)" },
+      "gapTextSelected":         { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between label, sub-label, and × icon when state=selected" }
+    },
+    "icon": {
+      "glyph":   { "value": "16", "type": "dimension", "description": "Figma — smiley glyph rendered at 16×16 inside the icon-square" },
+      "dismiss": { "value": "14", "type": "dimension", "description": "Figma — trailing × close glyph size when state=selected and dismissible" }
+    },
+    "color": {
+      "default":  {
+        "bg":           { "value": "#ffffff",        "type": "color", "description": "Neutrals/Surface/Clear" },
+        "border":       { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Border/Subtle" },
+        "label":        { "value": "#6d6d6d",        "type": "color", "description": "Neutrals/Content/Secondary — label colour" },
+        "subLabel":     { "value": "#8f8f8f",        "type": "color", "description": "Neutrals/Content/Muted — count/sub-label colour" },
+        "iconSquareBg": { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — inner icon-square background" },
+        "iconColor":    { "value": "#2a2a2a",        "type": "color", "description": "Neutrals/Content/Primary — leading glyph ink" }
+      },
+      "hover":    {
+        "bg":           { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Surface/Disabled — Figma lifts outer surface on hover" },
+        "border":       { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Border/Subtle (unchanged)" },
+        "label":        { "value": "#2a2a2a",        "type": "color", "description": "Neutrals/Content/Primary — label darkens on hover" },
+        "subLabel":     { "value": "#8f8f8f",        "type": "color", "description": "Neutrals/Content/Muted (unchanged)" },
+        "iconSquareBg": { "value": "#ffffff",        "type": "color", "description": "Neutrals/Surface/Clear — inner square inverts to white on hover" },
+        "iconColor":    { "value": "#2a2a2a",        "type": "color", "description": "Neutrals/Content/Primary (unchanged)" }
+      },
+      "focused":  {
+        "bg":           { "value": "#ffffff",        "type": "color", "description": "Same as default — focus adds a ring only" },
+        "border":       { "value": "#f2f2f2",        "type": "color", "description": "Same as default" },
+        "label":        { "value": "#6d6d6d",        "type": "color", "description": "Same as default" },
+        "subLabel":     { "value": "#8f8f8f",        "type": "color", "description": "Same as default" },
+        "iconSquareBg": { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Same as default" },
+        "iconColor":    { "value": "#2a2a2a",        "type": "color", "description": "Same as default" }
+      },
+      "selected": {
+        "bg":           { "value": "{color.brand.primary.600}",        "type": "color", "description": "Brand/Surface/Base — solid brand fill" },
+        "border":       { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Border/Subtle (Figma keeps the subtle border across all states)" },
+        "label":        { "value": "#ffffff",        "type": "color", "description": "Brand/Content/On-solid — label flips to white" },
+        "subLabel":     { "value": "rgba(255,255,255,0.6)", "type": "color", "description": "Figma — count uses opacity 60 over on-solid white" },
+        "iconSquareBg": { "value": "{color.brand.primary.450}",        "type": "color", "description": "Brand/Surface/Default — inner square lifts to lighter brand" },
+        "iconColor":    { "value": "#ffffff",        "type": "color", "description": "Brand/Content/On-solid — leading glyph flips to white" }
+      },
+      "readOnly": {
+        "bg":           { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Surface/Disabled — read-only sits flat on surface/disabled" },
+        "border":       { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Border/Disabled" },
+        "label":        { "value": "#2a2a2a",        "type": "color", "description": "Neutrals/Content/Primary — read-only ink stays full-contrast" },
+        "subLabel":     { "value": "#2a2a2a",        "type": "color", "description": "Inherits Neutrals/Content/Primary (Figma puts the primary colour on the text wrapper)" },
+        "iconSquareBg": { "value": "#ffffff",        "type": "color", "description": "Neutrals/Surface/Clear — inner square inverts to white" },
+        "iconColor":    { "value": "#2a2a2a",        "type": "color", "description": "Neutrals/Content/Primary" }
+      },
+      "disabled": {
+        "bg":           { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Surface/Disabled" },
+        "border":       { "value": "#f2f2f2",        "type": "color", "description": "Neutrals/Border/Disabled" },
+        "label":        { "value": "#cbcbcb",        "type": "color", "description": "Neutrals/Content/Disabled" },
+        "subLabel":     { "value": "#8f8f8f",        "type": "color", "description": "Neutrals/Content/Muted (Figma keeps muted for the count even in disabled)" },
+        "iconSquareBg": { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — unchanged from default" },
+        "iconColor":    { "value": "#cbcbcb",        "type": "color", "description": "Neutrals/Content/Disabled — leading glyph fades to disabled ink" }
+      }
+    },
+    "focusRing": {
+      "value": "0 0 0 1px #ffffff, 0 0 0 2px {color.brand.border.focused}",
+      "type":  "shadow",
+      "description": "Figma — 1px Neutrals/Surface/Clear halo + 2px Brand/Border/Focused ring. Additive box-shadow on state=focused."
+    }
+  }
+}

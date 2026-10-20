@@ -1,0 +1,8 @@
+{
+  "searchField": {
+    "action": {
+      "hoverBg": { "value": "#f7f7f7", "type": "color", "description": "Clear / action button hover (approved proposal; FlatButton-like grey wash, flattened)." },
+      "pressedBg": { "value": "#efefef", "type": "color", "description": "Clear / action button pressed (approved proposal)." }
+    }
+  }
+}

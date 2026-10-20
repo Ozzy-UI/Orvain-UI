@@ -1,0 +1,80 @@
+{
+  "color": {
+    "illustration": {
+      "paper": { "value": "{color.surface.light}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): white faces and fills. Figma #ffffff; follows the system token in light and dark." },
+      "line": { "value": "{color.content.subtle}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): outlines. Figma #a7a7a7; follows the system token in light and dark." },
+      "lineSoft": { "value": "{color.border.default}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): inner outlines, seams and small grey fills. Figma #e2e2e2; follows the system token in light and dark." },
+      "detail": { "value": "{color.content.primary}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): small dark marks. Figma #3b3b3b; follows the system token in light and dark." },
+      "grid": { "value": "{color.surface.subtle}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): backdrop grid lines and grey faces. Figma #eeeeee. Same token as face (Figma #f5f5f5, both resolve to #f2f2f2); border.subtle has the same light value but turns #4c4c4c in dark, which makes the grid far louder than in light." },
+      "face": { "value": "{color.surface.subtle}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Filled style faces. Figma #f5f5f5; follows the system token in light and dark." },
+      "faceSoft": { "value": "{color.surface.default}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): lighter Filled faces. Figma #fafafa; follows the system token in light and dark." },
+      "floor": { "value": "{color.surface.default}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): backdrop floor tiles. Figma #f8f8f8; follows the system token in light and dark." },
+      "shade": { "value": "{color.surface.soft}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): floor shadow. Figma #c7c7c7; follows the system token in light and dark." },
+      "brand": { "value": "{color.brand.content.default}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Brand style accent line. Figma #6d5efc (purple); follows the system token in light and dark." },
+      "brandLine": { "value": "{color.brand.content.subtle}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Brand style outlines. Figma now binds them to Brand/Content/Subtle (#3582ff; the exported SVGs still had #afa6fd purple); follows the system token in light and dark." },
+      "brandShade": { "value": "{color.brand.surface.soft}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Brand style floor shadow. Figma #ccc7fe (purple); follows the system token in light and dark." },
+      "brandTint": { "value": "{color.brand.surface.tintOpaque}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Brand style light fills (opaque in dark too, because they overlap other shapes). Figma #e5e2fe (purple); follows the system token in light and dark." }
+    },
+    "surface": {
+      "staticDarkRaised": { "value": "#2a2a2a", "type": "color", "description": "Fixed Neutrals/Surface/Dark (#2a2a2a) for explicit theme=\"dark\" components that do not follow the page theme (HoverPopUp). Same in dark; text on it uses content.onDark." },
+      "glyphEmpty": { "value": "#f2f2f2", "type": "color", "description": "Figma rating.color.empty (#f2f2f2): the unfilled star/heart glyph. Dark: #6d6d6d (3.9:1 on #070707) so the empty glyphs stay visible (border.subtle #4c4c4c is 2.3:1)." },
+      "placeholder": { "value": "#d9d9d9", "type": "color", "description": "Figma image placeholder fill (MegaMenuCard, MenuBanner, Popover image). Dark: #2a2a2a." },
+      "mutedStrong": { "value": "{color.neutral.200}", "type": "color", "description": "Code-only #e9ecef: hover of surface.muted chips, skeleton bars. Dark: #2a2a2a." },
+      "purple": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Figma 🟣 Brand/Surface/Base (#9b49dd): solid purple banner fill. Same in dark (white text 5.0:1)." },
+      "purpleClear": { "value": "{color.primitive.purple.50}", "type": "color", "description": "Figma 🟣 Brand/Surface/Clear (#eae7ed): purple banner tint. Dark: purple 20% tint." }
+    },
+    "border": {
+      "light": { "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Border/Light (#fcfcfc): near-invisible hairline on white cards. Dark: #1f1f1f." },
+      "cool": { "value": "#e1e4ea", "type": "color", "description": "Figma stroke/soft-200 (#e1e4ea, cool grey) on the compact tab buttons. Dark: border.default." },
+      "purpleSoft": { "value": "{color.primitive.purple.400}", "type": "color", "description": "Figma 🟣 Brand/Border/Focused (#c4a9da): icon ring on the solid purple banner. Same in dark." },
+      "glass": { "value": "rgba(156, 156, 156, 0.5)", "type": "color", "description": "Figma frosted-glass CTA border (ContextMenuV1 State=Active). Same in dark." }
+    },
+    "content": {
+      "onSolidSubtle": { "value": "#919191", "type": "color", "description": "Figma Neutrals/Content/Muted (#8f8f8f) on a Surface/Dark card (Gauge 'Max'), lightened to 4.5:1 on #2a2a2a: 4.55:1 (was 4.44:1). Dark: #6d6d6d (5.1:1 on the inverted #fcfcfc card), as content.onSolidSecondary." },
+      "cool": { "value": "#525866", "type": "color", "description": "Figma icon/sub-600 (#525866) on the compact tab buttons. Dark: content.secondary." },
+      "purple": { "value": "#913dd1", "type": "color", "description": "Figma 🟣 Brand/Content/Default (#9b49dd): purple banner accent, darkened in OKLCH lightness to 4.5:1 on the purple tint #eae7ed: 4.52:1 (was 3.91:1). Dark: purple 400 (#c4a9da, 10:1)." }
+    },
+    "overlay": {
+      "glass": { "value": "rgba(240, 240, 240, 0.3)", "type": "color", "description": "Figma frosted-glass CTA fill (ContextMenuV1 State=Active). Dark: white 8%." }
+    },
+    "interaction": {
+      "hover": {
+        "neutral": { "value": "#f7f7f7", "type": "color", "description": "Code-only #f7f7f7 hover of the compact tab buttons (as searchField.action.hoverBg). Dark: overlay.lightX2." }
+      }
+    },
+    "elevation": {
+      "glass": { "value": "#919191", "type": "color", "description": "Ink of the frosted-glass CTA drop stack (used through color-mix at Figma's alphas). Same in dark." }
+    },
+    "brand": {
+      "content": {
+        "emphasis": { "value": "{color.brand.primary.700}", "type": "color", "description": "Code-only #0042b7: selected text on brand.surface.tint (ViewSwitcher, CommandPalette). Dark: Blue/400 #87b3ff." },
+        "subtle": { "value": "{color.brand.surface.default}", "type": "color", "description": "Figma Brand/Content/Subtle (#3582ff): gauge label. Same in dark." }
+      },
+      "surface": {
+        "track": { "value": "{color.brand.primary.75}", "type": "color", "description": "Figma Brand/Surface/Clear drawn as a track at 30% opacity on Surface/Dark (Gauge). Dark: Blue/100 #c9dcff, because Surface/Dark turns light there." },
+        "tintOpaque": { "value": "{color.brand.primary.75}", "type": "color", "description": "Brand/Surface/Clear as an opaque fill (illustration light fills that overlap other shapes). Dark: #0e1b2f, the 16% brand tint pre-composited on #070707." }
+      }
+    },
+    "warning": {
+      "surface": {
+        "notice": { "value": "#fef6ec", "type": "color", "description": "Code-only #fef6ec: warning icon disc of the empty/error states (as success/error surface.notice). Dark: orange 12% tint." },
+        "highlight": { "value": "{color.primitive.yellow.600}", "type": "color", "description": "Figma Yellow/600 (#fdda2a): RatingBar brand fill. Same in dark." },
+        "meter": { "value": "#d97706", "type": "color", "description": "Code-only #d97706: warning fill of the state ProgressBar. Same in dark." }
+      },
+      "content": {
+        "strong": { "value": "#7c3d00", "type": "color", "description": "Code-only #7c3d00: warning glyph on surface.notice (as success/error content.strong). Dark: Orange/400 #ffd19f." }
+      }
+    },
+    "success": {
+      "surface": {
+        "meter": { "value": "{color.success.content.check}", "type": "color", "description": "Code-only #16a34a: success fill of the state ProgressBar. Dark follows success.content.check (#56ee3d)." }
+      }
+    },
+    "error": {
+      "surface": {
+        "meter": { "value": "#d92020", "type": "color", "description": "Code-only #d92020: error fill of the state ProgressBar. Same in dark." },
+        "badge": { "value": "#d90b2e", "type": "color", "description": "Error/Surface/Base darkened from #ec0d33 so white badge text passes 4.5:1 (TabMenuItem). Same in dark." }
+      }
+    }
+  }
+}

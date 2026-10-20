@@ -1,0 +1,100 @@
+{
+    "uploadDocumentType": {
+        "geometry": {
+            "sizeLarge": {
+                "value": "60",
+                "type": "dimension",
+                "description": "Figma — Size=Large outer container is 60×60."
+            },
+            "sizeMedium": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma — Size=Medium outer container is 48×48."
+            },
+            "sizeSmall": {
+                "value": "36",
+                "type": "dimension",
+                "description": "Figma — Size=Small outer container is 36×36."
+            },
+            "sizeControlled": {
+                "value": "28",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — Controlled outer container is 28×28 (driven by global icon-size token)."
+            },
+            "radiusLarge": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — corner radius on Pill=No for Sizes Large/Medium/Small."
+            },
+            "radiusControlled": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — corner radius on Pill=No for Size=Controlled."
+            },
+            "radiusPill": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma --pill — corner radius on Pill=Yes (full circle/capsule)."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px solid border on every variant."
+            },
+            "documentWidthRatio": {
+                "value": "0.6",
+                "type": "number",
+                "description": "Inner PDF document graphic width as a fraction of the container (~60%, derived from the 36/60 Large bounding box)."
+            },
+            "documentHeightRatio": {
+                "value": "0.6667",
+                "type": "number",
+                "description": "Inner PDF document graphic height as a fraction of the container (~66.67%, derived from the Figma 40/60 Large bounding box)."
+            }
+        },
+        "color": {
+            "bg": {
+                "value": "#fcfcfc",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Default — surface tile background."
+            },
+            "border": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — 1px tile border."
+            },
+            "shadowRing": {
+                "value": "rgba(7, 7, 7, 0.12)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Medium (#0707071f) — Component/Subtle 1px outer ring on Shadow=Yes."
+            },
+            "shadowHighlight": {
+                "value": "rgba(255, 255, 255, 0.64)",
+                "type": "color",
+                "description": "Figma Component/Subtle inner shadow — top highlight on Shadow=Yes (#FFFFFFA3)."
+            },
+            "documentBody": {
+                "value": "#f76f73",
+                "type": "color",
+                "description": "Salmon body fill of the inner PDF document graphic."
+            },
+            "documentFold": {
+                "value": "#d85861",
+                "type": "color",
+                "description": "Darker fold-corner fill of the inner PDF document graphic."
+            },
+            "documentLabel": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "White 'PDF' label inside the inner document graphic."
+            }
+        },
+        "shadow": {
+            "subtle": {
+                "value": "inset 0 0.75px 0.75px 0 rgba(255, 255, 255, 0.64), 0 0 0 1px rgba(7, 7, 7, 0.12)",
+                "type": "shadow",
+                "description": "Figma Component/Subtle — Shadow=Yes effect (inner highlight + 1px outer ring)."
+            }
+        }
+    }
+}

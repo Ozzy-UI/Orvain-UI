@@ -1,0 +1,68 @@
+{
+  "megaMenu": {
+    "radius": {
+      "value": "32px",
+      "type": "string",
+      "description": "orvain.dev: mega panel corner radius (Radius/32)"
+    },
+    "borderWidth": {
+      "value": "{navbar.borderWidth}",
+      "type": "string",
+      "description": "orvain.dev: the panel takes the bar's 1.5px stroke"
+    },
+    "rowRadius": {
+      "value": "16px",
+      "type": "string",
+      "description": "orvain.dev: mega panel row radius (rounded-2xl)"
+    },
+    "tileIconSize": {
+      "value": "20px",
+      "type": "string",
+      "description": "orvain.dev: glyph size inside a row's icon tile"
+    },
+    "tileHoverScale": {
+      "value": "1.08",
+      "type": "string",
+      "description": "orvain.dev: a row's tile grows a little while the row is hovered"
+    },
+    "motion": {
+      "duration": {
+        "value": "{navbar.motion.duration}",
+        "type": "string",
+        "description": "orvain.dev --ui-ms: row hover / colour / scale transitions (the panels move with the bar)"
+      },
+      "pressDuration": {
+        "value": "{navbar.motion.pressDuration}",
+        "type": "string",
+        "description": "orvain.dev --ui-ms-press: row press-in"
+      },
+      "enterDuration": {
+        "value": "{navbar.motion.enterDuration}",
+        "type": "string",
+        "description": "orvain.dev --ui-swap-ms: panel enter (fade + 6px rise)"
+      },
+      "stagger": {
+        "value": "{navbar.motion.stagger}",
+        "type": "string",
+        "description": "orvain.dev --ui-stagger: delay between panel rows on enter"
+      },
+      "easing": {
+        "value": "{navbar.motion.easing}",
+        "type": "string",
+        "description": "orvain.dev --ui-ease (ease-out quint)"
+      }
+    },
+    "breakpoint": {
+      "stack": {
+        "value": "760px",
+        "type": "string",
+        "description": "orvain.dev: below this container width panel columns wrap and the side banner moves under the list"
+      },
+      "asideStack": {
+        "value": "840px",
+        "type": "string",
+        "description": "orvain.dev: below this container width a boxed side list (Sub List banner) moves under the columns"
+      }
+    }
+  }
+}

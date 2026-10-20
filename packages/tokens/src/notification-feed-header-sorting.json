@@ -1,0 +1,113 @@
+{
+    "notificationFeedHeaderSorting": {
+        "geometry": {
+            "height": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/Fixed Height — fixed row height."
+            },
+            "gap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — gap between icon, label and notification badge."
+            },
+            "paddingInline": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — horizontal inset."
+            },
+            "borderWidth": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma --md — bottom underline / indicator stroke width."
+            },
+            "iconSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — leading home glyph box."
+            },
+            "fontSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Typography/Font Size — label size."
+            },
+            "focusRing": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — focused box-shadow ring spread."
+            },
+            "badgeHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma 01/Height — notification count badge box."
+            },
+            "badgePadding": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma 01/Equal Padding — badge horizontal inset."
+            },
+            "badgeRadius": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma Pill — full-radius count badge."
+            },
+            "badgeFontSize": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma 01/Font Size — badge count size."
+            }
+        },
+        "color": {
+            "surface": {
+                "value": "{color.surface.light}",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — default/focused/active face."
+            },
+            "surfaceHover": {
+                "value": "{color.overlay.lightX2}",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — hover face (rgba(7,7,7,0.04))."
+            },
+            "textDefault": {
+                "value": "{color.content.subtle}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — default + focused label/icon."
+            },
+            "textActive": {
+                "value": "{color.content.primary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — hover + active label/icon."
+            },
+            "textDisabled": {
+                "value": "{color.content.disabled}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — disabled label/icon."
+            },
+            "borderDefault": {
+                "value": "{color.border.subtle}",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — default/hover/focused underline (also Border/Disabled)."
+            },
+            "borderActive": {
+                "value": "{color.brand.border.default}",
+                "type": "color",
+                "description": "Figma Brand/Border/Default — active underline indicator."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Brand/Border/Focused, darkened for 3:1 contrast (focus ring, docs/design-decisions.md) — focused state ring."
+            },
+            "badgeSurface": {
+                "value": "{color.error.surface.base}",
+                "type": "color",
+                "description": "Figma Error/Surface/Base — notification badge fill."
+            },
+            "badgeText": {
+                "value": "{color.brand.content.onSolid}",
+                "type": "color",
+                "description": "Figma Error/Content/On-solid — notification badge count."
+            }
+        }
+    }
+}

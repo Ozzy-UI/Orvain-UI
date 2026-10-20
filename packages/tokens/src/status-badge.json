@@ -1,0 +1,30 @@
+{
+  "statusBadge": {
+    "size":              { "value": "32", "type": "dimension", "description": "Figma Status/Activity Icons/Badges — outer frame size" },
+    "shadow":            { "value": "drop-shadow(0 -4px 32px rgba(7,7,7,0.08)) drop-shadow(0 4px 32px rgba(7,7,7,0.08))", "type": "shadow", "description": "Figma Normal Shadows/Default — composed CSS filter" },
+    "iconBox":           { "value": "10", "type": "dimension", "description": "Figma inner icon bounding box (10×10 centred)" },
+    "iconStrokeWidth":   { "value": "1.6", "type": "dimension", "description": "Figma Button/Icon/Icon Weight 0.8 × base 2px" },
+    "layout": {
+      "statusDot":    { "halo": { "value": "20", "type": "dimension" }, "dot": { "value": "12", "type": "dimension" }, "description": "Online/Offline/Busy/Away" },
+      "notification": { "halo": { "value": "16", "type": "dimension" }, "dot": { "value": "12", "type": "dimension" } },
+      "badge":        { "haloOuterR": { "value": "14",   "type": "dimension" }, "haloInnerR": { "value": "11.5", "type": "dimension" }, "bgOuterR": { "value": "11.6", "type": "dimension" }, "bgInnerR": { "value": "9.5", "type": "dimension" } },
+      "disc":         { "halo": { "value": "28", "type": "dimension" }, "bg":  { "value": "24", "type": "dimension" } },
+      "logo":         { "bg":   { "value": "28", "type": "dimension" } }
+    },
+    "color": {
+      "halo":           { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear" },
+      "online":         { "dot": { "value": "#2ed714", "type": "color", "description": "Figma success/surface/base" } },
+      "offline":        { "dot": { "value": "#cbcbcb", "type": "color", "description": "Figma neutrals/surface/soft" } },
+      "busy":           { "dot": { "value": "#ec0d33", "type": "color", "description": "Figma error/surface/base" } },
+      "away":           { "dot": { "value": "#ff9000", "type": "color", "description": "Figma warning/surface/base" } },
+      "notifications":  { "dot": { "value": "#ec0d33", "type": "color" } },
+      "badge":          { "bg":  { "value": "{color.brand.primary.450}", "type": "color", "description": "Figma brand/surface/default" }, "ink": { "value": "#ffffff", "type": "color" } },
+      "info":           { "bg":  { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/surface/base" },    "ink": { "value": "#ffffff", "type": "color" } },
+      "rating":         { "bg":  { "value": "#2ed714", "type": "color" },  "ink": { "value": "#ffffff", "type": "color" } },
+      "add":            { "bg":  { "value": "#4c4c4c", "type": "color", "description": "Figma neutrals/surface/strong" }, "ink": { "value": "#ffffff", "type": "color" } },
+      "buttonFunction": { "bg":  { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear" },  "ink": { "value": "#4c4c4c", "type": "color" } },
+      "remove":         { "bg":  { "value": "#ec0d33", "type": "color" },  "ink": { "value": "#ffffff", "type": "color" } },
+      "logo":           { "bg":  { "value": "#070707", "type": "color", "description": "Figma neutrals/surface/inverse" }, "ink": { "value": "#ffffff", "type": "color" } }
+    }
+  }
+}

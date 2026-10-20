@@ -1,0 +1,216 @@
+{
+    "tabMenuVerticalItem": {
+        "$description": "Sourced from Figma 'Tab Menu Vertical Items [1.0]' (node 5289:10116). A vertical sidebar/nav menu item: [dashboard icon 20] + [label (+ optional red count badge 20)] + [optional trailing arrow in a 20px white circle]. Seven variant axes: Type (Fill/Outline), State (Default/Hover — Hover is runtime), Active (Off/On), Fancy Style (No/Yes), Appearance (Grey/Light/Brand), Alignment (Left/Centered), Pill (No/Yes). Fill = rounded-8 card, no border. Outline = square box with a 1.5px left accent rail (pl 16), no radius. The skeuomorphic drop shadow appears when (Active && Brand) OR (Fancy && (Active || Hover)).",
+        "geometry": {
+            "width": {
+                "value": "180",
+                "type": "dimension",
+                "description": "Figma w-[180px] — Left-alignment fixed width (Centered hugs content)."
+            },
+            "gap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma gap-[8px] — gap between icon, label, badge and arrow."
+            },
+            "paddingBlock": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma py-[8px] — vertical inset."
+            },
+            "paddingInline": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma p-[8px] — Fill horizontal inset (and Outline right inset)."
+            },
+            "paddingInlineStartOutline": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma pl-[16px] — Outline left inset (clears the 1.5px accent rail)."
+            },
+            "radius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — Fill card radius (Outline = 0)."
+            },
+            "radiusPill": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --full — Pill=Yes radius."
+            },
+            "borderWidth": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma --md — Outline left accent rail width."
+            },
+            "leadingIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — leading dashboard glyph box."
+            },
+            "iconWeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Button/Icon/Icon Weight — leading glyph stroke width."
+            },
+            "trailingIconSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Flat Arrow Set size-[14px] — trailing arrow glyph box."
+            },
+            "arrowCircleSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Arrow size-[20px] — white circle backing the trailing arrow."
+            },
+            "fontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size — label size."
+            },
+            "lineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium Medium lineHeight."
+            },
+            "letterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letterSpacing — -1.5% of 14px."
+            },
+            "badgeHeight": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma 01/Height — count badge box."
+            },
+            "badgePadding": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma 01/Equal Padding — badge horizontal inset."
+            },
+            "badgeRadius": {
+                "value": "256",
+                "type": "dimension",
+                "description": "Figma Pill — full-radius count badge."
+            },
+            "badgeFontSize": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma 01/Font Size — badge count size."
+            }
+        },
+        "color": {
+            "textDefault": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — default label + leading icon (Off)."
+            },
+            "textStrong": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — hover label + Grey/Light active label + icon."
+            },
+            "textOnSolid": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — label + icon on Brand active fill."
+            },
+            "surfaceClear": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Off surface + Light active surface + arrow circle."
+            },
+            "surfaceHoverNeutral": {
+                "value": "rgba(7,7,7,0.02)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x3 (#07070705) — Grey/Light hover surface."
+            },
+            "surfaceHoverBrand": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear — Brand hover surface."
+            },
+            "surfaceActiveNeutral": {
+                "value": "rgba(7,7,7,0.06)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light (#0707070f) — Grey active surface."
+            },
+            "surfaceActiveBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — Brand active fill."
+            },
+            "railOff": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Outline left rail (Off)."
+            },
+            "railHover": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — Outline left rail (Hover)."
+            },
+            "railActiveNeutral": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma border-black — Outline left rail (Grey/Light active)."
+            },
+            "railActiveBrand": {
+                "value": "{color.brand.primary.300}",
+                "type": "color",
+                "description": "Figma Brand/Border/Focused — Outline left rail (Brand active)."
+            },
+            "ringNeutral": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — skeuomorphic ring (Clear stack, Grey/Light raised)."
+            },
+            "ringBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — skeuomorphic ring (Brand raised)."
+            },
+            "innerHighlight": {
+                "value": "rgba(255,255,255,0.12)",
+                "type": "color",
+                "description": "Figma INNER_SHADOW #FFFFFF1F — raised inner top highlight."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Border/Focused — keyboard focus ring (role-implied a11y), Brand look."
+            },
+            "focusRingNeutral": {
+                "value": "{button.skeuomorphic.focusRing.neutral}",
+                "type": "color",
+                "description": "Shared neutral ring (#070707, white in dark) for the Grey and Light looks, as on Neutral buttons."
+            },
+            "arrow": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — trailing arrow glyph (fixed across states)."
+            },
+            "badgeSurface": {
+                "value": "#ec0d33",
+                "type": "color",
+                "description": "Figma Error/Surface/Base — count badge fill."
+            },
+            "badgeText": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Error/Content/On-solid — count badge text."
+            }
+        },
+        "shadow": {
+            "skeuoNeutral": {
+                "value": "inset 0 1px 2px rgba(255,255,255,0.12), 0 0 0 0.8px #f2f2f2, 0 1.5px 3px rgba(7,7,7,0.08), 0 4px 4px rgba(7,7,7,0.06), 0 12px 6px rgba(7,7,7,0.04), 0 16px 8px rgba(7,7,7,0.02)",
+                "type": "boxShadow",
+                "description": "Figma Skeuomorphic Button Effects/Clear - Default (ring spread 0.8) — Grey/Light raised states."
+            },
+            "skeuoBrand": {
+                "value": "inset 0 1px 2px rgba(255,255,255,0.12), 0 0 0 0.8px {color.brand.primary.600}, 0 1.5px 3px rgba(7,7,7,0.08), 0 4px 4px rgba(7,7,7,0.06), 0 12px 6px rgba(7,7,7,0.04), 0 16px 8px rgba(7,7,7,0.02)",
+                "type": "boxShadow",
+                "description": "Figma Skeuomorphic Button Effects/Brand - Default (ring spread 0.8) — Brand raised states."
+            }
+        }
+    }
+}

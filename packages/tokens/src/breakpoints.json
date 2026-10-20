@@ -1,0 +1,40 @@
+{
+    "breakpoint": {
+        "mobile": {
+            "min": {
+                "value": "320",
+                "type": "dimension",
+                "description": "Figma Responsive Tokens/Mobile/BreakPoint/Min"
+            },
+            "max": {
+                "value": "767",
+                "type": "dimension",
+                "description": "Figma Responsive Tokens/Mobile/BreakPoint/Max"
+            }
+        },
+        "tablet": {
+            "min": {
+                "value": "768",
+                "type": "dimension",
+                "description": "Figma Responsive Tokens/Tablet/BreakPoint/Min"
+            },
+            "max": {
+                "value": "1023",
+                "type": "dimension",
+                "description": "Figma Responsive Tokens/Tablet/BreakPoint/Max"
+            }
+        },
+        "desktop": {
+            "min": {
+                "value": "1024",
+                "type": "dimension",
+                "description": "Figma Responsive Tokens/Desktop/BreakPoint/Min"
+            },
+            "max": {
+                "value": "3200",
+                "type": "dimension",
+                "description": "Figma Responsive Tokens/Desktop/BreakPoint/Max"
+            }
+        }
+    }
+}

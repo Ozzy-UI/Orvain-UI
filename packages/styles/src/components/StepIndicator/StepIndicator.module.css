@@ -1,0 +1,499 @@
+/* ============================================================
+   StepIndicator — CSS Module
+   Unified step indicator consolidating FormStepsIndicator /
+   StepProgress / StepNav visuals.
+
+   Variant axes:
+     • state:       default | active | completed | error   (per step)
+     • style:       default | numbered | icon | dot | line
+     • shape:       circle | square
+     • orientation: horizontal | vertical
+     • fancy:       false | true (glow ring on the active marker)
+
+   CSS architecture:
+     - `.root` defines size-driven custom properties (`--si-marker-size`,
+       `--si-gap`, `--si-radius`), viewport-driven via the media queries
+       below instead of a `size` prop, that shape modifiers override.
+       Exceptions: variant=dot uses Figma's fixed `size` prop via
+       `[data-size]` (sm 8/10px, xs 4/6px) — see the dot section — and
+       markers with a `size` prop use the fixed `.size-*` scale.
+     - State color is driven entirely by `.state-*` custom properties
+       read by `.marker` / `.lineBar` / `.connector` / `.label` — no
+       per-state × per-style duplication.
+   ============================================================ */
+
+.root {
+  /* Mobile-first base = sm size. Grows via the media queries below
+     instead of a `size` prop — see breakpoint table there. */
+  --si-marker-size: 24px;
+  --si-gap: 6px;
+  --si-radius: 999px; /* shape=circle default */
+  --si-line-thickness: 4px;
+  --si-connector-thickness: 2px;
+
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ── Size axis — viewport-driven, replaces the old `size` prop ──
+   Figma breakpoints: sm(24) on mobile → lg(40) on tablet → xl(48) on
+   desktop. (The md 32px tier sat on an off-token 640px query; it
+   was folded into mobile.) */
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root { --si-marker-size: 40px; --si-gap: 10px; }
+}
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .root { --si-marker-size: 48px; --si-gap: 12px; }
+}
+
+/* ── Fixed `size` (markers only) — Figma "Form Stepper Items" Size ──
+   Medium 40px / Small 32px / x-Small 24px markers; number = Label Bold,
+   label = Label Medium of the matching scale (l 16 / md 14 / sm 12).
+   Two classes so it beats the viewport media queries above. */
+.root.size-md {
+  --si-marker-size: 40px;
+  --si-num-size: 16px;      /* TypeScale/Label-l-Semi-Bold/Size */
+  --si-num-lh: 1.4;
+  --si-num-ls: -0.24px;
+  --si-label-size: 16px;    /* TypeScale/Label-l-Medium/Size */
+  --si-label-lh: 1.4;
+  --si-label-ls: -0.24px;   /* -1.5% */
+}
+.root.size-sm {
+  --si-marker-size: 32px;
+  --si-num-size: 14px;      /* TypeScale/Label-md-Bold/Size */
+  --si-num-lh: 1.4;
+  --si-num-ls: -0.21px;
+  --si-label-size: 14px;    /* TypeScale/Label-md-Medium/Size */
+  --si-label-lh: 1.4;
+  --si-label-ls: -0.21px;
+}
+.root.size-xs {
+  --si-marker-size: 24px;
+  --si-num-size: 12px;      /* TypeScale/Label-sm-Semi-Bold/Size */
+  --si-num-lh: 1.5;
+  --si-num-ls: 0;
+  --si-label-size: 12px;    /* TypeScale/Label-sm-Medium/Size */
+  --si-label-lh: 1.5;
+  --si-label-ls: 0;
+}
+
+/* Visually hidden text — the "Step N of M" summary of a static dot stepper. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Shape axis ─────────────────────────────────────────────────── */
+.shape-circle { --si-radius: 999px; }
+.shape-square { --si-radius: 8px; }
+
+/* ── List / step layout ─────────────────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.root.orientationVertical .list {
+  flex-direction: column;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.root.orientationVertical .step {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--si-gap);
+  flex: none;
+  padding-bottom: 24px;
+}
+
+.root.orientationVertical .step:last-child {
+  padding-bottom: 0;
+}
+
+/* ── Marker slot (marker + trailing connector) ─────────────────── */
+.markerSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.root.orientationVertical .markerSlot {
+  flex-direction: column;
+  align-self: stretch;
+}
+
+/* ── Marker (default/numbered/icon styles) ───────────────────────── */
+.marker {
+  --si-marker-bg: var(--orvain-color-surface-subtle);          /* stepIndicator.color.markerBgDefault */
+  --si-marker-text: var(--orvain-color-content-subtle);        /* stepIndicator.color.markerTextDefault */
+  --si-marker-border: var(--orvain-color-border-default);      /* stepIndicator.color.markerBorderDefault */
+  /* Transparent shadow, not `none`: `none` inside the focus ring's
+     shadow list makes the whole declaration invalid (no ring). */
+  --si-marker-shadow: 0 0 transparent;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--si-marker-size);
+  height: var(--si-marker-size);
+  flex-shrink: 0;
+  border-radius: var(--si-radius);
+  border: 1.5px solid var(--si-marker-border);
+  background: var(--si-marker-bg);
+  color: var(--si-marker-text);
+  font-size: var(--si-num-size, 14px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--si-num-ls, normal);
+  box-shadow: var(--si-marker-shadow);
+  cursor: default;
+  /* A step changing state (upcoming → active → completed) cross-fades. */
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  z-index: var(--orvain-z-index-raised);
+}
+
+button.marker {
+  cursor: pointer;
+  padding: 0;
+  /* Family only: `font: inherit` would reset the marker's size/weight. */
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.marker:active {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+button.marker:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8), var(--si-marker-shadow);
+}
+
+/* ── Dot style — small filled indicator, no glyph ────────────────── */
+/* Figma "Stepper Dot" Size: Small = 8px dot / 10px gap (default),
+   X-Small = 4px / 6px. Fixed sizes — not viewport-driven. */
+.root.style-dot { --si-dot-size: 8px; --si-dot-gap: 10px; }
+.root.style-dot[data-size='xs'] { --si-dot-size: 4px; --si-dot-gap: 6px; }
+
+.style-dot .list {
+  gap: var(--si-dot-gap);
+  align-items: center;
+}
+
+.style-dot .step {
+  flex: none;
+  gap: 0;
+}
+
+/* Vertical dots use the same gap token as horizontal ones. */
+.root.orientationVertical.style-dot .step {
+  padding-bottom: 0;
+}
+
+:where(.style-dot) .marker {
+  width: var(--si-dot-size);
+  height: var(--si-dot-size);
+  border-width: 0;
+}
+
+/* Clickable dots: 24×24 hit target (WCAG 2.5.8), the visible dot is
+   drawn inside via ::before. Targets sit edge to edge (24px pitch). */
+.style-dot .list:has(button.marker) {
+  gap: 0;
+}
+
+.style-dot button.marker {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+}
+
+.style-dot button.marker,
+.style-dot button.marker:focus-visible {
+  box-shadow: none;
+}
+
+.style-dot button.marker::before {
+  content: '';
+  width: var(--si-dot-size);
+  height: var(--si-dot-size);
+  border-radius: inherit;
+  background: var(--si-marker-bg);
+  box-shadow: var(--si-marker-shadow);
+  transition: inherit;
+}
+
+/* Focus ring hugs the visible dot so it never collides with neighbours. */
+.style-dot button.marker:focus-visible::before {
+  box-shadow: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8), var(--si-marker-shadow);
+}
+
+/* Clickable dots (not in Figma — approved proposal): the whole ramp shifts one step
+   darker than the read-only #F2F2F2 so the targets are visible on white
+   (#8F8F8F = 3.26:1, WCAG 1.4.11). Read-only (non-button) markers keep Figma's colour. */
+.style-dot :where(.state-default, .state-completed) button.marker::before {
+  background: var(--orvain-color-content-subtle);
+}
+
+.style-dot :where(.state-default, .state-completed) button.marker:hover::before {
+  background: var(--orvain-color-content-secondary);
+}
+
+.style-dot :where(.state-default, .state-completed) button.marker:active::before {
+  background: var(--orvain-color-surface-dark);
+}
+
+/* ── Line style — flat bar instead of a discrete marker ──────────── */
+.lineBar {
+  display: block;
+  width: 100%;
+  height: var(--si-line-thickness);
+  border-radius: var(--si-line-thickness);
+  background: var(--orvain-color-surface-subtle); /* stepIndicator.color.connectorDefault */
+  cursor: default;
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root.orientationVertical .lineBar {
+  width: var(--si-line-thickness);
+  height: 100%;
+  min-height: var(--si-marker-size);
+}
+
+[role='button'].lineBar {
+  cursor: pointer;
+}
+
+[role='button'].lineBar:focus-visible {
+  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);
+  outline-offset: 2px;
+}
+
+/* ── Connector between steps ──────────────────────────────────────── */
+/* The filled colour is painted as a sized gradient layer over the track so a
+   completed step fills its connector from the leading edge instead of
+   switching colour at once. */
+.connector {
+  --si-connector-fill: var(--orvain-color-brand-surface-base);
+  --si-connector-progress: 0%;
+  position: absolute;
+  background:
+    linear-gradient(var(--si-connector-fill), var(--si-connector-fill)) left top / var(--si-connector-progress) 100% no-repeat,
+    var(--orvain-color-surface-subtle); /* stepIndicator.color.connectorDefault */
+  z-index: var(--orvain-z-index-base);
+  transition: background-size var(--orvain-motion-duration-slow) var(--orvain-motion-easing-in-out);
+}
+.root.orientationVertical .connector {
+  background-size: 100% var(--si-connector-progress), auto;
+}
+
+.root:not(.orientationVertical):not(.style-line) .connector {
+  top: 50%;
+  left: 50%;
+  width: calc(100% - var(--si-marker-size));
+  height: var(--si-connector-thickness);
+  transform: translate(calc(var(--si-marker-size) / 2), -50%);
+}
+
+.root.orientationVertical:not(.style-line) .connector {
+  top: var(--si-marker-size);
+  left: 50%;
+  width: var(--si-connector-thickness);
+  height: calc(100% - var(--si-marker-size));
+  transform: translateX(-50%);
+}
+
+/* Line style: the bar itself IS the connector, so no separate segment. */
+.style-line .connector {
+  display: none;
+}
+
+/* ── Copy (label + description) ───────────────────────────────────── */
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.root.orientationVertical .copy {
+  text-align: left;
+  padding-top: 2px;
+}
+
+.label {
+  font-size: var(--si-label-size, 14px); /* stepIndicator.typography.label.size */
+  font-weight: 500;
+  line-height: var(--si-label-lh, 1.4);
+  letter-spacing: var(--si-label-ls, -0.21px);
+  color: var(--orvain-color-content-subtle);               /* stepIndicator.color.labelDefault */
+  white-space: nowrap;
+  transition: color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root.orientationVertical .label {
+  white-space: normal;
+}
+
+.description {
+  font-size: 12px;             /* stepIndicator.typography.description.size */
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--orvain-color-content-subtle);               /* stepIndicator.color.descriptionDefault */
+}
+
+/* ── numbered / icon = Figma "Form Stepper Items [1.0]" (5325:60011) ──
+   Borderless #F2F2F2 disc with a #2A2A2A bold number / 24px glyph; the
+   label stays Neutrals/Content/Primary in every state. Same specificity
+   as the state rules below, which come later and so still win. */
+:where(.style-numbered, .style-icon) .marker {
+  --si-marker-bg: var(--orvain-color-surface-disabled);      /* Neutrals/Surface/Disabled */
+  --si-marker-text: var(--orvain-color-content-primary);    /* Neutrals/Content/Primary */
+  --si-marker-border: transparent;
+  border-width: 0;
+  font-weight: 700;             /* TypeScale/Label-*-Semi-Bold/Weight */
+  line-height: var(--si-num-lh, 1);
+}
+:where(.style-numbered, .style-icon) .label {
+  color: var(--orvain-color-content-primary);               /* Neutrals/Content/Primary */
+}
+
+/* ── Label beside the marker — Figma "Vertical/Horizontal" = Yes ────
+   8px between marker and label; the connector becomes an in-flow flex
+   segment after the label (the marker slot dissolves via display:contents). */
+.root.labelBeside:not(.orientationVertical) .step {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.root.labelBeside:not(.orientationVertical) .step:last-child {
+  flex: none;
+}
+.root.labelBeside:not(.orientationVertical) .markerSlot {
+  display: contents;
+}
+.root.labelBeside:not(.orientationVertical) .copy {
+  order: 1;
+  text-align: left;
+}
+.root.labelBeside:not(.orientationVertical) .connector {
+  position: static;
+  order: 2;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 16px;
+  margin-right: 8px;
+  transform: none;
+}
+
+/* ── State axis — flattened via :where() so it wins over style/shape ── */
+:where(.state-active) .marker {
+  --si-marker-bg: var(--orvain-color-brand-surface-base);      /* stepIndicator.color.markerBgActive */
+  --si-marker-text: var(--orvain-color-brand-content-on-solid);    /* stepIndicator.color.markerTextActive */
+  --si-marker-border: var(--orvain-color-brand-border-default);
+}
+:where(.state-active) .lineBar { background: var(--orvain-color-brand-surface-base); }
+:where(.state-active) .label { color: var(--orvain-color-content-primary); }         /* stepIndicator.color.labelActive */
+
+:where(.state-completed) .marker {
+  --si-marker-bg: var(--orvain-color-brand-surface-base);      /* stepIndicator.color.markerBgCompleted */
+  --si-marker-text: var(--orvain-color-brand-content-on-solid);    /* stepIndicator.color.markerTextCompleted */
+  --si-marker-border: var(--orvain-color-brand-border-default);
+}
+:where(.state-completed) .lineBar { background: var(--orvain-color-brand-surface-base); }
+:where(.state-completed) .connector { --si-connector-progress: 100%; } /* stepIndicator.color.connectorFilled — fills the segment LEAVING a completed step */
+:where(.state-completed) .label { color: var(--orvain-color-content-primary); }       /* stepIndicator.color.labelCompleted */
+
+/* Figma Stepper Dot: only the active dot is brand blue — completed dots
+   stay #F2F2F2 so the current step stays distinguishable. */
+:where(.style-dot) :where(.state-completed) .marker {
+  --si-marker-bg: var(--orvain-color-surface-disabled);      /* Neutrals/Surface/Disabled */
+  --si-marker-border: var(--orvain-color-border-subtle);
+}
+
+:where(.state-error) .marker {
+  --si-marker-bg: var(--orvain-color-error-surface-solid);     /* stepIndicator.color.markerBgError, darkened for the white label */
+  --si-marker-text: var(--orvain-color-brand-content-on-solid);    /* stepIndicator.color.markerTextError */
+  --si-marker-border: var(--orvain-color-error-border-focused);
+}
+:where(.state-error) .lineBar { background: var(--orvain-color-error-surface-base); }
+:where(.state-error) .connector { --si-connector-fill: var(--orvain-color-error-surface-base); --si-connector-progress: 100%; }  /* stepIndicator.color.connectorError */
+:where(.state-error) .label { color: var(--orvain-color-error-content-default); }          /* stepIndicator.color.labelError */
+
+/* ── Fancy — glow ring around the active marker ───────────────────── */
+.fancy :where(.state-active) .marker,
+.fancy :where(.state-active) .lineBar {
+  --si-marker-shadow: 0 0 0 4px color-mix(in srgb, var(--orvain-color-brand-border-soft) 50%, transparent); /* stepIndicator.color.fancyRing @ 0.5 */
+  box-shadow: var(--si-marker-shadow);
+}
+
+/* ── Narrow viewports ─────────────────
+   Figma draws no mobile stepper. Below the tablet breakpoint the step
+   labels wrap inside their column instead of running into the next step
+   (one long word breaks as a last resort), and label-beside rows fall
+   back to the label-below layout: four markers + labels + connectors
+   can't sit side by side in 320px. Tablet and desktop are unchanged. */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .root.labelBeside:not(.orientationVertical) .step {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .root.labelBeside:not(.orientationVertical) .step:last-child {
+    flex: 1 1 0;
+  }
+  .root.labelBeside:not(.orientationVertical) .markerSlot {
+    display: flex;
+  }
+  .root.labelBeside:not(.orientationVertical) .copy {
+    order: 0;
+    text-align: center;
+  }
+  .root.labelBeside:not(.orientationVertical) .connector {
+    position: absolute;
+    order: 0;
+    flex: none;
+    min-width: 0;
+    margin-right: 0;
+    width: calc(100% - var(--si-marker-size));
+    transform: translate(calc(var(--si-marker-size) / 2), -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker,
+  .lineBar,
+  .connector,
+  .label { transition: none; }
+  button.marker:active { scale: none; }
+}

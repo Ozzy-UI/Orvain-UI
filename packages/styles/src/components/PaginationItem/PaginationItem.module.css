@@ -1,0 +1,254 @@
+/* ============================================================
+   PaginationItem — Figma "Pagination Items [1.0]" (node 5279:11278).
+
+   A single pagination item. Axes:
+     • type:       Label / Number / Constant label / Collapsed (ellipsis)
+     • appearance: Fill White / Outline / Fill Black (chrome types only)
+     • size:       36 / 32 / 28  → padding-block 8 / 6 / 4
+     • pill:       No / Yes       → border-radius 8 / 256
+     • state:      Default / Hover / Active / Disabled
+
+   Hover is runtime (`:hover`) + forceable (`.stateHover`); Active is the
+   `active` prop (current page); Disabled is the `disabled` prop.
+
+   CHROME types (label, number) carry a bg + 1px border + text colour that
+   change per appearance × state. BARE types (constantLabel, collapsed) have
+   no chrome — only a state-driven text colour.
+
+   COLOUR MAP (chrome) — single custom props --pg-bg/--pg-border/--pg-text:
+     appearance   default                       hover                          active                         disabled
+     outline      —/subtle/secondary            light-x2/default/primary       clear/strong/primary           disabled/disabled/disabled
+     fillWhite    disabled/—/secondary          surface-default/subtle/primary clear/—/primary                disabled/—/disabled
+     fillBlack    —/subtle/secondary            soft/default/primary           dark/—/on-solid                disabled/—/disabled
+
+   BARE colour map:
+     constantLabel  default muted → hover/active primary → disabled bg disabled + text disabled
+     collapsed      always muted → disabled text disabled (no bg)
+
+   SPECIFICITY: every colour rule is wrapped in :where(...) (0-0-0) so they
+   resolve purely by SOURCE ORDER — Active is declared before Hover so hover
+   wins at equal weight (Figma Active+Hover = Hover), and the plain `.disabled`
+   rule (0-1-0) beats all of them. Geometry rules use normal specificity.
+
+   The 1px border is an inset box-shadow (not `border`) so it never changes
+   the 36/32/28 height — matching Figma strokes, which don't grow auto-layout.
+   ============================================================ */
+
+/* ── Colour custom-property defaults (0-0-0 so appearance/state override) ── */
+:where(.root) {
+  --pg-bg: transparent;
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+}
+
+.root {
+  /* geometry custom props (base tier matches smallest Figma size, 28) */
+  --pg-px: 14px; /* Label H-padding @ 28 */
+  --pg-py: 4px; /* padding-block @ size 28 */
+  --pg-radius: 8px; /* xs-8 */
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: var(--pg-py) var(--pg-px);
+  border-radius: var(--pg-radius);
+  background: var(--pg-bg);
+  color: var(--pg-text);
+  box-shadow: inset 0 0 0 1px var(--pg-border); /* paginationItem.geometry.borderWidth */
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* Becoming the current page settles a little slower than a hover. */
+.root.active {
+  transition-duration: var(--orvain-motion-duration-base);
+}
+
+.root:not(.disabled):not(.collapsed):active {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* ── Content ── */
+.text {
+  flex: none;
+  color: var(--pg-text);
+  font-family: 'Satoshi', sans-serif; /* Font Family/Primary */
+  font-size: 14px; /* paginationItem.typography.fontSize */
+  font-weight: 500; /* Font Weight/Medium */
+  line-height: 20px; /* paginationItem.typography.lineHeight */
+  letter-spacing: -0.084px; /* paginationItem.typography.letterSpacing */
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ── Pill → radius ── */
+.pill {
+  --pg-radius: 256px; /* Pill */
+}
+
+/* ── Type → padding-inline (number/collapsed = 15, constantLabel = 4, label = 16/14) ── */
+.number,
+.collapsed {
+  --pg-px: 15px;
+}
+.number {
+  min-width: 36px; /* Figma "1" cell; narrow group cells reset it below 768px */
+}
+.constantLabel {
+  --pg-px: 4px; /* xxs */
+}
+
+/* ============================================================
+   RESPONSIVE SIZE — padding-block/inline scale up with viewport
+   width. Base (above) matches the smallest tier (28); the ladder
+   below applies the mid (32) and largest (36) tiers' values.
+   ============================================================ */
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root {
+    --pg-py: 6px; /* padding-block @ size 32 */
+  }
+  /* Label H-padding @ 32 is 14px — same as the base (28) tier, no override needed. */
+}
+
+@media (min-width: 1440px) {
+  .root {
+    --pg-py: 8px; /* padding-block @ size 36 */
+  }
+  .label {
+    --pg-px: 16px; /* Label H-padding @ 36 */
+  }
+}
+
+/* Explicit Figma "Size" (the `size` prop) — pins one tier regardless of
+   the viewport. Two-class selectors (0-2-0) beat the media-query tiers. */
+.root.size36 {
+  --pg-py: 8px; /* padding-block @ size 36 */
+}
+.root.size32 {
+  --pg-py: 6px; /* padding-block @ size 32 */
+}
+.root.size28 {
+  --pg-py: 4px; /* padding-block @ size 28 */
+}
+.label.size36 {
+  --pg-px: 16px; /* Label H-padding @ 36 */
+}
+.label.size32,
+.label.size28 {
+  --pg-px: 14px; /* Label H-padding @ 32 / 28 */
+}
+
+/* ============================================================
+   CHROME appearances (label, number) — all 0-0-0 via :where()
+   ============================================================ */
+:where(.outline) {
+  --pg-bg: transparent;
+  --pg-border: var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  --pg-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+}
+:where(.fillWhite) {
+  --pg-bg: var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+}
+:where(.fillBlack) {
+  --pg-bg: transparent;
+  --pg-border: var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  --pg-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+}
+
+/* Active (current page) — declared BEFORE hover so hover wins at equal weight. */
+:where(.outline.active) {
+  --pg-bg: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  --pg-border: var(--orvain-color-border-strong); /* Neutrals/Border/Strong */
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+:where(.fillWhite.active) {
+  --pg-bg: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+:where(.fillBlack.active) {
+  --pg-bg: var(--orvain-color-surface-dark); /* Neutrals/Surface/Dark */
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-on-solid); /* Neutrals/Content/On-solid */
+}
+
+/* Hover (runtime + forced) — wins over active. */
+:where(.outline:hover, .outline.stateHover) {
+  --pg-bg: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+  --pg-border: var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+:where(.fillWhite:hover, .fillWhite.stateHover) {
+  --pg-bg: var(--orvain-color-surface-default); /* Neutrals/Surface/Default */
+  --pg-border: var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+:where(.fillBlack:hover, .fillBlack.stateHover) {
+  --pg-bg: var(--orvain-color-overlay-soft); /* Neutrals/Overlays/Soft */
+  --pg-border: var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+
+/* ============================================================
+   BARE types (constantLabel, collapsed) — all 0-0-0 via :where()
+   ============================================================ */
+:where(.constantLabel) {
+  --pg-bg: transparent;
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-subtle); /* Neutrals/Content/Muted */
+}
+:where(.constantLabel.active) {
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+:where(.constantLabel:hover, .constantLabel.stateHover) {
+  --pg-text: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+
+/* Collapsed: static muted ellipsis — no hover/active chrome. */
+:where(.collapsed) {
+  --pg-bg: transparent;
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-subtle); /* Neutrals/Content/Muted */
+  cursor: default;
+}
+
+/* ============================================================
+   Disabled — plain .disabled (0-1-0) beats every :where colour rule.
+   ============================================================ */
+.disabled {
+  --pg-bg: var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
+  --pg-border: transparent;
+  --pg-text: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+}
+/* Outline keeps a (disabled-tinted) border; collapsed keeps no surface. */
+:where(.outline).disabled {
+  --pg-border: var(--orvain-color-border-disabled); /* Neutrals/Border/Disabled */
+}
+:where(.collapsed).disabled {
+  --pg-bg: transparent;
+}
+
+/* ── Keyboard focus ring (role-implied; Figma shows no focused state) ── */
+.root:focus-visible {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .text { transition: none; }
+  .root:active { scale: none; }
+}

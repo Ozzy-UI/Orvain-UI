@@ -1,0 +1,68 @@
+{
+  "pagination": {
+    "geometry": {
+      "wrapperPadding":        { "value": "8",   "type": "dimension", "description": "Figma --xs — padding inside the outer pill (Separated=No) and inside the inner pill (Separated=Yes)." },
+      "wrapperGap":            { "value": "6",   "type": "dimension", "description": "Figma — gap between page items inside the (inner) pill." },
+      "wrapperRadius":         { "value": "24",  "type": "dimension", "description": "Figma --lg — outer/inner pill border-radius." },
+      "separatedGap":          { "value": "12",  "type": "dimension", "description": "Figma — gap between Previous, inner pill, and Next when Separated=Yes." },
+
+      "rowHeightSm":           { "value": "36",  "type": "dimension", "description": "Figma Size=36 — inner row height (outer = 52)." },
+      "rowHeightXs":           { "value": "32",  "type": "dimension", "description": "Figma Size=32 — inner row height (outer = 48)." },
+      "rowHeightXxs":          { "value": "28",  "type": "dimension", "description": "Figma Size=28 — inner row height (outer = 44)." },
+
+      "itemPaddingInline":     { "value": "15",  "type": "dimension", "description": "Figma — page item padding-inline (all sizes)." },
+      "itemPaddingBlockSm":    { "value": "8",   "type": "dimension", "description": "Figma --xxs — page item padding-block at Size=36." },
+      "itemPaddingBlockXs":    { "value": "6",   "type": "dimension", "description": "Figma — page item padding-block at Size=32." },
+      "itemPaddingBlockXxs":   { "value": "4",   "type": "dimension", "description": "Figma --xxs — page item padding-block at Size=28." },
+      "itemRadius":            { "value": "256", "type": "dimension", "description": "Figma Pill — page item border-radius (pill)." },
+
+      "navPaddingInlineSm":    { "value": "16",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding (Pill) — Prev/Next px at Size=36." },
+      "navPaddingInlineXs":    { "value": "14",  "type": "dimension", "description": "Figma — Prev/Next px at Size=32." },
+      "navPaddingInlineXxs":   { "value": "12",  "type": "dimension", "description": "Figma — Prev/Next px at Size=28." },
+      "navContentSpacing":     { "value": "4",   "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing — gap between Prev/Next label and chevron icon." },
+      "navRadius":             { "value": "256", "type": "dimension", "description": "Figma Button/Radius/Radius-Pill — Prev/Next border-radius (pill)." },
+
+      "chevronWidth":          { "value": "14",  "type": "dimension", "description": "Figma — chevron icon visual width (Separated=Yes only)." },
+      "chevronHeight":         { "value": "14",  "type": "dimension", "description": "Figma — chevron icon visual height (Separated=Yes only)." }
+    },
+    "typography": {
+      "fontFamily":            { "value": "Satoshi",  "type": "fontFamilies", "description": "Figma Font Family/Primary." },
+      "itemFontWeight":        { "value": "500",      "type": "fontWeights",  "description": "Figma Font Weight/Medium — page item label." },
+      "itemFontSize":          { "value": "14",       "type": "dimension",       "description": "Figma — page item label font size (all sizes)." },
+      "itemLineHeight":        { "value": "20",       "type": "dimension",       "description": "Figma — page item label line height." },
+      "itemLetterSpacing":     { "value": "-0.084",   "type": "dimension",       "description": "Figma — page item label tracking (px)." },
+      "navFontWeight":         { "value": "{button.typography.fontWeight}",      "type": "fontWeights",  "description": "Button label weight (button.typography.fontWeight)" },
+      "navFontSize":           { "value": "14",       "type": "dimension",       "description": "Figma — Prev/Next label font size. Mirrors the page-item label size and matches the rendered text at 100% zoom across sizes." },
+      "navLineHeight":         { "value": "1.5",      "type": "number",       "description": "Figma — Prev/Next label line-height (unitless 1.5)." }
+    },
+    "color": {
+      "wrapperBg":             { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — outer pill background (Separated=No) and inner pill background (Separated=Yes)." },
+      "itemSelectedBg":        { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — selected page background." },
+      "itemSelectedText":      { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — selected page text." },
+      "itemBg":                { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — unselected page background (blends with wrapper)." },
+      "itemText":              { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — unselected page text." },
+      "ellipsisText":          { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — ellipsis text." },
+
+      "navDisabledBg":         { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — Prev/Next background when disabled (boundary state)." },
+      "navDisabledText":       { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — Prev/Next text when disabled." },
+      "navSecondaryBg":        { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — enabled Previous background (secondary intent)." },
+      "navSecondaryText":      { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — enabled Previous text." },
+      "navPrimaryBg":          { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — enabled Next background (primary intent)." },
+      "navPrimaryText":        { "value": "#ffffff", "type": "color", "description": "Neutrals/Content/On-solid — enabled Next text." },
+
+      "fancyBorderClear":      { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — skeuomorphic spread ring on Fancy=Yes light surfaces (selected page, enabled Previous)." },
+      "fancyBorderStrong":     { "value": "#070707", "type": "color", "description": "Neutrals/Border/Strong — skeuomorphic spread ring on Fancy=Yes dark surfaces (enabled Next)." },
+      "fancyInnerHighlight":   { "value": "rgba(255,255,255,0.12)", "type": "color", "description": "Figma — inset highlight stop on every Fancy=Yes surface (alpha 1F = 0.12)." },
+      "fancyDrop1":            { "value": "rgba(7,7,7,0.08)",       "type": "color", "description": "Figma Skeuomorphic — drop stop #1 (0,1.5,3,0)." },
+      "fancyDrop2":            { "value": "rgba(7,7,7,0.06)",       "type": "color", "description": "Figma Skeuomorphic — drop stop #2 (0,4,4,0)." },
+      "fancyDrop3":            { "value": "rgba(7,7,7,0.04)",       "type": "color", "description": "Figma Skeuomorphic — drop stop #3 (0,12,6,0)." },
+      "fancyDrop4":            { "value": "rgba(7,7,7,0.02)",       "type": "color", "description": "Figma Skeuomorphic — drop stop #4 (0,16,8,0)." },
+
+      "focusRing":             { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+    },
+    "shadow": {
+      "fancySpreadClear":      { "value": "0.8", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — light-surface skeuomorphic spread ring width." },
+      "fancySpreadStrong":     { "value": "1",   "type": "dimension", "description": "Figma — dark-surface skeuomorphic spread ring width." }
+    }
+  }
+}

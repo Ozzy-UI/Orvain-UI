@@ -1,0 +1,99 @@
+/* ============================================================
+   BreadcrumbSeparator — Figma "Page Separator Icons" (node 5133:7062).
+
+   A breadcrumb-segment separator. One `type` axis with 8 glyph variants;
+   a single resting colour (Neutrals/Content/Faint #cbcbcb) inherited by
+   every glyph via `currentColor`. Each variant keeps its exact Figma frame
+   size and centres the glyph inside it.
+
+   Glyph sources:
+     chevron        → <Icon flat-chevron-down> (website glyph, 20px artwork) rotated -90° → points right
+     rightArrowHead → <Icon arrow-right-long> (website full arrow)
+     arrowHead      → inline Figma path, open `>` chevron, stroke 1
+     moreHorizontal → <Icon more-horizontal> `…`
+     moreVertical   → <Icon more-vertical> `⋮`
+     forwardSlash   → Inter-Medium text `/`
+     dot            → Inter-Medium text `•`
+     doubleDot      → two stacked Inter-Medium `•` (a vertical `:`)
+
+   Purely presentational (aria-hidden) — the consuming breadcrumb owns the
+   list semantics. No interaction.
+   ============================================================ */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: none;
+  color: var(--orvain-color-content-faint); /* Neutrals/Content/Faint — pageSeparator.color.glyph */
+}
+
+/* ── Per-type Figma frame sizes ──────────────────────────────────────── */
+.chevron {
+  width: 14px; /* pageSeparator.geometry.chevronBox */
+  height: 14px;
+}
+
+.rightArrowHead,
+.arrowHead,
+.moreHorizontal,
+.moreVertical {
+  width: 16px; /* pageSeparator.geometry.iconBox */
+  height: 16px;
+}
+
+.forwardSlash,
+.dot {
+  width: 20px; /* pageSeparator.geometry.textBox */
+  height: 20px;
+}
+
+.doubleDot {
+  position: relative;
+  width: 8px; /* pageSeparator.geometry.doubleDotWidth */
+  height: 18px; /* pageSeparator.geometry.doubleDotHeight */
+}
+
+/* ── Chevron 01 — the filled down-chevron rotated to point right ─────── */
+.chevronGlyph {
+  display: block;
+  flex: none; /* Figma: 20px artwork centred in (and overflowing) the 14px slot */
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg); /* website flat chevron, drawn pointing down */
+}
+
+/* ── Text separators (/ • :) — Inter Medium 14 / 20, Neutrals/Content/Faint ─ */
+.text {
+  font-family: 'Inter', sans-serif; /* Figma Label/Small font */
+  font-weight: 500; /* Inter Medium */
+  font-size: 14px; /* pageSeparator.geometry.fontSize */
+  line-height: 20px; /* pageSeparator.geometry.lineHeight */
+  letter-spacing: -0.084px; /* pageSeparator.geometry.letterSpacing */
+  text-align: center;
+  /* Figma stylistic sets: cv09 (open bullet), ss11; disable ligatures/contextual. */
+  font-feature-settings: 'cv09' 1, 'ss11' 1, 'calt' 0, 'liga' 0;
+}
+
+/* ── Double Dot — two bullets stacked ±4px around the 18px-tall midline ─ */
+.doubleDotTop,
+.doubleDotBottom {
+  position: absolute;
+  left: 50%;
+  line-height: normal;
+  transform: translate(-50%, -50%);
+}
+
+.doubleDotTop,
+.doubleDotBottom {
+  font-family: 'Satoshi', sans-serif; /* Figma draws the Double Dot in Satoshi, not Inter */
+}
+
+.doubleDotTop {
+  top: 5px; /* 9 (midline) - 4 (doubleDotOffset) */
+}
+
+.doubleDotBottom {
+  top: 13px; /* 9 (midline) + 4 (doubleDotOffset) */
+}

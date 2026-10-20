@@ -1,0 +1,10 @@
+{
+  "sortIcon": {
+    "geometry": {
+      "size": { "value": "20", "type": "dimension", "description": "Figma Button/Icon/Icon Size — glyph footprint (20×20)" }
+    },
+    "color": {
+      "icon": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — chevron fill" }
+    }
+  }
+}

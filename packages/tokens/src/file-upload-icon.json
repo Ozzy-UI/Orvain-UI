@@ -1,0 +1,238 @@
+{
+    "fileUploadIcon": {
+        "geometry": {
+            "viewBoxWidth": {
+                "value": "106",
+                "type": "dimension",
+                "description": "SVG viewBox width — matches Figma's 105.97 rendered width (rounded for integer path geometry)."
+            },
+            "viewBoxHeight": {
+                "value": "120",
+                "type": "dimension",
+                "description": "SVG viewBox height — matches Figma's 120 rendered height at the largest size."
+            },
+            "cornerRadius": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Rounded corner radius on body (matches Figma's ~8% of height proportion across all sizes)."
+            },
+            "foldX": {
+                "value": "78",
+                "type": "dimension",
+                "description": "x-coordinate where the folded-corner notch begins on the top edge (~73% across, scaled from the 26/36 ratio of the PDF document graphic in UploadDocumentType)."
+            },
+            "foldY": {
+                "value": "28",
+                "type": "dimension",
+                "description": "y-coordinate where the folded-corner notch meets the right edge (~23% down)."
+            },
+            "labelFontSize": {
+                "value": "22",
+                "type": "dimension",
+                "description": "SVG-internal font-size for the type label — scales with the icon (no responsive text at small sizes)."
+            },
+            "labelLetterSpacing": {
+                "value": "-1.1",
+                "type": "dimension",
+                "description": "Slight negative letter-spacing for the type label (matches the -0.4/8 ratio used by UploadDocumentType, scaled to font-size 22)."
+            },
+            "labelX": {
+                "value": "53",
+                "type": "dimension",
+                "description": "Horizontal text anchor — half of viewBox width."
+            },
+            "labelY": {
+                "value": "88",
+                "type": "dimension",
+                "description": "Baseline y of the type label (~73% of viewBox height — matches existing UploadDocumentType 32/44 ratio)."
+            },
+            "size": {
+                "size18": { "value": "18", "type": "dimension", "description": "Figma Size=18 (smallest)." },
+                "size24": { "value": "24", "type": "dimension", "description": "Figma Size=24." },
+                "size32": { "value": "32", "type": "dimension", "description": "Figma Size=32." },
+                "size40": { "value": "40", "type": "dimension", "description": "Figma Size=40." },
+                "size48": { "value": "48", "type": "dimension", "description": "Figma Size=48." },
+                "size56": { "value": "56", "type": "dimension", "description": "Figma Size=56." },
+                "size68": { "value": "68", "type": "dimension", "description": "Figma Size=68." },
+                "size80": { "value": "80", "type": "dimension", "description": "Figma Size=80." },
+                "size100": { "value": "100", "type": "dimension", "description": "Figma Size=100." },
+                "size120": { "value": "120", "type": "dimension", "description": "Figma Size=120 (largest)." }
+            }
+        },
+        "color": {
+            "label": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "White type-label text on every variant (Figma fileUploadIcon/label)."
+            },
+            "pdf": {
+                "body": {
+                    "value": "#f76f73",
+                    "type": "color",
+                    "description": "Figma Type=PDF body — salmon coral (anchor: identical to uploadDocumentType.color.documentBody)."
+                },
+                "fold": {
+                    "value": "#d85861",
+                    "type": "color",
+                    "description": "Figma Type=PDF fold — darker coral (anchor: identical to uploadDocumentType.color.documentFold)."
+                }
+            },
+            "svg": {
+                "body": {
+                    "value": "#ee6dc9",
+                    "type": "color",
+                    "description": "Figma Type=SVG body — vibrant magenta-pink."
+                },
+                "fold": {
+                    "value": "#c84497",
+                    "type": "color",
+                    "description": "Figma Type=SVG fold — deeper magenta."
+                }
+            },
+            "jpg": {
+                "body": {
+                    "value": "#df7fe8",
+                    "type": "color",
+                    "description": "Figma Type=JPG body — lavender-magenta."
+                },
+                "fold": {
+                    "value": "#c54fd1",
+                    "type": "color",
+                    "description": "Figma Type=JPG fold — rich magenta."
+                }
+            },
+            "ai": {
+                "body": {
+                    "value": "#f59321",
+                    "type": "color",
+                    "description": "Figma Type=AI body — Adobe Illustrator orange."
+                },
+                "fold": {
+                    "value": "#d97b0d",
+                    "type": "color",
+                    "description": "Figma Type=AI fold — deeper burnt orange."
+                }
+            },
+            "psd": {
+                "body": {
+                    "value": "#8c83fa",
+                    "type": "color",
+                    "description": "Figma Type=PSD body — periwinkle indigo."
+                },
+                "fold": {
+                    "value": "#5e4cce",
+                    "type": "color",
+                    "description": "Figma Type=PSD fold — deeper indigo."
+                }
+            },
+            "doc": {
+                "body": {
+                    "value": "#2da4e3",
+                    "type": "color",
+                    "description": "Figma Type=DOC body — Word sky-blue."
+                },
+                "fold": {
+                    "value": "#0079b8",
+                    "type": "color",
+                    "description": "Figma Type=DOC fold — deeper cobalt blue."
+                }
+            },
+            "xls": {
+                "body": {
+                    "value": "#6fb84e",
+                    "type": "color",
+                    "description": "Figma Type=XLS body — Excel grass green."
+                },
+                "fold": {
+                    "value": "#2f7c1a",
+                    "type": "color",
+                    "description": "Figma Type=XLS fold — deep forest green."
+                }
+            },
+            "ppt": {
+                "body": {
+                    "value": "#f57966",
+                    "type": "color",
+                    "description": "Figma Type=PPT body — PowerPoint coral red."
+                },
+                "fold": {
+                    "value": "#cc4338",
+                    "type": "color",
+                    "description": "Figma Type=PPT fold — deeper crimson."
+                }
+            },
+            "zip": {
+                "body": {
+                    "value": "#1fa770",
+                    "type": "color",
+                    "description": "Figma Type=ZIP body — emerald green."
+                },
+                "fold": {
+                    "value": "#0f7d56",
+                    "type": "color",
+                    "description": "Figma Type=ZIP fold — deep emerald (anchor: identical to Figma variable 'Green Shade'/'Cian Shade')."
+                }
+            },
+            "txt": {
+                "body": {
+                    "value": "#99a1a8",
+                    "type": "color",
+                    "description": "Figma Type=TXT body — neutral slate gray."
+                },
+                "fold": {
+                    "value": "#6b7177",
+                    "type": "color",
+                    "description": "Figma Type=TXT fold — darker slate gray."
+                }
+            },
+            "avi": {
+                "body": {
+                    "value": "#b56cea",
+                    "type": "color",
+                    "description": "Figma Type=AVI body — vibrant purple."
+                },
+                "fold": {
+                    "value": "#8c3ec1",
+                    "type": "color",
+                    "description": "Figma Type=AVI fold — deeper purple."
+                }
+            },
+            "mp3": {
+                "body": {
+                    "value": "#6e9ee2",
+                    "type": "color",
+                    "description": "Figma Type=MP3 body — soft cornflower blue."
+                },
+                "fold": {
+                    "value": "#3066c4",
+                    "type": "color",
+                    "description": "Figma Type=MP3 fold — deeper royal blue."
+                }
+            },
+            "gif": {
+                "body": {
+                    "value": "#8b78e8",
+                    "type": "color",
+                    "description": "Figma Type=GIF body — violet-purple."
+                },
+                "fold": {
+                    "value": "#5d4dcb",
+                    "type": "color",
+                    "description": "Figma Type=GIF fold — deeper violet."
+                }
+            },
+            "mkv": {
+                "body": {
+                    "value": "#c073e2",
+                    "type": "color",
+                    "description": "Figma Type=MKV body — magenta-purple."
+                },
+                "fold": {
+                    "value": "#9a4cc8",
+                    "type": "color",
+                    "description": "Figma Type=MKV fold — deeper magenta-purple."
+                }
+            }
+        }
+    }
+}

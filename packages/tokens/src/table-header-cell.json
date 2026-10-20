@@ -1,0 +1,30 @@
+{
+  "tableHeaderCell": {
+    "geometry": {
+      "width": { "value": "256", "type": "dimension", "description": "Figma fixed cell width (Default/Disabled)" },
+      "widthEmpty": { "value": "64", "type": "dimension", "description": "Figma fixed cell width (Empty state)" },
+      "height": { "value": "38", "type": "dimension", "description": "Figma fixed cell height" },
+      "paddingBlock": { "value": "8", "type": "dimension", "description": "Figma py — vertical padding" },
+      "paddingInline": { "value": "12", "type": "dimension", "description": "Figma px — horizontal padding" },
+      "gap": { "value": "10", "type": "dimension", "description": "Figma gap between checkbox and label" },
+      "labelGap": { "value": "2", "type": "dimension", "description": "Figma gap between label text and sort icon" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Figma stroke width per bordered edge" },
+      "checkboxSize": { "value": "20", "type": "dimension", "description": "Figma Checkbox [1.0] footprint" },
+      "sortIconSize": { "value": "16", "type": "dimension", "description": "Figma Button/Icon/Icon Size — sort glyph footprint" }
+    },
+    "color": {
+      "tint": { "value": "#0707070a", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — rgba(7,7,7,0.04) tint background (None - Tint, Default/Empty)" },
+      "tintDisabled": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — tint background when disabled" },
+      "border": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — cell edge stroke" },
+      "label": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — label text + sort glyph" },
+      "labelDisabled": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — label text + sort glyph when disabled" }
+    },
+    "typography": {
+      "fontFamily": { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-md-Regular/Font" },
+      "fontSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Regular/Size" },
+      "fontWeight": { "value": "400", "type": "number", "description": "Figma TypeScale/Label-md-Regular/Weight" },
+      "lineHeight": { "value": "1.4", "type": "number", "description": "Figma line-height" },
+      "letterSpacing": { "value": "-0.154", "type": "dimension", "description": "Figma -1.1% of 14px" }
+    }
+  }
+}

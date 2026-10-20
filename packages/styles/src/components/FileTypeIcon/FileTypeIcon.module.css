@@ -1,0 +1,100 @@
+/* ============================================================
+   FileTypeIcon — CSS Module
+   Sourced from Figma "File Upload Icons" (node 4989:34400).
+
+   Variant axes:
+     - type: PDF | SVG | JPG | AI  | PSD | DOC | XLS
+             PPT | ZIP | TXT | AVI | MP3 | GIF | MKV
+
+   CSS architecture:
+     - `.root` declares the body/fold gradient stop colours (per type)
+       and the label colour as custom properties, defaulted to the
+       Figma Type=PDF anchor.
+     - Type selectors override the custom properties only — they
+       do not duplicate any layout or paint rules.
+     - SVG sub-parts (`.body`, `.fold`, `.label`, `.glow`) read the
+       current custom-property values via the gradient stops declared
+       in the component markup.
+     - Size is fixed: `.root` defaults to Figma's 40px tier via the
+       `--file-upload-icon-size` custom property (set by a parent, e.g.
+       `UploadedFile`), falling back to 40px. Width follows the Figma
+       aspect ratio (105.974 / 120) via `aspect-ratio`, so no per-size
+       class is needed. The optional `size` prop pins a Figma size by
+       setting an inline height, which wins over the custom property.
+
+   Specificity note: type selectors are flat single-class rules
+   (0-1-0). No state cascades exist for this purely decorative
+   element, so source order is not load-bearing.
+   ============================================================ */
+
+.root {
+  /* Defaults match Figma Type=PDF (Figma default variant in the row order). */
+  --cmp-body-top:    #FF7981;  /* fileUploadIcon.color.pdf.bodyTop */
+  --cmp-body-bottom: #E85567;  /* fileUploadIcon.color.pdf.bodyBottom */
+  --cmp-fold-top:    #D03954;  /* fileUploadIcon.color.pdf.foldTop */
+  --cmp-fold-bottom: #C02A3C;  /* fileUploadIcon.color.pdf.foldBottom */
+  --cmp-label:       #ffffff;  /* fileUploadIcon.color.label */
+  --cmp-glow:        transparent;
+  --cmp-glow-opacity: 0;
+
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;           /* prevent baseline-induced layout drift */
+  vertical-align: middle;
+
+  /* Fixed size — defaults to Figma's 40px tier. A parent component can
+     set `--file-upload-icon-size` (e.g. UploadedFile's `.icon`), and an
+     explicit `size` prop (inline height) wins over both. */
+  aspect-ratio: 105.974 / 120;  /* fileUploadIcon.geometry viewBox ratio */
+  height: var(--file-upload-icon-size, 40px);
+  width: auto;
+}
+
+.svg {
+  display: block;
+  width:  100%;
+  height: 100%;
+  overflow: visible;        /* keep sub-pixel anti-aliasing intact at small sizes */
+}
+
+/* `.body` / `.fold` carry no `fill` rule here: a CSS class's `fill`
+   would override the `fill="url(#…)"` gradient set directly on the
+   element (CSS always wins over SVG presentation attributes), so the
+   gradient reference stays inline in the markup instead. */
+
+.bodyTop    { stop-color: var(--cmp-body-top); }
+.bodyBottom { stop-color: var(--cmp-body-bottom); }
+.foldTop    { stop-color: var(--cmp-fold-top); }
+.foldBottom { stop-color: var(--cmp-fold-bottom); }
+
+.glow {
+  fill: var(--cmp-glow);
+  opacity: var(--cmp-glow-opacity);
+  mix-blend-mode: darken;
+}
+
+.label {
+  fill: var(--cmp-label);
+  font-family: Satoshi, Inter, system-ui, sans-serif;
+  font-weight: 700;              /* fileUploadIcon.geometry.labelFontWeight — matches Figma's rendered ink */
+  font-size: 30.779px;           /* fileUploadIcon.geometry.labelFontSize — viewBox units, = 0.2565 × height */
+  letter-spacing: 2.1545px;      /* fileUploadIcon.geometry.labelLetterSpacing — Figma 7% tracking */
+  text-anchor: middle;
+  user-select: none;
+}
+
+/* ── Type overrides (0-1-0) — override custom properties only ─── */
+.typePDF { --cmp-body-top:#FF7981; --cmp-body-bottom:#E85567; --cmp-fold-top:#D03954; --cmp-fold-bottom:#C02A3C; }
+.typeSVG { --cmp-body-top:#FE69C1; --cmp-body-bottom:#DC3B9B; --cmp-fold-top:#F32FA5; --cmp-fold-bottom:#BF0A76; }
+.typeJPG { --cmp-body-top:#ED81FF; --cmp-body-bottom:#DC5DD7; --cmp-fold-top:#F171BE; --cmp-fold-bottom:#D823D1; --cmp-glow:#E33CC8; --cmp-glow-opacity:0.51; }
+.typeAI  { --cmp-body-top:#FDA115; --cmp-body-bottom:#EE7F00; --cmp-fold-top:#FE7A19; --cmp-fold-bottom:#E76100; }
+.typePSD { --cmp-body-top:#9390FB; --cmp-body-bottom:#5A58EE; --cmp-fold-top:#7370F0; --cmp-fold-bottom:#4F4CE7; }
+.typeDOC { --cmp-body-top:#69BCF6; --cmp-body-bottom:#008AD5; --cmp-fold-top:#009EE2; --cmp-fold-bottom:#0086C0; }
+.typeXLS { --cmp-body-top:#83CC70; --cmp-body-bottom:#61A850; --cmp-fold-top:#3FAF43; --cmp-fold-bottom:#0E8312; }
+.typePPT { --cmp-body-top:#FD8675; --cmp-body-bottom:#F0685E; --cmp-fold-top:#D95D4B; --cmp-fold-bottom:#E22800; }
+.typeZIP { --cmp-body-top:#2DBC89; --cmp-body-bottom:#1CA372; --cmp-fold-top:#23A375; --cmp-fold-bottom:#108259; }
+.typeTXT { --cmp-body-top:#B3B5BC; --cmp-body-bottom:#8D8E93; --cmp-fold-top:#969BAA; --cmp-fold-bottom:#787A87; }
+.typeAVI { --cmp-body-top:#CB74F4; --cmp-body-bottom:#A849F3; --cmp-fold-top:#B051E0; --cmp-fold-bottom:#952BCB; --cmp-glow:#780AAF; --cmp-glow-opacity:0.2; }
+.typeMP3 { --cmp-body-top:#7BA8FD; --cmp-body-bottom:#4376DC; --cmp-fold-top:#4A7AF6; --cmp-fold-bottom:#194DD0; }
+.typeGIF { --cmp-body-top:#A089FD; --cmp-body-bottom:#7553FA; --cmp-fold-top:#8970F0; --cmp-fold-bottom:#5B38E7; }
+.typeMKV { --cmp-body-top:#CB73F4; --cmp-body-bottom:#A545F2; --cmp-fold-top:#AE50DF; --cmp-fold-bottom:#952BCA; }

@@ -1,0 +1,59 @@
+{
+  "accordion": {
+    "geometry": {
+      "radius": { "value": "12", "type": "dimension", "description": "Figma sm — card corner (types 01/02/04)" },
+      "radius05": { "value": "16", "type": "dimension", "description": "Figma md — card corner (type 05)" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Figma sm-as-length — hairline (types 01/02/04)" },
+      "borderWidth05": { "value": "1.5", "type": "dimension", "description": "Figma md-as-length — hairline (type 05)" },
+      "pad": { "value": "16", "type": "dimension", "description": "Figma md — card padding (types 01/02/03/04)" },
+      "pad05": { "value": "20", "type": "dimension", "description": "Figma md-20 — card padding (type 05)" },
+      "rowGap": { "value": "12", "type": "dimension", "description": "Figma sm — header row gap (types 01/02/05)" },
+      "rowGapWide": { "value": "32", "type": "dimension", "description": "Figma xl — header row gap (types 03/04)" },
+      "panelGapXs": { "value": "8", "type": "dimension", "description": "Figma xs — header→body gap (types 01/02)" },
+      "panelGapMd": { "value": "16", "type": "dimension", "description": "Figma md — header→body gap (type 03)" },
+      "panelGapLg": { "value": "24", "type": "dimension", "description": "Figma lg — header→body gap (type 05)" },
+      "leadingSize": { "value": "20", "type": "dimension", "description": "Figma Button/Icon/Icon Size — info icon / count box" },
+      "toggleSize": { "value": "20", "type": "dimension", "description": "Figma Button/Icon/Icon Size — toggle glyph (types 01/02)" },
+      "toggleSizeWide": { "value": "24", "type": "dimension", "description": "Figma toggle glyph (types 03/04)" },
+      "toggleSizeSmall": { "value": "16", "type": "dimension", "description": "Figma toggle glyph inside pill (type 05)" },
+      "pillSize": { "value": "32", "type": "dimension", "description": "Figma type 05 toggle pill footprint" },
+      "panelPadTop04": { "value": "32", "type": "dimension", "description": "Figma xl — type 04 panel top padding" },
+      "panelPadBottom04": { "value": "24", "type": "dimension", "description": "Figma lg — type 04 panel bottom padding" },
+      "panelPadInline04": { "value": "24", "type": "dimension", "description": "Figma lg — type 04 panel inline padding" },
+      "iconWeight": { "value": "1.5", "type": "number", "description": "Figma Button/Icon/Icon Weight — glyph stroke" }
+    },
+    "color": {
+      "surface": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — card background" },
+      "surfaceDisabled": { "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Surface/Default — disabled background" },
+      "border": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — hairline + type 04 divider" },
+      "overlayHover": { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Soft — hover tint" },
+      "title": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — title (collapsed + types 03/04/05 open)" },
+      "titleOpen": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — title when open (types 01/02) + disabled title" },
+      "leading": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — info icon" },
+      "count": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — count number (types 03/04)" },
+      "toggle": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — toggle glyph" },
+      "bodyPrimary": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — body (types 01/02)" },
+      "bodySecondary": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — body (types 03/04/05)" },
+      "pillBg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — type 05 toggle pill fill" },
+      "pillBorder": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — type 05 toggle pill border" }
+    },
+    "shadow": {
+      "rest": { "value": "0 2px 2px 0 rgba(7,7,7,0.08)", "type": "shadow", "description": "Figma Overlays/Soft DROP_SHADOW offset(0,2) blur 2 — type 01 only" },
+      "focus": { "value": "0 0 0 2px #ffffff, 0 0 0 4px rgba(7,7,7,0.2)", "type": "shadow", "description": "Figma focus ring — white gap + Neutrals/Border/Focused ring" }
+    },
+    "typography": {
+      "titleSize": { "value": "16", "type": "dimension", "description": "Figma TypeScale/H6/Size" },
+      "titleWeight": { "value": "500", "type": "number", "description": "Figma TypeScale/H6/Weight (Medium)" },
+      "titleLineHeight": { "value": "1.3", "type": "number", "description": "Figma H6 line-height" },
+      "countSize": { "value": "18", "type": "dimension", "description": "Figma TypeScale/H5/Size — count (type 03)" },
+      "countSize04": { "value": "16", "type": "dimension", "description": "Figma TypeScale/H6/Size — count (type 04)" },
+      "bodySmSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Body-sm/Size" },
+      "bodySmLineHeight": { "value": "1.4", "type": "number", "description": "Figma Body/Small line-height" },
+      "bodySmTracking": { "value": "-0.084", "type": "dimension", "description": "Figma -0.6% of 14px" },
+      "bodyMdSize": { "value": "16", "type": "dimension", "description": "Figma TypeScale/Body-md/Size" },
+      "bodyMdLineHeight": { "value": "1.5", "type": "number", "description": "Figma Body/Medium line-height" },
+      "bodyMdTracking": { "value": "-0.176", "type": "dimension", "description": "Figma -1.1% of 16px" },
+      "fontFamily": { "value": "Satoshi, sans-serif", "type": "string", "description": "Figma Font Family/Primary" }
+    }
+  }
+}

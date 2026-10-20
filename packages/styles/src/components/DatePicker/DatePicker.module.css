@@ -1,0 +1,404 @@
+/* ============================================================
+   DatePicker — CSS Module
+   Sourced from Figma "Date Range Picker [1.0]" —
+   Type=Date Picker / Pill=No / Shadow=No (node 4914:15089).
+
+   Variant axes captured for this node:
+     • footer:             show / hide the action footer.
+     • showTertiaryAction: show / hide the Reset button in the footer.
+
+   Composition:
+     - Top section ("Date Picker Items"):
+         <MonthSwitcher leftIcon rightIcon />
+         weekday row (7 × .weekdayCell)
+         day rows  (5 × .dayRow → 7 × .dayCellSlot)
+     - Optional footer (Reset · Cancel · Save).
+
+   CSS architecture:
+     - `.root` is the panel: white surface, 1px subtle border, 24px radius,
+       a single subtle drop-shadow.
+     - The header section gets its bottom divider via `border-bottom` on
+       `.headerSection` (Figma renders this as a 1px subtle stroke between
+       the items and the footer).
+     - Footer buttons are styled inline here (44 / 40 px, 12 / 8 px radius)
+       because the global FlatButton / SkeuomorphicButton ship a different
+       geometry (60 / 16). We DO reuse <MonthSwitcher>, <DayTile>, <DayCell>.
+   ============================================================ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  box-sizing: border-box;
+  width: 368px;                                /* datePicker.geometry.width */
+  max-width: 100%;                             /* never force sideways scroll inside a narrower container */
+  background: var(--orvain-color-surface-light);                         /* datePicker.color.panelBg — Neutrals/Surface/Clear */
+  border: 1px solid var(--orvain-color-border-subtle);                   /* datePicker.color.panelBorder — Neutrals/Border/Subtle */
+  border-radius: 24px;                         /* datePicker.geometry.radius — Figma --lg */
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent);   /* datePicker.effect.panelShadow */
+  overflow: hidden;                            /* Figma overflow-clip on panel */
+}
+
+/* ── Pill axis ─────────────────────────────────────────────────────
+   Propagates pill rounding to inner sub-parts (MonthSwitcher / weekday
+   chip / DayCell / footer buttons) via per-component `pill` props. The panel
+   itself keeps its 24px radius — a panel-shaped element doesn't go
+   full-pill in this system. */
+.root.pill .weekdayCell {
+  border-radius: 256px;                        /* matches DayTile.geometry.radiusPill */
+}
+
+/* ── Header section (selector + weekdays + day grid) ──────────────── */
+.headerSection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;                                    /* datePicker.geometry.rowGap — Figma --xs */
+  padding: 20px 20px 21px 20px;                /* headerPaddingTop/Inline/Bottom */
+  background: var(--orvain-color-surface-light);                         /* Neutrals/Surface/Clear */
+  border-bottom: 1px solid var(--orvain-color-border-subtle);            /* datePicker.color.panelBorder */
+}
+
+.headerSection.headerSectionLast {
+  border-bottom: none;                         /* No footer → no inner divider */
+}
+
+/* MonthSwitcher is reused. Make it stretch to the full header width. */
+.selector {
+  width: 100%;
+}
+
+/* ── Grid (role="grid": weekday row + day rows) ───────────────────── */
+.grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;                                    /* datePicker.geometry.rowGap — Figma --xs */
+}
+
+/* ── Weekday row (MON, TUE, …) ────────────────────────────────────── */
+.weekdayRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;                                    /* datePicker.geometry.cellGap */
+}
+
+.weekdayCell {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 1px;
+  align-items: center;
+  justify-content: center;
+  padding-block: 10px;                         /* datePicker.geometry.weekdayPaddingBlock */
+  border-radius: 8px;                          /* matches Figma rounded-[8px] on the wrapper */
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-md-Medium/Font */
+  font-size: 14px;                             /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                            /* TypeScale/Label-md-Medium/Weight = Medium */
+  line-height: 1.4;                            /* Label/Medium Medium lineHeight */
+  letter-spacing: -0.21px;                     /* Label/Medium Medium tracking (-1.5%) */
+  color: var(--orvain-color-content-subtle);                             /* Neutrals/Content/Muted — weekday text (as RangePicker); Faint #cbcbcb is 1.62:1 */
+  text-align: center;
+  user-select: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Day grid (rows of 7) ─────────────────────────────────────────── */
+.dayRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;                                    /* datePicker.geometry.cellGap */
+}
+
+.dayCellSlot {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 1px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;                                    /* Figma --xxs — matches Day Cells [1.0] outer gap */
+  position: relative;                          /* anchors the range band ::before */
+  isolation: isolate;                          /* band stays behind the DayCell */
+}
+
+/* Trailing out-of-month days are visible-but-invisible (Figma opacity-0). */
+.dayCellSlot.dayCellSlotPlaceholder {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Leading out-of-month days: inactive, but darker than unavailable days so
+   the numbers stay readable. */
+.dayCellSlotOutside {
+  --cell-text-disabled: var(--orvain-color-content-outside-month);
+}
+
+/* ── Range mode (mode="range") ────────────────────────────────────
+   Figma Range Picker: one continuous Brand #E5EEFE band behind the
+   range, 8px rounded ends (pill: full). The band lives on the slot's
+   ::before and bleeds 4px into each 8px column gap so adjacent days
+   join; it is cut at the row edges and at the start / end days.
+   Middle days use DayCell type="range" (brand text). */
+.dayCellSlot.inRange::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;                               /* half of datePicker.geometry.cellGap */
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  background: var(--orvain-forms-theme-date-picker-range-fill);                         /* datePicker.color.rangeBand — Figma Range Picker */
+}
+
+/* Range preview while the end date is pending (Proposed, no Figma state):
+   same band as a committed range; caps reuse the radius rules below. */
+.dayCellSlot.inPreview::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  background: var(--orvain-forms-theme-date-picker-range-fill);
+}
+
+.dayCellSlot.inRange:first-child::before,
+.dayCellSlot.inPreview:first-child::before,
+.dayCellSlot.rangeStart::before {
+  left: 0;
+  border-top-left-radius: 8px;                 /* Figma --xs-8 */
+  border-bottom-left-radius: 8px;
+}
+
+.dayCellSlot.inRange:last-child::before,
+.dayCellSlot.inPreview:last-child::before,
+.dayCellSlot.rangeEnd::before {
+  right: 0;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.root.pill .dayCellSlot.inRange:first-child::before,
+.root.pill .dayCellSlot.inPreview:first-child::before,
+.root.pill .dayCellSlot.rangeStart::before {
+  border-top-left-radius: 999px;               /* Figma --full */
+  border-bottom-left-radius: 999px;
+}
+
+.root.pill .dayCellSlot.inRange:last-child::before,
+.root.pill .dayCellSlot.inPreview:last-child::before,
+.root.pill .dayCellSlot.rangeEnd::before {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────── */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;                                   /* datePicker.geometry.footerGap */
+  padding: 16px;                               /* datePicker.geometry.footerPadding */
+  background: var(--orvain-color-surface-light);                         /* Neutrals/Surface/Clear */
+}
+
+/* ── Footer buttons ─────────────────────────────────────────────────
+   Figma "Footer Actions": Reset = Flat Buttons Tertiary Neutral (40px),
+   Cancel = Skeuomorphic Buttons Secondary Neutral, Save = Flat Buttons
+   Primary Brand (Skeuomorphic with Shadow=Yes). Figma draws Cancel and Save
+   44px tall, between the 40 and 48px scales, so the sm scale is stretched
+   to 44 (radius 12); Cancel and Save share the row. */
+.root .footer .footerCancel,
+.root .footer .footerSave {
+  --skb-height: 44px;                          /* datePicker.geometry.footerButtonHeight */
+  --btn-height: 44px;
+  --skb-radius: 12px;                          /* datePicker.geometry.footerButtonRadius */
+  --btn-radius: 12px;
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+.root .footer .footerReset {
+  --btn-height: 40px;                          /* datePicker.geometry.tertiaryHeight */
+  flex: none;
+}
+
+/* ── Range Picker layout (mode="range") ───────────────────────────
+   Figma Range Picker 4914:15143: 936px panel = 200px preset column +
+   734px content (two 367px months, then the "Range:" footer).
+   Single-month geometry above is untouched. */
+.root.rangeLayout {
+  flex-direction: row;
+  width: 568px;                                /* 200 preset rail + 368 month (months=1) */
+}
+
+.root.rangeLayout.twoUp {
+  width: 936px;                                /* Figma Range Picker panel */
+}
+
+.presets {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 200px;
+  padding: 20px 16px 2px 16px;                 /* 168px items; the 1px divider is an inset shadow so it takes no width */
+  box-shadow: inset -1px 0 0 var(--orvain-color-border-subtle);          /* Neutrals/Border/Subtle divider */
+}
+
+/* Presets are QuickRangeOption rows (168 x 36, Figma "Period Range [1.0]"). */
+.preset {
+  flex: none;
+}
+
+.rangeContent {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.months {
+  display: flex;
+  border-bottom: 1px solid var(--orvain-color-border-subtle);            /* datePicker.color.panelBorder */
+}
+
+.months.monthsLast {
+  border-bottom: none;
+}
+
+.month {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 21px 20px 20px;
+  border-right: 1px solid var(--orvain-color-border-subtle);
+}
+
+/* Footer: "Range: …" summary on the left, actions on the right. */
+.footer.footerRange {
+  justify-content: flex-start;
+  padding: 16px 16px 16px 24px;
+}
+
+.footerRangeInfo {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: 'Satoshi', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.24px;
+  color: var(--orvain-color-content-subtle);                              /* Neutrals/Content/Muted */
+  white-space: nowrap;
+}
+
+.footerRangeValue {
+  color: var(--orvain-color-content-primary);                              /* Neutrals/Content/Primary */
+}
+
+.footerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Fixed 100 x 44 Cancel / Save (not flex) in the Range Picker footer. */
+.root .footerRange .footerCancel,
+.root .footerRange .footerSave {
+  flex: 0 0 100px;
+}
+
+/* ── Responsive (not drawn in Figma) ────────────────────────
+   Range layout below desktop: the panel goes fluid (capped at its Figma
+   width) and the preset rail moves above the months as a horizontally
+   scrolling row; two months stay side by side on tablet and stack below
+   tablet (same as RangePicker). */
+@media (max-width: 1023px) { /* breakpoint.tablet.max */
+  .root.rangeLayout {
+    flex-direction: column;
+    width: 568px;                              /* 200 preset rail + 368 month */
+    max-width: 100%;
+  }
+
+  .root.rangeLayout.twoUp {
+    width: 936px;                              /* Figma Range Picker panel */
+    max-width: 100%;
+  }
+
+  .presets {
+    flex-direction: row;
+    width: auto;
+    padding: 16px;                             /* Figma --md */
+    box-shadow: inset 0 -1px 0 var(--orvain-color-border-subtle);        /* Neutrals/Border/Subtle divider, now under the rail */
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Narrow screens (not in Figma): tighter header padding + 2px column
+   gaps (the earlier 400px rule, moved onto the Figma mobile range), and
+   the 40px day cells shrink only when a column is narrower than 40px
+   (320px phones), so the month never overflows the panel. */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .headerSection {
+    padding: 16px;
+  }
+
+  .weekdayRow,
+  .dayRow {
+    gap: 2px;
+  }
+
+  .dayCellSlot {
+    container-type: inline-size;
+    --day-cell-size: min(40px, 100cqi);        /* dayCell.geometry.size, capped by the column */
+  }
+
+  .dayCellSlot.inRange::before,
+  .dayCellSlot.inPreview::before {
+    inset: 0 -1px;                             /* half of the 2px narrow gap */
+  }
+
+  .months {
+    flex-direction: column;
+  }
+
+  .month {
+    padding: 16px;
+    border-right: none;
+  }
+
+  .month:not(:last-child) {
+    border-bottom: 1px solid var(--orvain-color-border-subtle);          /* datePicker.color.panelBorder */
+  }
+
+  .footer.footerRange {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .footerRangeInfo {
+    flex-basis: 100%;
+  }
+
+  .footerActions {
+    flex: 1 1 100%;
+    gap: 8px;                                  /* Figma --xs */
+  }
+
+  /* Cancel / Save share the row instead of keeping 100px each. */
+  .root .footerRange .footerCancel,
+  .root .footerRange .footerSave {
+    flex: 1 0 0;
+  }
+}
+
+/* Transparent wrapper (Vue template): lets the shared month / footer markup
+   slot into either the single-month or the Range Picker layout without
+   extra boxes. */
+.plainContent {
+  display: contents;
+}

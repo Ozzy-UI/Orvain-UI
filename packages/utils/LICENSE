@@ -1,0 +1,64 @@
+Orvain UI Free Components Licence
+Version 1.0
+
+Copyright (c) 2026 Oussema Ajmi, trading as Orvain UI ("Orvain UI", "we").
+
+This licence covers @orvain/react, @orvain/vue, @orvain/tokens, @orvain/utils,
+@orvain/icons and @orvain/assets: their source code, compiled files, design
+tokens, icons and documentation (the "Software").
+
+1. What you may do
+   You may install and use the Software free of charge, in personal and
+   commercial projects, including client work and products you sell. You may
+   modify it for your own projects. The products you build with it are yours.
+
+2. What you may not do
+   - Sell, rent, sublicense or give away the Software, or any part of it, on its
+     own, whether modified or not.
+   - Publish the Software, or a modified copy, as your own UI kit, component
+     library, template or package.
+   - Use it in a product whose main purpose is to let other people build designs
+     or interfaces with it.
+   - Remove or change the copyright notices in it.
+
+3. Paid products
+   The Software is the free part of Orvain UI. The Orvain Library (more
+   components and blocks, the MCP server and the CLI) and the Orvain Figma
+   library are separate products under the Orvain UI Licence at
+   https://orvain.dev/license. This licence gives you no rights to them.
+
+4. Third-party material
+   The Software includes material that belongs to others and has its own terms:
+   - Country flags are derived from circle-flags (MIT). See NOTICE.
+   - Brand names and logos in @orvain/assets belong to their owners. They are
+     included for illustration. You receive no rights to them.
+   - The components are designed for the Satoshi typeface. It is not included in
+     the Software. It is licensed by its foundry (Fontshare), not by Orvain UI,
+     and your use of it is governed by the foundry's licence.
+
+5. Ownership
+   Orvain UI keeps ownership of the Software and the Orvain UI name and brand.
+   This licence gives you the right to use the Software. It does not transfer
+   ownership.
+
+6. No warranty
+   The Software is provided "as is", without warranty of any kind, express or
+   implied, including fitness for a particular purpose and non-infringement.
+
+7. Limit of liability
+   To the extent the law allows, Orvain UI is not liable for any claim, damages
+   or other liability arising from the Software or its use, including indirect
+   or consequential loss. Nothing in this licence limits liability that the law
+   does not allow to be limited.
+
+8. Ending
+   This licence ends automatically if you break it. You must then stop using the
+   Software and delete your copies. Products you have already delivered may stay
+   in use.
+
+9. Governing law
+   Tunisian law applies. Mandatory consumer protections in your own country still
+   apply.
+
+10. Contact
+   Questions about permitted use: hello@contactoussema.uk

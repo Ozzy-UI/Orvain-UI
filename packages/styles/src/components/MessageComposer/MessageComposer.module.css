@@ -1,0 +1,425 @@
+/* ============================================================
+   MessageComposer — Figma node 4868:29476
+   "Text Area [2.0]"
+   Composition: a horizontal chat-input bar made of (per `type`):
+     - actionFieldMain    : [outer-btn] [field] [outer-btn-send]
+     - inFieldActionMain  : [field-with-inner-btn] [outer-btn-send]
+     - allInField         : [field-with-inner-btns + send-inside]
+     - actionFieldWithMain: [outer-btn] [field-with-inner-btns]
+   Variant axes (Figma):
+     type    — actionFieldMain | inFieldActionMain | allInField | actionFieldWithMain
+     shadow  — false (FlatButton-style outline) | true (Skeuomorphic-style raised)
+     state   — default | disabled (other Figma "states" are CSS-/content-driven)
+   Interaction states (per Figma matrix):
+     :hover      → Hover
+     .active     → Active (JS-driven: pointer-focused + still empty, no ring)
+     .focusedRing→ Focused (JS-driven: has content, or keyboard-focused — ring)
+   Content-driven states:
+     value.length > 0      → Typing  (send button turns brand-primary)
+     long value            → Typing + Long (textarea grows up to maxRows)
+     tagsAbove provided    → Tagging Others (chip strip rendered above)
+   ============================================================ */
+
+.root {
+  /* ── Field-level tokens ────────────────────────────────────── */
+  --ta2-field-bg:           var(--orvain-color-overlay-light-x3);  /* Neutrals/Overlays/Light x3 */
+  --ta2-field-border:       var(--orvain-color-border-default);           /* Neutrals/Border/Default */
+  --ta2-field-radius:       24px;              /* --lg */
+  --ta2-field-min-h:        48px;              /* TextField/FixedHeight-Field */
+  --ta2-field-pad:          19px;              /* TextField/Pill Padding */
+  /* Use a transparent zero-radius shadow as the "off" slot so we can
+     safely concatenate `drops, halo` even when one of them is absent. */
+  --ta2-field-shadow-drops: 0 0 transparent;         /* drop-shadow stack (Yes only) */
+  --ta2-field-shadow-ring:  0 0 transparent;         /* additive focus ring */
+  --ta2-field-shadow:       var(--ta2-field-shadow-drops);
+
+  /* ── Color tokens ──────────────────────────────────────────── */
+  --ta2-text-primary:       var(--orvain-color-content-primary);           /* Neutrals/Content/Primary */
+  --ta2-text-muted:         var(--orvain-color-content-subtle);           /* Neutrals/Content/Muted */
+  --ta2-icon-default:       var(--orvain-color-content-secondary);           /* Neutrals/Content/Secondary */
+  --ta2-icon-disabled:      var(--orvain-color-content-disabled);           /* Neutrals/Content/Disabled */
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 358px;                                /* Figma container width */
+  max-width: 100%;
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ============================================================
+   ROW — the actual input row (button + field + button …).
+   ============================================================ */
+
+.row {
+  display: flex;
+  align-items: flex-end;                       /* Figma: buttons sit on the last line (Typing + Long, Tagging) */
+  gap: 8px;                                    /* TextField/Content Spacing-Field */
+  width: 100%;
+}
+
+/* Type=allInField is a SINGLE rounded pill — collapse the row gap. */
+.root.typeAllInField .row {
+  gap: 0;
+}
+
+/* Field column — the tag strip (Tagging Others) stacks above the field
+   in the field's own column, so chips line up with the field's left edge. */
+.fieldColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;                                    /* --xs */
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+/* ============================================================
+   FIELD — the rounded "InputField Container".
+   ============================================================ */
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: flex-end;                       /* Figma Typing + Long: in-field buttons sit on the last line */
+  box-sizing: border-box;                      /* min-height includes padding/border */
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ta2-field-min-h);
+  /* Figma uses 19px padding all around but forces h=48px and clips overflow.
+     The visual reduces to 19px horizontal + 13px vertical: that hits 48px
+     exactly under border-box (13×2 padding + 20px text + 1×2 border = 48). */
+  padding-inline: 19px;
+  padding-block:  13px;
+  background: var(--ta2-field-bg);
+  border: 1px solid var(--ta2-field-border);   /* TextField/Border */
+  border-radius: var(--ta2-field-radius);
+  box-shadow: var(--ta2-field-shadow);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* When the field hosts in-field 40×40 buttons (types 2, 3, 4), collapse
+   padding to 5px (TextField/External Padding). The inner button stretches
+   to fill the available 38px of content area (border-box: 48 − 5×2 = 38),
+   capped at 40px in the Figma reference. */
+.root.typeInFieldActionMain .field,
+.root.typeAllInField .field,
+.root.typeActionFieldWithMain .field {
+  padding: 5px;                                /* TextField/External Padding */
+  gap: 8px;                                    /* TextField/Content Spacing-Field */
+}
+
+/* In-field types: Figma Typing + Long puts the first line 13px from the
+   top edge (TextField/Inner Padding for Drop-downs) — 1 border + 5 + 7. */
+.root.typeInFieldActionMain .textarea,
+.root.typeAllInField .textarea,
+.root.typeActionFieldWithMain .textarea {
+  margin-block: 7px;
+}
+
+/* actionFieldWithMain keeps the placeholder pill-padding on the LEFT
+   (no inner-left button), only the right edge collapses to 5px. */
+.root.typeActionFieldWithMain .field {
+  padding: 5px 5px 5px 19px;                   /* pill-pad left, external right */
+}
+
+/* ============================================================
+   TEXTAREA — auto-grow input. Uses min-height = 0 so it can
+   shrink to one line; height = auto so the parent row controls
+   the row height and only the textarea itself grows when long.
+   ============================================================ */
+
+.textarea {
+  flex: 1 0 0;
+  align-self: center;                          /* single line stays centred; multi-line fills the field */
+  min-width: 0;
+  min-height: 0;                               /* allow shrink to single line */
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  overflow-y: auto;
+  font-family: inherit;
+  font-size: 14px;                             /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                            /* Figma Typing: Label/Medium Medium */
+  line-height: 1.4;
+  letter-spacing: -0.21px;                     /* -1.5% × 14 */
+  color: var(--ta2-text-primary);
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.textarea::placeholder {
+  color: var(--ta2-text-muted);
+  opacity: 1;
+  font-weight: 400;                            /* Label/Medium Regular */
+  letter-spacing: -0.154px;                    /* -1.1% × 14 */
+}
+
+/* ── @mention tint (`mentions`, design-approved — orvain.dev "Tagging
+   composer"). A mirror of the text with the mentions in brand blue sits
+   under the textarea, whose own glyphs are transparent (caret and
+   selection stay visible). Both share the .textarea typography. ── */
+.mentionWrap {
+  position: relative;
+  display: flex;
+  flex: 1 0 0;
+  align-self: center;
+  min-width: 0;
+}
+
+.mentionMirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+.mentionInput {
+  color: transparent;
+  caret-color: var(--ta2-text-primary);
+}
+
+.mention {
+  color: var(--orvain-color-brand-content-default); /* Brand/Content/Default */
+}
+
+/* ============================================================
+   OUTER BUTTON — the 48×48 separate action button: a pill
+   Skeuomorphic Button (Neutral - Secondary), white face + 1.5px ring.
+   SEND (types 1 & 2) — the brand primary button (Flat, or
+   Skeuomorphic with Shadow=Yes); disabled until the field has content.
+   ============================================================ */
+
+/* ============================================================
+   INNER BUTTON — the in-field leading action button.
+   Type 2 (inFieldActionMain): 40px white "Skeuomorphic" circle with a
+   1px Neutrals/Border/Default ring; Figma lets the 40px button overflow
+   the 36px content box evenly, hence the −2px block margins.
+   Type 3 (allInField) uses the edge button below instead.
+   ============================================================ */
+
+.field > .innerBtn {
+  --skb-icon-size: 16px;
+  --skb-text: var(--ta2-icon-default);
+  margin-block: -2px;
+}
+
+/* In-field "Skeuomorphic" inner button (inFieldActionMain, shadow=Yes —
+   the white pill in 4868:28038): h-full (36px) capped at 40. */
+.field > .innerBtnSkeuo {
+  --skb-only-icon-size: 36px;
+  --skb-icon-size: 20px;
+  --skb-ring-color: var(--orvain-color-border-subtle);                    /* Neutrals/Border/Subtle */
+  --skb-shadow-default:
+    0 0 0 1px var(--skb-ring-color),
+    0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent);
+  --skb-text: var(--ta2-text-primary);          /* Figma glyph #2A2A2A */
+  margin-block: 0;
+}
+
+/* In-field icon buttons with no divider (FieldEdgeButton inline), sitting
+   on the field's last line: the allInField leading button (Figma 32px
+   ghost, radius 16, 24px glyph) and the right cluster's link and "+"
+   (28px flat buttons, radius 12). */
+.root .leadEdgeBtn,
+.root .clusterBtn {
+  align-self: flex-end;
+  color: var(--ta2-text-primary);               /* Figma glyph #2A2A2A */
+}
+
+.leadEdgeBtn {
+  --field-edge-size:        32px;
+  --field-edge-chip-radius: 16px;               /* Button/Radius/Radius-Box */
+}
+
+/* Send button rendered INSIDE the in-field right cluster (types 3 & 4
+   when value is non-empty): 40px brand circle, 16px glyph (20px with
+   Shadow=Yes). Like the type-2 button it overflows the 36px content box. */
+.innerBtnGroup > .innerSendBtn {
+  --btn-icon-size: 16px;
+  --skb-icon-size: 20px;
+  --skb-ring-width: 1.5px;
+  margin-block: -2px;
+}
+
+/* Group of in-field buttons on the right: link + (add | send), gap 4. */
+.innerBtnGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;                                     /* --xxs */
+}
+
+.root.shadow .innerBtnGroup:has(> .innerSendBtn) {
+  gap: 8px;                                     /* Figma Shadow=Yes Typing: --xs */
+}
+
+/* ============================================================
+   SHADOW=Yes — outer/send buttons become Skeuomorphic; field
+   gains the Md-default drop shadow. Per Figma "Text Area Shadow".
+   ============================================================ */
+
+.root.shadow .field {
+  /* Text Area Shadow/Md - Default: the 1px ring is the field's own
+     border, so only the soft drop is added (no second ring). */
+  --ta2-field-shadow-drops: 0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent);
+  --ta2-field-shadow: var(--ta2-field-shadow-drops);
+}
+
+/* Skeuomorphic Button Effects/Brand - Default with Figma's 1.5px ring. */
+.row > .sendBtn {
+  --skb-ring-width: 1.5px;
+}
+
+/* ============================================================
+   INTERACTION STATES
+   - :hover (no focus)  → Figma "Hover": slight wash
+   - :focus-within      → shared by Active + Focused: border=strong
+   - .active            → Figma "Active": pointer-focused + empty —
+                           bg=overlay x3, no ring
+   - .focusedRing       → Figma "Focused": has content, or keyboard-
+                           focused — bg=clear, full ring
+   `.active` / `.focusedRing` are applied from JS (see the component) —
+   a plain `:focus-visible` can't tell these apart, since browsers treat
+   text fields as focus-visible on click as well as keyboard (see the
+   same note on TextArea.module.css).
+   :where(...) used so the variant/intent rules above don't out-
+   specify .disabled / .hasValue at the source-order tier.
+   ============================================================ */
+
+:where(.root):not(.disabled) .field:hover {
+  --ta2-field-bg: var(--orvain-color-overlay-light);            /* Figma Hover: Neutrals/Overlays/Light */
+}
+
+/* Figma "Active" / "Typing" (also used for a filled field at rest — the
+   closest drawn state): white surface, default border, no ring. */
+:where(.root):not(.disabled) .field.active,
+:where(.root.hasValue):not(.disabled) .field {
+  --ta2-field-bg: var(--orvain-color-surface-light);                     /* Neutrals/Surface/Clear */
+}
+
+/* Shadow=Yes Active/Typing — Text Area Shadow/Md - Active. */
+:where(.root.shadow.hasValue):not(.disabled) .field,
+:where(.root.shadow):not(.disabled) .field.active {
+  --ta2-field-border: var(--orvain-color-border-subtle);                 /* Neutrals/Border/Subtle */
+  --ta2-field-shadow: 0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent);
+}
+
+/* Figma "Focused" — Text Area Shadow/Md - Focused (both Shadow axes). */
+:where(.root):not(.disabled) .field.focusedRing {
+  --ta2-field-bg: var(--orvain-color-overlay-light-x3);            /* Neutrals/Overlays/Light x3 */
+  --ta2-field-border: var(--orvain-color-border-strong);                 /* Neutrals/Border/Strong */
+  --ta2-field-shadow:
+    0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent),
+    0 0 0 2px var(--orvain-color-surface-light),                         /* Effect-Focus-Base · Neutrals/Surface/Clear */
+    0 0 0 4px var(--orvain-color-border-focused);                 /* Effect-Focus-Ring · Neutrals/Border/Focused */
+}
+
+/* ============================================================
+   DISABLED — flat surface, no border, suppressed focus, locked.
+   ============================================================ */
+
+.root.disabled {
+  cursor: not-allowed;
+}
+
+.root.disabled .field {
+  --ta2-field-bg:     var(--orvain-color-surface-disabled);                 /* Neutrals/Surface/Disabled */
+  --ta2-field-border: transparent;
+  --ta2-field-shadow: none;
+}
+
+.root.disabled .textarea {
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.root.disabled .textarea::placeholder {
+  color: var(--orvain-color-content-disabled);
+}
+
+.root.disabled .clusterBtn,
+.root.disabled .leadEdgeBtn {
+  color: var(--orvain-color-content-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.root.disabled .clusterBtn {
+  background: transparent;                     /* in-field stays ghost */
+  border-color: transparent;
+}
+
+/* ============================================================
+   TAGS STRIP — the "Tagging Others" state. Renders above the
+   row when consumer passes `tagsAbove`. Uses a horizontal flex,
+   absolutely positioned via negative margin so it overlaps the
+   row visually (matches Figma's anchored chip strip).
+   ============================================================ */
+
+.tagsStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;                                    /* --xs */
+  width: 100%;
+}
+
+.tagsStrip:empty {
+  display: none;
+}
+
+/* Built-in tag chip. Matches Figma "Tagging Others" › User (4868:27789). */
+.tagChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;                                    /* --xxs */
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 8.8px 0 4.8px;
+  background: var(--orvain-color-surface-light);                         /* Neutrals/Surface/Clear */
+  border: 0;
+  box-shadow: inset 0 0 0 0.8px var(--orvain-color-border-subtle);       /* 0.8px Neutrals/Border/Subtle stroke, inside (a CSS border rounds up to 1px) */
+  border-radius: 256px;                        /* --pill */
+  font-family: inherit;
+  font-size: 12px;                             /* TypeScale/Label-sm-Medium/Size */
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ta2-text-muted);                /* unmatched part: Neutrals/Content/Muted */
+  white-space: nowrap;
+}
+
+.tagChipName {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tagChipMatch {
+  color: var(--ta2-text-primary);              /* typed @match: Neutrals/Content/Primary */
+}
+
+.tagChipRest {
+  color: var(--ta2-text-muted);
+}
+
+/* Chip ×: a 16px tertiary icon-only Flat Button inside the 32px chip. */
+.tagChip > .tagChipDismiss {
+  --btn-only-icon-size: 16px;
+  --btn-icon-size: 12px;
+  --btn-text: var(--ta2-icon-default);
+  --btn-bg-hover: var(--orvain-color-overlay-light);
+  margin-left: 2px;
+}

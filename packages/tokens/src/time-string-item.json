@@ -1,0 +1,63 @@
+{
+    "timeStringItem": {
+        "geometry": {
+            "widthSelector": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — outer width for Type=Selector (matches pin head diameter)."
+            },
+            "widthString": {
+                "value": "3",
+                "type": "dimension",
+                "description": "Figma — outer width for Type=String (thin tick mark)."
+            },
+            "heightSlot": {
+                "value": "54",
+                "type": "dimension",
+                "description": "Figma — outer container height for every variant (Long fills slot; Short content top-anchored)."
+            },
+            "headSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — diameter of the circular pin head on Type=Selector."
+            },
+            "stemWidth": {
+                "value": "3",
+                "type": "dimension",
+                "description": "Figma — width of the vertical stem (Selector) and line (String)."
+            },
+            "stemHeightSelectorLong": {
+                "value": "38",
+                "type": "dimension",
+                "description": "Figma — selector stem height on Scale=Long (head 16 + stem 38 = slot 54)."
+            },
+            "stemHeightSelectorShort": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — selector stem height on Scale=Short (head 16 + stem 16 = 32 visible inside the 54 slot)."
+            },
+            "stemHeightStringLong": {
+                "value": "54",
+                "type": "dimension",
+                "description": "Figma — string tick height on Scale=Long (fills the slot)."
+            },
+            "stemHeightStringShort": {
+                "value": "18",
+                "type": "dimension",
+                "description": "Figma — string tick height on Scale=Short (~1/3 of Long, minor tick)."
+            }
+        },
+        "color": {
+            "selector": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base & Brand/Border/Default — pin head + stem fill on Type=Selector."
+            },
+            "string": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — line fill on Type=String."
+            }
+        }
+    }
+}

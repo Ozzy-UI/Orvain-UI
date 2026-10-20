@@ -1,0 +1,60 @@
+{
+  "buttonGroupV3": {
+    "geometry": {
+      "fieldWidth":            { "value": "396",   "type": "dimension", "description": "Figma — fixed frame width on Button Group v3 [1.0] (node 5166:25067)." },
+      "fieldHeight":           { "value": "60",    "type": "dimension", "description": "Figma TextField/FixedHeight-Field — inner row height." },
+      "fieldRadius":           { "value": "16",    "type": "dimension", "description": "Figma TextField/Radius Default (--md) — outer container radius (Separated=No) and item radius (Separated=Yes)." },
+      "fieldBorderWidth":      { "value": "1",     "type": "dimension", "description": "Figma TextField/Border — 1px container/item border." },
+      "innerInputBorderWidth": { "value": "1",     "type": "dimension", "description": "Figma — 1px border on the inner InputField Container (Separated=Yes — also draws on the text input itself)." },
+
+      "itemPaddingInline":     { "value": "16",    "type": "dimension", "description": "Figma --md — px on every Button Group Items [1.0]." },
+      "itemPaddingBlock":      { "value": "8",     "type": "dimension", "description": "Figma — py on every Button Group Items [1.0]." },
+      "itemIconSize":          { "value": "20",    "type": "dimension", "description": "Figma — chevron icon size inside every button (Direction=Down at 20×20)." },
+
+      "inputPaddingLeft":      { "value": "19",    "type": "dimension", "description": "Figma TextField/Left Padding-Field — input pl." },
+      "inputPaddingRight":     { "value": "13",    "type": "dimension", "description": "Figma TextField/Right Padding-Field — input pr." },
+      "inputPaddingBlock":     { "value": "13",    "type": "dimension", "description": "Figma — py on the input content row." },
+      "inputContentGap":       { "value": "8",     "type": "dimension", "description": "Figma TextField/Content Spacing-Field — gap inside the input content row." },
+
+      "stackGap":              { "value": "8",     "type": "dimension", "description": "Figma --xs — vertical gap between header / field / footer." },
+      "separatedFieldGap":     { "value": "8",     "type": "dimension", "description": "Figma --xs — gap between left group, input, right group when Separated=Yes." },
+      "separatedItemGap":      { "value": "4",     "type": "dimension", "description": "Figma — gap between the two items inside a Duo group when Separated=Yes." },
+
+      "headerGap":             { "value": "4",     "type": "dimension", "description": "Figma TextField/Content Spacing-Header — gap between title row and hint." },
+      "headerItemGap":         { "value": "4",     "type": "dimension", "description": "Figma --xxs — gap between items inside the title row." },
+      "headerIconSize":        { "value": "16",    "type": "dimension", "description": "Figma — header info-icon size (16×16)." },
+
+      "footerGap":             { "value": "6",     "type": "dimension", "description": "Figma TextField/Content Spacing-Footer — gap between footer icon, message, info note." },
+      "footerIconSize":        { "value": "16",    "type": "dimension", "description": "Figma — footer info-icon size (16×16)." }
+    },
+    "typography": {
+      "fontFamily":            { "value": "Satoshi", "type": "fontFamilies", "description": "Figma Font Family/Primary." },
+      "labelFontSize":         { "value": "14",      "type": "dimension",       "description": "Figma TypeScale/Label-md-Medium/Size — title + input text." },
+      "labelFontWeight":       { "value": "500",     "type": "fontWeights",  "description": "Figma Label/Medium Medium — title + input text weight." },
+      "labelLineHeight":       { "value": "1.4",     "type": "number",       "description": "Figma Label/Medium Medium — line-height (unitless)." },
+      "labelLetterSpacing":    { "value": "-0.21",   "type": "dimension",       "description": "Figma Label/Medium Medium — letter-spacing px on title + input text." },
+      "optionalFontWeight":    { "value": "400",     "type": "fontWeights",  "description": "Figma Label/Medium Regular — (Optional) suffix weight." },
+      "optionalLetterSpacing": { "value": "-0.154",  "type": "dimension",       "description": "Figma Label/Medium Regular — letter-spacing px on (Optional) suffix." },
+      "requiredFontWeight":    { "value": "700",     "type": "fontWeights",  "description": "Figma Label/Medium SemiBold — red asterisk weight." },
+      "hintFontSize":          { "value": "12",      "type": "dimension",       "description": "Figma TypeScale/Label-sm-Regular/Size — header hint + footer text size." },
+      "hintFontWeight":        { "value": "400",     "type": "fontWeights",  "description": "Figma Label/Small Regular — header hint weight." },
+      "hintLineHeight":        { "value": "1.5",     "type": "number",       "description": "Figma Label/Small Regular — line-height (unitless)." },
+      "footerFontWeight":      { "value": "500",     "type": "fontWeights",  "description": "Figma Help Text/Footnote — footer text weight." }
+    },
+    "color": {
+      "fieldBg":               { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — container + item + input background." },
+      "containerBorder":       { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — outer container border (Separated=No) and per-item border on every button." },
+      "inputBorder":           { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — inner InputField Container border." },
+      "focusBorder":           { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — input border colour while the field has focus (derived from MultiPurposeField for role-implied focus styling; Figma static)." },
+      "textPrimary":           { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — title, typed input value, chevron glyph colour." },
+      "textSecondary":         { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — (Optional), header hint, footer text, header info-icon." },
+      "textMuted":             { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — placeholder text." },
+      "textDisabled":          { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — text + chevron when the whole field is disabled." },
+      "asterisk":              { "value": "#ec0d33", "type": "color", "description": "Error/Content/Default — required asterisk colour." },
+      "disabledFieldBg":       { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — flat field surface when disabled (derived from MultiPurposeField; Figma has no Disabled variant for this frame)." },
+      "itemHoverBg":           { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — derived hover wash on chevron buttons (matches ButtonGroup item hover; Figma has no hover variant for this frame)." },
+      "itemPressedBg":         { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Neutrals/Overlays/Light-x3 — derived pressed wash on chevron buttons (matches ButtonGroup item pressed)." },
+      "focusRing":             { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+    }
+  }
+}

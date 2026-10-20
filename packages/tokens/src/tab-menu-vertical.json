@@ -1,0 +1,76 @@
+{
+    "tabMenuVertical": {
+        "$description": "Sourced from Figma 'Tab Menu Vertical [1.0]' (node 5289:10017). A vertical tab-menu container that stacks N 'Tab Menu Vertical Items [1.0]' rows with an optional 'OR' overline label header. Two axes: Type (Card/List) and Quantity (02-08 = number of items). Card = white surface with a 1px subtle border, 16px padding, 16px radius and the regular-shadow/x-small drop shadow. List = bare stack (no border / padding / radius / shadow). The header reproduces the 'Left Label Divider' reduced to its overline label only (showDash=false → no separator line).",
+        "geometry": {
+            "gap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma gap-[8px] — vertical gap between the header and items, and between items."
+            },
+            "padding": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma p-[--md,16px] — Card inner padding (List = 0)."
+            },
+            "radius": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --radius-16 — Card corner radius (List = 0)."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma border — Card subtle border width (List = 0)."
+            },
+            "headerPaddingBlock": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Figma py-[2px] — header overline vertical inset."
+            },
+            "headerPaddingInline": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma px-[--xs,8px] — header overline horizontal inset."
+            },
+            "headerFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Overline-md/Size — header label size."
+            },
+            "headerLineHeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Help Text/Overline-md lineHeight."
+            },
+            "headerLetterSpacing": {
+                "value": "0.21",
+                "type": "dimension",
+                "description": "Figma Overline-md tracking — 1.5% of 14px."
+            }
+        },
+        "color": {
+            "surface": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — container surface (Card + List)."
+            },
+            "border": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Card 1px border."
+            },
+            "headerText": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — 'OR' overline header label."
+            }
+        },
+        "shadow": {
+            "card": {
+                "value": "0 1px 2px 0 rgba(10,13,20,0.03)",
+                "type": "boxShadow",
+                "description": "Figma regular-shadow/x-small (#0A0D1408, offset 0/1, radius 2, spread 0) — Card drop shadow."
+            }
+        }
+    }
+}

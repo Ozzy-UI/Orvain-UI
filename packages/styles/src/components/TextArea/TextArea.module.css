@@ -1,0 +1,416 @@
+/* ============================================================
+   TextArea — Figma node 4865:11865
+   "Text Area [1.0]"
+   Composition: Header (title + asterisk + (Optional) + info + hint)
+              + Field (multi-line textarea + Count row [counter + resize])
+              + Footer (<FieldHintText>: info icon + message + info-on-right)
+   Variants (Figma):
+     state    — default | error | readonly
+     pill     — false | true  (Figma "Pill" axis — uses --lg radius)
+     shadow   — false | true  (xs drop shadow on field)
+     disabled — flat surface, no border, suppressed focus
+   Interaction states (CSS-driven on top of variants):
+     :hover        → Hover (light wash)
+     .active       → Active / Typing (JS-driven: pointer-focused, no ring)
+     .focusedRing  → Focused (JS-driven: keyboard-focused — ring; also on
+                     read-only so keyboard focus stays visible)
+   Resize: the Figma glyph is a vertical drag handle (min 120px, JS).
+   ============================================================ */
+
+.root {
+  /* Field tokens */
+  --ta-field-bg:           var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  --ta-field-border:       var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  --ta-field-border-color: var(--ta-field-border);
+  --ta-field-radius:       16px;    /* TextField/Radius Default */
+  --ta-field-height:       120px;   /* InputField Container height (drag handle grows it) */
+  --ta-field-shadow:       none;
+  /* Figma's padding tokens (18 / 12) are measured from the outer edge
+     because its 1px stroke sits inside. CSS draws the border outside the
+     padding, so the tokens are used as-is: text lands 19px in, like Figma. */
+  --ta-field-pad-left:     18px;    /* TextField/Left Padding-Field */
+  --ta-field-pad-right:    12px;    /* TextField/Right Padding-Field */
+  --ta-field-pad-y:        18px;
+
+  /* Color tokens used inside the row */
+  --ta-text-primary:    var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  --ta-text-secondary:  var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  --ta-text-muted:      var(--orvain-color-content-muted-on-fill); /* Neutrals/Content/Muted (placeholder, counter) */
+  --ta-error:           var(--orvain-color-error-border-focused); /* Error/Content/Default */
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px; /* TextField/Space Between Containers */
+  width: 100%; /* fills its form column; Figma's 376px frame is set by the container */
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px; /* TextField/Content Spacing-Header */
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* --xxs */
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;            /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;           /* Label/Medium Medium */
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--ta-text-primary);
+  white-space: nowrap;
+}
+
+.required {
+  margin: 0;
+  font-size: 14px;            /* TypeScale/Label-md-Bold/Size */
+  font-weight: 700;           /* Label/Medium SemiBold */
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-error-content-default); /* --ta-error is the ring colour; text needs 4.5:1 */
+  white-space: nowrap;
+}
+
+.optional {
+  margin: 0;
+  font-size: 14px;            /* TypeScale/Label-md-Regular/Size */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.154px;
+  color: var(--ta-text-secondary);
+  white-space: nowrap;
+}
+
+.headerInfo {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;  /* Style=Solid info icon — header */
+  height: 16px;
+  color: var(--ta-text-secondary);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;            /* TypeScale/Label-sm-Regular/Size */
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ta-text-secondary);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   INPUT FIELD CONTAINER — outer rounded rect
+   Inner column hosts <textarea> and the Count row.
+   ============================================================ */
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;                   /* TextField/Content Spacing-Field */
+  box-sizing: border-box;
+  height: var(--ta-field-height);
+  min-height: 120px;          /* floor for the drag-to-resize handle */
+  padding-inline-start: var(--ta-field-pad-left);
+  padding-inline-end:   var(--ta-field-pad-right);
+  padding-block:        var(--ta-field-pad-y);
+  background: var(--ta-field-bg);
+  border: 1px solid var(--ta-field-border-color); /* TextField/Border */
+  border-radius: var(--ta-field-radius);
+  box-shadow: var(--ta-field-shadow);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* The whole field is clickable (the component's field pointer-down handler); the resize handle keeps ns-resize. */
+.root:not(.disabled, .readOnly) .field {
+  cursor: text;
+}
+
+/* Native textarea — fills the remaining height */
+.textarea {
+  flex: 1 0 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;                /* Resized via the Figma glyph handle instead (see the component) */
+  font-family: inherit;
+  font-size: 14px;            /* matches placeholder TypeScale/Label-md-Medium/Size */
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--ta-text-primary);
+  caret-color: var(--ta-text-primary);
+  -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
+          font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* No text-transform: Figma's capitalize is only on its sample text;
+   sentence-case placeholders and messages must read as written. */
+.textarea::placeholder {
+  color: var(--ta-text-muted);
+  opacity: 1;
+  letter-spacing: -0.21px;
+}
+
+/* ============================================================
+   COUNT ROW — counter glyph aligned to the bottom-right
+   ============================================================ */
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 6px;                   /* matches Figma Count row gap */
+  width: 100%;
+}
+
+.counter {
+  margin: 0;
+  font-size: 10px;            /* TypeScale/Overline-sm/Size */
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.15px;
+  color: var(--ta-text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* At the limit (e.g. 200/200) the counter turns red, so a paste cut short
+   by maxLength is visible. Not in Figma yet (review recommendation). */
+.counter.counterLimit {
+  color: var(--orvain-color-error-content-default); /* --ta-error is the ring colour; text needs 4.5:1 */
+}
+
+.resizeHandle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 12px;  /* Figma Resize glyph size */
+  height: 12px;
+  color: var(--ta-text-muted);
+  cursor: ns-resize;          /* vertical drag handle (see the component) */
+  touch-action: none;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Hover (proposed, approved) — glyph darkens to the field's text colour. */
+.root:not(.disabled) .resizeHandle:hover {
+  color: var(--orvain-color-content-primary);
+}
+
+/* 24 × 24 pointer target around the 12px glyph (WCAG 2.5.8). */
+.resizeHandle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.resizeHandle > svg {
+  display: block;
+}
+
+/* v4 sizes itself to its content; disabled can't be resized. */
+.root.v4 .resizeHandle {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ============================================================
+   SHADOW=Yes — field gets xs drop shadow
+   ============================================================ */
+
+.root.shadow .field {
+  --ta-field-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent); /* TextField Effects/xs */
+}
+
+/* ============================================================
+   PILL — radius bumps to --lg (24) AND left padding to 23
+   ============================================================ */
+
+.root.pill .field {
+  --ta-field-radius:   24px; /* --lg */
+  --ta-field-pad-left: 22px; /* TextField/Pill Padding */
+}
+
+/* ============================================================
+   VERSION — v4 ("Text Area [4.0]"): auto-resize + toolbar row
+   ============================================================ */
+
+.root.v4 .field {
+  --ta-field-height: auto;   /* grows with content instead of a fixed height */
+  min-height: 120px;         /* matches the v1 fixed height as a floor */
+}
+
+.autoResize {
+  overflow: hidden; /* no native scrollbar while the field grows to fit content */
+}
+
+/* The layout effect sets the textarea height from its scrollHeight; the base
+   flex: 1 0 0 would override it and keep the field at its floor. */
+.root.v4 .textarea {
+  flex: 0 0 auto;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* --xs — matches Count row gap */
+  flex-shrink: 0;
+  width: 100%;
+  padding-top: 8px;                         /* TextField/Content Spacing-Field */
+  border-top: 1px solid var(--orvain-color-border-default);            /* Neutrals/Border/Default */
+}
+
+/* ============================================================
+   STATE — error
+   ============================================================ */
+
+.root.error .field {
+  --ta-field-border:       var(--ta-error); /* Error/Border/Default */
+  --ta-field-border-color: var(--ta-error);
+}
+
+.root.error .textarea {
+  caret-color: var(--ta-error);
+}
+
+/* ============================================================
+   INTERACTION STATES
+   - :hover (no focus)  → Figma "Hover": bg=overlay x2, border=default
+   - :focus-within      → shared by Active + Focused: border=strong
+   - .active            → Figma "Active" / "Typing": pointer-focused —
+                           bg=overlay x3, no ring
+   - .focusedRing       → Figma "Focused": keyboard-focused —
+                           bg=clear, full focus ring
+   `.active` / `.focusedRing` are applied from JS (see the component) —
+   a plain `:focus-visible` can't tell these apart, since browsers treat
+   text fields as focus-visible on click as well as keyboard.
+   The :not(.disabled, .readOnly) wrapper neutralises specificity so
+   .disabled and .readOnly still win by source order without !important.
+   ============================================================ */
+
+.root:not(.disabled, .readOnly) .field:hover {
+  --ta-field-bg: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+}
+
+.root:not(.disabled, .readOnly) .field:focus-within {
+  --ta-field-border-color: var(--orvain-color-border-strong); /* Neutrals/Border/Strong */
+}
+
+.root:not(.disabled, .readOnly) .field.active {
+  --ta-field-bg:     var(--orvain-color-overlay-light-x3); /* Neutrals/Overlays/Light x3 */
+  --ta-field-shadow: none;
+}
+
+.root:not(.disabled, .readOnly) .field.focusedRing {
+  --ta-field-bg: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  --ta-field-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),            /* TextField Effects/Focused Rings — white gap */
+    0 0 0 4px var(--orvain-color-border-focused);    /* TextField Effects/Focused Rings — halo */
+}
+
+/* Error keeps its red border even when focused. */
+.root.error:not(.disabled, .readOnly) .field:focus-within {
+  --ta-field-border-color: var(--ta-error);
+}
+
+/* ============================================================
+   READ ONLY — flat surface, no border, surface/default
+   ============================================================ */
+
+/* Figma: no stroke, padding 18 / 12 from the outer edge. The 1px border
+   stays (transparent) so nothing jumps, so 1px comes off the padding. */
+.root.readOnly .field {
+  --ta-field-bg:           var(--orvain-color-surface-default); /* Neutrals/Surface/Default */
+  --ta-field-border-color: transparent;
+  --ta-field-shadow:       none;
+  --ta-field-pad-left:     17px;
+  --ta-field-pad-right:    11px;
+  --ta-field-pad-y:        17px;
+}
+
+/* Read-only stays in the Tab order (select + copy), so keyboard focus
+   must be visible (WCAG 2.4.7): same look as Focused. Not in Figma. */
+.root.readOnly .field.focusedRing {
+  --ta-field-border-color: var(--orvain-color-border-strong); /* Neutrals/Border/Strong */
+  --ta-field-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),
+    0 0 0 4px var(--orvain-color-border-focused);
+}
+
+.root.readOnly .textarea {
+  cursor: default;
+}
+
+/* ============================================================
+   DISABLED — flat surface, no border, suppressed focus, locked
+   ============================================================ */
+
+.root.disabled {
+  cursor: not-allowed;
+}
+
+/* Figma: no stroke, 18px all round from the outer edge (−1px for the
+   transparent border, as read-only). */
+.root.disabled .field {
+  --ta-field-bg:           var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
+  --ta-field-border-color: transparent;
+  --ta-field-shadow:       none;
+  --ta-field-pad-left:     17px;
+  --ta-field-pad-right:    17px;
+  --ta-field-pad-y:        17px;
+}
+
+/* Pill keeps its 22px inset in read-only / disabled (no stroke: 21 + 1px transparent border). */
+.root.pill.readOnly .field { --ta-field-pad-left: 21px; }
+.root.pill.disabled .field { --ta-field-pad-left: 21px; --ta-field-pad-right: 21px; }
+
+.root.disabled .resizeHandle {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.root.disabled .textarea {
+  color: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+  cursor: not-allowed;
+}
+
+.root.disabled .textarea::placeholder {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* ============================================================
+   FOOTER — Figma "Footer Hint Text [1.0]", rendered by <FieldHintText>.
+   Always rendered (polite live region). When empty it cancels the
+   root gap so the layout matches a field without a footer.
+   ============================================================ */
+
+.footer:empty {
+  margin-top: -4px; /* cancels .root gap */
+}

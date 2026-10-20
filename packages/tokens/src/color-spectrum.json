@@ -1,0 +1,21 @@
+{
+  "colorSpectrum": {
+    "geometry": {
+      "size":          { "value": "232", "type": "number", "description": "Figma — square spectrum footprint (232×232)" },
+      "radius":        { "value": "16",  "type": "number", "description": "Figma md — spectrum corner radius" },
+      "border":        { "value": "1.2", "type": "number", "description": "Figma — border width (Border=Yes only)" },
+      "overlayHeight": { "value": "148", "type": "number", "description": "Figma — black brightness overlay height, anchored to the bottom edge" },
+      "handleSize":    { "value": "16",  "type": "number", "description": "Figma — selection thumb diameter" },
+      "handleRing":    { "value": "2",   "type": "number", "description": "Figma — white ring width around the thumb" }
+    },
+    "color": {
+      "base":       { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Surface/Base — saturated spectrum hue (135° gradient end + flat fill)" },
+      "white":      { "value": "#ffffff", "type": "color", "description": "Figma Constants/White — 135° gradient start (desaturated corner)" },
+      "overlay":    { "value": "#000000", "type": "color", "description": "Figma — bottom→top black brightness overlay (opaque → transparent)" },
+      "border":     { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — outer border (Border=Yes)" },
+      "handleFill": { "value": "{color.brand.primary.700}", "type": "color", "description": "Figma Brand/Surface/Strong — thumb inner fill (the selected colour)" },
+      "handleRing": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — white ring around the thumb" },
+      "focusRing":  { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" }
+    }
+  }
+}

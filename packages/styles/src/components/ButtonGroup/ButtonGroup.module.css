@@ -1,0 +1,601 @@
+/* ============================================================
+   ButtonGroup [1.0] — Figma node 5158:17180
+   Button Group Items [1.0] — per-item variants (state × icons × size)
+   Horizontally connected buttons inside a single rounded stroke.
+   Size is set on the wrapper via `data-size` and propagates to
+   items through CSS custom properties.
+   ============================================================ */
+
+/* ============================================================
+   SIZE LADDER — `data-size` prop. Default = sm (Figma Small 36).
+   ============================================================ */
+
+.root,
+.root[data-size='sm'] {
+  --bgr-height:     36px;  /* Figma — wrapper/item height (Small 36) */
+  --bgr-py:         8px;   /* Figma --xxs — item py (Small) */
+  --bgr-px:         16px;  /* Figma --sm-16 — item px, text side (Small) */
+  --bgr-icon-px:    8px;   /* Figma — item px, icon side (Small) */
+  --bgr-gap:        8px;   /* Figma — icon ↔ label gap (Small) */
+  --bgr-icon:       16px;  /* Figma — left/right icon size (Small) */
+  --bgr-icon-solo:  18px;  /* Figma — icon-only glyph size (Small) */
+  --bgr-radius:     8px;   /* Figma --xs-8 — outer radius (Small) */
+}
+
+.root[data-size='xs'] {
+  --bgr-height:     32px;  /* Figma — wrapper/item height (X-Small 32) */
+  --bgr-py:         6px;   /* Figma — item py (X-Small) */
+  --bgr-px:         14px;  /* Figma — item px, text side (X-Small) */
+  --bgr-icon-px:    6px;   /* Figma — item px, icon side (X-Small) */
+  --bgr-gap:        6px;   /* Figma — icon ↔ label gap (X-Small) */
+  --bgr-icon:       16px;  /* Figma — left/right icon size (X-Small) */
+  --bgr-icon-solo:  18px;  /* Figma — icon-only glyph size (X-Small) */
+  --bgr-radius:     8px;   /* Figma --xs-8 — outer radius (X-Small) */
+}
+
+.root[data-size='2xs'] {
+  --bgr-height:     28px;  /* Figma — wrapper/item height (2X-Small; frames are 28 despite the "24" name) */
+  --bgr-py:         4px;   /* Figma --xxs — item py (2X-Small) */
+  --bgr-px:         12px;  /* Figma --xs — item px, text side (2X-Small) */
+  --bgr-icon-px:    4px;   /* Figma — item px, icon side (2X-Small) */
+  --bgr-gap:        4px;   /* Figma — icon ↔ label gap (2X-Small) */
+  --bgr-icon:       14px;  /* Figma — left/right icon size (2X-Small) */
+  --bgr-icon-solo:  16px;  /* Figma — icon-only glyph size (2X-Small) */
+  --bgr-radius:     6px;   /* Figma --xs-6 — outer radius (2X-Small) */
+}
+
+/* ============================================================
+   ROOT — no layout border. The 1px outer stroke is painted by
+   ::after ON TOP of the items (Figma inside stroke), so the outer
+   edge is one 1px line with a single clean curve at the corners
+   and items keep the full group height.
+   ============================================================ */
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--bgr-height);
+  background: var(--orvain-color-surface-light, #ffffff);   /* Neutrals/Surface/Clear */
+  border: 0;
+  border-radius: var(--bgr-radius);
+  max-width: 100%;
+  overflow-x: auto;                    /* scrolls inside itself on narrow screens */
+  scrollbar-width: none;
+  box-sizing: border-box;
+  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The outer stroke is an inset shadow on the scroll container (an ::after
+   overlay would scroll away with the items). */
+.root {
+  box-shadow: inset 0 0 0 1px var(--orvain-color-border-subtle, #f2f2f2); /* Neutrals/Border/Subtle */
+}
+
+.root::-webkit-scrollbar {
+  display: none;
+}
+
+.root::after {
+  content: none;
+}
+
+/* ============================================================
+   ITEM — the per-button leaf. <button> inside the wrapper.
+   Stroke is an inset box-shadow (Figma inside stroke) so it takes
+   no layout width; adjacent items form the 2px divider.
+   ============================================================ */
+
+.item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bgr-gap);
+  height: 100%;
+  margin: 0;
+  padding: var(--bgr-py) var(--bgr-px);
+  border: 0;
+  background: transparent;           /* the root is white; hover / active / disabled rules set their fills */
+  box-shadow: none;
+  color: var(--orvain-color-content-secondary, #6d6d6d);    /* Neutrals/Content/Secondary */
+  font-family: inherit;
+  font-size: 14px;                    /* Figma — item label font size */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 20px;                  /* Figma — item label line height */
+  letter-spacing: -0.084px;           /* Figma — item label tracking */
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.itemLabel {
+  display: inline-block;
+}
+
+/* Divider between adjacent items — Figma: one 1px centred line, not two
+   stacked 1px strokes. Painted by the right-hand item only. */
+.item + .item::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--orvain-color-border-subtle, #f2f2f2);
+  pointer-events: none;
+}
+
+.item:focus-visible::before {
+  content: none;
+}
+
+/* Icon slots — Figma: icon side padding shrinks to --bgr-icon-px. */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--bgr-icon);
+  height: var(--bgr-icon);
+  color: var(--orvain-color-content-primary, #2a2a2a);      /* Neutrals/Content/Primary — Figma icon colour */
+}
+
+.icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hasLeftIcon {
+  padding-left: var(--bgr-icon-px);
+}
+
+.hasRightIcon {
+  padding-right: var(--bgr-icon-px);
+}
+
+/* Icon-only — square at the group height (36 / 32 / 28). */
+.iconOnly {
+  width: var(--bgr-height);
+  padding: 0;
+}
+
+.iconOnly .icon {
+  width: var(--bgr-icon-solo);
+  height: var(--bgr-icon-solo);
+}
+
+/* ============================================================
+   STATES — every selector flattened to (0,1,0) with :where() so
+   source order decides: hover < selected < pressed < focus < disabled.
+   ============================================================ */
+
+/* Hover — Figma: wash only, label stays Content/Secondary. */
+.item:where(:hover) {
+  background: var(--orvain-color-overlay-light-x2, rgba(7, 7, 7, 0.04)); /* Neutrals/Overlays/Light x2 */
+}
+
+/* Active / selected — Figma "Active" variant, driven by the `selected` prop (aria-pressed). */
+.item:where([aria-pressed='true']) {
+  background: var(--orvain-color-overlay-light, rgba(7, 7, 7, 0.06)); /* Neutrals/Overlays/Light */
+  color: var(--orvain-color-content-primary, #2a2a2a);             /* Neutrals/Content/Primary */
+  font-weight: var(--orvain-button-typography-font-weight);
+}
+
+/* Pressed — not in Figma; subtle click feedback kept. */
+.item:where(:active) {
+  background: var(--orvain-color-overlay-soft, rgba(7, 7, 7, 0.08)); /* Neutrals/Overlays/Soft */
+}
+
+/* Focus — not in Figma; kept for keyboard a11y. Inset because the wrapper clips. */
+.item:where(:focus-visible) {
+  outline: none;
+  z-index: calc(var(--orvain-z-index-raised) + 2);                         /* above the wrapper's ::after stroke */
+  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+}
+
+/* ============================================================
+   DISABLED — Figma: filled Surface/Disabled, no stroke, Content/Disabled.
+   Placed last so it wins by source order without !important.
+   ============================================================ */
+
+.item:where(:disabled, .itemDisabled),
+.disabled .item {
+  cursor: not-allowed;
+  color: var(--orvain-color-content-disabled, #cbcbcb);        /* Neutrals/Content/Disabled */
+  background: var(--orvain-color-surface-disabled, #f2f2f2);   /* Neutrals/Surface/Disabled */
+  box-shadow: none;
+}
+
+.item:where(:disabled, .itemDisabled) .icon,
+.disabled .icon {
+  color: var(--orvain-color-content-disabled, #cbcbcb);        /* Neutrals/Content/Disabled */
+}
+
+.disabled .item {
+  pointer-events: none;
+}
+
+/* ============================================================
+   V2 — Figma "Button Group v2 [1.0]" (5166:10658) + "Button Group
+   Items v2 [1.0]" (5166:1089). `variant="v2"` adds `.v2` to the root
+   and items render `.v2Item` instead of `.item`, so nothing above
+   (the verified v1 look) applies to them.
+   Track: grey pill, 8px padding, 6px gap, 24px radius. Items: pills.
+   ============================================================ */
+
+.v2,
+.v2[data-size='sm'] {
+  --bgv2-height:       36px;  /* Figma Size=36 — item height */
+  --bgv2-py:           8px;   /* Figma --spacing/8 — item py (36) */
+  --bgv2-px:           16px;  /* Figma --spacing/16 — Label px (36) */
+  --bgv2-icon-px:      16px;  /* Figma — Icon + Label px (36) */
+  --bgv2-gap:          8px;   /* Figma — icon ↔ label gap (36) */
+  --bgv2-action-px:    16px;  /* Figma button/h-padding (pill) — Previous / Next px (36) */
+}
+
+.v2[data-size='xs'] {
+  --bgv2-height:       32px;  /* Figma Size=32 */
+  --bgv2-py:           6px;   /* Figma — item py (32) */
+  --bgv2-px:           14px;  /* Figma — Label px (32) */
+  --bgv2-icon-px:      14px;  /* Figma — Icon + Label px (32) */
+  --bgv2-gap:          6px;   /* Figma — icon ↔ label gap (32) */
+  --bgv2-action-px:    14px;  /* Figma — Previous / Next px (32) */
+}
+
+.v2[data-size='2xs'] {
+  --bgv2-height:       28px;  /* Figma Size=28 */
+  --bgv2-py:           4px;   /* Figma --spacing/4 — item py (28) */
+  --bgv2-px:           14px;  /* Figma — Label px (28) */
+  --bgv2-icon-px:      12px;  /* Figma — Icon + Label px (28) */
+  --bgv2-gap:          4px;   /* Figma — icon ↔ label gap (28) */
+  --bgv2-action-px:    12px;  /* Figma — Previous / Next px (28) */
+}
+
+/* Shared by every size. */
+.v2 {
+  --bgv2-track-pad:    8px;   /* Figma --xs — track padding */
+  --bgv2-track-gap:    6px;   /* Figma — track item gap */
+  --bgv2-track-radius: 24px;  /* Figma --lg / radius/24 — track radius */
+  --bgv2-sep-gap:      12px;  /* Figma Separated=Yes — action ↔ track gap */
+  --bgv2-icon:         16px;  /* Figma — Icon + Label icon size (all sizes) */
+  --bgv2-icon-solo:    20px;  /* Figma — Icon Only glyph size (all sizes) */
+  --bgv2-number-px:    15px;  /* Figma — Numbers / Collapsed px */
+  --bgv2-number-min:   36px;  /* Figma — Numbers cell width (all sizes) */
+  --bgv2-content-px:   4px;   /* Figma — Content Label px */
+  /* Skeuomorphic Button Effects (Clear / Neutral - Default), Figma Fancy=Yes. */
+  --bgv2-fancy-drops:
+    0 16px 8px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),   /* Skeuomorphic Button Effects — drop 4 */
+    0 12px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),   /* Skeuomorphic Button Effects — drop 3 */
+    0 4px 4px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),    /* Skeuomorphic Button Effects — drop 2 */
+    0 1.5px 3px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent);  /* Skeuomorphic Button Effects — drop 1 */
+  --bgv2-fancy-inner: inset 0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* Skeuomorphic Button Effects — inner highlight */
+
+  height: auto;
+  gap: var(--bgv2-track-gap);
+  align-items: stretch;
+  padding: var(--bgv2-track-pad);
+  background: var(--orvain-color-surface-disabled, #f2f2f2);        /* Neutrals/Surface/Disabled */
+  border-radius: var(--bgv2-track-radius);
+  box-shadow: none;
+  overflow: visible;                   /* Fancy drop shadows and focus rings must escape the track */
+  /* Narrow screens: items wrap onto another row inside the track
+     instead of overflowing the page; one row whenever it fits. */
+  flex-wrap: wrap;
+}
+
+/* Separated=Yes — the root is a bare row; the items get their own track. */
+.v2.separated {
+  gap: var(--bgv2-sep-gap);
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.track {
+  display: inline-flex;
+  flex-wrap: wrap;                     /* wrap rather than overflow on narrow screens */
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--bgv2-track-gap);
+  padding: var(--bgv2-track-pad);
+  background: var(--orvain-color-surface-disabled, #f2f2f2);        /* Neutrals/Surface/Disabled */
+  border-radius: var(--bgv2-track-radius);
+}
+
+/* ---------- V2 item ---------- */
+
+.v2Item {
+  flex: 0 0 auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bgv2-gap);
+  height: var(--bgv2-height);
+  align-self: center;
+  margin: 0;
+  padding: var(--bgv2-py) var(--bgv2-px);
+  border: 0;
+  border-radius: 256px;                /* Figma --pill */
+  background: var(--orvain-color-surface-disabled, #f2f2f2);        /* Neutrals/Surface/Disabled — Default fill */
+  box-shadow: none;
+  color: var(--orvain-color-content-secondary, #6d6d6d);            /* Neutrals/Content/Secondary */
+  font-family: inherit;
+  font-size: 14px;                     /* Figma — item label font size */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 20px;                   /* Figma — item label line height */
+  letter-spacing: -0.084px;            /* Figma — item label tracking */
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  user-select: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.v2Item .icon {
+  width: var(--bgv2-icon);
+  height: var(--bgv2-icon);
+  color: var(--orvain-color-content-primary, #2a2a2a);              /* Figma icon stroke #2A2A2A */
+}
+
+.v2Item.hasLeftIcon,
+.v2Item.hasRightIcon {
+  padding-inline: var(--bgv2-icon-px);
+}
+
+.v2Item.iconOnly {
+  width: var(--bgv2-height);
+  padding: 0;
+}
+
+.v2Item.iconOnly .icon {
+  width: var(--bgv2-icon-solo);
+  height: var(--bgv2-icon-solo);
+}
+
+.v2Item.kindNumber {
+  min-width: var(--bgv2-number-min);
+  padding-inline: var(--bgv2-number-px);
+}
+
+/* Content Label / Collapsed — static text, no fill, no interactive states. */
+.v2Item:where(.kindContentLabel, .kindCollapsed) {
+  background: transparent;
+  cursor: default;
+}
+
+.v2Item:where(.kindContentLabel) {
+  padding-inline: var(--bgv2-content-px);
+  color: var(--orvain-color-content-primary, #2a2a2a);              /* Neutrals/Content/Primary */
+}
+
+.v2Item:where(.kindCollapsed) {
+  padding-inline: var(--bgv2-number-px);
+  color: var(--orvain-color-content-muted, #737373);                /* Neutrals/Content/Muted (Figma #8F8F8F; token darkened for contrast) */
+}
+
+/* ---------- V2 states — :where() keeps them at the (0,1,0) of .v2Item; source order decides ---------- */
+
+/* Hover — Figma: Surface/Default + 1px Border/Subtle inside stroke, primary label. */
+.v2Item:where(:not(.kindContentLabel, .kindCollapsed, .kindPrimaryAction, .kindSecondaryAction, :disabled):hover) {
+  background: var(--orvain-color-surface-default, #fcfcfc);         /* Neutrals/Surface/Default */
+  box-shadow: inset 0 0 0 1px var(--orvain-color-border-subtle, #f2f2f2); /* Neutrals/Border/Subtle */
+  color: var(--orvain-color-content-primary, #2a2a2a);              /* Neutrals/Content/Primary */
+}
+
+/* Neutral Grey/Dark hover — Figma: Overlays/Soft + 1px Border/Subtle. */
+.v2Item:where(.neutral:not(.kindContentLabel, .kindCollapsed, .kindPrimaryAction, .kindSecondaryAction, :disabled):hover) {
+  background: var(--orvain-color-overlay-soft, rgba(7, 7, 7, 0.08)); /* Neutrals/Overlays/Soft */
+}
+
+/* Active (selected) — Figma: Surface/Clear (white), primary label. */
+.v2Item:where([aria-pressed='true']) {
+  background: var(--orvain-color-surface-light, #ffffff);           /* Neutrals/Surface/Clear */
+  box-shadow: none;
+  color: var(--orvain-color-content-primary, #2a2a2a);              /* Neutrals/Content/Primary */
+}
+
+/* Neutral Grey/Dark Active — Figma: Surface/Dark, on-solid label and icons. */
+.v2Item:where(.neutral[aria-pressed='true']) {
+  background: var(--orvain-color-surface-dark, #2a2a2a);            /* Neutrals/Surface/Dark */
+  color: var(--orvain-color-content-on-solid, #ffffff);             /* Neutrals/Content/On-Solid */
+}
+
+.v2Item:where(.neutral[aria-pressed='true']) .icon {
+  color: var(--orvain-color-content-on-solid, #ffffff);             /* Figma icon stroke white */
+}
+
+/* Fancy Active — Figma Skeuomorphic Button Effects (Clear / Neutral - Default). */
+.v2Item:where(.fancy[aria-pressed='true']) {
+  box-shadow:
+    var(--bgv2-fancy-inner),
+    0 0 0 0.8px var(--orvain-color-border-subtle, #f2f2f2),        /* Figma Effect-Spread 0.8px, Neutrals/Border/Subtle */
+    var(--bgv2-fancy-drops);
+}
+
+.v2Item:where(.fancy.neutral[aria-pressed='true']) {
+  box-shadow:
+    var(--bgv2-fancy-inner),
+    0 0 0 0.8px var(--orvain-color-border-strong, #070707),        /* Figma Effect-Spread 0.8px, Neutrals/Border/Strong */
+    var(--bgv2-fancy-drops);
+}
+
+/* ---------- V2 actions (Figma Flat / Skeuomorphic Buttons: Previous / Next) ---------- */
+
+.v2Item:where(.kindSecondaryAction, .kindPrimaryAction) {
+  align-self: stretch;                 /* 36/32/28 in the track, 52/48/44 when Separated */
+  height: auto;
+  gap: 4px;                            /* Figma button/content-spacing */
+  padding: 0 var(--bgv2-action-px);
+  font-size: 12px;                     /* Figma Button/Typography/Font Size (12 in this set) */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 1.5;                    /* Figma — button label line height */
+  letter-spacing: 0;
+}
+
+.v2Item:where(.kindSecondaryAction, .kindPrimaryAction) .icon {
+  color: inherit;                      /* Figma arrows follow the label colour */
+}
+
+.v2Item:where(.kindSecondaryAction) {
+  background: var(--orvain-color-surface-light, #ffffff);           /* Neutrals/Surface/Clear */
+  color: var(--orvain-color-content-primary, #2a2a2a);              /* Neutrals/Content/Primary */
+}
+
+.v2Item:where(.kindPrimaryAction) {
+  background: var(--orvain-color-surface-dark, #2a2a2a);            /* Neutrals/Surface/Dark */
+  color: var(--orvain-color-content-on-solid, #ffffff);             /* Neutrals/Content/On-Solid */
+}
+
+/* Next hover / pressed — Figma Flat Buttons Neutral Primary (same values as FlatButton). */
+.v2Item:where(.kindPrimaryAction:not(:disabled):hover) {
+  background: var(--orvain-color-surface-strong);                 /* Flat Buttons Neutral Primary — hover */
+}
+
+.v2Item:where(.kindPrimaryAction:not(:disabled):active) {
+  background: var(--orvain-color-surface-inverse);                 /* Flat Buttons Neutral Primary — pressed */
+}
+
+.v2Item:where(.fancy.kindSecondaryAction:not(:disabled)) {
+  box-shadow:
+    var(--bgv2-fancy-inner),
+    0 0 0 0.8px var(--orvain-color-border-subtle, #f2f2f2),        /* Figma Effect-Spread 0.8px, Neutrals/Border/Subtle */
+    var(--bgv2-fancy-drops);
+}
+
+.v2Item:where(.fancy.kindPrimaryAction:not(:disabled)) {
+  box-shadow:
+    var(--bgv2-fancy-inner),
+    0 0 0 0.8px var(--orvain-color-border-strong, #070707),        /* Figma Effect-Spread 0.8px, Neutrals/Border/Strong */
+    var(--bgv2-fancy-drops);
+}
+
+/* Previous hover / pressed — approved by design (Figma draws only enabled /
+   disabled). Reuses the FlatButton Neutral Secondary / Tertiary washes
+   (hover rgba(7,7,7,.04), pressed rgba(7,7,7,.08)) layered over the white fill. */
+.v2Item:where(.kindSecondaryAction:not(:disabled, .itemDisabled):hover) {
+  background-image: linear-gradient(var(--orvain-color-overlay-light-x2, rgba(7, 7, 7, 0.04)), var(--orvain-color-overlay-light-x2, rgba(7, 7, 7, 0.04))); /* FlatButton Neutral hover wash */
+}
+
+/* Pressed — approved by design. Previous and every interactive v2 item
+   (Label / Icon / Numbers, Neutral Grey/Dark too) add the FlatButton Neutral
+   pressed wash rgba(7,7,7,.08) on top of their current (hover / active) fill. */
+.v2Item:where(:not(.kindContentLabel, .kindCollapsed, .kindPrimaryAction, :disabled, .itemDisabled):active) {
+  background-image: linear-gradient(var(--orvain-color-overlay-soft, rgba(7, 7, 7, 0.08)), var(--orvain-color-overlay-soft, rgba(7, 7, 7, 0.08))); /* FlatButton Neutral pressed wash */
+}
+
+/* Neutral Grey/Dark selected item (dark fill) pressed — the FlatButton Neutral
+   Primary pressed fill, as on Next. */
+.v2Item:where(.neutral[aria-pressed='true']:not(:disabled, .itemDisabled):active) {
+  background-color: var(--orvain-color-surface-inverse);           /* Flat Buttons Neutral Primary — pressed */
+  background-image: none;
+}
+
+/* Focus — Figma draws none; the neutral button ring outside the pill. */
+.v2Item:where(:focus-visible) {
+  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline-offset: 2px;
+  z-index: var(--orvain-z-index-raised);
+}
+
+/* Disabled — Figma: Surface/Disabled fill, Content/Disabled label and icons, no effects. */
+.v2Item:where(:disabled, .itemDisabled) {
+  cursor: not-allowed;
+  background: var(--orvain-color-surface-disabled, #f2f2f2);        /* Neutrals/Surface/Disabled */
+  box-shadow: none;
+  color: var(--orvain-color-content-disabled, #cbcbcb);             /* Neutrals/Content/Disabled */
+}
+
+.v2Item:where(:disabled, .itemDisabled) .icon {
+  color: var(--orvain-color-content-disabled, #cbcbcb);             /* Neutrals/Content/Disabled */
+}
+
+/* Collapsed stays unfilled when disabled (Figma). */
+.v2Item:where(.kindCollapsed.itemDisabled) {
+  background: transparent;
+}
+
+.v2.disabled .v2Item {
+  pointer-events: none;
+}
+
+/* ============================================================
+   MOTION — hover washes and the focus ring fade in quickly, the
+   selected item cross-fades a little slower, a press lands at once.
+   Joined v1 items share their strokes, so only the free-standing v2
+   pills scale while pressed. Nothing moves under reduced motion.
+   ============================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .item,
+  .v2Item {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .item .icon,
+  .v2Item .icon {
+    transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .item[aria-pressed='true'],
+  .v2Item[aria-pressed='true'] {
+    transition-duration: var(--orvain-motion-duration-base);
+  }
+
+  .item:active:not(:disabled, .itemDisabled),
+  .v2Item:active:not(:disabled, .itemDisabled) {
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .v2Item:active:not(:disabled, .itemDisabled, .kindContentLabel, .kindCollapsed) {
+    scale: var(--orvain-motion-press-scale-small);
+  }
+}
+
+/* ============================================================
+   SLIDE (`slide`) — the selected fill is a layer of its own
+   (.selectedFace) under the item's content, so a new selection
+   slides over from the previous item instead of jumping. The
+   selected item keeps its colours; only the fill moves.
+   ============================================================ */
+
+.slide .item:where([aria-pressed='true']) {
+  background: transparent;
+  overflow: visible;
+}
+
+.selectedFace {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  background: var(--orvain-color-overlay-light, rgba(7, 7, 7, 0.06)); /* Neutrals/Overlays/Light — the Active fill */
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .selectedFace[data-sliding] {
+    transform-origin: left center;
+    animation: ods-bgr-face-slide var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out);
+  }
+}
+
+@keyframes ods-bgr-face-slide {
+  from {
+    transform:
+      translate(var(--tab-indicator-from-x, 0px), var(--tab-indicator-from-y, 0px))
+      scaleX(var(--tab-indicator-from-scale, 1));
+  }
+}

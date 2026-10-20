@@ -1,0 +1,37 @@
+{
+  "buttonGroup": {
+    "geometry": {
+      "borderWidth":           { "value": "1",   "type": "dimension", "description": "Figma — 1px solid border on wrapper and on every item." },
+      "radiusSm":              { "value": "8",   "type": "dimension", "description": "Figma --xs-8 — outer radius for Size=Small (36) and Size=X-Small (32)." },
+      "radiusXxs":             { "value": "6",   "type": "dimension", "description": "Figma --xs-6 — outer radius for Size=2X-Small (24)." },
+
+      "heightSm":              { "value": "36",  "type": "dimension", "description": "Figma — outer wrapper height for Size=Small (36)." },
+      "heightXs":              { "value": "32",  "type": "dimension", "description": "Figma — outer wrapper height for Size=X-Small (32)." },
+      "heightXxs":             { "value": "28",  "type": "dimension", "description": "Figma — outer wrapper height for Size=2X-Small (24). (Despite the size name '24' the rendered wrapper is 28px.)" },
+
+      "paddingBlockSm":        { "value": "8",   "type": "dimension", "description": "Figma --xxs — item py for Size=Small (36)." },
+      "paddingInlineSm":       { "value": "16",  "type": "dimension", "description": "Figma --sm-16 — item px for Size=Small (36)." },
+      "paddingBlockXs":        { "value": "6",   "type": "dimension", "description": "Figma — item py for Size=X-Small (32)." },
+      "paddingInlineXs":       { "value": "14",  "type": "dimension", "description": "Figma — item px for Size=X-Small (32)." },
+      "paddingBlockXxs":       { "value": "4",   "type": "dimension", "description": "Figma --xxs — item py for Size=2X-Small (24)." },
+      "paddingInlineXxs":      { "value": "12",  "type": "dimension", "description": "Figma --xs — item px for Size=2X-Small (24)." }
+    },
+    "typography": {
+      "fontFamily":            { "value": "Satoshi",            "type": "fontFamilies", "description": "Figma Font Family/Primary." },
+      "fontWeight":            { "value": "500",                "type": "fontWeights",  "description": "Figma Font Weight/Medium." },
+      "fontSize":              { "value": "14",                 "type": "dimension",       "description": "Figma — item label font size." },
+      "lineHeight":            { "value": "20",                 "type": "dimension",       "description": "Figma — item label line height." },
+      "letterSpacing":         { "value": "-0.084",             "type": "dimension",       "description": "Figma — item label tracking (px)." }
+    },
+    "color": {
+      "bg":                    { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — wrapper + item default background." },
+      "border":                { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — wrapper + item border." },
+      "text":                  { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — item label color." },
+      "textHover":             { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — item label color on hover/pressed/focused (Figma static — derived from neighbouring components: Tag2, GroupedToggleButton)." },
+      "textDisabled":          { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — item label color when disabled." },
+      "bgHover":               { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — subtle hover tint (Figma has no hover variant; matches Tag2 / iconSquare overlay convention)." },
+      "bgPressed":             { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Neutrals/Overlays/Light-x3 — slightly deeper pressed tint (derived; Figma has no pressed variant)." },
+      "focusRing":             { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+    }
+  }
+}

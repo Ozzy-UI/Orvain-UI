@@ -1,0 +1,77 @@
+{
+  "colorPicker": {
+    "geometry": {
+      "width":             { "value": "366", "type": "number", "description": "Figma — panel fixed width" },
+      "radius":            { "value": "16",  "type": "number", "description": "Figma — outer panel corner radius" },
+      "padding":           { "value": "1",   "type": "number", "description": "Figma p-px — 1px inset frame" },
+      "sectionPad":        { "value": "20",  "type": "number", "description": "Figma md-20 — section padding" },
+      "sectionGap":        { "value": "16",  "type": "number", "description": "Figma md — gap between controls in the main section" },
+      "colorsPadY":        { "value": "21",  "type": "number", "description": "Figma — main section vertical padding" },
+      "bottomGap":         { "value": "12",  "type": "number", "description": "Figma sm — gap in the bottom section" },
+      "fancyRadiusInner":  { "value": "14",  "type": "number", "description": "Figma — Fancy section card corner radius (top/bottom)" },
+      "headerPadY":        { "value": "16",  "type": "number", "description": "Figma md — Fancy header vertical padding" },
+      "collectionHeight":  { "value": "60",  "type": "number", "description": "Figma — type-selector row height" },
+      "collectionPadX":    { "value": "24",  "type": "number", "description": "Figma lg — type-selector row inline padding (Basic)" },
+      "collectionPadY":    { "value": "8",   "type": "number", "description": "Figma xs — type-selector row block padding (Basic)" },
+      "collectionRadius":  { "value": "12",  "type": "number", "description": "Figma sm — type-selector row radius" },
+      "typeGap":           { "value": "8",   "type": "number", "description": "Figma xs — gap between Stops label and buttons" },
+      "iconBtnSize":       { "value": "32",  "type": "number", "description": "Figma — add/refresh button footprint" },
+      "iconBtnRadius":     { "value": "8",   "type": "number", "description": "Figma Button/Radius/Radius-Box — add/refresh button radius" },
+      "iconBtnBorder":     { "value": "0.8", "type": "number", "description": "Figma Button Effect-Spread — add/refresh button border" },
+      "eyedropperSize":    { "value": "48",  "type": "number", "description": "Figma — eyedropper button footprint" },
+      "eyedropperRadius":  { "value": "12",  "type": "number", "description": "Figma Button/Radius/Radius-Box — eyedropper button radius" },
+      "eyedropperBorder":  { "value": "1.5", "type": "number", "description": "Figma Button Effect-Spread — eyedropper button border" },
+      "spectrumHeight":    { "value": "232", "type": "number", "description": "Figma — colour spectrum height" },
+      "gradientSlider":    { "value": "40",  "type": "number", "description": "Figma — gradient slider height" },
+      "slider":            { "value": "20",  "type": "number", "description": "Figma — hue/opacity slider height" },
+      "activeCardSize":    { "value": "32",  "type": "number", "description": "Figma — selected type-icon card footprint" },
+      "activeCardPad":     { "value": "10",  "type": "number", "description": "Figma — selected type-icon card padding" },
+      "activeCardRadius":  { "value": "8",   "type": "number", "description": "Figma xs-8 — selected type-icon card radius" },
+      "headerBtnSize":     { "value": "24",  "type": "number", "description": "Figma — Fancy header icon button footprint" },
+      "dotsGap":           { "value": "4",   "type": "number", "description": "Figma — gap between recently-used dots" },
+      "pillRadius":        { "value": "256", "type": "number", "description": "Figma Pill — pill/stadium radius" }
+    },
+    "color": {
+      "surfaceBasic":      { "value": "#ffffff",          "type": "color", "description": "Figma Neutrals/Surface/Clear — Basic panel surface" },
+      "surfaceFancy":      { "value": "#fcfcfc",          "type": "color", "description": "Figma Neutrals/Surface/Default — Fancy panel surface" },
+      "sectionSurface":    { "value": "#ffffff",          "type": "color", "description": "Figma Neutrals/Surface/Clear — section surface" },
+      "border":            { "value": "#f2f2f2",          "type": "color", "description": "Figma Neutrals/Border/Subtle — panel + section divider border" },
+      "collectionSurface": { "value": "#f2f2f2",          "type": "color", "description": "Figma Neutrals/Surface/Disabled — type-selector row surface" },
+      "elementBorder":     { "value": "#e1e1e1",          "type": "color", "description": "Figma Neutrals/Border/Default — button + collection ring border" },
+      "fancyBorderLight":  { "value": "#fcfcfc",          "type": "color", "description": "Figma Neutrals/Border/Light — Fancy collection inner border" },
+      "buttonSurface":     { "value": "#ffffff",          "type": "color", "description": "Figma Neutrals/Surface/Clear — icon button surface" },
+      "textPrimary":       { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — Stops + active tab text" },
+      "textSecondary":     { "value": "#6d6d6d",          "type": "color", "description": "Figma Neutrals/Content/Secondary — Recently Used label" },
+      "textFaint":         { "value": "#cbcbcb",          "type": "color", "description": "Figma Neutrals/Content/Faint — inactive tab text" },
+      "iconPrimary":       { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — add/refresh/droplet/close glyphs" },
+      "iconSecondary":     { "value": "#6d6d6d",          "type": "color", "description": "Figma Neutrals/Content/Secondary — eyedropper glyph" },
+      "hoverWash":         { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — icon button hover wash (role-implied)" },
+      "pressedWash":       { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Light x3 — icon button pressed wash (role-implied)" },
+      "focusRing":         { "value": "rgba(7,7,7,0.2)",  "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y addition)" }
+    },
+    "typography": {
+      "stopsSize":     { "value": "18",  "type": "number", "description": "Figma TypeScale/H5/Size — Stops heading size" },
+      "stopsWeight":   { "value": "500", "type": "number", "description": "Figma TypeScale/H5/Weight — Stops heading weight" },
+      "stopsLine":     { "value": "1.3", "type": "number", "description": "Figma Heading/H5 Title — Stops heading line height" },
+      "tabSize":       { "value": "16",  "type": "number", "description": "Figma Button/Typography/Font Size — Fancy tab size" },
+      "tabWeight":     { "value": "600", "type": "number", "description": "Figma Font Weight/SemiBold — Fancy tab weight" },
+      "labelSize":     { "value": "14",  "type": "number", "description": "Figma TypeScale/Label-md-Medium/Size — Recently Used label size" },
+      "labelWeight":   { "value": "500", "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight — Recently Used label weight" },
+      "labelLine":     { "value": "1.4", "type": "number", "description": "Figma Label/Medium Medium — Recently Used label line height" },
+      "labelTracking": { "value": "-0.21", "type": "number", "description": "Figma Label/Medium Medium — Recently Used label letter spacing (px @14)" }
+    },
+    "effect": {
+      "panelShadow":      { "value": "0 8px 10px 0 rgba(7,7,7,0.12)", "type": "shadow", "description": "Figma Normal Shadows/Soft — panel drop shadow" },
+      "activeCardShadow": { "value": "0 1px 1px 0 rgba(0,0,0,0.03)", "type": "shadow", "description": "Figma — Basic selected type-icon card shadow" },
+      "fancySection":     { "value": "0 16px 8px 0 rgba(234,234,234,0.02), 0 12px 6px 0 rgba(234,234,234,0.04), 0 4px 4px 0 rgba(234,234,234,0.06), 0 1.5px 3px 0 rgba(234,234,234,0.08), 0 0 0 2px #f2f2f2", "type": "shadow", "description": "Figma — Fancy section card layered shadow + 2px subtle ring" },
+      "fancySectionInset": { "value": "inset 0 1px 2px 0 rgba(255,255,255,0.12)", "type": "shadow", "description": "Figma — Fancy section inner highlight" },
+      "fancyCollection":  { "value": "0 0 0 1.5px #e1e1e1", "type": "shadow", "description": "Figma — Fancy type-selector row ring" },
+      "fancyActiveCard":  { "value": "0 0 0 1px #f2f2f2, 0 -1px 4px 0 rgba(234,234,234,0.12), 0 0 6px 0 rgba(0,0,0,0.02), 0 2px 4px 0 rgba(0,0,0,0.08)", "type": "shadow", "description": "Figma — Fancy selected type-icon card elevated shadow" },
+      "skeuoButton":      { "value": "0 0 0 0.8px #e1e1e1", "type": "shadow", "description": "Figma Skeuomorphic Button — add/refresh ring (Fancy)" }
+    },
+    "motion": {
+      "swapDuration": { "value": "380ms", "type": "other", "description": "orvain.dev --ui-swap-ms: a pop-over re-entering at a new anchor (Change colour hue pop-over)" },
+      "easing":       { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle" }
+    }
+  }
+}

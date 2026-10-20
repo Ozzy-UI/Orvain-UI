@@ -1,0 +1,23 @@
+{
+  "kbd": {
+    "height":          { "value": "32", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height" },
+    "hPadding":        { "value": "12", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding (Pill)" },
+    "gap":             { "value": "4", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing" },
+    "radius":          { "value": "8", "type": "dimension", "description": "Figma Button/Radius/Radius-Box" },
+    "iconSize":        { "value": "16", "type": "dimension", "description": "Figma Button/Icon/Icon Size" },
+    "iconStrokeWidth": { "value": "1.5", "type": "dimension", "description": "Default 24-unit viewBox stroke → ~1px visual at 16px = Figma Button/Icon/Icon Weight 1" },
+    "color": {
+      "bg":     { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" },
+      "border": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default" },
+      "ink":    { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — label + arrow glyph" }
+    },
+    "font": {
+      "family":        { "value": "Satoshi", "type": "fontFamily", "description": "Figma TypeScale/Label-md-Medium/Font" },
+      "size":          { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+      "weight":        { "value": "500", "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight Medium" },
+      "lineHeight":    { "value": "1.4", "type": "number", "description": "Figma Label/Medium Medium lineHeight" },
+      "letterSpacing": { "value": "-0.21", "type": "dimension", "description": "Figma Label/Medium Medium letterSpacing -1.5% of 14px" }
+    },
+    "shadow": { "value": "0 16px 8px 0 rgba(7,7,7,0.02), 0 12px 6px 0 rgba(7,7,7,0.04), 0 4px 4px 0 rgba(7,7,7,0.06), 0 1.5px 3px 0 rgba(7,7,7,0.08), 0 0 0 0.8px #f2f2f2, inset 0 1px 2px 0 rgba(255,255,255,0.12)", "type": "shadow", "description": "Figma Skeuomorphic Button Effects/Clear - Default (Shadow=Yes). Dark drops listed first so they paint over the #f2f2f2 ring's bottom edge (single soft edge, no doubled bottom border)." }
+  }
+}

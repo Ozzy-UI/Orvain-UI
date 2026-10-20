@@ -1,0 +1,77 @@
+{
+  "switchToggle": {
+    "geometry": {
+      "medium": {
+        "width":   { "value": "44", "type": "dimension", "description": "Figma 📏 Size=Medium — track width" },
+        "height":  { "value": "24", "type": "dimension", "description": "Figma 📏 Size=Medium — track height" },
+        "padding": { "value": "3",  "type": "dimension", "description": "Figma 📏 Size=Medium — default & hover padding (thumb 18×18)" },
+        "paddingPressed": { "value": "4", "type": "dimension", "description": "Figma 📏 Size=Medium — pressed padding when ON (thumb 16×16)" },
+        "thumb":   { "value": "18", "type": "dimension", "description": "Computed thumb diameter (height − 2·padding)" },
+        "thumbPressed": { "value": "16", "type": "dimension", "description": "Computed pressed thumb diameter when ON" }
+      },
+      "small": {
+        "width":   { "value": "37", "type": "dimension", "description": "Figma 📏 Size=Small — track width" },
+        "height":  { "value": "20", "type": "dimension", "description": "Figma 📏 Size=Small — track height" },
+        "padding": { "value": "2",  "type": "dimension", "description": "Figma 📏 Size=Small — default & hover padding (thumb 16×16)" },
+        "paddingPressed": { "value": "3", "type": "dimension", "description": "Figma 📏 Size=Small — pressed padding when ON (thumb 14×14)" },
+        "thumb":   { "value": "16", "type": "dimension", "description": "Computed thumb diameter" },
+        "thumbPressed": { "value": "14", "type": "dimension", "description": "Computed pressed thumb diameter when ON" }
+      },
+      "xSmall": {
+        "width":   { "value": "29", "type": "dimension", "description": "Figma 📏 Size=x-Small — track width" },
+        "height":  { "value": "16", "type": "dimension", "description": "Figma 📏 Size=x-Small — track height" },
+        "padding": { "value": "2",  "type": "dimension", "description": "Figma 📏 Size=x-Small — default & hover padding (thumb 12×12)" },
+        "paddingPressed": { "value": "3", "type": "dimension", "description": "Figma 📏 Size=x-Small — pressed padding when ON (thumb 10×10)" },
+        "thumb":   { "value": "12", "type": "dimension", "description": "Computed thumb diameter" },
+        "thumbPressed": { "value": "10", "type": "dimension", "description": "Computed pressed thumb diameter when ON" }
+      }
+    },
+    "track": {
+      "off": {
+        "default":  { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — off track at rest" } },
+        "hover":    { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Subtle — off track hover (resolves to same hex)" },
+                       "border": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — 1px border on off hover" } },
+        "pressed":  { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — off track pressed (no visual delta)" } },
+        "disabled": { "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — off track disabled (white with grey border)" },
+                       "border": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Disabled — 1px border on off disabled" } }
+      },
+      "grey": {
+        "default":  { "bg": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — on/grey track at rest" } },
+        "hover":    { "bg": { "value": "#070707", "type": "color", "description": "Figma Neutrals/Surface/Inverse — on/grey track hover" } },
+        "pressed":  { "bg": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — on/grey track pressed (padding shrinks instead)" } }
+      },
+      "brand": {
+        "default":  { "bg": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Surface/Base — on/brand track at rest" } },
+        "hover":    { "bg": { "value": "{color.brand.primary.700}", "type": "color", "description": "Figma Brand/Surface/Strong — on/brand track hover" } },
+        "pressed":  { "bg": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Surface/Base — on/brand track pressed (padding shrinks instead)" } }
+      },
+      "disabledOnOpacity": { "value": "0.2", "type": "number", "description": "Figma opacity-20 — applied to whole track when ON + disabled" }
+    },
+    "thumb": {
+      "bg":            { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — thumb base bg" },
+      "bgDisabledOff": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — thumb when OFF + disabled (no shadow)" },
+      "fgOff":         { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Faint — × glyph color when OFF (icon=Yes)" },
+      "fgOnGrey":      { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — ✓ glyph color when ON + grey" },
+      "fgOnBrand":     { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Content/Default — ✓ glyph color when ON + brand" },
+      "fgDisabled":    { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — glyph color when OFF + disabled" },
+      "shadow":        { "value": "0 9px 20px 0 rgba(7,7,7,0.12), 0 36px 36px 0 rgba(7,7,7,0.08), 0 80px 48px 0 rgba(7,7,7,0.08), 0 143px 57px 0 rgba(0,0,0,0.01), 0 223px 63px 0 rgba(0,0,0,0)", "type": "boxShadow", "description": "Figma Normal Shadows/Strong — applied to thumb when not (OFF + disabled)" }
+    },
+    "focusRing": {
+      "off":   { "value": "0 0 0 3px rgba(7,7,7,0.08)", "type": "boxShadow", "description": "Figma Mask 1 — single 3px halo using Neutrals/Overlays/Soft" },
+      "grey":  { "value": "0 0 0 3px rgba(7,7,7,0.16), 0 0 0 6px rgba(7,7,7,0.08)", "type": "boxShadow", "description": "Figma Mask 1+2 — Neutrals/Overlays/Heavy @ opacity 0.2 stacked (compounded inner 0.16, outer 0.08)" },
+      "brand": { "value": "0 0 0 3px rgba(53,130,255,0.36), 0 0 0 6px rgba(53,130,255,0.2)", "type": "boxShadow", "description": "Figma Mask 1+2 — Brand/Surface/Default @ opacity 0.2 stacked (compounded inner 0.36, outer 0.2)" }
+    },
+    "focusOutline": {
+      "grey":  { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Shared neutral ring (#070707, white in dark) for the Grey intent, as on Neutral buttons" },
+      "brand": { "value": "{button.skeuomorphic.focusRing.brand}", "type": "color", "description": "Shared brand ring (#1a6ef8) for the Brand intent" }
+    },
+    "state": {
+      "thumbBg": { "value": "#ffffff", "type": "color", "description": "Thumb fill (Figma Neutrals/Surface/Clear as drawn). Stays light in dark mode so the thumb reads on the dark off/brand tracks; the grey ON track (Surface/Dark, light in dark mode) swaps it to content.onSolid." },
+      "readOnlyOnGrey": { "value": "#d4d4d4", "type": "color", "description": "Figma read-only ON, grey: flat track + check colour." },
+      "readOnlyOnBrand": { "value": "#ccdefe", "type": "color", "description": "Figma read-only ON, brand: flat track + check colour." },
+      "ringGreyInner": { "value": "rgba(7, 7, 7, 0.16)", "type": "color", "description": "Grey focus mask, inner ring (Figma Mask 1+2 compounded)." },
+      "ringBrandInner": { "value": "rgba(53, 130, 255, 0.36)", "type": "color", "description": "Brand focus mask, inner ring + inset wash (Figma Mask 1+2 compounded)." },
+      "ringBrandOuter": { "value": "rgba(53, 130, 255, 0.2)", "type": "color", "description": "Brand focus mask, outer ring (Brand/Surface/Default at 20%)." }
+    }
+  }
+}

@@ -1,0 +1,360 @@
+{
+    "dropdownItem": {
+        "geometry": {
+            "width": {
+                "value": "390",
+                "type": "dimension",
+                "description": "Figma — reference menu width; the component itself stretches to 100% of its container."
+            },
+            "heightBasic": {
+                "value": "48",
+                "type": "dimension",
+                "description": "Figma — fixed outer height for the Basic style (content vertically centred)."
+            },
+            "radius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — corner radius (Pill=No)."
+            },
+            "radiusPill": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --pill (256) — full radius when Pill=Yes (renders identically to 256 at this size)."
+            },
+            "paddingBlockDescription": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — block padding for the Description + Badge style (height grows with content)."
+            },
+            "paddingInlineIcons": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — inline padding when Type=Icons (Basic)."
+            },
+            "paddingInlineContainer": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — inline padding when Type=Icon Container / Avatars (Basic)."
+            },
+            "paddingDescription": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — uniform padding for the Description + Badge style."
+            },
+            "gapRoot": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — gap between the main block and trailing elements."
+            },
+            "gapMainBasic": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — gap between leading and text in the Basic style."
+            },
+            "gapMainDescription": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between leading and content column in the Description style."
+            },
+            "gapText": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between label and sub-label / badge / description."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px stroke on Hover / Focused / Active - Brand."
+            },
+            "leadingIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — leading glyph slot."
+            },
+            "iconContainerBasic": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — leading icon container size in the Basic style."
+            },
+            "iconContainerDescription": {
+                "value": "44",
+                "type": "dimension",
+                "description": "Figma — leading icon container size in the Description style."
+            },
+            "iconContainerRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — leading icon container radius (Pill=No)."
+            },
+            "avatarBasic": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — Avatar size (sm) in the Basic style."
+            },
+            "avatarDescription": {
+                "value": "56",
+                "type": "dimension",
+                "description": "Figma — Avatar size (xl) in the Description style."
+            },
+            "checkboxSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — trailing checkbox outer slot."
+            },
+            "checkboxBox": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — trailing checkbox visible box (inset 10% of the 20px slot)."
+            },
+            "checkboxRadius": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — trailing checkbox radius."
+            },
+            "arrowSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — trailing chevron (Flat Arrow Set) size."
+            },
+            "shortcutSize": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma — keyboard shortcut chip size."
+            },
+            "shortcutRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — keyboard shortcut chip radius."
+            },
+            "shortcutGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — gap between shortcut chips."
+            },
+            "badgeHeight": {
+                "value": "24",
+                "type": "dimension",
+                "description": "Figma 01/Height — badge chip height."
+            },
+            "badgeRadius": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — badge chip radius (Pill=No)."
+            },
+            "badgePaddingInline": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma 01/Equal Padding — badge chip inline padding (Pill=No)."
+            },
+            "badgePaddingInlinePill": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma 01/Equal Padding Pill — badge chip inline padding (Pill=Yes)."
+            }
+        },
+        "color": {
+            "surfaceDefault": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Default surface."
+            },
+            "surfaceHover": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Hover surface."
+            },
+            "surfaceFocused": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Focused surface."
+            },
+            "surfaceActiveNeutral": {
+                "value": "#fcfcfc",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Default — Active - Neutral surface."
+            },
+            "surfaceActiveBrand": {
+                "value": "rgba(0, 92, 248, 0.04)",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base @ 4% — Active - Brand surface."
+            },
+            "surfaceDisabled": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled — Disabled flat surface."
+            },
+            "borderHover": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Hover stroke."
+            },
+            "borderFocused": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Border/Focused — Focused stroke (also the focus-visible ring colour)."
+            },
+            "borderActiveBrand": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Active - Brand stroke."
+            },
+            "shadowActiveNeutral": {
+                "value": "rgba(7, 7, 7, 0.08)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Soft — Active - Neutral 1px outline (Component/Outline Light)."
+            },
+            "label": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — label text."
+            },
+            "labelActiveBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — label text on Active - Brand."
+            },
+            "labelDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — all text when disabled."
+            },
+            "subLabel": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — sub-label / description text."
+            },
+            "iconContainerBg": {
+                "value": "rgba(7, 7, 7, 0.04)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — leading icon container fill (Default / Hover / Focused)."
+            },
+            "iconContainerBgActiveNeutral": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Dark — leading icon container fill on Active - Neutral (white icon)."
+            },
+            "iconContainerBgActiveBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — leading icon container fill on Active - Brand (white icon)."
+            },
+            "iconContainerBgDisabled": {
+                "value": "rgba(7, 7, 7, 0.02)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x3 — leading icon container fill when disabled."
+            },
+            "iconContainerIconActive": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Content/On-solid — leading icon glyph on the filled Active containers."
+            },
+            "shortcutBgDefault": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Disabled — shortcut chip fill on Default."
+            },
+            "shortcutBgRaised": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — shortcut chip fill on interactive states."
+            },
+            "shortcutText": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — shortcut chip text."
+            },
+            "shortcutBorder": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — shortcut chip 1px outline on interactive states."
+            },
+            "badgeBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — badge chip fill."
+            },
+            "badgeText": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — badge chip text."
+            },
+            "badgeBgDisabled": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — badge chip fill when disabled."
+            },
+            "badgeTextDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — badge chip text when disabled."
+            },
+            "checkboxBg": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — trailing checkbox fill."
+            },
+            "checkboxBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — trailing checkbox stroke."
+            },
+            "avatarBg": {
+                "value": "#fcfcfc",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Default — default Avatar disc fill."
+            },
+            "avatarBorder": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — default Avatar outer stroke."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-md/Font."
+            },
+            "labelSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size."
+            },
+            "labelWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-md-Medium/Weight = Medium."
+            },
+            "labelTracking": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma label letter-spacing (-1.5%)."
+            },
+            "lineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium lineHeight."
+            },
+            "subLabelWeight": {
+                "value": "400",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-md-Regular/Weight = Regular."
+            },
+            "subLabelTracking": {
+                "value": "-0.154",
+                "type": "dimension",
+                "description": "Figma sub-label letter-spacing (-1.1%)."
+            },
+            "badgeTracking": {
+                "value": "0.28",
+                "type": "dimension",
+                "description": "Figma badge letter-spacing (2%)."
+            },
+            "badgeLineHeight": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma badge fixed line height (px)."
+            }
+        }
+    }
+}

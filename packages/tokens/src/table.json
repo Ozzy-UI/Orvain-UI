@@ -1,0 +1,75 @@
+{
+  "table": {
+    "geometry": {
+      "gap": { "value": "12", "type": "dimension", "description": "Figma sm — flex-col gap between toolbar and grid" },
+      "headerRadius": { "value": "8", "type": "dimension", "description": "Figma radius-box — header band rounding (overflow-clipped)" },
+      "rowGap": { "value": "0", "type": "dimension", "description": "Figma — body rows sit flush (each cell paints its own bottom border)" }
+    }
+  },
+  "tableToolbar": {
+    "geometry": {
+      "gap": { "value": "12", "type": "dimension", "description": "Figma gap between segmented control and the right group / between right-group buttons" },
+      "segmentWidth": { "value": "220", "type": "dimension", "description": "Figma fixed Segmented Control width" }
+    },
+    "segment": {
+      "containerBg": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — recessed track" },
+      "containerRadius": { "value": "10", "type": "dimension", "description": "Figma radius-10 — track corner" },
+      "containerPadding": { "value": "4", "type": "dimension", "description": "Figma p — track inset" },
+      "containerGap": { "value": "4", "type": "dimension", "description": "Figma gap between segment items" },
+      "height": { "value": "40", "type": "dimension", "description": "Figma fixed Switch Toggle height" },
+      "itemRadius": { "value": "6", "type": "dimension", "description": "Figma radius-6 — segment face corner" },
+      "activeBg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — selected face" },
+      "activeBorder": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — selected face hairline" },
+      "activeShadow": { "value": "0 2px 4px rgba(7,7,7,0.06)", "type": "shadow", "description": "Figma Normal Shadows/Subtle — DROP_SHADOW #0707070F offset(0,2) blur 4" },
+      "activeText": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — selected label" },
+      "inactiveText": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — unselected label" },
+      "hoverText": { "value": "#2a2a2a", "type": "color", "description": "Role-implied hover — unselected label darkens to Content/Primary" },
+      "labelFontSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+      "labelFontWeight": { "value": "500", "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight" },
+      "labelLineHeight": { "value": "1.4", "type": "number", "description": "Figma line-height" },
+      "labelLetterSpacing": { "value": "-0.21", "type": "dimension", "description": "Figma -1.5% of 14px" }
+    },
+    "search": {
+      "width": { "value": "300", "type": "dimension", "description": "Figma fixed Text Input width" },
+      "height": { "value": "40", "type": "dimension", "description": "Figma TextField/FixedHeight-Field" },
+      "bg": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear" },
+      "border": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Figma TextField/Border" },
+      "radius": { "value": "8", "type": "dimension", "description": "Figma TextField/Radius Default" },
+      "paddingLeft": { "value": "10", "type": "dimension", "description": "Figma TextField/Left Padding-Field" },
+      "paddingRight": { "value": "6", "type": "dimension", "description": "Figma TextField/Right Padding-Field" },
+      "paddingBlock": { "value": "6", "type": "dimension", "description": "Figma TextField/Right Padding-Field — vertical padding" },
+      "gap": { "value": "8", "type": "dimension", "description": "Figma TextField/Content Spacing-Field" },
+      "iconSize": { "value": "20", "type": "dimension", "description": "Figma leading search-icon footprint" },
+      "iconColor": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — leading icon" },
+      "placeholderColor": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — placeholder" },
+      "textColor": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — typed value" },
+      "fontSize": { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size — field text" },
+      "fontWeight": { "value": "500", "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight" },
+      "hintBorder": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default — shortcut hint border" },
+      "hintRadius": { "value": "8", "type": "dimension", "description": "Figma TextField/Radius Default — shortcut hint corner" },
+      "hintMaxHeight": { "value": "26", "type": "dimension", "description": "Figma TextField/Button Max Height — shortcut hint" },
+      "hintPaddingInline": { "value": "10", "type": "dimension", "description": "Figma shortcut hint inline padding" },
+      "hintText": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — shortcut hint" },
+      "hintFontSize": { "value": "12", "type": "dimension", "description": "Figma Button/Typography/Font Size — shortcut hint" }
+    },
+    "button": {
+      "height": { "value": "40", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height" },
+      "border": { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread" },
+      "radius": { "value": "8", "type": "dimension", "description": "Figma Button/Radius/Radius-Box" },
+      "paddingInline": { "value": "16", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding (Pill)" },
+      "gap": { "value": "4", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing" },
+      "iconSize": { "value": "20", "type": "dimension", "description": "Figma leading button-icon footprint" },
+      "iconOnlySize": { "value": "40", "type": "dimension", "description": "Figma settings icon-only square" },
+      "chevronSize": { "value": "16", "type": "dimension", "description": "Figma Sort By trailing chevron-down footprint" },
+      "text": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — label + icon" },
+      "fontSize": { "value": "14", "type": "dimension", "description": "Figma button label size (matches segmented/search at 14px)" },
+      "fontWeight": { "value": "{button.typography.fontWeight}", "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+      "hoverBg": { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Role-implied hover — Neutrals/Overlays/Light x2" },
+      "pressedBg": { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Role-implied pressed — Neutrals/Overlays/Soft" },
+      "pressedText": { "value": "#2a2a2a", "type": "color", "description": "Role-implied pressed — label darkens to Content/Primary" },
+      "focusRing": { "value": "0 0 0 3px #ffffff, 0 0 0 6px rgba(7,7,7,0.2)", "type": "shadow", "description": "Role-implied focus — neutral ring (matches FlatButton neutral)" }
+    }
+  }
+}

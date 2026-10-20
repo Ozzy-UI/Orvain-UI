@@ -1,0 +1,98 @@
+{
+    "breadcrumbItem": {
+        "geometry": {
+            "gap": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma gap-[6px] — between leading icon, label and trailing chevron."
+            },
+            "fillPadding": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma p-[4px] (xs) — Fill=Yes inset around the row."
+            },
+            "fillRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma rounded-[8px] (xs-8) — Fill=Yes hover pill radius."
+            },
+            "leadingIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — leading home-smile glyph box."
+            },
+            "iconWeight": {
+                "value": "1.5",
+                "type": "number",
+                "description": "Figma Button/Icon/Icon Weight — leading glyph stroke width."
+            },
+            "chevronSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma Flat Chevrons (Button/Icon/Icon Size = 14) — trailing dropdown chevron."
+            },
+            "fontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size — label."
+            },
+            "lineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium Medium lineHeight."
+            },
+            "letterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium — -1.5% of 14px."
+            },
+            "tooltipGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma gap-[4px] — tooltip tail tip -> icon (icon name tooltip)."
+            }
+        },
+        "color": {
+            "textDefault": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Default-state label."
+            },
+            "textStrong": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Hover / Active label."
+            },
+            "iconDefault": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Default-state glyph."
+            },
+            "iconHover": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Hover / Active+Hover glyph (hover wins over active)."
+            },
+            "iconActive": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Inverse — Active-state glyph."
+            },
+            "chevron": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — trailing dropdown chevron (fixed across states)."
+            },
+            "fillHover": {
+                "value": "rgba(7,7,7,0.06)",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light #0707070f — Fill=Yes hover pill background."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Border/Focused — keyboard focus ring (role-implied a11y)."
+            }
+        }
+    }
+}

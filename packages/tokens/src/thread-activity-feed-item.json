@@ -1,0 +1,240 @@
+{
+    "threadActivityFeedItem": {
+        "geometry": {
+            "width": {
+                "value": "659",
+                "type": "dimension",
+                "description": "Figma — reference width; the item stretches to 100% of its container."
+            },
+            "radius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — outer corner radius."
+            },
+            "padding": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — outer padding (all sides)."
+            },
+            "gap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — gap between avatar / content."
+            },
+            "avatarSize": {
+                "value": "32",
+                "type": "dimension",
+                "description": "Figma Avatar [1.0] size 32 (Avatar size=sm)."
+            },
+            "notificationIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — user-activities glyph inside the notification avatar disc."
+            },
+            "contentGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between heading / body / footer rows."
+            },
+            "headingGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between name / dot / time (or name / detail / channel)."
+            },
+            "bodyGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between the description and reactions / file cards."
+            },
+            "messageGap": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — gap between the tagging message and the @mention chip."
+            },
+            "separatorWidth": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — fixed width of the centred bullet separator."
+            },
+            "footerGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between the Reply and Action 2 link buttons."
+            },
+            "reactionsGap": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — gap between reaction chips."
+            },
+            "filesGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — gap between file cards (and wrap)."
+            },
+            "fileMinWidth": {
+                "value": "291.5",
+                "type": "dimension",
+                "description": "Figma — min width of each file card before wrapping."
+            },
+            "mentionRadius": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — @mention chip corner radius."
+            },
+            "mentionPaddingInline": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — @mention chip inline padding."
+            },
+            "mentionPaddingBlock": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Figma — @mention chip block padding."
+            },
+            "linkButtonSize": {
+                "value": "28",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only — Link Notification external-link button box."
+            },
+            "linkButtonRadius": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — external-link button radius."
+            },
+            "linkButtonIconSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — arrow-up-right glyph in the external-link button."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma --border-md — avatar / external-link button stroke."
+            }
+        },
+        "color": {
+            "surface": {
+                "value": "transparent",
+                "type": "color",
+                "description": "Figma — Default item surface (the feed background shows through)."
+            },
+            "surfaceHover": {
+                "value": "{color.overlay.lightX2}",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Hover item surface overlay."
+            },
+            "avatarDisc": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear (#ebf2ff in orvain UI) — notification avatar disc background."
+            },
+            "notificationIcon": {
+                "value": "{color.brand.content.default}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — notification avatar user-activities glyph."
+            },
+            "name": {
+                "value": "{color.content.primary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — user name + channel."
+            },
+            "detail": {
+                "value": "{color.content.secondary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — link-notification detail + tagging message + description."
+            },
+            "meta": {
+                "value": "{color.content.mutedOnFill}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — separator dot + timestamp."
+            },
+            "border": {
+                "value": "{color.border.default}",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — external-link button stroke."
+            },
+            "borderSubtle": {
+                "value": "{color.border.subtle}",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — external-link button inner stroke."
+            },
+            "mentionBg": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Clear — @mention chip background."
+            },
+            "mentionText": {
+                "value": "{color.brand.content.default}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — @mention chip text."
+            },
+            "linkButtonIcon": {
+                "value": "{color.content.primary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — external-link arrow glyph."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma Font Family/Primary."
+            },
+            "nameSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md/Size — user name, detail, channel, notification label."
+            },
+            "nameWeightMedium": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Medium Medium — user name (media types), detail, channel."
+            },
+            "nameWeightBold": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma Label/Medium SemiBold — link-notification user name + notification bold segments."
+            },
+            "nameTracking": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma heading letter-spacing (-1.5%)."
+            },
+            "timeSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Regular/Size — timestamp."
+            },
+            "timeWeight": {
+                "value": "400",
+                "type": "fontWeight",
+                "description": "Figma Label/Small Regular — timestamp."
+            },
+            "bodySize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size — description / tagging message / mention."
+            },
+            "bodyWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Small Medium — description / tagging message."
+            },
+            "mentionWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Small Semi-Bold — the @handle inside the mention chip."
+            },
+            "lineHeightTight": {
+                "value": "1.4",
+                "type": "dimension",
+                "description": "Figma Label/Medium lineHeight — heading row."
+            },
+            "lineHeightLoose": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma Label/Small lineHeight — timestamp / description / mention."
+            }
+        }
+    }
+}

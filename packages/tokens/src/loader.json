@@ -1,0 +1,31 @@
+{
+  "loader": {
+    "geometry": {
+      "spinnerSize":      { "value": "48",     "type": "dimension", "description": "Figma — spinner v1/v3 box (48px). v2 is 48.278px (raw vector bounds)." },
+      "spinnerSizeV2":    { "value": "48.278",  "type": "dimension", "description": "Figma — spinner v2 box (48.2778px)." },
+      "iconSize":         { "value": "28",     "type": "dimension", "description": "Figma Button/Icon/Icon Size (28) — Animated Icon (Icons/timer) glyph." },
+      "barWidth":         { "value": "156",    "type": "dimension", "description": "Figma — Progress Bar container width." },
+      "barHeight":        { "value": "6",      "type": "dimension", "description": "Figma — Progress Bar track height." },
+      "barRadius":        { "value": "999",    "type": "dimension", "description": "Figma --Full (999) — Progress Bar track / fill radius." },
+      "ringViewBox":      { "value": "48",     "type": "dimension", "description": "Figma — Progress Circle viewBox (48×48)." },
+      "ringRadius":       { "value": "20.64",  "type": "dimension", "description": "Figma — Progress Circle stroke centre radius ((outer 24 + inner 17.28) / 2)." },
+      "ringStroke":       { "value": "6.72",   "type": "dimension", "description": "Figma — Progress Circle stroke width (outer 24 − inner 17.28)." },
+      "hybridNumberSize": { "value": "10",     "type": "dimension", "description": "Figma TypeScale/Overline-sm/Size (10) — Hybrid Circle centre number." },
+      "gap":              { "value": "8",      "type": "dimension", "description": "Figma --xs (8) — gap between visual and footnote label (most types)." },
+      "gapPercentage":    { "value": "20",     "type": "dimension", "description": "Figma --md-20 (20) — gap between number and footnote in Percentage Indicator." }
+    },
+    "color": {
+      "active":    { "value": "{color.brand.primary.600}",            "type": "color", "description": "Figma Brand/Content/Default & Brand/Surface/Base — active spoke / arc / fill / number." },
+      "track":     { "value": "{color.brand.primary.150}",            "type": "color", "description": "Figma Brand/Surface/Soft — inactive spinner spokes / dots / ring track." },
+      "ringTrack": { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Soft — Progress Bar & Progress Circle track." },
+      "text":      { "value": "#2a2a2a",            "type": "color", "description": "Figma Neutrals/Content/Primary — footnote label & Hybrid Circle number." },
+      "eyebrow":   { "value": "{color.brand.primary.475}",            "type": "color", "description": "Figma Brand/Content/Subtle (#3582ff, 3.63:1 on white), darkened one ramp step to 4.51:1 — Text Loader 'Please Wait' eyebrow. Dark keeps #3582ff." }
+    },
+    "motion": {
+      "spinDuration":      { "value": "1s",   "type": "other", "description": "Spinner v1/v2/v3 full rotation period." },
+      "hourglassDuration": { "value": "2.5s", "type": "other", "description": "Animated Icon flip cycle." },
+      "pulseDuration":     { "value": "1.6s", "type": "other", "description": "Text Loader opacity pulse cycle." },
+      "valueTransition":   { "value": "0.3s", "type": "other", "description": "Determinate value change easing (bar width / ring offset)." }
+    }
+  }
+}

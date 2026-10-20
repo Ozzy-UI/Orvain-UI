@@ -1,0 +1,45 @@
+{
+  "colorInputType": {
+    "geometry": {
+      "width":         { "value": "326", "type": "number", "description": "Figma — component fixed width (326px)" },
+      "gap":           { "value": "8",   "type": "number", "description": "Figma xs — gap between trigger and field" },
+      "triggerHeight": { "value": "40",  "type": "number", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — trigger height" },
+      "triggerRadius": { "value": "8",   "type": "number", "description": "Figma xs-8 — trigger corner radius" },
+      "triggerBorder": { "value": "1",   "type": "number", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — trigger border width" },
+      "triggerPadX":   { "value": "12",  "type": "number", "description": "Figma Button/Scale-Primary+Secondary/H-Padding — trigger inline padding" },
+      "triggerGap":    { "value": "4",   "type": "number", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing — label↔chevron gap" },
+      "chevronSize":   { "value": "14",  "type": "number", "description": "Figma Button/Icon/Icon Size — chevron-down glyph size" },
+      "fieldHeight":   { "value": "40",  "type": "number", "description": "Figma TextField/FixedHeight-Field — input field height" },
+      "fieldRadius":   { "value": "8",   "type": "number", "description": "Figma TextField/Radius Default — input field corner radius" },
+      "fieldPadLeft":  { "value": "10",  "type": "number", "description": "Figma TextField/Left Padding-Field — input left padding" },
+      "fieldPadRight": { "value": "6",   "type": "number", "description": "Figma TextField/Right Padding-Field — input right padding" },
+      "fieldPadY":     { "value": "6",   "type": "number", "description": "Figma TextField/Right Padding-Field — input block padding" },
+      "fieldGap":      { "value": "8",   "type": "number", "description": "Figma TextField/Content Spacing-Field — input content spacing" }
+    },
+    "color": {
+      "triggerText":     { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — trigger label + chevron" },
+      "triggerBorder":   { "value": "#e1e1e1",          "type": "color", "description": "Figma Neutrals/Border/Default — trigger border" },
+      "triggerSurface":  { "value": "transparent",      "type": "color", "description": "Figma — trigger has no fill (transparent over page)" },
+      "fieldSurface":    { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 (#0707070a) — input field fill" },
+      "fieldText":       { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — input value text" },
+      "placeholder":     { "value": "#8f8f8f",          "type": "color", "description": "Figma Neutrals/Content/Muted — input placeholder (a11y addition)" },
+      "hoverWash":       { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — trigger hover wash (role-implied)" },
+      "pressedWash":     { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Light x3 — trigger pressed wash (role-implied)" },
+      "focusRing":       { "value": "rgba(7,7,7,0.2)",  "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" },
+      "focusBorder":     { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — focused border (a11y addition)" },
+      "disabledSurface": { "value": "#f2f2f2",          "type": "color", "description": "Figma Neutrals/Surface/Subtle — disabled field fill (role-implied)" },
+      "disabledContent": { "value": "#cbcbcb",          "type": "color", "description": "Figma Neutrals/Content/Disabled — disabled text + chevron (role-implied)" },
+      "disabledBorder":  { "value": "#e1e1e1",          "type": "color", "description": "Figma Neutrals/Border/Default — disabled trigger border (role-implied)" },
+      "listSurface":     { "value": "#ffffff",          "type": "color", "description": "Figma Neutrals/Surface/Clear — format dropdown surface" },
+      "listBorder":      { "value": "#e1e1e1",          "type": "color", "description": "Figma Neutrals/Border/Default — format dropdown border" }
+    },
+    "typography": {
+      "labelSize":          { "value": "12",  "type": "number", "description": "Figma Button/Typography/Font Size — trigger label size" },
+      "labelWeight":        { "value": "{button.typography.fontWeight}", "type": "number", "description": "Button label weight (button.typography.fontWeight)" },
+      "valueSize":          { "value": "14",  "type": "number", "description": "Figma TypeScale/Label-md-Medium/Size — input value size" },
+      "valueWeight":        { "value": "500", "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight — input value weight" },
+      "valueLineHeight":    { "value": "1.4", "type": "number", "description": "Figma Label/Medium Medium — input value line height" },
+      "valueLetterSpacing": { "value": "-0.21", "type": "number", "description": "Figma Label/Medium Medium (-1.5%) — input value letter spacing in px @14" }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+/* ============================================================
+   ColorSpectrum — CSS Module
+   Sourced from Figma "Color Spectrum [1.0]" (node 4939:9765).
+
+   Border (2): No (borderless) · Yes (1.2px subtle border).
+
+   Composition
+   - .root      → 232×232 field. Saturation = a 135° white→hue gradient over a
+                  flat hue fill. The hue (`--cmp-spectrum`) and thumb fill
+                  (`--cmp-handle-fill`) are prop-overridable custom properties;
+                  the thumb position is driven by `--cmp-x` / `--cmp-y` (0..1).
+   - .overlay   → bottom-anchored 148px black→transparent gradient (brightness).
+   - .handle    → 16px white-ringed disc, centred on (`--cmp-x`,`--cmp-y`).
+
+   Role-implied behaviour (no Figma variant): the root is a `role="slider"`;
+   `:focus-visible` paints the system focus ring (Figma has no focus/disabled
+   state). `.hsv` (set by the `hue` prop) swaps the static drawing for a live
+   HSV plane.
+   ============================================================ */
+
+.root {
+  /* Geometry. */
+  --cmp-size: 232px; /* colorSpectrum.geometry.size */
+  --cmp-radius: 16px; /* colorSpectrum.geometry.radius — Figma md */
+  --cmp-border-width: 1.2px; /* colorSpectrum.geometry.border */
+  --cmp-overlay-height: 148px; /* colorSpectrum.geometry.overlayHeight */
+  --cmp-handle-size: 16px; /* colorSpectrum.geometry.handleSize */
+  --cmp-handle-ring: 2px; /* colorSpectrum.geometry.handleRing */
+
+  /* Colour. */
+  --cmp-spectrum: #005cf8; /* colorSpectrum.color.base — Brand/Surface/Base */
+  --cmp-spectrum-white: #ffffff; /* colorSpectrum.color.white — Constants/White */
+  --cmp-overlay: #000000; /* colorSpectrum.color.overlay */
+  --cmp-border-color: #f2f2f2; /* colorSpectrum.color.border — Neutrals/Border/Subtle */
+  --cmp-handle-fill: #0042b7; /* colorSpectrum.color.handleFill — Brand/Surface/Strong */
+  --cmp-handle-ring-color: #ffffff; /* colorSpectrum.color.handleRing — Neutrals/Surface/Clear */
+  /* System focus colour — Figma's Neutrals/Border/Focused rgba(7,7,7,.2) is
+     1.6:1 on white and fails WCAG 1.4.11; #1a6ef8 is 4.5:1. */
+  --cmp-focus-ring: var(--orvain-color-brand-border-focused, #1a6ef8); /* colorSpectrum.color.focusRing */
+
+  /* Thumb position (fractions of the field) — Figma default: 200/232, 105/232. */
+  --cmp-x: 0.8620689655;
+  --cmp-y: 0.4525862069;
+
+  position: relative;
+  box-sizing: border-box;
+  width: var(--cmp-size);
+  height: var(--cmp-size);
+  flex-shrink: 0;
+  border-radius: var(--cmp-radius);
+  /* No overflow clipping: the handle may overhang the edge at 0% / 100%
+     instead of being cut to a quarter disc; the overlay rounds itself. */
+  /* 135° white→hue gradient (saturation) over a flat hue fill. */
+  background-image: linear-gradient(
+    135deg,
+    var(--cmp-spectrum-white) 0%, /* Constants/White */
+    var(--cmp-spectrum) 62.981% /* Brand/Surface/Base */
+  );
+  background-color: var(--cmp-spectrum);
+  touch-action: none; /* pointer drag owns the gesture */
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* `hue` prop set — a true HSV plane (white → pure hue left to right, black
+   rising from the bottom), so the pixel under the handle IS the value. The
+   static 135° drawing + overlay above is only a Figma sample. */
+.hsv {
+  background-color: transparent;
+  background-image:
+    linear-gradient(to top, #000000, transparent), /* value (brightness) */
+    linear-gradient(to right, #ffffff, hsl(var(--cmp-hue, 0) 100% 50%)); /* saturation */
+}
+
+.hsv .overlay {
+  display: none;
+}
+
+/* Border=Yes — 1.2px subtle outer border. */
+.bordered {
+  border: var(--cmp-border-width) solid var(--cmp-border-color);
+}
+
+/* Focus ring (a11y, role-implied — outline is not clipped by overflow). */
+.root:focus-visible {
+  outline: 2px solid var(--cmp-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Brightness overlay — black (bottom) → transparent (top). */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cmp-overlay-height);
+  background-image: linear-gradient(
+    to top,
+    var(--cmp-overlay) 0%, /* opaque black */
+    rgba(0, 0, 0, 0) 100% /* transparent */
+  );
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  pointer-events: none;
+}
+
+/* Selection thumb — white-ringed disc filled with the selected colour. */
+.handle {
+  position: absolute;
+  left: calc(var(--cmp-x) * 100%);
+  top: calc(var(--cmp-y) * 100%);
+  width: var(--cmp-handle-size);
+  height: var(--cmp-handle-size);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--cmp-handle-fill);
+  border: var(--cmp-handle-ring) solid var(--cmp-handle-ring-color);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Disabled (role-implied — no Figma variant). Non-interactive; colours unchanged. */
+.disabled {
+  cursor: not-allowed;
+}

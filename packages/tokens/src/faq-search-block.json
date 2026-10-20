@@ -1,0 +1,13 @@
+{
+  "faqSearchBlock": {
+    "color": {
+      "toggleSurfaceHover": { "value": "#e6e6e6", "type": "color", "description": "orvain.dev FAQ row hover — round +/− toggle fill" },
+      "toggleSurfacePressed": { "value": "#dcdcdc", "type": "color", "description": "orvain.dev FAQ row pressed — round +/− toggle fill" },
+      "clearHover": { "value": "rgba(255,255,255,0.22)", "type": "color", "description": "orvain.dev active topic tag — × circle hover wash on the brand fill" },
+      "clearPressed": { "value": "rgba(255,255,255,0.32)", "type": "color", "description": "orvain.dev active topic tag — × circle pressed wash on the brand fill" }
+    },
+    "geometry": {
+      "togglePressedScale": { "value": "0.9", "type": "number", "description": "orvain.dev FAQ row pressed — toggle shrinks to 90%" }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+/* ============================================================
+   TableHeaderCell — CSS Module
+   Sourced from Figma "Table Header Cell [1.0]" (node 4930:11299).
+
+   Axes:
+     - state:           default | disabled | empty
+     - borderDirection: none-tint | none | top | bottom |
+                        top-right | top-left | bottom-right |
+                        bottom-left | full
+
+   CSS architecture:
+     - `.root` declares geometry + colour custom properties; state
+       and tint blocks override only those properties.
+     - Border edges are driven by physical-edge data attributes
+       (`data-border-top/right/bottom/left`). Each bordered edge
+       turns on a 1px Neutrals/Border/Subtle stroke AND adds 1px of
+       padding on that edge — matching Figma's border-box layout
+       (the outer 256×38 footprint is preserved on every variant).
+
+   NOTE on Figma's variant naming: the source's "Top + Right"
+   variant renders top + LEFT strokes and "Top + Left" renders
+   top + RIGHT strokes (mirror-inverted labels in the Figma file;
+   the Row Cell set is named correctly). The component maps names
+   literally, like TableCell: 'top-right' = top + right. The
+   physical-edge classes below are the single source of truth for
+   which edge actually paints.
+
+   Semantics: rendered as <th scope="col"> inside <Table>. A
+   sortable column (sortDirection set) wraps label + icon in a
+   <button>; the cell carries aria-sort.
+
+   Specificity: state/tint classes mutate custom properties on
+   `.root` only; the physical-edge attribute selectors
+   (`.root[data-border-*]`) are 0-2-0 and intentionally win over
+   the base padding shorthand regardless of source order.
+   ============================================================ */
+
+.root {
+  /* Geometry (Figma). */
+  --cmp-width: 256px;          /* tableHeaderCell.geometry.width */
+  --cmp-height: 38px;          /* tableHeaderCell.geometry.height */
+  --cmp-pad-block: 8px;        /* tableHeaderCell.geometry.paddingBlock */
+  --cmp-pad-inline: 12px;      /* tableHeaderCell.geometry.paddingInline */
+  --cmp-gap: 10px;             /* tableHeaderCell.geometry.gap */
+  --cmp-border-w: 1px;         /* tableHeaderCell.geometry.borderWidth */
+
+  /* Colours (Figma defaults — Default state, no tint). */
+  --cmp-bg: transparent;
+  --cmp-border-color: var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  --cmp-content: var(--orvain-color-content-secondary);      /* Neutrals/Content/Secondary */
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cmp-gap);
+  inline-size: var(--cmp-width);
+  block-size: var(--cmp-height);
+  padding: var(--cmp-pad-block) var(--cmp-pad-inline);
+  border: 0 solid var(--cmp-border-color);
+  background: var(--cmp-bg);
+  /* <th> UA defaults (bold, centred). */
+  font-weight: 400;
+  text-align: start;
+}
+
+/* ── Border edges (physical) ─────────────────────────────────
+   Each active edge: 1px stroke + 1px extra padding on that edge. */
+.root[data-border-top] {
+  border-top-width: var(--cmp-border-w);
+  padding-top: calc(var(--cmp-pad-block) + var(--cmp-border-w));
+}
+.root[data-border-right] {
+  border-right-width: var(--cmp-border-w);
+  padding-right: calc(var(--cmp-pad-inline) + var(--cmp-border-w));
+}
+.root[data-border-bottom] {
+  border-bottom-width: var(--cmp-border-w);
+  padding-bottom: calc(var(--cmp-pad-block) + var(--cmp-border-w));
+}
+.root[data-border-left] {
+  border-left-width: var(--cmp-border-w);
+  padding-left: calc(var(--cmp-pad-inline) + var(--cmp-border-w));
+}
+
+/* ── Tint (None - Tint only) ─────────────────────────────────── */
+.tint {
+  --cmp-bg: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+}
+
+/* ── State: Disabled ─────────────────────────────────────────── */
+.disabled {
+  --cmp-content: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+}
+
+/* Disabled + tint: the tint shade switches to the disabled surface. */
+.disabled.tint {
+  --cmp-bg: var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
+}
+
+/* ── State: Empty ────────────────────────────────────────────── */
+.empty {
+  --cmp-width: 64px; /* tableHeaderCell.geometry.widthEmpty */
+}
+
+/* Names an empty (actions / select) column for assistive tech without drawing it. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Label group (text + sort glyph) ─────────────────────────── */
+.label {
+  flex: 1 0 0;
+  min-width: 0; /* Figma min-w-px — allow truncation */
+  display: flex;
+  align-items: center;
+  gap: 2px; /* tableHeaderCell.geometry.labelGap */
+  color: var(--cmp-content);
+}
+
+/* Label alignment (numeric columns). */
+.root[data-align='end'] .label,
+.root[data-align='end'] .sortButton {
+  justify-content: flex-end;
+}
+.root[data-align='center'] .label,
+.root[data-align='center'] .sortButton {
+  justify-content: center;
+}
+
+/* Sortable column: label + icon become one button (visual unchanged). */
+.sortButton {
+  display: flex;
+  align-items: center;
+  gap: 2px; /* tableHeaderCell.geometry.labelGap */
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.sortButton:disabled {
+  cursor: default;
+}
+
+/* Hover / pressed feedback (same tokens as the toolbar tab hover). */
+.sortButton:hover:not(:disabled) {
+  color: var(--orvain-color-content-primary);
+}
+.sortButton:active:not(:disabled) {
+  color: var(--orvain-color-content-inverse);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+.sortButton:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--orvain-color-focus-ring); /* focus ring */
+  outline-offset: 2px;
+}
+
+/* Long labels truncate at the cell edge instead of running into the next
+   column (Figma defines nowrap only; ellipsis is the code-side guard). */
+.labelText {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-md-Regular/Font */
+  font-size: 14px;        /* TypeScale/Label-md-Regular/Size */
+  font-weight: 400;       /* TypeScale/Label-md-Regular/Weight */
+  line-height: 1.4;       /* Figma line-height */
+  letter-spacing: -0.154px; /* Figma -1.1% of 14 */
+  white-space: nowrap;
+  color: inherit;
+}
+
+.sortIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px; /* tableHeaderCell.geometry.sortIconSize — Button/Icon/Icon Size */
+  block-size: 16px;
+  color: inherit; /* drives the Icon glyph via currentColor */
+  line-height: 0;
+}
+
+/* 24px-tall hit area around the 20px sort button (WCAG 2.5.8),
+   invisible, so the header looks the same. */
+.sortButton {
+  position: relative;
+}
+
+.sortButton::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sortButton {
+    transition: none;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "altSignIn": {
+    "geometry": {
+      "buttonHeight":   { "value": "52",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — button height (and icon-only square size)" },
+      "radius":         { "value": "16",  "type": "dimension", "description": "Figma Button/Radius/Radius-Box — button corner radius" },
+      "hPadding":       { "value": "20",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/H-Padding — labelled button inline padding" },
+      "contentSpacing": { "value": "8",   "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Content Spacing — gap between logo and label" },
+      "groupGap":       { "value": "12",  "type": "dimension", "description": "Figma sm — gap between buttons in the group" },
+      "borderWidth":    { "value": "1.5", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — flat border width and raised ring spread" },
+      "iconHeight":     { "value": "24",  "type": "dimension", "description": "Figma Button/Icon/Icon Size — brand logo height" },
+      "fontSize":       { "value": "15",  "type": "dimension", "description": "Figma Button/Typography/Font Size — label font size" }
+    },
+    "color": {
+      "label":           { "value": "#6d6d6d",          "type": "color",     "description": "Figma Neutrals/Content/Secondary — resting label color" },
+      "labelEngaged":    { "value": "#2a2a2a",          "type": "color",     "description": "Figma Neutrals/Content/Primary — label color on hover/pressed" },
+      "flatBorder":      { "value": "#f2f2f2",          "type": "color",     "description": "Figma Neutrals/Border/Subtle — flat (Shadow=No) button border" },
+      "raisedSurface":   { "value": "#ffffff",          "type": "color",     "description": "Figma Neutrals/Surface/Clear — raised (Shadow=Yes) button fill" },
+      "raisedRing":      { "value": "#e1e1e1",          "type": "color",     "description": "Figma Neutrals/Border/Default — raised button drop-shadow ring (Skeuomorphic Button Effects/Neutral-Secondary-Default)" },
+      "overlayHover":    { "value": "rgba(7,7,7,0.04)", "type": "color",     "description": "Figma Neutrals/Overlays/Light — role-implied hover overlay" },
+      "overlayPressed":  { "value": "rgba(7,7,7,0.08)", "type": "color",     "description": "Figma Neutrals/Overlays/Light x2 — role-implied pressed overlay" },
+      "focusRing":       { "value": "{button.skeuomorphic.focusRing.neutral}",  "type": "color",     "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." },
+      "disabledSurface": { "value": "#f2f2f2",          "type": "color",     "description": "Figma Neutrals/Surface/Disabled — disabled button fill" },
+      "disabledContent": { "value": "#cbcbcb",          "type": "color",     "description": "Figma Neutrals/Content/Disabled — disabled label color" }
+    },
+    "shadow": {
+      "raised":  { "value": "0 0 0 1.5px #e1e1e1", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Neutral-Secondary-Default — DROP_SHADOW (0,0) blur 0 spread 1.5 Neutrals/Border/Default" },
+      "focusHalo": { "value": "0 0 0 3px #ffffff, 0 0 0 6px {button.skeuomorphic.focusRing.neutral}", "type": "boxShadow", "description": "Additive focus stack — 3px white gap + 3px neutral button ring" }
+    }
+  }
+}

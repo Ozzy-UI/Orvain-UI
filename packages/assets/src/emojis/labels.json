@@ -1,0 +1,29 @@
+{
+  "angry": {
+    "label": "Angry face"
+  },
+  "frowning": {
+    "label": "Frowning face"
+  },
+  "grinning": {
+    "label": "Grinning face"
+  },
+  "grinning-smiling-eyes": {
+    "label": "Grinning face with smiling eyes"
+  },
+  "neutral": {
+    "label": "Neutral face"
+  },
+  "red-heart": {
+    "label": "Red heart"
+  },
+  "slightly-frowning": {
+    "label": "Slightly frowning face"
+  },
+  "slightly-smiling": {
+    "label": "Slightly smiling face"
+  },
+  "smiling": {
+    "label": "Smiling face"
+  }
+}

@@ -1,0 +1,332 @@
+{
+    "activityFeedItem": {
+        "geometry": {
+            "width": {
+                "value": "524",
+                "type": "dimension",
+                "description": "Figma — reference width; the item stretches to 100% of its container."
+            },
+            "radius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — outer corner radius."
+            },
+            "padding": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — outer padding (all sides)."
+            },
+            "gap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — gap between avatar / content / actions."
+            },
+            "avatarSize": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma Avatar [1.0] size 40 (Avatar size=md)."
+            },
+            "contentGapButton": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — content gap between text block and action buttons (Type=Button)."
+            },
+            "contentGapMedia": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — content gap between text block and file/message (Type=File/Message)."
+            },
+            "textGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — gap between title and meta row."
+            },
+            "metaGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — gap between time / separator / description group."
+            },
+            "metaIconGap": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — gap between the meta icon and the description text."
+            },
+            "metaIconSize": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma — optional meta (logo) icon slot."
+            },
+            "separatorWidth": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — fixed width of the centred bullet separator."
+            },
+            "kebabSize": {
+                "value": "28",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Tetiary/Fixed Height Icon Only — more-action button box."
+            },
+            "kebabRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — more-action button radius."
+            },
+            "kebabIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — more-action dots glyph."
+            },
+            "actionsPadding": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — padding around the more-action button (Actions wrapper)."
+            },
+            "buttonGap": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma — gap between the two action buttons (Type=Button)."
+            },
+            "buttonHeight": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — action button height."
+            },
+            "buttonRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --radius-8 — action button radius."
+            },
+            "buttonPaddingInline": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/H-Padding — action button inline padding."
+            },
+            "buttonContentGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Content Spacing — action button gap."
+            },
+            "chipRadius": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — file chip radius (was 8)."
+            },
+            "chipPadding": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma — file chip block padding (8px)."
+            },
+            "chipPaddingInline": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — file chip inline padding (12px)."
+            },
+            "chipGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xs — gap between file chip icon and text."
+            },
+            "chipIconSize": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma — file chip attachment icon."
+            },
+            "chipTextGap": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Figma — gap between file name and file size."
+            },
+            "bubblePaddingInline": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — message bubble inline padding."
+            },
+            "bubblePaddingBlock": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs2 — message bubble block padding."
+            },
+            "bubbleRadiusLarge": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — message bubble radius (all corners)."
+            },
+            "bubbleRadiusSmall": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Deprecated: Figma draws a uniform 12px bubble radius; kept equal to bubbleRadiusLarge."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — 1px stroke on avatar / file chip / message bubble / secondary button."
+            }
+        },
+        "color": {
+            "surface": {
+                "value": "{color.surface.light}",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — Default item surface."
+            },
+            "surfaceHover": {
+                "value": "{color.overlay.lightX2}",
+                "type": "color",
+                "description": "Figma Neutrals/Overlays/Light x2 — Hover item surface overlay."
+            },
+            "border": {
+                "value": "{color.border.default}",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — file chip / message bubble / secondary button stroke."
+            },
+            "title": {
+                "value": "{color.content.primary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — title, file name, message text."
+            },
+            "meta": {
+                "value": "{color.content.mutedOnFill}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — timestamp, separator, file size."
+            },
+            "description": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — description text."
+            },
+            "fileIcon": {
+                "value": "{color.content.subtle}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — file chip attachment icon (Icons/attachment stroke)."
+            },
+            "buttonSecondaryBg": {
+                "value": "{color.surface.light}",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — secondary action button surface."
+            },
+            "buttonSecondaryText": {
+                "value": "{color.content.secondary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — secondary action button label."
+            },
+            "buttonPrimaryBg": {
+                "value": "{color.brand.surface.base}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Default — primary action button surface + ring."
+            },
+            "buttonPrimaryText": {
+                "value": "{color.brand.content.onSolid}",
+                "type": "color",
+                "description": "Figma Brand/Primary/Content — primary action button label."
+            },
+            "kebabHover": {
+                "value": "{color.overlay.light}",
+                "type": "color",
+                "description": "Figma tertiary neutral hover — more-action button hover surface."
+            },
+            "kebab": {
+                "value": "{color.content.primary}",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — more-action (Icons/more-vertical) glyph."
+            }
+        },
+        "shadow": {
+            "soft": {
+                "value": "{shadow.light}",
+                "type": "shadow",
+                "description": "Figma Normal Shadows/Light — file chip + message bubble drop shadow (name kept for compatibility; was Normal Shadows/Soft)."
+            },
+            "buttonSecondary": {
+                "value": "0 0 0 1px #e1e1e1",
+                "type": "shadow",
+                "description": "Figma Skeuomorphic Button Effects/Neutral - Secondary - Default — 1px ring."
+            },
+            "buttonPrimary": {
+                "value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.primary.600}, 0 1.5px 3px rgba(7, 7, 7, 0.08), 0 4px 4px rgba(7, 7, 7, 0.06), 0 12px 6px rgba(7, 7, 7, 0.04), 0 16px 8px rgba(7, 7, 7, 0.02)",
+                "type": "shadow",
+                "description": "Figma Skeuomorphic Button Effects/Brand - Default — inner highlight + brand ring + 4-stop drop stack."
+            }
+        },
+        "typography": {
+            "fontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma Font Family/Primary."
+            },
+            "titleSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size — title / file name."
+            },
+            "titleWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Medium Medium."
+            },
+            "titleTracking": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma title letter-spacing (-1.5%)."
+            },
+            "timeSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Regular/Size — timestamp."
+            },
+            "timeWeight": {
+                "value": "400",
+                "type": "fontWeight",
+                "description": "Figma Label/Small Regular."
+            },
+            "separatorWeight": {
+                "value": "700",
+                "type": "fontWeight",
+                "description": "Figma Label/Medium SemiBold — bullet separator."
+            },
+            "descriptionSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-sm-Medium/Size — description / file size."
+            },
+            "descriptionWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma Label/Small Medium."
+            },
+            "messageSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Body-sm/Size — message bubble text."
+            },
+            "messageWeight": {
+                "value": "400",
+                "type": "fontWeight",
+                "description": "Figma Body/Small."
+            },
+            "messageTracking": {
+                "value": "-0.084",
+                "type": "dimension",
+                "description": "Figma message letter-spacing (-0.6%)."
+            },
+            "buttonSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma Button/Typography/Font Size — action button label."
+            },
+            "buttonWeight": {
+                "value": "{button.typography.fontWeight}",
+                "type": "fontWeight",
+                "description": "Button label weight (button.typography.fontWeight)"
+            },
+            "lineHeightTight": {
+                "value": "1.4",
+                "type": "dimension",
+                "description": "Figma Label/Medium lineHeight — title / file name / message."
+            },
+            "lineHeightLoose": {
+                "value": "1.5",
+                "type": "dimension",
+                "description": "Figma Label/Small lineHeight — timestamp / description / button."
+            }
+        }
+    }
+}

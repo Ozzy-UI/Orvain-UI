@@ -1,0 +1,42 @@
+{
+  "divider": {
+    "geometry": {
+      "lineThickness":           { "value": "1",  "type": "dimension", "description": "Figma — 1px stroke on every separator SVG" },
+      "gap":                     { "value": "12", "type": "dimension", "description": "Figma --sm (12) — gap between line segments and inline content" },
+      "leftLabelPaddingInline":  { "value": "8",  "type": "dimension", "description": "Figma --xs (8) — Left Label / Left Or px" },
+      "leftLabelPaddingBlock":   { "value": "2",  "type": "dimension", "description": "Figma — Left Label / Left Or py" },
+      "solidTextPaddingInline":  { "value": "16", "type": "dimension", "description": "Figma --md (16) — Solid Text Divider px" },
+      "solidTextPaddingBlock":   { "value": "4",  "type": "dimension", "description": "Figma --xxs (4) — Solid Text Divider py" },
+      "orbSize":                 { "value": "12", "type": "dimension", "description": "Figma — orb box size (12px); the 1px stroke renders outside the box" },
+      "orbBorderWidth":          { "value": "1",  "type": "dimension", "description": "Figma — 1px stroke on the orb circle" },
+      "dashLength":              { "value": "2",  "type": "dimension", "description": "Figma stroke-dasharray=2 2 — dash segment length" },
+      "dashGap":                 { "value": "2",  "type": "dimension", "description": "Figma stroke-dasharray=2 2 — gap between dashes" }
+    },
+    "color": {
+      "line":       { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — section/centerLabel/orb/leftLabel/solidText line" },
+      "label":      { "value": "#6d6d6d",         "type": "color", "description": "Neutrals/Content/Secondary — Center Label text" },
+      "leftLabel":  { "value": "#8f8f8f",         "type": "color", "description": "Neutrals/Content/Muted — Left Label / Solid Text label" },
+      "solidBg":    { "value": "rgba(7,7,7,0.02)", "type": "color", "description": "Neutrals/Overlays/Light x3 — Solid Text Divider background" },
+      "orbFill":    { "value": "#ffffff",         "type": "color", "description": "Neutrals/Surface/Clear — orb fill" },
+      "orbStroke":  { "value": "#e1e1e1",         "type": "color", "description": "Neutrals/Border/Default — orb 1px stroke" }
+    },
+    "typography": {
+      "centerLabel": {
+        "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md-Medium/Font" },
+        "fontSize":      { "value": "14",   "type": "dimension", "description": "TypeScale/Label-md-Medium/Size" },
+        "fontWeight":    { "value": "500",  "type": "number", "description": "TypeScale/Label-md-Medium/Weight" },
+        "lineHeight":    { "value": "1.4",  "type": "number", "description": "Figma leading[1.4] for Center Label / Date Divider" },
+        "letterSpacing": { "value": "-0.21","type": "dimension", "description": "Figma tracking[-0.21px] (-1.5% of 14px)" },
+        "textTransform": { "value": "none", "type": "string", "description": "Sentence case: text renders as authored (design decision)" }
+      },
+      "leftLabel": {
+        "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Overline-md/Font" },
+        "fontSize":      { "value": "14",   "type": "dimension", "description": "TypeScale/Overline-md/Size" },
+        "fontWeight":    { "value": "500",  "type": "number", "description": "TypeScale/Overline-md/Weight" },
+        "lineHeight":    { "value": "1.5",  "type": "number", "description": "Figma leading[1.5] for Left Label / Solid Text" },
+        "letterSpacing": { "value": "0.21", "type": "dimension", "description": "Figma tracking[0.21px] (1.5% of 14px)" },
+        "textTransform": { "value": "uppercase", "type": "string", "description": "Figma uppercase on the label" }
+      }
+    }
+  }
+}

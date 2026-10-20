@@ -1,0 +1,113 @@
+{
+    "commentBase": {
+        "geometry": {
+            "width": {
+                "value": "683",
+                "type": "dimension",
+                "description": "Figma — reference content width; the thread stretches to 100% of its container."
+            },
+            "rootIndent": {
+                "value": "65",
+                "type": "dimension",
+                "description": "Figma pl-65 — left gutter that holds the parent comment's thread connector."
+            },
+            "threadGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — vertical gap between the parent comment and the reply thread."
+            },
+            "replyIndent": {
+                "value": "50",
+                "type": "dimension",
+                "description": "Figma pl-14 + 36px Lists column — extra left indent of each reply row."
+            },
+            "replyGap": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma --sm — vertical gap between reply rows."
+            },
+            "itemGap": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — gap between the comment body (feed item) and the trailing toggle."
+            },
+            "itemPadding": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs — feed-item / toggle inset within the comment row."
+            },
+            "connectorStroke": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — thread-connector border width."
+            },
+            "connectorRadius": {
+                "value": "16",
+                "type": "dimension",
+                "description": "Figma --md — thread-connector bottom-left corner radius."
+            },
+            "connectorLeft": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma left-4 — connector spine offset inside the Lists gutter."
+            },
+            "toggleSize": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Fixed Height — chat toggle button box."
+            },
+            "toggleRadius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma Button/Radius/Radius-Box — chat toggle button radius."
+            },
+            "toggleRing": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — skeuomorphic ring spread."
+            },
+            "chatGlyphWidth": {
+                "value": "20",
+                "type": "dimension",
+                "description": "Figma Button/Icon/Icon Size — chat-bubble glyph width."
+            },
+            "chatGlyphHeight": {
+                "value": "19",
+                "type": "dimension",
+                "description": "Figma — chat-bubble glyph height (20 × 17.3333/18.1667 viewBox ratio)."
+            }
+        },
+        "color": {
+            "connectorStroke": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — thread-connector stroke."
+            },
+            "toggleSurface": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Clear — chat toggle button face."
+            },
+            "toggleSurfaceHover": {
+                "value": "#fcfcfc",
+                "type": "color",
+                "description": "Figma Neutrals/Surface/Default — chat toggle button hover face."
+            },
+            "toggleRing": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Default — chat toggle skeuomorphic ring."
+            },
+            "toggleIcon": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — chat toggle glyph."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Brand/Border/Focused, darkened for 3:1 contrast (focus ring, docs/design-decisions.md) — chat toggle focus ring."
+            }
+        }
+    }
+}

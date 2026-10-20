@@ -1,0 +1,43 @@
+{
+  "iconTile": {
+    "surface": {
+      "stroke": { "value": "{color.surface.light}", "type": "color", "description": "Figma Key Icons [1.0] (5270:926) Style=Stroke — Neutrals/Surface/Clear (#ffffff)." },
+      "gray": { "value": "{color.surface.disabled}", "type": "color", "description": "Style=Lighter, Intent=Gray — Neutrals/Surface/Disabled (#f2f2f2)." },
+      "brand": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Style=Lighter, Intent=Brand — Brand/Surface/Clear (#ebf2ff)." },
+      "orange": { "value": "{color.interaction.hover.warningSecondary}", "type": "color", "description": "Style=Lighter, Intent=Orange — Warning/Surface/Soft (#ffefdf)." },
+      "red": { "value": "{color.error.surface.clear}", "type": "color", "description": "Style=Lighter, Intent=Red — Error/Surface/Clear (#fef4f6)." },
+      "green": { "value": "{color.interaction.hover.successSecondary}", "type": "color", "description": "Style=Lighter, Intent=Green — Success/Surface/Soft (#e2fcdc)." },
+      "yellow": { "value": "{color.warning.surface.clear}", "type": "color", "description": "Style=Lighter, Intent=Yellow — Warning/Surface/Clear (#fffaf5)." }
+    },
+    "icon": {
+      "gray": { "value": "{color.content.primary}", "type": "color", "description": "Intent=Gray glyph — Neutrals/Content/Primary (#2a2a2a)." },
+      "brand": { "value": "{color.brand.content.default}", "type": "color", "description": "Intent=Brand glyph — Brand/Content/Default (#005cf8)." },
+      "orange": { "value": "{color.warning.surface.base}", "type": "color", "description": "Intent=Orange glyph — Warning/Content/Subtle (#ff9000)." },
+      "red": { "value": "{color.error.border.focused}", "type": "color", "description": "Intent=Red glyph — Figma Error/Content/Default (#ec0d33); decorative glyph, so the text-contrast-darkened semantic token is not used." },
+      "green": { "value": "{color.success.border.focused}", "type": "color", "description": "Intent=Green glyph — Figma Success/Content/Default (#229a14); decorative glyph, so the text-contrast-darkened semantic token is not used." },
+      "yellow": { "value": "{color.primitive.orange.900}", "type": "color", "description": "Intent=Yellow glyph — Warning/Border/Dark (#7a4400)." }
+    },
+    "border": {
+      "stroke": { "value": "{color.border.subtle}", "type": "color", "description": "Style=Stroke 1px border — Neutrals/Border/Subtle (#f2f2f2)." }
+    },
+    "shadow": {
+      "stroke": { "value": "{shadow.light}", "type": "shadow", "description": "Style=Stroke — Figma Normal Shadows/Light (both stops). Lighter has no effect." },
+      "fancy": { "value": "0 16px 8px color-mix(in srgb, {color.elevation.shadow} 2%, transparent), 0 12px 6px color-mix(in srgb, {color.elevation.shadow} 4%, transparent), 0 4px 4px color-mix(in srgb, {color.elevation.shadow} 6%, transparent), 0 1.5px 3px color-mix(in srgb, {color.elevation.shadow} 8%, transparent)", "type": "shadow", "description": "Context Menu Icon Container Visual=Fancy / Mega Menu Icon Container Style=Solid + Shadow — the four drops of Skeuomorphic Button Effects/* - Default. The 0.8px intent ring and the inner highlight are added in IconTile.module.css." },
+      "highlight": { "value": "inset 0 1px 2px color-mix(in srgb, {color.elevation.highlight} 12%, transparent)", "type": "shadow", "description": "Skeuomorphic Button Effects inner highlight (#FFFFFF1F, 0 1 2) — Fancy." },
+      "whiteFill": { "value": "0 1px 2px color-mix(in srgb, {color.elevation.shadow-black} 3%, transparent)", "type": "shadow", "description": "Mega Menu Icon Container Style=White Fill + Shadow (first stop of Normal Shadows/Light)." }
+    },
+    "neutral": {
+      "icon": { "value": "{color.content.subtle}", "type": "color", "description": "Mega Menu Icon Container (7322:61157) Colors=Grey/Neutrals glyph — Figma Neutrals/Content/Muted. Literal on purpose: the semantic content.muted token was darkened for text; this is a decorative glyph (known #8F8F8F contrast issue)." }
+    },
+    "lineSoft": {
+      "brand": { "value": "{color.brand.primary.300}", "type": "color", "description": "Brand Outline Line stroke — Figma Brand/Border/Focused #87b3ff (decorative, not a focus ring)." },
+      "success": { "value": "{color.primitive.green.400}", "type": "color", "description": "Success Outline Line stroke (#acf79e)." },
+      "warning": { "value": "{color.primitive.orange.400}", "type": "color", "description": "Warning Outline Line stroke (#ffd19f)." },
+      "error": { "value": "{color.primitive.red.400}", "type": "color", "description": "Error Outline Line stroke (#f8a3b3)." }
+    },
+    "purple": {
+      "icon": { "value": "{color.primitive.purple.600}", "type": "color", "description": "🟣 Brand/Surface/Base #9b49dd — calendar purple glyph." },
+      "tint": { "value": "{color.primitive.purple.50}", "type": "color", "description": "🟣 Brand/Surface/Clear #eae7ed — calendar purple tint." }
+    }
+  }
+}

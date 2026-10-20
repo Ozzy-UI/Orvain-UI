@@ -1,0 +1,364 @@
+{
+    "comboboxV3": {
+        "geometry": {
+            "rootGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "headerGap": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "containerRadius": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "containerBorder": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "containerPad": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "sectionGap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "fieldsGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "chevronIcon": {
+                "value": "18",
+                "type": "dimension"
+            },
+            "tagRadius": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "tagBorder": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "tagPadXFlat": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "tagPadXSkeuo": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "tagPadY": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "tagGapFlat": {
+                "value": "2",
+                "type": "dimension"
+            },
+            "tagGapSkeuo": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "tagIcon": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "tagDismissFlat": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "tagDismissSkeuo": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "countSize": {
+                "value": "26",
+                "type": "dimension"
+            },
+            "countRadius": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "searchHeight": {
+                "value": "48",
+                "type": "dimension"
+            },
+            "searchRadius": {
+                "value": "256",
+                "type": "dimension"
+            },
+            "searchBorder": {
+                "value": "1",
+                "type": "dimension"
+            },
+            "searchPadX": {
+                "value": "18",
+                "type": "dimension"
+            },
+            "searchPadY": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "searchGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "searchIcon": {
+                "value": "18",
+                "type": "dimension"
+            },
+            "menuPadX": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "menuGap": {
+                "value": "16",
+                "type": "dimension"
+            },
+            "optionWidth": {
+                "value": "159",
+                "type": "dimension"
+            },
+            "optionGap": {
+                "value": "8",
+                "type": "dimension"
+            },
+            "checkboxSize": {
+                "value": "20",
+                "type": "dimension"
+            },
+            "checkboxRadius": {
+                "value": "4",
+                "type": "dimension"
+            },
+            "footerGap": {
+                "value": "6",
+                "type": "dimension"
+            },
+            "footerIcon": {
+                "value": "16",
+                "type": "dimension"
+            }
+        },
+        "color": {
+            "headerLabel": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "containerBg": {
+                "value": "#f2f2f2",
+                "type": "color"
+            },
+            "containerBorder": {
+                "value": "#e1e1e1",
+                "type": "color"
+            },
+            "placeholder": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "chevron": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "tagBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "tagBorder": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "tagLabel": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "tagDismiss": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "tagIcon": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "countBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "countText": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "ellipsis": {
+                "value": "#6d6d6d",
+                "type": "color"
+            },
+            "searchBg": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "searchBorder": {
+                "value": "#e1e1e1",
+                "type": "color"
+            },
+            "searchText": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "searchPlaceholder": {
+                "value": "#8f8f8f",
+                "type": "color"
+            },
+            "searchIcon": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "optionLabel": {
+                "value": "#2a2a2a",
+                "type": "color"
+            },
+            "checkboxCheckedBg": {
+                "value": "{color.brand.primary.600}",
+                "type": "color"
+            },
+            "checkboxUncheckedBg": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "checkboxUncheckedBorder": {
+                "value": "#e1e1e1",
+                "type": "color"
+            },
+            "checkboxTick": {
+                "value": "#ffffff",
+                "type": "color"
+            },
+            "footerText": {
+                "value": "#6d6d6d",
+                "type": "color"
+            },
+            "footerIcon": {
+                "value": "#6d6d6d",
+                "type": "color"
+            },
+            "disabledText": {
+                "value": "#cbcbcb",
+                "type": "color"
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color"
+            }
+        },
+        "shadow": {
+            "container": {
+                "value": "0 2px 4px rgba(7,7,7,0.06)",
+                "type": "boxShadow"
+            },
+            "search": {
+                "value": "0 1px 2px rgba(0,0,0,0.04)",
+                "type": "boxShadow"
+            },
+            "tagSkeuo": {
+                "value": "0 16px 8px rgba(7,7,7,0.02), 0 12px 6px rgba(7,7,7,0.04), 0 4px 4px rgba(7,7,7,0.06), 0 1.5px 3px rgba(7,7,7,0.08), 0 0 0 0.8px {color.brand.primary.600}, inset 0 1px 2px rgba(255,255,255,0.12)",
+                "type": "boxShadow"
+            }
+        },
+        "typography": {
+            "headerSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "headerWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "headerTracking": {
+                "value": "-0.21",
+                "type": "dimension"
+            },
+            "placeholderSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "placeholderWeight": {
+                "value": "400",
+                "type": "number"
+            },
+            "placeholderTracking": {
+                "value": "-0.154",
+                "type": "dimension"
+            },
+            "tagLabelSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "tagLabelWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "tagLineHeight": {
+                "value": "1.5",
+                "type": "number"
+            },
+            "countSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "ellipsisSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "ellipsisWeight": {
+                "value": "700",
+                "type": "number"
+            },
+            "searchSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "searchWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "searchTracking": {
+                "value": "-0.21",
+                "type": "dimension"
+            },
+            "optionLabelSize": {
+                "value": "14",
+                "type": "dimension"
+            },
+            "optionLabelWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "optionTracking": {
+                "value": "-0.21",
+                "type": "dimension"
+            },
+            "footerSize": {
+                "value": "12",
+                "type": "dimension"
+            },
+            "footerWeight": {
+                "value": "500",
+                "type": "number"
+            },
+            "lineHeight": {
+                "value": "1.4",
+                "type": "number"
+            },
+            "fontFamily": {
+                "value": "'Satoshi', system-ui, sans-serif",
+                "type": "string"
+            }
+        },
+        "description": {
+            "value": "Combobox [v3] — Figma node 7184:19805. A multi-select combobox composed as: a Field Header Label, a subtle-grey rounded container (radius 16) holding the trigger field (selected options as brand-blue Tag chips — flat OR skeuomorphic per the Shadow axis — plus an overflow ellipsis + brand count badge + a Flat Arrow chevron), a white pill Search field (radius 256), and a two-column Checkbox Label [1.0] listbox; with an optional Footer Hint row. The State (Empty/Filled) + Interaction (Default/Opened/Search) axes are RUNTIME (selection + open + search-focus); Shadow and footerContent are props.",
+            "type": "string"
+        }
+    }
+}

@@ -1,0 +1,118 @@
+{
+  "uploadedFile": {
+    "geometry": {
+      "boxBorderWidth":   { "value": "1",  "type": "dimension", "description": "Figma Border/md — 1px solid box border (Outline+Fill / Fancy styles)." },
+      "boxRadiusLarge":   { "value": "16", "type": "dimension", "description": "Figma — outer container border-radius for Size=Large." },
+      "boxRadiusMedium":  { "value": "14", "type": "dimension", "description": "Figma — outer container border-radius for Size=Medium." },
+      "boxRadiusSmall":   { "value": "12", "type": "dimension", "description": "Figma — outer container border-radius for Size=Small." },
+
+      "paddingBlockLarge":   { "value": "12", "type": "dimension", "description": "Figma — Outline+Fill/Fancy padding-block for Size=Large." },
+      "paddingBlockMedium":  { "value": "10", "type": "dimension", "description": "Figma — Outline+Fill/Fancy padding-block for Size=Medium." },
+      "paddingBlockSmall":   { "value": "8",  "type": "dimension", "description": "Figma — Outline+Fill/Fancy padding-block for Size=Small." },
+      "paddingInlineLarge":  { "value": "16", "type": "dimension", "description": "Figma --md (16) — Outline+Fill/Fancy padding-inline for Size=Large." },
+      "paddingInlineMedium": { "value": "14", "type": "dimension", "description": "Figma — Outline+Fill/Fancy padding-inline for Size=Medium." },
+      "paddingInlineSmall":  { "value": "12", "type": "dimension", "description": "Figma --sm (12) — Outline+Fill/Fancy padding-inline for Size=Small." },
+
+      "rowGapLarge":     { "value": "16", "type": "dimension", "description": "Figma --md (16) — gap between content column and actions for Size=Large." },
+      "rowGapMedium":    { "value": "12", "type": "dimension", "description": "Figma — gap between content column and actions for Size=Medium." },
+      "rowGapSmall":     { "value": "10", "type": "dimension", "description": "Figma — gap between content column and actions for Size=Small." },
+      "contentGapLarge": { "value": "12", "type": "dimension", "description": "Figma — gap between file icon and text column for Size=Large." },
+      "contentGapMedium":{ "value": "10", "type": "dimension", "description": "Figma — gap between file icon and text column for Size=Medium." },
+      "contentGapSmall": { "value": "8",  "type": "dimension", "description": "Figma --xs — gap between file icon and text column for Size=Small." },
+
+      "textGap":          { "value": "2",  "type": "dimension", "description": "Figma — vertical gap between title and subtitle line." },
+      "subtitleInlineGap":{ "value": "8",  "type": "dimension", "description": "Figma --xs (8) — horizontal gap between subtitle segments (size / extension / inline badge)." },
+      "subtitleDotGap":   { "value": "4",  "type": "dimension", "description": "Figma --xxs — horizontal gap around the middle-dot separator inside the subtitle." },
+      "errorMarginTop":   { "value": "4",  "type": "dimension", "description": "Figma — vertical gap between subtitle and the error message line (state=Error)." },
+      "badgeMarginTop":   { "value": "4",  "type": "dimension", "description": "Figma — vertical gap before the Uploaded badge when it wraps to a new line." },
+
+      "iconSizeLarge":   { "value": "48", "type": "dimension", "description": "Figma FileUploadIcon Size=48 — file icon for Size=Large." },
+      "iconSizeMedium":  { "value": "40", "type": "dimension", "description": "Figma FileUploadIcon Size=40 — file icon for Size=Medium." },
+      "iconSizeSmall":   { "value": "32", "type": "dimension", "description": "Figma FileUploadIcon Size=32 — file icon for Size=Small." },
+
+      "actionGap":              { "value": "4",  "type": "dimension", "description": "Figma — horizontal gap between adjacent action buttons." },
+      "actionButtonSizeLarge":  { "value": "40", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height=40 — circular action button size for Size=Large." },
+      "actionButtonSizeMedium": { "value": "32", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Fixed Height=32 — circular action button size for Size=Medium." },
+      "actionButtonSizeSmall":  { "value": "28", "type": "dimension", "description": "Figma — circular action button size for Size=Small (derived from frame height + V-Padding=32 minus padding)." },
+      "actionIconSizeLarge":    { "value": "16", "type": "dimension", "description": "Figma Button/Icon/Icon Size=16 — glyph size for Size=Large." },
+      "actionIconSizeMedium":   { "value": "14", "type": "dimension", "description": "Figma Button/Icon/Icon Size — glyph size for Size=Medium." },
+      "actionIconSizeSmall":    { "value": "14", "type": "dimension", "description": "Figma Button/Icon/Icon Size — glyph size for Size=Small." },
+      "actionRingSpreadLarge":  { "value": "1",  "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread=1 — 1px ring on action buttons (Size=Large)." },
+      "actionRingSpreadSmall":  { "value": "0.8","type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread=0.8 — 0.8px ring on action buttons (Size=Medium/Small)." },
+
+      "badgeHeightLarge":         { "value": "26", "type": "dimension", "description": "Figma 01/Height=26 — pill height for the Uploaded badge (Size=Large)." },
+      "badgeHeightMedium":        { "value": "22", "type": "dimension", "description": "Figma — pill height for the Uploaded badge (Size=Medium)." },
+      "badgeHeightSmall":         { "value": "20", "type": "dimension", "description": "Figma — pill height for the Uploaded badge (Size=Small)." },
+      "badgePaddingInlineLarge":  { "value": "12", "type": "dimension", "description": "Figma 01/Equal Padding Pill=12 — pill horizontal padding (Size=Large)." },
+      "badgePaddingInlineMedium": { "value": "10", "type": "dimension", "description": "Figma — pill horizontal padding (Size=Medium)." },
+      "badgePaddingInlineSmall":  { "value": "8",  "type": "dimension", "description": "Figma — pill horizontal padding (Size=Small)." },
+      "badgeIconGap":             { "value": "4",  "type": "dimension", "description": "Figma 01/Space Between Elements=4 — gap between badge icon and label." },
+      "badgeIconSizeLarge":       { "value": "14", "type": "dimension", "description": "Figma 01/Icon Size=14 — Uploaded badge icon size (Size=Large)." },
+      "badgeIconSizeMedium":      { "value": "12", "type": "dimension", "description": "Figma — Uploaded badge icon size (Size=Medium)." },
+      "badgeIconSizeSmall":       { "value": "12", "type": "dimension", "description": "Figma — Uploaded badge icon size (Size=Small)." }
+    },
+    "color": {
+      "boxBg":          { "value": "#fcfcfc",      "type": "color", "description": "Figma Neutrals/Surface/Default — Outline+Fill background." },
+      "boxBgFancy":     { "value": "#ffffff",      "type": "color", "description": "Figma Neutrals/Surface/Clear — Fancy background." },
+      "boxBorder":      { "value": "#e1e1e1",      "type": "color", "description": "Figma Neutrals/Border/Default — Outline+Fill / Fancy border + Fancy outer ring shadow." },
+
+      "title":          { "value": "#2a2a2a",      "type": "color", "description": "Figma Neutrals/Content/Primary — file name." },
+      "subtitle":       { "value": "#6d6d6d",      "type": "color", "description": "Figma Neutrals/Content/Secondary — file size + extension." },
+      "subtitleFaint":  { "value": "#cbcbcb",      "type": "color", "description": "Figma Neutrals/Content/Faint — middle-dot separator." },
+
+      "actionRing":     { "value": "#e1e1e1",      "type": "color", "description": "Figma Neutrals/Border/Default — circular action button outer ring." },
+      "actionIcon":     { "value": "#2a2a2a",      "type": "color", "description": "Figma Neutrals/Content/Primary — refresh / download icon color." },
+      "actionBg":       { "value": "#ffffff",      "type": "color", "description": "Figma Neutrals/Surface/Clear — action button background." },
+      "actionHoverBg":  { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — action button hover wash." },
+      "deleteIcon":     { "value": "#ec0d33",      "type": "color", "description": "Figma Error/Content/Default — trash icon color." },
+
+      "errorMessage":   { "value": "#ec0d33",      "type": "color", "description": "Figma Error/Secondary/Content — error message text." },
+
+      "badgeBg":        { "value": "#cbfac2",      "type": "color", "description": "Figma Success/Surface/Subtle — Uploaded badge background." },
+      "badgeText":      { "value": "#229a14",      "type": "color", "description": "Figma Success/Content/Default — Uploaded badge label and icon." }
+    },
+    "typography": {
+      "fontFamily":             { "value": "Satoshi", "type": "fontFamily", "description": "Figma Font Family/Primary." },
+
+      "titleFontSizeLarge":     { "value": "16", "type": "dimension", "description": "Figma TypeScale/Label-l-Medium/Size — title (Size=Large)." },
+      "titleFontSizeMedium":    { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size — title (Size=Medium)." },
+      "titleFontSizeSmall":     { "value": "12", "type": "dimension", "description": "Figma TypeScale/Label-sm-Medium/Size — title (Size=Small)." },
+      "titleFontWeight":        { "value": "500","type": "number", "description": "Figma Font Weight/Medium — title weight." },
+      "titleLineHeightLarge":   { "value": "1.4","type": "dimension", "description": "Figma Label/Large Medium unitless line-height." },
+      "titleLineHeightMedium":  { "value": "1.4","type": "dimension", "description": "Figma Label/Medium Medium unitless line-height." },
+      "titleLineHeightSmall":   { "value": "1.5","type": "dimension", "description": "Figma Label/Small Medium unitless line-height." },
+      "titleLetterSpacingLarge":{ "value": "-1.5","type": "dimension", "description": "Figma Label/Large Medium letter-spacing (px)." },
+      "titleLetterSpacingMedium":{ "value": "-1.5","type": "dimension","description": "Figma Label/Medium Medium letter-spacing (px)." },
+      "titleLetterSpacingSmall":{ "value": "0",   "type": "dimension", "description": "Figma Label/Small Medium letter-spacing (0)." },
+
+      "subtitleFontSizeLarge":  { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Regular/Size — subtitle (Size=Large)." },
+      "subtitleFontSizeMedium": { "value": "12", "type": "dimension", "description": "Figma TypeScale/Label-sm-Regular/Size — subtitle (Size=Medium)." },
+      "subtitleFontSizeSmall":  { "value": "10", "type": "dimension", "description": "Figma TypeScale/Caption-xs/Size — subtitle (Size=Small)." },
+      "subtitleFontWeight":     { "value": "400","type": "number", "description": "Figma Font Weight/Regular — subtitle weight." },
+      "subtitleLineHeightLarge":{ "value": "1.4","type": "dimension", "description": "Figma Label/Medium Regular unitless line-height." },
+      "subtitleLineHeightMedium":{"value": "1.5","type": "dimension", "description": "Figma Label/Small Regular unitless line-height." },
+      "subtitleLineHeightSmall":{ "value": "1.3","type": "dimension", "description": "Figma Caption/X Small unitless line-height." },
+      "subtitleLetterSpacingLarge":{"value":"-1.1","type":"dimension","description":"Figma Label/Medium Regular letter-spacing (px)." },
+      "subtitleLetterSpacingMedium":{"value":"0", "type":"dimension","description":"Figma Label/Small Regular letter-spacing (0)." },
+      "subtitleLetterSpacingSmall":{"value":"-1.1","type":"dimension","description":"Figma Caption/X Small letter-spacing (px)." },
+
+      "errorFontSizeLarge":     { "value": "14", "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size — error message (Size=Large)." },
+      "errorFontSizeMedium":    { "value": "13", "type": "dimension", "description": "Figma — error message (Size=Medium)." },
+      "errorFontSizeSmall":     { "value": "12", "type": "dimension", "description": "Figma — error message (Size=Small)." },
+      "errorFontWeight":        { "value": "500","type": "number", "description": "Figma Font Weight/Medium — error message weight." },
+      "errorLineHeight":        { "value": "1.4","type": "number", "description": "Figma Label/Medium Medium unitless line-height." },
+      "errorLetterSpacing":     { "value": "-0.21","type": "dimension","description": "Figma Label/Medium Medium letter-spacing (px)." },
+
+      "badgeFontSizeLarge":     { "value": "14", "type": "dimension", "description": "Figma 01/Font Size=14 — Uploaded badge label (Size=Large)." },
+      "badgeFontSizeMedium":    { "value": "12", "type": "dimension", "description": "Figma — Uploaded badge label (Size=Medium)." },
+      "badgeFontSizeSmall":     { "value": "11", "type": "dimension", "description": "Figma — Uploaded badge label (Size=Small)." },
+      "badgeFontWeight":        { "value": "500","type": "number", "description": "Figma Font Weight/Medium — Uploaded badge label weight." },
+      "badgeLineHeight":        { "value": "1.2","type": "number", "description": "Figma — Uploaded badge label unitless line-height." }
+    },
+    "focusRing": {
+      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "type":  "shadow",
+      "description": "Standard Orvain focus ring (white gap + brand-300) on every interactive control inside UploadedFile."
+    }
+  }
+}

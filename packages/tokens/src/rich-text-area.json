@@ -1,0 +1,7 @@
+{
+  "richTextArea": {
+    "state": {
+      "disabledActiveBg": { "value": "rgba(166, 197, 255, 0.1)", "type": "color", "description": "Disabled + active toolbar button: Brand/Surface/Subtle at 10%." }
+    }
+  }
+}

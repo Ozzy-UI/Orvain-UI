@@ -1,0 +1,98 @@
+{
+  "color": {
+    "content": {
+      "faint": {
+        "value": "{color.content.disabled}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Faint (#cbcbcb, same hex as Content/Disabled): weekday headers, separators, faint icons that are NOT disabled. Dark: #8f8f8f (5.95:1 on #070707) because the disabled step #6d6d6d is only 3.89:1 and these are live text."
+      },
+      "subtle": {
+        "value": "{color.content.muted}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Muted (placeholders, captions, muted icons). Figma's #8f8f8f is 3.23:1 on white, so it follows the darkened content.muted (#737373, 4.74:1). On grey fills (#f2f2f2 and darker) use content.secondary. Dark: same as content.muted (#a3a3a3)."
+      }
+    },
+    "surface": {
+      "strong": {
+        "value": "#4c4c4c",
+        "type": "color",
+        "description": "Figma Neutrals/Surface/Strong: checked neutral checkbox fill, hover of Surface/Dark buttons. Dark: #e1e1e1 (Surface/Dark inverts to #fcfcfc, so its hover/strong step inverts too)."
+      }
+    },
+    "brand": {
+      "surface": {
+        "base": {
+          "value": "{color.brand.primary.600}",
+          "type": "color",
+          "description": "Figma Brand/Surface/Base (Brand/Primary/Default #005cf8): solid brand fills (primary buttons, selected day, count badges). Same in dark; text on it uses brand.content.onSolid."
+        },
+        "hover": {
+          "value": "{color.brand.primary.700}",
+          "type": "color",
+          "description": "Figma Brand/Primary/Hover (#0042b7): hover of solid brand fills. Same in dark."
+        },
+        "pressed": {
+          "value": "{color.brand.primary.900}",
+          "type": "color",
+          "description": "Figma Brand/Primary/Pressed (#002873): pressed solid brand fills. Same in dark."
+        }
+      }
+    },
+    "overlay": {
+      "ink": {
+        "value": "#070707",
+        "type": "color",
+        "description": "Base colour of the Neutrals/Overlays washes (#070707), for alphas Figma has no overlay token for (10/12/16%): use `color-mix(in srgb, var(--orvain-color-overlay-ink) 12%, transparent)`. Dark: #fcfcfc, like overlay.light*."
+      }
+    },
+    "elevation": {
+      "shadow": {
+        "value": "#070707",
+        "type": "color",
+        "description": "Ink of drop shadows drawn with #070707 (Figma skeuomorphic / card stacks): `color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent)` = rgba(7,7,7,.08). Dark: #000000."
+      },
+      "shadow-black": {
+        "value": "#000000",
+        "type": "color",
+        "description": "Ink of drop shadows / photo scrims drawn with pure black (rgba(0,0,0,a)): use through color-mix like elevation.shadow. Same in dark."
+      },
+      "highlight": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Inset top highlight of skeuomorphic surfaces (rgba(255,255,255,.12–.32) in Figma), used through color-mix. Same in dark."
+      }
+    }
+  },
+  "formsTheme": {
+    "date-picker": {
+      "range-fill": { "value": "#e5eefe", "type": "color", "description": "DatePicker in-range / preview day band (Figma literal). Dark: brand.surface.clear." }
+    },
+    "drop-zone": {
+      "dragover-bg": { "value": "#f5f9ff", "type": "color", "description": "FileDropZone / UploadContainer drag-over tint (Figma literal). Dark: brand.surface.clear." }
+    },
+    "surface-hover-soft": { "value": "#f8f8f8", "type": "color", "description": "Hover of a white (Surface/Clear) button: FileUploadV2 emphasised big action, RangePicker Cancel. Dark: surface.subtle." },
+    "select": {
+      "error-text":   { "value": "{color.primitive.red.800}",    "type": "color", "description": "Select 12px error footer text (red.800, 6.9:1 on white). Dark: error.content.default." },
+      "success-text": { "value": "{color.primitive.green.900}",  "type": "color", "description": "Select 12px success footer text (green.900). Dark: success.content.default." },
+      "warning-text": { "value": "{color.primitive.orange.900}", "type": "color", "description": "Select 12px warning footer text (orange.900). Dark: warning.content.default." }
+    },
+    "brand-ring-soft": { "value": "{color.brand.primary.300}", "type": "color", "description": "Soft brand ring/border drawn by Figma (#87b3ff): SelectOption selected+hover border, TagInputV3 brand skeuomorphic chip ring. Decorative, never a focus ring. Dark: brand.border.subtle." },
+    "string-time-picker": {
+      "wheel-faded": { "value": "#a8a8a8", "type": "color", "description": "StringTimePicker faded wheel numbers. Dark: #8f8f8f (between content.muted and content.disabled, as in light)." },
+      "wheel-line":  { "value": "#b5b5b5", "type": "color", "description": "StringTimePicker lines flanking each wheel number. Dark: border.default." },
+      "tick-long":   { "value": "#bdbdbd", "type": "color", "description": "StringTimePicker ruler: long tick every 5 minutes (orvain.dev literal). Dark: border.soft." },
+      "tick-short":  { "value": "#dedede", "type": "color", "description": "StringTimePicker ruler: short minute tick (orvain.dev literal). Dark: border.default." }
+    },
+    "alarm-time-picker": {
+      "callout-bg":  { "value": "#f5f5f5", "type": "color", "description": "AlarmTimePicker speech-bubble fill (orvain.dev literal). Dark: surface.subtle." }
+    },
+    "block": {
+      "border":         { "value": "{color.neutral.200}", "type": "color", "description": "Code-only form/media blocks (Fieldset, AttachmentChip, DocumentList, GalleryUpload) card border #e9ecef. Dark: border.default." },
+      "border-strong":  { "value": "{color.neutral.300}", "type": "color", "description": "GalleryUpload dashed add tile #dee2e6. Dark: border.soft." },
+      "divider":        { "value": "{color.neutral.100}", "type": "color", "description": "FormActions separator / DocumentList row divider #f1f3f5. Dark: border.subtle." },
+      "inverse-surface":{ "value": "{color.neutral.900}", "type": "color", "description": "SaveBar fill #212529 (text is content.inverted). Dark: surface.inverse, so it inverts with its text." },
+      "danger-text":    { "value": "#d92020", "type": "color", "description": "DropdownMenu danger item text. Dark: error.content.default." },
+      "danger-hover":   { "value": "rgba(217, 32, 32, 0.08)", "type": "color", "description": "DropdownMenu danger item hover. Dark: error.surface.clear." }
+    }
+  }
+}

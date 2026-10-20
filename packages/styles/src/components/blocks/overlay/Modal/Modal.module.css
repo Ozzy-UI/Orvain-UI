@@ -1,0 +1,285 @@
+/* Figma: Status Modals [1.0] (node 5245:26041) — Type × Alignment. */
+
+.root {
+  border: none;
+  background: transparent;
+  padding: 0;
+  /* visible, not the UA's auto: the dialog box is square, so auto clipped the
+     surface shadow into hard patches under the rounded corners. The body
+     scrolls instead (see .body). */
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+/* With no field or action to start on, focus lands on the dialog itself
+   (tabindex="-1") so it is read from its name. It is not a control: no ring. */
+.root:focus {
+  outline: none;
+}
+
+.root::backdrop {
+  /* Figma Modal Overlay [1.0] (5245:26106): Neutrals/Overlays/Heavy + 5px blur. */
+  background: var(--orvain-color-overlay-heavy);
+  backdrop-filter: blur(calc(var(--orvain-modal-geometry-backdrop-blur) * 1px));
+  animation: ods-dialog-fade var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+
+/* Scroll lock: the page behind a modal must not scroll under the wheel. */
+:global(html):has(.root:modal) {
+  overflow: hidden;
+}
+
+@keyframes ods-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Surface: Figma's fixed 440px card, radius 20, 1px #f2f2f2 inside stroke. */
+.surface {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 440px;
+  /* The viewport cap for a modal; 100% keeps a dialog shown in place inside a
+     narrower box from spilling out of it. */
+  max-width: min(100%, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  background: var(--orvain-color-surface-light);
+  border-radius: 20px;
+  box-shadow: 0 8px 10px color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent);
+  animation: ods-dialog-pop var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--orvain-color-border-subtle); /* Figma inside stroke */
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: var(--orvain-z-index-raised);
+}
+
+@keyframes ods-dialog-pop {
+  from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)) scale(var(--orvain-motion-enter-scale)); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Header: status icon + text, padding 20, gap 16. */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+}
+
+/* Figma icon tile: 40×40, radius 12, 20px glyph, one tone per Type. */
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.icon svg { width: 20px; height: 20px; }
+.icon[data-tone="error"]   { background: var(--orvain-color-error-surface-soft); color: var(--orvain-color-error-border-focused); }
+.icon[data-tone="warning"] { background: var(--orvain-color-interaction-hover-warning-secondary); color: var(--orvain-color-warning-surface-base); }
+.icon[data-tone="success"] { background: var(--orvain-color-interaction-hover-success-secondary); color: var(--orvain-color-success-border-focused); }
+.icon[data-tone="info"]    { background: var(--orvain-color-brand-surface-clear); color: var(--orvain-color-brand-content-default); }
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--orvain-color-content-primary);
+}
+.desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.084px;
+  color: var(--orvain-color-content-secondary);
+}
+
+/* Centered Content: icon above a centred text column; × pinned to the corner. */
+.centered .header {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.centered .text { align-self: stretch; }
+.centered .closeBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  margin: 0;
+}
+
+/* Close (×) — not in Figma; kept as a visible way out for pointer users.
+   The 28px button sits 4px into the padding, centred where the 32px hit
+   area used to be. */
+.closeBtn { margin: -4px -4px 0 0; }
+
+/* Figma "Modal Header [1.0]" (5245:25941) — opt-in via headerSize.
+   Padding 16 / 16 / 17 / 20 with a 1px Neutrals/Border/Subtle bottom rule
+   drawn inside the 17px (Figma inside stroke): Medium 78px, Small 54/57px. */
+.headerMedium .header,
+.headerSmall .header {
+  position: relative;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 16px 17px 20px;
+  box-shadow: inset 0 -1px 0 var(--orvain-modal-color-border);
+}
+.headerMedium .header:has(> [data-type]) { gap: 14px; } /* Figma: 14px after an icon */
+.headerSmall .header { gap: 12px; }
+.headerMedium .title,
+.headerSmall .title {
+  font-size: 16px; /* Figma TypeScale/H6 */
+  line-height: 1.3;
+}
+/* × : Figma Flat Button 24px, absolute 8px from the top-right corner, 16px glyph. */
+.headerMedium .closeBtn,
+.headerSmall .closeBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+}
+/* Long titles keep clear of the ×: reserve its 8px inset +
+   24px box + 8px gap on the right of the title row (Figma pads 16px only). */
+.headerMedium .header:has(> .closeBtn),
+.headerSmall .header:has(> .closeBtn) { padding-right: 40px; }
+/* The ruled header no longer flows into the body: 20px body padding all round. */
+.headerMedium .body,
+.headerSmall .body { padding: 20px; }
+
+/* Body scrolls; header and footer stay put. */
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 20px 20px;
+  /* Body follows the header's type scale and the card's 20px rhythm. */
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.084px;
+  color: var(--orvain-color-content-primary);
+}
+
+.body > :first-child { margin-top: 0; }
+.body > :last-child { margin-bottom: 0; }
+
+/* Footer: white, 20px sides, gap 12, 1px #f2f2f2 top rule (drawn as an inset
+   shadow so it takes no layout space, like Figma's inside stroke).
+   Figma Modal Footer [1.0]: Basic Fit / Stretch 72px; typed footers (start
+   content: checkbox, note, toggle, stepper, link) 68px. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 0 20px;
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--orvain-color-border-subtle);
+  background: var(--orvain-color-surface-light);
+}
+
+.footerTyped { min-height: 68px; }
+
+/* "Don't show it again" checkbox slot — pinned to the footer start. */
+.footerStart { margin-right: auto; min-width: 0; display: flex; align-items: center; }
+.footerStart > * { width: auto; max-width: 100%; }
+/* Figma Modal Footer Type=Information: 16px info-circle (Neutrals/Content/Disabled) + Label/Medium Medium. */
+.footerNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-content-primary);
+}
+.footerNoteIcon {
+  flex: none;
+  color: var(--orvain-modal-color-footer-info-icon);
+}
+.footerStart:has(> .footerNote + *) { gap: 12px; }
+
+/* Figma Modal Footer Basic Stretch: the actions share the footer width. */
+.footerStretch > button,
+.footerStretch > a { flex: 1 1 0; min-width: 0; }
+
+/* Never let a long footerStart (checkbox label) squeeze the action buttons. */
+.footer > button { flex-shrink: 0; }
+
+/* Figma Modal Footer buttons: 40px tall, 12px padding, 12px text, radius 8. */
+.footer > button[data-size] {
+  --btn-height: 40px;
+  --btn-h-padding: 12px;
+  --btn-font-size: 12px;
+  --btn-radius: 8px;
+  --btn-gap: 4px;
+  --btn-stroke: 1px;            /* Effect-Spread 1 (button.scale.effectSpread.sm) */
+}
+
+/* Fancy=Yes footers compose SkeuomorphicButton: same 40px / 12px geometry and
+   Figma's 1px effect-spread ring (Modal Footer 5259:782, decision G3). */
+.footer > button:not([data-size]) {
+  --skb-height: 40px;
+  --skb-h-padding: 12px;
+  --skb-font-size: 12px;
+  --skb-radius: 8px;
+  --skb-content-spacing: 4px;
+  --skb-ring-width: 1px;        /* button.scale.effectSpread.sm */
+}
+
+/* Phone (website): a footer with start content (checkbox, note…)
+   stacks it on its own row above the right-aligned actions. */
+@media (max-width: 479px) {
+  .footer:has(> .footerStart) {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-block: 16px;
+  }
+  .footer > .footerStart {
+    flex: 1 0 100%;
+  }
+}
+
+/* Exit: [data-closing] is set by the component before close(); quicker than
+   the entrance and accelerating away. */
+.root[data-closing] .surface {
+  animation: ods-dialog-pop-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+.root[data-closing]::backdrop {
+  animation: ods-dialog-fade-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+
+@keyframes ods-dialog-pop-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)) scale(var(--orvain-motion-enter-scale)); }
+}
+@keyframes ods-dialog-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .root::backdrop,
+  .root[data-closing] .surface,
+  .root[data-closing]::backdrop { animation: none; }
+}

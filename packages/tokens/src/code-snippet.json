@@ -1,0 +1,48 @@
+{
+  "codeSnippet": {
+    "light": {
+      "surface":         { "value": "{color.surface.light}", "type": "color", "description": "Figma Neutrals/Surface/Clear — card + header surface (Theme=Light)" },
+      "border":          { "value": "{color.border.subtle}", "type": "color", "description": "Figma Neutrals/Border/Subtle — card + code box border" },
+      "codeSurfaceRounded": { "value": "{color.overlay.lightX3}", "type": "color", "description": "Figma Neutrals/Overlays/Light x3 — code box fill (Radius=Rounded)" },
+      "codeSurfaceMinimal": { "value": "{color.overlay.lightX2}", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — code area fill (Radius=Minimal)" },
+      "fileName":        { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary — header file name" },
+      "lineNumber":      { "value": "#707070", "type": "color", "description": "Line numbers. Figma draws Neutrals/Content/Faint #cbcbcb (1.5:1); the lightest grey that passes: 4.74:1 on the Rounded code box, 4.54:1 on the Minimal one (a shade lighter than the #6d6d6d keywords)" },
+      "keyword":         { "value": "{color.content.secondary}", "type": "color", "description": "Figma Neutrals/Content/Secondary — keywords (import, export, const, return) and JSX/HTML tag names" },
+      "punctuation":     { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary — brackets, operators, separators" },
+      "number":          { "value": "{color.content.secondary}", "type": "color", "description": "Numeric literals (0, 1). Figma draws Neutrals/Content/Faint #cbcbcb (1.5:1); darkened to Content/Secondary #6d6d6d: 4.96:1 on the Rounded code box, 4.75:1 on the Minimal one" },
+      "variable":        { "value": "#356dc6", "type": "color", "description": "Identifiers, JSX attributes, JSX text. Figma #8BACE0 (2.1:1) darkened at the same hue: 4.84:1 Rounded, 4.64:1 Minimal" },
+      "string":          { "value": "#79702d", "type": "color", "description": "String literals and primitive types. Figma #C3B75C (1.9:1) darkened at the same hue: 4.83:1 Rounded, 4.62:1 Minimal" },
+      "type":            { "value": "#4b7770", "type": "color", "description": "Type / PascalCase identifiers. Figma #83B1AA (2.2:1) darkened at the same hue: 4.82:1 Rounded, 4.62:1 Minimal" },
+      "function":        { "value": "#9355af", "type": "color", "description": "Function names. Figma #C4A2D3 (2.0:1) darkened at the same hue: 4.84:1 Rounded, 4.63:1 Minimal" },
+      "comment":         { "value": "{color.content.secondary}", "type": "color", "description": "Not drawn in Figma: grey comments — Neutrals/Content/Secondary #6d6d6d, 5.1:1 on the Rounded code box, 4.75:1 on the Minimal one" },
+      "buttonFocusRing": { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral ring (#070707, white in dark), as on Neutral buttons: the Copy button is a Neutral primary" }
+    },
+    "dark": {
+      "surface":         { "value": "{color.surface.light}", "type": "color", "description": "Figma Neutrals/Surface/Clear (dark mode) — card + header surface (Theme=Dark)" },
+      "border":          { "value": "rgba(252, 252, 252, 0.1)", "type": "color", "description": "Card + code box border (Theme=Dark). Figma Neutrals/Border/Subtle (dark mode) #4c4c4c read too strong on the dark card (designer, Oct 2026); a 10% white overlay: about #1e1e1e on the card, #2f2f2f on the code box" },
+      "codeSurface":     { "value": "{color.overlay.soft}", "type": "color", "description": "Figma Neutrals/Overlays/Soft (dark mode, #fcfcfc14) — code box fill, both radii" },
+      "fileName":        { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary (dark mode) — header file name" },
+      "lineNumber":      { "value": "#858585", "type": "color", "description": "Line numbers (Theme=Dark). Figma draws Neutrals/Content/Disabled #6d6d6d (3.3:1); the dimmest grey that passes: 4.67:1 on the dark code box, quieter than the #8f8f8f numbers and comments" },
+      "keyword":         { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary (dark mode) — keywords and JSX/HTML tag names" },
+      "punctuation":     { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary (dark mode) — brackets, operators, separators" },
+      "number":          { "value": "{color.content.faint}", "type": "color", "description": "Numeric literals (Theme=Dark). Figma draws #6d6d6d (3.3:1 on the dark code box); content.faint is #8f8f8f inside the dark theme: 5.3:1" },
+      "comment":         { "value": "{color.content.faint}", "type": "color", "description": "Not drawn in Figma: grey comments — Figma Neutrals/Content/Muted #8f8f8f, 5.3:1 on the dark code box (#1b1b1b); the darkened light-mode content.muted is not used here" },
+      "buttonRing":      { "value": "{color.border.default}", "type": "color", "description": "Figma Neutrals/Border/Default (dark mode) — Copy button ring (Radius=Rounded)" },
+      "buttonText":      { "value": "{color.content.secondary}", "type": "color", "description": "Figma Neutrals/Content/Secondary (dark mode) — Copy button label (Radius=Rounded)" },
+      "buttonSolid":     { "value": "{color.surface.dark}", "type": "color", "description": "Figma Neutrals/Surface/Dark (dark mode) — Copy button fill (Radius=Minimal)" },
+      "buttonSolidRing": { "value": "{color.border.strong}", "type": "color", "description": "Figma Neutrals/Border/Strong (dark mode) — Copy button ring (Radius=Minimal)" },
+      "buttonSolidText": { "value": "{color.content.onSolid}", "type": "color", "description": "Figma Neutrals/Content/On-solid (dark mode) — Copy button label (Radius=Minimal)" },
+      "buttonFocusRing": { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "White ring, as on Inverse On Dark buttons: the snippet surface is dark" }
+    },
+    "syntax": {
+      "variable": { "value": "#8bace0", "type": "color", "description": "Figma literal #8BACE0 — identifiers, JSX attributes, JSX text (Theme=Dark: 7.4:1; light uses codeSnippet.light.variable)" },
+      "string":   { "value": "#c3b75c", "type": "color", "description": "Figma literal #C3B75C — string literals and primitive types (number) (Theme=Dark: 8.4:1; light uses codeSnippet.light.string)" },
+      "type":     { "value": "#83b1aa", "type": "color", "description": "Figma literal #83B1AA — type / PascalCase identifiers (CounterProps) (Theme=Dark: 7.3:1; light uses codeSnippet.light.type)" },
+      "function": { "value": "#c4a2d3", "type": "color", "description": "Figma literal #C4A2D3 — function names (Counter, useState, setCount) (Theme=Dark: 7.8:1; light uses codeSnippet.light.function)" }
+    },
+    "dot": {
+      "fill":   { "value": "{color.brand.surface.base}", "type": "color", "description": "Figma Chart Legend Dots [1.0] 💙 Blue — Brand/Surface/Base" },
+      "shadow": { "value": "0 2px 4px 0 rgba(27, 28, 29, 0.04)", "type": "shadow", "description": "Figma Chart Legend Dots drop shadow" }
+    }
+  }
+}

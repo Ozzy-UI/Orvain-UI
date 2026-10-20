@@ -1,0 +1,270 @@
+<script setup lang="ts">
+import { nextTick, onMounted, ref, useId, watch } from 'vue';
+import { clsx } from 'clsx';
+import { focusDialogInitial, type OverlayOpenChangeDetails } from '@orvain/utils';
+import IconBase from '../../../Icon/IconBase.vue';
+import { iconInfoCircle, iconStatusError, iconStatusInfo, iconStatusSuccess, iconStatusWarning, type IconDefinition } from '@orvain/icons';
+import CloseButton from '../../../../internal/CloseButton.vue';
+import ModalStatusIcon from '../ModalStatusIcon/ModalStatusIcon.vue';
+import styles from '@orvain/styles/components/blocks/overlay/Modal/Modal.module.css';
+import { useNativeClose } from './nativeClose';
+import { useBackdropDismiss } from './backdropDismiss';
+import { playExit } from '../../../../internal/exitAnimation';
+import { useOverlayOpen } from '../../../../internal/useOverlayOpen';
+
+
+/** Figma "Status Modals" Type axis — drives the 40×40 icon tile in the header. */
+export type ModalTone = 'error' | 'warning' | 'success' | 'info';
+
+const TONE_ICON: Record<ModalTone, IconDefinition> = {
+  error: iconStatusError,
+  warning: iconStatusWarning,
+  success: iconStatusSuccess,
+  info: iconStatusInfo,
+};
+
+/** Figma "Status Modals" Alignment axis — Left Content / Centered Content. */
+export type ModalAlign = 'left' | 'center';
+
+/** Figma "Modal Header [1.0]" Size axis — Medium (80) / Small (56). */
+export type ModalHeaderSize = 'md' | 'sm';
+
+/** Figma "Modal Footer [1.0]" Basic Fit (buttons hug their label) / Basic Stretch (buttons share the width). */
+export type ModalFooterLayout = 'fit' | 'stretch';
+
+/** Where a dialog puts focus when it opens: an element (a template ref), or a CSS selector inside the dialog. */
+export type InitialFocus = HTMLElement | string | null;
+
+export interface ModalProps {
+  /** Controlled open state (`v-model:open`) — uses HTMLDialogElement.showModal() / close(). */
+  open?: boolean;
+  /** Initial open state for uncontrolled use. Ignored when `open` is provided. */
+  defaultOpen?: boolean;
+  /** Title shown in the header. Required for a11y. */
+  title: string;
+  /** Optional description below the title. Linked to the dialog via aria-describedby. */
+  description?: string;
+  /** Status tone — renders Figma's 40×40 icon tile before the title. No tile when omitted. */
+  tone?: ModalTone;
+  /** Header layout — 'left' (Figma Left Content, default) or 'center' (Centered Content). */
+  align?: ModalAlign;
+  /** Opts into the Figma "Modal Header [1.0]" layout: 'md' (title + description, 40px
+   *  circle icon) or 'sm' (title only, bare 24px icon), with a bottom rule. Omit for the
+   *  Status Modals layout (default). */
+  headerSize?: ModalHeaderSize;
+  /** Figma Modal Footer Type=Information — short note with an info-circle glyph at the footer start. */
+  footerNote?: string;
+  /** Figma Modal Footer Basic Fit ('fit', default) or Basic Stretch ('stretch': actions share the footer width). */
+  footerLayout?: ModalFooterLayout;
+  /** ARIA role. Use 'alertdialog' for questions that need an explicit answer. Defaults to 'dialog'. */
+  role?: 'dialog' | 'alertdialog';
+  /** Show a close (×) button in the header. Defaults to true. */
+  showCloseButton?: boolean;
+  /** Allow backdrop-click to close. Defaults to true. */
+  dismissOnBackdrop?: boolean;
+  /** Where focus goes on open: an element (a template ref) or a CSS selector inside the dialog.
+   *  Defaults to the first form field, else the first control other than the ×, else
+   *  the dialog itself (WAI-ARIA APG dialog pattern). */
+  initialFocus?: InitialFocus;
+}
+
+const props = withDefaults(defineProps<ModalProps>(), {
+  open: undefined,
+  defaultOpen: false,
+  align: 'left',
+  footerLayout: 'fit',
+  role: 'dialog',
+  showCloseButton: true,
+  dismissOnBackdrop: true,
+});
+
+const emit = defineEmits<{
+  /** The dialog asks to close, with why: `'close'` (×), `'escape'` or `'outside'`
+   *  (backdrop). Wrappers with a Cancel button report `'cancel'`. */
+  (e: 'update:open', open: boolean): void;
+  (e: 'openChange', open: boolean, details: OverlayOpenChangeDetails): void;
+}>();
+
+const slots = defineSlots<{
+  /** Footer slot — typically action buttons (right-aligned) — mirrors the React `footer` prop. */
+  footer?(): unknown;
+  /** Footer start slot — e.g. a "Don't show it again" Checkbox — mirrors the React `footerStart` prop. */
+  footerStart?(): unknown;
+  /** Replaces the tone's default glyph inside the icon tile (20px) — mirrors the React `icon` prop.
+   *  Without `tone` it renders Figma's neutral Left Icon (Modal Icons Type=Default). */
+  icon?(): unknown;
+  /** Body content — mirrors the React `children` prop. */
+  default?(): unknown;
+  /** Rich title content; replaces the `title` text inside the same labelled heading. */
+  title?(): unknown;
+  /** Rich description content; replaces the `description` text (still the aria-describedby target). */
+  description?(): unknown;
+  /** Rich footer note; replaces the `footerNote` text next to the info glyph. */
+  footerNote?(): unknown;
+}>();
+
+// A slot's presence isn't reactive, so this is read at render time.
+const hasFooterNote = () => Boolean(props.footerNote) || Boolean(slots.footerNote);
+
+const dialogRef = ref<HTMLDialogElement | null>(null);
+
+// A per-instance id — a hardcoded id collided across every dialog on the
+// page (dialogs stay mounted while closed under v-show), so aria-labelledby
+// resolved to whichever <h2 id="ods-dialog-title"> was first in document order.
+const uid = useId();
+const titleId = `ods-dialog-title-${uid}`;
+const descId = `ods-dialog-desc-${uid}`;
+
+const [isOpen, requestClose] = useOverlayOpen({
+  open: () => props.open,
+  defaultOpen: props.defaultOpen,
+  onOpenChange: (open, details) => {
+    emit('update:open', open);
+    emit('openChange', open, details);
+  },
+  name: 'Modal',
+});
+const { close: closeOwn, onNativeClose } = useNativeClose(() => requestClose('close'));
+
+// `visible` drives <Transition>. Opening synchronously calls showModal so the
+// dialog gets its native modal layer immediately; closing waits for the leave
+// animation to end (via @after-leave) before calling el.close(). Previously
+// close() was called synchronously in the watcher, which dropped the [open]
+// attribute and hid the element instantly — the leave styles never ran.
+const visible = ref(isOpen.value);
+
+// showModal() runs while v-show still has the dialog at display:none, so its
+// own initial focus can miss (and would land on the × anyway): place it once
+// the dialog is displayed.
+function focusInitial() {
+  const el = dialogRef.value;
+  if (!el || !el.open) return;
+  focusDialogInitial(el, props.initialFocus);
+}
+
+function openNative() {
+  const el = dialogRef.value;
+  if (!el || el.open) return;
+  try {
+    el.showModal();
+  } catch {
+    el.setAttribute('open', '');
+  }
+  nextTick(focusInitial);
+}
+function closeNative() {
+  const el = dialogRef.value;
+  if (!el || !el.open) return;
+  closeOwn(el);
+}
+
+watch(isOpen, (open) => {
+  if (open) {
+    openNative();
+    visible.value = true;
+  } else {
+    visible.value = false; // triggers Transition leave; onAfterLeave closes
+  }
+});
+
+onMounted(() => {
+  if (isOpen.value) {
+    openNative();
+    visible.value = true;
+  }
+});
+
+// Exit: [data-closing] plays the module CSS exit (panel + backdrop) before
+// v-show hides the dialog; the entrance is the module CSS animation alone.
+let cancelExit: (() => void) | null = null;
+function onLeave(el: Element, done: () => void) {
+  const dialog = el as HTMLElement;
+  cancelExit = playExit(dialog, 'data-closing', done, dialog.firstElementChild);
+}
+function onLeaveCancelled() {
+  cancelExit?.();
+  cancelExit = null;
+}
+function onAfterLeave() {
+  closeNative();
+}
+
+// A press that starts and ends on the backdrop closes (Escape is the keyboard way).
+useBackdropDismiss(dialogRef, () => requestClose('outside'), { enabled: () => props.dismissOnBackdrop });
+
+function handleCancel(event: Event) {
+  event.preventDefault();
+  requestClose('escape');
+}
+</script>
+
+<template>
+  <Transition :css="false" @leave="onLeave" @leave-cancelled="onLeaveCancelled" @after-leave="onAfterLeave">
+    <dialog
+      v-show="visible"
+      ref="dialogRef"
+      :role="role"
+      :class="clsx(
+        styles.root,
+        align === 'center' && styles.centered,
+        headerSize === 'md' && styles.headerMedium,
+        headerSize === 'sm' && styles.headerSmall,
+      )"
+      :aria-labelledby="titleId"
+      :aria-describedby="description || $slots.description ? descId : undefined"
+      @close="onNativeClose"
+      @cancel="handleCancel"
+    >
+      <div :class="styles.surface">
+        <header :class="styles.header">
+          <!-- Modal Header [1.0]: Modal Icons — 40px circle (Medium) or bare 24px glyph (Small). -->
+          <ModalStatusIcon
+            v-if="headerSize && (tone || $slots.icon)"
+            :type="tone ?? 'default'"
+            :container="headerSize === 'md'"
+          >
+            <template v-if="$slots.icon" #icon><slot name="icon" /></template>
+          </ModalStatusIcon>
+          <span v-else-if="tone" :class="styles.icon" :data-tone="tone" aria-hidden="true">
+            <slot name="icon">
+              <!-- Status glyphs: the website's 1.5px outline icons (design-approved website-blocks change; Figma draws filled glyphs). Colour from the tile's color. -->
+              <IconBase :icon="TONE_ICON[tone]" :size="20" />
+            </slot>
+          </span>
+          <!-- Neutral Left Icon (Modal Icons Type=Default, Container=Yes). -->
+          <ModalStatusIcon v-else-if="$slots.icon" type="default" container>
+            <template #icon><slot name="icon" /></template>
+          </ModalStatusIcon>
+          <div :class="styles.text">
+            <h2 :id="titleId" :class="styles.title"><slot name="title">{{ title }}</slot></h2>
+            <p v-if="description || $slots.description" :id="descId" :class="styles.desc">
+              <slot name="description">{{ description }}</slot>
+            </p>
+          </div>
+          <CloseButton
+            v-if="showCloseButton"
+            :class="styles.closeBtn"
+            :size="headerSize ? '2xs' : 'xs'"
+            :glyph="16"
+            data-dialog-close=""
+            @click="requestClose('close')"
+          />
+        </header>
+        <div v-if="$slots.default" :class="styles.body"><slot /></div>
+        <footer
+          v-if="$slots.footer || $slots.footerStart || hasFooterNote()"
+          :class="clsx(styles.footer, footerLayout === 'stretch' && styles.footerStretch, ($slots.footerStart || hasFooterNote()) && styles.footerTyped)"
+        >
+          <div v-if="$slots.footerStart || hasFooterNote()" :class="styles.footerStart">
+            <span v-if="hasFooterNote()" :class="styles.footerNote">
+              <IconBase :icon="iconInfoCircle" :size="16" :class="styles.footerNoteIcon" />
+              <slot name="footerNote">{{ footerNote }}</slot>
+            </span>
+            <slot name="footerStart" />
+          </div>
+          <slot name="footer" />
+        </footer>
+      </div>
+    </dialog>
+  </Transition>
+</template>

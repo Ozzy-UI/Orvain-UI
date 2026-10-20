@@ -1,0 +1,10 @@
+{
+  "fieldEdgeButton": {
+    "color": {
+      "hoverBg":          { "value": "{color.overlay.light}", "type": "color", "description": "Hover wash for an inline icon chip at a field's edge (Show/Hide, Info, Clear, chevrons, \"+\"): Neutrals/Overlays/Light, as on tertiary neutral buttons" },
+      "pressedBg":        { "value": "{color.overlay.soft}",  "type": "color", "description": "Pressed wash of an inline chip, one step darker than hover: Neutrals/Overlays/Soft" },
+      "segmentHoverBg":   { "value": "rgba(7, 7, 7, 0.10)",   "type": "color", "description": "Hover wash for a divided segment (Share Link Copy, Combobox v2 chevron). The segment is much larger than a chip, and 6% read as no change at all, so it takes a stronger step: Neutrals/Overlays at 10%" },
+      "segmentPressedBg": { "value": "rgba(7, 7, 7, 0.14)",   "type": "color", "description": "Pressed wash for a divided segment: Neutrals/Overlays at 14%" }
+    }
+  }
+}

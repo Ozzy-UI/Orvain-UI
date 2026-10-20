@@ -1,0 +1,354 @@
+{
+    "color": {
+        "brand": {
+            "content": {
+                "pressed": {
+                    "value": "{color.brand.primary.950}",
+                    "type": "color",
+                    "description": "Pressed brand link text (Figma Brand/Content/Inverse #000f2d). Lighter in dark."
+                },
+                "strong": {
+                    "value": "{color.brand.primary.800}",
+                    "type": "color",
+                    "description": "Code-only strong brand text (#003395) on brand tints."
+                },
+                "onDark": {
+                    "value": "{color.brand.primary.300}",
+                    "type": "color",
+                    "description": "Fixed brand link hover on fixed-dark sections (#87b3ff). Same in dark."
+                }
+            },
+            "surface": {
+                "soft": {
+                    "value": "{color.brand.primary.150}",
+                    "type": "color",
+                    "description": "Figma Brand/Surface/Soft (#c9dcff): Loader track."
+                },
+                "tint": {
+                    "value": "{color.brand.primary.50}",
+                    "type": "color",
+                    "description": "Code-only brand tint (#f0f6ff): icon tiles, refunded pill."
+                },
+                "deep": {
+                    "value": "{color.brand.primary.800}",
+                    "type": "color",
+                    "description": "Fixed deep end of the brand gradient (#003395). Same in dark."
+                },
+                "tintStrong": {
+                    "value": "{color.brand.primary.100}",
+                    "type": "color",
+                    "description": "Code-only (#dae8ff): profile avatar tile in Examples."
+                }
+            },
+            "border": {
+                "soft": {
+                    "value": "{color.brand.primary.300}",
+                    "type": "color",
+                    "description": "Figma Brand/Border/Focused as drawn on Badge strokes (pastel, not a focus ring). Same in dark (light strokes read on dark)."
+                },
+                "tint": {
+                    "value": "{color.brand.primary.200}",
+                    "type": "color",
+                    "description": "Code-only brand pill outline (#b3d0ff)."
+                }
+            }
+        },
+        "success": {
+            "content": {
+                "pressed": {
+                    "value": "{color.primitive.green.950}",
+                    "type": "color",
+                    "description": "Pressed success link text (Figma Success/Content/Inverse). Lighter in dark."
+                },
+                "strong": {
+                    "value": "#14532d",
+                    "type": "color",
+                    "description": "Code-only strong success text on success tints (Examples)."
+                },
+                "check": {
+                    "value": "#16a34a",
+                    "type": "color",
+                    "description": "Code-only check-mark colour in pricing tables (Examples)."
+                }
+            },
+            "surface": {
+                "hover": {
+                    "value": "{color.primitive.green.800}",
+                    "type": "color",
+                    "description": "Hover of a solid success fill (#229a14). Same in dark."
+                },
+                "pressed": {
+                    "value": "{color.primitive.green.900}",
+                    "type": "color",
+                    "description": "Pressed of a solid success fill (#186112). Same in dark."
+                },
+                "tint": {
+                    "value": "{color.success.100}",
+                    "type": "color",
+                    "description": "Code-only success tint (status pills in Examples blocks)."
+                },
+                "soft": {
+                    "value": "{color.primitive.green.200}",
+                    "type": "color",
+                    "description": "Figma Success/Surface/Soft (#e2fcdc): Modal icon container."
+                },
+                "notice": {
+                    "value": "#ecfdf3",
+                    "type": "color",
+                    "description": "Code-only success notice fill (Examples: checkout summary)."
+                }
+            },
+            "border": {
+                "soft": {
+                    "value": "{color.primitive.green.400}",
+                    "type": "color",
+                    "description": "Figma Success/Border/Focused as drawn on Badge strokes (pastel, not a focus ring). Same in dark (light strokes read on dark)."
+                }
+            }
+        },
+        "warning": {
+            "content": {
+                "pressed": {
+                    "value": "{color.primitive.orange.950}",
+                    "type": "color",
+                    "description": "Pressed warning link text (Figma Warning/Content/Inverse). Lighter in dark."
+                }
+            },
+            "surface": {
+                "hover": {
+                    "value": "{color.primitive.orange.800}",
+                    "type": "color",
+                    "description": "Hover of a solid warning fill (#be6a00). Same in dark."
+                },
+                "pressed": {
+                    "value": "{color.primitive.orange.900}",
+                    "type": "color",
+                    "description": "Pressed of a solid warning fill (#7a4400). Same in dark."
+                },
+                "tint": {
+                    "value": "{color.warning.100}",
+                    "type": "color",
+                    "description": "Code-only warning tint (status pills in Examples blocks)."
+                },
+                "star": {
+                    "value": "#f5b302",
+                    "type": "color",
+                    "description": "Filled rating star in Examples (code-only). Same in dark."
+                },
+                "soft": {
+                    "value": "{color.primitive.orange.200}",
+                    "type": "color",
+                    "description": "Figma Warning/Surface/Soft (#ffefdf): Modal icon container."
+                }
+            },
+            "border": {
+                "soft": {
+                    "value": "{color.primitive.orange.400}",
+                    "type": "color",
+                    "description": "Figma Warning/Border/Focused as drawn on Badge strokes (pastel, not a focus ring). Same in dark (light strokes read on dark)."
+                }
+            }
+        },
+        "error": {
+            "content": {
+                "pressed": {
+                    "value": "{color.primitive.red.900}",
+                    "type": "color",
+                    "description": "Pressed error link text (Figma Error/Content/Inverse). Lighter in dark."
+                },
+                "strong": {
+                    "value": "#7f1d1d",
+                    "type": "color",
+                    "description": "Code-only strong error text on error tints (Examples)."
+                },
+                "strongAlt": {
+                    "value": "#9b1c1c",
+                    "type": "color",
+                    "description": "Code-only danger-zone description text (Examples)."
+                }
+            },
+            "surface": {
+                "pressed": {
+                    "value": "{color.primitive.red.900}",
+                    "type": "color",
+                    "description": "Pressed of a solid error fill (#760619); hover is interaction.hover.errorPrimary. Same in dark."
+                },
+                "tint": {
+                    "value": "{color.error.100}",
+                    "type": "color",
+                    "description": "Code-only error tint (status pills in Examples blocks)."
+                },
+                "soft": {
+                    "value": "{color.primitive.red.200}",
+                    "type": "color",
+                    "description": "Figma Error/Surface/Soft (#fcdfe5): Modal icon container."
+                },
+                "notice": {
+                    "value": "#fef2f2",
+                    "type": "color",
+                    "description": "Code-only error notice fill (Examples: form error banner)."
+                },
+                "zone": {
+                    "value": "#fff5f5",
+                    "type": "color",
+                    "description": "Code-only danger-zone fill (Examples)."
+                }
+            },
+            "border": {
+                "soft": {
+                    "value": "{color.primitive.red.400}",
+                    "type": "color",
+                    "description": "Figma Error/Border/Focused as drawn on Badge strokes (pastel, not a focus ring). Same in dark (light strokes read on dark)."
+                },
+                "notice": {
+                    "value": "#fca5a5",
+                    "type": "color",
+                    "description": "Code-only error notice / danger-zone outline (Examples)."
+                },
+                "zone": {
+                    "value": "#fee2e2",
+                    "type": "color",
+                    "description": "Code-only danger-zone row divider (Examples)."
+                }
+            }
+        },
+        "surface": {
+            "onDark": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Fixed white fill for controls drawn for dark backgrounds (Inverse On Dark buttons). Same in dark: the control still sits on a dark surface."
+            },
+            "onDarkHover": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Hover of surface.onDark. Same in dark."
+            },
+            "onDarkPressed": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Pressed of surface.onDark. Same in dark."
+            },
+            "darkPressed": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Pressed of a Neutrals/Surface/Dark fill. Inverts with Surface/Dark in dark."
+            },
+            "staticDark": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Fixed dark surface for components with an explicit theme=\"dark\" prop (Tooltip dark). Same in dark: the prop wins over the page theme."
+            },
+            "softer": {
+                "value": "{color.neutral.50}",
+                "type": "color",
+                "description": "Code-only (#f8f9fa): soft section / hover fill in Examples blocks."
+            },
+            "darkSection": {
+                "value": "{color.neutral.900}",
+                "type": "color",
+                "description": "Code-only (#212529): dark marketing sections (CTA, footer, Section inverse). Stays dark in dark mode (#1f1f1f); text on it uses content.onDark."
+            },
+            "offline": {
+                "value": "{color.neutral.400}",
+                "type": "color",
+                "description": "Code-only offline presence dot (#ced4da) in Examples."
+            }
+        },
+        "border": {
+            "onDarkLine": {
+                "value": "#fcfcfc",
+                "type": "color",
+                "description": "Fixed light underline of Inverse On Dark tertiary buttons. Same in dark."
+            },
+            "onDark": {
+                "value": "#e1e1e1",
+                "type": "color",
+                "description": "Fixed stroke of controls drawn for dark backgrounds (Inverse On Dark secondary). Same in dark."
+            },
+            "muted": {
+                "value": "{color.neutral.200}",
+                "type": "color",
+                "description": "Code-only (#e9ecef): card / pill outlines in Examples blocks."
+            },
+            "faint": {
+                "value": "{color.neutral.100}",
+                "type": "color",
+                "description": "Code-only (#f1f3f5): faint top rules in Examples blocks."
+            },
+            "mutedStrong": {
+                "value": "{color.neutral.300}",
+                "type": "color",
+                "description": "Code-only (#dee2e6): hover outline / empty rating star in Examples blocks."
+            }
+        },
+        "interaction": {
+            "pressed": {
+                "successSecondary": {
+                    "value": "{color.primitive.green.500}",
+                    "type": "color",
+                    "description": "Pressed tint of a secondary success control (#85f371)."
+                },
+                "warningSecondary": {
+                    "value": "{color.primitive.orange.500}",
+                    "type": "color",
+                    "description": "Pressed tint of a secondary warning control (#ffbe71)."
+                }
+            }
+        },
+        "content": {
+            "onDark": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Fixed white for content on fixed-dark surfaces that do not follow the page theme (inverse / on-dark buttons and tags placed on imagery or dark sections, Lightbox, explicit theme=\"dark\" props). Same in dark. White washes on those surfaces use color-mix(in srgb, var(--orvain-color-content-on-dark) <a>%, transparent)."
+            },
+            "onBright": {
+                "value": "#070707",
+                "type": "color",
+                "description": "Fixed label on the bright success/warning fills, where white fails (#2ed714 1.93:1, #ff9000 2.27:1). #070707 passes on those fills and their hover fills: 10.4:1 #2ed714, 5.47:1 #229a14, 8.86:1 #ff9000, 5.04:1 #be6a00. Same in dark."
+            },
+            "onLight": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Fixed dark text on surface.onDark (Inverse On Dark primary buttons) and on the bright success/warning fills (#2ed714 7.41:1, #ff9000 6.32:1). Same in dark."
+            },
+            "onDarkMuted": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Fixed muted/disabled text on fixed-dark surfaces (Inverse On Dark disabled). Same in dark."
+            },
+            "onDarkSecondary": {
+                "value": "#787878",
+                "type": "color",
+                "description": "Fixed secondary text (labels, captions) on fixed-dark surfaces: 4.56:1 on #070707, where Neutrals/Content/Secondary #6d6d6d is 3.89:1. Same hue, lightened just enough. Same in dark."
+            },
+            "onDarkPressed": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Fixed pressed text on fixed-dark surfaces (Inverse On Dark link buttons). Same in dark."
+            }
+        },
+        "purple": {
+            "surface": {
+                "base": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Purple intent solid fill (#9b49dd); white label 4.78:1. Website match (wm-foundation): purple badges/tags (\"GPT-5.2\", table tags)." },
+                "subtle": { "value": "{color.primitive.purple.50}", "type": "color", "description": "Purple intent tint (#eae7ed), the orvain.dev purple badge background." },
+                "clear": { "value": "{color.primitive.purple.50}", "type": "color", "description": "Purple intent lighter surface (#eae7ed)." }
+            },
+            "border": {
+                "subtle": { "value": "{color.primitive.purple.400}", "type": "color", "description": "Purple intent stroke on tints (#c4a9da)." },
+                "soft": { "value": "{color.primitive.purple.300}", "type": "color", "description": "Purple intent pastel stroke (#d4c6df), like brand.border.soft." }
+            },
+            "content": {
+                "default": { "value": "{color.primitive.purple.700}", "type": "color", "description": "Purple intent text/icon (#801ecc): 5.76:1 on purple.surface.subtle. The site draws #9b49dd (3.91:1, fails AA for 14px text), darkened one step like success/error content." },
+                "onSolid": { "value": "{color.brand.content.onSolid}", "type": "color", "description": "Label on purple.surface.base (white)." },
+                "secondary": { "value": "{color.content.secondaryOnFill}", "type": "color", "description": "Secondary grey text on the purple tint #eae7ed (Inline Alert update intent). Neutrals/Content/Secondary #6d6d6d is 4.22:1 there; darkened to 4.55:1." }
+            }
+        },
+        "elevation": {
+            "dropInkStatic": {
+                "value": "#0e121b",
+                "type": "color",
+                "description": "Fixed ink of Figma's cool drop shadows (rgba(14,18,27,a)) for components with an explicit theme=\"dark\" prop, which are dark islands (data-theme=\"dark\") and would otherwise pick up the dark-mode shadow. Use through color-mix. Same in dark."
+            }
+        }
+    }
+}

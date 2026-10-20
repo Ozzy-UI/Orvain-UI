@@ -1,0 +1,170 @@
+{
+    "dayCell": {
+        "geometry": {
+            "size": {
+                "value": "40",
+                "type": "dimension",
+                "description": "Figma — 40×40 outer cell (border-box)."
+            },
+            "radius": {
+                "value": "8",
+                "type": "dimension",
+                "description": "Figma --xs-8 — Pill=No corner radius."
+            },
+            "radiusPill": {
+                "value": "999",
+                "type": "dimension",
+                "description": "Figma --full — Pill=Yes corner radius."
+            },
+            "borderWidth": {
+                "value": "1",
+                "type": "dimension",
+                "description": "Figma — Border=Yes / Today brand border 1px stroke."
+            },
+            "rootGap": {
+                "value": "4",
+                "type": "dimension",
+                "description": "Figma --xxs — gap between cell and footer tag (flex column)."
+            },
+            "markSize": {
+                "value": "3",
+                "type": "dimension",
+                "description": "Figma — 3×3 marker dot (Marked type, above + below the number)."
+            },
+            "markInset": {
+                "value": "6",
+                "type": "dimension",
+                "description": "Figma — 6px from outer cell edge to marker dot's near edge (top / bottom)."
+            },
+            "footerGap": {
+                "value": "2",
+                "type": "dimension",
+                "description": "Figma — gap between footer icon and footer label."
+            },
+            "footerIconSize": {
+                "value": "12",
+                "type": "dimension",
+                "description": "Figma — footer tag icon 12×12."
+            }
+        },
+        "color": {
+            "bgDefault": {
+                "value": "transparent",
+                "type": "color",
+                "description": "Figma — Default cell background (all types)."
+            },
+            "bgHover": {
+                "value": "{color.brand.surface.clear}",
+                "type": "color",
+                "description": "Brand/Surface/Clear (#ebf2ff) at full opacity — Hover overlay inside the stroke (all types). Design decision."
+            },
+            "bgActive": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Surface/Base — Active (selected) cell bg."
+            },
+            "bgDisabled": {
+                "value": "transparent",
+                "type": "color",
+                "description": "Figma — Disabled cell bg (flat, no opacity fallback)."
+            },
+            "textBasicDefault": {
+                "value": "#6d6d6d",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Secondary — Basic/Marked Default text."
+            },
+            "textBasicHover": {
+                "value": "#2a2a2a",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Primary — Basic/Marked Hover text."
+            },
+            "textBrandDefault": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Content/Default — Range/Today Default+Hover text."
+            },
+            "textActive": {
+                "value": "#ffffff",
+                "type": "color",
+                "description": "Figma Brand/Content/On-solid — Active text (all types)."
+            },
+            "textDisabled": {
+                "value": "#cbcbcb",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Disabled — Disabled text (all types, flat token)."
+            },
+            "borderNeutral": {
+                "value": "#f2f2f2",
+                "type": "color",
+                "description": "Figma Neutrals/Border/Subtle — Border=Yes stroke (Basic/Marked/Range, Default+Hover)."
+            },
+            "borderBrand": {
+                "value": "{color.brand.primary.600}",
+                "type": "color",
+                "description": "Figma Brand/Border/Default — Today type stroke (Default+Hover)."
+            },
+            "focusRing": {
+                "value": "{color.brand.border.focused}",
+                "type": "color",
+                "description": "Figma Brand/Secondary/Focused — focus-visible outer ring."
+            },
+            "footerLabel": {
+                "value": "#8f8f8f",
+                "type": "color",
+                "description": "Figma Neutrals/Content/Muted — footer tag label."
+            }
+        },
+        "typography": {
+            "labelFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Label-md-Medium/Font."
+            },
+            "labelFontSize": {
+                "value": "14",
+                "type": "dimension",
+                "description": "Figma TypeScale/Label-md-Medium/Size."
+            },
+            "labelFontWeight": {
+                "value": "500",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Label-md-Medium/Weight = Medium."
+            },
+            "labelLineHeight": {
+                "value": "1.4",
+                "type": "number",
+                "description": "Figma Label/Medium Medium lineHeight."
+            },
+            "labelLetterSpacing": {
+                "value": "-0.21",
+                "type": "dimension",
+                "description": "Figma Label/Medium Medium letterSpacing — −1.5% of 14px."
+            },
+            "footerFontFamily": {
+                "value": "Satoshi",
+                "type": "string",
+                "description": "Figma TypeScale/Caption-xs/Font."
+            },
+            "footerFontSize": {
+                "value": "10",
+                "type": "dimension",
+                "description": "Figma TypeScale/Caption-xs/Size."
+            },
+            "footerFontWeight": {
+                "value": "400",
+                "type": "fontWeight",
+                "description": "Figma TypeScale/Caption-xs/Weight = Regular."
+            },
+            "footerLineHeight": {
+                "value": "1.3",
+                "type": "number",
+                "description": "Figma Caption/xs lineHeight."
+            },
+            "footerLetterSpacing": {
+                "value": "-0.11",
+                "type": "dimension",
+                "description": "Figma Caption/xs letterSpacing — −1.1% of 10px."
+            }
+        }
+    }
+}

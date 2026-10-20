@@ -1,0 +1,41 @@
+{
+  "accordionV3": {
+    "geometry": {
+      "radius": { "value": "16", "type": "dimension", "description": "Figma md — card corner radius" },
+      "padTop": { "value": "20", "type": "dimension", "description": "Figma md-20 — top + collapsed block padding" },
+      "padInline": { "value": "20", "type": "dimension", "description": "Figma md-20 — inline padding" },
+      "padBottomCollapsed": { "value": "20", "type": "dimension", "description": "Figma md-20 — collapsed block padding" },
+      "padBottomExpanded": { "value": "48", "type": "dimension", "description": "Figma xxl — expanded card bottom padding" },
+      "bodyGap": { "value": "25.6", "type": "dimension", "description": "Figma xl (32) less 20% — gap between heading row and description panel" },
+      "headerGap": { "value": "20", "type": "dimension", "description": "Figma md-20 — gap between icon slot and title" },
+      "iconSlot": { "value": "28", "type": "dimension", "description": "Figma Flat Button footprint — leading icon slot width" },
+      "iconSize": { "value": "20", "type": "dimension", "description": "Figma Button/Icon/Icon Size — plus/minus glyph" },
+      "readOnlyIndent": { "value": "48", "type": "dimension", "description": "Figma xxl — title indent in read-only (no icon slot)" },
+      "descIndent": { "value": "81", "type": "dimension", "description": "Figma — description panel leading indent" },
+      "descBarPad": { "value": "20", "type": "dimension", "description": "Figma md-20 — padding between accent bar and description text" },
+      "descBarWidth": { "value": "2", "type": "dimension", "description": "Figma lg — description left accent bar width" },
+      "borderWidth": { "value": "1", "type": "dimension", "description": "Figma sm — focused hairline border width" }
+    },
+    "color": {
+      "icon": { "value": "#f34261", "type": "color", "description": "Figma Error/Content/Subtle — plus/minus glyph" },
+      "iconDisabled": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — disabled glyph" },
+      "title": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — title" },
+      "titleDisabled": { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — disabled title" },
+      "description": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary — description" },
+      "surfaceHover": { "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Surface/Default — hover surface" },
+      "surfaceReadOnly": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — read-only surface" },
+      "borderFocused": { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma Neutrals/Border/Focused — focused hairline" },
+      "descBar": { "value": "#f34261", "type": "color", "description": "Figma Error/Border/Subtle — description left accent bar" }
+    },
+    "typography": {
+      "titleSize": { "value": "18", "type": "dimension", "description": "Figma TypeScale/H5/Size" },
+      "titleWeight": { "value": "500", "type": "number", "description": "Figma TypeScale/H5/Weight (Medium)" },
+      "titleLineHeight": { "value": "1.3", "type": "number", "description": "Figma H5 line-height" },
+      "descSize": { "value": "16", "type": "dimension", "description": "Figma TypeScale/Body-md/Size" },
+      "descWeight": { "value": "400", "type": "number", "description": "Figma Body-md weight (Regular)" },
+      "descLineHeight": { "value": "1.5", "type": "number", "description": "Figma Body/Medium line-height" },
+      "descTracking": { "value": "-0.176", "type": "dimension", "description": "Figma -1.1% of 16px" },
+      "fontFamily": { "value": "Satoshi, sans-serif", "type": "string", "description": "Figma Font Family/Primary" }
+    }
+  }
+}

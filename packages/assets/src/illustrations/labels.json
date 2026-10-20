@@ -1,0 +1,482 @@
+{
+  "inbox-filled-floor": {
+    "label": "Inbox (Filled, Floor)",
+    "figma": "12396:52017"
+  },
+  "inbox-filled-grid": {
+    "label": "Inbox (Filled, Grid)",
+    "figma": "12396:52334"
+  },
+  "inbox-outlined-floor": {
+    "label": "Inbox (Outlined, Floor)",
+    "figma": "12396:52690"
+  },
+  "inbox-outlined-grid": {
+    "label": "Inbox (Outlined, Grid)",
+    "figma": "12396:53007"
+  },
+  "inbox-brand-floor": {
+    "label": "Inbox (Brand, Floor)",
+    "figma": "12396:53363"
+  },
+  "inbox-brand-grid": {
+    "label": "Inbox (Brand, Grid)",
+    "figma": "12396:53680"
+  },
+  "search-filled-floor": {
+    "label": "Search (Filled, Floor)",
+    "figma": "12396:54037"
+  },
+  "search-filled-grid": {
+    "label": "Search (Filled, Grid)",
+    "figma": "12396:54366"
+  },
+  "search-outlined-floor": {
+    "label": "Search (Outlined, Floor)",
+    "figma": "12396:54734"
+  },
+  "search-outlined-grid": {
+    "label": "Search (Outlined, Grid)",
+    "figma": "12396:55063"
+  },
+  "search-brand-floor": {
+    "label": "Search (Brand, Floor)",
+    "figma": "12396:55431"
+  },
+  "search-brand-grid": {
+    "label": "Search (Brand, Grid)",
+    "figma": "12396:55760"
+  },
+  "orders-filled-floor": {
+    "label": "Orders (Filled, Floor)",
+    "figma": "12396:56129"
+  },
+  "orders-filled-grid": {
+    "label": "Orders (Filled, Grid)",
+    "figma": "12396:56445"
+  },
+  "orders-outlined-floor": {
+    "label": "Orders (Outlined, Floor)",
+    "figma": "12396:56800"
+  },
+  "orders-outlined-grid": {
+    "label": "Orders (Outlined, Grid)",
+    "figma": "12396:57116"
+  },
+  "orders-brand-floor": {
+    "label": "Orders (Brand, Floor)",
+    "figma": "12396:57471"
+  },
+  "orders-brand-grid": {
+    "label": "Orders (Brand, Grid)",
+    "figma": "12396:57787"
+  },
+  "files-filled-floor": {
+    "label": "Files (Filled, Floor)",
+    "figma": "12396:58143"
+  },
+  "files-filled-grid": {
+    "label": "Files (Filled, Grid)",
+    "figma": "12396:58472"
+  },
+  "files-outlined-floor": {
+    "label": "Files (Outlined, Floor)",
+    "figma": "12396:58840"
+  },
+  "files-outlined-grid": {
+    "label": "Files (Outlined, Grid)",
+    "figma": "12396:59169"
+  },
+  "files-brand-floor": {
+    "label": "Files (Brand, Floor)",
+    "figma": "12396:59537"
+  },
+  "files-brand-grid": {
+    "label": "Files (Brand, Grid)",
+    "figma": "12396:59866"
+  },
+  "notifications-filled-floor": {
+    "label": "Notifications (Filled, Floor)",
+    "figma": "12396:60235"
+  },
+  "notifications-filled-grid": {
+    "label": "Notifications (Filled, Grid)",
+    "figma": "12396:60547"
+  },
+  "notifications-outlined-floor": {
+    "label": "Notifications (Outlined, Floor)",
+    "figma": "12396:60898"
+  },
+  "notifications-outlined-grid": {
+    "label": "Notifications (Outlined, Grid)",
+    "figma": "12396:61210"
+  },
+  "notifications-brand-floor": {
+    "label": "Notifications (Brand, Floor)",
+    "figma": "12396:61561"
+  },
+  "notifications-brand-grid": {
+    "label": "Notifications (Brand, Grid)",
+    "figma": "12396:61873"
+  },
+  "calendar-filled-floor": {
+    "label": "Calendar (Filled, Floor)",
+    "figma": "12396:62225"
+  },
+  "calendar-filled-grid": {
+    "label": "Calendar (Filled, Grid)",
+    "figma": "12396:62550"
+  },
+  "calendar-outlined-floor": {
+    "label": "Calendar (Outlined, Floor)",
+    "figma": "12396:62914"
+  },
+  "calendar-outlined-grid": {
+    "label": "Calendar (Outlined, Grid)",
+    "figma": "12396:63239"
+  },
+  "calendar-brand-floor": {
+    "label": "Calendar (Brand, Floor)",
+    "figma": "12396:63603"
+  },
+  "calendar-brand-grid": {
+    "label": "Calendar (Brand, Grid)",
+    "figma": "12396:63928"
+  },
+  "tasks-filled-floor": {
+    "label": "Tasks (Filled, Floor)",
+    "figma": "12396:64293"
+  },
+  "tasks-filled-grid": {
+    "label": "Tasks (Filled, Grid)",
+    "figma": "12396:64620"
+  },
+  "tasks-outlined-floor": {
+    "label": "Tasks (Outlined, Floor)",
+    "figma": "12396:64986"
+  },
+  "tasks-outlined-grid": {
+    "label": "Tasks (Outlined, Grid)",
+    "figma": "12396:65313"
+  },
+  "tasks-brand-floor": {
+    "label": "Tasks (Brand, Floor)",
+    "figma": "12396:65679"
+  },
+  "tasks-brand-grid": {
+    "label": "Tasks (Brand, Grid)",
+    "figma": "12396:66006"
+  },
+  "team-filled-floor": {
+    "label": "Team (Filled, Floor)",
+    "figma": "12396:66373"
+  },
+  "team-filled-grid": {
+    "label": "Team (Filled, Grid)",
+    "figma": "12396:66686"
+  },
+  "team-outlined-floor": {
+    "label": "Team (Outlined, Floor)",
+    "figma": "12396:67038"
+  },
+  "team-outlined-grid": {
+    "label": "Team (Outlined, Grid)",
+    "figma": "12396:67351"
+  },
+  "team-brand-floor": {
+    "label": "Team (Brand, Floor)",
+    "figma": "12396:67703"
+  },
+  "team-brand-grid": {
+    "label": "Team (Brand, Grid)",
+    "figma": "12396:68016"
+  },
+  "analytics-filled-floor": {
+    "label": "Analytics (Filled, Floor)",
+    "figma": "12396:68369"
+  },
+  "analytics-filled-grid": {
+    "label": "Analytics (Filled, Grid)",
+    "figma": "12396:68693"
+  },
+  "analytics-outlined-floor": {
+    "label": "Analytics (Outlined, Floor)",
+    "figma": "12396:69056"
+  },
+  "analytics-outlined-grid": {
+    "label": "Analytics (Outlined, Grid)",
+    "figma": "12396:69380"
+  },
+  "analytics-brand-floor": {
+    "label": "Analytics (Brand, Floor)",
+    "figma": "12396:69743"
+  },
+  "analytics-brand-grid": {
+    "label": "Analytics (Brand, Grid)",
+    "figma": "12396:70067"
+  },
+  "cart-filled-floor": {
+    "label": "Cart (Filled, Floor)",
+    "figma": "12396:70431"
+  },
+  "cart-filled-grid": {
+    "label": "Cart (Filled, Grid)",
+    "figma": "12396:70765"
+  },
+  "cart-outlined-floor": {
+    "label": "Cart (Outlined, Floor)",
+    "figma": "12396:71138"
+  },
+  "cart-outlined-grid": {
+    "label": "Cart (Outlined, Grid)",
+    "figma": "12396:71472"
+  },
+  "cart-brand-floor": {
+    "label": "Cart (Brand, Floor)",
+    "figma": "12396:71845"
+  },
+  "cart-brand-grid": {
+    "label": "Cart (Brand, Grid)",
+    "figma": "12396:72179"
+  },
+  "saved-filled-floor": {
+    "label": "Saved (Filled, Floor)",
+    "figma": "12396:72553"
+  },
+  "saved-filled-grid": {
+    "label": "Saved (Filled, Grid)",
+    "figma": "12396:72917"
+  },
+  "saved-outlined-floor": {
+    "label": "Saved (Outlined, Floor)",
+    "figma": "12396:73320"
+  },
+  "saved-outlined-grid": {
+    "label": "Saved (Outlined, Grid)",
+    "figma": "12396:73684"
+  },
+  "saved-brand-floor": {
+    "label": "Saved (Brand, Floor)",
+    "figma": "12396:74087"
+  },
+  "saved-brand-grid": {
+    "label": "Saved (Brand, Grid)",
+    "figma": "12396:74451"
+  },
+  "comments-filled-floor": {
+    "label": "Comments (Filled, Floor)",
+    "figma": "12396:74855"
+  },
+  "comments-filled-grid": {
+    "label": "Comments (Filled, Grid)",
+    "figma": "12396:75172"
+  },
+  "comments-outlined-floor": {
+    "label": "Comments (Outlined, Floor)",
+    "figma": "12396:75528"
+  },
+  "comments-outlined-grid": {
+    "label": "Comments (Outlined, Grid)",
+    "figma": "12396:75845"
+  },
+  "comments-brand-floor": {
+    "label": "Comments (Brand, Floor)",
+    "figma": "12396:76201"
+  },
+  "comments-brand-grid": {
+    "label": "Comments (Brand, Grid)",
+    "figma": "12396:76518"
+  },
+  "integrations-filled-floor": {
+    "label": "Integrations (Filled, Floor)",
+    "figma": "12396:76875"
+  },
+  "integrations-filled-grid": {
+    "label": "Integrations (Filled, Grid)",
+    "figma": "12396:77196"
+  },
+  "integrations-outlined-floor": {
+    "label": "Integrations (Outlined, Floor)",
+    "figma": "12396:77556"
+  },
+  "integrations-outlined-grid": {
+    "label": "Integrations (Outlined, Grid)",
+    "figma": "12396:77877"
+  },
+  "integrations-brand-floor": {
+    "label": "Integrations (Brand, Floor)",
+    "figma": "12396:78237"
+  },
+  "integrations-brand-grid": {
+    "label": "Integrations (Brand, Grid)",
+    "figma": "12396:78558"
+  },
+  "payments-filled-floor": {
+    "label": "Payments (Filled, Floor)",
+    "figma": "12396:78919"
+  },
+  "payments-filled-grid": {
+    "label": "Payments (Filled, Grid)",
+    "figma": "12396:79240"
+  },
+  "payments-outlined-floor": {
+    "label": "Payments (Outlined, Floor)",
+    "figma": "12396:79600"
+  },
+  "payments-outlined-grid": {
+    "label": "Payments (Outlined, Grid)",
+    "figma": "12396:79921"
+  },
+  "payments-brand-floor": {
+    "label": "Payments (Brand, Floor)",
+    "figma": "12396:80281"
+  },
+  "payments-brand-grid": {
+    "label": "Payments (Brand, Grid)",
+    "figma": "12396:80602"
+  },
+  "location-filled-floor": {
+    "label": "Location (Filled, Floor)",
+    "figma": "12396:80963"
+  },
+  "location-filled-grid": {
+    "label": "Location (Filled, Grid)",
+    "figma": "12396:81283"
+  },
+  "location-outlined-floor": {
+    "label": "Location (Outlined, Floor)",
+    "figma": "12396:81642"
+  },
+  "location-outlined-grid": {
+    "label": "Location (Outlined, Grid)",
+    "figma": "12396:81962"
+  },
+  "location-brand-floor": {
+    "label": "Location (Brand, Floor)",
+    "figma": "12396:82321"
+  },
+  "location-brand-grid": {
+    "label": "Location (Brand, Grid)",
+    "figma": "12396:82641"
+  },
+  "photos-filled-floor": {
+    "label": "Photos (Filled, Floor)",
+    "figma": "12396:83001"
+  },
+  "photos-filled-grid": {
+    "label": "Photos (Filled, Grid)",
+    "figma": "12396:83322"
+  },
+  "photos-outlined-floor": {
+    "label": "Photos (Outlined, Floor)",
+    "figma": "12396:83682"
+  },
+  "photos-outlined-grid": {
+    "label": "Photos (Outlined, Grid)",
+    "figma": "12396:84003"
+  },
+  "photos-brand-floor": {
+    "label": "Photos (Brand, Floor)",
+    "figma": "12396:84363"
+  },
+  "photos-brand-grid": {
+    "label": "Photos (Brand, Grid)",
+    "figma": "12396:84684"
+  },
+  "offline-filled-floor": {
+    "label": "Offline (Filled, Floor)",
+    "figma": "12396:85045"
+  },
+  "offline-filled-grid": {
+    "label": "Offline (Filled, Grid)",
+    "figma": "12396:85362"
+  },
+  "offline-outlined-floor": {
+    "label": "Offline (Outlined, Floor)",
+    "figma": "12396:85718"
+  },
+  "offline-outlined-grid": {
+    "label": "Offline (Outlined, Grid)",
+    "figma": "12396:86035"
+  },
+  "offline-brand-floor": {
+    "label": "Offline (Brand, Floor)",
+    "figma": "12396:86391"
+  },
+  "offline-brand-grid": {
+    "label": "Offline (Brand, Grid)",
+    "figma": "12396:86708"
+  },
+  "not-found-filled-floor": {
+    "label": "Not Found (Filled, Floor)",
+    "figma": "12396:87065"
+  },
+  "not-found-filled-grid": {
+    "label": "Not Found (Filled, Grid)",
+    "figma": "12396:87408"
+  },
+  "not-found-outlined-floor": {
+    "label": "Not Found (Outlined, Floor)",
+    "figma": "12396:87790"
+  },
+  "not-found-outlined-grid": {
+    "label": "Not Found (Outlined, Grid)",
+    "figma": "12396:88133"
+  },
+  "not-found-brand-floor": {
+    "label": "Not Found (Brand, Floor)",
+    "figma": "12396:88515"
+  },
+  "not-found-brand-grid": {
+    "label": "Not Found (Brand, Grid)",
+    "figma": "12396:88858"
+  },
+  "trash-filled-floor": {
+    "label": "Trash (Filled, Floor)",
+    "figma": "12396:89241"
+  },
+  "trash-filled-grid": {
+    "label": "Trash (Filled, Grid)",
+    "figma": "12396:89557"
+  },
+  "trash-outlined-floor": {
+    "label": "Trash (Outlined, Floor)",
+    "figma": "12396:89912"
+  },
+  "trash-outlined-grid": {
+    "label": "Trash (Outlined, Grid)",
+    "figma": "12396:90228"
+  },
+  "trash-brand-floor": {
+    "label": "Trash (Brand, Floor)",
+    "figma": "12396:90583"
+  },
+  "trash-brand-grid": {
+    "label": "Trash (Brand, Grid)",
+    "figma": "12396:90899"
+  },
+  "locked-filled-floor": {
+    "label": "Locked (Filled, Floor)",
+    "figma": "12396:91255"
+  },
+  "locked-filled-grid": {
+    "label": "Locked (Filled, Grid)",
+    "figma": "12396:91569"
+  },
+  "locked-outlined-floor": {
+    "label": "Locked (Outlined, Floor)",
+    "figma": "12396:91922"
+  },
+  "locked-outlined-grid": {
+    "label": "Locked (Outlined, Grid)",
+    "figma": "12396:92236"
+  },
+  "locked-brand-floor": {
+    "label": "Locked (Brand, Floor)",
+    "figma": "12396:92589"
+  },
+  "locked-brand-grid": {
+    "label": "Locked (Brand, Grid)",
+    "figma": "12396:92903"
+  }
+}

@@ -1,0 +1,45 @@
+/* PopoverDataRow — Figma "Data Impression Basic [1.0]" (5278:3836), Popover
+   page. A legend row: 16px series dot (Icon=No) or a 28px key-icon tile
+   (Icon=Yes), the category, and its count right-aligned. */
+.root {
+  display: flex;
+  align-items: center;
+  gap: 8px;                                            /* Figma xs */
+  min-width: 0;
+  font-family: var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ods-impression-color, var(--orvain-chart-fill-blue));
+}
+
+.tile { flex: none; }
+
+.label {
+  flex: none;
+  margin: 0;
+  color: var(--orvain-color-content-primary, #2a2a2a);   /* Neutrals/Content/Primary */
+  font-size: 16px;                                       /* Label/Large Medium */
+  font-weight: var(--orvain-typography-font-weight-medium, 500);
+  line-height: 1.4;
+  letter-spacing: -0.24px;
+  white-space: nowrap;
+}
+
+.value {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--orvain-color-content-secondary, #6d6d6d); /* Neutrals/Content/Secondary */
+  font-size: 14px;                                       /* Label/Medium Medium */
+  font-weight: var(--orvain-typography-font-weight-medium, 500);
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

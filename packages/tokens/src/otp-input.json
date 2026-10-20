@@ -1,0 +1,43 @@
+{
+  "otpInput": {
+    "description": "Sourced from Figma 'OTP Input Field Component [1.0]' (node 7112:23521). A segmented one-time-code field: a row of square single-character cells plus a footer hint (info icon + footnote). The Figma 'State' axis (Default / Empty+Error / 1st–6th Active / Valid Fields / Filled+Error / All Fields Disabled) is RUNTIME — it emerges from value + native :focus + error + disabled — so the only real prop axes are length (Figma prop6thField → 5/6), error, disabled, shadow and hint. Each cell is an <input maxlength=1>; the focused cell renders the Figma 'Active' visual (dark border + native blinking caret).",
+    "geometry": {
+      "cellSize":   { "value": "52", "type": "dimension", "description": "Figma OTP cell size-[52px] (square)" },
+      "cellRadius": { "value": "12", "type": "dimension", "description": "Radius/sm — cell corner radius" },
+      "cellBorder": { "value": "1",  "type": "dimension", "description": "Figma cell border width" },
+      "cellGap":    { "value": "8",  "type": "dimension", "description": "--xs — gap between cells" },
+      "rootGap":    { "value": "10", "type": "dimension", "description": "Figma root gap — cells row → footer offset" },
+      "footerGap":  { "value": "6",  "type": "dimension", "description": "TextField/Content Spacing-Footer — info icon → text gap" },
+      "iconSize":   { "value": "16", "type": "dimension", "description": "Button/Icon/Icon Size — footer info icon" }
+    },
+    "cell": {
+      "bg":           { "value": "#ffffff",               "type": "color",  "description": "Neutrals/Surface/Clear — cell surface" },
+      "border":       { "value": "#e1e1e1",               "type": "color",  "description": "Neutrals/Border/Default — idle cell border" },
+      "activeBorder": { "value": "#070707",               "type": "color",  "description": "Neutrals/Content/Inverse — focused ('Active') cell border" },
+      "errorBorder":  { "value": "#ec0d33",               "type": "color",  "description": "Error/Content/Default — error cell border" },
+      "disabledBg":   { "value": "#f2f2f2",               "type": "color",  "description": "Neutrals/Surface/Disabled — disabled cell surface (border removed)" },
+      "shadowXs":     { "value": "0 1px 2px rgba(0,0,0,0.04)", "type": "shadow", "description": "TextField Effects/xs — cell drop shadow when Shadow=Yes" },
+      "caret":        { "value": "#070707",               "type": "color",  "description": "Neutrals/Content/Inverse — blinking caret colour (Figma BlinkingCursorAnimation)" }
+    },
+    "digit": {
+      "color":         { "value": "#2a2a2a",  "type": "color",  "description": "Neutrals/Content/Primary — entered character ink" },
+      "errorColor":    { "value": "#ec0d33",  "type": "color",  "description": "Error/Content/Default — character ink in error state" },
+      "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-md-Bold/Font" },
+      "fontSize":      { "value": "14",       "type": "dimension", "description": "TypeScale/Label-md-Bold/Size" },
+      "fontWeight":    { "value": "700",      "type": "number", "description": "Label/Medium SemiBold" },
+      "lineHeight":    { "value": "1.4",      "type": "number", "description": "Figma leading[1.4]" },
+      "letterSpacing": { "value": "-0.21px",  "type": "string", "description": "Figma tracking[-0.21px]" }
+    },
+    "footer": {
+      "color":      { "value": "#6d6d6d", "type": "color",  "description": "Neutrals/Content/Secondary — hint icon + text ink" },
+      "errorColor": { "value": "#ec0d33", "type": "color",  "description": "Error/Content/Default — hint icon + text ink in error state" },
+      "fontSize":   { "value": "12",      "type": "dimension", "description": "TypeScale/Footnote/Size" },
+      "fontWeight": { "value": "500",     "type": "number", "description": "TypeScale/Footnote/Weight (Medium)" },
+      "lineHeight": { "value": "1.5",     "type": "number", "description": "Help Text/Footnote line height" }
+    },
+    "state": {
+      "cellBgHover": { "value": "#f6f6f6", "type": "color", "description": "Approved hover tint: Overlays/Light x2 over white, flattened (#f6f6f6)." },
+      "validText": { "value": "#1b7f10", "type": "color", "description": "Valid footer text/icon, darkened from #229a14 for 4.5:1 on white (QA review)." }
+    }
+  }
+}

@@ -1,0 +1,228 @@
+/* ============================================================
+   Avatar — CSS Module
+   Sourced from Figma "Avatar [1.0]" (4895:11061).
+
+   Structure (per Figma):
+   - .root  → outer 1px circle, neutrals/border/default (#e1e1e1)
+   - .disc  → inner persona fill (--avatar-bg) + 1–2px subtle border
+              for variants: text / icon / imageWithBg / memoji /
+              illustration. Image variant skips the disc fill.
+   - .image → <img> covers full disc; rounded full
+   - .text  → centred initials, Satoshi Bold, --avatar-fg
+   - .icon  → icon glyph (default: Figma person silhouette), --avatar-icon
+   - .statusTop / .statusBottom → Figma badge frames, anchored at
+              61% (x) and -4% / 64% (y) of the avatar
+
+   Size: Figma "Avatar [1.0]" defines a discrete Size property
+   24 / 32 / 40 / 48 / 56 / 64 / 72 / 80 / 100. The component renders
+   it as `data-size` (default 40) — never derived from the viewport,
+   so an avatar in a 32px list row stays 32px on any screen.
+
+   Colours: the component sets --avatar-bg / --avatar-fg / --avatar-icon
+   inline from the persona table; the defaults below are Figma's
+   neutral persona (Ethan Cole). Consumers may override any
+   --avatar-* variable through `style`.
+   ============================================================ */
+
+.root {
+  --avatar-size:          40px;
+  --avatar-text-size:     14px;
+  --avatar-inner-border:  1px;
+  --avatar-badge-top:     16px;
+  --avatar-badge-bottom:  16px;
+  --avatar-bg: var(--orvain-color-surface-default);
+  --avatar-fg: var(--orvain-color-content-primary);
+  --avatar-icon:          var(--orvain-color-border-subtle);
+
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width:  var(--avatar-size);
+  height: var(--avatar-size);
+  /* Outer 1px ring — Figma neutrals/border/default. */
+  box-sizing: border-box;
+  border: 1px solid var(--orvain-color-border-default);
+  border-radius: 9999px;
+  vertical-align: middle;
+  isolation: isolate; /* keep status-slot drop-shadows from leaking */
+}
+
+/* ── Size (Figma Size property) ──────────────────────────────
+   Per-size text size, inner ring width and badge frame sizes.
+   Figma's 72 tier uses a 24px top badge but a 20px bottom badge.
+   ───────────────────────────────────────────────────────────── */
+
+.root[data-size='24']  { --avatar-size: 24px;  --avatar-text-size: 10px; --avatar-inner-border: 1px; --avatar-badge-top: 12px; --avatar-badge-bottom: 12px; }
+.root[data-size='32']  { --avatar-size: 32px;  --avatar-text-size: 12px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; --avatar-badge-bottom: 16px; }
+.root[data-size='40']  { --avatar-size: 40px;  --avatar-text-size: 14px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; --avatar-badge-bottom: 16px; }
+.root[data-size='48']  { --avatar-size: 48px;  --avatar-text-size: 16px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; --avatar-badge-bottom: 16px; }
+.root[data-size='56']  { --avatar-size: 56px;  --avatar-text-size: 18px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; --avatar-badge-bottom: 20px; }
+.root[data-size='64']  { --avatar-size: 64px;  --avatar-text-size: 20px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; --avatar-badge-bottom: 20px; }
+.root[data-size='72']  { --avatar-size: 72px;  --avatar-text-size: 24px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; --avatar-badge-bottom: 20px; }
+.root[data-size='80']  { --avatar-size: 80px;  --avatar-text-size: 28px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; --avatar-badge-bottom: 24px; }
+.root[data-size='100'] { --avatar-size: 100px; --avatar-text-size: 32px; --avatar-inner-border: 2px; --avatar-badge-top: 32px; --avatar-badge-bottom: 32px; }
+
+/* Online (bottom) badge position overrides — Figma "orvain UI (Copy)". */
+.root[data-size='48']  { --avatar-badge-bottom-x: 30px;    --avatar-badge-bottom-y: 33px; }
+.root[data-size='64']  { --avatar-badge-bottom-x: 42.85px; --avatar-badge-bottom-y: 44px; }
+.root[data-size='72']  { --avatar-badge-bottom-y: 55.5px; }
+.root[data-size='80']  { --avatar-badge-bottom-y: 59.2px; }
+.root[data-size='100'] { --avatar-badge-bottom-y: 76.5px; }
+
+/* ── Disabled (code-only; no Figma state) ──────────────────── */
+
+.root[aria-disabled='true'] {
+  opacity: 0.4;
+}
+
+/* ── Inner disc (text / icon / imageWithBg / memoji / illustration) ── */
+
+.disc {
+  position: absolute;
+  /* Figma's Background stroke is centred on the avatar's edge (not inset inside
+     it), so the ring sits half its width outside the avatar box on every side. */
+  inset: calc(-1px - var(--avatar-inner-border) / 2);
+  border-radius: 9999px;
+  background: var(--avatar-bg);
+  border: var(--avatar-inner-border) solid var(--orvain-color-border-subtle);
+  box-sizing: border-box;
+  /* Content (.image / .icon) is sized to the full avatar box and self-clips
+     (border-radius on .image, overflow:hidden on .icon). */
+  overflow: visible;
+}
+
+/* Image variant: the photo runs to the edge — Figma draws no grey ring
+   on photos, so it also covers the outer 1px border. */
+.imageOnly {
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+/* Image element (image / imageWithBg / memoji / illustration variants). */
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9999px;
+  pointer-events: none;
+  /* Avoid alt-text overflow before the image loads. */
+  font-size: 0;
+  color: transparent;
+}
+
+/* Inside .disc (imageWithBg / memoji / illustration), the image is the full
+   avatar box — not the ring's padding box — centred over the ring, which
+   Figma draws underneath it. border-radius above still clips it to
+   a circle since .disc no longer clips (overflow: visible). */
+.disc > .image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  transform: translate(-50%, -50%);
+}
+
+/* Memoji art is 98×100 and Figma fits it by height, not cover-cropped. */
+.root[data-variant='memoji'] .image {
+  object-fit: contain;
+}
+
+/* ── Text (initials) ──────────────────────────────────────── */
+
+.text {
+  position: absolute;
+  /* Fills the full avatar box (not .disc's inset ring padding-box) — same
+     box the image and icon now use. */
+  inset: calc(var(--avatar-inner-border) / -2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Satoshi', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: var(--avatar-text-size);
+  line-height: 1.2;
+  color: var(--avatar-fg);
+  text-align: center;
+  user-select: none;
+  /* Figma disables ligatures + contextual alternates so initials render literally. */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Icon glyph slot ─────────────────────────────────────── */
+
+.icon {
+  position: absolute;
+  /* Full avatar box, like .text and .disc > .image. */
+  inset: calc(var(--avatar-inner-border) / -2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--avatar-icon);
+  /* .disc no longer clips (overflow: visible) — the silhouette clips itself
+     to the circle here instead. */
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+/* Custom glyphs (icon prop / slot): centred at 80% of the disc. */
+.icon > svg {
+  width: 80%;
+  height: 80%;
+  display: block;
+}
+
+/* Default Figma silhouette: drawn on a 100×100 box that fills the disc
+   (head Ø40% at 30%/20%, body 80%×60% from 67.5% down, clipped by the disc). */
+.icon > .silhouette {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Status badge slots ───────────────────────────────────── */
+
+.statusBottom,
+.statusTop {
+  position: absolute;
+  /* Figma badge frames sit at 61% of the avatar from its outer left edge;
+     absolute offsets start inside the 1px outer border, hence the -1px.
+     --avatar-badge-nudge (default 0) pushes both badges outwards; groups
+     whose Figma frames sit further out (CompactAvatarGroup) set it. */
+  left: calc(var(--avatar-size) * 0.61 - 1px + var(--avatar-badge-nudge, 0px));
+  pointer-events: none;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.statusTop {
+  width:  var(--avatar-badge-top);
+  height: var(--avatar-badge-top);
+  top: calc(var(--avatar-size) * -0.04 - 1px - var(--avatar-badge-nudge, 0px));
+  /* Figma's verified badge carries no shadow. */
+}
+
+.statusBottom {
+  width:  var(--avatar-badge-bottom);
+  height: var(--avatar-badge-bottom);
+  /* Figma "orvain UI (Copy)" places the online badge lower (and, at 48/64, further right)
+     than the 61% / 64% rule; the per-size --avatar-badge-bottom-x/-y overrides carry it. */
+  left: calc(var(--avatar-badge-bottom-x, calc(var(--avatar-size) * 0.61)) - 1px + var(--avatar-badge-nudge, 0px));
+  top: calc(var(--avatar-badge-bottom-y, calc(var(--avatar-size) * 0.64)) - 1px + var(--avatar-badge-nudge, 0px));
+  /* Figma "Normal Shadows/Default" on the online badge — AvatarStatusBadge now draws its
+     own shadow for online/offline/busy/away/notifications (see AvatarStatusBadge), so
+     this slot no longer duplicates it. */
+}
+
+.root .statusBottom > *,
+.root .statusTop > * {
+  /* Size the nested badge to the slot. `filter: none` here is overridden by
+     AvatarStatusBadge's own more-specific `.root[data-type='online']` shadow rule
+     (see AvatarStatusBadge) — this fallback only matters for badge types that draw
+     no shadow of their own, e.g. the verified badge in .statusTop. */
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}

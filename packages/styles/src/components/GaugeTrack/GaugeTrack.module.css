@@ -1,0 +1,43 @@
+/* ============================================================
+   GaugeTrack — CSS Module
+   Figma "Rating Bar Items [3.0]" (5307:15333). Every path lives
+   inside the exported SVG artwork (see artwork.ts). This module
+   only sets the wrapper's block-level defaults and resolves the
+   two fill colors through `currentColor` per variant, so the
+   embedded SVG paths (class="rbi-track" / "rbi-fill") pick up
+   the correct token without needing per-state CSS rules.
+   ============================================================ */
+
+.root {
+  display: inline-block;
+  line-height: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* Vehicle track = Brand/Surface/Clear; fill = Brand/Surface/Base. */
+.typeVehicle {
+  --rbi-track-color: var(--orvain-color-brand-surface-clear); /* ratingBarItemTokens.color.vehicleTrack */
+  --rbi-fill-color: var(--orvain-color-brand-content-default);  /* ratingBarItemTokens.color.vehicleFill */
+}
+
+/* Wave track = Neutrals/Overlays/Soft; fill = Success/Surface/Base. */
+.typeWave {
+  --rbi-track-color: var(--orvain-color-content-inverse); /* ratingBarItemTokens.color.waveTrack */
+  --rbi-fill-color: var(--orvain-color-success-surface-base);  /* ratingBarItemTokens.color.waveFill */
+}
+
+/* Fill classes reference currentColor; each parent group sets color
+   via CSS custom properties above. Inline opacity attributes on the
+   <g> wrappers (0.3 vehicle, 0.08 wave) come straight from Figma. */
+.svg :global(.rbi-track) {
+  color: var(--rbi-track-color);
+}
+.svg :global(.rbi-fill) {
+  color: var(--rbi-fill-color);
+}

@@ -1,0 +1,21 @@
+/* Base for every floating panel (menu, listbox, popover, tooltip) placed by
+   useFloating. The panel sits in the top layer with viewport coordinates
+   (left / top set from JS); these rules undo the UA [popover] defaults
+   (inset 0, margin auto, Canvas colours, border, padding, overflow auto).
+   Zero specificity, so the panel's own rules always win. The z-index only
+   applies where the Popover API is missing. */
+:where(.floating) {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  z-index: var(--orvain-z-index-dropdown);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background: none;
+}

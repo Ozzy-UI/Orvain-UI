@@ -1,0 +1,209 @@
+/* ============================================================
+   RadioLabel — CSS Module
+   Sourced from Figma "Radio Button Card Label [1.0]" (node 4893:10909).
+
+   Composition:
+   - 20×20 Radio (reused from <Radio>) + content column.
+   - rightRadio=Yes mirrors the layout (DOM stays in reading
+     order so the <label> still associates with the input).
+
+   State machine driven by:
+   - data-right-radio="true|undefined"  — flips visual order
+   - .disabled on the root              — flattens link styling
+   - native :hover / :focus-visible on the link
+
+   Specificity strategy:
+   - Variant selectors don't compound, so .disabled (0-1-0) wins by
+     source order over default rules. See figma.md Step 4 strategy (a).
+   ============================================================ */
+
+.root {
+  /* Geometry tokens (Figma --xs / --xxs). */
+  --cmp-gap-radio:    8px; /* spacing.2 / Figma --xs */
+  --cmp-gap-stack:    4px; /* spacing.1 / Figma --xxs */
+  --cmp-width:        300px; /* Figma frame width */
+
+  /* Colour tokens (Figma neutrals/brand). */
+  --cmp-label:        var(--orvain-color-content-primary); /* neutrals/content/primary */
+  --cmp-sub-label:    var(--orvain-color-content-secondary); /* neutrals/content/secondary */
+  --cmp-description:  var(--orvain-color-content-secondary); /* neutrals/content/secondary */
+  --cmp-link:         var(--orvain-color-content-secondary); /* neutrals/content/secondary */
+  --cmp-link-hover:   var(--orvain-color-content-primary); /* neutrals/content/primary */
+  --cmp-link-focus:   var(--orvain-color-brand-border-focused, #1a6ef8);
+  --cmp-disabled:     var(--orvain-color-content-disabled); /* neutrals/content/disabled */
+
+  /* Badge tokens (Figma small "New" pill). */
+  --cmp-badge-bg:     var(--orvain-color-brand-surface-clear, #ebf2ff); /* Figma Brand/Surface/Clear — 4.81:1 with the #005cf8 text */
+  --cmp-badge-text:   var(--orvain-color-brand-content-default); /* brand/content/default */
+
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--cmp-gap-radio);
+  width: var(--cmp-width);
+  max-width: 100%;
+  font-family: 'Satoshi', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* rightRadio=Yes — visually swap order without reversing the DOM
+   (DOM keeps Radio first so the <label htmlFor> + reading order
+   stay natural). */
+.root[data-right-radio='true'] {
+  flex-direction: row-reverse;
+}
+
+.radioSlot {
+  flex-shrink: 0;
+  display: flex; /* no line box: the slot is exactly the 20x20 radio */
+  /* The Radio component is 20×20 — match the Figma row baseline
+     by aligning to the first text line (line-height 14×1.4 = 19.6 ≈ 20). */
+}
+
+.content {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 0; /* enable flex shrink for long descriptions */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cmp-gap-stack);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cmp-gap-stack);
+  width: 100%;
+}
+
+/* Trailing slot — aligned to the first text line, matching the Radio.
+   Figma "Card Providers" chip in the payment-method rows (8540:29417). */
+.trailing {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* Title row — label + sublabel + badge. Inline so they baseline-align. */
+.title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cmp-gap-stack);
+  /* The clickable label region — clicks select the associated radio. */
+  cursor: pointer;
+  margin: 0;
+}
+
+.label {
+  color: var(--cmp-label);
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-md-Medium/Font */
+  font-size: 14px;       /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;      /* TypeScale/Label-md-Medium/Weight = Medium */
+  line-height: 1.4;
+  letter-spacing: -0.21px; /* Figma -1.5% of 14 */
+  /* Sentence case comes from the content — capitalize turned a long label into Title Case. */
+  /* A long label wraps instead of running past the row. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.subLabel {
+  color: var(--cmp-sub-label);
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-md-Regular/Font */
+  font-size: 14px;        /* TypeScale/Label-md-Regular/Size */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.154px; /* Figma -1.1% of 14 */
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.badge {
+  display: inline-flex;
+  height: 20px;            /* Figma 01/Height */
+  padding: 0 8px;          /* Figma 01/Equal Padding Pill */
+  border-radius: 256px;    /* Figma --pill */
+  background: var(--cmp-badge-bg);
+  color: var(--cmp-badge-text);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-family: 'Satoshi', system-ui, sans-serif; /* Font Family/Primary */
+  font-size: 10px;          /* Figma 01/Font Size */
+  font-weight: 500;         /* Font Weight/Medium */
+  line-height: 12px;        /* Figma leading-[12px] */
+  letter-spacing: 0.28px;   /* Figma tracking-[0.28px] */
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.description {
+  margin: 0;
+  width: 100%;
+  color: var(--cmp-description);
+  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Body-sm/Font */
+  font-size: 14px;         /* TypeScale/Body-sm/Size */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.084px; /* Figma -0.6% of 14 */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Link Label — tertiary scale link button (12px semibold underlined).
+   Renders as an <a> when href is provided, else a <button>. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;                /* Figma Button/Scale-Tetiary/Content Spacing */
+  padding: 4px;            /* Figma --xxs */
+  border: 0;               /* 26px tall like Figma — focus ring is a box-shadow */
+  border-radius: 8px;      /* Figma --xs-8 */
+  background: transparent;
+  color: var(--cmp-link);
+  font-family: 'Satoshi', system-ui, sans-serif; /* Font Family/Primary */
+  font-size: 12px;          /* Figma Button/Typography/Font Size */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.link:hover:not(.disabledLink) {
+  color: var(--cmp-link-hover);
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cmp-link-focus);
+}
+
+/* ── Disabled (placed LAST so source order wins over base rules) ──
+   Not in Figma (no Disabled label variant): the label, sublabel and
+   description dim to #cbcbcb like the link, so a disabled row doesn't
+   read as enabled. The badge keeps its colours. */
+.root.disabled .title {
+  cursor: not-allowed;
+}
+
+.root.disabled .label,
+.root.disabled .subLabel,
+.root.disabled .description {
+  color: var(--cmp-disabled);
+}
+
+.disabledLink {
+  color: var(--cmp-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}

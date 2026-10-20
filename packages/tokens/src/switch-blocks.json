@@ -1,0 +1,144 @@
+{
+  "switchBlocks": {
+    "shell": {
+      "radius":          { "value": "24",      "type": "dimension", "description": "Figma Radius/24 — outer card corner" },
+      "borderWidth":     { "value": "1",       "type": "dimension", "description": "Figma Border/1" },
+      "borderColor":     { "value": "#f2f2f2", "type": "color",  "description": "Figma Neutrals/Border/Subtle" },
+      "background":      { "value": "#ffffff", "type": "color",  "description": "Figma Neutrals/Surface/Clear" }
+    },
+    "header": {
+      "paddingBlock":    { "value": "16",      "type": "dimension", "description": "Figma --md" },
+      "paddingInline":   { "value": "24",      "type": "dimension", "description": "Figma --lg" },
+      "gap":             { "value": "16",      "type": "dimension", "description": "Figma gap-[16px] — icon disc ↔ text" },
+      "textGap":         { "value": "4",       "type": "dimension", "description": "Figma gap-[4px] — title ↔ description" },
+      "actionGap":       { "value": "24",      "type": "dimension", "description": "Figma pr-[var(--lg,24px)] on the header bar when a trailing action is present" },
+      "discSize":        { "value": "52",      "type": "dimension", "description": "Figma Icon frame 52×52" },
+      "discPadding":     { "value": "11",      "type": "dimension", "description": "Figma p-[11px]" },
+      "discRadius":      { "value": "999",     "type": "dimension", "description": "Figma Full" },
+      "discBackground":  { "value": "#ffffff", "type": "color",  "description": "Figma Neutrals/Surface/Clear" },
+      "discBorderColor": { "value": "#f2f2f2", "type": "color",  "description": "Figma Neutrals/Border/Subtle" },
+      "iconSize":        { "value": "24",      "type": "dimension", "description": "Figma Icons/bell 24×24 — NOT 16" },
+      "surface": {
+        "dark":          { "value": "#2a2a2a", "type": "color",  "description": "Figma Neutrals/Surface/Dark" },
+        "subtle":        { "value": "#f2f2f2", "type": "color",  "description": "Figma Neutrals/Surface/Subtle" },
+        "clear":         { "value": "transparent", "type": "color", "description": "Figma List Item with no fill" }
+      },
+      "content": {
+        "onDark":        { "value": "#ffffff", "type": "color",  "description": "Figma Neutrals/Content/On-solid" },
+        "primary":       { "value": "#2a2a2a", "type": "color",  "description": "Figma Neutrals/Content/Primary" },
+        "secondary":     { "value": "#6d6d6d", "type": "color",  "description": "Figma Neutrals/Content/Secondary" }
+      }
+    },
+    "footer": {
+      "height":          { "value": "68",      "type": "dimension", "description": "Figma Drawer Footer [1.0] h-[68px]" },
+      "padding":         { "value": "20",      "type": "dimension", "description": "Figma p-[20px]" },
+      "background":      { "value": "#ffffff", "type": "color",  "description": "Figma Neutrals/Surface/Clear" },
+      "actionsGap":      { "value": "12",      "type": "dimension", "description": "Figma Actions gap-[12px]" },
+      "dotSize":         { "value": "8",       "type": "dimension", "description": "Figma Stepper Dot Ellipse 8×8" },
+      "dotGap":          { "value": "10",      "type": "dimension", "description": "Figma Stepper Dot gap-[10px]" },
+      "dotRadius":       { "value": "96",      "type": "dimension", "description": "Figma rounded-[96px]" },
+      "dotBrand":        { "value": "{color.brand.primary.600}", "type": "color",  "description": "Figma Brand/Surface/Base — active dot on brand footers" },
+      "dotInverse":      { "value": "#070707", "type": "color",  "description": "Figma Neutrals/Surface/Inverse — active dot on neutral footers" },
+      "dotInactive":     { "value": "#f2f2f2", "type": "color",  "description": "Figma Neutrals/Surface/Disabled" },
+      "noteGap":         { "value": "6",       "type": "dimension", "description": "Figma Text gap-[6px] — info glyph ↔ note" },
+      "noteIconSize":    { "value": "16",      "type": "dimension", "description": "Figma Icons/info-circle 16×16" },
+      "noteFontSize":    { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+      "noteColor":       { "value": "#2a2a2a", "type": "color",  "description": "Figma Neutrals/Content/Primary" }
+    },
+    "matrix": {
+      "columnHeaderHeight":        { "value": "38",   "type": "dimension", "description": "Figma Table Header Cell [1.0] h-[38px]" },
+      "columnHeaderPaddingBlock":  { "value": "8",    "type": "dimension", "description": "Figma Spacing/8" },
+      "columnHeaderPaddingInline": { "value": "12",   "type": "dimension", "description": "Figma Spacing/12" },
+      "columnHeaderSurface":       { "value": "rgba(7, 7, 7, 0.02)", "type": "color", "description": "Figma Neutrals/Overlays/Light x3 (#07070705)" },
+      "columnHeaderText":          { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary" },
+      "columnHeaderFontSize":      { "value": "16",   "type": "dimension", "description": "Figma TypeScale/Label-md-Regular/Size" },
+      "columnHeaderLetterSpacing": { "value": "-0.24","type": "dimension", "description": "Figma tracking -1.5% of 16" },
+      "columnWidth":               { "value": "256",  "type": "dimension", "description": "Figma Sizing/256 — each of the 4 columns at the 1024px design width" },
+      "rowPaddingBlock":           { "value": "16",   "type": "dimension", "description": "Figma --md" },
+      "rowPaddingInline":          { "value": "16",   "type": "dimension", "description": "Figma --md — Content Label px-[16px]" },
+      "groupLabelPaddingBlock":    { "value": "4",    "type": "dimension", "description": "Figma --xxs" },
+      "groupLabelPaddingInline":   { "value": "16",   "type": "dimension", "description": "Figma --md" },
+      "groupLabelGap":             { "value": "12",   "type": "dimension", "description": "Figma --sm — label ↔ rule" },
+      "groupLabelSurface":         { "value": "rgba(7, 7, 7, 0.02)", "type": "color", "description": "Figma Neutrals/Overlays/Light x3" },
+      "groupLabelText":            { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted" },
+      "groupLabelFontSize":        { "value": "12",   "type": "dimension", "description": "Figma TypeScale/Overline-md/Size" },
+      "groupLabelLineHeight":      { "value": "1.5",  "type": "number", "description": "Figma leading-[1.5]" }
+    },
+    "directory": {
+      "bodyPadding":  { "value": "24",  "type": "dimension", "description": "Figma --lg — grid padding" },
+      "bodyGap":      { "value": "16",  "type": "dimension", "description": "Figma --md — row gap between card rows" },
+      "cardGap":      { "value": "16",  "type": "dimension", "description": "Figma --md — column gap between cards" },
+      "columns":      { "value": "2",   "type": "number", "description": "Figma lays the directory out two cards per row" },
+      "searchWidth":  { "value": "201", "type": "dimension", "description": "Figma Text Input [1.0] w-[201px]" }
+    },
+    "grouped": {
+      "sectionGap":                { "value": "24",   "type": "dimension", "description": "Figma Spacing/24 — gap between groups" },
+      "groupHeaderHeight":         { "value": "38",   "type": "dimension", "description": "Figma Table Header Cell [1.0] h-[38px]" },
+      "groupHeaderPaddingBlock":   { "value": "9",    "type": "dimension", "description": "Figma py-[9px]" },
+      "groupHeaderPaddingInline":  { "value": "13",   "type": "dimension", "description": "Figma px-[13px]" },
+      "groupHeaderBorderColor":    { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle — full 1px box" },
+      "groupHeaderText":           { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary" },
+      "groupHeaderFontSize":       { "value": "16",   "type": "dimension", "description": "Figma TypeScale/Label-md-Regular/Size" },
+      "groupHeaderLetterSpacing":  { "value": "-0.24","type": "dimension", "description": "Figma tracking -1.5% of 16" },
+      "rowPaddingBlock":           { "value": "16",   "type": "dimension", "description": "Figma --md" },
+      "rowPaddingInline":          { "value": "24",   "type": "dimension", "description": "Figma --lg" },
+      "rowGap":                    { "value": "16",   "type": "dimension", "description": "Figma gap-[16px] — label ↔ control ↔ switch" },
+      "controlWidth":              { "value": "121",  "type": "dimension", "description": "Figma Text Input [1.0] w-[121px] frequency select" }
+    },
+    "accounts": {
+      "statPaddingBlock":     { "value": "12",   "type": "dimension", "description": "Figma --sm" },
+      "statPaddingInline":    { "value": "24",   "type": "dimension", "description": "Figma --lg" },
+      "statSurface":          { "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Surface/Default" },
+      "statHeight":           { "value": "91",   "type": "dimension", "description": "Figma vertical separator h-[91px]" },
+      "statValueFontSize":    { "value": "28",   "type": "dimension", "description": "Figma TypeScale/H3/Size" },
+      "statValueFontWeight":  { "value": "700",  "type": "number", "description": "Figma TypeScale/H3/Weight = Bold" },
+      "statValueLetterSpacing": { "value": "-0.28", "type": "dimension", "description": "Figma tracking -0.28px" },
+      "statLabelFontSize":    { "value": "14",   "type": "dimension", "description": "Figma TypeScale/Body-md/Size" },
+      "rowPaddingBlock":      { "value": "12",   "type": "dimension", "description": "Figma --sm" },
+      "rowPaddingInline":     { "value": "16",   "type": "dimension", "description": "Figma --md" },
+      "rowGap":               { "value": "16",   "type": "dimension", "description": "Figma gap-[16px]" },
+      "discSize":             { "value": "52",   "type": "dimension", "description": "Figma Icon frame 52×52" },
+      "discPadding":          { "value": "11",   "type": "dimension", "description": "Figma p-[11px]" },
+      "logoWidth":            { "value": "24",   "type": "dimension", "description": "Figma brand mark w-[24px]" },
+      "logoHeight":           { "value": "28",   "type": "dimension", "description": "Figma brand mark h-[28px]" },
+      "nameFontSize":         { "value": "18",   "type": "dimension", "description": "Figma TypeScale/H5/Size" },
+      "metaFontSize":         { "value": "12",   "type": "dimension", "description": "Figma TypeScale/Caption-sm/Size" },
+      "metaLetterSpacing":    { "value": "-0.18","type": "dimension", "description": "Figma tracking -1.5% of 12" },
+      "metaColor":            { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted" }
+    },
+    "privacy": {
+      "rowPaddingBlock":  { "value": "12", "type": "dimension", "description": "Figma --sm" },
+      "rowPaddingInline": { "value": "24", "type": "dimension", "description": "Figma --lg" },
+      "rowGap":           { "value": "8",  "type": "dimension", "description": "Figma --xs — content ↔ switch" }
+    },
+    "typography": {
+      "h5": {
+        "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/H5/Font" },
+        "fontSize":      { "value": "18",      "type": "dimension", "description": "Figma TypeScale/H5/Size" },
+        "fontWeight":    { "value": "500",     "type": "number", "description": "Figma TypeScale/H5/Weight = Medium" },
+        "lineHeight":    { "value": "1.3",     "type": "number" },
+        "letterSpacing": { "value": "0",       "type": "dimension" }
+      },
+      "labelMedium": {
+        "fontSize":      { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Label-md-Medium/Size" },
+        "fontWeight":    { "value": "500",     "type": "number" },
+        "lineHeight":    { "value": "1.4",     "type": "number" },
+        "letterSpacing": { "value": "-0.21",   "type": "dimension", "description": "Figma -1.5% of 14" }
+      },
+      "bodySmall": {
+        "fontSize":      { "value": "14",      "type": "dimension", "description": "Figma TypeScale/Body-sm/Size" },
+        "fontWeight":    { "value": "400",     "type": "number" },
+        "lineHeight":    { "value": "1.4",     "type": "number" },
+        "letterSpacing": { "value": "-0.084",  "type": "dimension", "description": "Figma -0.6% of 14" }
+      }
+    },
+    "color": {
+      "contentPrimary":   { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary" },
+      "contentSecondary": { "value": "#6d6d6d", "type": "color", "description": "Figma Neutrals/Content/Secondary" },
+      "contentMuted":     { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted" },
+      "borderSubtle":     { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Border/Subtle" },
+      "borderDefault":    { "value": "#e1e1e1", "type": "color", "description": "Figma Neutrals/Border/Default" },
+      "surfaceDefault":   { "value": "#fcfcfc", "type": "color", "description": "Figma Neutrals/Surface/Default" }
+    }
+  }
+}

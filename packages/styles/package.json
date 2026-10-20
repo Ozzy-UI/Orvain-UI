@@ -1,0 +1,22 @@
+{
+  "name": "@orvain/styles",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Orvain Design System — the CSS Modules shared by @orvain/react and @orvain/vue (bundled into each, never published)",
+  "type": "module",
+  "exports": {
+    "./*": {
+      "types": "./types/*.d.ts",
+      "default": "./src/*"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/gen-types.mjs",
+    "gen:types": "node scripts/gen-types.mjs",
+    "check": "node scripts/gen-types.mjs --check"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

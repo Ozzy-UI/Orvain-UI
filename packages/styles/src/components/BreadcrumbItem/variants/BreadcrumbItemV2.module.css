@@ -1,0 +1,178 @@
+/* ============================================================
+   BreadcrumbItemV2 — Figma "Breadcrumb Items [1.0]" (node 5138:7153).
+
+   A second breadcrumb-segment variant, visually identical to
+   BreadcrumbItem (node 5125:1240) but with NO name tooltip. Composed of:
+     • optional leading "home-smile" icon (20px),
+     • optional label (cut with an ellipsis past --bc-label-max),
+     • optional trailing dropdown chevron (arrow-down-01, 20px; off by
+       default on icon-only items).
+
+   Figma axes:
+     • state: Default / Hover / Active (+ Active+Hover at runtime) — drives
+       label + icon colour and the hover underline. Hover/Active are runtime
+       here (`:hover` + `active` prop); only Default/Hover are forced via `state`.
+     • text / icon: On/Off — presence of label / leading icon.
+     • fill: No/Yes — pads (4px) + rounds (8px) the row and reveals a
+       Neutrals/Overlays/Light pill ONLY on hover.
+
+   Colour map (single custom properties --bc-text / --bc-icon):
+     Default      → text Secondary #6d6d6d, icon Secondary #6d6d6d (no underline)
+     Hover        → text Primary   #2a2a2a, icon Primary   #2a2a2a (underline)
+     Active       → text Primary   #2a2a2a, icon Inverse   #070707 (no underline)
+     Active+Hover → text Primary   #2a2a2a, icon Primary   #2a2a2a (underline; hover wins)
+
+   The hover rules are written AFTER .active AND match its 0-2-0 specificity
+   (`.root.active:hover` / `.root.active.stateHover`) so hover always wins over
+   active for the icon colour (Figma Active+Hover = Content/Primary).
+
+   The trailing chevron colour is fixed at Content/Primary across all states.
+
+   `.static` (as="span", the current page as plain text) is not a link, so it
+   never reacts to real :hover (no underline / pill); `state="hover"` still forces it.
+   ============================================================ */
+
+.root {
+  --bc-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary — Default label */
+  --bc-icon: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary — Default glyph */
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;                /* breadcrumbItemV2.geometry.gap */
+  position: relative;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-decoration: none;
+  font: inherit;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Figma text-only item: 8px between label and chevron. */
+.root:not(:has(.iconWrap)) {
+  gap: 8px;
+}
+
+.root.static {
+  cursor: default;
+}
+
+/* ── Fill=Yes — padded, rounded; the pill itself only appears on hover ── */
+.root.fill {
+  padding: 4px;            /* breadcrumbItemV2.geometry.fillPadding (xs) */
+  border-radius: 8px;      /* breadcrumbItemV2.geometry.fillRadius (xs-8) */
+}
+
+/* ── Active (current page) ── */
+.root.active {
+  --bc-text: var(--orvain-color-content-primary);      /* Neutrals/Content/Primary */
+  --bc-icon: var(--orvain-color-content-inverse);      /* Neutrals/Content/Inverse */
+}
+
+/* ── Hover (runtime + forced). Declared after .active and matching its
+      specificity so hover wins over active for the icon colour. ── */
+.root:not(.static):hover,
+.root.stateHover,
+.root.active:not(.static):hover,
+.root.active.stateHover {
+  --bc-text: var(--orvain-color-content-primary);      /* Neutrals/Content/Primary */
+  --bc-icon: var(--orvain-color-content-primary);      /* Neutrals/Content/Primary — hover wins over active */
+}
+
+/* ── Fill=Yes hover pill — Neutrals/Overlays/Light ── */
+.root.fill:not(.static):hover,
+.root.fill.stateHover {
+  background-color: var(--orvain-color-overlay-light); /* Neutrals/Overlays/Light #0707070f */
+}
+
+/* Figma hover pill pads 8px on the text side (4px on the icon side); the
+   negative margin absorbs the extra 4px so neighbours do not move. */
+.root.fill:has(.label):not(.static):hover,
+.root.fill:has(.label).stateHover {
+  padding-right: 8px;
+  margin-right: -4px;
+}
+
+.root.fill:has(.label):not(:has(.iconWrap)):not(.static):hover,
+.root.fill:has(.label):not(:has(.iconWrap)).stateHover {
+  padding-left: 8px;
+  margin-left: -4px;
+}
+
+/* ── Leading icon ── */
+.iconWrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  color: var(--bc-icon);
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.icon {
+  display: block;
+}
+
+/* ── Label ── */
+.label {
+  flex: none;
+  color: var(--bc-text);
+  font-family: 'Satoshi', sans-serif; /* TypeScale/Label-md-Medium/Font */
+  font-size: 14px;                    /* TypeScale/Label-md-Medium/Size */
+  font-weight: 500;                   /* Label/Medium Medium weight */
+  line-height: 1.4;                   /* Label/Medium Medium lineHeight */
+  letter-spacing: -0.21px;            /* Label/Medium Medium — -1.5% of 14px */
+  white-space: nowrap;
+  /* Long labels (not in Figma): cut with an ellipsis; full text in `title`. */
+  max-width: var(--bc-label-max, 240px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Underline on hover only (Hover + Active+Hover) — NOT on Active alone. */
+.root:not(.static):hover .label,
+.root.stateHover .label {
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+}
+
+/* Figma: the Fill hover pill carries no underline. */
+.root.fill:hover .label,
+.root.fill.stateHover .label {
+  text-decoration: none;
+}
+
+/* ── Trailing dropdown chevron (Figma 20px icon) — fixed Content/Primary ── */
+.chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary — fixed across states */
+}
+
+/* ── Keyboard focus ring (role-implied a11y; Figma shows no focused state) ── */
+.root:focus-visible {
+  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8); /* Brand/Border/Focused */
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* 24px hit area (WCAG 2.5.8): the 20px crumb grows its touch
+   target by 2px each side without changing the drawn size. */
+.root:not(.static)::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .iconWrap,
+  .label,
+  .chevron { transition: none; }
+}

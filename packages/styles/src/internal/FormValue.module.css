@@ -1,0 +1,14 @@
+/* Validation proxy of a required picker (FormValue, see internal/formField):
+   focusable and validatable, but invisible and out of flow. No inset is set,
+   so it sits at its static position, just below the field box, where the
+   browser anchors its "please fill in this field" bubble. */
+.validityProxy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

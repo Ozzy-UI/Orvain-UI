@@ -1,0 +1,44 @@
+{
+  "paginationItem": {
+    "geometry": {
+      "paddingInlineLabelSm":   { "value": "16",  "type": "dimension", "description": "Figma Label H-padding @ Size=36." },
+      "paddingInlineLabel":     { "value": "14",  "type": "dimension", "description": "Figma Label H-padding @ Size=32 / 28." },
+      "paddingInlineNumber":    { "value": "15",  "type": "dimension", "description": "Figma Numbers H-padding (all sizes) — keeps single digit square." },
+      "paddingInlineCollapsed": { "value": "15",  "type": "dimension", "description": "Figma Collapsed (ellipsis) H-padding (all sizes)." },
+      "paddingInlineConstant":  { "value": "4",   "type": "dimension", "description": "Figma xxs — Constant label H-padding (all sizes)." },
+      "paddingBlockSm":         { "value": "8",   "type": "dimension", "description": "Figma xs-8 — padding-block @ Size=36 (height 36)." },
+      "paddingBlockXs":         { "value": "6",   "type": "dimension", "description": "Figma — padding-block @ Size=32 (height 32)." },
+      "paddingBlockXxs":        { "value": "4",   "type": "dimension", "description": "Figma xxs — padding-block @ Size=28 (height 28)." },
+      "radius":                 { "value": "8",   "type": "dimension", "description": "Figma xs-8 — item radius (Pill=No)." },
+      "radiusPill":             { "value": "256", "type": "dimension", "description": "Figma Pill — item radius (Pill=Yes)." },
+      "borderWidth":            { "value": "1",   "type": "dimension", "description": "Figma stroke — rendered as inset box-shadow so it never grows the height." }
+    },
+    "typography": {
+      "fontFamily":    { "value": "Satoshi", "type": "fontFamilies", "description": "Figma Font Family/Primary." },
+      "fontWeight":    { "value": "500",     "type": "fontWeights",  "description": "Figma Font Weight/Medium." },
+      "fontSize":      { "value": "14",      "type": "dimension",       "description": "Figma — content font size (all sizes)." },
+      "lineHeight":    { "value": "20",      "type": "dimension",       "description": "Figma — content line height." },
+      "letterSpacing": { "value": "-0.084",  "type": "dimension",       "description": "Figma — content tracking (px)." }
+    },
+    "color": {
+      "textDefault":   { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — chrome default text." },
+      "textActive":    { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — hover / active text." },
+      "textOnSolid":   { "value": "#ffffff", "type": "color", "description": "Neutrals/Content/On-solid — Fill Black active text." },
+      "textMuted":     { "value": "#8f8f8f", "type": "color", "description": "Neutrals/Content/Muted — Constant label / Collapsed default text." },
+      "textDisabled":  { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — disabled text." },
+
+      "borderSubtle":  { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — Outline / Fill Black default border, Fill White hover border, Outline disabled border." },
+      "borderDefault": { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — Outline / Fill Black hover border." },
+      "borderStrong":  { "value": "#070707", "type": "color", "description": "Neutrals/Border/Strong — Outline active border." },
+
+      "bgHoverLight":  { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light x2 — Outline hover background." },
+      "bgHoverSoft":   { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Neutrals/Overlays/Soft — Fill Black hover background." },
+      "surfaceFill":   { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — Fill White default background, all disabled / Constant-label-disabled background." },
+      "surfaceHover":  { "value": "#fcfcfc", "type": "color", "description": "Neutrals/Surface/Default — Fill White hover background." },
+      "surfaceClear":  { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — Outline / Fill White active background." },
+      "surfaceDark":   { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — Fill Black active background." },
+
+      "focusRing":     { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+    }
+  }
+}

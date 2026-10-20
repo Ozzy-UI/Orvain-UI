@@ -1,0 +1,49 @@
+{
+  "editorIconButton": {
+    "geometry": {
+      "basic": {
+        "width":   { "value": "36", "type": "dimension", "description": "Figma Basic/Border w-[36px]" },
+        "minWidth":{ "value": "36", "type": "dimension", "description": "Figma Basic/Border min-w-[36px]" },
+        "height":  { "value": "32", "type": "dimension", "description": "Figma Basic/Border h-[32px]" },
+        "padding": { "value": "0",  "type": "dimension", "description": "Figma --none (0) — Basic/Border root padding" },
+        "radius":  { "value": "8",  "type": "dimension", "description": "Figma --xs-8 (8) — Basic/Border root radius" }
+      },
+      "fancy": {
+        "width":     { "value": "48", "type": "dimension", "description": "Figma Fancy w-[48px]" },
+        "minWidth":  { "value": "48", "type": "dimension", "description": "Figma Fancy min-w-[48px]" },
+        "height":    { "value": "50", "type": "dimension", "description": "Figma Fancy h-[50px]" },
+        "minHeight": { "value": "36", "type": "dimension", "description": "Figma Fancy min-h-[36px]" },
+        "padding":   { "value": "6",  "type": "dimension", "description": "Figma Fancy p-[6px] tray padding" },
+        "radius":    { "value": "12", "type": "dimension", "description": "Figma --sm (12) — Fancy root radius" }
+      },
+      "iconBox": {
+        "paddingInline": { "value": "8", "type": "dimension", "description": "Figma --xs (8) — icon container px" },
+        "paddingBlock":  { "value": "4", "type": "dimension", "description": "Figma --xxs (4) — icon container py" },
+        "radiusBasic":   { "value": "8", "type": "dimension", "description": "Figma --xs-8 (8) — Basic/Border icon container radius" },
+        "radiusFancy":   { "value": "4", "type": "dimension", "description": "Figma --xs (4) — Fancy icon container radius" }
+      },
+      "radiusPill":     { "value": "256", "type": "dimension", "description": "Figma --pill (256) — Pill=Yes icon container + Fancy root radius" },
+      "rootRadiusPill": { "value": "999", "type": "dimension", "description": "Figma --full (999) — Pill=Yes Basic/Border focused root radius" },
+      "iconSize":       { "value": "16",  "type": "dimension", "description": "Figma Button/Icon/Icon Size — editor glyph 16px" },
+      "dropdownSize":   { "value": "12",  "type": "dimension", "description": "Figma Sorting Icons/Drop down chevron 12px" },
+      "gap":            { "value": "10",  "type": "dimension", "description": "Figma gap-[10px] between inline content items" }
+    },
+    "color": {
+      "iconDefault":     { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — resting glyph" },
+      "iconActive":      { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — glyph on hover/focus/pressed/active/disabled" },
+      "overlayHover":    { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light x2 (#0707070a) — hover icon-box fill" },
+      "overlaySoft":     { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Neutrals/Overlays/Soft (#07070714) — pressed icon-box/tray fill" },
+      "overlayLight":    { "value": "rgba(7,7,7,0.06)", "type": "color", "description": "Neutrals/Overlays/Light (#0707070f) — Fancy pill hover tray fill" },
+      "surfaceDisabled": { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — active fill / Fancy tray" },
+      "surfaceDefault":  { "value": "#fcfcfc", "type": "color", "description": "Neutrals/Surface/Default — Fancy hover (no-pill) icon-box fill" },
+      "surfaceClear":    { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — Fancy focus tray / active+pill icon-box fill" },
+      "borderFocused":   { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Neutrals/Border/Focused (#07070733) — focus ring border" },
+      "borderDefault":   { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — Border-style active ring / Fancy hover border" },
+      "borderSubtle":    { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Border/Subtle — Fancy pressed tray border" }
+    },
+    "shadow": {
+      "borderActive": { "value": "0 0 0 1px #e1e1e1, 0 1px 2px 0 rgba(0,0,0,0.12)", "type": "string", "description": "Border-style Active — 1px ring + soft drop on icon container" },
+      "fancyActive":  { "value": "0 8px 10px 0 rgba(7,7,7,0.12)", "type": "string", "description": "Figma Normal Shadows/Soft — Fancy Active raised icon container" }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+    "sizing": {
+        "xxxl": {
+            "value": "128",
+            "type": "dimension",
+            "description": "Figma Semantics Sizing/xxxl"
+        }
+    },
+    "radius": {
+        "xxxl": {
+            "value": "128",
+            "type": "dimension",
+            "description": "Figma Semantics Radius/xxxl"
+        }
+    }
+}

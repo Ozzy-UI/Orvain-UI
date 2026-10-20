@@ -1,0 +1,253 @@
+/* ============================================================
+   DayCell — CSS Module
+   Sourced from Figma "Day Cells [1.0]" (node 4915:18519).
+
+   Variant axes (64 total):
+     • type:   basic | marked | range | today
+     • state:  default | hover | active | disabled
+     • pill:   false | true
+     • border: false | true (no-op for type=today)
+
+   CSS architecture:
+     - `.root` is the button (flex column: cell + optional footer).
+     - `.cell` carries all visual styling driven by custom properties.
+     - Type rules under `:where(...)` are flattened to 0-0-0 so plain
+       `.stateActive` / `.stateDisabled` (0-1-0) win by source order
+       without `!important`.
+     - Hover overlay applies both via `:hover` (pointer) and the forced
+       `.stateHover` modifier, but never when `.stateActive` /
+       `.stateDisabled` are present.
+     - Marker dot position uses `calc(6px - var(--cell-border-width))`
+       so the dot sits 6px from the OUTER cell edge whether or not the
+       cell has a 1px border (matching Figma `bottom-[6px]` for No
+       Border and `bottom-[5px]` for Border=Yes, which both place the
+       dot 6px from the outer edge once the border-box offset is
+       accounted for).
+   ============================================================ */
+
+.root {
+  /* Outer button: column = cell + footer. No bg, no border, no padding. */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;                          /* dayCell.geometry.rootGap — Figma --xxs */
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root:focus-visible {
+  outline: none;
+}
+
+/* Focus ring sits on the cell so it follows the rounded corners. */
+.root:focus-visible .cell {
+  box-shadow:
+    0 0 0 2px var(--orvain-color-focus-gap),                 /* dayCell.color.focusGap (Surface/Clear) */
+    0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8);                 /* dayCell.color.focusRing — Brand/Secondary/Focused */
+}
+
+.root:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── Cell ───────────────────────────────────────────────────── */
+.cell {
+  /* Default custom properties (Basic/Marked/Range/Today vary below). */
+  --cell-bg:           transparent;  /* dayCell.color.bgDefault */
+  --cell-bg-hover:     var(--orvain-color-brand-surface-clear, #ebf2ff); /* dayCell.color.bgHover — Brand/Surface/Clear #EBF2FF, drawn by .cell::after at full opacity (design decision) */
+  --cell-text:         var(--orvain-color-content-secondary);      /* dayCell.color.textBasicDefault — Neutrals/Content/Secondary */
+  --cell-text-hover:   var(--orvain-color-content-primary);      /* dayCell.color.textBasicHover — Neutrals/Content/Primary */
+  --cell-mark:         var(--orvain-color-brand-surface-base);      /* dayCell.color.markDefault — Brand/Surface/Base. Marker dots always read brand blue on light bg (Active overrides to white, Disabled to faint gray); separated from --cell-text so the dot stays blue even as the label colour shifts between Default/Hover. */
+  --cell-radius:       8px;          /* dayCell.geometry.radius — Figma --xs-8 */
+  --cell-border-width: 0px;          /* dayCell.geometry.borderWidth default */
+  --cell-border-color: transparent;
+
+  position: relative;
+  isolation: isolate;                /* keeps the label/marks z-index local to the cell */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--day-cell-size, 40px); /* dayCell.geometry.size — a parent calendar may shrink it on narrow phones */
+  height: var(--day-cell-size, 40px); /* dayCell.geometry.size */
+  flex-shrink: 0;
+  background-color: var(--cell-bg);
+  color: var(--cell-text);
+  border: var(--cell-border-width) solid var(--cell-border-color);
+  border-radius: var(--cell-radius);
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.cellLabel {
+  /* Figma Label/Medium Medium — see dayCell.typography.label*. */
+  display: inline-block;
+  width: var(--day-cell-size, 40px); /* matches Figma w-[40px] on the <p> for centering */
+  text-align: center;
+  font-family: 'Satoshi', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.21px;
+  white-space: nowrap;
+  user-select: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  -webkit-font-smoothing: antialiased;
+  color: inherit;
+  position: relative;                /* stacks above the hover overlay (Figma z-order) */
+  z-index: var(--orvain-z-index-raised);
+}
+
+/* ── Marker dots (Marked type only) ─────────────────────────── */
+.markTop,
+.markBottom {
+  position: absolute;
+  left: 50%;
+  width: 3px;                        /* dayCell.geometry.markSize */
+  height: 3px;                       /* dayCell.geometry.markSize */
+  border-radius: 999px;
+  background-color: var(--cell-mark);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: var(--orvain-z-index-raised);                        /* above the hover overlay */
+}
+
+/* Figma: dot edge is exactly 6px from the OUTER cell edge. When the
+   cell has a 1px border, absolute children are positioned relative to
+   the padding-box, so we shave 1px to compensate. */
+.markTop    { top:    calc(6px - var(--cell-border-width));
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.markBottom { bottom: calc(6px - var(--cell-border-width));
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+
+/* ── Type axis (flatten to 0-0-0 so state rules below win) ──── */
+:where(.typeRange) .cell,
+:where(.typeToday) .cell {
+  --cell-text:       var(--orvain-color-brand-content-default);        /* dayCell.color.textBrandDefault — Brand/Content/Default */
+  --cell-text-hover: var(--orvain-color-brand-content-default);        /* hover preserves brand for Range/Today */
+}
+
+:where(.typeToday) .cell {
+  --cell-border-width: 1px;          /* dayCell.geometry.borderWidth */
+  --cell-border-color: var(--orvain-color-brand-content-default);      /* dayCell.color.borderBrand */
+}
+
+/* ── Pill axis ──────────────────────────────────────────────── */
+:where(.pill) .cell {
+  --cell-radius: 999px;              /* dayCell.geometry.radiusPill — Figma --full */
+}
+
+/* ── Border axis (no-op when type=today, which already has brand border) ── */
+:where(.bordered:not(.typeToday)) .cell {
+  --cell-border-width: 1px;          /* dayCell.geometry.borderWidth */
+  --cell-border-color: var(--orvain-color-border-subtle);      /* dayCell.color.borderNeutral — Neutrals/Border/Subtle */
+}
+
+/* ── Hover (pointer OR forced) ──────────────────────────────
+   Design decision: hover is full Brand/Surface/Clear
+   (#EBF2FF), not Figma's 40% Base layer (which composited to an almost
+   invisible #F7FAFF once Clear became #EBF2FF). The wash sits inside the
+   stroke so Today's brand border and the neutral border stay visible. */
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--cell-radius) - var(--cell-border-width));
+  background-color: var(--cell-bg-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root:hover:not(:disabled, [aria-disabled='true']):not(.stateActive):not(.stateDisabled) .cell,
+.stateHover:not(:disabled) .cell {
+  color: var(--cell-text-hover);
+}
+
+.root:hover:not(:disabled, [aria-disabled='true']):not(.stateActive):not(.stateDisabled) .cell::after,
+.stateHover:not(:disabled) .cell::after {
+  opacity: 1;                        /* dayCell.color.bgHoverOpacity — full Clear */
+}
+
+/* ── Active (selected): flat brand bg, white text, no border ── */
+.stateActive .cell {
+  --cell-text:         var(--orvain-color-brand-content-on-solid);      /* dayCell.color.textActive — Brand/Content/On-solid */
+  --cell-mark:         var(--orvain-color-brand-content-on-solid);      /* dayCell.color.markActive — Brand/Content/On-solid (dots invert to white on the blue fill) */
+  --cell-border-width: 0px;
+  --cell-border-color: transparent;
+  background-color: var(--orvain-color-brand-surface-base);         /* dayCell.color.bgActive — Brand/Surface/Base */
+  color: var(--orvain-color-brand-content-on-solid);
+}
+
+/* ── Disabled (flat tokens, no opacity fallback) ────────────── */
+.stateDisabled .cell,
+.root:disabled .cell {
+  /* --cell-text-disabled: set by a parent to tint inactive days that are not
+     unavailable, e.g. the date picker's out-of-month days. */
+  --cell-text:         var(--cell-text-disabled, var(--orvain-color-content-disabled));      /* dayCell.color.textDisabled — Neutrals/Content/Disabled */
+  --cell-mark:         var(--orvain-color-border-subtle);      /* dayCell.color.markDisabled — Figma disabled "marked" dot fill #F2F2F2 (Neutrals/Border/Subtle) */
+  --cell-border-width: 0px;
+  --cell-border-color: transparent;
+  background-color: transparent;     /* dayCell.color.bgDisabled */
+  color: var(--cell-text);
+}
+
+/* ── Filled (`filled`): a Neutrals/Surface/Subtle cell, e.g. the bookable
+   days of a booking calendar. 0-1-0, so Active and Disabled still win. ── */
+:where(.filled) .cell {
+  --cell-text: var(--orvain-color-content-secondary);   /* Neutrals/Content/Secondary */
+  background-color: var(--orvain-color-surface-subtle); /* Neutrals/Surface/Subtle */
+}
+
+/* ── Unavailable but focusable (`aria-disabled`): the Disabled look without
+   native `disabled`, so a roving grid can still move focus onto the day. ── */
+.root[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.root[aria-disabled='true'] .cell {
+  --cell-text: var(--orvain-color-content-disabled);    /* Neutrals/Content/Disabled */
+  --cell-mark: var(--orvain-color-border-subtle);
+  background-color: transparent;
+  color: var(--orvain-color-content-disabled);
+}
+
+/* ── Footer tag ─────────────────────────────────────────────── */
+.footer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;                          /* dayCell.geometry.footerGap */
+  border-radius: 8px;                /* matches Figma Footnote rounded-[8px] */
+}
+
+.footerIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 12px;                       /* dayCell.geometry.footerIconSize */
+  height: 12px;                      /* dayCell.geometry.footerIconSize */
+  color: var(--orvain-color-content-subtle);                    /* dayCell.color.footerLabel — Neutrals/Content/Muted */
+}
+
+.footerLabel {
+  font-family: 'Satoshi', system-ui, sans-serif;
+  font-size: 10px;                   /* dayCell.typography.footerFontSize */
+  font-weight: 400;                  /* dayCell.typography.footerFontWeight */
+  line-height: 1.3;                  /* dayCell.typography.footerLineHeight */
+  letter-spacing: -0.11px;           /* dayCell.typography.footerLetterSpacing */
+  color: var(--orvain-color-content-subtle);                    /* dayCell.color.footerLabel — Neutrals/Content/Muted */
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  -webkit-font-smoothing: antialiased;
+}
