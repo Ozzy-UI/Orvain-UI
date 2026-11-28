@@ -129,7 +129,7 @@ tests/      component test cases
 .github/    images used by this readme
 ```
 
-This repository is a read-only mirror, generated from the full Orvain UI repository at every release. Pull requests and direct commits here are not merged, because the next sync would overwrite them. Questions and bug reports are welcome as issues.
+This repository is a read-only mirror, generated from the full Orvain UI repository at every release. Pull requests and direct commits here are not merged, because the next sync would overwrite them. Questions and bug reports are welcome as issues, see [CONTRIBUTING](./CONTRIBUTING.md).
 
 ## The full library
 
