@@ -92,6 +92,15 @@ export function Example() {
 
 Needs React 18 or 19, or Vue 3. Full setup steps are in the [React](./packages/react/README.free.md) and [Vue](./packages/vue/README.free.md) readmes.
 
+## Try it in your browser
+
+Two small starters, one screen each, built only from the free components: a project settings form, a members table, a toast and a light and dark switch.
+
+| | StackBlitz | CodeSandbox | Source |
+|---|---|---|---|
+| React + Vite | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [examples/react-vite](./examples/react-vite) |
+| Vue + Vite | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [examples/vue-vite](./examples/vue-vite) |
+
 ## Components
 
 | Group | Components |
@@ -121,6 +130,7 @@ packages/
   assets/   @orvain/assets   logos, flags, file icons, illustrations
   utils/    @orvain/utils    shared helpers
   styles/   shared style sources
+examples/   React and Vue starters for StackBlitz and CodeSandbox
 scripts/    build and release checks
 tests/      component test cases
 .github/    images used by this readme
