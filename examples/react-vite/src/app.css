@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  font-family: Satoshi, system-ui, sans-serif;
+  background: var(--orvain-color-surface-default);
+  color: var(--orvain-color-content-primary);
+}
+.page > * { min-width: 0; }
+.theme { width: 160px; }
+.page { grid-template-columns: minmax(0, 1fr); max-width: 512px; margin: 0 auto; padding: 48px 20px 40px; display: grid; gap: 32px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+h1 { margin: 0 0 4px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+.lead { margin: 0; color: var(--orvain-color-content-muted); }
+h2 { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+.card {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px;
+  border: 1px solid var(--orvain-color-border-default);
+  border-radius: 16px;
+}
+.actions { display: flex; justify-content: flex-end; }
+.footer { font-size: 14px; color: var(--orvain-color-content-muted); }
+.footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.footer a:hover { color: var(--orvain-color-content-primary); }
