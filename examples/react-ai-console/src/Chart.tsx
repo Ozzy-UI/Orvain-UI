@@ -54,6 +54,12 @@ export function AreaChart({ range }: { range: RangeKey }) {
           onPointerLeave={() => setHover(null)}
         >
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="area-fade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--orvain-color-brand-content-default)" stopOpacity="0.22" />
+                <stop offset="1" stopColor="var(--orvain-color-brand-content-default)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
             {Array.from({ length: GRID }, (_, i) => (
               <line key={i} className="grid-line" x1="0" x2="100" y1={(i / (GRID - 1)) * 100} y2={(i / (GRID - 1)) * 100} />
             ))}

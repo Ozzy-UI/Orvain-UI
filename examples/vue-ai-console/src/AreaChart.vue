@@ -51,6 +51,12 @@ const xLabels = computed(() => xLabelIndexes(n.value).map((i) => ({ left: (i / (
     <div class="plot-col">
       <div ref="plot" class="plot" @pointermove="onMove" @pointerdown="onMove" @pointerleave="hover = null">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="area-fade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--orvain-color-brand-content-default)" stop-opacity="0.22" />
+              <stop offset="1" stop-color="var(--orvain-color-brand-content-default)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
           <line v-for="i in GRID" :key="i" class="grid-line" x1="0" x2="100" :y1="((i - 1) / (GRID - 1)) * 100" :y2="((i - 1) / (GRID - 1)) * 100" />
           <path :class="drawing ? 'area draw' : 'area'" :d="paths.area" />
           <path ref="lineEl" :class="drawing ? 'line draw' : 'line'" :d="paths.line" @animationend="drawing = false" />

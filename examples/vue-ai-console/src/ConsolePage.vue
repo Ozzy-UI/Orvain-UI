@@ -137,7 +137,7 @@ const hints = [
           <span class="label">Conversations</span>
           <div class="kpi-value">
             <span class="num">12,480</span>
-            <Badge label="+8.2%" intent="success" appearance="tint" size="sm" />
+            <Badge label="+8.2%" intent="success" appearance="lighter" size="sm" pill />
           </div>
           <div class="kpi-visual">
             <svg viewBox="0 0 240 56" preserveAspectRatio="none" class="bars" role="img" aria-label="Conversations per day, last 24 days">
@@ -152,7 +152,7 @@ const hints = [
           <span class="label">Resolved without a human</span>
           <div class="kpi-value">
             <span class="num">71%</span>
-            <Badge label="+3.1 pts" intent="success" appearance="tint" size="sm" />
+            <Badge label="+3.1 pts" intent="success" appearance="lighter" size="sm" pill />
           </div>
           <div class="kpi-visual">
             <ProgressTrack variant="marker" :value="71" aria-label="71% resolved without a human" style="width: 100%" />
@@ -163,7 +163,7 @@ const hints = [
           <span class="label">Median answer time</span>
           <div class="kpi-value">
             <span class="num">1.8s</span>
-            <Badge label="-0.3s" intent="success" appearance="tint" size="sm" />
+            <Badge label="-0.3s" intent="success" appearance="lighter" size="sm" pill />
           </div>
           <div class="kpi-visual">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Median answer time, last 24 days">
@@ -186,7 +186,7 @@ const hints = [
               style="--rbi-fill-color: var(--orvain-color-brand-content-default)"
               aria-label="62% of the token budget used"
             />
-            <Badge label="3.1M of 5M" intent="neutral" appearance="tint" size="sm" />
+            <Badge label="3.1M of 5M" intent="neutral" appearance="lighter" size="sm" pill />
           </div>
         </article>
       </section>
@@ -288,7 +288,7 @@ const hints = [
               <TableCell column-label="Model" :body-text="r.model" />
               <TableCell column-label="Status">
                 <template #bodyText>
-                  <Badge :label="r.status" :intent="statusIntent[r.status]" appearance="tint" size="sm" />
+                  <Badge :label="r.status" :intent="statusIntent[r.status]" appearance="lighter" size="sm" pill />
                 </template>
               </TableCell>
               <TableCell column-label="Time" :body-text="r.time" />
