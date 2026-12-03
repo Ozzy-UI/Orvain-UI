@@ -23,16 +23,3 @@ export function useInView(el: Ref<Element | null>) {
   onUnmounted(() => io?.disconnect());
   return seen;
 }
-
-/** Live content-box size of an element. */
-export function useSize(el: Ref<HTMLElement | null>) {
-  const size = ref({ w: 0, h: 0 });
-  let ro: ResizeObserver | undefined;
-  onMounted(() => {
-    if (!el.value) return;
-    ro = new ResizeObserver(([e]) => (size.value = { w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(el.value);
-  });
-  onUnmounted(() => ro?.disconnect());
-  return size;
-}

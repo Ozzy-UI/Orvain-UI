@@ -9,9 +9,15 @@ import {
   CommandMenuItem,
   CommandMenuSearch,
   FlatButton,
+  GaugeTrack,
   HorizontalTabMenu,
   InlineAlert,
+  Input,
   KbdKey,
+  SegmentedControl,
+  Table,
+  TableCell,
+  TableRow,
   Tag,
   TextArea,
   VerticalTabMenu,
@@ -19,8 +25,10 @@ import {
 } from '@orvain/vue';
 import {
   iconAdd,
+  iconAlertTriangle,
   iconArrowRight,
   iconBook,
+  iconBriefcase,
   iconCalendar,
   iconChat,
   iconChatDots,
@@ -32,6 +40,9 @@ import {
   iconDashboard,
   iconHeadphones,
   iconInfoCircle,
+  iconKanbanProgress20,
+  iconKanbanProgress50,
+  iconKanbanProgress75,
   iconMail,
   iconMoon,
   iconMoreHorizontal,
@@ -43,14 +54,10 @@ import {
   iconSparkle,
   iconSun,
   iconTimer,
-  iconUser,
 } from '@orvain/icons';
 import CountUp from './CountUp.vue';
 import Glyph from './Glyph.vue';
-import Barcode from './charts/Barcode.vue';
-import ResolvedChart from './charts/ResolvedChart.vue';
-import TickGauge from './charts/TickGauge.vue';
-import TickMeter from './charts/TickMeter.vue';
+import Track from './Track.vue';
 import {
   agentsLive,
   cannedReply,
@@ -61,6 +68,7 @@ import {
   previousResolved,
   queue,
   queueStates,
+  resolvedByAgent,
   satisfaction,
   series,
   sum,
@@ -82,17 +90,17 @@ const agentNav = [
   { label: 'Billing', icon: iconCreditCard },
   { label: 'Onboarding', icon: iconRocket },
 ];
-const ranges: { key: RangeKey; label: string; days: string }[] = [
-  { key: '7d', label: 'Last 7 days', days: '7 days' },
-  { key: '30d', label: 'Last 30 days', days: '30 days' },
-  { key: '90d', label: 'Last 90 days', days: '90 days' },
+const ranges: { value: RangeKey; label: string; days: string }[] = [
+  { value: '7d', label: '7 days', days: '7 days' },
+  { value: '30d', label: '30 days', days: '30 days' },
+  { value: '90d', label: '90 days', days: '90 days' },
 ];
+const agentIcon = { receipt: iconReceipt, card: iconCreditCard, rocket: iconRocket, document: iconBriefcase };
+const stateIcon = { new: iconKanbanProgress20, open: iconKanbanProgress50, waiting: iconKanbanProgress75 };
 const channelIcon = { chat: iconChat, mail: iconMail, voice: iconHeadphones };
 const QUEUE_OPEN = sum(queueStates.map((q) => q.value));
-const queueLabel = queueStates.map((q) => `${q.label} ${Math.round((q.value / QUEUE_OPEN) * 100)}%`).join(', ');
-const share = (v: number) => `${Math.round((v / QUEUE_OPEN) * 100)}%`;
+const share = (v: number) => Math.round((v / QUEUE_OPEN) * 100);
 const escalation = queue.find((q) => q.escalated)!;
-const prioLabel = ['Low', 'Medium', 'High'];
 const stateLabel = { new: 'New', open: 'Open', waiting: 'Waiting on customer' };
 const hints = [
   { keys: ['↑', '↓'], label: 'Move' },
@@ -104,8 +112,6 @@ const { toast } = useToast();
 const theme = ref<'light' | 'dark'>('dark');
 const section = ref(0);
 const range = ref<RangeKey>('30d');
-const rangeOpen = ref(false);
-const rangeEl = ref<HTMLElement | null>(null);
 const menuOpen = ref(false);
 const chatOpen = ref(false);
 const prompt = ref('');
@@ -120,12 +126,15 @@ const mobileTab = computed({
   get: () => Math.min(section.value, 3),
   set: (v: number) => (section.value = v),
 });
-const current = computed(() => ranges.find((r) => r.key === range.value)!);
+const current = computed(() => ranges.find((r) => r.value === range.value)!);
 const resolved = computed(() => sum(series[range.value].resolved));
 const growth = computed(() => {
   const before = previousResolved(range.value);
   return before ? ((resolved.value - before) / before) * 100 : null;
 });
+const byAgent = computed(() => resolvedByAgent(range.value));
+const topAgent = computed(() => Math.max(...byAgent.value.map((a) => a.value)));
+const gaugeState = satisfaction.value >= 75 ? 'completed' : satisfaction.value >= 25 ? 'half' : 'empty';
 
 // Orvain themes are switched with a data-theme attribute on <html>.
 watchEffect(() => {
@@ -138,22 +147,12 @@ function onKey(e: KeyboardEvent) {
     menuOpen.value = !menuOpen.value;
   } else if (e.key === 'Escape') {
     menuOpen.value = false;
-    rangeOpen.value = false;
     chatOpen.value = false;
   }
 }
-function onDown(e: PointerEvent) {
-  if (rangeOpen.value && !rangeEl.value?.contains(e.target as Node)) rangeOpen.value = false;
-}
 // Capture phase: the menu clears its query on the first Esc, we want Esc to close.
-onMounted(() => {
-  window.addEventListener('keydown', onKey, true);
-  document.addEventListener('pointerdown', onDown);
-});
-onUnmounted(() => {
-  window.removeEventListener('keydown', onKey, true);
-  document.removeEventListener('pointerdown', onDown);
-});
+onMounted(() => window.addEventListener('keydown', onKey, true));
+onUnmounted(() => window.removeEventListener('keydown', onKey, true));
 
 function scrollThread() {
   nextTick(() => {
@@ -177,9 +176,11 @@ function send() {
   }, 700);
 }
 
-function pickRange(key: RangeKey) {
-  range.value = key;
-  rangeOpen.value = false;
+function openSearchKey(e: KeyboardEvent) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    menuOpen.value = true;
+  }
 }
 
 function pick(it: { nav?: number }) {
@@ -193,6 +194,7 @@ const newAgent = () => toast({ title: 'Agent drafted', description: 'A blank age
 const rebalance = () => toast({ title: 'Queue rebalanced', description: '12 conversations moved from Billing to Refunds.', intent: 'success' });
 const openEscalation = () =>
   toast({ title: 'Conversation opened', description: `${escalation.id} is assigned to you. Copilot drafted a reply for review.`, intent: 'success' });
+const trackLabel = (a: { name: string; value: number }) => `${a.name}: ${fmt(a.value)} resolved`;
 const kpiFormat = (digits: number) => (n: number) => (digits ? n.toFixed(digits) : fmt(Math.round(n)));
 const whole = (n: number) => fmt(Math.round(n));
 const oneDecimal = (n: number) => n.toFixed(1);
@@ -203,18 +205,29 @@ const oneDecimal = (n: number) => n.toFixed(1);
     <aside class="sidebar">
       <div class="sidebar-inner">
         <div class="brand">
-          <span class="mark" aria-hidden="true"><Glyph :icon="iconSparkle" :size="18" /></span>
+          <Avatar variant="icon" class="mark" :size="32" aria-hidden="true">
+            <template #icon><Glyph :icon="iconSparkle" :size="16" /></template>
+          </Avatar>
           <span class="brand-name">
             <b>Northwind Copilot</b>
             <span>Northwind support</span>
           </span>
         </div>
 
-        <button type="button" class="search-field" aria-haspopup="dialog" aria-keyshortcuts="Meta+K" @click="menuOpen = true">
-          <Glyph :icon="iconSearch" :size="18" />
-          <span>Search</span>
-          <KbdKey label="⌘K" class="kbd" aria-hidden="true" />
-        </button>
+        <Input
+          class="search"
+          pill
+          read-only
+          aria-label="Search"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Meta+K"
+          placeholder="Search"
+          @click="menuOpen = true"
+          @keydown="openSearchKey"
+        >
+          <template #leadingIcon><Glyph :icon="iconSearch" :size="18" /></template>
+          <template #endAdornment><KbdKey label="⌘K" aria-hidden="true" /></template>
+        </Input>
 
         <VerticalTabMenu v-model="section" class="side-nav" type="list" as="nav" :divider="false" aria-label="Sections" :items="nav" />
 
@@ -233,12 +246,12 @@ const oneDecimal = (n: number) => n.toFixed(1);
         </div>
 
         <div class="me">
-          <Avatar variant="text" :size="32" name="Maya Okafor" class="me-avatar" />
+          <Avatar variant="text" :size="32" name="Maya Okafor" />
           <span class="me-name">
             <b>Maya Okafor</b>
             <span>maya@northwind.example</span>
           </span>
-          <FlatButton class="icon-btn" variant="tertiary" intent="neutral" size="xs" icon-only label="Account menu" @click="showAccount">
+          <FlatButton variant="tertiary" intent="neutral" size="xs" icon-only label="Account menu" @click="showAccount">
             <template #swapSoloIcon><Glyph :icon="iconMoreHorizontal" :size="18" /></template>
           </FlatButton>
         </div>
@@ -248,9 +261,11 @@ const oneDecimal = (n: number) => n.toFixed(1);
     <div class="main">
       <div class="mobile-top">
         <div class="mobile-bar">
-          <span class="mark" aria-hidden="true"><Glyph :icon="iconSparkle" :size="16" /></span>
+          <Avatar variant="icon" class="mark" :size="32" aria-hidden="true">
+            <template #icon><Glyph :icon="iconSparkle" :size="16" /></template>
+          </Avatar>
           <b>Northwind Copilot</b>
-          <FlatButton class="icon-btn" variant="tertiary" intent="neutral" size="xs" icon-only label="Search" @click="menuOpen = true">
+          <FlatButton variant="tertiary" intent="neutral" size="xs" icon-only label="Search" @click="menuOpen = true">
             <template #swapSoloIcon><Glyph :icon="iconSearch" :size="18" /></template>
           </FlatButton>
         </div>
@@ -263,50 +278,11 @@ const oneDecimal = (n: number) => n.toFixed(1);
         <header class="topbar">
           <h1>Overview</h1>
           <div class="topbar-tools">
-            <div ref="rangeEl" class="range">
-              <FlatButton
-                class="tool"
-                variant="secondary"
-                intent="neutral"
-                size="xs"
-                pill
-                :label="current.label"
-                aria-haspopup="menu"
-                :aria-expanded="rangeOpen"
-                :left-icon="false"
-                right-icon
-                @click="rangeOpen = !rangeOpen"
-              >
-                <template #swapRightIcon><Glyph :icon="iconChevronDown" :size="14" /></template>
-              </FlatButton>
-              <div v-if="rangeOpen" class="range-menu" role="menu" aria-label="Date range">
-                <button
-                  v-for="r in ranges"
-                  :key="r.key"
-                  type="button"
-                  role="menuitemradio"
-                  :aria-checked="r.key === range"
-                  @click="pickRange(r.key)"
-                >
-                  {{ r.label }}
-                </button>
-              </div>
-            </div>
-            <FlatButton
-              class="tool date"
-              variant="secondary"
-              intent="neutral"
-              size="xs"
-              pill
-              label="Nov 3 – Dec 2, 2026"
-              left-icon
-              :right-icon="false"
-              @click="showDate"
-            >
+            <SegmentedControl v-model="range" size="2xs" pill :full-width="false" aria-label="Date range" :items="ranges" />
+            <FlatButton class="date" variant="secondary" intent="neutral" size="xs" pill label="Nov 3 – Dec 2, 2026" left-icon :right-icon="false" @click="showDate">
               <template #swapLeftIcon><Glyph :icon="iconCalendar" :size="14" /></template>
             </FlatButton>
             <FlatButton
-              class="tool icon-btn theme-btn"
               variant="secondary"
               intent="neutral"
               size="xs"
@@ -317,7 +293,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
             >
               <template #swapSoloIcon><Glyph :icon="theme === 'dark' ? iconSun : iconMoon" :size="16" /></template>
             </FlatButton>
-            <FlatButton class="cta" size="xs" pill label="New agent" left-icon :right-icon="false" @click="newAgent">
+            <FlatButton variant="primary" intent="neutral" size="xs" pill label="New agent" left-icon :right-icon="false" @click="newAgent">
               <template #swapLeftIcon><Glyph :icon="iconAdd" :size="14" /></template>
             </FlatButton>
           </div>
@@ -333,12 +309,13 @@ const oneDecimal = (n: number) => n.toFixed(1);
             <section class="kpis" aria-label="Key numbers">
               <div v-for="k in kpis" :key="k.key" class="cell kpi">
                 <span class="label">{{ k.label }}</span>
-                <div class="kpi-main">
-                  <span class="big">
-                    <CountUp :value="k.value" :format="kpiFormat(k.digits)" />
-                    <small v-if="k.unit">{{ k.unit }}</small>
-                  </span>
-                  <Barcode :values="k.ticks" :label="`${k.label}, last 18 days`" />
+                <span class="big">
+                  <CountUp :value="k.value" :format="kpiFormat(k.digits)" />
+                  <small v-if="k.unit">{{ k.unit }}</small>
+                </span>
+                <div class="track-row">
+                  <Track class="track mono" :value="k.track" :aria-label="`${k.label}: ${k.track}% ${k.trackNote}`" />
+                  <span class="muted">{{ k.track }}% {{ k.trackNote }}</span>
                 </div>
                 <span :class="k.good ? 'delta good' : 'delta bad'">
                   <Glyph :icon="k.up ? iconChevronUp : iconChevronDown" :size="14" />
@@ -360,7 +337,21 @@ const oneDecimal = (n: number) => n.toFixed(1);
                   <span>over the {{ current.days }} before</span>
                 </span>
               </div>
-              <ResolvedChart :range="range" />
+              <Table class="breakdown" :aria-label="`Resolved by agent, last ${current.days}`">
+                <TableRow v-for="a in byAgent" :key="a.name">
+                  <TableCell size="xl" :title="a.name" :description="`${a.model} model${a.live ? '' : ' · paused'}`">
+                    <template #leading>
+                      <Avatar variant="icon" class="mark" :size="32" aria-hidden="true">
+                        <template #icon><Glyph :icon="agentIcon[a.icon]" :size="16" /></template>
+                      </Avatar>
+                    </template>
+                  </TableCell>
+                  <TableCell size="xl" class="bar-cell">
+                    <template #bodyText><Track class="track track-thin mono" :value="(a.value / topAgent) * 100" :aria-label="trackLabel(a)" /></template>
+                  </TableCell>
+                  <TableCell size="xl" align="end" :title="fmt(a.value)" :description="`${a.rate}% resolved`" />
+                </TableRow>
+              </Table>
             </section>
           </div>
 
@@ -369,13 +360,14 @@ const oneDecimal = (n: number) => n.toFixed(1);
               <h3>
                 Satisfaction <span class="muted">{{ fmt(satisfaction.ratings) }} ratings</span>
               </h3>
-              <TickGauge :value="satisfaction.value" :label="`${satisfaction.value}% of ratings are 4 or 5 stars`">
-                <span class="gauge-num">
+              <div class="gauge">
+                <GaugeTrack class="mono" type="wave" :state="gaugeState" aria-hidden="true" />
+                <span class="big">
                   <CountUp :value="satisfaction.value" :format="oneDecimal" />
                   <small>%</small>
                 </span>
-                <span class="muted">Promoters {{ satisfaction.promoters }}%</span>
-              </TickGauge>
+                <span class="muted">of ratings are 4 or 5 stars · promoters {{ satisfaction.promoters }}%</span>
+              </div>
             </section>
 
             <section class="cell live-cell">
@@ -391,7 +383,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
                   <span>Resolved by live agents</span>
                   <span class="muted">{{ agentsLive.rate }}%</span>
                 </div>
-                <TickMeter :value="agentsLive.rate" :label="`Live agents resolve ${agentsLive.rate}% of their conversations`" />
+                <Track class="track mono" :value="agentsLive.rate" :aria-label="`Live agents resolve ${agentsLive.rate}% of their conversations`" />
               </div>
             </section>
           </div>
@@ -401,38 +393,28 @@ const oneDecimal = (n: number) => n.toFixed(1);
           <section class="cell insight">
             <div class="cell-head">
               <h3>
-                <Avatar variant="icon" :size="24" class="tile tile-sm" aria-hidden="true">
-                  <template #icon><Glyph :icon="iconSparkle" :size="14" /></template>
+                <Avatar variant="icon" class="mark" :size="24" aria-hidden="true">
+                  <template #icon><Glyph :icon="iconSparkle" :size="12" /></template>
                 </Avatar>
                 Insight
               </h3>
-              <FlatButton
-                class="link-btn"
-                variant="tertiary"
-                intent="neutral"
-                size="xs"
-                label="Ask Copilot"
-                left-icon
-                :right-icon="false"
-                aria-haspopup="dialog"
-                @click="chatOpen = true"
-              >
+              <FlatButton variant="tertiary" intent="neutral" size="xs" label="Ask Copilot" left-icon :right-icon="false" aria-haspopup="dialog" @click="chatOpen = true">
                 <template #swapLeftIcon><Glyph :icon="iconChat" :size="14" /></template>
               </FlatButton>
             </div>
             <p class="insight-text">First answers got <b>0.3 seconds faster</b> since the Refunds agent moved to the Fast model.</p>
-            <dl class="compare">
+            <dl class="bars">
               <div>
                 <dt>Before</dt>
                 <dd>
-                  <i :style="{ width: '100%' }" />
+                  <Track class="track track-thin mono-dim" :value="100" aria-label="Before: 2.1 seconds" />
                   <span>2.1s</span>
                 </dd>
               </div>
-              <div class="now">
+              <div>
                 <dt>Now</dt>
                 <dd>
-                  <i :style="{ width: `${(1.8 / 2.1) * 100}%` }" />
+                  <Track class="track track-thin mono" :value="(1.8 / 2.1) * 100" aria-label="Now: 1.8 seconds" />
                   <span>1.8s</span>
                 </dd>
               </div>
@@ -444,7 +426,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
               <h3>
                 Open queue <span class="muted">by state</span>
               </h3>
-              <FlatButton class="link-btn" variant="tertiary" intent="neutral" size="xs" label="Rebalance" left-icon :right-icon="false" @click="rebalance">
+              <FlatButton variant="tertiary" intent="neutral" size="xs" label="Rebalance" left-icon :right-icon="false" @click="rebalance">
                 <template #swapLeftIcon><Glyph :icon="iconRefresh" :size="14" /></template>
               </FlatButton>
             </div>
@@ -452,24 +434,20 @@ const oneDecimal = (n: number) => n.toFixed(1);
               <CountUp :value="QUEUE_OPEN" :format="whole" />
               <small>conversations</small>
             </span>
-            <div class="split" role="img" :aria-label="queueLabel">
-              <div v-for="q in queueStates" :key="q.key" :class="`split-part s-${q.key}`" :style="{ flexGrow: q.value }">
-                <span>{{ share(q.value) }}</span>
-                <i />
+            <dl class="bars">
+              <div v-for="q in queueStates" :key="q.key">
+                <dt>{{ q.label }}</dt>
+                <dd>
+                  <Track class="track track-thin mono" :value="share(q.value)" :aria-label="`${q.label}: ${q.value}, ${share(q.value)}%`" />
+                  <span>{{ share(q.value) }}%</span>
+                </dd>
               </div>
-            </div>
-            <ul class="split-legend">
-              <li v-for="q in queueStates" :key="q.key" :class="`s-${q.key}`">
-                <i />
-                {{ q.label }}
-              </li>
-            </ul>
+            </dl>
           </section>
 
           <section class="cell escalation">
             <div class="cell-head">
               <h3>
-                <i class="alert-dot" aria-hidden="true" />
                 Escalation needs you <span class="muted">{{ escalation.id }}</span>
               </h3>
             </div>
@@ -484,16 +462,20 @@ const oneDecimal = (n: number) => n.toFixed(1);
               </div>
               <div>
                 <dt>Answer due in</dt>
-                <dd class="warm">18 min</dd>
+                <dd>
+                  <Badge label="18 min" type="leftIcon" intent="warning" appearance="lighter" size="xs" pill>
+                    <template #leadingIcon><Glyph :icon="iconTimer" :size="12" /></template>
+                  </Badge>
+                </dd>
               </div>
               <div>
                 <dt>Status</dt>
                 <dd>
-                  <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="sm" pill class="status-pill" />
+                  <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="xs" pill />
                 </dd>
               </div>
             </dl>
-            <FlatButton class="cta cta-block" size="sm" pill label="Open conversation" :left-icon="false" right-icon @click="openEscalation">
+            <FlatButton class="block-btn" variant="primary" intent="neutral" size="sm" pill label="Open conversation" :left-icon="false" right-icon @click="openEscalation">
               <template #swapRightIcon><Glyph :icon="iconArrowRight" :size="16" /></template>
             </FlatButton>
           </section>
@@ -504,40 +486,44 @@ const oneDecimal = (n: number) => n.toFixed(1);
             <h3>
               Your queue <span class="muted">{{ queue.length }} conversations · sorted by due time</span>
             </h3>
-            <FlatButton class="link-btn" variant="tertiary" intent="neutral" size="xs" label="View all" :left-icon="false" :right-icon="false" @click="section = 1" />
+            <FlatButton variant="tertiary" intent="neutral" size="xs" label="View all" :left-icon="false" :right-icon="false" @click="section = 1" />
           </div>
-          <ul class="rows" aria-label="Your queue">
-            <li v-for="q in queue" :key="q.id" class="qrow">
-              <span class="q-meta">
-                <svg class="prio" width="14" height="14" viewBox="0 0 14 14" role="img" :aria-label="`${prioLabel[q.priority - 1]} priority`">
-                  <rect v-for="i in 3" :key="i" :x="1 + (i - 1) * 4.5" :y="10 - (i - 1) * 3.5" width="3" :height="3 + (i - 1) * 3.5" rx="1" :class="i - 1 < q.priority ? 'on' : ''" />
-                </svg>
-                <span class="q-id">{{ q.id }}</span>
-                <svg :class="`state state-${q.state}`" width="14" height="14" viewBox="0 0 14 14" role="img" :aria-label="stateLabel[q.state]">
-                  <circle cx="7" cy="7" r="5.5" />
-                  <path v-if="q.state === 'open'" d="M7 1.5a5.5 5.5 0 0 1 0 11z" />
-                  <path v-if="q.state === 'waiting'" d="M7 1.5a5.5 5.5 0 0 1 5.5 5.5H7z" />
-                </svg>
-                <span class="q-channel" :aria-label="q.channel"><Glyph :icon="channelIcon[q.channel]" :size="14" /></span>
-              </span>
-              <span class="q-title">{{ q.title }}</span>
-              <span class="q-tag">
-                <Tag variant="v1" appearance="stroke" pill :leading-type="q.escalated ? 'icon' : undefined">
-                  <template v-if="q.escalated" #leading><i class="alert-dot" /></template>
-                  {{ q.tag }}
-                </Tag>
-              </span>
-              <span class="q-customer">
-                <Glyph :icon="iconUser" :size="14" />
-                {{ q.customer }}
-              </span>
-              <span :class="q.urgent ? 'q-sla warm' : 'q-sla'">
-                <Glyph :icon="iconTimer" :size="14" />
-                {{ q.sla }}
-              </span>
-              <Avatar variant="text" :size="24" :name="q.owner" :initials="initials(q.owner)" class="q-owner" :aria-label="`Assigned to ${q.owner}`" />
-            </li>
-          </ul>
+          <Table class="queue-table" mobile-layout="cards" aria-label="Your queue">
+            <TableRow v-for="q in queue" :key="q.id">
+              <TableCell size="lg" priority="passive" :title="q.id">
+                <template #leading>
+                  <span class="icons" role="img" :aria-label="`${stateLabel[q.state]}, ${q.channel}`">
+                    <Glyph :icon="q.escalated ? iconAlertTriangle : stateIcon[q.state]" :size="16" />
+                    <Glyph :icon="channelIcon[q.channel]" :size="16" />
+                  </span>
+                </template>
+              </TableCell>
+              <TableCell size="lg" :title="q.title" />
+              <TableCell size="lg" column-label="Agent">
+                <template #bodyText><Tag variant="v1" appearance="stroke" pill>{{ q.tag }}</Tag></template>
+              </TableCell>
+              <TableCell size="lg" column-label="Customer" :body-text="q.customer" />
+              <TableCell size="lg" column-label="Due in">
+                <template #bodyText>
+                  <Badge
+                    :label="q.sla"
+                    type="leftIcon"
+                    :intent="q.urgent ? 'warning' : 'black'"
+                    :appearance="q.urgent ? 'lighter' : 'lighterOutline'"
+                    size="xs"
+                    pill
+                  >
+                    <template #leadingIcon><Glyph :icon="iconTimer" :size="12" /></template>
+                  </Badge>
+                </template>
+              </TableCell>
+              <TableCell size="lg" align="end" column-label="Owner">
+                <template #leading>
+                  <Avatar variant="text" :size="24" :name="q.owner" :initials="initials(q.owner)" :aria-label="`Assigned to ${q.owner}`" />
+                </template>
+              </TableCell>
+            </TableRow>
+          </Table>
         </section>
       </main>
 
@@ -555,12 +541,12 @@ const oneDecimal = (n: number) => n.toFixed(1);
       <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
         <div class="drawer-head">
           <h3 id="chat-title">
-            <Avatar variant="icon" :size="24" class="tile tile-sm" aria-hidden="true">
-              <template #icon><Glyph :icon="iconSparkle" :size="14" /></template>
+            <Avatar variant="icon" class="mark" :size="24" aria-hidden="true">
+              <template #icon><Glyph :icon="iconSparkle" :size="12" /></template>
             </Avatar>
             Ask Copilot
           </h3>
-          <FlatButton class="icon-btn" variant="tertiary" intent="neutral" size="xs" icon-only label="Close" @click="chatOpen = false">
+          <FlatButton variant="tertiary" intent="neutral" size="xs" icon-only label="Close" @click="chatOpen = false">
             <template #swapSoloIcon><Glyph :icon="iconClose" :size="18" /></template>
           </FlatButton>
         </div>
@@ -570,7 +556,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
             <p>{{ m.text }}</p>
           </div>
         </div>
-        <InlineAlert class="alert" intent="info">
+        <InlineAlert intent="info">
           <template #icon><Glyph :icon="iconInfoCircle" :size="18" /></template>
           Context is 82% full. Older turns will be summarised.
         </InlineAlert>
@@ -578,7 +564,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
           <TextArea v-model="prompt" variant="v1" hide-counter :optional="false" aria-label="Prompt" placeholder="Ask about tickets, refunds or usage" />
           <div class="composer-actions">
             <span class="muted">Copilot can make mistakes.</span>
-            <FlatButton class="cta" type="submit" label="Send" size="xs" pill :left-icon="false" :right-icon="false" :disabled="busy" />
+            <FlatButton variant="primary" intent="neutral" type="submit" label="Send" size="xs" pill :left-icon="false" :right-icon="false" :disabled="busy" />
           </div>
         </form>
       </section>

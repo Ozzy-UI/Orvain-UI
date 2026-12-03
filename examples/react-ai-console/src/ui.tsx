@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { IconDefinition } from '@orvain/icons';
+import { ProgressTrack, type ProgressTrackProps } from '@orvain/react';
 
-export const EASE = 'cubic-bezier(.22,1,.36,1)';
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export const reducedMotion = () =>
@@ -70,5 +70,15 @@ export function CountUp({ value, format, duration = 800 }: { value: number; form
     <span ref={ref} aria-label={format(value)}>
       <span aria-hidden="true">{format(shown)}</span>
     </span>
+  );
+}
+
+/** ProgressTrack that fills to its value once it scrolls into view. */
+export function Track({ value, className, ...rest }: ProgressTrackProps & { value: number }) {
+  const [ref, seen] = useInView<HTMLDivElement>();
+  return (
+    <div ref={ref} className={className}>
+      <ProgressTrack variant="segments" value={seen || reducedMotion() ? value : 0} {...rest} />
+    </div>
   );
 }
