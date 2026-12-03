@@ -2,7 +2,7 @@
   "name": "orvain-vue-ai-console",
   "version": "0.1.0",
   "private": true,
-  "description": "An AI assistant console (charts, ⌘K search, chat, runs table) built with the free Orvain UI components for Vue, on Vite and TypeScript.",
+  "description": "An AI support console (app shell, charts, heatmap, ⌘K search, chat, conversations table) built with the free Orvain UI components for Vue, on Vite and TypeScript.",
   "homepage": "https://orvain.dev",
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@orvain/icons": "^0.1.4",
     "@orvain/tokens": "^0.1.4",
     "@orvain/vue": "^0.1.4",
     "vue": "^3.5.0"

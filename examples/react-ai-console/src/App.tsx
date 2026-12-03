@@ -1,42 +1,76 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Avatar,
+  AvatarStatusBadge,
   Badge,
-  Breadcrumbs,
+  ButtonGroup,
+  ButtonGroupItem,
   CommandMenuBlock,
   CommandMenuFooter,
   CommandMenuGroup,
   CommandMenuItem,
   CommandMenuSearch,
+  CompactAvatarGroup,
   FlatButton,
-  GaugeTrack,
   HorizontalTabMenu,
   InlineAlert,
+  KbdShortcutGroup,
+  Navbar,
   PaginationGroup,
   ProgressTrack,
-  RatingBar,
   SegmentedControl,
+  SkeuomorphicButton,
+  StepIndicator,
   Table,
   TableCell,
   TableHeaderCell,
   TableRow,
+  Tag,
   TextArea,
+  VerticalTabMenu,
   useToast,
 } from '@orvain/react';
-import { AreaChart } from './Chart';
 import {
+  iconAdd,
+  iconBook,
+  iconCheckBadge,
+  iconChatDots,
+  iconCreditCard,
+  iconDashboard,
+  iconBriefcase,
+  iconCheckCircle,
+  iconInfoCircle,
+  iconMoon,
+  iconReceipt,
+  iconRocket,
+  iconSearch,
+  iconSettings,
+  iconSparkle,
+  iconStar,
+  iconSun,
+  iconUnfoldVertical,
+} from '@orvain/icons';
+import { ChannelsDonut, Heatmap, MiniBars, OutcomeBar, Sparkline, TrendChart } from './charts';
+import {
+  agents,
+  answerTimes,
   cannedReply,
   commandGroups,
+  conversations,
+  conversationsDelta,
   fmt,
   kpiBars,
-  models,
-  polyline,
-  runs,
-  sparkline,
+  RESOLVED,
+  resolutionDelta,
+  rolloutSteps,
+  series,
   statusIntent,
-  total,
+  sum,
+  team,
+  TOTAL,
   type RangeKey,
 } from './data';
+import { CardHead, CountUp, Glyph } from './ui';
 
 type Message = { id: number; from: 'user' | 'assistant'; text: string };
 
@@ -45,29 +79,22 @@ const startMessages: Message[] = [
   { id: 2, from: 'assistant', text: 'Of 214 refund requests last week, 171 were approved automatically and 43 are still open. Most of them are waiting on proof of purchase.' },
 ];
 
-function InfoIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <circle cx="10" cy="10" r="7.25" />
-      <path d="M10 9v4.5M10 6.5v.01" />
-    </svg>
-  );
-}
+const nav = [
+  { label: 'Overview', icon: iconDashboard },
+  { label: 'Conversations', icon: iconChatDots, count: 12 },
+  { label: 'Agents', icon: iconSparkle },
+  { label: 'Evaluations', icon: iconCheckBadge },
+  { label: 'Knowledge', icon: iconBook },
+  { label: 'Settings', icon: iconSettings },
+];
 
-function Mark() {
-  return (
-    <span className="mark" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-        <path d="M8 1.5c.4 3.3 1.7 5.1 6.5 6.5-4.8 1.4-6.1 3.2-6.5 6.5C7.6 11.2 6.3 9.4 1.5 8 6.3 6.6 7.6 4.8 8 1.5Z" />
-      </svg>
-    </span>
-  );
-}
+const agentIcons = { receipt: iconReceipt, card: iconCreditCard, rocket: iconRocket, document: iconBriefcase };
+const rangeLabel: Record<RangeKey, string> = { '7d': '7 days', '30d': '30 days', '90d': '90 days' };
 
 export function App() {
   const { toast } = useToast();
   const [theme, setTheme] = useState('dark');
-  const [tab, setTab] = useState(0);
+  const [section, setSection] = useState(0);
   const [range, setRange] = useState<RangeKey>('30d');
   const [menuOpen, setMenuOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(startMessages);
@@ -113,259 +140,436 @@ export function App() {
     }, 700);
   };
 
+  const trend = series[range];
+
   return (
-    <div className="shell">
-    <main className="page">
-      <header className="top">
-        <div className="brand">
-          <h1>Northwind Copilot</h1>
-          <Breadcrumbs items={[{ label: 'Workspace', href: '#' }, { label: 'Copilot' }]} />
+    <div className="app">
+      <aside className="sidebar">
+        <div className="sidebar-inner">
+        <button type="button" className="workspace" aria-label="Switch workspace, current: Northwind">
+          <Avatar variant="text" size={32} initials="NW" name="Northwind" className="ws-mark" />
+          <span className="ws-name">
+            <b>Northwind</b>
+            <span>Support workspace</span>
+          </span>
+          <Glyph icon={iconUnfoldVertical} size={18} />
+        </button>
+
+        <VerticalTabMenu
+          className="side-nav"
+          type="list"
+          as="nav"
+          divider={false}
+          aria-label="Sections"
+          items={nav}
+          value={section}
+          onValueChange={setSection}
+        />
+
+        <div className="usage">
+          <div className="usage-row">
+            <span className="usage-title">Usage</span>
+            <span className="usage-num">62%</span>
+          </div>
+          <ProgressTrack className="slim" variant="stripes" value={62} aria-label="62% of monthly tokens used" />
+          <span className="usage-note">3.1M of 5M monthly tokens</span>
         </div>
-        <div className="tools">
-          <FlatButton
-            variant="secondary"
-            intent="neutral"
-            size="sm"
-            label="Search ⌘K"
-            leftIcon={false}
-            rightIcon={false}
-            aria-haspopup="dialog"
-            onClick={() => setMenuOpen(true)}
-          />
-          <div className="theme">
-            <SegmentedControl
-              size="sm"
-              aria-label="Theme"
-              items={[
-                { value: 'light', label: 'Light' },
-                { value: 'dark', label: 'Dark' },
-              ]}
-              value={theme}
-              onValueChange={setTheme}
-            />
-          </div>
+
+        <div className="me">
+          <Avatar variant="text" size={40} name="Maya Okafor" bottomStatusIcon={<AvatarStatusBadge type="online" />} />
+          <span className="me-name">
+            <b>Maya Okafor</b>
+            <span>Support lead</span>
+          </span>
         </div>
-      </header>
+        </div>
+      </aside>
 
-      <div className="tabs">
-        <HorizontalTabMenu aria-label="Sections" items={['Overview', 'Conversations', 'Evaluations', 'Settings']} value={tab} onValueChange={setTab} />
-      </div>
-
-      <section className="grid kpis" aria-label="Key numbers">
-        <article className="card kpi">
-          <span className="label">Conversations</span>
-          <div className="kpi-value">
-            <span className="num">12,480</span>
-            <Badge label="+8.2%" intent="success" appearance="lighter" size="sm" pill />
-          </div>
-          <div className="kpi-visual">
-            <svg viewBox="0 0 240 56" preserveAspectRatio="none" className="bars" role="img" aria-label="Conversations per day, last 24 days">
-              {kpiBars.map((v, i) => {
-                const h = (v / Math.max(...kpiBars)) * 56;
-                return (
-                  <rect key={i} x={i * 10} y={56 - h} width="7" height={h}>
-                    <title>{`${fmt(v)} conversations`}</title>
-                  </rect>
-                );
-              })}
-            </svg>
-          </div>
-        </article>
-
-        <article className="card kpi">
-          <span className="label">Resolved without a human</span>
-          <div className="kpi-value">
-            <span className="num">71%</span>
-            <Badge label="+3.1 pts" intent="success" appearance="lighter" size="sm" pill />
-          </div>
-          <div className="kpi-visual">
-            <ProgressTrack variant="marker" value={71} aria-label="71% resolved without a human" style={{ width: '100%' }} />
-          </div>
-        </article>
-
-        <article className="card kpi">
-          <span className="label">Median answer time</span>
-          <div className="kpi-value">
-            <span className="num">1.8s</span>
-            <Badge label="-0.3s" intent="success" appearance="lighter" size="sm" pill />
-          </div>
-          <div className="kpi-visual">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Median answer time, last 24 days">
-              <polyline className="spark" points={polyline(sparkline)} />
-            </svg>
-          </div>
-        </article>
-
-        <article className="card kpi">
-          <span className="label">Token budget</span>
-          <div className="kpi-value">
-            <span className="num">62%</span>
-            <span className="unit">used</span>
-          </div>
-          <div className="kpi-visual gauge-wrap">
-            <GaugeTrack type="wave" state="half" className="gauge" style={{ ["--rbi-fill-color" as string]: "var(--orvain-color-brand-content-default)" }} aria-label="62% of the token budget used" />
-            <Badge label="3.1M of 5M" intent="neutral" appearance="lighter" size="sm" pill />
-          </div>
-        </article>
-      </section>
-
-      <section className="grid split-2-1">
-        <article className="card">
-          <div className="card-head">
-            <div>
-              <h2>Conversations</h2>
-              <p className="sub">{fmt(total(range))} in the last {range === '7d' ? '7 days' : range === '30d' ? '30 days' : '90 days'}</p>
-            </div>
-            <div className="range">
-            <SegmentedControl
-              size="sm"
-              aria-label="Range"
-              items={[
-                { value: '7d', label: '7d' },
-                { value: '30d', label: '30d' },
-                { value: '90d', label: '90d' },
-              ]}
-              value={range}
-              onValueChange={(v) => setRange(v as RangeKey)}
-            />
-            </div>
-          </div>
-          <AreaChart range={range} />
-        </article>
-
-        <article className="card">
-          <h2>Models</h2>
-          <div className="models">
-            {models.map((m) => (
-              <div className="model" key={m.name}>
-                <div className="model-row">
-                  <span>{m.name}</span>
-                  <span>{m.share}%</span>
-                </div>
-                <ProgressTrack variant="marker" value={m.share} aria-label={`${m.name} handles ${m.share}% of answers`} />
-              </div>
-            ))}
-          </div>
-          <div className="rating">
-            <span className="label">Answer rating</span>
-            <RatingBar className="rating-bar" type="star" value={4.6} readOnly aria-label="Rated 4.6 out of 5" />
-            <span className="sub">4.6 from 1,204 ratings</span>
-          </div>
-        </article>
-      </section>
-
-      <section className="grid split-1-1">
-        <article className="card">
-          <h2>Try the assistant</h2>
-          <div className="thread" ref={threadRef} aria-live="polite">
-            {messages.map((m) => (
-              <div className="msg" key={m.id}>
-                {m.from === 'user' ? <Avatar variant="text" size={32} name="Maya Okafor" /> : <Mark />}
-                <div>
-                  <span className="who">{m.from === 'user' ? 'You' : 'Northwind Copilot'}</span>
-                  <p>{m.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <InlineAlert className="alert" intent="info" icon={<InfoIcon />}>Context is 82% full. Older turns will be summarised.</InlineAlert>
-          <form
-            className="composer"
-            onSubmit={(e) => {
-              e.preventDefault();
-              send();
+      <div className="main">
+        <div className="mobile-top">
+          <Navbar
+            className="mobile-nav"
+            brandName="Northwind"
+            items={[]}
+            account={{
+              label: 'Maya',
+              menu: [
+                { label: 'Profile', href: '#' },
+                { label: 'Workspace settings', onSelect: () => setSection(5) },
+                { label: 'Sign out', href: '#' },
+              ],
             }}
-          >
-            <TextArea
-              variant="v1"
-              hideCounter
-              optional={false}
-              aria-label="Prompt"
-              placeholder="Ask about tickets, refunds or usage"
-              value={prompt}
-              onValueChange={setPrompt}
+          />
+          <div className="mobile-tabs">
+            <HorizontalTabMenu
+              aria-label="Sections"
+              items={nav.slice(0, 4).map((n) => n.label)}
+              value={Math.min(section, 3)}
+              onValueChange={setSection}
             />
-            <div className="composer-actions">
-              <FlatButton type="submit" label="Send" size="md" leftIcon={false} rightIcon={false} disabled={busy} />
-            </div>
-          </form>
-        </article>
-
-        <article className="card runs">
-          <h2>Recent runs</h2>
-          <Table mobileLayout="cards" className="runs-table">
-            <TableRow header>
-              <TableHeaderCell label="Run" showCheckbox={false} sorting={false} />
-              <TableHeaderCell label="Model" showCheckbox={false} sorting={false} />
-              <TableHeaderCell label="Status" showCheckbox={false} sorting={false} />
-              <TableHeaderCell label="Time" showCheckbox={false} sorting={false} />
-            </TableRow>
-            {runs.map((r) => (
-              <TableRow key={r.title}>
-                <TableCell columnLabel="Run" title={r.title} description={r.description} />
-                <TableCell columnLabel="Model" bodyText={r.model} />
-                <TableCell columnLabel="Status" bodyText={<Badge label={r.status} intent={statusIntent[r.status]} appearance="lighter" size="sm" pill />} />
-                <TableCell columnLabel="Time" bodyText={r.time} />
-              </TableRow>
-            ))}
-          </Table>
-          <div className="pager">
-            <PaginationGroup className="runs-pager" pageCount={3} defaultPage={1} aria-label="Runs pages" />
           </div>
-        </article>
-      </section>
-
-      <footer className="footer">
-        <div>
-          Built with the free Orvain UI components ·{' '}
-          <a href="https://orvain.dev">orvain.dev</a> · <a href="https://orvain.dev/docs">Docs</a> ·{' '}
-          <a href="https://github.com/Ozzy-UI/Orvain-UI">GitHub</a>
         </div>
-        <div>
-          Want the AI blocks too? <a href="https://orvain.dev/blocks">See the free blocks</a>
-        </div>
-      </footer>
 
-    </main>
-      {menuOpen && (
-      <div className="overlay">
-        <button type="button" className="backdrop" aria-label="Close search" onClick={() => setMenuOpen(false)} />
-        <div className="overlay-menu">
-          <CommandMenuBlock
-            open
-            onOpenChange={(o) => !o && setMenuOpen(false)}
-            label="Search Northwind Copilot"
-            header={<CommandMenuSearch placeholder="Search or run a command" aria-label="Search" />}
-            footer={
-              <CommandMenuFooter
-                hints={[
-                  { keys: ['↑', '↓'], label: 'Move' },
-                  { keys: ['↵'], label: 'Select' },
-                  { keys: ['Esc'], label: 'Close' },
-                ]}
-              />
-            }
-          >
-            {commandGroups.map((g) => (
-              <CommandMenuGroup key={g.label} label={g.label}>
-                {g.items.map((it) => (
-                  <CommandMenuItem
-                    key={it.id}
-                    title={it.title}
-                    subLabel={it.subLabel}
-                    keywords={'keywords' in it ? [...it.keywords] : undefined}
-                    onClick={() => {
-                      if ('tab' in it) setTab(it.tab);
-                      setMenuOpen(false);
-                    }}
-                  />
+        <main className="page">
+          <header className="page-head">
+            <div className="page-title">
+              <h1>Overview</h1>
+              <p>Support copilot · last 30 days</p>
+            </div>
+            <div className="tools">
+              <div className="tools-group">
+                <CompactAvatarGroup
+                  className="team"
+                  size={32}
+                  max={3}
+                  total={team.length}
+                  avatars={team.map((t) => ({ variant: 'text' as const, name: t.name }))}
+                  aria-label={`${team.length} teammates: ${team.map((t) => t.name).join(', ')}`}
+                />
+                <FlatButton
+                  className="search"
+                  variant="secondary"
+                  intent="neutral"
+                  size="sm"
+                  aria-haspopup="dialog"
+                  aria-keyshortcuts="Meta+K"
+                  label="Search"
+                  leftIcon
+                  swapLeftIcon={<Glyph icon={iconSearch} size={18} />}
+                  rightIcon
+                  swapRightIcon={<KbdShortcutGroup className="search-kbd" items={[{ keys: ['⌘', 'K'], label: '' }]} />}
+                  onClick={() => setMenuOpen(true)}
+                />
+              </div>
+              <div className="tools-group">
+                <SegmentedControl
+                  className="theme"
+                  size="xs"
+                  aria-label="Theme"
+                  items={[
+                    { value: 'light', icon: <Glyph icon={iconSun} size={18} />, 'aria-label': 'Light theme' },
+                    { value: 'dark', icon: <Glyph icon={iconMoon} size={18} />, 'aria-label': 'Dark theme' },
+                  ]}
+                  value={theme}
+                  onValueChange={setTheme}
+                />
+                <SkeuomorphicButton
+                  variant="primary"
+                  intent="brand"
+                  size="sm"
+                  label="New agent"
+                  leftIcon
+                  swapLeftIcon={<Glyph icon={iconAdd} size={18} />}
+                  rightIcon={false}
+                  onClick={() => toast({ title: 'Agent drafted', description: 'A blank agent was added to Agents as a draft.', intent: 'success' })}
+                />
+              </div>
+            </div>
+          </header>
+
+          {/* Row 1: hero metric + two KPIs */}
+          <section className="row row-kpis" aria-label="Key numbers">
+            <article className="card hero">
+              <CardHead title="Resolved by Copilot" info="Share of conversations Copilot closed without handing off to a person." />
+              <div className="figure">
+                <span className="num num-xl">
+                  <CountUp value={71} format={(n) => `${Math.round(n)}%`} />
+                </span>
+                <Badge label={resolutionDelta} intent="success" appearance="lighter" size="sm" pill />
+                <span className="figure-note">
+                  {fmt(RESOLVED)} of {fmt(TOTAL)} conversations
+                </span>
+              </div>
+              <OutcomeBar />
+            </article>
+
+            <article className="card kpi">
+              <CardHead title="Conversations" info="Every thread Copilot answered, across chat, email and voice." />
+              <div className="figure">
+                <span className="num">
+                  <CountUp value={TOTAL} format={(n) => fmt(Math.round(n))} />
+                </span>
+                <Badge label={conversationsDelta} intent="success" appearance="lighter" size="sm" pill />
+              </div>
+              <MiniBars values={kpiBars} label="Conversations per day, last 14 days" />
+            </article>
+
+            <article className="card kpi">
+              <CardHead title="Median answer" info="Time from a customer's message to Copilot's first reply. Half of all answers are faster." />
+              <div className="figure">
+                <span className="num">
+                  <CountUp value={1.8} format={(n) => `${n.toFixed(1)}s`} />
+                </span>
+                <Badge label="−0.3s" intent="success" appearance="lighter" size="sm" pill />
+              </div>
+              <Sparkline values={answerTimes} label="Median answer time, last 14 days, down from 2.1s to 1.8s" />
+            </article>
+          </section>
+
+          {/* Row 2: trend + channels */}
+          <section className="row row-trend">
+            <article className="card">
+              <CardHead title="Conversations" sub={`${fmt(sum(trend.total))} in the last ${rangeLabel[range]}`}>
+                <ButtonGroup size="xs" aria-label="Range">
+                  {(['7d', '30d', '90d'] as RangeKey[]).map((r) => (
+                    <ButtonGroupItem key={r} selected={range === r} onClick={() => setRange(r)}>
+                      {r}
+                    </ButtonGroupItem>
+                  ))}
+                </ButtonGroup>
+              </CardHead>
+              <div className="chips" aria-hidden="true">
+                <span className="chip">
+                  <i className="key key-total" />
+                  Total
+                  <b>{fmt(sum(trend.total))}</b>
+                </span>
+                <span className="chip">
+                  <i className="key key-resolved" />
+                  Resolved by Copilot
+                  <b>{fmt(sum(trend.resolved))}</b>
+                </span>
+              </div>
+              <TrendChart range={range} />
+            </article>
+
+            <article className="card">
+              <CardHead title="Channels" sub="Where conversations start" />
+              <ChannelsDonut />
+            </article>
+          </section>
+
+          {/* Row 3: busy hours + agents */}
+          <section className="row row-split">
+            <article className="card">
+              <CardHead title="Busy hours" sub="Conversations by weekday and time" />
+              <Heatmap />
+            </article>
+
+            <article className="card">
+              <CardHead title="Agents" sub="Resolution rate, last 30 days">
+                <FlatButton variant="tertiary" intent="neutral" size="xs" label="Manage" leftIcon={false} rightIcon={false} onClick={() => setSection(2)} />
+              </CardHead>
+              <ul className="agents">
+                {agents.map((a) => {
+                  const rate = Math.round((a.resolved / a.conversations) * 100);
+                  return (
+                    <li key={a.name} className="agent">
+                      <Avatar variant="icon" size={40} className="agent-icon" icon={<Glyph icon={agentIcons[a.icon]} size={20} />} aria-label={a.name} />
+                      <span className="agent-name">
+                        <b>{a.name}</b>
+                        <span>{fmt(a.conversations)} conversations</span>
+                      </span>
+                      <Tag variant="v1" appearance="gray" pill className="model-tag">
+                        {a.model}
+                      </Tag>
+                      <span className="agent-rate">
+                        <ProgressTrack className="slim" variant="stripes" value={rate} aria-label={`${a.name} resolves ${rate}%`} />
+                        <span className="agent-pct">{rate}%</span>
+                      </span>
+                      <Badge label={a.live ? 'Live' : 'Paused'} intent={a.live ? 'success' : 'neutral'} appearance={a.live ? 'lighter' : 'soft'} size="sm" pill className="agent-status" />
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="agents-foot">
+                <span>All agents</span>
+                <span className="agents-foot-num">
+                  {fmt(RESOLVED)} of {fmt(TOTAL)} resolved <b>71%</b>
+                </span>
+              </div>
+            </article>
+          </section>
+
+          {/* Row 4: recent conversations */}
+          <section className="row">
+            <article className="card">
+              <CardHead title="Recent conversations" sub="Newest first">
+                <FlatButton variant="tertiary" intent="neutral" size="xs" label="View all" leftIcon={false} rightIcon={false} onClick={() => setSection(1)} />
+              </CardHead>
+              <Table mobileLayout="cards" className="convos" aria-label="Recent conversations">
+                <TableRow header>
+                  <TableHeaderCell label="Customer" showCheckbox={false} sorting={false} />
+                  <TableHeaderCell label="Topic" showCheckbox={false} sorting={false} />
+                  <TableHeaderCell label="Agent" showCheckbox={false} sorting={false} />
+                  <TableHeaderCell label="Status" showCheckbox={false} sorting={false} />
+                  <TableHeaderCell label="Rating" showCheckbox={false} sorting={false} />
+                  <TableHeaderCell label="Time" showCheckbox={false} sorting={false} align="end" />
+                </TableRow>
+                {conversations.map((c) => (
+                  <TableRow key={c.email}>
+                    <TableCell leading={<Avatar variant="text" size={32} name={c.name} />} title={c.name} description={c.email} />
+                    <TableCell columnLabel="Topic" bodyText={c.topic} />
+                    <TableCell
+                      columnLabel="Agent"
+                      bodyText={
+                        <Tag variant="v1" appearance="gray" pill className="model-tag">
+                          {c.agent}
+                        </Tag>
+                      }
+                    />
+                    <TableCell columnLabel="Status" bodyText={<Badge label={c.status} intent={statusIntent[c.status]} appearance="lighter" size="sm" pill />} />
+                    <TableCell
+                      columnLabel="Rating"
+                      bodyText={
+                        c.rating === null ? (
+                          <span className="rating none">No rating</span>
+                        ) : (
+                          <span className="rating" aria-label={`${c.rating} out of 5`}>
+                            <Glyph icon={iconStar} size={16} />
+                            {c.rating.toFixed(1)}
+                          </span>
+                        )
+                      }
+                    />
+                    <TableCell columnLabel="Time" bodyText={c.time} align="end" />
+                  </TableRow>
                 ))}
-              </CommandMenuGroup>
-            ))}
-          </CommandMenuBlock>
-        </div>
+              </Table>
+              <div className="pager">
+                <span className="pager-note">Showing 5 of 214 today</span>
+                <PaginationGroup className="convos-pager" pageCount={43} defaultPage={1} aria-label="Conversation pages" />
+              </div>
+            </article>
+          </section>
+
+          {/* Row 5: rollout + chat */}
+          <section className="row row-split">
+            <article className="card rollout">
+              <CardHead title="Prompt rollout" sub="Refunds agent · prompt v14" />
+              <StepIndicator className="steps" steps={rolloutSteps} activeStep={2} completedSteps={[0, 1]} size="sm" />
+              <p className="note">
+                Prompt v14 answers 10% of chat traffic. After {fmt(TOTAL / 10)} conversations it resolves 2.4 pts more than v13, with no rise in
+                handoffs.
+              </p>
+              <dl className="facts">
+                <div>
+                  <dt>Resolution</dt>
+                  <dd>
+                    73.4% <Badge label="+2.4 pts" intent="success" appearance="lighter" size="sm" pill />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Median answer</dt>
+                  <dd>
+                    1.7s <Badge label="−0.1s" intent="success" appearance="lighter" size="sm" pill />
+                  </dd>
+                </div>
+              </dl>
+              <ul className="checks" aria-label="Guardrails">
+                {[
+                  ['Answer accuracy', '96.2%'],
+                  ['Policy checks passed', '412 of 412'],
+                  ['Handoff rate', '21.8%'],
+                ].map(([k, v]) => (
+                  <li key={k}>
+                    <Glyph icon={iconCheckCircle} size={18} />
+                    <span>{k}</span>
+                    <b>{v}</b>
+                  </li>
+                ))}
+              </ul>
+              <div className="rollout-actions">
+                <FlatButton variant="secondary" intent="neutral" size="sm" label="View evaluation" leftIcon={false} rightIcon={false} onClick={() => setSection(3)} />
+              </div>
+            </article>
+
+            <article className="card chat">
+              <CardHead title="Ask Copilot" sub="Answers from your support data" />
+              <div className="thread" ref={threadRef} aria-live="polite">
+                {messages.map((m) => (
+                  <div className={`msg msg-${m.from}`} key={m.id}>
+                    {m.from === 'user' ? (
+                      <Avatar variant="text" size={32} name="Maya Okafor" />
+                    ) : (
+                      <Avatar variant="icon" size={32} className="copilot-mark" icon={<Glyph icon={iconSparkle} size={16} />} aria-label="Northwind Copilot" />
+                    )}
+                    <div>
+                      <span className="who">{m.from === 'user' ? 'You' : 'Northwind Copilot'}</span>
+                      <p>{m.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <InlineAlert className="alert" intent="info" icon={<Glyph icon={iconInfoCircle} size={20} />}>
+                Context is 82% full. Older turns will be summarised.
+              </InlineAlert>
+              <form
+                className="composer"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  send();
+                }}
+              >
+                <TextArea
+                  variant="v1"
+                  hideCounter
+                  optional={false}
+                  aria-label="Prompt"
+                  placeholder="Ask about tickets, refunds or usage"
+                  value={prompt}
+                  onValueChange={setPrompt}
+                />
+                <div className="composer-actions">
+                  <span className="composer-hint">Copilot can make mistakes. Check important answers.</span>
+                  <FlatButton type="submit" label="Send" size="sm" leftIcon={false} rightIcon={false} disabled={busy} />
+                </div>
+              </form>
+            </article>
+          </section>
+
+          <footer className="footer">
+            <div>
+              Built with the free Orvain UI components · <a href="https://orvain.dev">orvain.dev</a> · <a href="https://orvain.dev/docs">Docs</a> ·{' '}
+              <a href="https://github.com/Ozzy-UI/Orvain-UI">GitHub</a>
+            </div>
+            <div>
+              Want the AI blocks too? <a href="https://orvain.dev/blocks">See the free blocks</a>
+            </div>
+          </footer>
+        </main>
       </div>
-    )}
+
+      {menuOpen && (
+        <div className="overlay">
+          <button type="button" className="backdrop" aria-label="Close search" onClick={() => setMenuOpen(false)} />
+          <div className="overlay-menu">
+            <CommandMenuBlock
+              open
+              onOpenChange={(o) => !o && setMenuOpen(false)}
+              label="Search Northwind Copilot"
+              header={<CommandMenuSearch placeholder="Search or run a command" aria-label="Search" />}
+              footer={
+                <CommandMenuFooter
+                  hints={[
+                    { keys: ['↑', '↓'], label: 'Move' },
+                    { keys: ['↵'], label: 'Select' },
+                    { keys: ['Esc'], label: 'Close' },
+                  ]}
+                />
+              }
+            >
+              {commandGroups.map((g) => (
+                <CommandMenuGroup key={g.label} label={g.label}>
+                  {g.items.map((it) => (
+                    <CommandMenuItem
+                      key={it.id}
+                      title={it.title}
+                      subLabel={it.subLabel}
+                      keywords={'keywords' in it ? [...it.keywords] : undefined}
+                      onClick={() => {
+                        if ('nav' in it) setSection(it.nav);
+                        setMenuOpen(false);
+                      }}
+                    />
+                  ))}
+                </CommandMenuGroup>
+              ))}
+            </CommandMenuBlock>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
