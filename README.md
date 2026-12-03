@@ -94,7 +94,7 @@ Needs React 18 or 19, or Vue 3. Full setup steps are in the [React](./packages/r
 
 ## Try it in your browser
 
-Starters built only from the free components. The AI console has KPI cards, a chart, a ⌘K search menu, a small chat and a runs table; the settings starter has a form, a members table and a toast. Each has a light and dark switch.
+Starters built only from the free components. The AI console is a calm monochrome dashboard: KPI cells, a line chart with a target, a satisfaction gauge, a queue list and a ⌘K search menu; the settings starter has a form, a members table and a toast. Each has a light and dark switch.
 
 | | StackBlitz | CodeSandbox | Source |
 |---|---|---|---|
