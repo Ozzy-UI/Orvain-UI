@@ -1,6 +1,6 @@
 # Orvain UI + React AI console starter
 
-A calm "Northwind Copilot" console (a fictional AI assistant product) built with the free Orvain UI components for React, on Vite and TypeScript: KPI cards, an area chart, a ⌘K command menu, a small chat with a toast, a runs table and a light/dark toggle. It uses components only.
+A calm "Northwind Copilot" console (a fictional AI support product) built with the free Orvain UI components for React, on Vite and TypeScript: an app shell with a sidebar (a top bar and tabs on phones), a hero metric with an outcome split, KPI cards, a two-series conversations chart with a crosshair, a channels donut, a busy-hours heatmap, an agents list, a conversations table that turns into cards on phones, a prompt rollout stepper, a small chat with a toast, a ⌘K command menu and a light/dark switch. It uses components only.
 
 [Orvain UI](https://orvain.dev) is a set of free components and blocks for React and Vue, in light and dark. The components used here come from `@orvain/react`. The full library of 600+ blocks is at [orvain.dev/pricing](https://orvain.dev/pricing).
 
