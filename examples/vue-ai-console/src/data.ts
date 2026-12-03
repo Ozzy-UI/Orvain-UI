@@ -40,7 +40,7 @@ const resolved30 = apportion(
 );
 
 // The 60 days before, a little lower, so 90 days reads as steady growth.
-const PREV_30 = 11_534; // the 30 days before the current window
+export const PREV_30 = 11_534; // the 30 days before the current window
 const totalsBefore = [
   ...apportion(Array.from({ length: 30 }, (_, i) => quiet(weekday(89 - i)) * (1 + 0.08 * Math.sin(i / 2.9 + 1)) * (0.92 + (i / 29) * 0.08)), 10_870),
   ...apportion(Array.from({ length: 30 }, (_, i) => quiet(weekday(59 - i)) * (1 + 0.09 * Math.sin(i / 2.6 + 2)) * (0.95 + (i / 29) * 0.07)), PREV_30),

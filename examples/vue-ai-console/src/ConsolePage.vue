@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue';
 import {
   Avatar,
-  AvatarStatusBadge,
   Badge,
   ButtonGroup,
   ButtonGroupItem,
@@ -33,11 +32,12 @@ import {
 } from '@orvain/vue';
 import {
   iconAdd,
+  iconCalendar,
+  iconChevronDown,
   iconBook,
   iconBriefcase,
   iconChatDots,
   iconCheckBadge,
-  iconCheckCircle,
   iconCreditCard,
   iconDashboard,
   iconInfoCircle,
@@ -69,6 +69,7 @@ import {
   conversationsDelta,
   fmt,
   kpiBars,
+  PREV_30,
   RESOLVED,
   resolutionDelta,
   rolloutSteps,
@@ -175,6 +176,10 @@ function send() {
   }, 700);
 }
 
+function showRange() {
+  toast({ title: 'Last 30 days', description: 'Nov 3 – Dec 2, 2026, in UTC. Every card on this page uses this range.', intent: 'info' });
+}
+
 function newAgent() {
   toast({ title: 'Agent drafted', description: 'A blank agent was added to Agents as a draft.', intent: 'success' });
 }
@@ -198,7 +203,32 @@ function pick(it: { nav?: number }) {
           <Glyph :icon="iconUnfoldVertical" :size="18" />
         </button>
 
-        <VerticalTabMenu v-model="section" class="side-nav" type="list" as="nav" :divider="false" aria-label="Sections" :items="nav" />
+        <div class="nav-group">
+          <span id="nav-workspace" class="nav-label">Workspace</span>
+          <VerticalTabMenu
+            class="side-nav"
+            type="list"
+            as="nav"
+            :divider="false"
+            aria-labelledby="nav-workspace"
+            :items="nav.slice(0, 3)"
+            :model-value="section < 3 ? section : -1"
+            @update:model-value="(i: number) => (section = i)"
+          />
+        </div>
+        <div class="nav-group">
+          <span id="nav-build" class="nav-label">Build</span>
+          <VerticalTabMenu
+            class="side-nav"
+            type="list"
+            as="nav"
+            :divider="false"
+            aria-labelledby="nav-build"
+            :items="nav.slice(3)"
+            :model-value="section >= 3 ? section - 3 : -1"
+            @update:model-value="(i: number) => (section = i + 3)"
+          />
+        </div>
 
         <div class="usage">
           <div class="usage-row">
@@ -210,12 +240,10 @@ function pick(it: { nav?: number }) {
         </div>
 
         <div class="me">
-          <Avatar variant="text" :size="40" name="Maya Okafor">
-            <template #bottomStatusIcon><AvatarStatusBadge type="online" /></template>
-          </Avatar>
+          <Avatar variant="text" :size="32" name="Maya Okafor" />
           <span class="me-name">
             <b>Maya Okafor</b>
-            <span>Support lead</span>
+            <span>Support lead · Online</span>
           </span>
         </div>
       </div>
@@ -233,9 +261,25 @@ function pick(it: { nav?: number }) {
         <header class="page-head">
           <div class="page-title">
             <h1>Overview</h1>
-            <p>Support copilot · last 30 days</p>
+            <p>Support copilot · all channels</p>
           </div>
           <div class="tools">
+            <div class="tools-group">
+              <FlatButton
+                class="date"
+                variant="secondary"
+                intent="neutral"
+                size="sm"
+                label="Nov 3 – Dec 2"
+                aria-label="Date range: Nov 3 to Dec 2, 2026, last 30 days"
+                left-icon
+                right-icon
+                @click="showRange"
+              >
+                <template #swapLeftIcon><Glyph :icon="iconCalendar" :size="18" /></template>
+                <template #swapRightIcon><Glyph :icon="iconChevronDown" :size="16" /></template>
+              </FlatButton>
+            </div>
             <div class="tools-group">
               <CompactAvatarGroup class="team" :size="32" :max="3" :total="team.length" :avatars="teamAvatars" :aria-label="teamLabel" />
               <FlatButton
@@ -282,6 +326,7 @@ function pick(it: { nav?: number }) {
             <div class="figure">
               <span class="num"><CountUp :value="TOTAL" :format="(n) => fmt(Math.round(n))" /></span>
               <Badge :label="conversationsDelta" intent="success" appearance="lighter" size="sm" pill />
+              <span class="figure-note">vs {{ fmt(PREV_30) }} last period</span>
             </div>
             <MiniBars :values="kpiBars" label="Conversations per day, last 14 days" />
           </article>
@@ -291,6 +336,7 @@ function pick(it: { nav?: number }) {
             <div class="figure">
               <span class="num"><CountUp :value="1.8" :format="(n) => `${n.toFixed(1)}s`" /></span>
               <Badge label="−0.3s" intent="success" appearance="lighter" size="sm" pill />
+              <span class="figure-note">p90 4.2s · was 2.1s two weeks ago</span>
             </div>
             <Sparkline :values="answerTimes" label="Median answer time, last 14 days, down from 2.1s to 1.8s" />
           </article>
@@ -330,8 +376,8 @@ function pick(it: { nav?: number }) {
             </CardHead>
             <ul class="agents">
               <li v-for="a in agents" :key="a.name" class="agent">
-                <Avatar variant="icon" :size="40" class="agent-icon" :aria-label="a.name">
-                  <template #icon><Glyph :icon="agentIcons[a.icon]" :size="20" /></template>
+                <Avatar variant="icon" :size="40" class="tile agent-icon" :aria-label="a.name">
+                  <template #icon><Glyph :icon="agentIcons[a.icon]" :size="18" /></template>
                 </Avatar>
                 <span class="agent-name">
                   <b>{{ a.name }}</b>
@@ -393,7 +439,7 @@ function pick(it: { nav?: number }) {
                 <TableCell column-label="Rating">
                   <template #bodyText>
                     <span v-if="c.rating === null" class="rating none">No rating</span>
-                    <span v-else class="rating" :aria-label="`${c.rating} out of 5`"><Glyph :icon="iconStar" :size="16" />{{ c.rating.toFixed(1) }}</span>
+                    <span v-else class="rating" :aria-label="`${c.rating} out of 5`"><Glyph :icon="iconStar" :size="14" />{{ c.rating.toFixed(1) }}</span>
                   </template>
                 </TableCell>
                 <TableCell column-label="Time" :body-text="c.time" align="end" />
@@ -410,7 +456,7 @@ function pick(it: { nav?: number }) {
         <section class="row row-split">
           <article class="card rollout">
             <CardHead title="Prompt rollout" sub="Refunds agent · prompt v14" />
-            <StepIndicator class="steps" :steps="rolloutSteps" :active-step="2" :completed-steps="[0, 1]" size="sm" />
+            <StepIndicator class="steps" variant="numbered" :steps="rolloutSteps" :active-step="2" :completed-steps="[0, 1]" size="sm" />
             <p class="note">
               Prompt v14 answers 10% of chat traffic. After {{ fmt(TOTAL / 10) }} conversations it resolves 2.4 pts more than v13, with no rise in
               handoffs.
@@ -427,7 +473,6 @@ function pick(it: { nav?: number }) {
             </dl>
             <ul class="checks" aria-label="Guardrails">
               <li v-for="[k, v] in checks" :key="k">
-                <Glyph :icon="iconCheckCircle" :size="18" />
                 <span>{{ k }}</span>
                 <b>{{ v }}</b>
               </li>
@@ -442,7 +487,7 @@ function pick(it: { nav?: number }) {
             <div ref="thread" class="thread" aria-live="polite">
               <div v-for="m in messages" :key="m.id" :class="`msg msg-${m.from}`">
                 <Avatar v-if="m.from === 'user'" variant="text" :size="32" name="Maya Okafor" />
-                <Avatar v-else variant="icon" :size="32" class="copilot-mark" aria-label="Northwind Copilot">
+                <Avatar v-else variant="icon" :size="32" class="tile copilot-mark" aria-label="Northwind Copilot">
                   <template #icon><Glyph :icon="iconSparkle" :size="16" /></template>
                 </Avatar>
                 <div>
