@@ -63,11 +63,9 @@ export const series: Record<RangeKey, Series> = {
 
 export const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 export const fmt = (n: number) => n.toLocaleString('en-US');
-export const pct = (part: number, whole: number, digits = 0) => `${((part / whole) * 100).toFixed(digits)}%`;
 
 /** Headline deltas, derived from the series above. */
 export const conversationsDelta = `+${(((TOTAL - PREV_30) / PREV_30) * 100).toFixed(1)}%`; // +8.2%
-export const resolutionDelta = `+${(((RESOLVED / TOTAL) - PREV_RESOLVED / PREV_30) * 100).toFixed(1)} pts`; // +3.1 pts
 
 export function dateOf(n: number, index: number, long = false): string {
   const t = END - (n - 1 - index) * DAY;
@@ -77,11 +75,6 @@ export function dateOf(n: number, index: number, long = false): string {
     day: 'numeric',
     ...(long ? { weekday: 'short' as const } : {}),
   }).format(t);
-}
-
-export function niceMax(max: number): number {
-  const step = max > 1000 ? 200 : max > 400 ? 100 : 50;
-  return Math.ceil((max * 1.04) / step) * step;
 }
 
 export function xLabelIndexes(n: number, width = 800): number[] {
@@ -112,40 +105,6 @@ export function smoothPath(pts: [number, number][]): string {
   return d;
 }
 
-// KPI visuals
-export const kpiBars = totals30.slice(-14);
-export const answerTimes = [2.1, 2.1, 2.0, 2.05, 1.98, 2.0, 1.94, 1.95, 1.9, 1.92, 1.86, 1.88, 1.83, 1.8];
-
-// Outcome split for the hero card.
-export const outcomes = [
-  { key: 'resolved', label: 'Resolved', value: RESOLVED },
-  { key: 'handed', label: 'Handed off', value: HANDED_OFF },
-  { key: 'failed', label: 'Failed', value: FAILED },
-] as const;
-
-// Channels donut: 60 / 27 / 13.
-export const channels = [
-  { key: 'chat', label: 'Chat', value: 7_488 },
-  { key: 'email', label: 'Email', value: 3_370 },
-  { key: 'voice', label: 'Voice', value: 1_622 },
-] as const;
-
-// Busy hours: 7 days x 12 two-hour slots, adding up to the 30-day total.
-export const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-export const slots = Array.from({ length: 12 }, (_, i) => i * 2);
-const slotShape = [0.08, 0.05, 0.1, 0.42, 0.92, 1, 0.86, 0.94, 0.72, 0.5, 0.34, 0.18];
-const dayShape = [1, 1.04, 0.98, 1.02, 0.9, 0.5, 0.42];
-export const heat: number[][] = (() => {
-  const flat = apportion(
-    dayShape.flatMap((d, di) => slotShape.map((s, si) => d * s * (1 + 0.08 * Math.sin(di * 3 + si * 1.3)))),
-    TOTAL,
-  );
-  return weekdays.map((_, d) => flat.slice(d * 12, d * 12 + 12));
-})();
-export const heatMax = Math.max(...heat.flat());
-export const heatLevel = (v: number) => Math.min(4, Math.floor((v / heatMax) * 5));
-export const slotLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;
-
 // Agents: conversations add up to 12,480 and resolutions to 8,861.
 export const agents = [
   { name: 'Refunds', model: 'Fast', conversations: 4_212, resolved: 3_454, live: true, icon: 'receipt' },
@@ -153,41 +112,6 @@ export const agents = [
   { name: 'Onboarding', model: 'Deep', conversations: 2_980, resolved: 1_967, live: true, icon: 'rocket' },
   { name: 'Contracts', model: 'Deep', conversations: 1_384, resolved: 551, live: false, icon: 'document' },
 ] as const;
-
-export type Status = 'Resolved' | 'Handed off' | 'Failed';
-export const statusIntent = { Resolved: 'success', 'Handed off': 'warning', Failed: 'error' } as const;
-
-export const conversations: {
-  name: string;
-  email: string;
-  topic: string;
-  agent: string;
-  status: Status;
-  rating: number | null;
-  time: string;
-}[] = [
-  { name: 'Priya Raman', email: 'priya.raman@example.com', topic: 'Refund for a duplicate order', agent: 'Refunds', status: 'Resolved', rating: 5, time: '2 min ago' },
-  { name: 'Tomás Ortega', email: 'tomas.ortega@example.com', topic: 'Change the invoice address', agent: 'Billing', status: 'Resolved', rating: 4.5, time: '9 min ago' },
-  { name: 'Hanne Lindqvist', email: 'hanne.l@example.com', topic: 'Review a contract clause', agent: 'Contracts', status: 'Handed off', rating: null, time: '24 min ago' },
-  { name: 'Kofi Mensah', email: 'kofi.mensah@example.com', topic: 'Export fails with a timeout', agent: 'Onboarding', status: 'Failed', rating: 2, time: '41 min ago' },
-  { name: 'Sara Marchetti', email: 'sara.m@example.com', topic: 'Reset two-factor sign-in', agent: 'Onboarding', status: 'Resolved', rating: 5, time: '1 hr ago' },
-];
-
-export const team = [
-  { name: 'Maya Okafor' },
-  { name: 'Jonas Vogel' },
-  { name: 'Aiko Mori' },
-  { name: 'Ravi Kapoor' },
-  { name: 'Elena Duarte' },
-  { name: 'Leo Brandt' },
-];
-
-export const rolloutSteps = [
-  { label: 'Draft', description: 'Prompt v14' },
-  { label: 'Evaluate', description: '412 test cases' },
-  { label: 'Canary 10%', description: '1,248 conversations' },
-  { label: 'Everyone', description: 'Not started' },
-];
 
 export const commandGroups = [
   {
@@ -212,3 +136,57 @@ export const commandGroups = [
 
 export const cannedReply =
   'Done. I checked the 38 open tickets tagged "billing" and 29 of them can be closed with the standard refund answer. The other 9 mention a chargeback, so I kept them for a person to review.';
+
+/* ── Overview panel ──────────────────────────────────────────────────── */
+
+/** Resolved in the previous window of the same length, where the data has one. */
+export function previousResolved(range: RangeKey): number | null {
+  if (range === '30d') return PREV_RESOLVED;
+  if (range === '7d') return sum(resolved30.slice(-14, -7));
+  return null;
+}
+export const TARGET_PER_DAY = 300; // resolved conversations a day
+
+export const kpis = [
+  { key: 'conv', label: 'Conversations', value: TOTAL, digits: 0, unit: '', delta: conversationsDelta, good: true, note: 'vs prior 30 days', up: true, ticks: totals30.slice(-18) },
+  { key: 'median', label: 'First answer, median', value: 1.8, digits: 1, unit: 's', delta: '0.3s', good: true, note: 'faster', up: false, ticks: [2.3, 2.2, 2.25, 2.1, 2.15, 2.0, 2.05, 1.98, 2.0, 1.94, 1.95, 1.9, 1.92, 1.86, 1.88, 1.83, 1.82, 1.8] },
+  { key: 'failed', label: 'Failed', value: (FAILED / TOTAL) * 100, digits: 1, unit: '%', delta: '0.4 pts', good: false, note: 'vs prior 30 days', up: true, ticks: [6.4, 6.6, 6.5, 6.7, 6.6, 6.9, 6.8, 7.1, 6.9, 7.0, 7.2, 6.9, 7.1, 7.0, 7.3, 7.0, 6.9, 7.0] },
+] as const;
+
+export const satisfaction = { value: 92.4, ratings: 1_204, promoters: 81 };
+
+const liveAgents = agents.filter((a) => a.live);
+export const agentsLive = {
+  live: liveAgents.length,
+  total: agents.length,
+  rate: Math.round((sum(liveAgents.map((a) => a.resolved)) / sum(liveAgents.map((a) => a.conversations))) * 100), // 75
+};
+
+export const queueStates = [
+  { key: 'us', label: 'Waiting on Copilot', value: 107 },
+  { key: 'customer', label: 'On customer', value: 73 },
+  { key: 'escalated', label: 'Escalated', value: 34 },
+] as const; // 214 open
+
+export type QueueItem = {
+  id: string;
+  priority: 1 | 2 | 3;
+  state: 'new' | 'open' | 'waiting';
+  channel: 'chat' | 'mail' | 'voice';
+  title: string;
+  tag: string;
+  customer: string;
+  sla: string;
+  urgent: boolean;
+  owner: string;
+  escalated?: boolean;
+};
+export const queue: QueueItem[] = [
+  { id: 'NW-4821', priority: 3, state: 'open', channel: 'chat', title: 'Contract renewal asks for a clause Copilot cannot approve', tag: 'Contracts', customer: 'Hanne Lindqvist', sla: '18m', urgent: true, owner: 'Maya Okafor', escalated: true },
+  { id: 'NW-4817', priority: 3, state: 'open', channel: 'mail', title: 'Charged twice for the annual plan after an upgrade', tag: 'Billing', customer: 'Tomás Ortega', sla: '42m', urgent: true, owner: 'Jonas Vogel' },
+  { id: 'NW-4809', priority: 2, state: 'waiting', channel: 'chat', title: 'Export fails with a timeout on large workspaces', tag: 'Onboarding', customer: 'Kofi Mensah', sla: '1h 20m', urgent: false, owner: 'Aiko Mori' },
+  { id: 'NW-4802', priority: 2, state: 'new', channel: 'voice', title: 'Refund for a duplicate order placed from the mobile app', tag: 'Refunds', customer: 'Priya Raman', sla: '2h', urgent: false, owner: 'Maya Okafor' },
+  { id: 'NW-4796', priority: 1, state: 'waiting', channel: 'mail', title: 'Invoice address still shows the old office', tag: 'Billing', customer: 'Sara Marchetti', sla: '3h 30m', urgent: false, owner: 'Ravi Kapoor' },
+  { id: 'NW-4790', priority: 1, state: 'new', channel: 'chat', title: 'Reset two-factor sign-in after a phone change', tag: 'Onboarding', customer: 'Elena Duarte', sla: '5h', urgent: false, owner: 'Aiko Mori' },
+];
+export const initials = (name: string) => name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();

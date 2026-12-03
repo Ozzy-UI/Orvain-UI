@@ -2,28 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Avatar,
   Badge,
-  ButtonGroup,
-  ButtonGroupItem,
   CommandMenuBlock,
   CommandMenuFooter,
   CommandMenuGroup,
   CommandMenuItem,
   CommandMenuSearch,
-  CompactAvatarGroup,
   FlatButton,
   HorizontalTabMenu,
   InlineAlert,
-  KbdShortcutGroup,
-  Navbar,
-  PaginationGroup,
-  ProgressTrack,
-  SegmentedControl,
-  SkeuomorphicButton,
-  StepIndicator,
-  Table,
-  TableCell,
-  TableHeaderCell,
-  TableRow,
+  KbdKey,
   Tag,
   TextArea,
   VerticalTabMenu,
@@ -31,47 +18,50 @@ import {
 } from '@orvain/react';
 import {
   iconAdd,
-  iconCalendar,
-  iconChevronDown,
+  iconArrowRight,
   iconBook,
-  iconCheckBadge,
+  iconCalendar,
+  iconChat,
   iconChatDots,
+  iconCheckBadge,
+  iconChevronDown,
+  iconChevronUp,
+  iconClose,
   iconCreditCard,
   iconDashboard,
-  iconBriefcase,
   iconInfoCircle,
+  iconMail,
   iconMoon,
+  iconMoreHorizontal,
   iconReceipt,
+  iconRefresh,
   iconRocket,
   iconSearch,
   iconSettings,
   iconSparkle,
-  iconStar,
   iconSun,
-  iconUnfoldVertical,
+  iconTimer,
+  iconUser,
+  iconHeadphones,
 } from '@orvain/icons';
-import { ChannelsDonut, Heatmap, MiniBars, OutcomeBar, Sparkline, TrendChart } from './charts';
+import { Barcode, ResolvedChart, TickGauge, TickMeter } from './charts';
 import {
-  agents,
-  answerTimes,
+  agentsLive,
   cannedReply,
   commandGroups,
-  conversations,
-  conversationsDelta,
   fmt,
-  kpiBars,
-  PREV_30,
-  RESOLVED,
-  resolutionDelta,
-  rolloutSteps,
+  initials,
+  kpis,
+  previousResolved,
+  queue,
+  queueStates,
+  satisfaction,
   series,
-  statusIntent,
   sum,
-  team,
-  TOTAL,
+  type QueueItem,
   type RangeKey,
 } from './data';
-import { CardHead, CountUp, Glyph } from './ui';
+import { CountUp, Glyph } from './ui';
 
 type Message = { id: number; from: 'user' | 'assistant'; text: string };
 
@@ -88,20 +78,53 @@ const nav = [
   { label: 'Knowledge', icon: iconBook },
   { label: 'Settings', icon: iconSettings },
 ];
+const agentNav = [
+  { label: 'Refunds', icon: iconReceipt },
+  { label: 'Billing', icon: iconCreditCard },
+  { label: 'Onboarding', icon: iconRocket },
+];
+const ranges: { key: RangeKey; label: string; days: string }[] = [
+  { key: '7d', label: 'Last 7 days', days: '7 days' },
+  { key: '30d', label: 'Last 30 days', days: '30 days' },
+  { key: '90d', label: 'Last 90 days', days: '90 days' },
+];
+const channelIcon = { chat: iconChat, mail: iconMail, voice: iconHeadphones };
+const QUEUE_OPEN = sum(queueStates.map((q) => q.value));
 
-const agentIcons = { receipt: iconReceipt, card: iconCreditCard, rocket: iconRocket, document: iconBriefcase };
-const rangeLabel: Record<RangeKey, string> = { '7d': '7 days', '30d': '30 days', '90d': '90 days' };
+function Priority({ level }: { level: 1 | 2 | 3 }) {
+  return (
+    <svg className="prio" width="14" height="14" viewBox="0 0 14 14" role="img" aria-label={['Low', 'Medium', 'High'][level - 1] + ' priority'}>
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={1 + i * 4.5} y={10 - i * 3.5} width="3" height={3 + i * 3.5} rx="1" className={i < level ? 'on' : ''} />
+      ))}
+    </svg>
+  );
+}
+
+function StateMark({ state }: { state: QueueItem['state'] }) {
+  const label = { new: 'New', open: 'Open', waiting: 'Waiting on customer' }[state];
+  return (
+    <svg className={`state state-${state}`} width="14" height="14" viewBox="0 0 14 14" role="img" aria-label={label}>
+      <circle cx="7" cy="7" r="5.5" />
+      {state === 'open' && <path d="M7 1.5a5.5 5.5 0 0 1 0 11z" />}
+      {state === 'waiting' && <path d="M7 1.5a5.5 5.5 0 0 1 5.5 5.5H7z" />}
+    </svg>
+  );
+}
 
 export function App() {
   const { toast } = useToast();
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [section, setSection] = useState(0);
   const [range, setRange] = useState<RangeKey>('30d');
+  const [rangeOpen, setRangeOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(startMessages);
   const [prompt, setPrompt] = useState('');
   const [busy, setBusy] = useState(false);
   const threadRef = useRef<HTMLDivElement>(null);
+  const rangeRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(3);
 
   // Orvain themes are switched with a data-theme attribute on <html>.
@@ -116,6 +139,8 @@ export function App() {
         setMenuOpen((o) => !o);
       } else if (e.key === 'Escape') {
         setMenuOpen(false);
+        setRangeOpen(false);
+        setChatOpen(false);
       }
     };
     // Capture phase: the menu clears its query on the first Esc, we want Esc to close.
@@ -124,9 +149,18 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!rangeOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rangeRef.current?.contains(e.target as Node)) setRangeOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [rangeOpen]);
+
+  useEffect(() => {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, chatOpen]);
 
   const send = () => {
     const text = prompt.trim();
@@ -141,431 +175,472 @@ export function App() {
     }, 700);
   };
 
-  const trend = series[range];
+  const current = ranges.find((r) => r.key === range)!;
+  const resolved = sum(series[range].resolved);
+  const before = previousResolved(range);
+  const growth = before ? ((resolved - before) / before) * 100 : null;
+  const escalation = queue.find((q) => q.escalated)!;
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="sidebar-inner">
-        <button type="button" className="workspace" aria-label="Switch workspace, current: Northwind">
-          <Avatar variant="text" size={32} initials="NW" name="Northwind" className="ws-mark" />
-          <span className="ws-name">
-            <b>Northwind</b>
-            <span>Support workspace</span>
-          </span>
-          <Glyph icon={iconUnfoldVertical} size={18} />
-        </button>
-
-        <div className="nav-group">
-          <span className="nav-label" id="nav-workspace">
-            Workspace
-          </span>
-          <VerticalTabMenu
-            className="side-nav"
-            type="list"
-            as="nav"
-            divider={false}
-            aria-labelledby="nav-workspace"
-            items={nav.slice(0, 3)}
-            value={section < 3 ? section : -1}
-            onValueChange={setSection}
-          />
-        </div>
-        <div className="nav-group">
-          <span className="nav-label" id="nav-build">
-            Build
-          </span>
-          <VerticalTabMenu
-            className="side-nav"
-            type="list"
-            as="nav"
-            divider={false}
-            aria-labelledby="nav-build"
-            items={nav.slice(3)}
-            value={section >= 3 ? section - 3 : -1}
-            onValueChange={(i) => setSection(i + 3)}
-          />
-        </div>
-
-        <div className="usage">
-          <div className="usage-row">
-            <span className="usage-title">Usage</span>
-            <span className="usage-num">62%</span>
+          <div className="brand">
+            <span className="mark" aria-hidden="true">
+              <Glyph icon={iconSparkle} size={18} />
+            </span>
+            <span className="brand-name">
+              <b>Northwind Copilot</b>
+              <span>Northwind support</span>
+            </span>
           </div>
-          <ProgressTrack className="slim" variant="stripes" value={62} aria-label="62% of monthly tokens used" />
-          <span className="usage-note">3.1M of 5M monthly tokens</span>
-        </div>
 
-        <div className="me">
-          <Avatar variant="text" size={32} name="Maya Okafor" />
-          <span className="me-name">
-            <b>Maya Okafor</b>
-            <span>Support lead · Online</span>
-          </span>
-        </div>
+          <button type="button" className="search-field" aria-haspopup="dialog" aria-keyshortcuts="Meta+K" onClick={() => setMenuOpen(true)}>
+            <Glyph icon={iconSearch} size={18} />
+            <span>Search</span>
+            <KbdKey label="⌘K" className="kbd" aria-hidden="true" />
+          </button>
+
+          <VerticalTabMenu className="side-nav" type="list" as="nav" divider={false} aria-label="Sections" items={nav} value={section} onValueChange={setSection} />
+
+          <div className="nav-group">
+            <span className="nav-label" id="nav-agents">
+              Your agents
+            </span>
+            <VerticalTabMenu
+              className="side-nav"
+              type="list"
+              as="nav"
+              divider={false}
+              aria-labelledby="nav-agents"
+              items={agentNav}
+              value={-1}
+              onValueChange={() => setSection(2)}
+            />
+          </div>
+
+          <div className="me">
+            <Avatar variant="text" size={32} name="Maya Okafor" className="me-avatar" />
+            <span className="me-name">
+              <b>Maya Okafor</b>
+              <span>maya@northwind.example</span>
+            </span>
+            <FlatButton
+              className="icon-btn"
+              variant="tertiary"
+              intent="neutral"
+              size="xs"
+              iconOnly
+              label="Account menu"
+              swapSoloIcon={<Glyph icon={iconMoreHorizontal} size={18} />}
+              onClick={() => toast({ title: 'Maya Okafor', description: 'Support lead, Northwind support.', intent: 'info' })}
+            />
+          </div>
         </div>
       </aside>
 
       <div className="main">
         <div className="mobile-top">
-          <Navbar
-            className="mobile-nav"
-            brandName="Northwind"
-            items={[]}
-            account={{
-              label: 'Maya',
-              menu: [
-                { label: 'Profile', href: '#' },
-                { label: 'Workspace settings', onSelect: () => setSection(5) },
-                { label: 'Sign out', href: '#' },
-              ],
-            }}
-          />
-          <div className="mobile-tabs">
-            <HorizontalTabMenu
-              aria-label="Sections"
-              items={nav.slice(0, 4).map((n) => n.label)}
-              value={Math.min(section, 3)}
-              onValueChange={setSection}
+          <div className="mobile-bar">
+            <span className="mark" aria-hidden="true">
+              <Glyph icon={iconSparkle} size={16} />
+            </span>
+            <b>Northwind Copilot</b>
+            <FlatButton
+              className="icon-btn"
+              variant="tertiary"
+              intent="neutral"
+              size="xs"
+              iconOnly
+              label="Search"
+              swapSoloIcon={<Glyph icon={iconSearch} size={18} />}
+              onClick={() => setMenuOpen(true)}
             />
+          </div>
+          <div className="mobile-tabs">
+            <HorizontalTabMenu aria-label="Sections" items={nav.slice(0, 4).map((n) => n.label)} value={Math.min(section, 3)} onValueChange={setSection} />
           </div>
         </div>
 
-        <main className="page">
-          <header className="page-head">
-            <div className="page-title">
-              <h1>Overview</h1>
-              <p>Support copilot · all channels</p>
-            </div>
-            <div className="tools">
-              <div className="tools-group">
+        <main className="panel">
+          <header className="topbar">
+            <h1>Overview</h1>
+            <div className="topbar-tools">
+              <div className="range" ref={rangeRef}>
                 <FlatButton
-                  className="date"
+                  className="tool"
                   variant="secondary"
                   intent="neutral"
-                  size="sm"
-                  label="Nov 3 – Dec 2"
-                  aria-label="Date range: Nov 3 to Dec 2, 2026, last 30 days"
-                  leftIcon
-                  swapLeftIcon={<Glyph icon={iconCalendar} size={18} />}
-                  rightIcon
-                  swapRightIcon={<Glyph icon={iconChevronDown} size={16} />}
-                  onClick={() => toast({ title: 'Last 30 days', description: 'Nov 3 – Dec 2, 2026, in UTC. Every card on this page uses this range.', intent: 'info' })}
-                />
-              </div>
-              <div className="tools-group">
-                <CompactAvatarGroup
-                  className="team"
-                  size={32}
-                  max={3}
-                  total={team.length}
-                  avatars={team.map((t) => ({ variant: 'text' as const, name: t.name }))}
-                  aria-label={`${team.length} teammates: ${team.map((t) => t.name).join(', ')}`}
-                />
-                <FlatButton
-                  className="search"
-                  variant="secondary"
-                  intent="neutral"
-                  size="sm"
-                  aria-haspopup="dialog"
-                  aria-keyshortcuts="Meta+K"
-                  label="Search"
-                  leftIcon
-                  swapLeftIcon={<Glyph icon={iconSearch} size={18} />}
-                  rightIcon
-                  swapRightIcon={<KbdShortcutGroup className="search-kbd" items={[{ keys: ['⌘', 'K'], label: '' }]} />}
-                  onClick={() => setMenuOpen(true)}
-                />
-              </div>
-              <div className="tools-group">
-                <SegmentedControl
-                  className="theme"
                   size="xs"
-                  aria-label="Theme"
-                  items={[
-                    { value: 'light', icon: <Glyph icon={iconSun} size={18} />, 'aria-label': 'Light theme' },
-                    { value: 'dark', icon: <Glyph icon={iconMoon} size={18} />, 'aria-label': 'Dark theme' },
-                  ]}
-                  value={theme}
-                  onValueChange={setTheme}
+                  pill
+                  label={current.label}
+                  aria-haspopup="menu"
+                  aria-expanded={rangeOpen}
+                  leftIcon={false}
+                  rightIcon
+                  swapRightIcon={<Glyph icon={iconChevronDown} size={14} />}
+                  onClick={() => setRangeOpen((o) => !o)}
                 />
-                <SkeuomorphicButton
-                  variant="primary"
-                  intent="brand"
-                  size="sm"
-                  label="New agent"
-                  leftIcon
-                  swapLeftIcon={<Glyph icon={iconAdd} size={18} />}
-                  rightIcon={false}
-                  onClick={() => toast({ title: 'Agent drafted', description: 'A blank agent was added to Agents as a draft.', intent: 'success' })}
-                />
+                {rangeOpen && (
+                  <div className="range-menu" role="menu" aria-label="Date range">
+                    {ranges.map((r) => (
+                      <button
+                        key={r.key}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={r.key === range}
+                        onClick={() => {
+                          setRange(r.key);
+                          setRangeOpen(false);
+                        }}
+                      >
+                        {r.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
+              <FlatButton
+                className="tool date"
+                variant="secondary"
+                intent="neutral"
+                size="xs"
+                pill
+                label="Nov 3 – Dec 2, 2026"
+                leftIcon
+                swapLeftIcon={<Glyph icon={iconCalendar} size={14} />}
+                rightIcon={false}
+                onClick={() => toast({ title: 'Nov 3 – Dec 2, 2026', description: 'Every number on this page covers the last 30 days, in UTC.', intent: 'info' })}
+              />
+              <FlatButton
+                className="tool icon-btn theme-btn"
+                variant="secondary"
+                intent="neutral"
+                size="xs"
+                pill
+                iconOnly
+                label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                swapSoloIcon={<Glyph icon={theme === 'dark' ? iconSun : iconMoon} size={16} />}
+                onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              />
+              <FlatButton
+                className="cta"
+                size="xs"
+                pill
+                label="New agent"
+                leftIcon
+                swapLeftIcon={<Glyph icon={iconAdd} size={14} />}
+                rightIcon={false}
+                onClick={() => toast({ title: 'Agent drafted', description: 'A blank agent was added to Agents as a draft.', intent: 'success' })}
+              />
             </div>
           </header>
 
-          {/* Row 1: hero metric + two KPIs */}
-          <section className="row row-kpis" aria-label="Key numbers">
-            <article className="card hero">
-              <CardHead title="Resolved by Copilot" info="Share of conversations Copilot closed without handing off to a person." />
-              <div className="figure">
-                <span className="num num-xl">
-                  <CountUp value={71} format={(n) => `${Math.round(n)}%`} />
-                </span>
-                <Badge label={resolutionDelta} intent="success" appearance="lighter" size="sm" pill />
-                <span className="figure-note">
-                  {fmt(RESOLVED)} of {fmt(TOTAL)} conversations
-                </span>
-              </div>
-              <OutcomeBar />
-            </article>
-
-            <article className="card kpi">
-              <CardHead title="Conversations" info="Every thread Copilot answered, across chat, email and voice." />
-              <div className="figure">
-                <span className="num">
-                  <CountUp value={TOTAL} format={(n) => fmt(Math.round(n))} />
-                </span>
-                <Badge label={conversationsDelta} intent="success" appearance="lighter" size="sm" pill />
-                <span className="figure-note">vs {fmt(PREV_30)} last period</span>
-              </div>
-              <MiniBars values={kpiBars} label="Conversations per day, last 14 days" />
-            </article>
-
-            <article className="card kpi">
-              <CardHead title="Median answer" info="Time from a customer's message to Copilot's first reply. Half of all answers are faster." />
-              <div className="figure">
-                <span className="num">
-                  <CountUp value={1.8} format={(n) => `${n.toFixed(1)}s`} />
-                </span>
-                <Badge label="−0.3s" intent="success" appearance="lighter" size="sm" pill />
-                <span className="figure-note">p90 4.2s · was 2.1s two weeks ago</span>
-              </div>
-              <Sparkline values={answerTimes} label="Median answer time, last 14 days, down from 2.1s to 1.8s" />
-            </article>
+          <section className="greet">
+            <h2>Good afternoon, Maya</h2>
+            <p>Copilot resolved 71% of conversations this month. One escalation is due in 18 minutes.</p>
           </section>
 
-          {/* Row 2: trend + channels */}
-          <section className="row row-trend">
-            <article className="card">
-              <CardHead title="Conversations" sub={`${fmt(sum(trend.total))} in the last ${rangeLabel[range]}`}>
-                <ButtonGroup size="xs" aria-label="Range">
-                  {(['7d', '30d', '90d'] as RangeKey[]).map((r) => (
-                    <ButtonGroupItem key={r} selected={range === r} onClick={() => setRange(r)}>
-                      {r}
-                    </ButtonGroupItem>
-                  ))}
-                </ButtonGroup>
-              </CardHead>
-              <div className="chips" aria-hidden="true">
-                <span className="chip">
-                  <i className="key key-total" />
-                  Total
-                  <b>{fmt(sum(trend.total))}</b>
-                </span>
-                <span className="chip">
-                  <i className="key key-resolved" />
-                  Resolved by Copilot
-                  <b>{fmt(sum(trend.resolved))}</b>
-                </span>
-              </div>
-              <TrendChart range={range} />
-            </article>
-
-            <article className="card">
-              <CardHead title="Channels" sub="Where conversations start" />
-              <ChannelsDonut />
-            </article>
-          </section>
-
-          {/* Row 3: busy hours + agents */}
-          <section className="row row-split">
-            <article className="card">
-              <CardHead title="Busy hours" sub="Conversations by weekday and time" />
-              <Heatmap />
-            </article>
-
-            <article className="card">
-              <CardHead title="Agents" sub="Resolution rate, last 30 days">
-                <FlatButton variant="tertiary" intent="neutral" size="xs" label="Manage" leftIcon={false} rightIcon={false} onClick={() => setSection(2)} />
-              </CardHead>
-              <ul className="agents">
-                {agents.map((a) => {
-                  const rate = Math.round((a.resolved / a.conversations) * 100);
-                  return (
-                    <li key={a.name} className="agent">
-                      <Avatar variant="icon" size={40} className="tile agent-icon" icon={<Glyph icon={agentIcons[a.icon]} size={18} />} aria-label={a.name} />
-                      <span className="agent-name">
-                        <b>{a.name}</b>
-                        <span>{fmt(a.conversations)} conversations</span>
+          <div className="grid-top">
+            <div className="col-main">
+              <section className="kpis" aria-label="Key numbers">
+                {kpis.map((k) => (
+                  <div className="cell kpi" key={k.key}>
+                    <span className="label">{k.label}</span>
+                    <div className="kpi-main">
+                      <span className="big">
+                        <CountUp value={k.value} format={(n) => (k.digits ? n.toFixed(k.digits) : fmt(Math.round(n)))} />
+                        {k.unit && <small>{k.unit}</small>}
                       </span>
-                      <Tag variant="v1" appearance="gray" pill className="model-tag">
-                        {a.model}
-                      </Tag>
-                      <span className="agent-rate">
-                        <ProgressTrack className="slim" variant="stripes" value={rate} aria-label={`${a.name} resolves ${rate}%`} />
-                        <span className="agent-pct">{rate}%</span>
-                      </span>
-                      <Badge label={a.live ? 'Live' : 'Paused'} intent={a.live ? 'success' : 'neutral'} appearance={a.live ? 'lighter' : 'soft'} size="sm" pill className="agent-status" />
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="agents-foot">
-                <span>All agents</span>
-                <span className="agents-foot-num">
-                  {fmt(RESOLVED)} of {fmt(TOTAL)} resolved <b>71%</b>
-                </span>
-              </div>
-            </article>
-          </section>
-
-          {/* Row 4: recent conversations */}
-          <section className="row">
-            <article className="card">
-              <CardHead title="Recent conversations" sub="Newest first">
-                <FlatButton variant="tertiary" intent="neutral" size="xs" label="View all" leftIcon={false} rightIcon={false} onClick={() => setSection(1)} />
-              </CardHead>
-              <Table mobileLayout="cards" className="convos" aria-label="Recent conversations">
-                <TableRow header>
-                  <TableHeaderCell label="Customer" showCheckbox={false} sorting={false} />
-                  <TableHeaderCell label="Topic" showCheckbox={false} sorting={false} />
-                  <TableHeaderCell label="Agent" showCheckbox={false} sorting={false} />
-                  <TableHeaderCell label="Status" showCheckbox={false} sorting={false} />
-                  <TableHeaderCell label="Rating" showCheckbox={false} sorting={false} />
-                  <TableHeaderCell label="Time" showCheckbox={false} sorting={false} align="end" />
-                </TableRow>
-                {conversations.map((c) => (
-                  <TableRow key={c.email}>
-                    <TableCell leading={<Avatar variant="text" size={32} name={c.name} />} title={c.name} description={c.email} />
-                    <TableCell columnLabel="Topic" bodyText={c.topic} />
-                    <TableCell
-                      columnLabel="Agent"
-                      bodyText={
-                        <Tag variant="v1" appearance="gray" pill className="model-tag">
-                          {c.agent}
-                        </Tag>
-                      }
-                    />
-                    <TableCell columnLabel="Status" bodyText={<Badge label={c.status} intent={statusIntent[c.status]} appearance="lighter" size="sm" pill />} />
-                    <TableCell
-                      columnLabel="Rating"
-                      bodyText={
-                        c.rating === null ? (
-                          <span className="rating none">No rating</span>
-                        ) : (
-                          <span className="rating" aria-label={`${c.rating} out of 5`}>
-                            <Glyph icon={iconStar} size={14} />
-                            {c.rating.toFixed(1)}
-                          </span>
-                        )
-                      }
-                    />
-                    <TableCell columnLabel="Time" bodyText={c.time} align="end" />
-                  </TableRow>
+                      <Barcode values={k.ticks} label={`${k.label}, last 18 days`} />
+                    </div>
+                    <span className={k.good ? 'delta good' : 'delta bad'}>
+                      <Glyph icon={k.up ? iconChevronUp : iconChevronDown} size={14} />
+                      <b>{k.delta}</b>
+                      <span>{k.note}</span>
+                    </span>
+                  </div>
                 ))}
-              </Table>
-              <div className="pager">
-                <span className="pager-note">Showing 5 of 214 today</span>
-                <PaginationGroup className="convos-pager" pageCount={43} defaultPage={1} aria-label="Conversation pages" />
-              </div>
-            </article>
-          </section>
+              </section>
 
-          {/* Row 5: rollout + chat */}
-          <section className="row row-split">
-            <article className="card rollout">
-              <CardHead title="Prompt rollout" sub="Refunds agent · prompt v14" />
-              <StepIndicator className="steps" variant="numbered" steps={rolloutSteps} activeStep={2} completedSteps={[0, 1]} size="sm" />
-              <p className="note">
-                Prompt v14 answers 10% of chat traffic. After {fmt(TOTAL / 10)} conversations it resolves 2.4 pts more than v13, with no rise in
-                handoffs.
+              <section className="cell chart-cell">
+                <div className="chart-head">
+                  <div>
+                    <h3>Conversations resolved, last {current.days}</h3>
+                    <span className="huge">
+                      <CountUp key={range} value={resolved} format={(n) => fmt(Math.round(n))} />
+                    </span>
+                  </div>
+                  {growth !== null && (
+                    <span className="delta good">
+                      <Glyph icon={iconChevronUp} size={14} />
+                      <b>{growth.toFixed(1)}%</b>
+                      <span>over the {current.days} before</span>
+                    </span>
+                  )}
+                </div>
+                <ResolvedChart range={range} />
+              </section>
+            </div>
+
+            <div className="col-side">
+              <section className="cell gauge-cell">
+                <h3>
+                  Satisfaction <span className="muted">{fmt(satisfaction.ratings)} ratings</span>
+                </h3>
+                <TickGauge value={satisfaction.value} label={`${satisfaction.value}% of ratings are 4 or 5 stars`}>
+                  <span className="gauge-num">
+                    <CountUp value={satisfaction.value} format={(n) => n.toFixed(1)} />
+                    <small>%</small>
+                  </span>
+                  <span className="muted">Promoters {satisfaction.promoters}%</span>
+                </TickGauge>
+              </section>
+
+              <section className="cell live-cell">
+                <h3>
+                  Agents live <span className="muted">{agentsLive.total - agentsLive.live} paused</span>
+                </h3>
+                <span className="big">
+                  {agentsLive.live}
+                  <small>of {agentsLive.total}</small>
+                </span>
+                <div className="meter">
+                  <div className="meter-row">
+                    <span>Resolved by live agents</span>
+                    <span className="muted">{agentsLive.rate}%</span>
+                  </div>
+                  <TickMeter value={agentsLive.rate} label={`Live agents resolve ${agentsLive.rate}% of their conversations`} />
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div className="grid-bottom">
+            <section className="cell insight">
+              <div className="cell-head">
+                <h3>
+                  <Avatar variant="icon" size={24} className="tile tile-sm" icon={<Glyph icon={iconSparkle} size={14} />} aria-hidden="true" />
+                  Insight
+                </h3>
+                <FlatButton
+                  className="link-btn"
+                  variant="tertiary"
+                  intent="neutral"
+                  size="xs"
+                  label="Ask Copilot"
+                  leftIcon
+                  swapLeftIcon={<Glyph icon={iconChat} size={14} />}
+                  rightIcon={false}
+                  aria-haspopup="dialog"
+                  onClick={() => setChatOpen(true)}
+                />
+              </div>
+              <p className="insight-text">
+                First answers got <b>0.3 seconds faster</b> since the Refunds agent moved to the Fast model.
               </p>
-              <dl className="facts">
+              <dl className="compare">
                 <div>
-                  <dt>Resolution</dt>
+                  <dt>Before</dt>
                   <dd>
-                    73.4% <Badge label="+2.4 pts" intent="success" appearance="lighter" size="sm" pill />
+                    <i style={{ width: '100%' }} />
+                    <span>2.1s</span>
                   </dd>
                 </div>
-                <div>
-                  <dt>Median answer</dt>
+                <div className="now">
+                  <dt>Now</dt>
                   <dd>
-                    1.7s <Badge label="−0.1s" intent="success" appearance="lighter" size="sm" pill />
+                    <i style={{ width: `${(1.8 / 2.1) * 100}%` }} />
+                    <span>1.8s</span>
                   </dd>
                 </div>
               </dl>
-              <ul className="checks" aria-label="Guardrails">
-                {[
-                  ['Answer accuracy', '96.2%'],
-                  ['Policy checks passed', '412 of 412'],
-                  ['Handoff rate', '21.8%'],
-                ].map(([k, v]) => (
-                  <li key={k}>
-                    <span>{k}</span>
-                    <b>{v}</b>
-                  </li>
-                ))}
-              </ul>
-              <div className="rollout-actions">
-                <FlatButton variant="secondary" intent="neutral" size="sm" label="View evaluation" leftIcon={false} rightIcon={false} onClick={() => setSection(3)} />
-              </div>
-            </article>
+            </section>
 
-            <article className="card chat">
-              <CardHead title="Ask Copilot" sub="Answers from your support data" />
-              <div className="thread" ref={threadRef} aria-live="polite">
-                {messages.map((m) => (
-                  <div className={`msg msg-${m.from}`} key={m.id}>
-                    {m.from === 'user' ? (
-                      <Avatar variant="text" size={32} name="Maya Okafor" />
-                    ) : (
-                      <Avatar variant="icon" size={32} className="tile copilot-mark" icon={<Glyph icon={iconSparkle} size={16} />} aria-label="Northwind Copilot" />
-                    )}
-                    <div>
-                      <span className="who">{m.from === 'user' ? 'You' : 'Northwind Copilot'}</span>
-                      <p>{m.text}</p>
-                    </div>
+            <section className="cell states">
+              <div className="cell-head">
+                <h3>
+                  Open queue <span className="muted">by state</span>
+                </h3>
+                <FlatButton
+                  className="link-btn"
+                  variant="tertiary"
+                  intent="neutral"
+                  size="xs"
+                  label="Rebalance"
+                  leftIcon
+                  swapLeftIcon={<Glyph icon={iconRefresh} size={14} />}
+                  rightIcon={false}
+                  onClick={() => toast({ title: 'Queue rebalanced', description: '12 conversations moved from Billing to Refunds.', intent: 'success' })}
+                />
+              </div>
+              <span className="big">
+                <CountUp value={QUEUE_OPEN} format={(n) => fmt(Math.round(n))} />
+                <small>conversations</small>
+              </span>
+              <div className="split" role="img" aria-label={queueStates.map((q) => `${q.label} ${Math.round((q.value / QUEUE_OPEN) * 100)}%`).join(', ')}>
+                {queueStates.map((q) => (
+                  <div key={q.key} className={`split-part s-${q.key}`} style={{ flexGrow: q.value }}>
+                    <span>{Math.round((q.value / QUEUE_OPEN) * 100)}%</span>
+                    <i />
                   </div>
                 ))}
               </div>
-              <InlineAlert className="alert" intent="info" icon={<Glyph icon={iconInfoCircle} size={20} />}>
-                Context is 82% full. Older turns will be summarised.
-              </InlineAlert>
-              <form
-                className="composer"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  send();
-                }}
-              >
-                <TextArea
-                  variant="v1"
-                  hideCounter
-                  optional={false}
-                  aria-label="Prompt"
-                  placeholder="Ask about tickets, refunds or usage"
-                  value={prompt}
-                  onValueChange={setPrompt}
-                />
-                <div className="composer-actions">
-                  <span className="composer-hint">Copilot can make mistakes. Check important answers.</span>
-                  <FlatButton type="submit" label="Send" size="sm" leftIcon={false} rightIcon={false} disabled={busy} />
-                </div>
-              </form>
-            </article>
-          </section>
+              <ul className="split-legend">
+                {queueStates.map((q) => (
+                  <li key={q.key} className={`s-${q.key}`}>
+                    <i />
+                    {q.label}
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          <footer className="footer">
-            <div>
-              Built with the free Orvain UI components · <a href="https://orvain.dev">orvain.dev</a> · <a href="https://orvain.dev/docs">Docs</a> ·{' '}
-              <a href="https://github.com/Ozzy-UI/Orvain-UI">GitHub</a>
+            <section className="cell escalation">
+              <div className="cell-head">
+                <h3>
+                  <i className="alert-dot" aria-hidden="true" />
+                  Escalation needs you <span className="muted">{escalation.id}</span>
+                </h3>
+              </div>
+              <dl className="kv">
+                <div>
+                  <dt>Customer</dt>
+                  <dd>{escalation.customer}</dd>
+                </div>
+                <div>
+                  <dt>Agent</dt>
+                  <dd>{escalation.tag}</dd>
+                </div>
+                <div>
+                  <dt>Answer due in</dt>
+                  <dd className="warm">18 min</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="sm" pill className="status-pill" />
+                  </dd>
+                </div>
+              </dl>
+              <FlatButton
+                className="cta cta-block"
+                size="sm"
+                pill
+                label="Open conversation"
+                leftIcon={false}
+                rightIcon
+                swapRightIcon={<Glyph icon={iconArrowRight} size={16} />}
+                onClick={() => toast({ title: 'Conversation opened', description: `${escalation.id} is assigned to you. Copilot drafted a reply for review.`, intent: 'success' })}
+              />
+            </section>
+          </div>
+
+          <section className="cell queue">
+            <div className="cell-head">
+              <h3>
+                Your queue <span className="muted">{queue.length} conversations · sorted by due time</span>
+              </h3>
+              <FlatButton className="link-btn" variant="tertiary" intent="neutral" size="xs" label="View all" leftIcon={false} rightIcon={false} onClick={() => setSection(1)} />
             </div>
-            <div>
-              Want the AI blocks too? <a href="https://orvain.dev/blocks">See the free blocks</a>
-            </div>
-          </footer>
+            <ul className="rows" aria-label="Your queue">
+              {queue.map((q) => (
+                <li key={q.id} className="qrow">
+                  <span className="q-meta">
+                    <Priority level={q.priority} />
+                    <span className="q-id">{q.id}</span>
+                    <StateMark state={q.state} />
+                    <span className="q-channel" aria-label={q.channel}>
+                      <Glyph icon={channelIcon[q.channel]} size={14} />
+                    </span>
+                  </span>
+                  <span className="q-title">{q.title}</span>
+                  <span className="q-tag">
+                    <Tag variant="v1" appearance="stroke" pill leadingType={q.escalated ? 'icon' : undefined} leading={q.escalated ? <i className="alert-dot" /> : undefined}>
+                      {q.tag}
+                    </Tag>
+                  </span>
+                  <span className="q-customer">
+                    <Glyph icon={iconUser} size={14} />
+                    {q.customer}
+                  </span>
+                  <span className={q.urgent ? 'q-sla warm' : 'q-sla'}>
+                    <Glyph icon={iconTimer} size={14} />
+                    {q.sla}
+                  </span>
+                  <Avatar variant="text" size={24} name={q.owner} initials={initials(q.owner)} className="q-owner" aria-label={`Assigned to ${q.owner}`} />
+                </li>
+              ))}
+            </ul>
+          </section>
         </main>
+
+        <footer className="footer">
+          <div>
+            Built with the free Orvain UI components · <a href="https://orvain.dev">orvain.dev</a> · <a href="https://orvain.dev/docs">Docs</a> ·{' '}
+            <a href="https://github.com/Ozzy-UI/Orvain-UI">GitHub</a>
+          </div>
+          <div>
+            Want the AI blocks too? <a href="https://orvain.dev/blocks">See the free blocks</a>
+          </div>
+        </footer>
       </div>
+
+      {chatOpen && (
+        <div className="overlay overlay-side">
+          <button type="button" className="backdrop" aria-label="Close Ask Copilot" onClick={() => setChatOpen(false)} />
+          <section className="drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+            <div className="drawer-head">
+              <h3 id="chat-title">
+                <Avatar variant="icon" size={24} className="tile tile-sm" icon={<Glyph icon={iconSparkle} size={14} />} aria-hidden="true" />
+                Ask Copilot
+              </h3>
+              <FlatButton
+                className="icon-btn"
+                variant="tertiary"
+                intent="neutral"
+                size="xs"
+                iconOnly
+                label="Close"
+                swapSoloIcon={<Glyph icon={iconClose} size={18} />}
+                onClick={() => setChatOpen(false)}
+              />
+            </div>
+            <div className="thread" ref={threadRef} aria-live="polite">
+              {messages.map((m) => (
+                <div className={`msg msg-${m.from}`} key={m.id}>
+                  <span className="who">{m.from === 'user' ? 'You' : 'Northwind Copilot'}</span>
+                  <p>{m.text}</p>
+                </div>
+              ))}
+            </div>
+            <InlineAlert className="alert" intent="info" icon={<Glyph icon={iconInfoCircle} size={18} />}>
+              Context is 82% full. Older turns will be summarised.
+            </InlineAlert>
+            <form
+              className="composer"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send();
+              }}
+            >
+              <TextArea
+                variant="v1"
+                hideCounter
+                optional={false}
+                aria-label="Prompt"
+                placeholder="Ask about tickets, refunds or usage"
+                value={prompt}
+                onValueChange={setPrompt}
+              />
+              <div className="composer-actions">
+                <span className="muted">Copilot can make mistakes.</span>
+                <FlatButton className="cta" type="submit" label="Send" size="xs" pill leftIcon={false} rightIcon={false} disabled={busy} />
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
 
       {menuOpen && (
         <div className="overlay">
@@ -609,4 +684,3 @@ export function App() {
     </div>
   );
 }
-

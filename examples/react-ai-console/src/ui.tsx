@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { TooltipTrigger } from '@orvain/react';
-import { iconInfoCircle, type IconDefinition } from '@orvain/icons';
+import { useEffect, useRef, useState } from 'react';
+import type { IconDefinition } from '@orvain/icons';
 
 export const EASE = 'cubic-bezier(.22,1,.36,1)';
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -71,31 +70,5 @@ export function CountUp({ value, format, duration = 800 }: { value: number; form
     <span ref={ref} aria-label={format(value)}>
       <span aria-hidden="true">{format(shown)}</span>
     </span>
-  );
-}
-
-/** Card title row: the title, an optional info tooltip, and trailing actions. */
-export function CardHead({ title, sub, info, children }: { title: string; sub?: ReactNode; info?: string; children?: ReactNode }) {
-  return (
-    <div className="card-head">
-      <div className="card-title">
-        <div className="title-row">
-          <h2>{title}</h2>
-          {info && <InfoTip text={info} label={`About ${title}`} />}
-        </div>
-        {sub && <p className="sub">{sub}</p>}
-      </div>
-      {children && <div className="card-actions">{children}</div>}
-    </div>
-  );
-}
-
-export function InfoTip({ text, label }: { text: string; label: string }) {
-  return (
-    <TooltipTrigger content={text} size="xs" side="top" wrapperClassName="info-wrap">
-      <button type="button" className="info" aria-label={label}>
-        <Glyph icon={iconInfoCircle} size={18} />
-      </button>
-    </TooltipTrigger>
   );
 }
