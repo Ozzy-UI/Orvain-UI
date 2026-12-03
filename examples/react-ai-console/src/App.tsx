@@ -8,9 +8,15 @@ import {
   CommandMenuItem,
   CommandMenuSearch,
   FlatButton,
+  GaugeTrack,
   HorizontalTabMenu,
   InlineAlert,
+  Input,
   KbdKey,
+  SegmentedControl,
+  Table,
+  TableCell,
+  TableRow,
   Tag,
   TextArea,
   VerticalTabMenu,
@@ -18,8 +24,10 @@ import {
 } from '@orvain/react';
 import {
   iconAdd,
+  iconAlertTriangle,
   iconArrowRight,
   iconBook,
+  iconBriefcase,
   iconCalendar,
   iconChat,
   iconChatDots,
@@ -29,7 +37,11 @@ import {
   iconClose,
   iconCreditCard,
   iconDashboard,
+  iconHeadphones,
   iconInfoCircle,
+  iconKanbanProgress20,
+  iconKanbanProgress50,
+  iconKanbanProgress75,
   iconMail,
   iconMoon,
   iconMoreHorizontal,
@@ -41,10 +53,7 @@ import {
   iconSparkle,
   iconSun,
   iconTimer,
-  iconUser,
-  iconHeadphones,
 } from '@orvain/icons';
-import { Barcode, ResolvedChart, TickGauge, TickMeter } from './charts';
 import {
   agentsLive,
   cannedReply,
@@ -55,13 +64,13 @@ import {
   previousResolved,
   queue,
   queueStates,
+  resolvedByAgent,
   satisfaction,
   series,
   sum,
-  type QueueItem,
   type RangeKey,
 } from './data';
-import { CountUp, Glyph } from './ui';
+import { CountUp, Glyph, Track } from './ui';
 
 type Message = { id: number; from: 'user' | 'assistant'; text: string };
 
@@ -83,48 +92,30 @@ const agentNav = [
   { label: 'Billing', icon: iconCreditCard },
   { label: 'Onboarding', icon: iconRocket },
 ];
-const ranges: { key: RangeKey; label: string; days: string }[] = [
-  { key: '7d', label: 'Last 7 days', days: '7 days' },
-  { key: '30d', label: 'Last 30 days', days: '30 days' },
-  { key: '90d', label: 'Last 90 days', days: '90 days' },
+const ranges: { value: RangeKey; label: string; days: string }[] = [
+  { value: '7d', label: '7 days', days: '7 days' },
+  { value: '30d', label: '30 days', days: '30 days' },
+  { value: '90d', label: '90 days', days: '90 days' },
 ];
+const agentIcon = { receipt: iconReceipt, card: iconCreditCard, rocket: iconRocket, document: iconBriefcase };
+const stateIcon = { new: iconKanbanProgress20, open: iconKanbanProgress50, waiting: iconKanbanProgress75 };
+const stateLabel = { new: 'New', open: 'Open', waiting: 'Waiting on customer' };
 const channelIcon = { chat: iconChat, mail: iconMail, voice: iconHeadphones };
 const QUEUE_OPEN = sum(queueStates.map((q) => q.value));
-
-function Priority({ level }: { level: 1 | 2 | 3 }) {
-  return (
-    <svg className="prio" width="14" height="14" viewBox="0 0 14 14" role="img" aria-label={['Low', 'Medium', 'High'][level - 1] + ' priority'}>
-      {[0, 1, 2].map((i) => (
-        <rect key={i} x={1 + i * 4.5} y={10 - i * 3.5} width="3" height={3 + i * 3.5} rx="1" className={i < level ? 'on' : ''} />
-      ))}
-    </svg>
-  );
-}
-
-function StateMark({ state }: { state: QueueItem['state'] }) {
-  const label = { new: 'New', open: 'Open', waiting: 'Waiting on customer' }[state];
-  return (
-    <svg className={`state state-${state}`} width="14" height="14" viewBox="0 0 14 14" role="img" aria-label={label}>
-      <circle cx="7" cy="7" r="5.5" />
-      {state === 'open' && <path d="M7 1.5a5.5 5.5 0 0 1 0 11z" />}
-      {state === 'waiting' && <path d="M7 1.5a5.5 5.5 0 0 1 5.5 5.5H7z" />}
-    </svg>
-  );
-}
+const share = (v: number) => Math.round((v / QUEUE_OPEN) * 100);
+const escalation = queue.find((q) => q.escalated)!;
 
 export function App() {
   const { toast } = useToast();
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [section, setSection] = useState(0);
   const [range, setRange] = useState<RangeKey>('30d');
-  const [rangeOpen, setRangeOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(startMessages);
   const [prompt, setPrompt] = useState('');
   const [busy, setBusy] = useState(false);
   const threadRef = useRef<HTMLDivElement>(null);
-  const rangeRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(3);
 
   // Orvain themes are switched with a data-theme attribute on <html>.
@@ -139,7 +130,6 @@ export function App() {
         setMenuOpen((o) => !o);
       } else if (e.key === 'Escape') {
         setMenuOpen(false);
-        setRangeOpen(false);
         setChatOpen(false);
       }
     };
@@ -147,15 +137,6 @@ export function App() {
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
-
-  useEffect(() => {
-    if (!rangeOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (!rangeRef.current?.contains(e.target as Node)) setRangeOpen(false);
-    };
-    document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
-  }, [rangeOpen]);
 
   useEffect(() => {
     const el = threadRef.current;
@@ -175,31 +156,43 @@ export function App() {
     }, 700);
   };
 
-  const current = ranges.find((r) => r.key === range)!;
+  const current = ranges.find((r) => r.value === range)!;
   const resolved = sum(series[range].resolved);
   const before = previousResolved(range);
   const growth = before ? ((resolved - before) / before) * 100 : null;
-  const escalation = queue.find((q) => q.escalated)!;
+  const byAgent = resolvedByAgent(range);
+  const topAgent = Math.max(...byAgent.map((a) => a.value));
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="sidebar-inner">
           <div className="brand">
-            <span className="mark" aria-hidden="true">
-              <Glyph icon={iconSparkle} size={18} />
-            </span>
+            <Avatar variant="icon" className="mark" size={32} icon={<Glyph icon={iconSparkle} size={16} />} aria-hidden="true" />
             <span className="brand-name">
               <b>Northwind Copilot</b>
               <span>Northwind support</span>
             </span>
           </div>
 
-          <button type="button" className="search-field" aria-haspopup="dialog" aria-keyshortcuts="Meta+K" onClick={() => setMenuOpen(true)}>
-            <Glyph icon={iconSearch} size={18} />
-            <span>Search</span>
-            <KbdKey label="⌘K" className="kbd" aria-hidden="true" />
-          </button>
+          <Input
+            className="search"
+            pill
+            readOnly
+            aria-label="Search"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Meta+K"
+            placeholder="Search"
+            leadingIcon={<Glyph icon={iconSearch} size={18} />}
+            endAdornment={<KbdKey label="⌘K" aria-hidden="true" />}
+            onClick={() => setMenuOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setMenuOpen(true);
+              }
+            }}
+          />
 
           <VerticalTabMenu className="side-nav" type="list" as="nav" divider={false} aria-label="Sections" items={nav} value={section} onValueChange={setSection} />
 
@@ -220,13 +213,12 @@ export function App() {
           </div>
 
           <div className="me">
-            <Avatar variant="text" size={32} name="Maya Okafor" className="me-avatar" />
+            <Avatar variant="text" size={32} name="Maya Okafor" />
             <span className="me-name">
               <b>Maya Okafor</b>
               <span>maya@northwind.example</span>
             </span>
             <FlatButton
-              className="icon-btn"
               variant="tertiary"
               intent="neutral"
               size="xs"
@@ -242,12 +234,9 @@ export function App() {
       <div className="main">
         <div className="mobile-top">
           <div className="mobile-bar">
-            <span className="mark" aria-hidden="true">
-              <Glyph icon={iconSparkle} size={16} />
-            </span>
+            <Avatar variant="icon" className="mark" size={32} icon={<Glyph icon={iconSparkle} size={16} />} aria-hidden="true" />
             <b>Northwind Copilot</b>
             <FlatButton
-              className="icon-btn"
               variant="tertiary"
               intent="neutral"
               size="xs"
@@ -266,42 +255,9 @@ export function App() {
           <header className="topbar">
             <h1>Overview</h1>
             <div className="topbar-tools">
-              <div className="range" ref={rangeRef}>
-                <FlatButton
-                  className="tool"
-                  variant="secondary"
-                  intent="neutral"
-                  size="xs"
-                  pill
-                  label={current.label}
-                  aria-haspopup="menu"
-                  aria-expanded={rangeOpen}
-                  leftIcon={false}
-                  rightIcon
-                  swapRightIcon={<Glyph icon={iconChevronDown} size={14} />}
-                  onClick={() => setRangeOpen((o) => !o)}
-                />
-                {rangeOpen && (
-                  <div className="range-menu" role="menu" aria-label="Date range">
-                    {ranges.map((r) => (
-                      <button
-                        key={r.key}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={r.key === range}
-                        onClick={() => {
-                          setRange(r.key);
-                          setRangeOpen(false);
-                        }}
-                      >
-                        {r.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <SegmentedControl size="2xs" pill fullWidth={false} aria-label="Date range" items={ranges} value={range} onValueChange={(v) => setRange(v as RangeKey)} />
               <FlatButton
-                className="tool date"
+                className="date"
                 variant="secondary"
                 intent="neutral"
                 size="xs"
@@ -313,7 +269,6 @@ export function App() {
                 onClick={() => toast({ title: 'Nov 3 – Dec 2, 2026', description: 'Every number on this page covers the last 30 days, in UTC.', intent: 'info' })}
               />
               <FlatButton
-                className="tool icon-btn theme-btn"
                 variant="secondary"
                 intent="neutral"
                 size="xs"
@@ -324,7 +279,8 @@ export function App() {
                 onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               />
               <FlatButton
-                className="cta"
+                variant="primary"
+                intent="neutral"
                 size="xs"
                 pill
                 label="New agent"
@@ -347,12 +303,15 @@ export function App() {
                 {kpis.map((k) => (
                   <div className="cell kpi" key={k.key}>
                     <span className="label">{k.label}</span>
-                    <div className="kpi-main">
-                      <span className="big">
-                        <CountUp value={k.value} format={(n) => (k.digits ? n.toFixed(k.digits) : fmt(Math.round(n)))} />
-                        {k.unit && <small>{k.unit}</small>}
+                    <span className="big">
+                      <CountUp value={k.value} format={(n) => (k.digits ? n.toFixed(k.digits) : fmt(Math.round(n)))} />
+                      {k.unit && <small>{k.unit}</small>}
+                    </span>
+                    <div className="track-row">
+                      <Track className="track mono" value={k.track} aria-label={`${k.label}: ${k.track}% ${k.trackNote}`} />
+                      <span className="muted">
+                        {k.track}% {k.trackNote}
                       </span>
-                      <Barcode values={k.ticks} label={`${k.label}, last 18 days`} />
                     </div>
                     <span className={k.good ? 'delta good' : 'delta bad'}>
                       <Glyph icon={k.up ? iconChevronUp : iconChevronDown} size={14} />
@@ -379,7 +338,24 @@ export function App() {
                     </span>
                   )}
                 </div>
-                <ResolvedChart range={range} />
+                <Table className="breakdown" aria-label={`Resolved by agent, last ${current.days}`}>
+                  {byAgent.map((a) => (
+                    <TableRow key={a.name}>
+                      <TableCell
+                        size="xl"
+                        leading={<Avatar variant="icon" className="mark" size={32} icon={<Glyph icon={agentIcon[a.icon]} size={16} />} aria-hidden="true" />}
+                        title={a.name}
+                        description={`${a.model} model${a.live ? '' : ' · paused'}`}
+                      />
+                      <TableCell
+                        size="xl"
+                        className="bar-cell"
+                        bodyText={<Track className="track track-thin mono" value={(a.value / topAgent) * 100} aria-label={`${a.name}: ${fmt(a.value)} resolved`} />}
+                      />
+                      <TableCell size="xl" align="end" title={fmt(a.value)} description={`${a.rate}% resolved`} />
+                    </TableRow>
+                  ))}
+                </Table>
               </section>
             </div>
 
@@ -388,13 +364,14 @@ export function App() {
                 <h3>
                   Satisfaction <span className="muted">{fmt(satisfaction.ratings)} ratings</span>
                 </h3>
-                <TickGauge value={satisfaction.value} label={`${satisfaction.value}% of ratings are 4 or 5 stars`}>
-                  <span className="gauge-num">
+                <div className="gauge">
+                  <GaugeTrack className="mono" type="wave" state={satisfaction.value >= 75 ? 'completed' : satisfaction.value >= 25 ? 'half' : 'empty'} aria-hidden="true" />
+                  <span className="big">
                     <CountUp value={satisfaction.value} format={(n) => n.toFixed(1)} />
                     <small>%</small>
                   </span>
-                  <span className="muted">Promoters {satisfaction.promoters}%</span>
-                </TickGauge>
+                  <span className="muted">of ratings are 4 or 5 stars · promoters {satisfaction.promoters}%</span>
+                </div>
               </section>
 
               <section className="cell live-cell">
@@ -410,7 +387,7 @@ export function App() {
                     <span>Resolved by live agents</span>
                     <span className="muted">{agentsLive.rate}%</span>
                   </div>
-                  <TickMeter value={agentsLive.rate} label={`Live agents resolve ${agentsLive.rate}% of their conversations`} />
+                  <Track className="track mono" value={agentsLive.rate} aria-label={`Live agents resolve ${agentsLive.rate}% of their conversations`} />
                 </div>
               </section>
             </div>
@@ -420,11 +397,10 @@ export function App() {
             <section className="cell insight">
               <div className="cell-head">
                 <h3>
-                  <Avatar variant="icon" size={24} className="tile tile-sm" icon={<Glyph icon={iconSparkle} size={14} />} aria-hidden="true" />
+                  <Avatar variant="icon" className="mark" size={24} icon={<Glyph icon={iconSparkle} size={12} />} aria-hidden="true" />
                   Insight
                 </h3>
                 <FlatButton
-                  className="link-btn"
                   variant="tertiary"
                   intent="neutral"
                   size="xs"
@@ -439,18 +415,18 @@ export function App() {
               <p className="insight-text">
                 First answers got <b>0.3 seconds faster</b> since the Refunds agent moved to the Fast model.
               </p>
-              <dl className="compare">
+              <dl className="bars">
                 <div>
                   <dt>Before</dt>
                   <dd>
-                    <i style={{ width: '100%' }} />
+                    <Track className="track track-thin mono-dim" value={100} aria-label="Before: 2.1 seconds" />
                     <span>2.1s</span>
                   </dd>
                 </div>
-                <div className="now">
+                <div>
                   <dt>Now</dt>
                   <dd>
-                    <i style={{ width: `${(1.8 / 2.1) * 100}%` }} />
+                    <Track className="track track-thin mono" value={(1.8 / 2.1) * 100} aria-label="Now: 1.8 seconds" />
                     <span>1.8s</span>
                   </dd>
                 </div>
@@ -463,7 +439,6 @@ export function App() {
                   Open queue <span className="muted">by state</span>
                 </h3>
                 <FlatButton
-                  className="link-btn"
                   variant="tertiary"
                   intent="neutral"
                   size="xs"
@@ -478,28 +453,22 @@ export function App() {
                 <CountUp value={QUEUE_OPEN} format={(n) => fmt(Math.round(n))} />
                 <small>conversations</small>
               </span>
-              <div className="split" role="img" aria-label={queueStates.map((q) => `${q.label} ${Math.round((q.value / QUEUE_OPEN) * 100)}%`).join(', ')}>
+              <dl className="bars">
                 {queueStates.map((q) => (
-                  <div key={q.key} className={`split-part s-${q.key}`} style={{ flexGrow: q.value }}>
-                    <span>{Math.round((q.value / QUEUE_OPEN) * 100)}%</span>
-                    <i />
+                  <div key={q.key}>
+                    <dt>{q.label}</dt>
+                    <dd>
+                      <Track className="track track-thin mono" value={share(q.value)} aria-label={`${q.label}: ${q.value}, ${share(q.value)}%`} />
+                      <span>{share(q.value)}%</span>
+                    </dd>
                   </div>
                 ))}
-              </div>
-              <ul className="split-legend">
-                {queueStates.map((q) => (
-                  <li key={q.key} className={`s-${q.key}`}>
-                    <i />
-                    {q.label}
-                  </li>
-                ))}
-              </ul>
+              </dl>
             </section>
 
             <section className="cell escalation">
               <div className="cell-head">
                 <h3>
-                  <i className="alert-dot" aria-hidden="true" />
                   Escalation needs you <span className="muted">{escalation.id}</span>
                 </h3>
               </div>
@@ -514,17 +483,21 @@ export function App() {
                 </div>
                 <div>
                   <dt>Answer due in</dt>
-                  <dd className="warm">18 min</dd>
+                  <dd>
+                    <Badge label="18 min" type="leftIcon" leadingIcon={<Glyph icon={iconTimer} size={12} />} intent="warning" appearance="lighter" size="xs" pill />
+                  </dd>
                 </div>
                 <div>
                   <dt>Status</dt>
                   <dd>
-                    <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="sm" pill className="status-pill" />
+                    <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="xs" pill />
                   </dd>
                 </div>
               </dl>
               <FlatButton
-                className="cta cta-block"
+                className="block-btn"
+                variant="primary"
+                intent="neutral"
                 size="sm"
                 pill
                 label="Open conversation"
@@ -541,37 +514,49 @@ export function App() {
               <h3>
                 Your queue <span className="muted">{queue.length} conversations · sorted by due time</span>
               </h3>
-              <FlatButton className="link-btn" variant="tertiary" intent="neutral" size="xs" label="View all" leftIcon={false} rightIcon={false} onClick={() => setSection(1)} />
+              <FlatButton variant="tertiary" intent="neutral" size="xs" label="View all" leftIcon={false} rightIcon={false} onClick={() => setSection(1)} />
             </div>
-            <ul className="rows" aria-label="Your queue">
+            <Table className="queue-table" mobileLayout="cards" aria-label="Your queue">
               {queue.map((q) => (
-                <li key={q.id} className="qrow">
-                  <span className="q-meta">
-                    <Priority level={q.priority} />
-                    <span className="q-id">{q.id}</span>
-                    <StateMark state={q.state} />
-                    <span className="q-channel" aria-label={q.channel}>
-                      <Glyph icon={channelIcon[q.channel]} size={14} />
-                    </span>
-                  </span>
-                  <span className="q-title">{q.title}</span>
-                  <span className="q-tag">
-                    <Tag variant="v1" appearance="stroke" pill leadingType={q.escalated ? 'icon' : undefined} leading={q.escalated ? <i className="alert-dot" /> : undefined}>
-                      {q.tag}
-                    </Tag>
-                  </span>
-                  <span className="q-customer">
-                    <Glyph icon={iconUser} size={14} />
-                    {q.customer}
-                  </span>
-                  <span className={q.urgent ? 'q-sla warm' : 'q-sla'}>
-                    <Glyph icon={iconTimer} size={14} />
-                    {q.sla}
-                  </span>
-                  <Avatar variant="text" size={24} name={q.owner} initials={initials(q.owner)} className="q-owner" aria-label={`Assigned to ${q.owner}`} />
-                </li>
+                <TableRow key={q.id}>
+                  <TableCell
+                    size="lg"
+                    priority="passive"
+                    leading={
+                      <span className="icons" role="img" aria-label={`${stateLabel[q.state]}, ${q.channel}`}>
+                        <Glyph icon={q.escalated ? iconAlertTriangle : stateIcon[q.state]} size={16} />
+                        <Glyph icon={channelIcon[q.channel]} size={16} />
+                      </span>
+                    }
+                    title={q.id}
+                  />
+                  <TableCell size="lg" title={q.title} />
+                  <TableCell size="lg" columnLabel="Agent" bodyText={<Tag variant="v1" appearance="stroke" pill>{q.tag}</Tag>} />
+                  <TableCell size="lg" columnLabel="Customer" bodyText={q.customer} />
+                  <TableCell
+                    size="lg"
+                    columnLabel="Due in"
+                    bodyText={
+                      <Badge
+                        label={q.sla}
+                        type="leftIcon"
+                        leadingIcon={<Glyph icon={iconTimer} size={12} />}
+                        intent={q.urgent ? 'warning' : 'black'}
+                        appearance={q.urgent ? 'lighter' : 'lighterOutline'}
+                        size="xs"
+                        pill
+                      />
+                    }
+                  />
+                  <TableCell
+                    size="lg"
+                    align="end"
+                    columnLabel="Owner"
+                    leading={<Avatar variant="text" size={24} name={q.owner} initials={initials(q.owner)} aria-label={`Assigned to ${q.owner}`} />}
+                  />
+                </TableRow>
               ))}
-            </ul>
+            </Table>
           </section>
         </main>
 
@@ -592,11 +577,10 @@ export function App() {
           <section className="drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
             <div className="drawer-head">
               <h3 id="chat-title">
-                <Avatar variant="icon" size={24} className="tile tile-sm" icon={<Glyph icon={iconSparkle} size={14} />} aria-hidden="true" />
+                <Avatar variant="icon" className="mark" size={24} icon={<Glyph icon={iconSparkle} size={12} />} aria-hidden="true" />
                 Ask Copilot
               </h3>
               <FlatButton
-                className="icon-btn"
                 variant="tertiary"
                 intent="neutral"
                 size="xs"
@@ -614,7 +598,7 @@ export function App() {
                 </div>
               ))}
             </div>
-            <InlineAlert className="alert" intent="info" icon={<Glyph icon={iconInfoCircle} size={18} />}>
+            <InlineAlert intent="info" icon={<Glyph icon={iconInfoCircle} size={18} />}>
               Context is 82% full. Older turns will be summarised.
             </InlineAlert>
             <form
@@ -635,7 +619,7 @@ export function App() {
               />
               <div className="composer-actions">
                 <span className="muted">Copilot can make mistakes.</span>
-                <FlatButton className="cta" type="submit" label="Send" size="xs" pill leftIcon={false} rightIcon={false} disabled={busy} />
+                <FlatButton variant="primary" intent="neutral" type="submit" label="Send" size="xs" pill leftIcon={false} rightIcon={false} disabled={busy} />
               </div>
             </form>
           </section>

@@ -4,8 +4,7 @@
 
 export type RangeKey = '7d' | '30d' | '90d';
 
-const END = Date.UTC(2026, 11, 2); // last day shown: Wed, Dec 2, 2026
-const DAY = 86_400_000;
+// The last day shown is Wed, Dec 2, 2026.
 export const TOTAL = 12_480;
 
 /** Scales raw weights to integers that add up to exactly `total`. */
@@ -67,44 +66,6 @@ export const fmt = (n: number) => n.toLocaleString('en-US');
 /** Headline deltas, derived from the series above. */
 export const conversationsDelta = `+${(((TOTAL - PREV_30) / PREV_30) * 100).toFixed(1)}%`; // +8.2%
 
-export function dateOf(n: number, index: number, long = false): string {
-  const t = END - (n - 1 - index) * DAY;
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC',
-    month: 'short',
-    day: 'numeric',
-    ...(long ? { weekday: 'short' as const } : {}),
-  }).format(t);
-}
-
-export function xLabelIndexes(n: number, width = 800): number[] {
-  const count = width < 420 ? (n <= 7 ? 4 : 3) : n <= 7 ? 7 : 5;
-  return Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * (n - 1)));
-}
-
-/** Smooth path through points (monotone cubic, so it never overshoots). */
-export function smoothPath(pts: [number, number][]): string {
-  const n = pts.length;
-  if (n < 2) return '';
-  const dx: number[] = [];
-  const m: number[] = [];
-  for (let i = 0; i < n - 1; i++) {
-    dx.push(pts[i + 1][0] - pts[i][0]);
-    m.push((pts[i + 1][1] - pts[i][1]) / dx[i]);
-  }
-  const t: number[] = [m[0]];
-  for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]));
-  t.push(m[n - 2]);
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const [x0, y0] = pts[i];
-    const [x1, y1] = pts[i + 1];
-    const h = dx[i] / 3;
-    d += ` C${(x0 + h).toFixed(1)} ${(y0 + t[i] * h).toFixed(1)} ${(x1 - h).toFixed(1)} ${(y1 - t[i + 1] * h).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  return d;
-}
-
 // Agents: conversations add up to 12,480 and resolutions to 8,861.
 export const agents = [
   { name: 'Refunds', model: 'Fast', conversations: 4_212, resolved: 3_454, live: true, icon: 'receipt' },
@@ -145,13 +106,22 @@ export function previousResolved(range: RangeKey): number | null {
   if (range === '7d') return sum(resolved30.slice(-14, -7));
   return null;
 }
-export const TARGET_PER_DAY = 300; // resolved conversations a day
+export const PLAN = 15_000; // conversations included in the monthly plan
 
+// Each KPI carries a track: how far it is toward its plan, goal or limit.
 export const kpis = [
-  { key: 'conv', label: 'Conversations', value: TOTAL, digits: 0, unit: '', delta: conversationsDelta, good: true, note: 'vs prior 30 days', up: true, ticks: totals30.slice(-18) },
-  { key: 'median', label: 'First answer, median', value: 1.8, digits: 1, unit: 's', delta: '0.3s', good: true, note: 'faster', up: false, ticks: [2.3, 2.2, 2.25, 2.1, 2.15, 2.0, 2.05, 1.98, 2.0, 1.94, 1.95, 1.9, 1.92, 1.86, 1.88, 1.83, 1.82, 1.8] },
-  { key: 'failed', label: 'Failed', value: (FAILED / TOTAL) * 100, digits: 1, unit: '%', delta: '0.4 pts', good: false, note: 'vs prior 30 days', up: true, ticks: [6.4, 6.6, 6.5, 6.7, 6.6, 6.9, 6.8, 7.1, 6.9, 7.0, 7.2, 6.9, 7.1, 7.0, 7.3, 7.0, 6.9, 7.0] },
+  { key: 'conv', label: 'Conversations', value: TOTAL, digits: 0, unit: '', delta: conversationsDelta, good: true, note: 'vs prior 30 days', up: true, track: Math.round((TOTAL / PLAN) * 100), trackNote: 'of plan' },
+  { key: 'median', label: 'First answer, median', value: 1.8, digits: 1, unit: 's', delta: '0.3s', good: true, note: 'faster', up: false, track: 60, trackNote: 'of 3s goal' },
+  { key: 'failed', label: 'Failed', value: (FAILED / TOTAL) * 100, digits: 1, unit: '%', delta: '0.4 pts', good: false, note: 'vs prior 30 days', up: true, track: 70, trackNote: 'of 10% limit' },
 ] as const;
+
+/** Resolved conversations split by agent, scaled to the range so the rows add up to its total. */
+export function resolvedByAgent(range: RangeKey) {
+  const total = sum(series[range].resolved);
+  const rows = agents.map((a) => ({ ...a, value: Math.round((a.resolved / RESOLVED) * total), rate: Math.round((a.resolved / a.conversations) * 100) }));
+  rows[0].value += total - sum(rows.map((r) => r.value));
+  return rows;
+}
 
 export const satisfaction = { value: 92.4, ratings: 1_204, promoters: 81 };
 
@@ -170,7 +140,6 @@ export const queueStates = [
 
 export type QueueItem = {
   id: string;
-  priority: 1 | 2 | 3;
   state: 'new' | 'open' | 'waiting';
   channel: 'chat' | 'mail' | 'voice';
   title: string;
@@ -182,11 +151,11 @@ export type QueueItem = {
   escalated?: boolean;
 };
 export const queue: QueueItem[] = [
-  { id: 'NW-4821', priority: 3, state: 'open', channel: 'chat', title: 'Contract renewal asks for a clause Copilot cannot approve', tag: 'Contracts', customer: 'Hanne Lindqvist', sla: '18m', urgent: true, owner: 'Maya Okafor', escalated: true },
-  { id: 'NW-4817', priority: 3, state: 'open', channel: 'mail', title: 'Charged twice for the annual plan after an upgrade', tag: 'Billing', customer: 'Tomás Ortega', sla: '42m', urgent: true, owner: 'Jonas Vogel' },
-  { id: 'NW-4809', priority: 2, state: 'waiting', channel: 'chat', title: 'Export fails with a timeout on large workspaces', tag: 'Onboarding', customer: 'Kofi Mensah', sla: '1h 20m', urgent: false, owner: 'Aiko Mori' },
-  { id: 'NW-4802', priority: 2, state: 'new', channel: 'voice', title: 'Refund for a duplicate order placed from the mobile app', tag: 'Refunds', customer: 'Priya Raman', sla: '2h', urgent: false, owner: 'Maya Okafor' },
-  { id: 'NW-4796', priority: 1, state: 'waiting', channel: 'mail', title: 'Invoice address still shows the old office', tag: 'Billing', customer: 'Sara Marchetti', sla: '3h 30m', urgent: false, owner: 'Ravi Kapoor' },
-  { id: 'NW-4790', priority: 1, state: 'new', channel: 'chat', title: 'Reset two-factor sign-in after a phone change', tag: 'Onboarding', customer: 'Elena Duarte', sla: '5h', urgent: false, owner: 'Aiko Mori' },
+  { id: 'NW-4821', state: 'open', channel: 'chat', title: 'Contract renewal asks for a clause Copilot cannot approve', tag: 'Contracts', customer: 'Hanne Lindqvist', sla: '18m', urgent: true, owner: 'Maya Okafor', escalated: true },
+  { id: 'NW-4817', state: 'open', channel: 'mail', title: 'Charged twice for the annual plan after an upgrade', tag: 'Billing', customer: 'Tomás Ortega', sla: '42m', urgent: true, owner: 'Jonas Vogel' },
+  { id: 'NW-4809', state: 'waiting', channel: 'chat', title: 'Export fails with a timeout on large workspaces', tag: 'Onboarding', customer: 'Kofi Mensah', sla: '1h 20m', urgent: false, owner: 'Aiko Mori' },
+  { id: 'NW-4802', state: 'new', channel: 'voice', title: 'Refund for a duplicate order placed from the mobile app', tag: 'Refunds', customer: 'Priya Raman', sla: '2h', urgent: false, owner: 'Maya Okafor' },
+  { id: 'NW-4796', state: 'waiting', channel: 'mail', title: 'Invoice address still shows the old office', tag: 'Billing', customer: 'Sara Marchetti', sla: '3h 30m', urgent: false, owner: 'Ravi Kapoor' },
+  { id: 'NW-4790', state: 'new', channel: 'chat', title: 'Reset two-factor sign-in after a phone change', tag: 'Onboarding', customer: 'Elena Duarte', sla: '5h', urgent: false, owner: 'Aiko Mori' },
 ];
 export const initials = (name: string) => name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
