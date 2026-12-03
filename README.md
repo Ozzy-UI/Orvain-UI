@@ -94,12 +94,14 @@ Needs React 18 or 19, or Vue 3. Full setup steps are in the [React](./packages/r
 
 ## Try it in your browser
 
-Two small starters, one screen each, built only from the free components: a project settings form, a members table, a toast and a light and dark switch.
+Starters built only from the free components. The AI console has KPI cards, a chart, a ⌘K search menu, a small chat and a runs table; the settings starter has a form, a members table and a toast. Each has a light and dark switch.
 
 | | StackBlitz | CodeSandbox | Source |
 |---|---|---|---|
-| React + Vite | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [examples/react-vite](./examples/react-vite) |
-| Vue + Vite | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [examples/vue-vite](./examples/vue-vite) |
+| AI console, React | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-ai-console) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-ai-console) | [examples/react-ai-console](./examples/react-ai-console) |
+| AI console, Vue | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-ai-console) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-ai-console) | [examples/vue-ai-console](./examples/vue-ai-console) |
+| Settings, React | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [examples/react-vite](./examples/react-vite) |
+| Settings, Vue | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [examples/vue-vite](./examples/vue-vite) |
 
 ## Components
 
