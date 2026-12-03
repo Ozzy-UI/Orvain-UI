@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Avatar,
-  AvatarStatusBadge,
   Badge,
   ButtonGroup,
   ButtonGroupItem,
@@ -32,13 +31,14 @@ import {
 } from '@orvain/react';
 import {
   iconAdd,
+  iconCalendar,
+  iconChevronDown,
   iconBook,
   iconCheckBadge,
   iconChatDots,
   iconCreditCard,
   iconDashboard,
   iconBriefcase,
-  iconCheckCircle,
   iconInfoCircle,
   iconMoon,
   iconReceipt,
@@ -60,6 +60,7 @@ import {
   conversationsDelta,
   fmt,
   kpiBars,
+  PREV_30,
   RESOLVED,
   resolutionDelta,
   rolloutSteps,
@@ -155,16 +156,36 @@ export function App() {
           <Glyph icon={iconUnfoldVertical} size={18} />
         </button>
 
-        <VerticalTabMenu
-          className="side-nav"
-          type="list"
-          as="nav"
-          divider={false}
-          aria-label="Sections"
-          items={nav}
-          value={section}
-          onValueChange={setSection}
-        />
+        <div className="nav-group">
+          <span className="nav-label" id="nav-workspace">
+            Workspace
+          </span>
+          <VerticalTabMenu
+            className="side-nav"
+            type="list"
+            as="nav"
+            divider={false}
+            aria-labelledby="nav-workspace"
+            items={nav.slice(0, 3)}
+            value={section < 3 ? section : -1}
+            onValueChange={setSection}
+          />
+        </div>
+        <div className="nav-group">
+          <span className="nav-label" id="nav-build">
+            Build
+          </span>
+          <VerticalTabMenu
+            className="side-nav"
+            type="list"
+            as="nav"
+            divider={false}
+            aria-labelledby="nav-build"
+            items={nav.slice(3)}
+            value={section >= 3 ? section - 3 : -1}
+            onValueChange={(i) => setSection(i + 3)}
+          />
+        </div>
 
         <div className="usage">
           <div className="usage-row">
@@ -176,10 +197,10 @@ export function App() {
         </div>
 
         <div className="me">
-          <Avatar variant="text" size={40} name="Maya Okafor" bottomStatusIcon={<AvatarStatusBadge type="online" />} />
+          <Avatar variant="text" size={32} name="Maya Okafor" />
           <span className="me-name">
             <b>Maya Okafor</b>
-            <span>Support lead</span>
+            <span>Support lead · Online</span>
           </span>
         </div>
         </div>
@@ -214,9 +235,24 @@ export function App() {
           <header className="page-head">
             <div className="page-title">
               <h1>Overview</h1>
-              <p>Support copilot · last 30 days</p>
+              <p>Support copilot · all channels</p>
             </div>
             <div className="tools">
+              <div className="tools-group">
+                <FlatButton
+                  className="date"
+                  variant="secondary"
+                  intent="neutral"
+                  size="sm"
+                  label="Nov 3 – Dec 2"
+                  aria-label="Date range: Nov 3 to Dec 2, 2026, last 30 days"
+                  leftIcon
+                  swapLeftIcon={<Glyph icon={iconCalendar} size={18} />}
+                  rightIcon
+                  swapRightIcon={<Glyph icon={iconChevronDown} size={16} />}
+                  onClick={() => toast({ title: 'Last 30 days', description: 'Nov 3 – Dec 2, 2026, in UTC. Every card on this page uses this range.', intent: 'info' })}
+                />
+              </div>
               <div className="tools-group">
                 <CompactAvatarGroup
                   className="team"
@@ -290,6 +326,7 @@ export function App() {
                   <CountUp value={TOTAL} format={(n) => fmt(Math.round(n))} />
                 </span>
                 <Badge label={conversationsDelta} intent="success" appearance="lighter" size="sm" pill />
+                <span className="figure-note">vs {fmt(PREV_30)} last period</span>
               </div>
               <MiniBars values={kpiBars} label="Conversations per day, last 14 days" />
             </article>
@@ -301,6 +338,7 @@ export function App() {
                   <CountUp value={1.8} format={(n) => `${n.toFixed(1)}s`} />
                 </span>
                 <Badge label="−0.3s" intent="success" appearance="lighter" size="sm" pill />
+                <span className="figure-note">p90 4.2s · was 2.1s two weeks ago</span>
               </div>
               <Sparkline values={answerTimes} label="Median answer time, last 14 days, down from 2.1s to 1.8s" />
             </article>
@@ -355,7 +393,7 @@ export function App() {
                   const rate = Math.round((a.resolved / a.conversations) * 100);
                   return (
                     <li key={a.name} className="agent">
-                      <Avatar variant="icon" size={40} className="agent-icon" icon={<Glyph icon={agentIcons[a.icon]} size={20} />} aria-label={a.name} />
+                      <Avatar variant="icon" size={40} className="tile agent-icon" icon={<Glyph icon={agentIcons[a.icon]} size={18} />} aria-label={a.name} />
                       <span className="agent-name">
                         <b>{a.name}</b>
                         <span>{fmt(a.conversations)} conversations</span>
@@ -416,7 +454,7 @@ export function App() {
                           <span className="rating none">No rating</span>
                         ) : (
                           <span className="rating" aria-label={`${c.rating} out of 5`}>
-                            <Glyph icon={iconStar} size={16} />
+                            <Glyph icon={iconStar} size={14} />
                             {c.rating.toFixed(1)}
                           </span>
                         )
@@ -437,7 +475,7 @@ export function App() {
           <section className="row row-split">
             <article className="card rollout">
               <CardHead title="Prompt rollout" sub="Refunds agent · prompt v14" />
-              <StepIndicator className="steps" steps={rolloutSteps} activeStep={2} completedSteps={[0, 1]} size="sm" />
+              <StepIndicator className="steps" variant="numbered" steps={rolloutSteps} activeStep={2} completedSteps={[0, 1]} size="sm" />
               <p className="note">
                 Prompt v14 answers 10% of chat traffic. After {fmt(TOTAL / 10)} conversations it resolves 2.4 pts more than v13, with no rise in
                 handoffs.
@@ -463,7 +501,6 @@ export function App() {
                   ['Handoff rate', '21.8%'],
                 ].map(([k, v]) => (
                   <li key={k}>
-                    <Glyph icon={iconCheckCircle} size={18} />
                     <span>{k}</span>
                     <b>{v}</b>
                   </li>
@@ -482,7 +519,7 @@ export function App() {
                     {m.from === 'user' ? (
                       <Avatar variant="text" size={32} name="Maya Okafor" />
                     ) : (
-                      <Avatar variant="icon" size={32} className="copilot-mark" icon={<Glyph icon={iconSparkle} size={16} />} aria-label="Northwind Copilot" />
+                      <Avatar variant="icon" size={32} className="tile copilot-mark" icon={<Glyph icon={iconSparkle} size={16} />} aria-label="Northwind Copilot" />
                     )}
                     <div>
                       <span className="who">{m.from === 'user' ? 'You' : 'Northwind Copilot'}</span>
