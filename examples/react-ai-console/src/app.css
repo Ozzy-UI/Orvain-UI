@@ -3,10 +3,42 @@ body {
   margin: 0;
   font-family: Satoshi, system-ui, sans-serif;
   font-weight: 400;
-  background: var(--orvain-color-surface-default);
+  background: var(--page-bg);
   color: var(--orvain-color-content-primary);
 }
 .page > *, .grid > *, .card > * { min-width: 0; }
+
+/* Surfaces: soft steps from the tokens instead of hard black and grey lines */
+:root {
+  --page-bg: color-mix(in srgb, var(--orvain-color-content-primary) 3%, var(--orvain-color-surface-light));
+  --card-bg: var(--orvain-color-surface-light);
+  --hairline: color-mix(in srgb, var(--orvain-color-content-primary) 8%, transparent);
+  --gridline: color-mix(in srgb, var(--orvain-color-content-primary) 6%, transparent);
+  --card-radius: 24px;
+  --card-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-content-primary) 4%, transparent);
+}
+[data-theme="dark"] {
+  --page-bg: var(--orvain-color-surface-default);
+  --card-bg: color-mix(in srgb, var(--orvain-color-content-primary) 3.5%, var(--orvain-color-surface-default));
+  --hairline: color-mix(in srgb, var(--orvain-color-content-primary) 7%, transparent);
+  --gridline: color-mix(in srgb, var(--orvain-color-content-primary) 7%, transparent);
+  --card-shadow: none;
+}
+/* Inside cards (dark): components sit on the card instead of punching black holes,
+   lines are hairlines, and status colours are calmer tints of the same hues */
+[data-theme="dark"] .card {
+  --orvain-color-surface-light: var(--card-bg);
+  --orvain-color-border-subtle: var(--hairline);
+  --orvain-color-border-default: color-mix(in srgb, var(--orvain-color-content-primary) 14%, transparent);
+  --orvain-color-success-content-on-tint: color-mix(in srgb, var(--orvain-color-success-content-default) 62%, var(--orvain-color-content-primary));
+  --orvain-color-warning-content-on-tint: color-mix(in srgb, var(--orvain-color-warning-content-default) 62%, var(--orvain-color-content-primary));
+  --orvain-color-error-content-on-tint: color-mix(in srgb, var(--orvain-color-error-content-default) 62%, var(--orvain-color-content-primary));
+  --orvain-color-success-surface-clear: color-mix(in srgb, var(--orvain-color-success-content-default) 10%, transparent);
+  --orvain-color-warning-surface-clear: color-mix(in srgb, var(--orvain-color-warning-content-default) 10%, transparent);
+  --orvain-color-error-surface-clear: color-mix(in srgb, var(--orvain-color-error-content-default) 10%, transparent);
+}
+[data-theme="dark"] .tabs { --orvain-color-surface-light: var(--page-bg); }
+[data-theme="dark"] .top { --orvain-color-border-default: color-mix(in srgb, var(--orvain-color-content-primary) 14%, transparent); }
 
 .shell { position: relative; }
 .page { max-width: 1200px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -35,10 +67,10 @@ h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; letter-spa
 
 .card {
   display: flex; flex-direction: column; gap: 16px; padding: 24px;
-  background: var(--orvain-color-surface-light);
-  border: 1px solid var(--orvain-color-border-default);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-content-primary) 5%, transparent);
+  background: var(--card-bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
@@ -54,9 +86,9 @@ h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
 .kpi-badge { display: flex; }
 .kpi-visual { height: 56px; display: flex; align-items: flex-end; margin-top: auto; }
 .kpi-visual svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bars rect { fill: var(--orvain-color-brand-content-default); opacity: 0.35; transition: opacity 160ms cubic-bezier(.22,1,.36,1); }
-.bars rect:last-child { opacity: 1; }
-.bars rect:hover { opacity: 0.8; }
+.bars rect { fill: var(--orvain-color-brand-content-default); opacity: 0.24; transition: opacity 160ms cubic-bezier(.22,1,.36,1); }
+.bars rect:last-child { opacity: 0.9; }
+.bars rect:hover { opacity: 0.6; }
 .bars rect:active { opacity: 1; }
 .spark { fill: none; stroke: var(--orvain-color-brand-content-default); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .gauge { width: 88px; height: auto; }
@@ -67,8 +99,8 @@ h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
 .plot-col { display: flex; flex-direction: column; }
 .plot { position: relative; flex: 1; min-height: 240px; touch-action: pan-y; cursor: crosshair; }
 .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.grid-line { stroke: var(--orvain-color-border-subtle); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.area { fill: var(--orvain-color-brand-content-default); fill-opacity: 0.14; }
+.grid-line { stroke: var(--gridline); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.area { fill: url(#area-fade); }
 .line {
   fill: none; stroke: var(--orvain-color-brand-content-default); stroke-width: 2;
   vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round;
@@ -90,8 +122,8 @@ h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
 .rule { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--orvain-color-border-soft); pointer-events: none; }
 .tip {
   position: absolute; top: 8px; pointer-events: none; white-space: nowrap;
-  padding: 8px 12px; border-radius: 16px; font-size: 13px; line-height: 18px;
-  background: var(--orvain-color-surface-light); border: 1px solid var(--orvain-color-border-default);
+  padding: 8px 12px; border-radius: 14px; font-size: 13px; line-height: 18px;
+  background: var(--card-bg); border: 1px solid var(--hairline);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-content-primary) 8%, transparent);
 }
 .tip b { display: block; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -102,7 +134,7 @@ h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
 .model-row { display: flex; justify-content: space-between; font-weight: 500; font-size: 14px; }
 .model-row span:last-child { font-variant-numeric: tabular-nums; color: var(--orvain-color-content-muted); }
 .models { display: grid; gap: 16px; }
-.rating { display: grid; gap: 8px; padding-top: 16px; margin-top: auto; border-top: 1px solid var(--orvain-color-border-default); }
+.rating { display: grid; gap: 8px; padding-top: 16px; margin-top: auto; border-top: 1px solid var(--hairline); }
 
 /* Chat */
 .thread { display: flex; flex-direction: column; gap: 16px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
@@ -143,7 +175,7 @@ h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
 .overlay-menu { position: sticky; top: 96px; z-index: 1; max-width: calc(100% - 40px); }
 
 /* InlineAlert: one radius, and no box around its icon */
-.card .alert { border-radius: 16px; }
+.card .alert { border-radius: 16px; border-color: color-mix(in srgb, var(--orvain-color-brand-content-default) 18%, transparent) !important; background: color-mix(in srgb, var(--orvain-color-brand-content-default) 7%, transparent) !important; }
 .card .alert > :first-child { border: 0; background: transparent; }
 
 /* Phone: the four tabs fit without scrolling */

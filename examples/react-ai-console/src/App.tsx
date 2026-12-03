@@ -156,7 +156,7 @@ export function App() {
           <span className="label">Conversations</span>
           <div className="kpi-value">
             <span className="num">12,480</span>
-            <Badge label="+8.2%" intent="success" appearance="tint" size="sm" />
+            <Badge label="+8.2%" intent="success" appearance="lighter" size="sm" pill />
           </div>
           <div className="kpi-visual">
             <svg viewBox="0 0 240 56" preserveAspectRatio="none" className="bars" role="img" aria-label="Conversations per day, last 24 days">
@@ -176,7 +176,7 @@ export function App() {
           <span className="label">Resolved without a human</span>
           <div className="kpi-value">
             <span className="num">71%</span>
-            <Badge label="+3.1 pts" intent="success" appearance="tint" size="sm" />
+            <Badge label="+3.1 pts" intent="success" appearance="lighter" size="sm" pill />
           </div>
           <div className="kpi-visual">
             <ProgressTrack variant="marker" value={71} aria-label="71% resolved without a human" style={{ width: '100%' }} />
@@ -187,7 +187,7 @@ export function App() {
           <span className="label">Median answer time</span>
           <div className="kpi-value">
             <span className="num">1.8s</span>
-            <Badge label="-0.3s" intent="success" appearance="tint" size="sm" />
+            <Badge label="-0.3s" intent="success" appearance="lighter" size="sm" pill />
           </div>
           <div className="kpi-visual">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Median answer time, last 24 days">
@@ -204,7 +204,7 @@ export function App() {
           </div>
           <div className="kpi-visual gauge-wrap">
             <GaugeTrack type="wave" state="half" className="gauge" style={{ ["--rbi-fill-color" as string]: "var(--orvain-color-brand-content-default)" }} aria-label="62% of the token budget used" />
-            <Badge label="3.1M of 5M" intent="neutral" appearance="tint" size="sm" />
+            <Badge label="3.1M of 5M" intent="neutral" appearance="lighter" size="sm" pill />
           </div>
         </article>
       </section>
@@ -304,7 +304,7 @@ export function App() {
               <TableRow key={r.title}>
                 <TableCell columnLabel="Run" title={r.title} description={r.description} />
                 <TableCell columnLabel="Model" bodyText={r.model} />
-                <TableCell columnLabel="Status" bodyText={<Badge label={r.status} intent={statusIntent[r.status]} appearance="tint" size="sm" />} />
+                <TableCell columnLabel="Status" bodyText={<Badge label={r.status} intent={statusIntent[r.status]} appearance="lighter" size="sm" pill />} />
                 <TableCell columnLabel="Time" bodyText={r.time} />
               </TableRow>
             ))}
