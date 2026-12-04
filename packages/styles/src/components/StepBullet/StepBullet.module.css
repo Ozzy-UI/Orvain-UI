@@ -1,0 +1,73 @@
+/* ============================================================
+   StepBullet: the 28px round bullet of a step track. Upcoming: a hairline ring with the number
+   in secondary text. Current: a brand ring and brand number. Done: a brand fill with a check.
+   Press shrinks it a little. Focus ring: #1A6EF8.
+   ============================================================ */
+
+.root {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-border-muted-strong);
+  border-radius: 50%;
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-secondary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-none);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.current {
+  border-color: var(--orvain-color-brand-border-default);
+  color: var(--orvain-color-brand-content-default);
+}
+
+.done {
+  border-color: var(--orvain-color-brand-border-default);
+  background: var(--orvain-color-brand-surface-base);
+  color: var(--orvain-color-brand-content-on-solid);
+}
+
+.root:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);       /* #1A6EF8 */
+  outline-offset: 2px;
+}
+
+.root:disabled {
+  cursor: default;
+}
+
+.check {
+  display: block;
+}
+
+/* the number a done bullet still names itself with */
+.sr {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+      border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .root:active:not(:disabled) {
+    scale: var(--orvain-motion-press-scale-small);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+}

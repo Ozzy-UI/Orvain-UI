@@ -1,313 +1,66 @@
 /* ============================================================
-   SearchField — Figma "Text Input [1.0]" (4853:36756),
-   "⌨️ Input Type=🔍 Search" (Default 4853:36733)
-   Composition: Header (title + asterisk / (Optional) + info, hint)
-              + Field (search icon · input · filter button)
-              + Footer (<FieldHintText>: icon + message · info note)
-   Field chrome and states mirror Input (accepted):
-     :hover        → Hover   (wash .04)
-     .active       → Active / Typing (pointer focus: wash .02, #070707 border)
-     .focusedRing  → Focused (keyboard focus: white, #070707 border, ring)
-     read-only     → #F2F2F2, no stroke, icon + value only (no filter button)
-     disabled      → #F2F2F2, no stroke, icon + placeholder only (no filter button)
+   SearchField — an Input (one text-field anatomy: FieldLabel, the box,
+   FieldHintText under it) with a search glyph, an optional clear (×)
+   button, a filter button, a shortcut keycap and a launcher face.
+   The box, sizes, focus ring and placeholder all come from Input; this
+   sheet only colours the inline buttons and draws the launcher face.
    ============================================================ */
 
 .root {
-  --sf-field-bg:           var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
-  /* Hover / Active washes are translucent overlays. They are layered over the
-     field's own surface rather than replacing it, so the field stays light
-     (and its text legible) on any backdrop, e.g. a dark panel header. */
-  --sf-field-wash:         transparent;
-  --sf-field-border:       var(--orvain-color-border-default); /* Neutrals/Border/Default */
-  --sf-field-border-color: var(--sf-field-border);
-  --sf-field-radius:       16px;    /* TextField/Radius Default */
-  --sf-field-height:       60px;    /* TextField/FixedHeight-Field */
-  --sf-field-shadow:       none;
-  /* Figma strokes are inside; the CSS border takes 1px, so it comes off the
-     padding to keep content 13px / 13px from the outer edge (pill 23px). */
-  --sf-field-pad-left:     12px;    /* Search: TextField/Right Padding-Field 13 on both sides − 1 */
-  --sf-field-pad-right:    12px;    /* TextField/Right Padding-Field 13 − 1 */
-
-  --sf-text-primary:   var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
-  --sf-text-muted:     var(--orvain-color-content-subtle); /* Neutrals/Content/Muted (placeholder) */
-  --sf-text-disabled:  var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
-  --sf-error:          var(--orvain-color-error-border-focused); /* Error/Content/Default */
-
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px; /* TextField/Space Between Containers */
-  width: 376px; /* Figma fixed width */
-  max-width: 100%;
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
-}
-
-/* ── Field ────────────────────────────────────────────────── */
-
-.field {
-  display: flex;
-  align-items: center;
-  gap: 8px;                 /* TextField/Content Spacing-Field */
-  box-sizing: border-box;
-  height: var(--sf-field-height);
-  padding-inline-start: var(--sf-field-pad-left);
-  padding-inline-end: var(--sf-field-pad-right);
-  background:
-    linear-gradient(var(--sf-field-wash), var(--sf-field-wash)),
-    var(--sf-field-bg);
-  border: 1px solid var(--sf-field-border-color); /* TextField/Border */
-  border-radius: var(--sf-field-radius);
-  box-shadow: var(--sf-field-shadow);
-  overflow: hidden;
-  isolation: isolate;
-  transition:
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
-.leftIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 20px;               /* Figma Icons/search 20px #8F8F8F */
-  height: 20px;
-  color: var(--sf-text-muted);
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
-.leftIcon > svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* Filter button: Figma's outlined filter box (11900:32228): 0.8px #E1E1E1
-   stroke, radius 8, Icons/filter 12px #6D6D6D; pill: full radius, 0.8px
-   outer ring ("Skeuomorphic Button Effects/Neutral - Secondary - Default").
-   Its hover, press and focus stay on that box (FieldEdgeButton inline). */
-.actionButton {
-  color: var(--orvain-color-content-secondary);            /* Neutrals/Content/Secondary */
-}
-
-.actionBox {
-  --ab-radius: 8px;          /* Button/Radius/Radius-Box */
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  box-sizing: border-box;
-  /* Website blocks (design-approved): 40px filter box, 1px ring, 16px glyph
-     (Figma 32px / 0.8px / 12px). */
-  width: 40px;
-  height: 40px;
-  border-radius: var(--ab-radius);
-  background: var(--orvain-color-surface-light);       /* Neutrals/Surface/Clear */
-  box-shadow: inset 0 0 0 1px var(--orvain-color-border-default);
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
-.actionBox > svg {
-  width: 16px;
-  height: 16px;
+  min-width: 0;
 }
 
 /* The browser's own search × is replaced by `clearable`. */
-.input::-webkit-search-cancel-button {
+.root input::-webkit-search-cancel-button,
+.root input::-webkit-search-decoration {
   appearance: none;
 }
 
-/* Clear (×) — `clearable`, while the field holds text: a 24px slot with
-   the shared 28px hover chip around it (FieldEdgeButton inline). */
-.clearButton {
-  --field-edge-box: 24px;
-
+/* Clear (×) and filter: the field's inline buttons (FieldEdgeButton inline),
+   muted at rest, primary on hover / press / keyboard focus. */
+.clearButton,
+.actionButton {
   color: var(--orvain-color-content-subtle);
   transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
-.clearButton:hover {
-  color: var(--orvain-color-content-primary);
-}
-
+.clearButton:hover,
 .actionButton:is(:hover, :active, :focus-visible) {
   color: var(--orvain-color-content-primary);
 }
 
-.root.pill .actionBox {
-  --ab-radius: 9999px;
-  box-shadow: 0 0 0 0.8px var(--orvain-color-border-default);
+/* ── shortcut — the keycap at the end of the field ─────────── */
+
+.shortcut {
+  flex: none;
 }
 
-.input {
-  flex: 1 0 0;
-  min-width: 0;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.21px;
-  color: var(--sf-text-primary);
-  caret-color: var(--sf-text-primary);
-  text-overflow: ellipsis;
-  font-feature-settings: 'calt' 0, 'liga' 0;
+/* Shapes nest: inside a pill field the keycap is a pill too. */
+.root[data-pill] .shortcut {
+  --kbd-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
-.input::placeholder {
-  color: var(--sf-text-muted);
-  opacity: 1;
+/* ── trigger — the launcher face: an <input type="button"> showing the
+      placeholder in the placeholder colour; the whole box is its hit area. ── */
+
+.triggerMode input[type='button'] {
+  color: var(--orvain-text-field-color-placeholder);
+  text-align: start;
+  cursor: pointer;
 }
 
-.input::selection {
-  background: var(--orvain-color-overlay-medium);
-  color: var(--sf-text-primary);
+.triggerMode [data-field-box] {
+  cursor: pointer;
 }
 
-/* ── Shadow=Yes — xs field shadow ──────────────────────────── */
-
-.root.shadow .field {
-  --sf-field-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent); /* TextField Effects/xs */
-}
-
-/* ── Pill ──────────────────────────────────────────────────── */
-
-.root.pill .field {
-  --sf-field-radius:   9999px;  /* Radius/Full */
-  --sf-field-pad-left: 22px;    /* TextField/Pill Padding 23 − 1 */
-  --field-edge-chip-radius: calc(var(--orvain-border-radius-full) * 1px); /* round icon chips in a pill field */
-}
-
-/* ── Size sm — the 40px field of filter rows and toolbars, where every
-      tool is 40px (Figma Text Input [1.0] instances in Horizontal Filter
-      5245:22814 and Calendar Nav Bar v3 7403:27690): radius 8, 16px search
-      glyph 7px in, 32px filter box 7px from the end (6px padding + 1px
-      stroke). ───────────────────────────────────────────────────────── */
-
-.root.sizeSm {
-  --sf-field-height:    40px;   /* TextField/FixedHeight-Field (40 instance) */
-  --sf-field-radius:    8px;    /* TextField/Radius Default (40 instance) */
-  --sf-field-pad-left:  6px;    /* 7 − 1px stroke */
-  --sf-field-pad-right: 6px;    /* 7 − 1px stroke */
-}
-
-.root.pill.sizeSm .field {
-  --sf-field-pad-left: 14px;    /* Pill: search glyph 15px in (7410:40823) − 1 */
-}
-
-.root.sizeSm .leftIcon {
-  width: 16px;                  /* Figma Icons/search 16px */
-  height: 16px;
-}
-
-.root.sizeSm .actionBox {
-  width: 32px;                  /* Figma Flat Buttons 32 × 32 */
-  height: 32px;
-}
-
-/* ── Error ─────────────────────────────────────────────────── */
-
-.root.error .field {
-  --sf-field-border:       var(--sf-error); /* Error/Border/Default */
-  --sf-field-border-color: var(--sf-error);
-}
-
-.root.error .input {
-  caret-color: var(--sf-error);
-}
-
-/* ── Footer — Figma "Footer Hint Text [1.0]", rendered by <FieldHintText> ─ */
-
-.footer:empty {
-  margin-top: -4px; /* cancels .root gap */
-}
-
-/* ── Interaction states (same model as Input) ─────────── */
-
-.root:not(.disabled, .readonly) .field {
-  cursor: text;
-}
-
-.root:not(.disabled, .readonly) .field:hover {
-  --sf-field-wash: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
-}
-
-.root:not(.disabled, .readonly) .field.active {
-  --sf-field-wash:         var(--orvain-color-overlay-light-x3); /* Neutrals/Overlays/Light x3 */
-  --sf-field-border-color: var(--orvain-color-border-strong);             /* Neutrals/Border/Strong */
-}
-
-/* Figma Active / Typing: leading icon dims to #CBCBCB. */
-.root:not(.disabled, .readonly) .field.active .leftIcon {
-  color: var(--sf-text-disabled);
-}
-
-.root:not(.disabled) .field.focusedRing {
-  --sf-field-wash:         transparent;
-  --sf-field-border-color: var(--orvain-color-border-strong);
-}
-
-.root.shadow:not(.disabled) .field.focusedRing {
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent),
-    0 0 0 2px var(--orvain-color-focus-gap),
-    0 0 0 4px var(--orvain-color-border-focused);
-}
-
-.root:not(.shadow):not(.disabled) .field.focusedRing {
-  box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),           /* TextField Effects/Focused Rings — white gap */
-    0 0 0 4px var(--orvain-color-border-focused); /* TextField Effects/Focused Rings — halo */
-}
-
-/* Error keeps its red border while active / focused (Figma Filled + Error). */
-.root.error:not(.disabled, .readonly) .field.active,
-.root.error:not(.disabled, .readonly) .field.focusedRing {
-  --sf-field-border-color: var(--sf-error);
-}
-
-/* ── Read-only — Figma #F2F2F2 (Search draws it like Disabled, unlike the
-      #FCFCFC Multi-Purpose / Card read-only), no stroke, icon + value ── */
-
-.root.readonly .field {
-  --sf-field-bg:     var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled — Figma Search Read Only */
-  --sf-field-shadow: none;
-  border-width: 0;
-}
-
-.root.readonly .input {
-  color: var(--sf-text-primary);
-  cursor: default;
-}
-
-.root.readonly .input::placeholder {
-  color: var(--sf-text-primary);
-}
-
-/* ── Disabled — Figma #F2F2F2, no stroke, icon + placeholder ─ */
-
-.root.disabled {
+.triggerMode input[type='button']:disabled {
+  color: var(--orvain-color-content-disabled);
   cursor: not-allowed;
 }
 
-.root.disabled .field {
-  --sf-field-bg:     var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
-  --sf-field-shadow: none;
-  border-width: 0;
-}
-
-.root.disabled .input {
-  color: var(--sf-text-disabled);
-  cursor: not-allowed;
-}
-
-.root.disabled .input::placeholder,
-.root.disabled .leftIcon {
-  color: var(--sf-text-disabled);
+/* The clear and filter glyphs follow the field's height (text-field.size.*.glyph-trailing). */
+.clearButton > svg,
+.actionButton > svg {
+  width: var(--ti-trailing-icon-size, var(--orvain-text-field-size-60-glyph-trailing));
+  height: var(--ti-trailing-icon-size, var(--orvain-text-field-size-60-glyph-trailing));
 }

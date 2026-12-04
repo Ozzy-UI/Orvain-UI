@@ -1,0 +1,166 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-primary);
+  /* Slotted content (a footer link, an action) inherits the kit font, not the UA serif. */
+  font-family: var(--orvain-typography-font-family-primary);
+  /* Hover only changes the edge or the fill (no lift, no shadow). */
+  transition:
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* Variants */
+.variant-bordered {
+  background: var(--orvain-color-surface-light);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-forms-theme-block-border);
+}
+.variant-elevated {
+  background: var(--orvain-color-surface-light);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-elevation-edge); /* transparent in light; hairline edge in dark */
+  box-shadow: var(--orvain-shadow-lift-soft);
+}
+.variant-soft {
+  background: var(--orvain-data-theme-block-surface-soft);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid transparent;
+}
+.variant-ghost {
+  background: transparent;
+  border: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-forms-theme-block-border-strong);
+}
+/* Accent: the one tinted card of a page. A style sets --card-accent (and
+   --card-accent-border) to its own tint (lime, sage, glow…). */
+.variant-accent {
+  background: var(--card-accent, var(--orvain-card-accent-surface));
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--card-accent-border, var(--orvain-card-accent-border));
+}
+/* Flat: the plain surface, no edge and no shadow, in light and dark. */
+.variant-flat {
+  background: var(--orvain-color-surface-light);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid transparent;
+}
+
+/* Lifted: the blocks' card. No outer stroke, a soft top highlight and a quiet
+   resting lift; in dark mode the edge token draws a hairline. A block can swap
+   the fill through --card-surface (its own gradient). */
+.variant-lifted {
+  background: var(--card-surface, var(--orvain-color-surface-light));
+  border: 0;
+  box-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 90%, transparent), 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-elevation-edge), var(--orvain-shadow-lift);
+}
+
+/* Glass: a frosted panel over a photo or a busy backdrop (marketing heroes).
+   `glass` follows the theme (white glass in light, dark glass in dark);
+   `glass-light` stays light and `glass-ink` stays dark whatever the theme.
+   The edge is an inner ring, so the glass adds no border width. */
+.variant-glass {
+  color: var(--orvain-color-content-primary);
+  background: color-mix(in srgb, var(--orvain-color-surface-light) 72%, transparent);
+  -webkit-backdrop-filter: blur(calc(var(--orvain-global-spacing-6) * 1px)) saturate(1.5);
+  backdrop-filter: blur(calc(var(--orvain-global-spacing-6) * 1px)) saturate(1.5);
+  box-shadow:
+    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-color-surface-light) 60%, transparent), var(--orvain-shadow-light);
+}
+.variant-glass-light {
+  color: var(--orvain-color-content-on-bright);
+  background: color-mix(in srgb, var(--orvain-color-surface-on-dark) 80%, transparent);
+  -webkit-backdrop-filter: blur(calc(var(--orvain-global-spacing-3-5) * 1px)) saturate(1.3);
+  backdrop-filter: blur(calc(var(--orvain-global-spacing-3-5) * 1px)) saturate(1.3);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-color-surface-on-dark) 40%, transparent);
+}
+.variant-glass-ink {
+  color: var(--orvain-color-content-on-dark);
+  background: color-mix(in srgb, var(--orvain-color-surface-static-dark) 42%, transparent);
+  -webkit-backdrop-filter: blur(calc(var(--orvain-global-spacing-4) * 1px)) saturate(1.3);
+  backdrop-filter: blur(calc(var(--orvain-global-spacing-4) * 1px)) saturate(1.3);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-medium);
+}
+
+/* Ink: a dark band that stays dark in both themes (a closing call to action).
+   In dark mode it lifts a step off the page and takes a hairline edge. */
+.variant-ink {
+  color: var(--orvain-color-content-on-dark);
+  background: color-mix(in srgb, var(--orvain-color-surface-static-dark) 92%, var(--orvain-color-content-primary));
+  box-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted);
+}
+
+/* Radius */
+.radius-sm   { border-radius: calc(var(--orvain-border-radius-sm)  * 1px); }
+.radius-md   { border-radius: calc(var(--orvain-border-radius-md)  * 1px); }
+.radius-lg   { border-radius: calc(var(--orvain-border-radius-lg)  * 1px); }
+.radius-xl   { border-radius: calc(var(--orvain-border-radius-xl)  * 1px); }
+.radius-xl-plus { border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+.radius-2xl  { border-radius: calc(var(--orvain-border-radius-2xl) * 1px); }
+
+/* Padding (--card-pad lets a tinted footer reach the card's edges) */
+.padding-none { --card-pad: 0px; }
+.padding-sm  { padding: calc(var(--orvain-global-spacing-3) * 1px); --card-pad: calc(var(--orvain-global-spacing-3) * 1px); }
+.padding-md  { padding: calc(var(--orvain-global-spacing-6) * 1px); --card-pad: calc(var(--orvain-global-spacing-6) * 1px); }
+.padding-lg  { padding: calc(var(--orvain-global-spacing-8) * 1px); --card-pad: calc(var(--orvain-global-spacing-8) * 1px); }
+.padding-xl  { padding: calc(var(--orvain-global-spacing-10) * 1px); --card-pad: calc(var(--orvain-global-spacing-10) * 1px); }
+
+/* Interactive */
+.interactive {
+  cursor: pointer;
+}
+/* Hover stays flat on every variant: no lift and no added shadow. An edged
+   card darkens its edge; an edgeless one (soft) takes a 4% overlay fill. */
+.interactive:hover {
+  border-color: var(--orvain-forms-theme-block-border-strong);
+}
+.variant-soft.interactive:hover {
+  border-color: transparent;
+  background-image: linear-gradient(var(--orvain-color-overlay-light-x2), var(--orvain-color-overlay-light-x2)); /* Overlays/Light x2 */
+}
+.interactive:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
+}
+/* A flat card tints its surface instead of drawing an edge. */
+.variant-flat.interactive:hover {
+  border-color: transparent;
+  background: var(--orvain-color-surface-softer);
+}
+/* Selected: the chosen card of a list, on the inverse surface (a raised
+   dark fill with a ringed edge in dark mode, so it does not glare). */
+.selected,
+.selected.interactive:hover {
+  background: var(--orvain-card-selected-surface);
+  color: var(--orvain-card-selected-content);
+  border-color: var(--orvain-card-selected-border);
+}
+/* Pressed: the card gives a little while the pointer is down. */
+.interactive:active {
+  scale: var(--orvain-motion-press-scale);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* Slots */
+.header { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.body   { flex: 1 1 auto; }
+.footer { display: flex; align-items: center; justify-content: flex-start; gap: calc(var(--orvain-global-spacing-3) * 1px); margin-top: calc(var(--orvain-global-spacing-4) * 1px); }
+/* Tinted footer: a full-bleed strip along the bottom of the card, pulled
+   out over the card's padding and rounded with its bottom corners. */
+.tone-tinted {
+  margin-inline: calc(var(--card-pad, 0px) * -1);
+  margin-bottom: calc(var(--card-pad, 0px) * -1);
+  padding: calc(var(--orvain-global-spacing-3) * 1px) var(--card-pad, calc(var(--orvain-global-spacing-4) * 1px));
+  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-card-footer-tinted-border);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  background: var(--orvain-card-footer-tinted-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+  .interactive:active {
+    scale: none;
+  }
+}

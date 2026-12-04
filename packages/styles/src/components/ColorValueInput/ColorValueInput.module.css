@@ -13,7 +13,7 @@
 .root {
   /* Shared tokens */
   --cit-text:        var(--orvain-color-content-primary);          /* Neutrals/Content/Primary */
-  --cit-radius:      8px;              /* xs-8 / TextField/Radius Default */
+  --cit-radius:      calc(var(--orvain-border-radius-md) * 1px);              /* xs-8 / TextField/Radius Default */
   --cit-height:      40px;             /* Button Fixed Height / TextField FixedHeight */
 
   /* Trigger */
@@ -27,15 +27,14 @@
   --cit-placeholder: var(--orvain-color-content-subtle);          /* Neutrals/Content/Muted */
 
   /* Focus (a11y, no Figma focus variant) */
-  --cit-focus-ring:   var(--orvain-color-brand-border-focused, #1a6ef8); /* system focus — rgba(7,7,7,.2) was 1.6:1 (WCAG 1.4.11) */
   --cit-focus-border: var(--orvain-color-content-primary);         /* Neutrals/Content/Primary */
 
   display: flex;
   align-items: stretch;
-  gap: 8px;                            /* xs */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                            /* xs */
   width: 326px;                        /* Figma fixed width */
   max-width: 100%;                     /* fluid below the Figma width */
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
 }
 
 /* ============================================================
@@ -53,17 +52,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;                            /* Button/Scale-Primary+Secondary/Content Spacing */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                            /* Button/Scale-Primary+Secondary/Content Spacing */
   height: var(--cit-height);
-  padding-inline: 13px;                /* Figma trigger — 80px wide with the 28px chevron box */
-  border: 1px solid var(--cit-trigger-border); /* Button Effect-Spread */
+  padding-inline: calc(var(--orvain-global-spacing-3) * 1px);                /* Figma trigger — 80px wide with the 28px chevron box */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--cit-trigger-border); /* Button Effect-Spread */
   border-radius: var(--cit-radius);
   background: var(--cit-trigger-bg);
   color: var(--cit-text);
   font-family: inherit;
-  font-size: 12px;                     /* Button/Typography/Font Size */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                     /* Button/Typography/Font Size */
   font-weight: var(--orvain-button-typography-font-weight);
-  line-height: 1.5;
+  line-height: var(--orvain-typography-line-height-normal);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -86,7 +85,7 @@
 .trigger:focus-visible {
   outline: none;
   border-color: var(--cit-focus-border);
-  box-shadow: 0 0 0 3px var(--cit-focus-ring);
+  box-shadow: var(--orvain-shadow-focus);
 }
 
 .triggerLabel {
@@ -98,15 +97,7 @@
 
 /* Spoken after the visible format so the trigger's name keeps its context. */
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
 .chevron {
@@ -130,15 +121,13 @@
 
 .list {
   margin: 0;
-  padding: 4px;
+  padding: calc(var(--orvain-global-spacing-1) * 1px);
   list-style: none;
   min-width: 120px;
   background: var(--orvain-color-surface-light);                 /* Neutrals/Surface/Clear */
-  border: 1px solid var(--orvain-color-border-default);           /* Neutrals/Border/Default */
-  border-radius: 12px;
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
-    0 8px 24px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default);           /* Neutrals/Border/Default */
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  box-shadow: var(--orvain-shadow-default);
   font-family: inherit;
 }
 
@@ -157,13 +146,13 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;                            /* TextField/Content Spacing-Field */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                            /* TextField/Content Spacing-Field */
   flex: 1 0 0;
   min-width: 0;
   height: var(--cit-height);
-  padding-inline-start: 10px;          /* TextField/Left Padding-Field */
-  padding-inline-end: 6px;             /* TextField/Right Padding-Field */
-  padding-block: 6px;                  /* TextField/Right Padding-Field */
+  padding-inline-start: calc(var(--orvain-global-spacing-2-5) * 1px);          /* TextField/Left Padding-Field */
+  padding-inline-end: calc(var(--orvain-global-spacing-1-5) * 1px);             /* TextField/Right Padding-Field */
+  padding-block: calc(var(--orvain-global-spacing-1-5) * 1px);                  /* TextField/Right Padding-Field */
   background: var(--cit-field-bg);
   border-radius: var(--cit-radius);
   overflow: clip;
@@ -181,8 +170,8 @@
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 14px;                     /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;                    /* Label/Medium Medium */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                     /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                    /* Label/Medium Medium */
   line-height: 20px;                   /* 20/14 ≈ 1.4 — matches Figma frame */
   letter-spacing: -0.21px;             /* Label/Medium Medium (-1.5%) */
   color: var(--cit-text);
@@ -203,20 +192,19 @@
 }
 
 .field:focus-within {
-  box-shadow: 0 0 0 3px var(--cit-focus-ring); /* a11y focus ring */
+  box-shadow: var(--orvain-shadow-focus); /* a11y focus ring */
 }
 
 /* Invalid (role-implied — Figma's "Verify" step becomes commit-on-Enter/blur
    with an error state). Paired with aria-invalid on the input. */
 .fieldInvalid {
-  --cit-field-bg: var(--orvain-color-error-surface-clear, #fef4f6); /* Error/Surface/Clear */
-  box-shadow: inset 0 0 0 1px var(--orvain-color-error-border-subtle, #f34261); /* Error/Border/Subtle */
+  --cit-field-bg: var(--orvain-color-error-surface-clear, #fdf7f7); /* Error/Surface/Clear */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-error-border-subtle, #f34261); /* Error/Border/Subtle */
 }
 
 .fieldInvalid:focus-within {
   box-shadow:
-    inset 0 0 0 1px var(--orvain-color-error-border-subtle, #f34261),
-    0 0 0 3px var(--cit-focus-ring);
+    var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-error-border-subtle, #f34261);
 }
 
 /* ============================================================
@@ -288,4 +276,12 @@
   to {
     opacity: 0;
   }
+}
+
+/* ── look="field": the format picker as a chip inside one Input field ──
+   The box, its states and its sizes are the Input field's; this module only
+   holds the picker (a soft button) and its list together. */
+.fieldSelector {
+  display: inline-flex;
+  flex: 0 0 auto;
 }

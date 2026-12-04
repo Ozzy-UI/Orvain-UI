@@ -38,7 +38,7 @@
       "surfaceClear":  { "value": "#ffffff", "type": "color", "description": "Neutrals/Surface/Clear — Outline / Fill White active background." },
       "surfaceDark":   { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Surface/Dark — Fill Black active background." },
 
-      "focusRing":     { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+      "focusRing":     { "value": "{color.focus.ring}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
     }
   }
 }

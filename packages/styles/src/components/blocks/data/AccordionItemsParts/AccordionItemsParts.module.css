@@ -1,0 +1,310 @@
+/* ============================================================
+   AccordionItemsParts: the one stylesheet of the accordion item blocks
+   (AccordionItemsBlock, AccordionPartBlock, AccordionRailBlock). One item in
+   five variants (bordered, numbered, split, badge, minimal) and three dresses
+   (refined, part, rail), all built on the base Accordion (its sections draw the
+   heading button, the lead, the mark and the rail) with one body type, one dot
+   tag and one key field.
+   Cards have no outer stroke: surface, a top highlight and a resting lift;
+   hover tints the face only, never a shadow. Satoshi throughout, code stays
+   monospace. Colour only through the semantic tokens (and mixes of them), so
+   dark mode is the token theme.
+   ============================================================ */
+
+.root {
+  --ai-font: var(--orvain-typography-font-family-primary);
+  --ai-mono: var(--orvain-typography-font-family-mono);
+  --ai-ease: var(--orvain-motion-easing-standard);
+  --ai-spring: var(--orvain-motion-easing-spring);
+  --ai-card: var(--orvain-color-surface-light);
+  --ai-card-h: color-mix(in srgb, var(--orvain-color-surface-light) 97%, var(--orvain-color-content-primary));
+  --ai-hi: var(--orvain-color-overlay-white-medium);
+  --ai-sh: var(--orvain-color-elevation-shadow);
+  /* dark cards sit one step above the page: a flat edge-colour wash over the card surface plus a full hairline; both are transparent in light */
+  --ai-edge: var(--orvain-color-elevation-edge);
+  --ai-face: linear-gradient(var(--ai-edge), var(--ai-edge));
+  --ai-hair: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ai-edge);
+  --ai-rest: 0 1px 2px -1px color-mix(in srgb, var(--ai-sh) 8%, transparent), 0 1px 3px color-mix(in srgb, var(--ai-sh) 4%, transparent), 0 8px 20px -14px color-mix(in srgb, var(--ai-sh) 22%, transparent);
+  --ai-rest-j: 0 1px 2px -1px color-mix(in srgb, var(--ai-sh) 7%, transparent), 0 10px 22px -16px color-mix(in srgb, var(--ai-sh) 20%, transparent);
+  --ai-lift: 0 1px 3px color-mix(in srgb, var(--ai-sh) 7%, transparent), 0 14px 30px -16px color-mix(in srgb, var(--ai-sh) 30%, transparent);
+  --ai-tray: var(--orvain-color-surface-softer);
+  --ai-tray-sh: var(--orvain-shadow-lift-raised);
+  --ai-t1: var(--orvain-color-content-primary);
+  --ai-t2: color-mix(in srgb, var(--orvain-color-content-primary) 78%, var(--orvain-color-surface-light));
+  --ai-t3: var(--orvain-color-content-muted);
+  --ai-t4: var(--orvain-color-content-faint);
+  --ai-line: var(--orvain-color-overlay-soft);
+  --ai-line-2: var(--orvain-color-overlay-medium);
+  --ai-wash: var(--orvain-color-overlay-light-x2);
+  --ai-wash-2: var(--orvain-color-overlay-light);
+  --ai-wash-3: var(--orvain-color-overlay-soft);
+  --ai-well: var(--orvain-color-surface-softer);
+  --ai-code: var(--orvain-color-surface-softer);
+  --ai-ok: var(--orvain-color-success-content-default);
+  --ai-ok-ink: var(--orvain-color-success-content-on-tint);
+  --ai-dot: var(--orvain-color-content-faint);
+  --ai-node-line: var(--orvain-color-overlay-strong);
+  --ai-node-ink: var(--orvain-color-surface-inverse);
+  --ai-node-on: var(--orvain-color-content-inverted);
+  --ai-rule: var(--orvain-color-content-primary);
+
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: var(--ai-font);
+  -webkit-font-smoothing: antialiased;
+  color: var(--ai-t1);
+}
+
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ai-ig, calc(var(--orvain-global-spacing-2) * 1px));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* a page-like sheet for the two borderless variants: they live on long-form pages */
+.sheet {
+  background-color: var(--ai-card);
+  background-image: var(--ai-face);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  box-shadow: var(--ai-hair), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--ai-hi), var(--ai-rest);
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+/* ═══════════ shared item parts ═══════════ */
+
+/* Every item is an AccordionSection of the base Accordion: the header button, the lead, the
+   mark, the rail node and its line are drawn there. This class sets the item's metrics and
+   hands them to the section through its --accordion-* hooks. */
+.item {
+  position: relative;
+  --px: 16px; --py: 14px; --lh: 20px; --lw: 20px; --lg: 12px;
+  --ind: calc(var(--px) + var(--lw) + var(--lg));
+  --accordion-pad-block: var(--py);
+  --accordion-pad-inline: var(--px);
+  --accordion-gap: var(--lg);
+  --accordion-line: var(--lh);
+  --accordion-radius: 0px;
+  --accordion-title-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --accordion-title-weight: var(--orvain-typography-font-weight-medium);
+  --accordion-title-leading: var(--lh);
+  --accordion-title-tracking: -0.2px;
+  --accordion-text-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --accordion-quiet-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --accordion-quiet-weight: var(--orvain-typography-font-weight-medium);
+  --accordion-quiet-leading: var(--orvain-typography-line-height-ratio130);
+  --accordion-quiet-ink: var(--ai-t3);
+  --accordion-lead-width: var(--lw);
+  --accordion-lead-ink: var(--ai-t3);
+  --accordion-mark-ink: var(--ai-t3);
+  --accordion-mark-ink-open: var(--ai-t1);
+  --accordion-mark-ink-hover: var(--ai-t1);
+  --accordion-turn: var(--orvain-motion-duration-slower);
+  --accordion-off-ink: var(--ai-t3);
+  --accordion-off-quiet: var(--ai-t4);
+}
+
+/* the row number is an IndexNumber: it keeps the lead's column and darkens with its row */
+.num { min-inline-size: var(--lw); }
+
+/* the answer: the section's content box in the block's ink, easing in under the header */
+.content {
+  display: block;
+  padding: 0 var(--px) calc(var(--orvain-global-spacing-4) * 1px) var(--ind);
+  color: var(--ai-t2);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--orvain-motion-duration-base) var(--ai-ease), transform var(--orvain-motion-duration-slower) var(--ai-ease);
+}
+.open .content { opacity: 1; transform: none; transition: opacity var(--orvain-motion-duration-slow) var(--ai-ease) 0.06s, transform var(--orvain-motion-duration-slower) var(--ai-ease); }
+.para { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); letter-spacing: -0.1px; text-wrap: pretty; }
+.para + .para, .para + .command, .para + .keyField { margin-top: calc(var(--orvain-global-spacing-3-5) * 1px); }
+/* inline code: the shared InlineCode chip in the accordion's palette, at the sentence's weight */
+.inlineCode { --inline-code-bg: var(--ai-code); --inline-code-ink: var(--ai-t1); --inline-code-font: var(--ai-mono); --inline-code-size: 0.86em; font-weight: inherit; }
+/* the command line: CodeSnippet (flush, one wrapped row) in the accordion's well; the "$" is a comment token */
+.content .command {
+  --cs-text: var(--ai-t1);
+  --cs-comment: var(--ai-t3);
+  --cs-lines-pad: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  --cs-row-pad-end: 0;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: var(--ai-code);
+}
+
+/* the status tag is a Badge (plain, with a dot); this class is only the layout hook the badge variant hides and shows */
+.tag { white-space: nowrap; color: var(--ai-t3); }
+.textTag { display: none; margin-top: calc(var(--orvain-global-spacing-1) * 1px); }
+.textTag .tag { color: inherit; }
+
+/* key field: a read-only filled Input (44) with the copy button in its end slot; the mail icon keeps the muted ink */
+.content .keyField { --ti-text-muted: var(--ai-t3); }
+
+/* ─── variant metrics (shared by every dress) ─── */
+.bordered .item { --px: 16px; --py: 15px; }
+.bordered .item.noLead { --ind: var(--px); }
+.numbered .item { --px: 16px; --py: 16px; --lh: 24px; --lw: 24px; --lg: 20px; --accordion-title-size: calc(var(--orvain-typography-font-size-md) * 1px); --accordion-title-tracking: -0.25px; --accordion-lead-justify: flex-start; }
+.numbered .item:has(> * > [data-accordion-header]:hover) .num { color: var(--ai-t1); }
+.numbered .para, .split .para, .minimal .para { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-relaxed); letter-spacing: -0.15px; }
+.numbered .content { padding-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.split .item { --px: 18px; --py: 16px; --lh: 22px; --lw: 22px; --lg: 16px; --accordion-title-size: calc(var(--orvain-typography-font-size-md) * 1px); --accordion-title-tracking: -0.25px; --accordion-lead-justify: flex-start; }
+.badge .item { --px: 18px; --py: 16px; --lh: 28px; --accordion-lead-ink: var(--ai-t4); --accordion-mark-ink: var(--ai-t1); }
+.badge .content { padding-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
+.minimal .item { --px: 18px; --py: 18px; --lh: 26px; --lw: 24px; --lg: 16px; --accordion-title-size: calc(var(--orvain-typography-font-size-lg) * 1px); --accordion-title-tracking: -0.35px; --accordion-mark-ink: var(--ai-t1); }
+.minimal .content { padding-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.quote { border-inline-start: calc(var(--orvain-border-width-md) * 1px) solid var(--ai-rule); padding-inline-start: calc(var(--orvain-global-spacing-4) * 1px); }
+
+@container (max-width: 420px) {
+  .numbered .item { --lg: 12px; --px: 12px; }
+  .split .item { --lg: 12px; --px: 14px; }
+  .badge .item { --px: 14px; --lg: 10px; }
+  .badge .item .tag { display: none; }
+  .badge .item .textTag { display: flex; }
+  .badge .item .textTag .tag { display: inline-flex; }
+  .minimal .item { --px: 12px; --lg: 12px; --accordion-title-size: calc(var(--orvain-typography-font-size-md) * 1px); }
+  .minimal .quote { padding-inline-start: calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .bordered .item { --px: 14px; }
+}
+
+/* split cards: one card in two layers, a header face over a recessed body; flush, one
+   radius (16), the body shows 20px under the header while closed */
+.split .item { display: flex; flex-direction: column; border-radius: calc(var(--orvain-border-radius-xl) * 1px); background-color: var(--ai-card); background-image: var(--ai-face); box-shadow: var(--ai-hair), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--ai-hi), var(--ai-rest); }
+.splitHead { position: relative; z-index: calc(var(--orvain-z-index-raised) + 1); background-color: transparent; border-radius: calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) 0 0; transition: background-color var(--orvain-motion-duration-exit) var(--ai-ease); }
+.splitHead:has([data-accordion-header]:hover) { background-color: var(--ai-wash-2); }
+.split .item { --accordion-radius: calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) 0 0; }
+.bodyCard { position: relative; z-index: var(--orvain-z-index-raised); padding-top: 0; border-radius: 0 0 calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px); background-color: var(--ai-tray); }
+.bodyCard::before { content: ''; display: block; height: 20px; }
+.split .open > .bodyCard::before { height: 0; }
+.split .command, .split .inlineCode { background: var(--ai-card); }
+.split .content { padding: calc(var(--orvain-global-spacing-4) * 1px) var(--px) calc(var(--orvain-global-spacing-5) * 1px) var(--ind); }
+
+/* ═══════════ refined ═══════════ */
+.refined.bordered .item, .refined.badge .item { background-color: var(--ai-card); background-image: var(--ai-face); border-radius: calc(var(--orvain-border-radius-xl) * 1px); box-shadow: var(--ai-hair), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--ai-hi), var(--ai-rest); transition: background-color var(--orvain-motion-duration-exit) var(--ai-ease); }
+.refined.bordered .item:has(> * > [data-accordion-header]:not([aria-disabled='true']):hover), .refined.badge .item:has(> * > [data-accordion-header]:hover) { background-color: var(--ai-card-h); }
+.refined.bordered .item.off { background: transparent; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ai-line); }
+.refined.numbered { --ai-ig: 2px; }
+.refined.numbered .item { --accordion-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); transition: background-color var(--orvain-motion-duration-exit) var(--ai-ease); }
+.refined.numbered .item:has(> * > [data-accordion-header]:hover) { background: var(--ai-wash); }
+.refined.minimal { --ai-ig: 2px; }
+.refined.minimal .item { border-radius: calc(var(--orvain-border-radius-xl) * 1px); transition: background-color var(--orvain-motion-duration-exit) var(--ai-ease); }
+.refined.minimal .item:has(> * > [data-accordion-header]:not([aria-disabled='true']):hover) { background: var(--ai-wash); }
+.refined.split { --ai-ig: 12px; }
+
+/* ═══════════ part ═══════════ */
+/* the boxed variants are one joined surface; the item you open parts from it */
+.part.bordered, .part.badge { --ai-ig: 0px; }
+.part.bordered .item, .part.badge .item {
+  --rt: calc(var(--orvain-border-radius-sm) * 1px); --rb: calc(var(--orvain-border-radius-sm) * 1px);
+  background-color: var(--ai-card);
+  background-image: var(--ai-face);
+  border-radius: var(--rt) var(--rt) var(--rb) var(--rb);
+  box-shadow: var(--ai-hair), var(--ai-rest-j);
+  transition: border-radius var(--orvain-motion-duration-slower) var(--ai-ease), margin var(--orvain-motion-duration-slower) var(--ai-ease), background-color var(--orvain-motion-duration-exit) var(--ai-ease);
+}
+.part.bordered .item.top, .part.badge .item.top { --rt: calc(var(--orvain-border-radius-xl) * 1px); box-shadow: var(--ai-hair), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--ai-hi), var(--ai-rest-j); }
+.part.bordered .item.bottom, .part.badge .item.bottom { --rb: calc(var(--orvain-border-radius-xl) * 1px); }
+.part.bordered .item.open, .part.badge .item.open { margin-block: calc(var(--orvain-global-spacing-2-5) * 1px); box-shadow: var(--ai-hair), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--ai-hi), var(--ai-rest); }
+.part.bordered .item.open:first-child, .part.badge .item.open:first-child { margin-top: 0; }
+.part.bordered .item.open:last-child, .part.badge .item.open:last-child { margin-bottom: 0; }
+.part.bordered .item::before, .part.badge .item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--px);
+  right: var(--px);
+  height: 1px;
+  background: var(--ai-line);
+  transition: opacity var(--orvain-motion-duration-slow) var(--ai-ease);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+.part.bordered .item.top::before, .part.badge .item.top::before { opacity: 0; }
+.part.bordered .item:has(> * > [data-accordion-header]:not([aria-disabled='true']):hover), .part.badge .item:has(> * > [data-accordion-header]:hover) { background-color: var(--ai-card-h); }
+/* the borderless variants: open is the only box on the page */
+.part.numbered, .part.minimal { --ai-ig: 2px; }
+.part.numbered .item, .part.minimal .item { border-radius: calc(var(--orvain-border-radius-xl) * 1px); transition: background-color var(--orvain-motion-duration-base) var(--ai-ease), box-shadow var(--orvain-motion-duration-slow) var(--ai-ease), margin var(--orvain-motion-duration-slower) var(--ai-ease); }
+.part.numbered .item:not(.open):has(> * > [data-accordion-header]:hover), .part.minimal .item:not(.open):has(> * > [data-accordion-header]:not([aria-disabled='true']):hover) { background: var(--ai-wash); }
+.part.numbered .item.open, .part.minimal .item.open { background: var(--ai-well); box-shadow: none; margin-block: calc(var(--orvain-global-spacing-2) * 1px); }
+.part.numbered .item.open:first-child, .part.minimal .item.open:first-child { margin-top: 0; }
+.part.numbered .item, .part.minimal .item { --accordion-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+/* inside the sheet (radius 20, padding 10) the item radius is 20 - 10 = 10 */
+.refined.minimal .sheet .item, .part.numbered .sheet .item, .part.minimal .sheet .item { --accordion-radius: calc(var(--orvain-border-radius-md-plus) * 1px); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); }
+.part.minimal .quote { border-inline-start-color: var(--ai-line-2); }
+/* split: one flush card in every dress; 
+   no inset tuck. */
+.part.split { --ai-ig: 14px; }
+
+/* ═══════════ rail ═══════════ */
+/* the base Accordion's rail: the leading mark becomes a node, and a line draws down from it
+   through the answer. The block only hands it its inks and where the line ends. */
+.rail .item {
+  --lw: 24px;
+  --accordion-rail-ring: var(--ai-node-line);
+  --accordion-rail-text: var(--ai-t2);
+  --accordion-rail-ink: var(--ai-node-ink);
+  --accordion-rail-on: var(--ai-node-on);
+  --accordion-rail-end: var(--tb, 18px);
+}
+/* minimal: the plus is the node, with no ring and no fill */
+.rail.minimal .item {
+  --accordion-rail-ring: transparent;
+  --accordion-rail-ring-hover: transparent;
+  --accordion-rail-fill: transparent;
+  --accordion-rail-on: var(--ai-t1);
+  --accordion-rail-text: var(--ai-t1);
+}
+.rail.minimal .quote { border-inline-start: 0; padding-inline-start: 0; }
+.rail.minimal .item { --tb: 24px; }
+.rail.badge .item { --tb: 20px; }
+.rail.split .item { --tb: 22px; }
+/* numbered: a quiet stepper rail joins the nodes; the open step's segment draws in ink */
+.rail.numbered { --ai-ig: 0px; }
+.rail.numbered .item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--px) + 11.5px);
+  width: 1px;
+  background: var(--ai-line-2);
+  top: calc(var(--py) + var(--lh) / 2 + 12px + 6px);
+  bottom: calc(6px - var(--py) - var(--lh) / 2 + 12px);
+}
+.rail.numbered .item:not(:last-child) { --tb: calc(6px - var(--py) - var(--lh) / 2 + 12px); }
+.rail.numbered .item:last-child { --tb: 18px; }
+.rail.numbered .item { --accordion-lead-justify: center; }
+.rail.numbered .item, .rail.minimal .item { --accordion-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); --accordion-hover-bg: var(--ai-wash); }
+.rail.bordered .item, .rail.badge .item { background-color: var(--ai-card); background-image: var(--ai-face); border-radius: calc(var(--orvain-border-radius-xl) * 1px); box-shadow: var(--ai-hair), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--ai-hi), var(--ai-rest); transition: background-color var(--orvain-motion-duration-exit) var(--ai-ease); }
+.rail.bordered .item:has(> * > [data-accordion-header]:not([aria-disabled='true']):hover), .rail.badge .item:has(> * > [data-accordion-header]:hover) { background-color: var(--ai-card-h); }
+.rail.bordered .item.off { background: transparent; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ai-line); }
+.rail.split { --ai-ig: 12px; }
+.rail.minimal { --ai-ig: 0px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root *, .root *::before, .root *::after { transition: none !important; animation: none !important; }
+}
+
+/* ═══════════ header extras (any variant) ═══════════ */
+/* trailing content (a price) centres on the whole header; media: a small photo after the
+   lead, a plain image inside the header button, that gives way while the item is open. */
+.withAside { --accordion-trailing-align: center; }
+.media {
+  position: relative;
+  flex: none;
+  width: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
+  height: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  overflow: hidden;
+  background: var(--orvain-skeleton-color-fill);
+  transition: width var(--orvain-motion-duration-slower) var(--ai-ease), margin var(--orvain-motion-duration-slower) var(--ai-ease), opacity var(--orvain-motion-duration-slow) var(--ai-ease);
+}
+.open .media {
+  width: 0;
+  margin-inline-end: calc(var(--lg) * -1);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .media { transition: none; }
+}

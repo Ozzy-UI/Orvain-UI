@@ -1,0 +1,80 @@
+/* ToastChip: the chip-sized Toast. One small pill that says what just happened, with an optional tick or
+   glyph, an optional picture (an icon tile, a face), one or two quiet actions (Undo) and no dismiss. It is a
+   plain piece: the block that renders it places it (inline, at the foot of a card, under a bell) and decides
+   when it leaves. Hooks for the block's own surface: --toast-chip-bg, --toast-chip-ink, --toast-chip-muted
+   and --toast-chip-shadow. */
+.chip {
+  --tc-bg: var(--toast-chip-bg, var(--orvain-color-surface-inverse));
+  --tc-ink: var(--toast-chip-ink, var(--orvain-color-content-inverted));
+  --tc-muted: var(--toast-chip-muted, color-mix(in srgb, var(--tc-ink) 66%, transparent));
+  --tc-shadow: var(--toast-chip-shadow, var(--orvain-shadow-default));
+  --tc-h: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  --tc-pad: calc(var(--orvain-global-spacing-1) * 1px);
+  --tc-side: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --tc-start: var(--tc-side);
+  --tc-end: var(--tc-side);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  box-sizing: border-box;
+  min-height: var(--tc-h);
+  padding: var(--tc-pad) var(--tc-end) var(--tc-pad) var(--tc-start);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-tight) var(--orvain-typography-font-family-primary);
+  white-space: nowrap;
+  animation: orvain-toast-chip-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
+}
+/* A block that places the chip sets its own max-width; this one has no weight so any block class wins. */
+:where(.chip) { max-width: 100%; }
+/* sm (default) is 36px tall. md: the 40px chip (a calendar, a marketing stage, a chip with a picture). */
+.md {
+  --tc-h: calc(var(--orvain-global-spacing-10) * 1px);
+  --tc-pad: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --tc-side: calc(var(--orvain-global-spacing-4) * 1px);
+}
+/* A tick or a glyph sits a little closer to the edge; a picture sits concentric with it. */
+.hasMark { --tc-start: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.hasLeading { --tc-start: var(--tc-pad); }
+/* The action is a 28px button: it sits concentric with the pill's end. */
+.hasAction { --tc-end: var(--tc-pad); }
+
+/* ink (default): the inverse pill, black in light and white in dark, like the toasts inside the list cards. */
+.ink, .surface { background: var(--tc-bg); color: var(--tc-ink); box-shadow: var(--tc-shadow); }
+
+/* surface: the raised chip in the card colour (primary ink), for a chip that drops over a page or a bar. */
+.surface {
+  --tc-bg: var(--toast-chip-bg, var(--orvain-color-surface-light));
+  --tc-ink: var(--toast-chip-ink, var(--orvain-color-content-primary));
+  --tc-muted: var(--toast-chip-muted, var(--orvain-color-content-muted-on-fill));
+  --tc-shadow: var(--toast-chip-shadow, var(--orvain-shadow-lift));
+}
+/* glass: the frosted chip over a photo or a busy stage. The face (fill, blur, edge, ink) is the Card's glass
+   look, so the chip paints none of its own. */
+.glass {
+  composes: variant-glass from '../../../Card/Card.module.css';
+  --tc-muted: var(--toast-chip-muted, var(--orvain-color-content-secondary));
+}
+
+.mark { flex-shrink: 0; display: inline-flex; }
+.mark svg { display: block; }
+/* The tick is a Status Icon (done) in the success green, 16px (20px at md). */
+.chip .mark .tick { --si-size: calc(var(--orvain-global-spacing-4) * 1px); color: var(--orvain-color-success-content-check); }
+.chip.md .mark .tick { --si-size: calc(var(--orvain-global-spacing-5) * 1px); }
+.leading { flex-shrink: 0; display: inline-flex; }
+
+.text { display: flex; flex-direction: column; min-width: 0; }
+.title, .desc { overflow: hidden; text-overflow: ellipsis; }
+/* With a second line the first one is the heading. */
+.twoLine .title { font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.desc { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--tc-muted); }
+.actions { display: inline-flex; flex-shrink: 0; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+
+/* It rises in (the independent `translate`, so a block may still centre it with its own transform) and fades on
+   its way out (`leaving`). */
+.leaving { pointer-events: none; animation: orvain-toast-chip-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) both; }
+@keyframes orvain-toast-chip-in { from { opacity: 0; translate: 0 var(--orvain-motion-enter-offset); } }
+@keyframes orvain-toast-chip-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chip, .leaving { animation: none; }
+  .leaving { opacity: 0; }
+}

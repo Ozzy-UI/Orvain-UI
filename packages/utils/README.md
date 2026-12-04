@@ -1,5 +1,9 @@
 # @orvain/utils
 
+[Orvain UI](https://orvain.dev) is the React and Vue design system your AI coding tools can read, with a matching Figma library and a hosted MCP server.
+
+[Website](https://orvain.dev) · [Docs](https://orvain.dev/docs) · [Components](https://orvain.dev/docs/components) · [MCP server](https://orvain.dev/docs/mcp) · [GitHub](https://github.com/Ozzy-UI/Orvain-UI)
+
 Small shared helpers and types used across the Orvain Design System packages.
 
 > Commercial software. See [LICENSE](./LICENSE) — use is governed by your
@@ -30,7 +34,7 @@ import { clamp, cx, omit, typedEntries, generateId, announce, trapFocus } from '
 | `typedEntries` | `(obj) => [keyof T, T[keyof T]][]` | `Object.entries` with inferred keys |
 | `generateId` | `(prefix?) => string` | module-scoped counter — see *Caveats* |
 | `getFocusableElements` | `(container) => HTMLElement[]` | |
-| `trapFocus` | `(container) => cleanup` | cycles Tab within `container` |
+| `trapFocus` | `(container) => cleanup` | cycles Tab / Shift+Tab within `container`; not needed for a `<dialog>` opened with `showModal()` |
 | `announce` | `(message, politeness?) => void` | writes to a shared `aria-live` region |
 | `Size`, `Variant`, `Intent`, `ColorScheme` | type aliases | shared prop vocabularies |
 

@@ -39,7 +39,7 @@
     },
     "shadow": {
       "rest": { "value": "0 2px 2px 0 rgba(7,7,7,0.08)", "type": "shadow", "description": "Figma Overlays/Soft DROP_SHADOW offset(0,2) blur 2 — type 01 only" },
-      "focus": { "value": "0 0 0 2px #ffffff, 0 0 0 4px rgba(7,7,7,0.2)", "type": "shadow", "description": "Figma focus ring — white gap + Neutrals/Border/Focused ring" }
+      "focus": { "value": "{shadow.focus}", "type": "shadow", "description": "Figma focus ring — white gap + Neutrals/Border/Focused ring" }
     },
     "typography": {
       "titleSize": { "value": "16", "type": "dimension", "description": "Figma TypeScale/H6/Size" },

@@ -1,0 +1,101 @@
+/* ============================================================
+   SelectionCard — the selectable-card shell.
+   Not a component: CheckboxCard and RadioCard import this sheet next to
+   their own (CheckboxCard.module.css, RadioCard.module.css) and put both
+   classes on every element
+   (`clsx(base.root, styles.root)`), so this sheet always loads before
+   it. This sheet holds the shell (surface, border, padding, radius,
+   the content column and the media slot); the card's own sheet holds
+   its states and the control. Geometry comes from checkbox-card.* tokens.
+   ============================================================ */
+
+.root {
+  --cmp-radius: var(--orvain-checkbox-card-radius); /* --sm; curvedRadius=Yes → --lg */
+  --cmp-gap:    var(--orvain-checkbox-card-gap);    /* content ↔ control */
+
+  /* ─── Colour (default state) ─── */
+  --cmp-bg:     var(--orvain-color-surface-light);  /* neutrals/surface/clear */
+  --cmp-border: var(--orvain-color-border-default); /* neutrals/border/default */
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cmp-gap);
+  width: var(--orvain-checkbox-card-width);
+  max-width: 100%;
+  /* Figma's stroke sits inside the padding (content at x/y = padding). */
+  padding: calc(var(--orvain-checkbox-card-padding) - var(--orvain-checkbox-card-border-width));
+  position: relative; /* the containing block the control's input covers */
+  background: var(--cmp-bg);
+  border: var(--orvain-checkbox-card-border-width) solid var(--cmp-border);
+  border-radius: var(--cmp-radius);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* ── Curved radius axis ────────────────────────────────────────
+   Figma "Curved Radius=Yes" — corner radius bumps to --lg. */
+.root[data-curved='true'] {
+  --cmp-radius: var(--orvain-checkbox-card-radius-curved);
+}
+
+/* ── Interactive root ── */
+.root[data-interactive='true'] {
+  cursor: pointer;
+  user-select: none;
+  isolation: isolate;
+}
+
+/* The card gives a little while pressed and settles back on release. */
+.root[data-interactive='true']:active {
+  scale: var(--orvain-motion-press-scale);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-interactive='true']:active {
+    scale: none;
+  }
+}
+
+/* ── Content column (text + optional media) ──────────────────── */
+.content {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--orvain-checkbox-card-content-gap);
+  align-self: stretch;
+}
+
+/* Avatars + Logos centre-align the media block with the text column. */
+.root[data-type='avatars'] .content,
+.root[data-type='logos']   .content {
+  align-items: center;
+}
+
+.media {
+  flex-shrink: 0;
+  display: inline-flex;
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root[data-type='avatars'] .media {
+  width: var(--orvain-checkbox-card-avatar-size);
+  height: var(--orvain-checkbox-card-avatar-size);
+}
+
+.text {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--orvain-checkbox-card-stack-gap);
+}

@@ -19,6 +19,9 @@ export interface UseOverlayOpenOptions {
  * while already closed is dropped, so one gesture (a press outside, then
  * focus leaving) is reported once.
  *
+ * The third entry, `open()`, shows an uncontrolled overlay and returns
+ * whether it was closed; it reports nothing, so the caller tells its parent.
+ *
  * Declare `open` with `default: undefined`, or Vue reads an absent Boolean
  * prop as `false` and the overlay is always controlled.
  */
@@ -27,7 +30,11 @@ export function useOverlayOpen({
   defaultOpen = false,
   onOpenChange,
   name,
-}: UseOverlayOpenOptions): [WritableComputedRef<boolean> | ComputedRef<boolean>, (reason: OverlayCloseReason) => void] {
+}: UseOverlayOpenOptions): [
+  WritableComputedRef<boolean> | ComputedRef<boolean>,
+  (reason: OverlayCloseReason) => void,
+  () => boolean,
+] {
   const [isOpen, setOpen] = useControllableState<boolean>({
     value: open,
     defaultValue: defaultOpen,
@@ -38,5 +45,12 @@ export function useOverlayOpen({
     setOpen(false);
     onOpenChange(false, { reason });
   };
-  return [isOpen, close];
+  // Shows an uncontrolled overlay (e.g. on a keyboard shortcut); returns whether
+  // it was closed. Reports nothing: the caller tells its parent.
+  const show = () => {
+    if (isOpen.value) return false;
+    setOpen(true);
+    return true;
+  };
+  return [isOpen, close, show];
 }

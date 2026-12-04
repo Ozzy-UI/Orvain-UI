@@ -1,0 +1,111 @@
+/* ============================================================
+   ColorStopHandle: a handle filled with a colour that marks one stop
+   on a gradient. Only the button: the block that holds it places it
+   (position and offsets through `style` or its own class) and keeps
+   its own drag and key logic.
+
+   Built on the ColorSlider thumb: a disc filled with the stop colour,
+   a white ring that stays white in both themes, a quiet hairline so the
+   ring reads on a white card, and the light shadow.
+
+   Shapes: `circle` (stop bars, gradient canvases) and `pin` (a rounded
+   square under a track, with a point that reaches up to the track).
+   Sizes: `sm` 20px, `md` 24px.
+
+   States: hover darkens the hairline; selected adds an ink ring and a
+   surface halo (so it reads on any colour); disabled washes the fill
+   out; focus is the standard blue outline, :focus-visible only.
+
+   The fill comes from `--color-stop-handle-fill`, set inline by the
+   component from its `color` prop.
+   ============================================================ */
+
+.root {
+  --csh-size: calc(var(--orvain-global-spacing-6) * 1px);
+  --csh-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --csh-ring: var(--orvain-color-content-on-dark); /* the white ring stays white in both themes */
+  --csh-edge: var(--orvain-color-border-muted-strong);
+  --csh-fill: var(--color-stop-handle-fill, var(--orvain-color-brand-surface-base));
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: var(--csh-size);
+  block-size: var(--csh-size);
+  margin: 0;
+  padding: 0;
+  border: calc(var(--orvain-border-width-md) * 1px) solid var(--csh-ring);
+  border-radius: var(--csh-radius);
+  background: var(--csh-fill);
+  box-shadow:
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--csh-edge),
+    var(--orvain-shadow-light);
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.sizeSm { --csh-size: calc(var(--orvain-global-spacing-5) * 1px); }
+.sizeMd { --csh-size: calc(var(--orvain-global-spacing-6) * 1px); }
+
+.shapeCircle { --csh-radius: calc(var(--orvain-border-radius-full) * 1px); }
+
+/* Pin: a rounded square with a point on top that reaches up to the track. */
+.shapePin { --csh-radius: calc(var(--orvain-border-radius-tag) * 1px); }
+.shapePin::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-md)) * -1px);
+  inset-inline-start: 50%;
+  box-sizing: border-box;
+  inline-size: calc(var(--orvain-global-spacing-2) * 1px);
+  block-size: calc(var(--orvain-global-spacing-2) * 1px);
+  margin-inline-start: calc(var(--orvain-global-spacing-1) * -1px);
+  /* A square turned 45deg with two white edges: it points straight up, so it
+     needs no mirroring right to left (physical sides on purpose). */
+  border-top: calc(var(--orvain-border-width-md) * 1px) solid var(--csh-ring);
+  border-left: calc(var(--orvain-border-width-md) * 1px) solid var(--csh-ring);
+  border-top-left-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--csh-fill);
+  transform: rotate(45deg);
+}
+
+.root:hover:not(:disabled) {
+  --csh-edge: var(--orvain-color-border-control);
+}
+
+.root:active:not(:disabled) { cursor: grabbing; }
+
+/* Selected: an ink ring outside the white one, then a surface halo so the
+   ring still reads where the handle sits on a dark or busy colour. */
+.selected {
+  box-shadow:
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary),
+    0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-surface-light),
+    var(--orvain-shadow-light);
+}
+
+.root:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: calc(var(--orvain-border-width-md) * 1px);
+}
+.selected:focus-visible {
+  outline-offset: calc((var(--orvain-border-width-md) + var(--orvain-border-width-lg)) * 1px); /* clears the selected ring */
+}
+
+/* Disabled (last, so it wins): the fill washes out, no shadow, no grab. */
+.root:disabled,
+.root[aria-disabled='true'] {
+  --csh-fill: color-mix(in srgb, var(--color-stop-handle-fill, var(--orvain-color-brand-surface-base)) 40%, var(--orvain-color-surface-disabled));
+  --csh-edge: var(--orvain-color-border-disabled);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--csh-edge);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root { transition: none; }
+}

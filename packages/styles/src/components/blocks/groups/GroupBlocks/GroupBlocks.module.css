@@ -1,0 +1,1348 @@
+/* ============================================================
+   GroupBlocks: the nine Button group blocks (Button group refined, split
+   and toggles; Field group refined, follows and period; Billing panel
+   refined, plan and next invoice). One language: a white block card with
+   no outer stroke, inner surfaces on a quiet grey fill, neutral buttons
+   with the neutral ring (2px gap + 2px ink), connected groups with one
+   border and round outer corners only, separated pills 8px apart, the
+   approved field (44px, radius 12, neutral field ring, edge segments that
+   fill flush) and the popover card from the dropdown blocks. Hover only
+   tints; nothing lifts. Colour only through semantic tokens, aliased once
+   on the root (the dropdown blocks' --dd-* aliases come with the root).
+   ============================================================ */
+
+.root.root {
+  /* the block is as tall as its card: the dropdown root's stage height only sizes its sheet */
+  min-height: 0;
+}
+
+.root {
+  --g-nb: var(--dd-card);
+  --g-nb-h: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 4%);
+  --g-nb-p: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 8%);
+  --g-nb-on: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 8%);
+  --g-track: var(--orvain-color-surface-muted);
+  --g-fill: var(--dd-lane);
+  --g-fill-h: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 6%);
+  --g-sel: color-mix(in srgb, var(--dd-acc) 8%, transparent);
+  --g-sel-h: color-mix(in srgb, var(--dd-acc) 12%, transparent);
+  --g-today: var(--orvain-color-brand-border-focused);
+  --g-btn-p: color-mix(in srgb, var(--dd-btn), var(--orvain-color-content-primary) 18%);
+  --g-warn: var(--orvain-color-warning-border-focused);
+  --g-violet-ink: color-mix(in srgb, var(--dd-sq-violet) 78%, var(--dd-t-ink));
+  display: block;
+  padding-block: calc(var(--orvain-global-spacing-1) * 1px) 0;
+}
+
+.stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  min-width: 0;
+}
+
+/* ── the card ─────────────────────────────────────────────── */
+.shell {
+  container: gcard / inline-size;
+  position: relative;
+  width: 100%;
+  max-width: var(--g-w, 560px);
+  min-width: 0;
+  background: var(--dd-card);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  box-shadow: var(--dd-card-sh);
+  color: var(--dd-t-ink);
+  font-family: var(--dd-font);
+}
+
+.hd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px) 0;
+}
+.hdText {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.bd {
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  min-width: 0;
+}
+.bdTop {
+  padding-top: calc(var(--orvain-global-spacing-5) * 1px);
+}
+.bdFlush {
+  gap: 0;
+}
+.ft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+.ftL {
+  flex: 1 1 180px;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+.ftL b {
+  color: var(--dd-t-ink);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+.ftA {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+@container gcard (max-width: 560px) {
+  .hd {
+    padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) 0;
+  }
+  .bd {
+    padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  }
+  .ft {
+    padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  }
+}
+@container gcard (max-width: 420px) {
+  .ftA {
+    width: 100%;
+    margin-left: 0;
+  }
+  .ftA > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ftA > .ink {
+    flex: 2 1 auto;
+  }
+}
+
+/* icon square: flat hue, white glyph */
+.sq {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  display: grid;
+  place-items: center;
+  color: var(--dd-on-solid);
+  background: var(--dd-sq-ink);
+  flex-shrink: 0;
+}
+.sq::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--dd-on-solid) 20%, transparent);
+}
+.sq svg {
+  width: 18px;
+  height: 18px;
+}
+.sqBlue {
+  background: var(--dd-sq-blue);
+}
+.sqViolet {
+  background: var(--dd-sq-violet);
+}
+.sqGreen {
+  background: var(--dd-sq-green);
+}
+.sqSm {
+  width: 20px;
+  height: 20px;
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px);
+}
+.sqSm svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ic {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.tn {
+  font-variant-numeric: tabular-nums;
+}
+
+.swap {
+  animation: labIn var(--orvain-motion-duration-slow) var(--dd-ease);
+}
+@keyframes labIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* ── connected group: the shared ButtonGroup (bordered), in this block's colours ── */
+.bg {
+  --button-group-fill: var(--g-nb);
+  --button-group-line: var(--dd-line-2);
+  --button-group-line-on: var(--dd-line-3);
+  --button-group-ink: var(--dd-t-ink2);
+  --button-group-ink-on: var(--dd-t-ink);
+  --button-group-ink-off: var(--dd-t-faint);
+  --button-group-hover: var(--g-nb-h);
+  --button-group-press: var(--g-nb-p);
+  --button-group-on: var(--g-nb-on);
+  --button-group-font: 600 calc(var(--orvain-typography-font-size-sm) * 1px)/1 var(--dd-font);
+}
+
+/* ── Button group · Refined ── */
+.cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+.capBig {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.capSub {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  font-variant-numeric: tabular-nums;
+}
+.showRow {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  margin-top: calc(var(--orvain-global-spacing-1) * 1px);
+  padding-top: calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+.state {
+  margin: 0;
+  min-height: 19px;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+  font-variant-numeric: tabular-nums;
+}
+.state b {
+  color: var(--dd-t-ink2);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+/* ── toolbar + split button ── */
+.tb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.tb .sp {
+  flex: 1 1 auto;
+}
+/* the split button: the shared ButtonGroup (split), on the block's button fill */
+.split {
+  --button-group-line: transparent;
+  --button-group-fill: var(--dd-btn);
+  --button-group-ink: var(--dd-btn-ink);
+  --button-group-ink-on: var(--dd-btn-ink);
+  --button-group-hover: var(--dd-btn-h);
+  --button-group-on: var(--dd-btn-h);
+  --button-group-press: var(--g-btn-p);
+  --button-group-font: 650 calc(var(--orvain-typography-font-size-sm) * 1px)/1 var(--dd-font);
+  --button-group-tracking: normal;
+  --button-group-pad-x: calc(var(--orvain-global-spacing-3) * 1px);
+  --button-group-divider: color-mix(in srgb, var(--dd-btn-ink) 22%, transparent);
+  --button-group-divider-inset: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.split .chev {
+  transition: transform var(--orvain-motion-duration-slow) var(--dd-spring);
+}
+.split [aria-expanded='true'] .chev {
+  transform: rotate(180deg);
+}
+.mi {
+  display: inline-flex;
+}
+
+/* mini calendar: one quiet surface, hairline hours, tinted events with an accent bar */
+.calw {
+  position: relative;
+  min-width: 0;
+}
+.cal {
+  --hh: 56px;
+  --gut: 50px;
+  --n: 3;
+  display: grid;
+  grid-template-columns: var(--gut) repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: auto calc(var(--hh) * 4);
+  row-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding-bottom: calc(var(--orvain-global-spacing-2) * 1px);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.calIn {
+  animation: fade var(--orvain-motion-duration-base) var(--dd-ease);
+}
+.calOld {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+  animation: fadeout var(--orvain-motion-duration-exit) var(--dd-ease) forwards;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fadeout {
+  to {
+    opacity: 0;
+  }
+}
+.dh {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--dd-t-muted);
+}
+.dh b {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
+  letter-spacing: -0.2px;
+  color: var(--dd-t-ink);
+}
+.dhWe b {
+  color: var(--dd-t-ink2);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+.dhToday {
+  color: var(--dd-acc-ink);
+}
+.dhToday b {
+  background: var(--g-today);
+  color: var(--dd-on-solid);
+}
+.calDay .dh {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding-left: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.hrs {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+}
+.hrs span {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
+  color: var(--dd-t-muted);
+  white-space: nowrap;
+}
+.wk {
+  grid-row: 2;
+  background: var(--dd-wash);
+}
+.lines {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  position: relative;
+  pointer-events: none;
+}
+.lines i {
+  position: absolute;
+  left: -6px;
+  right: 0;
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+.lines i.half {
+  left: 0;
+  border-top-style: dashed;
+  opacity: 0.55;
+}
+.col {
+  grid-row: 2;
+  position: relative;
+  min-width: 0;
+  border-left: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+
+.col > .ev {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  width: auto;
+  top: calc(var(--hh) * var(--s) / 60 + 1px);
+  height: calc(var(--hh) * var(--d) / 60 - 2px);
+  min-height: 18px;
+  z-index: var(--orvain-z-index-raised);
+}
+.col > .ev:focus-visible {
+  z-index: calc(var(--orvain-z-index-raised) + 2);
+}
+.evNew {
+  animation: evIn var(--orvain-motion-duration-slow) var(--dd-ease) both;
+}
+@keyframes evIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.now {
+  position: absolute;
+  left: -1px;
+  right: 0;
+  top: calc(var(--hh) * var(--s) / 60);
+  height: 1.5px;
+  margin-top: calc(var(--orvain-global-spacing-px) * -1px);
+  background: var(--g-today);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  pointer-events: none;
+}
+.now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: calc(var(--orvain-global-spacing-1) * -1px);
+  border-radius: 50%;
+  background: var(--g-today);
+}
+
+/* month */
+.calMonth {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto;
+  row-gap: 0;
+  padding-bottom: 0;
+}
+.moH {
+  padding-bottom: calc(var(--orvain-global-spacing-2) * 1px);
+  text-align: center;
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--dd-t-muted);
+}
+.moD {
+  height: 38px;
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding-top: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+}
+.moWe {
+  background: var(--dd-wash);
+}
+.moD b {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
+  color: var(--dd-t-ink);
+}
+.moWe b {
+  color: var(--dd-t-ink2);
+}
+.moOut b {
+  color: var(--dd-t-faint);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+.moToday b {
+  background: var(--g-today);
+  color: var(--dd-on-solid);
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+.dots {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  height: 5px;
+}
+.dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dd-acc);
+}
+.dots i.g {
+  background: var(--dd-ok);
+}
+.dots i.v {
+  background: var(--dd-sq-violet);
+}
+.dots i.n {
+  background: var(--dd-t-faint);
+}
+
+@container gcard (max-width: 600px) {
+  .calWeek .evp {
+    display: none;
+  }
+  .calWeek .evAv .et {
+    padding-right: 0;
+  }
+}
+/* the week drops Saturday on a phone */
+@container gcard (max-width: 380px) {
+  .cal {
+    --gut: 40px;
+    --hh: 52px;
+  }
+  .hrs span {
+    right: 6px;
+    font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  }
+  .calWeek {
+    --n: 2;
+  }
+  .calWeek .d2 {
+    display: none;
+  }
+  .ev {
+    padding-inline: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  }
+}
+
+/* ── formatting toggles ── */
+.fmt {
+  min-height: 128px;
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--g-fill);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.fmt p {
+  margin: 0;
+  font: var(--orvain-typography-font-weight-regular) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-relaxed) var(--dd-font);
+  color: var(--dd-t-ink);
+  transition: font-size var(--orvain-motion-duration-slow) var(--dd-ease);
+  overflow-wrap: anywhere;
+}
+.hl {
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: var(--dd-wash-3);
+  padding: calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.fB .hl {
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+.fI .hl {
+  font-style: italic;
+}
+.fU .hl {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fS .hl {
+  text-decoration: line-through;
+}
+.fU.fS .hl {
+  text-decoration: underline line-through;
+}
+.aC p {
+  text-align: center;
+}
+.aR p {
+  text-align: right;
+}
+.zS p {
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+}
+.zL p {
+  font-size: calc(var(--orvain-typography-font-size-lg) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+}
+
+/* ── fields: the approved language ── */
+.fld {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+}
+.fTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  position: relative;
+  min-height: 22px;
+}
+.fLab {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
+  letter-spacing: -0.1px;
+  color: var(--dd-t-ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.fAxis {
+  margin-left: auto;
+}
+/* on the lifted card the neutral chip fill is no lighter than the card itself, so the chip takes the one above it */
+.root .fAxis {
+  background: var(--orvain-color-surface-chip);
+}
+.sec {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.sec + .sec {
+  margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding-top: calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+
+.pre {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* the currency symbol sits in Input's leading glyph slot, which sizes to it */
+.amtIn [data-field-box] > span:has(> .pre) {
+  width: auto;
+  height: auto;
+}
+
+/* an Input segment button, on FlatButton: Input draws the divider and clips it to the field's radius */
+.seg.seg[data-size] {
+  --btn-height: auto;
+  --btn-radius: 0px;
+  --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --btn-border-width: 0px;
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--dd-wash-2);
+  --btn-bg-pressed: var(--dd-wash-3);
+  --btn-text: var(--dd-t-ink);
+  --btn-focus-shadow: var(--orvain-shadow-focus-inside);
+  align-self: stretch;
+  margin: 0;
+  overflow: visible;
+  font-family: var(--dd-font);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-normal);
+  letter-spacing: -0.1px;
+  flex-shrink: 0;
+  min-width: 0;
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast);
+}
+.seg > span > span {
+  display: contents;
+}
+.seg[aria-expanded='true'] {
+  background-color: var(--dd-wash-2);
+}
+.seg.seg[data-size]:focus-visible {
+  background-color: var(--dd-wash-2);
+  color: var(--btn-text);
+  box-shadow: var(--btn-focus-shadow);
+}
+.seg.seg[data-size]:focus-visible:active {
+  background-color: var(--dd-wash-3);
+}
+.seg + .seg {
+  border-left: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-text-field-color-border);
+}
+.segIcon.segIcon[data-size] {
+  --btn-h-padding: 0px;
+  --btn-text: var(--dd-t-muted);
+  width: 44px;
+  justify-content: center;
+}
+.segIcon.segIcon[data-size]:hover,
+.segIcon.segIcon[data-size]:focus-visible {
+  --btn-text: var(--dd-t-ink);
+}
+.segIcon svg {
+  width: 16px;
+  height: 16px;
+}
+.segChev {
+  width: 14px;
+  height: 14px;
+  color: var(--dd-t-muted);
+  transition: transform var(--orvain-motion-duration-slow) var(--dd-spring);
+}
+.seg[aria-expanded='true'] .segChev {
+  transform: rotate(180deg);
+  color: var(--dd-t-ink);
+}
+.okIcon {
+  display: inline-flex;
+  color: var(--dd-ok-ink);
+  animation: pop var(--orvain-motion-duration-slower) var(--dd-spring) both;
+}
+.flag {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.shortL {
+  display: none;
+}
+.fmErr {
+  color: var(--dd-err-ink);
+}
+.fmOk {
+  color: var(--dd-ok-ink);
+}
+.fmIn {
+  animation: tin var(--orvain-motion-duration-base) var(--dd-ease) both;
+}
+@keyframes tin {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@container gcard (max-width: 440px) {
+  .longL {
+    display: none;
+  }
+  .shortL {
+    display: inline;
+  }
+  .segL .flag {
+    display: none;
+  }
+  .seg {
+    padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px);
+  }
+}
+
+/* separated: its own neutral button, same height and radius as the field */
+.fsep {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  align-items: stretch;
+}
+.fsep > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.sbtn.sbtn[data-size] {
+  --btn-height: 44px;
+  --btn-h-padding: 0px;
+  --btn-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --btn-border: var(--dd-line-2);
+  --btn-border-hover: var(--dd-line-3);
+  --btn-border-pressed: var(--dd-line-3);
+  --btn-bg: var(--g-nb);
+  --btn-bg-hover: var(--g-nb-h);
+  --btn-bg-pressed: var(--g-nb-h);
+  --btn-text: var(--dd-t-ink2);
+  --btn-focus-shadow: var(--orvain-shadow-focus);
+  width: 44px;
+  flex-shrink: 0;
+  overflow: visible;
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast),
+    border-color var(--orvain-motion-duration-fast);
+}
+.sbtn > span > span {
+  display: contents;
+}
+.sbtn.sbtn[data-size]:hover,
+.sbtn.sbtn[data-size][aria-expanded='true'] {
+  --btn-text: var(--dd-t-ink);
+  background-color: var(--g-nb-h);
+  border-color: var(--dd-line-3);
+}
+.sbtn.sbtn[data-size]:focus-visible {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  box-shadow: var(--btn-focus-shadow);
+}
+.sbtn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ink button inside the field, on FlatButton: 36px, radius 8 = 12 - 4 inset */
+.ib.ib[data-size] {
+  --btn-height: 36px;
+  --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --btn-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --btn-border-width: 0px;
+  --btn-bg: var(--dd-btn);
+  --btn-bg-hover: var(--dd-btn-h);
+  --btn-bg-pressed: var(--g-btn-p);
+  --btn-text: var(--dd-btn-ink);
+  --btn-focus-shadow: var(--orvain-shadow-focus);
+  padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px);
+  overflow: visible;
+  flex-shrink: 0;
+  font-family: var(--dd-font);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: normal;
+  letter-spacing: -0.1px;
+  animation: ibin var(--orvain-motion-duration-base) var(--dd-ease) both;
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast),
+    transform var(--orvain-motion-duration-fast);
+}
+.ib > span > span {
+  display: contents;
+}
+.ib:active {
+  transform: scale(0.97);
+}
+.ib.ib[data-size]:focus-visible {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  box-shadow: var(--btn-focus-shadow);
+}
+.ib.ib[data-size]:focus-visible:hover {
+  background-color: var(--btn-bg-hover);
+}
+.ib.ib[data-size]:focus-visible:active {
+  background-color: var(--btn-bg-pressed);
+}
+.ib.ib[aria-disabled='true'] {
+  --btn-bg: var(--dd-chip);
+  --btn-bg-hover: var(--dd-chip);
+  --btn-bg-pressed: var(--dd-chip);
+  --btn-text: var(--dd-t-muted);
+  cursor: default;
+  transform: none;
+}
+.ibGhost.ibGhost[data-size] {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--dd-wash-2);
+  --btn-bg-pressed: var(--dd-wash-2);
+  --btn-text: var(--dd-t-ink2);
+}
+.ibGhost.ibGhost[data-size]:hover {
+  --btn-text: var(--dd-t-ink);
+}
+.ibSave {
+  margin-right: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+@keyframes ibin {
+  from {
+    opacity: 0;
+    transform: translateX(6px) scale(0.96);
+  }
+}
+
+/* the period capsule sits at the end of a field and never shrinks */
+.fcapHost {
+  flex-shrink: 0;
+  margin: 0 calc(var(--orvain-global-spacing-px) * 1px) 0 0;
+}
+
+/* the long and the short label of a capsule item: the short one on a narrow card */
+.lg {
+  display: inline;
+}
+.sh {
+  display: none;
+}
+@container gcard (max-width: 440px) {
+  .lg {
+    display: none;
+  }
+  .sh {
+    display: inline;
+  }
+}
+
+/* the popover hangs from the end of a field */
+@container dd (min-width: 561px) {
+  .panEnd.panEnd {
+    left: auto;
+    right: 0;
+    transform-origin: calc(100% - 28px) 0;
+  }
+}
+.opt3.opt3 {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.code {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* MenuPanel rows are DropdownMenuItem (compact, bare over the sliding highlight): these hooks keep the menu's colours. */
+.mrow.mrow {
+  --cmp-label: var(--dd-t-ink);
+  --cmp-leading: var(--dd-t-muted);
+  --cmp-check: var(--dd-acc);
+  --cmp-sublabel: var(--dd-t-muted);
+}
+.mrow.mrowFace {
+  --cmp-leading-size: auto;
+}
+.mrow.danger {
+  --cmp-label: var(--dd-err-ink);
+  --cmp-leading: var(--dd-err-ink);
+}
+[role='separator'].sep {
+  height: 1px;
+  background: var(--dd-line);
+  margin: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* a tooltip that says "Copied" */
+.flash {
+  position: absolute;
+  z-index: var(--orvain-z-index-tooltip);
+  right: 8px;
+  bottom: calc(100% + 6px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--orvain-color-surface-inverse);
+  color: var(--orvain-color-content-inverted);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  pointer-events: none;
+  animation: labIn var(--orvain-motion-duration-base) var(--dd-ease);
+}
+.flash svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── billing ── */
+.swr {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  min-width: 0;
+}
+.swrTop {
+  padding-top: calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+.swr .tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.swr .tx b {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--dd-font);
+  letter-spacing: -0.1px;
+  overflow-wrap: anywhere;
+}
+.swr .tx span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  padding-top: calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+.whoK {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  flex: 1 1 auto;
+}
+.whoP {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-width: 0;
+}
+.whoP b {
+  display: block;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
+  overflow-wrap: anywhere;
+}
+.whoE {
+  display: block;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+}
+.whoT {
+  min-width: 0;
+}
+
+/* plan rows (the approved plan selector) */
+.billing {
+  display: flex;
+  align-items: center;
+}
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.rc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--g-fill);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  user-select: none;
+  transition:
+    background-color var(--orvain-motion-duration-exit),
+    box-shadow var(--orvain-motion-duration-exit),
+    transform var(--orvain-motion-duration-fast);
+}
+.rc:hover {
+  background: var(--g-fill-h);
+}
+.rc[aria-checked='true'] {
+  background: var(--g-sel);
+}
+.rc[aria-checked='true']:hover {
+  background: var(--g-sel-h);
+}
+.rc:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus);
+}
+.rc:active {
+  transform: scale(0.992);
+}
+/* the row radio is the Radio component (decorative, size 18, brand); no look rules here */
+.rcB {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.rcT {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+}
+.lbl {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--dd-font);
+  letter-spacing: -0.15px;
+  overflow-wrap: anywhere;
+}
+.rcD {
+  font: var(--orvain-typography-font-weight-regular) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+.pr {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.prN {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-md) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.prN small {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  letter-spacing: 0;
+}
+@container gcard (max-width: 400px) {
+  .rcPl {
+    flex-wrap: wrap;
+  }
+  .rcPl .pr {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-left: calc(var(--orvain-global-spacing-8) * 1px);
+  }
+}
+
+/* the savings note of the billing capsule (Yearly -20%) */
+.sv {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-ok-ink);
+}
+
+/* receipt strip */
+.rcp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px);
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+.rcpItems {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.rcpRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  align-items: center;
+  min-width: 0;
+}
+.li {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: 26px;
+  max-width: 100%;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--dd-chip);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-ink2);
+  min-width: 0;
+}
+.li:not(:has(.sq)) {
+  padding-left: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.liIn {
+  animation: liIn var(--orvain-motion-duration-slow) var(--dd-spring);
+}
+@keyframes liIn {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.li .nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.li .p {
+  color: var(--dd-t-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--orvain-typography-font-weight-medium);
+  white-space: nowrap;
+}
+.plus {
+  color: var(--dd-t-faint);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+}
+.tot {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.totN {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.big {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-2xl) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
+  letter-spacing: -0.6px;
+  color: var(--dd-t-ink);
+}
+.big small {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  letter-spacing: 0;
+  margin-left: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.diff {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.diff b {
+  color: var(--dd-t-ink);
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+@container gcard (max-width: 560px) {
+  .rcp {
+    padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  }
+  .tot {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .totN {
+    align-items: flex-start;
+  }
+}
+
+/* next invoice */
+.inv {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--g-fill);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.invH {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+}
+.invH b {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+}
+.invH span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  font-variant-numeric: tabular-nums;
+}
+.invL {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-ink2);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.invL > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.invL > span:last-child {
+  white-space: nowrap;
+}
+.invMut {
+  color: var(--dd-t-muted);
+}
+.invT {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding-top: calc(var(--orvain-global-spacing-2-5) * 1px);
+  margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) dashed var(--dd-line-3);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+}
+.invT .big {
+  font-size: calc(var(--orvain-typography-font-size-xl) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio120);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.invN {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+.invN svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* A list or menu opened from a field becomes a bottom sheet in a narrow block (the dropdown stylesheet draws it).
+   The sheet and its scrim hang from the card (they are drawn inside it, see useSheetHost), not from the field that
+   opened them, so they follow the card at any width and never measure the window. The card keeps room for the sheet. */
+@container dd (max-width: 560px) {
+  .shell:has(.sheetPanel) {
+    min-height: var(--dd-stage);
+  }
+  .sheetPanel.sheetPanel {
+    max-height: calc(100% - 16px);
+  }
+  .sheetScrim.sheetScrim {
+    border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  }
+}

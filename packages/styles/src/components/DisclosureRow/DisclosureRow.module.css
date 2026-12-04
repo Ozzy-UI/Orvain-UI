@@ -1,0 +1,139 @@
+/*
+ * DisclosureRow: the button that opens and closes the content under it.
+ *
+ *   <button .root .size-* [.wash] [.muted] [.inline] [.flush] [.alignStart] [.justifyCenter] [.markStart] [data-open]>
+ *     [<span .mark/>] <span .leading/> <span .text><span .title/><span .description/></span>
+ *     <span .meta/> <span .trailing/> [<span .mark/>]
+ *   </button>
+ *
+ * Every size reads the token scale. Three hooks let a block fit the row to its card without
+ * a new size: --disclosure-row-pad-block, --disclosure-row-pad-inline, --disclosure-row-radius.
+ * Rules sit in :where() so a block can restyle a row without a specificity fight.
+ */
+
+:where(.root) {
+  --_dr-min: calc(var(--orvain-global-spacing-10) * 1px);
+  --_dr-pad-block: calc(var(--orvain-global-spacing-2) * 1px);
+  --_dr-pad-inline: calc(var(--orvain-global-spacing-3) * 1px);
+  --_dr-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --_dr-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  display: flex;
+  align-items: center;
+  gap: var(--_dr-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--_dr-min);
+  margin: 0;
+  padding: var(--disclosure-row-pad-block, var(--_dr-pad-block)) var(--disclosure-row-pad-inline, var(--_dr-pad-inline));
+  border: 0;
+  border-radius: var(--disclosure-row-radius, var(--_dr-radius));
+  background: none;
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* sizes */
+:where(.size-xs) {
+  --_dr-min: calc(var(--orvain-global-spacing-5) * 1px);
+  --_dr-pad-block: 0;
+  --_dr-pad-inline: 0;
+  --_dr-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --_dr-radius: calc(var(--orvain-border-radius-sm) * 1px);
+}
+:where(.size-sm) {
+  --_dr-min: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  --_dr-pad-block: calc(var(--orvain-global-spacing-1) * 1px);
+  --_dr-pad-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  --_dr-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --_dr-radius: calc(var(--orvain-border-radius-md) * 1px);
+}
+:where(.size-lg) {
+  --_dr-min: calc(var(--orvain-global-spacing-12) * 1px);
+  --_dr-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
+}
+:where(.size-xl) {
+  --_dr-min: calc(var(--orvain-global-spacing-16) * 1px);
+  --_dr-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
+  --_dr-pad-inline: calc(var(--orvain-global-spacing-4) * 1px);
+  --_dr-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+}
+
+/* layout options */
+:where(.inline) { display: inline-flex; inline-size: auto; max-inline-size: 100%; }
+:where(.flush) { --_dr-pad-inline: 0; }
+:where(.alignStart) { align-items: flex-start; }
+:where(.justifyCenter) { justify-content: center; }
+
+/* states */
+:where(.muted) { color: var(--orvain-color-content-secondary); }
+:where(.muted:hover, .muted[data-open]) { color: var(--orvain-color-content-primary); }
+:where(.wash:hover) { background-color: var(--orvain-color-overlay-light-x2); }
+:where(.wash:active) { background-color: var(--orvain-color-overlay-soft); }
+:where(.root:focus-visible) {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+:where(.root[aria-disabled='true']) { color: var(--orvain-color-content-disabled); cursor: not-allowed; }
+:where(.wash[aria-disabled='true']:hover, .wash[aria-disabled='true']:active) { background-color: transparent; }
+
+/* parts */
+:where(.leading, .trailing) { display: inline-flex; align-items: center; flex: none; }
+:where(.text) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+/* after the .text rule above: same weight, so the later one wins */
+:where(.justifyCenter .text, .inline .text) { flex: 0 1 auto; }
+:where(.title) { overflow-wrap: anywhere; }
+:where(.description) { overflow-wrap: anywhere; }
+:where(.meta) { flex: none; }
+.root[aria-disabled='true'] .description,
+.root[aria-disabled='true'] .meta { color: inherit; }
+
+/* the mark */
+:where(.mark) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--orvain-color-content-muted);
+  transition: color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+:where(.root:hover .mark, .root[data-open] .mark) { color: var(--orvain-color-content-primary); }
+:where(.root[aria-disabled='true'] .mark) { color: inherit; }
+:where(.chevron) { transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+:where(.root[data-open] .chevron) { transform: rotate(180deg); }
+:where(.markStart .chevron) { transform: rotate(-90deg); }
+:where([dir='rtl'] .markStart .chevron) { transform: rotate(90deg); }
+:where(.markStart[data-open] .chevron) { transform: none; }
+
+:where(.plusMinus) { display: grid; place-items: center; }
+:where(.plusMinus path:last-child) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-base);
+}
+:where(.root[data-open] .plusMinus path:last-child) { transform: scaleY(0); opacity: 0; }
+:where(.plusFilled) {
+  inline-size: calc(var(--orvain-global-spacing-6) * 1px);
+  block-size: calc(var(--orvain-global-spacing-6) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-inverse);
+  color: var(--orvain-color-content-inverted);
+}
+:where(.root:hover .plusFilled, .root[data-open] .plusFilled) { color: var(--orvain-color-content-inverted); }
+:where(.root[aria-disabled='true'] .plusFilled) { background: var(--orvain-color-surface-disabled); color: var(--orvain-color-content-disabled); }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.root, .mark, .chevron, .plusMinus path:last-child) { transition: none; }
+}

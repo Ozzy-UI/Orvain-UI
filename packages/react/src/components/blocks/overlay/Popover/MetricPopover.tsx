@@ -4,6 +4,8 @@ import type { ChartColor } from '@orvain/utils';
 import { PopoverMetricLabel } from '../../../PopoverMetricLabel';
 import { Popover, type PopoverProps } from './Popover';
 import { PopoverInfoFooter } from './popoverParts';
+import { enCommon, enNavigationMetricPopover } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/PopoverContent.module.css';
 
@@ -23,7 +25,7 @@ export interface MetricPopoverCell {
   detail?: ReactNode;
 }
 
-export interface MetricPopoverProps extends Omit<PopoverProps, 'children' | 'title'> {
+export interface MetricPopoverProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
   /** Optional title above the metric (Figma draws none, so it is off by
    *  default). When set it also names the dialog. */
   title?: ReactNode;
@@ -58,7 +60,7 @@ export const MetricPopover = forwardRef<HTMLDivElement, MetricPopoverProps>(
       cells = [],
       buttons = true,
       step,
-      dismissLabel = 'Close',
+      dismissLabel: dismissLabelProp,
       actionLabel,
       onAction,
       // Popover's defaults, spelled out so the wrapper documents them.
@@ -73,6 +75,8 @@ export const MetricPopover = forwardRef<HTMLDivElement, MetricPopoverProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enNavigationMetricPopover);
+    const dismissLabel = dismissLabelProp === undefined ? t('common.close') : dismissLabelProp;
     const uid = useId().replace(/:/g, '');
     const titleId = `ods-dp2-title-${uid}`;
     const hasTitle = title != null && title !== '';
@@ -86,7 +90,7 @@ export const MetricPopover = forwardRef<HTMLDivElement, MetricPopoverProps>(
       arrow={arrow}
       collision={collision}
       focusOnOpen={focusOnOpen}
-      aria-label={named || hasTitle ? undefined : 'Data details'}
+      aria-label={named || hasTitle ? undefined : t('navigation.metricPopover.label')}
       aria-labelledby={!named && hasTitle ? titleId : undefined}
       {...popoverProps}
       className={clsx(cp.panel, className)}

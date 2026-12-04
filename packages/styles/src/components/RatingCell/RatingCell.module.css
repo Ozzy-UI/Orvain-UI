@@ -1,0 +1,186 @@
+/* ============================================================
+   RatingCell — CSS Module
+   The one rating cell. Two shapes:
+   - tile (default): Figma "Rating Cell [1.0]" (5288:192), a 56 × 56 toggle
+     tile (Spacing/12 padding around a 32px solid glyph), Radius/10, raised.
+   - bar: Figma "Rating Bar Items [1.0]" (5288:271), one 64 × 36 cell of
+     "Rating Bar [1.0]" (RatingBar). Its 1px Neutrals/Border/Subtle stroke sits
+     inside the cell, so it is an inset box-shadow (no layout space); RatingBar
+     replaces it with its own row ring + dividers.
+   Content: a solid glyph, an outline glyph that fills on hover, an emoji or a
+   number.
+   ============================================================ */
+
+.root {
+  --rating-cell-on: var(--orvain-color-rating-star); /* rating.star (the one star, #E18206) — Star on */
+
+  appearance: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ── Shape: tile ─────────────────────────────────────────────── */
+.shapeTile {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px); /* Spacing/12 */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  /* Effect style Component/Light: Neutrals/Overlays/Soft 1px ring,
+     Neutrals/Overlays/Medium 0 2 3 -1, Neutrals/Overlays/Light x3 0 1 0. */
+  box-shadow: var(--orvain-shadow-ring), var(--orvain-shadow-hairline);
+  color: var(--orvain-color-surface-glyph-empty); /* rating.color.empty — off glyph */
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* Turning a tile on settles a little slower than a hover. */
+.shapeTile.active {
+  transition-duration: var(--orvain-motion-duration-base);
+}
+
+.shapeTile:active {
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* ── Shape: bar ──────────────────────────────────────────────── */
+.shapeBar {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-1) * 1px); /* Spacing/4 */
+  width: 64px; /* Sizing/64 */
+  min-height: 36px; /* Figma cell height (20 glyph + 2 × Spacing/8) */
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px); /* Spacing/8, Spacing/4 */
+  background: var(--orvain-color-surface-light, #ffffff); /* Neutrals/Surface/Clear */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle, #f1f1f3); /* Neutrals/Border/Subtle, Border/1 */
+  color: var(--orvain-color-content-faint); /* Neutrals/Content/Faint — outline glyph + hover glyph */
+  font: inherit;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.typeHeart {
+  --rating-cell-on: var(--orvain-color-error-border-focused); /* Constants/Error — Heart on */
+}
+
+/* On: the glyph takes the type colour. */
+.active {
+  color: var(--rating-cell-on);
+}
+
+/* Tile hover: Neutrals/Overlays/Light x2 tile, no shadow; the off glyph
+   darkens to Neutrals/Content/Faint. */
+.shapeTile.stateHover,
+.shapeTile:hover {
+  background: var(--orvain-color-overlay-light-x2);
+  box-shadow: none;
+}
+
+.shapeTile.stateHover:not(.active),
+.shapeTile:not(.active):hover {
+  color: var(--orvain-color-content-faint); /* Neutrals/Content/Faint */
+}
+
+.shapeTile:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
+}
+
+.shapeBar:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+.readOnly {
+  cursor: default;
+}
+
+.glyph {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Outline glyph: off = outline, hover = solid Faint glyph, on = solid glyph in
+   the type colour. Both glyphs are rendered and swapped in CSS so the natural
+   :hover matches the forced hover state. */
+.glyphSolid {
+  display: none;
+}
+
+.stateHover .glyphOutline,
+.root:not(.active):not(.readOnly):hover .glyphOutline,
+.active .glyphOutline {
+  display: none;
+}
+
+.stateHover .glyphSolid,
+.root:not(.active):not(.readOnly):hover .glyphSolid,
+.active .glyphSolid {
+  display: block;
+}
+
+/* Emoji / Number on: grey cell. */
+.active.typeEmoji,
+.active.typeNumber {
+  background: var(--orvain-color-surface-disabled, #f2f2f3); /* Neutrals/Surface/Disabled */
+}
+
+.label {
+  flex: 1 0 0;
+  min-width: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold); /* TypeScale/Label-md-Bold/Weight */
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.21px;
+  text-align: center;
+  color: var(--orvain-color-content-subtle); /* Neutrals/Content/Muted */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Number hover / on: Neutrals/Content/Primary. */
+.stateHover .label,
+.root:not(.readOnly):hover .label,
+.active .label {
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+}
+
+.emoji {
+  display: block;
+  flex-shrink: 0;
+  width: 20px; /* Sizing/20 */
+  height: 20px;
+  object-fit: cover;
+}
+
+.shapeTile .emoji {
+  width: 32px;
+  height: 32px;
+}
+
+/* ── Motion: the picked outline glyph pops in with a small overshoot; the
+   label colour cross-fades on hover. ── */
+.active .glyphSolid {
+  animation: ods-rating-pick var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring);
+}
+
+@keyframes ods-rating-pick {
+  from { transform: scale(0.7); }
+}
+
+.label {
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.shapeBar:not(.readOnly):active {
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .label { transition: none; }
+  .shapeTile:active { scale: none; }
+  .active .glyphSolid { animation: none; }
+}

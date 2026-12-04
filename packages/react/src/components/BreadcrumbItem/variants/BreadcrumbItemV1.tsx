@@ -18,6 +18,7 @@ import { IconBase } from '../../Icon/IconBase';
 import { iconFlatChevronDown, iconHomeRounded } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
 import { Tooltip, type TooltipProps } from '../../Tooltip';
+import base from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemBase.module.css';
 import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemV1.module.css';
 
 /** Force a transient visual state (stories / design parity). `hover` also fires via
@@ -139,11 +140,12 @@ export const BreadcrumbItemV1 = forwardRef<AnyEl, BreadcrumbItemV1Props>((props,
   const showChevron = rightChevron ?? !iconOnly;
 
   const classes = clsx(
+    base.root,
     styles.root,
-    fill && styles.fill,
-    active && styles.active,
-    as === 'span' && styles.static,
-    state === 'hover' && styles.stateHover,
+    fill && [base.fill, styles.fill],
+    active && base.active,
+    as === 'span' && base.static,
+    state === 'hover' && [base.stateHover, styles.stateHover],
     className,
   );
 
@@ -183,12 +185,12 @@ export const BreadcrumbItemV1 = forwardRef<AnyEl, BreadcrumbItemV1Props>((props,
   const content = (
     <>
       {icon && (
-        <span className={styles.iconWrap}>
+        <span className={base.iconWrap}>
           <IconBase
             icon={iconName}
             size={20}
             strokeWidth={1.5}
-            className={styles.icon}
+            className={base.icon}
             aria-hidden
             {...iconProps}
           />
@@ -197,14 +199,14 @@ export const BreadcrumbItemV1 = forwardRef<AnyEl, BreadcrumbItemV1Props>((props,
       {showLabel && (
         <span
           ref={labelRef}
-          className={styles.label}
+          className={base.label}
           title={labelTruncated && typeof labelContent === 'string' ? labelContent : undefined}
         >
           {labelContent}
         </span>
       )}
       {showChevron && (
-        <span className={styles.chevron} aria-hidden="true">
+        <span className={clsx(base.chevron, styles.chevron)} aria-hidden="true">
           {/* Website-blocks fix: the site's flat chevron (was Figma's filled arrow-down-01). */}<IconBase icon={iconFlatChevronDown} size={20} {...iconProps} />
         </span>
       )}

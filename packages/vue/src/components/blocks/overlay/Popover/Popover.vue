@@ -11,6 +11,14 @@ import { POPOVER_CONTEXT, type PopoverAlign, type PopoverPlacement } from './pop
 
 export type { PopoverAlign, PopoverPlacement };
 
+/** Panel surface: `default` (light) or `inverse` (a dark panel, e.g. a draft
+ *  or follow-up popover; put inverse-on-dark controls inside). */
+export type PopoverAppearance = 'default' | 'inverse';
+
+/** Panel card: `default` (Figma Context Popover: 10% lift, 16x8 tail) or
+ *  `raised` (the blocks' card: inset highlight, 22% lift, 17px caret). */
+export type PopoverLook = 'default' | 'raised';
+
 export interface PopoverProps {
   /** Controlled open state (`v-model:open`). The trigger is yours: open it from its click. */
   open?: boolean;
@@ -29,6 +37,9 @@ export interface PopoverProps {
   /** Flip to the opposite side and shift along the edge to stay 8px inside
    *  the viewport. Defaults to true. */
   collision?: boolean;
+  /** What the panel keeps inside: the viewport (default), or also the nearest
+   *  size container around the trigger (a block's frame) once that is 480px or narrower. */
+  boundary?: 'viewport' | 'container';
   /** Move focus into the panel when it is opened from the trigger (click,
    *  Enter, Space), so screen readers read its label first. Defaults to true. */
   focusOnOpen?: boolean;
@@ -47,6 +58,26 @@ export interface PopoverProps {
   haspopup?: 'dialog' | 'menu' | 'listbox';
   /** Panel role. Defaults to `dialog` when `haspopup` is `dialog`, otherwise none. */
   role?: string;
+  /** `inverse` draws a dark panel (and tail) with light text; controls inside
+   *  get a white focus ring with a dark gap. Default `default`. */
+  appearance?: PopoverAppearance;
+  /** `raised` draws the blocks' card: an inset top highlight, a deeper
+   *  0 12 32 -12 22% lift and a 17px caret (radius 3) instead of the 16x8 tail.
+   *  Default `default`. */
+  look?: PopoverLook;
+  /** Where the tail (or caret) points, in px from the panel's start edge
+   *  (from its top on the left / right sides), instead of the alignment's
+   *  default. A shift to stay inside the viewport still re-aims it. */
+  tailOffset?: number;
+  /** Panel width in px (a string is used as is). Content-driven by default. */
+  width?: number | string;
+  /** Slide to the new place instead of jumping when the trigger moves or the
+   *  panel re-places (the handoff motion between anchors). */
+  glide?: boolean;
+  /** Render the panel in the flow, absolutely placed next to the trigger,
+   *  instead of in the top layer: for mock frames and pinned demos that clip
+   *  or scroll it with their content. No flip or shift. */
+  inline?: boolean;
 }
 
 const props = withDefaults(defineProps<PopoverProps>(), {
@@ -57,9 +88,16 @@ const props = withDefaults(defineProps<PopoverProps>(), {
   offset: 8,
   arrow: true,
   collision: true,
+  boundary: 'viewport',
   focusOnOpen: true,
   haspopup: 'dialog',
   role: undefined,
+  appearance: 'default',
+  look: 'default',
+  tailOffset: undefined,
+  width: undefined,
+  glide: false,
+  inline: false,
 });
 
 const emit = defineEmits<{
@@ -188,8 +226,19 @@ onUpdated(syncTriggerAria);
 // inside the viewport unless `collision` is off. Figma names the alignment
 // Left / Center / Right and the tail is placed physically, so it doesn't
 // mirror in RTL.
+/** The nearest size container around an element, if any. */
+function containerOf(el: Element | null): Element | undefined {
+  for (let a = el?.parentElement; a; a = a.parentElement) if (getComputedStyle(a).containerType !== 'normal') return a;
+  return undefined;
+}
+/** The container as the boundary only once it is phone-narrow, so a wide layout places exactly as with the viewport. */
+function narrowContainer(el: Element | null): { boundary?: Element } {
+  const c = containerOf(el);
+  return c && c.getBoundingClientRect().width <= 480 ? { boundary: c } : {};
+}
+
 const { layout } = useFloating({
-  open: () => present.value,
+  open: () => present.value && !props.inline,
   anchor: () => wrapperRef.value,
   floating: () => panelRef.value,
   options: () => ({
@@ -201,6 +250,8 @@ const { layout } = useFloating({
     arrowInset: TAIL_INSET,
     rtl: false,
   }),
+  // read on each update, so the container is the one around the trigger now
+  measure: () => (props.boundary === 'container' ? narrowContainer(wrapperRef.value) : {}),
 });
 
 // Focus moves into the panel when it was opened from the trigger; the
@@ -221,13 +272,17 @@ watch(
 
 defineExpose({ close });
 
-const resolved = computed(() => layout.value?.side ?? props.placement);
-const resolvedAlign = computed(() => layout.value?.align ?? props.align);
+const resolved = computed(() => (!props.inline && layout.value?.side) || props.placement);
+const resolvedAlign = computed(() => (!props.inline && layout.value?.align) || props.align);
+const raised = computed(() => props.look === 'raised');
 // Once shifted, the tail is re-aimed at the trigger centre.
+const tailX = computed(() =>
+  !props.inline && layout.value?.shifted && layout.value.arrow != null ? layout.value.arrow : props.tailOffset,
+);
 const panelStyle = computed(() => [
-  layout.value?.shifted && layout.value.arrow != null
-    ? { '--ods-popover-tail-x': `${layout.value.arrow}px` }
-    : null,
+  tailX.value != null ? { '--ods-popover-tail-x': `${tailX.value}px` } : null,
+  props.width != null ? { width: typeof props.width === 'number' ? `${props.width}px` : props.width } : null,
+  props.inline ? { '--ods-popover-offset': `${props.offset + (props.arrow ? TAIL_HEIGHT : 0)}px` } : null,
   attrs.style as never,
 ]);
 </script>
@@ -248,16 +303,24 @@ const panelStyle = computed(() => [
       :tabindex="panelRole === 'dialog' ? -1 : undefined"
       :data-placement="resolved"
       :data-align="resolvedAlign"
+      :data-appearance="appearance === 'inverse' ? appearance : undefined"
+      :data-side="raised ? resolved : undefined"
+      :data-caret="raised && !arrow ? 'off' : undefined"
+      :data-glide="glide ? '' : undefined"
       :class="clsx(
-        floatingClass,
+        !inline && floatingClass,
         styles.popover,
         styles[`placement-${resolved}`],
-        arrow && styles.withArrow,
+        arrow && !raised && styles.withArrow,
+        raised && styles.raised,
+        inline && styles.inline,
+        appearance === 'inverse' && styles.inverse,
         (attrs.class as string) || undefined,
       )"
       :style="panelStyle"
       v-bind="restAttrs"
     >
+      <span v-if="raised" :class="styles.caret" aria-hidden="true" />
       <slot />
     </div>
   </div>

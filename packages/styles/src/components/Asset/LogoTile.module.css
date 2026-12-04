@@ -1,0 +1,83 @@
+/* Logo appearance="tile" — a brand logo on a squircle app tile, the way the
+   Connected apps block shows apps. Three tones:
+   light (default): a white tile with a hairline, the logo in its own colours;
+   ink: a dark tile for marks drawn in black (GitHub, Figma);
+   brand: the artwork is the whole tile (Stripe's glass tile, Linear, App Store).
+   xs 18 · sm 24 · md 30 · lg 36 · xl 40 · 2xl 44 · 3xl 48 · 4xl 52. Corners step on the radius scale
+   (6 / 8 / 8 / 12 / 12 / 12 / 14 / 16). */
+
+.tile {
+  --lt-size: 30px;
+  --lt-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --lt-art: 17px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--lt-size);
+  height: var(--lt-size);
+  border-radius: var(--lt-radius);
+  overflow: hidden;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, var(--orvain-agent-tile-top), var(--orvain-agent-tile-bottom));
+  box-shadow:
+    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-agent-tile-edge),
+    0 1px 2px var(--orvain-agent-tile-shadow);
+  color: var(--orvain-color-content-on-light);
+  vertical-align: middle;
+}
+.tile[data-tone] > svg { /* data-tone: wins over a parent block's own `.x svg` sizing */
+  display: block;
+  width: var(--lt-art);
+  height: var(--lt-art);
+}
+
+.sizeXs { --lt-size: 18px; --lt-radius: calc(var(--orvain-border-radius-tag) * 1px); --lt-art: 11px; }
+.sizeSm { --lt-size: 24px; --lt-radius: calc(var(--orvain-border-radius-md) * 1px); --lt-art: 14px; }
+.sizeMd { --lt-size: 30px; --lt-radius: calc(var(--orvain-border-radius-md) * 1px); --lt-art: 17px; }
+.sizeLg { --lt-size: 36px; --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 21px; }
+.sizeXl { --lt-size: 40px; --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 23px; }
+.size2xl { --lt-size: 44px; --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 26px; }
+.sizeFill { width: 100%; height: 100%; border-radius: inherit; --lt-art: 58%; }
+.size3xl { --lt-size: 48px; --lt-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); --lt-art: 28px; }
+.size4xl { --lt-size: 52px; --lt-radius: calc(var(--orvain-border-radius-xl) * 1px); --lt-art: 30px; }
+
+.ink {
+  background: linear-gradient(180deg, var(--orvain-agent-tile-ink-top), var(--orvain-agent-tile-ink-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--orvain-agent-ink-line),
+    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-agent-ink-line),
+    0 1px 2px var(--orvain-agent-tile-shadow);
+  color: var(--orvain-agent-ink-content);
+}
+/* A one-colour black mark (GitHub) is redrawn in the tile's ink colour. */
+.mono > svg [fill]:not([fill='none']) { fill: currentColor; }
+
+/* mono: any logo in one colour (currentColor), plain or on a tile; every
+   filled or stroked shape takes the text colour. */
+.monoArt [fill]:not([fill='none']) { fill: currentColor; }
+.monoArt [stroke]:not([stroke='none']) { stroke: currentColor; }
+
+.brand {
+  background: none;
+  box-shadow: 0 1px 2px var(--orvain-agent-tile-shadow);
+}
+.brand[data-tone] > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* muted: a tile that is not in play yet (a later step, an app not used). */
+.muted > svg { filter: grayscale(1); opacity: 0.5; }
+
+/* monogram: a site or app without a logo (the open web in a search answer):
+   its first letter set in the light tile. */
+.monogram {
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--lt-size) * 0.46);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-none);
+  letter-spacing: -0.02em;
+  color: var(--orvain-agent-tile-ink-top); /* the tile stays light in both themes */
+  text-transform: uppercase;
+}

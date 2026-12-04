@@ -1,0 +1,16 @@
+/* ============================================================
+   WorkspaceSettingsBlock: the inline confirmation of the danger row.
+   The rows, the header and the highlight live in ListParts.
+   ============================================================ */
+
+.danger { border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); transition: background-color var(--orvain-motion-duration-base); }
+.dangerOpen { background: var(--orvain-color-error-surface-tint); }
+.dangerOpen .danger, .dangerOpen > button, .dangerOpen > button:hover { background: none; }
+
+.confirm { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding: 0 calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-16) * 1px); }
+.confirm p { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--orvain-color-content-secondary); }
+.actions { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+@container (max-width: 440px) {
+  .confirm { padding-left: calc(var(--orvain-global-spacing-3) * 1px); }
+}

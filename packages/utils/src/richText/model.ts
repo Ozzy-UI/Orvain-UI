@@ -51,9 +51,9 @@ export interface RichTextBlock {
 }
 
 /** One indent step, in px (`spacing.24`). */
-export const RICH_TEXT_INDENT_STEP = 24;
+const RICH_TEXT_INDENT_STEP = 24;
 /** Deepest indent the editor produces; the model keeps a number so more levels can follow. */
-export const RICH_TEXT_MAX_INDENT = 1;
+const RICH_TEXT_MAX_INDENT = 1;
 
 export type RichTextDoc = RichTextBlock[];
 
@@ -92,7 +92,7 @@ const FONT_SIZE = /^(\d{1,3}(?:\.\d{1,2})?)(px|pt|em|rem|%)$/;
 const FONT_SIZE_MAX: Record<string, number> = { px: 200, pt: 150, em: 12, rem: 12, '%': 1200 };
 
 /** A CSS colour from the allow-list (hex, rgb[a](), a bare keyword), normalised, or `undefined`. */
-export function cleanRichTextColor(value: string): string | undefined {
+function cleanRichTextColor(value: string): string | undefined {
   const v = value.trim().toLowerCase();
   if (HEX.test(v)) return v.length === 4 ? `#${[...v.slice(1)].map((c) => c + c).join('')}` : v;
   const m = RGB.exec(v);
@@ -108,13 +108,13 @@ export function cleanRichTextColor(value: string): string | undefined {
 }
 
 /** A font-family list made only of names, quotes, commas and hyphens, or `undefined`. */
-export function cleanRichTextFontFamily(value: string): string | undefined {
+function cleanRichTextFontFamily(value: string): string | undefined {
   const v = value.trim().replace(/\s+/g, ' ');
   return v && FONT_FAMILY.test(v) ? v : undefined;
 }
 
 /** A font size with a unit (px, pt, em, rem, %) inside sane bounds, or `undefined`. */
-export function cleanRichTextFontSize(value: string): string | undefined {
+function cleanRichTextFontSize(value: string): string | undefined {
   const m = FONT_SIZE.exec(value.trim().toLowerCase());
   if (!m) return undefined;
   const n = Number(m[1]);
@@ -439,7 +439,7 @@ function elementMarks<N>(
 }
 
 /** Merges equal neighbouring runs and drops empty ones. */
-export function normalizeDoc(doc: RichTextDoc): RichTextDoc {
+function normalizeDoc(doc: RichTextDoc): RichTextDoc {
   return doc.map((b) => {
     const runs: RichTextRun[] = [];
     for (const r of b.runs) {
@@ -711,7 +711,7 @@ export function richTextValue(doc: RichTextDoc): string {
   return isRichTextEmpty(doc) ? '' : serializeRichText(doc);
 }
 
-export function isRichTextEmpty(doc: RichTextDoc): boolean {
+function isRichTextEmpty(doc: RichTextDoc): boolean {
   return doc.length === 0 || (doc.length === 1 && doc[0]!.runs.length === 0);
 }
 
@@ -720,24 +720,19 @@ export function sanitizeRichText(html: string, options: RichTextReadOptions = {}
   return richTextValue(parseRichText(html, options));
 }
 
-/** Plain text of an HTML value: one line per paragraph, `<br>` as a newline. */
-export function richTextToPlainText(html: string): string {
-  return richTextDocText(parseRichText(html));
-}
-
 export function richTextDocText(doc: RichTextDoc): string {
   return doc.map(blockText).join('\n');
 }
 
 /* ── Positions and editing operations ────────────────────────── */
 
-export const emptyBlock = (align: RichTextAlign = 'left'): RichTextBlock => ({ align, runs: [] });
+const emptyBlock = (align: RichTextAlign = 'left'): RichTextBlock => ({ align, runs: [] });
 
-export function blockText(b: RichTextBlock): string {
+function blockText(b: RichTextBlock): string {
   return b.runs.map((r) => r.text).join('');
 }
 
-export function blockLength(b: RichTextBlock | undefined): number {
+function blockLength(b: RichTextBlock | undefined): number {
   return b ? b.runs.reduce((n, r) => n + r.text.length, 0) : 0;
 }
 

@@ -49,7 +49,7 @@
       }
     },
     "shadow": { "value": "0px 12px 24px 0px rgba(14,18,27,0.06), 0px 1px 2px 0px rgba(14,18,27,0.03)", "type": "string", "description": "Figma Tooltip shadow — drop 12/24 + ground 1/2" },
-    "focusRing": { "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}", "type": "string", "description": "Standard Orvain focus ring (white gap + brand-300) for the dismiss button" },
+    "focusRing": { "value": "{shadow.focus}", "type": "string", "description": "Standard Orvain focus ring (white gap + brand-300) for the dismiss button" },
     "typography": {
       "label2xs": {
         "fontFamily":    { "value": "'Satoshi', system-ui, sans-serif", "type": "string", "description": "TypeScale/Label-sm-Medium/Font" },

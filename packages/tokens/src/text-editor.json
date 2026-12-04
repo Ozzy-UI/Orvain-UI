@@ -63,6 +63,25 @@
     },
     "state": {
       "tileHoverBg": { "value": "#e8e8e8", "type": "color", "description": "Hover on the grey (#f2f2f2) toolbar tile: one step darker (QA proposal, approved)." }
+    },
+    "document": {
+      "heading1Size": { "value": "34", "type": "dimension", "description": "Document editor title (H1) type size" },
+      "heading1Tracking": { "value": "-0.8", "type": "dimension", "description": "Document editor title letter-spacing" },
+      "heading2Size": { "value": "22", "type": "dimension", "description": "Document editor section heading (H2) type size" },
+      "heading2Tracking": { "value": "-0.4", "type": "dimension", "description": "Document editor H2 letter-spacing" },
+      "quoteSize": { "value": "22", "type": "dimension", "description": "Document editor pull-quote type size" },
+      "quoteTracking": { "value": "-0.3", "type": "dimension", "description": "Document editor pull-quote letter-spacing" },
+      "creditSize": { "value": "13", "type": "dimension", "description": "Pull-quote credit line type size" },
+      "overlineTracking": { "value": "0.8", "type": "dimension", "description": "Callout label (overline) letter-spacing" },
+      "compactSize": { "value": "15", "type": "dimension", "description": "Compact body size: Basic / Large toolbar pages and the comment composer" },
+      "pageMinHeight": { "value": "420", "type": "dimension", "description": "Document look minimum height" },
+      "fieldMinHeight": { "value": "120", "type": "dimension", "description": "Rich editor field minimum height" },
+      "pageMaxWidth": { "value": "760", "type": "dimension", "description": "Basic / Large toolbar page max width" },
+      "linkBoxWidth": { "value": "220", "type": "dimension", "description": "Link box (popover off the toolbar) width" },
+      "compactHeadingTracking": { "value": "-0.3", "type": "dimension", "description": "Basic / Large toolbar page heading letter-spacing" },
+      "fieldTracking": { "value": "-0.154", "type": "dimension", "description": "Rich editor field body letter-spacing" },
+      "titleTracking": { "value": "-0.28", "type": "dimension", "description": "Rich editor field H1 letter-spacing" },
+      "profileCardWidth": { "value": "300", "type": "dimension", "description": "Mention profile card width" }
     }
   }
 }

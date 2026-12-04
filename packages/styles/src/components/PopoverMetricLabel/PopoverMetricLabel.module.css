@@ -6,18 +6,18 @@
 .root {
   display: flex;
   align-items: flex-start;
-  gap: 16px;                                         /* Figma Spacing/16 */
+  gap: calc(var(--orvain-global-spacing-4) * 1px);                                         /* Figma Spacing/16 */
   box-sizing: border-box;
   min-width: 0;
-  font-family: var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif;
+  font-family: var(--orvain-typography-font-family-primary);
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
-.metric { padding: 20px 32px; }                      /* Figma md-20 / xl */
-.metric.divider { padding-bottom: 20px; border-bottom: 1px solid var(--orvain-color-border-subtle, #f2f2f2); }
+.metric { padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-8) * 1px); }                      /* Figma md-20 / xl */
+.metric.divider { padding-bottom: calc(var(--orvain-global-spacing-5) * 1px); border-bottom: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle, #f1f1f3); }
 
-.data { padding: 12px 32px; }                        /* Figma sm / xl */
-.data.divider { border-right: 1px solid var(--orvain-color-border-subtle, #f2f2f2); }
+.data { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-8) * 1px); }                        /* Figma sm / xl */
+.data.divider { border-inline-end: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle, #f1f1f3); }
 
 /* Metric accent: Figma "Line 1", 3px, full text height. */
 .bar {
@@ -32,7 +32,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;                                          /* Figma xs */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                          /* Figma xs */
 }
 
 .label,
@@ -44,34 +44,34 @@
 /* Metric value — Heading/H4 Title (24 / 1.3, -0.5%). */
 .metric .label {
   color: var(--orvain-color-content-primary, #2a2a2a);
-  font-size: 24px;
+  font-size: calc(var(--orvain-typography-font-size-2xl) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium, 500);
-  line-height: 1.3;
+  line-height: var(--orvain-typography-line-height-ratio130);
   letter-spacing: -0.12px;
 }
 /* Metric context — Label/Medium Medium, Neutrals/Content/Secondary. */
 .metric .detail {
-  color: var(--orvain-color-content-secondary, #6d6d6d);
-  font-size: 14px;
+  color: var(--orvain-color-content-secondary, #4a4a4e);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium, 500);
-  line-height: 1.4;
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.21px;
 }
 
 /* Data label — Label/Large Medium, Neutrals/Content/Secondary. */
 .data .label {
-  color: var(--orvain-color-content-secondary, #6d6d6d);
-  font-size: 16px;
+  color: var(--orvain-color-content-secondary, #4a4a4e);
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium, 500);
-  line-height: 1.4;
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.24px;
 }
 /* Data detail — Label/Medium Regular. Figma Neutrals/Content/Muted is
    #8F8F8F (3.23:1); the darkened muted token (#737373) is used instead. */
 .data .detail {
   color: var(--orvain-color-content-muted, #737373);
-  font-size: 14px;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   font-weight: var(--orvain-typography-font-weight-regular, 400);
-  line-height: 1.4;
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.154px;
 }

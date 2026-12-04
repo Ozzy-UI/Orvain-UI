@@ -5,6 +5,7 @@ export type {
   TooltipPlacement,
   TooltipSize,
   TooltipTheme,
+  TooltipAppearance,
 } from './Tooltip';
 export type { TooltipTriggerProps } from './TooltipTrigger';
 export type { TooltipSide, TooltipAlign } from './tooltipPlacement';

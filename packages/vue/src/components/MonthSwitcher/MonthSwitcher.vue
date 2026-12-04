@@ -2,8 +2,11 @@
 import { computed } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
+import IconButton from '../IconButton/IconButton.vue';
 import type { IconProps } from '../Icon/Icon.vue';
 import { iconChevronLeft, iconChevronRight } from '@orvain/icons';
+import { enCommon } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/MonthSwitcher/MonthSwitcher.module.css';
 
 export interface MonthSwitcherProps {
@@ -13,15 +16,15 @@ export interface MonthSwitcherProps {
   leftIcon?: boolean;
   /** Figma "Right Icon" — render the next (chevron-right) nav button. */
   rightIcon?: boolean;
-  /** Figma "Fill" — container surface uses Neutrals/Surface/Disabled. */
+  /** Figma "Fill" — container surface uses Neutrals/Surface/Softer. */
   fill?: boolean;
-  /** Figma "Pill" — pill radius (256px) on container + nav buttons. */
+  /** Figma "Pill" — pill radius on the container. The nav buttons are always round. */
   pill?: boolean;
-  /** Figma "Shadow" — nav buttons render the skeuomorphic shadow stack instead of a flat outline. */
+  /** @deprecated No effect: the nav buttons are DS IconButtons (secondary, round) and carry their own look. */
   shadow?: boolean;
-  /** Accessible label for the previous nav button. */
+  /** Accessible label for the previous nav button. Default `common.previous` ("Previous"). */
   previousLabel?: string;
-  /** Accessible label for the next nav button. */
+  /** Accessible label for the next nav button. Default `common.next` ("Next"). */
   nextLabel?: string;
   /** Disable the previous (left) nav button. */
   previousDisabled?: boolean;
@@ -38,11 +41,15 @@ const props = withDefaults(defineProps<MonthSwitcherProps>(), {
   fill: false,
   pill: false,
   shadow: false,
-  previousLabel: 'Previous',
-  nextLabel: 'Next',
+  previousLabel: undefined,
+  nextLabel: undefined,
   previousDisabled: false,
   nextDisabled: false,
 });
+
+const t = useMessages(enCommon);
+const previousText = computed(() => props.previousLabel ?? t('common.previous'));
+const nextText = computed(() => props.nextLabel ?? t('common.next'));
 
 defineSlots<{
   /** Label override — falls back to the `label` prop. */
@@ -56,7 +63,6 @@ defineEmits<{
 
 const hasLeft = computed(() => props.leftIcon);
 const hasRight = computed(() => props.rightIcon);
-const hasNav = computed(() => hasLeft.value || hasRight.value);
 const onlyLeft = computed(() => hasLeft.value && !hasRight.value);
 const onlyRight = computed(() => hasRight.value && !hasLeft.value);
 
@@ -65,60 +71,48 @@ const rootClass = computed(() =>
     styles.root,
     props.fill && styles.fill,
     props.pill && styles.pill,
-    hasNav.value && styles.hasNav,
     onlyRight.value && styles.padLeftEmpty,
     onlyLeft.value && styles.padRightEmpty,
-  ),
-);
-
-const navClass = computed(() =>
-  clsx(
-    styles.navButton,
-    props.shadow
-      ? styles.navShadow
-      : [styles.navFlat, props.fill ? styles.navFilled : styles.navOutlined],
   ),
 );
 </script>
 
 <template>
   <div :class="rootClass">
-    <button
+    <IconButton
       v-if="hasLeft"
-      type="button"
-      :class="navClass"
-      :aria-label="previousLabel"
+      look="secondary"
+      shape="round"
+      :size="32"
+      :aria-label="previousText"
       :disabled="previousDisabled"
-      @click="(e) => $emit('previous', e)"
+      @click="(e: MouseEvent) => $emit('previous', e)"
     >
       <IconBase
         :icon="iconChevronLeft"
-        :size="20"
-        :stroke-width="0.96"
-        :class="styles.navIcon"
+        :size="16"
         aria-hidden="true"
         v-bind="iconProps ?? {}"
       />
-    </button>
+    </IconButton>
     <p :class="styles.label">
       <slot>{{ label }}</slot>
     </p>
-    <button
+    <IconButton
       v-if="hasRight"
-      type="button"
-      :class="navClass"
-      :aria-label="nextLabel"
+      look="secondary"
+      shape="round"
+      :size="32"
+      :aria-label="nextText"
       :disabled="nextDisabled"
-      @click="(e) => $emit('next', e)"
+      @click="(e: MouseEvent) => $emit('next', e)"
     >
       <IconBase
         :icon="iconChevronRight"
-        :size="20"
-        :stroke-width="0.96"
-        :class="styles.navIcon"
+        :size="16"
         aria-hidden="true"
         v-bind="iconProps ?? {}"
       />
-    </button>
+    </IconButton>
   </div>
 </template>

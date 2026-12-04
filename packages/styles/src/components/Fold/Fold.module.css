@@ -1,0 +1,48 @@
+/* Fold — content that opens and closes in place: a grid row that grows from
+   nothing to its own height. One shared item for every block that folds
+   replies, details or extra rows under a toggle. The pace is the interactions
+   handoff's one fold pace: rows over motion.duration.slower (420ms) on motion.easing.standard. Blocks keep that
+   pace; --fold-duration and --fold-easing stay as hooks for a consumer.
+   A block that pulls a shut fold up into the gap above it (a negative
+   margin-top on the shut fold) gets that eased with the rows. */
+.root {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows var(--fold-duration, var(--orvain-motion-duration-slower)) var(--fold-easing, var(--orvain-motion-easing-standard)),
+    margin-top var(--fold-duration, var(--orvain-motion-duration-slower)) var(--fold-easing, var(--orvain-motion-easing-standard));
+}
+.root[data-open] { grid-template-rows: 1fr; }
+.inner { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .root { transition: none; }
+}
+
+/* ══ fade (code only) ══════════════════════════════════════════════════════
+   The content also fades in and out as the row grows, and is hidden while
+   shut once the row has closed.
+   --fold-fade-duration / --fold-fade-easing pace the opacity (default
+   motion.duration.base, ease). --fold-bleed pads the content inside the clip
+   and pulls it back by as much, so a focus ring or a shadow at its edge is
+   not cut (default 0); --fold-bleed-top sets the top edge on its own (0 for
+   content whose top sits flush under a header, so nothing shows above it). */
+.root[data-fade] {
+  opacity: 0;
+  transition:
+    grid-template-rows var(--fold-duration, var(--orvain-motion-duration-slower)) var(--fold-easing, var(--orvain-motion-easing-standard)),
+    opacity var(--fold-fade-duration, var(--orvain-motion-duration-base)) var(--fold-fade-easing, ease),
+    margin-top var(--fold-duration, var(--orvain-motion-duration-slower)) var(--fold-easing, var(--orvain-motion-easing-standard));
+}
+.root[data-fade][data-open] { opacity: 1; }
+.root[data-fade] > .inner {
+  padding: var(--fold-bleed-top, var(--fold-bleed, 0px)) var(--fold-bleed, 0px) var(--fold-bleed, 0px);
+  margin: calc(var(--fold-bleed-top, var(--fold-bleed, 0px)) * -1) calc(var(--fold-bleed, 0px) * -1) calc(var(--fold-bleed, 0px) * -1);
+}
+.root[data-fade]:not([data-open]) > .inner {
+  visibility: hidden;
+  transition: visibility 0s var(--fold-duration, var(--orvain-motion-duration-slower));
+}
+@media (prefers-reduced-motion: reduce) {
+  .root[data-fade],
+  .root[data-fade]:not([data-open]) > .inner { transition: none; }
+}

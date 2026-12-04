@@ -12,19 +12,19 @@
   flex-direction: column;
   align-items: flex-start;
   height: 100%;             /* fills its slot: Figma 400 × 486 frames */
-  padding: 32px;            /* --xl (border-box + 1px border = Figma 33) */
-  border: 1px solid var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
-  border-radius: 24px;      /* --lg */
+  padding: calc(var(--orvain-global-spacing-8) * 1px);            /* --xl (border-box + 1px border = Figma 33) */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);      /* --lg */
   overflow: hidden;
   isolation: isolate;
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
 }
 
 /* ---------- Catalogue Preview: cover photo + bottom gradient ---------- */
 
 .cataloguePreview {
   justify-content: flex-end;
-  gap: 16px;                /* --md */
+  gap: calc(var(--orvain-global-spacing-4) * 1px);                /* --md */
   background: var(--orvain-color-brand-surface-base);      /* Brand/Surface/Base */
 }
 
@@ -45,11 +45,6 @@
 }
 
 .imageImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
   object-fit: cover;
 }
 
@@ -63,7 +58,7 @@
 .rings {
   position: absolute;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   width: 100%;
   height: 54%;
   overflow: visible;
@@ -74,8 +69,8 @@
    its foot 33px below the card edge (207px from the top of the 486 card). */
 .overlay {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: -33px;
   height: 314px;
   background: linear-gradient(to top, var(--orvain-color-surface-inverse), transparent); /* Neutrals/Surface/Inverse */
@@ -87,9 +82,9 @@
   z-index: var(--orvain-z-index-raised);
   min-width: 100%;
   margin: 0;
-  font-size: 28px;          /* TypeScale/H3/Size */
-  font-weight: 700;         /* Heading/H3 Title */
-  line-height: 1.3;
+  font-size: calc(var(--orvain-typography-font-size-2xl) * 1px);          /* TypeScale/H3/Size */
+  font-weight: var(--orvain-typography-font-weight-bold);         /* Heading/H3 Title */
+  line-height: var(--orvain-typography-line-height-ratio130);
   letter-spacing: -0.28px;
   color: var(--orvain-color-brand-content-on-solid);           /* Brand/Content/On-solid */
   white-space: pre-line;    /* honour the `\n` two-line treatment */
@@ -102,9 +97,9 @@
   z-index: var(--orvain-z-index-raised);
   min-width: 100%;
   margin: 0;
-  font-size: 16px;          /* TypeScale/Body-md/Size */
-  font-weight: 400;         /* Body/Medium */
-  line-height: 1.5;
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);          /* TypeScale/Body-md/Size */
+  font-weight: var(--orvain-typography-font-weight-regular);         /* Body/Medium */
+  line-height: var(--orvain-typography-line-height-normal);
   letter-spacing: -0.176px;
   color: var(--orvain-color-brand-content-on-solid);           /* Brand/Content/On-solid */
   opacity: 0.8;
@@ -115,9 +110,9 @@
 /* Footer "Flat Buttons" (Get Started): white, 52 tall, radius 16, 16px semibold. */
 .root .action[data-size] {
   --btn-height: 52px;       /* Button/Scale-Primary+Secondary/Fixed Height */
-  --btn-h-padding: 20px;    /* Button/Scale-Primary+Secondary/H-Padding */
-  --btn-radius: 16px;       /* Button/Radius/Radius-Box */
-  --btn-font-size: 16px;    /* Button/Typography/Font Size */
+  --btn-h-padding: calc(var(--orvain-global-spacing-5) * 1px);    /* Button/Scale-Primary+Secondary/H-Padding */
+  --btn-radius: calc(var(--orvain-border-radius-xl) * 1px);       /* Button/Radius/Radius-Box */
+  --btn-font-size: calc(var(--orvain-typography-font-size-md) * 1px);    /* Button/Typography/Font Size */
   position: relative;
   z-index: var(--orvain-z-index-raised);
   flex-shrink: 0;
@@ -136,7 +131,7 @@
   display: flex;
   flex: 1 0 0;
   flex-direction: column;
-  gap: 20px;                /* --md-20 */
+  gap: calc(var(--orvain-global-spacing-5) * 1px);                /* --md-20 */
   width: 100%;
   min-height: 0;
   position: relative;
@@ -145,7 +140,7 @@
 
 .brandContent .figure {
   height: 153px;
-  border-radius: 16px;      /* --md */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);      /* --md */
 }
 
 /* Figma Ellipse 1: 250px, #FCFCFC at 8%. */
@@ -161,12 +156,12 @@
 }
 
 .circleTop {
-  left: 223.5px;            /* Figma 224.5 from the outer edge */
+  inset-inline-start: 223.5px;            /* Figma 224.5 from the outer edge */
   top: -124.5px;
 }
 
 .circleBottom {
-  left: -76.5px;
+  inset-inline-start: -76.5px;
   top: 339.5px;
 }
 
@@ -186,26 +181,26 @@
 
 .blogContent {
   height: auto;             /* hugs its content (Figma 429); stretches inside a flex row */
-  gap: 16px;                /* --md */
+  gap: calc(var(--orvain-global-spacing-4) * 1px);                /* --md */
   background: var(--orvain-color-surface-default);      /* Neutrals/Surface/Default */
 }
 
 .blogContent .figure {
   height: 200px;
-  border-radius: 24px;      /* Radius/24 */
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);      /* Radius/24 */
 }
 
 .blogContent .content {
   display: flex;
   flex-direction: column;
-  gap: 8px;                 /* --xs */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                 /* --xs */
   width: 100%;
 }
 
 .blogContent .title {
-  font-size: 16px;          /* TypeScale/Label-l-Semi-Bold/Size */
-  font-weight: 700;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);          /* TypeScale/Label-l-Semi-Bold/Size */
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.24px;
   color: var(--orvain-color-content-primary);           /* Neutrals/Content/Primary */
 }
@@ -217,34 +212,34 @@
 
 .links {
   display: flex;
-  gap: 8px;                 /* --xs */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                 /* --xs */
 }
 
 /* LinkButton in the banners: project focus ring; Neutral-tone links take
    the neutral ring, like Neutral buttons. */
 .root .link {
-  --lb-focus-ring: var(--orvain-color-brand-border-focused, #1a6ef8);
+  --lb-focus-ring: var(--orvain-color-focus-ring);
 }
 
 .root .linkNeutral {
-  --lb-focus-ring: var(--orvain-menu-banner-color-focus-ring-neutral, #070707); /* menuBanner.color.focusRingNeutral */
+  --lb-focus-ring: var(--orvain-color-focus-ring);
 }
 
 /* ---------- Sub List: header, image rows, "View all" ---------- */
 
 .subList {
-  gap: 8px;                 /* --xs */
-  padding: 12px 20px;       /* --sm / --md-20 (+1px border = Figma 13 / 21) */
-  background: var(--orvain-color-success-surface-clear, #f4fef2); /* Success/Surface/Clear */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                 /* --xs */
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-5) * 1px);       /* --sm / --md-20 (+1px border = Figma 13 / 21) */
+  background: var(--orvain-color-success-surface-clear); /* Success/Surface/Clear */
 }
 
 .header {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;                /* --sm */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);                /* --sm */
   width: 100%;
-  padding: 8px;             /* --xs */
+  padding: calc(var(--orvain-global-spacing-2) * 1px);             /* --xs */
 }
 
 .heading {
@@ -252,16 +247,16 @@
   min-width: 0;
   margin: 0;
   color: var(--orvain-color-content-secondary);           /* Neutrals/Content/Secondary */
-  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);          /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.21px;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 /* Header link: Button/Typography/Font Size 12 in this banner. */
 .root .headerLink {
-  font-size: 12px;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
 }
 
 /* Figma icon boxes: link 16, arrow 24 (LinkButton's slot is 28). */
@@ -278,7 +273,7 @@
 .items {
   display: flex;
   flex-direction: column;
-  gap: 4px;                 /* --xxs */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                 /* --xxs */
   width: 100%;
   margin: 0;
   padding: 0;
@@ -295,14 +290,14 @@
    its text at the bottom under the artwork — orvain.dev contact forms at 375. */
 @media (max-width: 767px) { /* breakpoint.mobile.max */
   .cataloguePreview {
-    padding: 24px;          /* --lg */
+    padding: calc(var(--orvain-global-spacing-6) * 1px);          /* --lg */
   }
 
   .cataloguePreview .title {
-    font-size: 24px;        /* TypeScale/H4/Size */
+    font-size: calc(var(--orvain-typography-font-size-2xl) * 1px);        /* TypeScale/H4/Size */
   }
 
   .cataloguePreview .description {
-    font-size: 15px;        /* orvain.dev phone body (between Body-sm 14 / Body-md 16) */
+    font-size: calc(var(--orvain-typography-font-size-sm) * 1px);        /* orvain.dev phone body (between Body-sm 14 / Body-md 16) */
   }
 }

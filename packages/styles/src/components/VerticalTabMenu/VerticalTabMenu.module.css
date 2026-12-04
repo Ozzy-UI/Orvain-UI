@@ -25,7 +25,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
-  gap: 24px;                 /* menu ↔ panel (panels are code-only, not in Figma) */
+  gap: calc(var(--orvain-global-spacing-6) * 1px);                 /* menu ↔ panel (panels are code-only, not in Figma) */
 }
 
 .root * {
@@ -39,7 +39,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;                  /* gap-[8px] */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                  /* gap-[8px] */
   width: var(--tmv-menu-width, 258px);
   max-width: 100%;
   background: var(--orvain-color-surface-light);       /* Neutrals/Surface/Clear */
@@ -49,12 +49,12 @@
       Figma's stroke is INSIDE (takes no layout space: 258 × 233 for 4 items),
       so it is drawn as an inset shadow rather than a border. ── */
 .card {
-  padding: 16px;                          /* --md */
+  padding: calc(var(--orvain-global-spacing-4) * 1px);                          /* --md */
   border: 0;
-  border-radius: 16px;                    /* --radius-16 */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);                    /* --radius-16 */
   box-shadow:
-    inset 0 0 0 1px var(--orvain-color-border-subtle),              /* Neutrals/Border/Subtle — inside stroke */
-    0 1px 2px 0 var(--orvain-color-elevation-drop-slate3);   /* regular-shadow/x-small #0A0D1408 */
+    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle),              /* Neutrals/Border/Subtle — inside stroke */
+    var(--orvain-shadow-hairline);   /* regular-shadow/x-small #0A0D1408 */
 }
 
 /* ── Type = List — bare stack, no chrome ── */
@@ -70,7 +70,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;                  /* gap-[8px] */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                  /* gap-[8px] */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -78,14 +78,16 @@
 
 /* ── Header — Figma "Left Label Divider" reduced to its overline label (no line) ── */
 .header {
-  display: flex;
-  align-items: center;
-  padding: 2px 8px;          /* py-[2px] px-[--xs,8px] */
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);          /* py-[2px] px-[--xs,8px] */
   color: var(--orvain-color-content-subtle);            /* Neutrals/Content/Muted */
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
-  font-size: 14px;           /* TypeScale/Overline-md/Size */
-  font-weight: 500;          /* TypeScale/Overline-md/Weight — Medium */
-  line-height: 1.5;          /* Help Text/Overline-md lineHeight */
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);           /* TypeScale/Overline-md/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);          /* TypeScale/Overline-md/Weight — Medium */
+  line-height: var(--orvain-typography-line-height-normal);          /* Help Text/Overline-md lineHeight */
   letter-spacing: 0.21px;    /* 1.5% of 14px */
   text-transform: uppercase;
   white-space: nowrap;
@@ -112,8 +114,8 @@
   min-width: 0;
 }
 .panel:focus-visible {
-  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);         /* Brand/Border/Focused */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);         /* Brand/Border/Focused */
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
 /* Phones: with panels rendered, the panel

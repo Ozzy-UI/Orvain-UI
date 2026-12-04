@@ -22,7 +22,7 @@
       "eyebrow":   { "value": "{color.brand.primary.475}",            "type": "color", "description": "Figma Brand/Content/Subtle (#3582ff, 3.63:1 on white), darkened one ramp step to 4.51:1 — Text Loader 'Please Wait' eyebrow. Dark keeps #3582ff." }
     },
     "motion": {
-      "spinDuration":      { "value": "1s",   "type": "other", "description": "Spinner v1/v2/v3 full rotation period." },
+      "spinDuration":      { "value": "{motion.spin.duration}", "type": "other", "description": "Spinner full rotation period (every type); the shared motion.spin.duration." },
       "hourglassDuration": { "value": "2.5s", "type": "other", "description": "Animated Icon flip cycle." },
       "pulseDuration":     { "value": "1.6s", "type": "other", "description": "Text Loader opacity pulse cycle." },
       "valueTransition":   { "value": "0.3s", "type": "other", "description": "Determinate value change easing (bar width / ring offset)." }

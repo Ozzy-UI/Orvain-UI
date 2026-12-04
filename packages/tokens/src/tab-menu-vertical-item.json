@@ -154,11 +154,6 @@
                 "type": "color",
                 "description": "Figma border-black — Outline left rail (Grey/Light active)."
             },
-            "railActiveBrand": {
-                "value": "{color.brand.primary.300}",
-                "type": "color",
-                "description": "Figma Brand/Border/Focused — Outline left rail (Brand active)."
-            },
             "ringNeutral": {
                 "value": "#f2f2f2",
                 "type": "color",
@@ -175,12 +170,12 @@
                 "description": "Figma INNER_SHADOW #FFFFFF1F — raised inner top highlight."
             },
             "focusRing": {
-                "value": "{color.brand.border.focused}",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Figma Brand/Border/Focused — keyboard focus ring (role-implied a11y), Brand look."
             },
             "focusRingNeutral": {
-                "value": "{button.skeuomorphic.focusRing.neutral}",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Shared neutral ring (#070707, white in dark) for the Grey and Light looks, as on Neutral buttons."
             },

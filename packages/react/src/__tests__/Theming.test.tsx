@@ -16,12 +16,12 @@ const cssModules = (dir: string): string[] =>
 
 describe(c.name, () => {
   it(c.darkOptIn, () => {
-    const dark = '--orvain-color-surface-light: #070707';
+    const dark = '--orvain-color-surface-light: var(--orvain-color-primitive-zinc-950)';
     const media = '@media (prefers-color-scheme: dark) {';
     // Every dark declaration sits in a [data-theme="dark"] rule or in the system rule inside the media query.
     expect(css.split(media)).toHaveLength(2);
     expect(css.split(media)[1]!.trimStart().startsWith('[data-theme="system"] {')).toBe(true);
-    expect(css.match(new RegExp(dark, 'g'))).toHaveLength(2);
+    expect(css.split(dark)).toHaveLength(3);
     expect(ruleBody(css, '[data-theme="dark"]')).toContain(dark);
     expect(ruleBody(css, ':root')).not.toContain(dark);
     expect(css).not.toContain(':root:not([data-theme="light"])');

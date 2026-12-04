@@ -1,0 +1,357 @@
+/* ============================================================
+   MediaTile: one tile you can press. Its media is a picture (the
+   base Image in a frame) or a mark (an Icon Tile, a Logo tile, an
+   Avatar, any node), with an optional caption (kicker, name, meta)
+   under it (`stack`) or beside it (`row`).
+
+   Surfaces: `plain` (no padding, no fill), `card` (padded, washes on
+   hover) and `glass` (dark glass over a picture or a film, white text).
+   States: hover, pressed, selected, current, loading, disabled and the
+   blue focus ring (:focus-visible only).
+
+   Hooks (set them on `className`; block CSS loads after this file):
+   --media-tile-width       the tile's width (default: what its place gives it)
+   --media-tile-ratio       the picture's shape (the `ratio` prop writes it)
+   --media-tile-media-size  the picture's width in the `row` layout
+   --media-tile-radius      the picture's corners
+   --media-tile-gap         space between media and caption
+   --media-tile-pad         the padding of a `card` tile
+   --media-tile-ink, --media-tile-muted  caption colours
+   ============================================================ */
+
+.root {
+  --media-tile-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  --media-tile-outer-radius: var(--media-tile-radius);
+  --media-tile-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --media-tile-media-size: calc(var(--orvain-global-spacing-20) * 1px);
+  --media-tile-ink: var(--orvain-color-content-primary);
+  --media-tile-muted: var(--orvain-color-content-muted);
+  --media-tile-edge: var(--orvain-color-border-muted);
+  --media-tile-ring: var(--orvain-color-content-primary);
+  --media-tile-ring-gap: var(--orvain-color-surface-default);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--media-tile-gap);
+  inline-size: var(--media-tile-width, auto);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--media-tile-outer-radius);
+  background: none;
+  color: var(--media-tile-ink);
+  font: inherit;
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+  text-decoration: none;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
+}
+
+/* ── Layouts ── */
+.row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.row.picture {
+  --media-tile-gap: calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+.alignCenter {
+  align-items: center;
+  text-align: center;
+}
+
+.row.alignCenter {
+  justify-content: center;
+  text-align: start;
+}
+
+/* fill: the tile and its picture take the whole box they sit in (a justified photo grid). */
+.fill {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* A filled tile is usually clipped by its cell, so its ring is drawn inside. */
+.fill.interactive:focus-visible {
+  outline-offset: calc(var(--orvain-border-width-md) * -1px);
+}
+
+/* ── Media ── */
+.media {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.picture > .media {
+  align-self: stretch;
+}
+
+.row.picture > .media {
+  align-self: center;
+  inline-size: var(--media-tile-media-size);
+}
+
+.fill > .media {
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--media-tile-ratio, 1);
+  overflow: hidden;
+  border-radius: var(--media-tile-radius);
+  background: var(--orvain-color-surface-subtle);
+}
+
+.fill .frame {
+  position: absolute;
+  inset: 0;
+  inline-size: auto;
+  aspect-ratio: auto;
+}
+
+/* Whatever sits in the frame fills it (the base Image, or a `framed` node). */
+.frame > * {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The hairline around the picture; it also carries the selected ring. */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--media-tile-edge) 60%, transparent);
+  pointer-events: none;
+  transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.frame > * {
+  transition: filter var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+/* Things drawn over the media: a progress line, a tick, an upload ring. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--orvain-z-index-raised);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.overlayBottom {
+  inset: auto calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  place-items: stretch;
+}
+
+.overlayTopEnd,
+.overlayBottomEnd {
+  inset: auto;
+  inset-inline-end: calc(var(--orvain-global-spacing-1) * -1px);
+}
+
+.overlayTopEnd {
+  inset-block-start: calc(var(--orvain-global-spacing-1) * -1px);
+}
+
+.overlayBottomEnd {
+  inset-block-end: calc(var(--orvain-global-spacing-1) * -1px);
+}
+
+/* ── Caption ── */
+.caption {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.root:not(.row) > .caption {
+  align-self: stretch;
+}
+
+.row > .caption {
+  flex: 0 1 auto;
+}
+
+.kicker,
+.meta {
+  color: var(--media-tile-muted);
+}
+
+/* ── Surfaces ── */
+.card,
+.glass {
+  --media-tile-outer-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  padding: var(--media-tile-pad, calc(var(--orvain-global-spacing-1-5) * 1px));
+}
+
+.row.card,
+.row.glass {
+  padding-inline-end: calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+.row.alignCenter.card,
+.row.alignCenter.glass {
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.card.interactive:hover {
+  background: var(--orvain-color-overlay-light);
+}
+
+.card.interactive:active {
+  background: var(--orvain-color-overlay-soft);
+}
+
+/* A parent draws one hover wash for all tiles (a glider), so the tile itself stays clear. */
+.card.interactive[data-shared-highlight]:hover,
+.card.interactive[data-shared-highlight]:active {
+  background: none;
+}
+
+.card.interactive:focus-visible {
+  outline-offset: calc(var(--orvain-border-width-md) * -1px);
+}
+
+/* Dark glass over a picture or a film: the same in light and dark. */
+.glass {
+  --media-tile-ink: var(--orvain-color-content-on-dark);
+  --media-tile-muted: color-mix(in srgb, var(--orvain-color-content-on-dark) 72%, transparent);
+  --media-tile-edge: var(--orvain-color-content-on-dark);
+  --media-tile-ring: var(--orvain-color-content-on-dark);
+  --media-tile-ring-gap: var(--orvain-color-surface-dark-section);
+  background: color-mix(in srgb, var(--orvain-color-surface-dark-section) 48%, transparent);
+  -webkit-backdrop-filter: blur(calc(var(--orvain-global-spacing-5) * 1px)) saturate(1.4);
+  backdrop-filter: blur(calc(var(--orvain-global-spacing-5) * 1px)) saturate(1.4);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-soft);
+}
+
+.glass.interactive:hover {
+  background: color-mix(in srgb, var(--orvain-color-surface-dark-section) 62%, transparent);
+}
+
+.glass.interactive:active {
+  background: color-mix(in srgb, var(--orvain-color-surface-dark-section) 76%, transparent);
+}
+
+/* ── Sizes ──
+   sm: a small mark over a 12px name (app, channel and seat tiles).
+   lg: the word-mark size, a glyph beside a bold 16px name that is quiet
+   until you point at it (a wall of customer names). */
+.sizeLg {
+  --media-tile-ink: var(--orvain-color-content-muted);
+}
+
+.sizeLg.interactive:hover,
+.sizeLg.interactive:focus-visible,
+.sizeLg.selected,
+.sizeLg.current {
+  --media-tile-ink: var(--orvain-color-content-primary);
+}
+
+/* ── States ── */
+.plain.interactive:hover .frame::after {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-soft);
+}
+
+/* current: where you are now (the chapter that is playing). */
+.card.current {
+  background: var(--orvain-color-surface-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted);
+}
+
+.plain.current .frame::after,
+.plain.interactive.current:hover .frame::after {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--media-tile-ring);
+}
+
+/* selected: picked. A ring with a gap inside the picture, so it holds on any photo. */
+.selected .frame::after,
+.plain.interactive.selected:hover .frame::after {
+  box-shadow:
+    inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--media-tile-ring),
+    inset 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--media-tile-ring-gap);
+}
+
+.card.selected {
+  background: var(--orvain-color-surface-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--media-tile-ring);
+}
+
+.card.selected .frame::after {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--media-tile-edge) 60%, transparent);
+}
+
+.glass.selected,
+.glass.current {
+  background: color-mix(in srgb, var(--orvain-color-surface-dark-section) 76%, transparent);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--media-tile-ring);
+}
+
+/* loading: the picture is on its way; it blurs under whatever the overlay shows (a ring, a percentage). */
+.loading {
+  cursor: progress;
+}
+
+.loading .frame > * {
+  filter: blur(calc(var(--orvain-global-spacing-3) * 1px)) saturate(0.85);
+  scale: 1.15;
+}
+
+.root.disabled,
+.root.disabled.interactive:hover,
+.root.disabled.interactive:focus-visible {
+  --media-tile-ink: var(--orvain-color-content-disabled);
+  --media-tile-muted: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.disabled > .media {
+  opacity: var(--orvain-checkbox-card-media-disabled-opacity);
+}
+
+.disabled.card.interactive:hover,
+.disabled.card.interactive:active {
+  background: none;
+}
+
+.disabled.glass.interactive:hover,
+.disabled.glass.interactive:active {
+  background: color-mix(in srgb, var(--orvain-color-surface-dark-section) 48%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .frame::after,
+  .frame > * {
+    transition: none;
+  }
+}

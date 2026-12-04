@@ -7,13 +7,7 @@ export type {
   TagV1State,
   TagV1LeadingType,
 } from './variants/TagV1.vue';
-export type { TagV2Props, TagV2State } from './variants/TagV2.vue';
-
-/** Skeuomorphic variant exposed through the Tag parent (variant='skeuomorphic'). */
-export type {
-  SkeuomorphicTagProps,
-  SkeuomorphicTagState,
-} from '../SkeuomorphicTag/SkeuomorphicTag.vue';
+export type { TagSoftProps, TagSoftShape, TagSoftSize, TagSoftState, TagSoftTone, TagSoftSelectionMode } from './variants/TagSoft.vue';
 
 /** Back-compat aliases for previously-exported V1 type names. */
 export type {

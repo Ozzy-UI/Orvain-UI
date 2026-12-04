@@ -4,7 +4,9 @@ export type AvatarVariant =
   | 'memoji'
   | 'illustration'
   | 'text'
-  | 'icon';
+  | 'icon'
+  | 'soft'
+  | 'mark';
 
 export type PersonaId =
   | 'khadijaAlaa'
@@ -43,9 +45,9 @@ export interface Persona {
   textColor: string;
   /** Silhouette colour for  (Figma: #fcfcfc, #f2f2f2 on Ethan's #fcfcfc disc). */
   iconColor: string;
-  /** Verified badge fill — brand blue (#3582ff) except where Figma tints it to the persona. */
+  /** Verified badge fill: always the brand blue token, for every person. */
   verifiedBadgeColor: string;
-  /** Verified badge check colour — white except on a light badge fill. */
+  /** Verified badge check colour: the brand's on-solid ink (white). */
   verifiedCheckColor: string;
   assets: PersonaAssets;
 }
@@ -54,8 +56,6 @@ interface PersonaColors {
   bg: string;
   text: string;
   icon?: string;
-  badge?: string;
-  check?: string;
 }
 
 function persona(
@@ -72,8 +72,8 @@ function persona(
     bgColor: colors.bg,
     textColor: colors.text,
     iconColor: colors.icon ?? '#fcfcfc',
-    verifiedBadgeColor: colors.badge ?? '#3582ff',
-    verifiedCheckColor: colors.check ?? '#ffffff',
+    verifiedBadgeColor: 'var(--orvain-color-brand-surface-default)',
+    verifiedCheckColor: 'var(--orvain-color-brand-content-on-solid)',
     assets: {},
   };
 }
@@ -85,11 +85,11 @@ export const avatarPersonas: Record<PersonaId, Persona> = {
   khadijaAlaa:        persona('khadijaAlaa',        'Khadija Alaa',        { bg: '#fcdfe5', text: '#760619' }),
   caraBrook:          persona('caraBrook',           'Cara Brook',          { bg: '#c9dcff', text: '#0053e3' }),
   morganPhilips:      persona('morganPhilips',       'Morgan Philips',      { bg: '#ffefdf', text: '#351d00' }),
-  yellenaThorne:      persona('yellenaThorne',       'Yellena Thorn',       { bg: '#fce262', text: '#685000', badge: '#fce262', check: '#070707' }),
+  yellenaThorne:      persona('yellenaThorne',       'Yellena Thorn',       { bg: '#fce262', text: '#685000' }),
   frierenBloodfallen: persona('frierenBloodfallen',  'Frieren Bloodfallen', { bg: '#e1e1e1', text: '#070707' }),
   arouraFlaps:        persona('arouraFlaps',          'Aroura Flaps',       { bg: '#c64d66', text: '#ffffff' }),
   noahReed:           persona('noahReed',             'Noah Reed',          { bg: '#cedfff', text: '#000f2d' }),
-  ryanMills:          persona('ryanMills',            'Ryan Mills',         { bg: '#9262b7', text: '#ffffff', badge: '#9262b7' }),
+  ryanMills:          persona('ryanMills',            'Ryan Mills',         { bg: '#9262b7', text: '#ffffff' }),
   theoWright:         persona('theoWright',           'Theo Wright',        { bg: '#a5690e', text: '#ffffff' }),
   liamHawk:           persona('liamHawk',             'Liam Hawk',          { bg: '#f4fef2', text: '#118700' }),
   shimaHayes:         persona('shimaHayes',           'Shima Hayes',        { bg: '#cbfac2', text: '#070707' }),
@@ -122,6 +122,7 @@ export function getPersonaAsset(personaId: PersonaId, variant: AvatarVariant): s
   if (!p) return undefined;
   switch (variant) {
     case 'image':
+    case 'soft':
       return p.assets.photo;
     case 'imageWithBg':
       // Transparent cut-out on the persona colour; falls back to the

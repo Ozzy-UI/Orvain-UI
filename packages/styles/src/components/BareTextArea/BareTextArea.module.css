@@ -1,0 +1,129 @@
+/* ============================================================
+   BareTextArea — the multi-line text box that lives inside something
+   else: a composer card, a note under a rating, a reply tray, the
+   TextArea field. No border, background or ring of its own; the host
+   draws the box and the focus. It grows with its text from `minRows` to
+   `maxRows` lines (then scrolls) and can show a character counter that
+   appears near its limit.
+   Text 15 / 22, weight 500 (the composer and note fields of the blocks).
+   highlightMentions: a mirrored backdrop behind a transparent-text
+   textarea tints every @mention; the caret and selection stay native.
+   ============================================================ */
+
+.root {
+  --bta-lh: var(--orvain-text-field-bare-line-height);
+  --bta-min: 2;
+  --bta-max: 6;
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* The textarea and its mention backdrop share one type setting, so the
+   backdrop's glyphs land exactly under the textarea's. */
+.area,
+.backdrop {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: var(--orvain-text-field-bare-font-size);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--bta-lh);
+  letter-spacing: var(--orvain-text-field-bare-letter-spacing);
+  color: var(--orvain-color-content-primary);
+}
+
+.area {
+  display: block;
+  min-height: calc(var(--bta-lh) * var(--bta-min));
+  max-height: calc(var(--bta-lh) * var(--bta-max));
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  resize: none;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--orvain-scrollbar-color-thumb) var(--orvain-scrollbar-color-track);
+  caret-color: var(--orvain-color-content-primary);
+}
+
+.area::placeholder {
+  color: var(--bta-placeholder, var(--orvain-color-content-muted));
+  opacity: 1;
+}
+
+/* inheritColor / inheritFont: the host's own colour and type. */
+.inheritColor :is(.area, .backdrop) { color: inherit; }
+.inheritColor .area { caret-color: currentColor; }
+.inheritColor .area::placeholder { color: var(--bta-placeholder, color-mix(in srgb, currentColor 55%, transparent)); }
+.inheritFont :is(.area, .backdrop) { font: inherit; letter-spacing: inherit; }
+
+.area:disabled {
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.area:disabled::placeholder {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* ── highlightMentions — the mirror ──────────────────────────
+   The backdrop sits under the textarea with the same text; the textarea's
+   glyphs are transparent (its caret, placeholder and selection stay), so
+   what shows is the backdrop, with each @mention tinted. Both keep a
+   scrollbar gutter so they wrap at the same width when the box scrolls. */
+
+.mirror {
+  position: relative;
+  min-width: 0;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  scrollbar-gutter: stable;
+}
+
+.mirror .area {
+  position: relative; /* paints over the positioned backdrop */
+  -webkit-text-fill-color: transparent;
+  scrollbar-gutter: stable;
+}
+
+.mirror .area::placeholder {
+  -webkit-text-fill-color: currentColor;
+}
+
+.mirror:has(.area:disabled) .backdrop {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* The tint is a ring around the glyphs (no padding), so the mention takes
+   exactly the room of the same text in the textarea. */
+.mention {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--orvain-text-field-color-mention-content);
+  background: var(--orvain-text-field-color-mention-surface);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-text-field-color-mention-surface);
+}
+
+.counter {
+  align-self: flex-end;
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
+}

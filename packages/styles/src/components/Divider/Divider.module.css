@@ -1,0 +1,58 @@
+/* Divider — a plain 1px hairline between rows, sections or items in a row.
+   Horizontal fills the width; vertical fills the row's height. A block that
+   draws its line in its own colour (a color-mix, a local variable) sets
+   --divider-color. `inset` indents both ends. */
+.root {
+  --_divider-color: var(--divider-color, var(--orvain-color-border-subtle));
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--_divider-color);
+}
+.horizontal {
+  align-self: stretch;
+  height: 1px;
+  margin-inline: var(--_divider-inset, 0);
+}
+.vertical {
+  align-self: stretch;
+  width: 1px;
+  margin-block: var(--_divider-inset, 0);
+}
+/* Dashed: 2px on / 2px off, starting with a full dash (as ContentDivider). */
+.dashed.horizontal {
+  background: linear-gradient(to right, var(--_divider-color) 0 2px, transparent 2px 4px) 0 50% / 4px 1px repeat-x;
+}
+.dashed.vertical {
+  background: linear-gradient(to bottom, var(--_divider-color) 0 2px, transparent 2px 4px) 50% 0 / 1px 4px repeat-y;
+}
+
+.tone-subtle  { --_divider-color: var(--divider-color, var(--orvain-color-border-subtle)); }
+.tone-faint   { --_divider-color: var(--divider-color, var(--orvain-color-border-faint)); }
+.tone-default { --_divider-color: var(--divider-color, var(--orvain-color-border-default)); }
+.tone-strong  { --_divider-color: var(--divider-color, var(--orvain-color-border-strong)); }
+
+.inset-4 { --_divider-inset: calc(var(--orvain-global-spacing-1) * 1px); }
+.inset-8 { --_divider-inset: calc(var(--orvain-global-spacing-2) * 1px); }
+.inset-12 { --_divider-inset: calc(var(--orvain-global-spacing-3) * 1px); }
+.inset-16 { --_divider-inset: calc(var(--orvain-global-spacing-4) * 1px); }
+.inset-20 { --_divider-inset: calc(var(--orvain-global-spacing-5) * 1px); }
+.inset-24 { --_divider-inset: calc(var(--orvain-global-spacing-6) * 1px); }
+
+/* tone="onDark": a faint light line on a bar that is dark in both themes. */
+.tone-onDark  { --_divider-color: var(--divider-color, var(--orvain-color-overlay-white-medium)); }
+
+/* orientation="dot": the small round dot between two short facts of a meta
+   line. Its own grey (the tones are for lines); a block's colour goes in
+   --divider-color. The row's gap spaces it. */
+.dot {
+  --_divider-color: var(--divider-color, var(--orvain-color-content-disabled));
+  display: inline-block;
+  align-self: center;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  vertical-align: middle;
+}
+.dot.tone-onDark { --_divider-color: var(--divider-color, var(--orvain-color-content-on-dark-secondary)); }

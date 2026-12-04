@@ -1,0 +1,318 @@
+/* ============================================================
+   PagerBlocks: the six refined pagination blocks (chevron ends,
+   of-N stepper, labelled ends, go to page, rows per page, raised
+   next). One pager language: a nav landmark around a list, 36px
+   neutral buttons (r10, the neutral button ring), the current page
+   in ink and still focusable, ends faded in place with aria-disabled,
+   seven slots on a wide row and five on a narrow one, rows wrap.
+   ============================================================ */
+
+.card {
+  container-type: inline-size;
+  container-name: pager;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow: var(--orvain-shadow-default);
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-primary);
+  /* a raised segment or button: white in light, a lifted grey in dark (white mixed in at 16% over the near-black surface), with a hairline that stays quiet in both */
+  --pg-raise: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-elevation-highlight) 16%);
+  --pg-raise-sh: var(--orvain-shadow-light), 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-surface-subtle), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  max-width: 100%;
+  position: relative;
+}
+.list > li, .mid > li { display: flex; min-width: 0; }
+.track { padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-muted); }
+
+/* a page, an arrow, a word: all the same 36px neutral button */
+.item {
+  position: relative;
+  box-sizing: border-box;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: none;
+  color: var(--orvain-color-content-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-none);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--orvain-motion-duration-fast), color var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.item:hover { background: var(--orvain-color-interaction-hover-neutral); color: var(--orvain-color-content-primary); }
+.track .item:hover { background: var(--orvain-color-surface-muted-strong); }
+.item:active { transform: scale(0.96); }
+.item:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.item[aria-current='page'] {
+  background: var(--orvain-color-surface-dark);
+  color: var(--orvain-color-content-inverted);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  cursor: default;
+  transform: none;
+}
+.item[aria-disabled='true'] { color: var(--orvain-color-content-faint); background: none; cursor: default; transform: none; }
+.icon { width: 16px; height: 16px; flex: none; }
+
+/* of N: the current page as a quiet ink block, then its total */
+
+/* the count line and its separators */
+.count { margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; }
+.count b { color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.dot { margin: 0 calc(var(--orvain-global-spacing-1-5) * 1px); color: var(--orvain-color-content-faint); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-5) * 1px); width: 100%; }
+.jump { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); flex-wrap: wrap; justify-content: center; }
+.label { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); white-space: nowrap; }
+.select { min-width: 96px; }
+/* A pager button that is dead (aria-disabled) stays in the Tab order, so it wears the dead face itself. */
+button.dead.dead { --btn-bg: var(--orvain-color-interaction-hover-neutral); --btn-bg-hover: var(--orvain-color-interaction-hover-neutral); --btn-bg-pressed: var(--orvain-color-interaction-hover-neutral); --btn-text: var(--orvain-color-content-muted); cursor: default; }
+
+/* labelled ends: Previous left, Next right, the numbers on their own line */
+
+/* rows per page: a radio group on a track, the checked choice lifted onto white */
+
+/* raised next: Previous and Next lifted, the numbers between them at 32 */
+.raised { width: 100%; }
+.raised .mid { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; list-style: none; margin: 0; padding: 0; }
+.raised .mid { order: -1; flex-basis: 100%; }
+
+.roll { display: inline-flex; overflow: hidden; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+
+@container pager (max-width: 420px) {
+  .card { padding: calc(var(--orvain-global-spacing-3) * 1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item { transition: none; }
+}
+
+/* ============================================================
+   The other twelve directions. Same language: 36px neutral
+   buttons, ink for the current page, ends faded in place. New
+   here: a glide lens, a scrubber, a page field, a progress
+   capsule, destination tiles, load more, a jump field, a page
+   finder, two table footers, a leading Next and a segment bar.
+   ============================================================ */
+
+.card { --pager-fring: var(--orvain-color-overlay-strong); }
+.cardTall { padding-top: calc(var(--orvain-global-spacing-6) * 1px); }
+.navFull { width: 100%; }
+.lmRow, .tr, .dest, .popQ, .nextNum, .scr, .bub, .tip, .av, .tbl, .lmList { box-sizing: border-box; }
+
+/* chevron ends, lens: the ink mark glides, the numbers roll through it */
+
+/* chevron ends, scrub: a track between the chevrons, a preview above the knob */
+/* Pagination's list (plain look) holds the ends and the track: one row, the track takes the room between */
+ul.scrow { flex-wrap: nowrap; width: 100%; }
+.scrow > li.scrubSlot { flex: 1 1 auto; min-width: 160px; margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px); }
+.scrub { position: relative; flex: 1 1 auto; min-width: 140px; height: 44px; margin: 0 calc(var(--orvain-global-spacing-2-5) * 1px); touch-action: none; cursor: pointer; }
+/* the one Slider (look thin): the rail edge to edge with its centre 18px down, a 20px knob with a hairline ring, page ticks and the end numbers */
+.scrubSl {
+  --slider-height: 44px; --slider-center: 18px;
+  --slider-track: var(--orvain-color-surface-muted);
+  --slider-fill: var(--orvain-color-content-secondary); --slider-fill-hover: var(--orvain-color-content-secondary);
+  --slider-thumb: var(--orvain-color-surface-light); --slider-thumb-shadow: var(--orvain-shadow-light); --slider-thumb-ring: var(--orvain-color-border-default);
+  --slider-mark: color-mix(in srgb, var(--orvain-color-surface-light) 90%, transparent); --slider-mark-on: var(--slider-mark);
+  --slider-label: var(--orvain-color-content-muted);
+  --slider-focus-gap: var(--orvain-color-focus-gap); --slider-focus: var(--orvain-color-focus-ring);
+  --slider-duration: 0s; /* the knob jumps; only the press scales */
+}
+.scrow .scrubSl [role='slider'] { transition-property: left, transform; }
+.scrow .scrubDrag [role='slider'] { cursor: grabbing; transform: scale(1.1); }
+/* the scrub bubble is the base Tooltip (dark) with two lines; the block only places and fades it */
+.bub {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 0;
+  z-index: var(--orvain-z-index-tooltip);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  pointer-events: none;
+}
+.bubLines { display: flex; flex-direction: column; align-items: center; }
+.scrubShow .bub { opacity: 1; transform: none; }
+
+/* the type-in-place stepper keeps the list's own browser spacing (1em above and below, 40px at the start) it has always had */
+ul.stp { margin-block: calc(var(--orvain-global-spacing-4) * 1px); padding-inline-start: calc(var(--orvain-global-spacing-10) * 1px); }
+.msg { min-height: 18px; margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); text-align: center; display: flex; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.msgErr { color: var(--orvain-color-error-content-default); }
+.msg .icon { width: 15px; height: 15px; }
+
+/* of-N stepper, capsule: round chevrons, a jump label, a progress line along the base */
+/* holds a ProgressBar (brand fill, size 2): 10% ink track, 2px corners, the 200ms grow */
+.capProg { position: absolute; left: 50px; right: 50px; bottom: 5px; height: 2px; pointer-events: none; --progress-bar-track: var(--orvain-color-overlay-soft); --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px); --progress-bar-transition: width var(--orvain-motion-duration-base) ease-out; }
+.nextNum .roll { padding: calc(var(--orvain-global-spacing-0-5) * 1px) 0; margin: calc(var(--orvain-global-spacing-1) * -1px) 0; }
+
+/* the popover listbox (and the finder): a floating card of options with a sliding highlight */
+.lbWrap { position: relative; display: inline-flex; min-width: 0; }
+.pop {
+  position: absolute;
+  z-index: var(--orvain-z-index-popover);
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  width: var(--pw, 260px);
+  max-width: min(var(--pw, 260px), calc(100cqw - 24px));
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-primary);
+  box-shadow: var(--orvain-shadow-default), 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  animation: popIn var(--orvain-motion-duration-exit) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.popCenter { left: 50%; translate: -50% 0; }
+.popUp { top: auto; bottom: calc(100% + 6px); }
+@keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.popHead { margin: 0; padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio120); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: 0.7px; text-transform: uppercase; color: var(--orvain-color-content-muted); }
+/* the list search is the library Input (40, filled); this only spaces it */
+.popQ { margin: 0 0 calc(var(--orvain-global-spacing-1-5) * 1px); }
+.scr {
+  position: relative; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-px) * 1px); outline: none;
+  margin: 0; padding: 0; list-style: none;
+  /* the rows are Select Options (neutral, shared highlight) at this list's size */
+  --sel-opt-min-height: 40px; --sel-opt-pad-block: calc(var(--orvain-global-spacing-1-5) * 1px); --sel-opt-pad-inline: calc(var(--orvain-global-spacing-2-5) * 1px); --sel-opt-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --sel-opt-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --sel-opt-text-gap: 0px; --sel-opt-description-size: calc(var(--orvain-typography-font-size-xs) * 1px); --sel-opt-description-line: calc(var(--orvain-global-spacing-4) * 1px); --sel-opt-sublabel: var(--orvain-color-content-muted);
+}
+.scr > :not(.gl) { position: relative; z-index: var(--orvain-z-index-raised); }
+.gl { position: absolute; z-index: var(--orvain-z-index-base); top: 0; left: 0; right: 0; height: 0; border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); background: var(--orvain-color-surface-muted); opacity: 0; pointer-events: none; transition: transform var(--orvain-motion-duration-base) cubic-bezier(0.22, 1, 0.36, 1), height var(--orvain-motion-duration-base) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--orvain-motion-duration-fast); }
+.glOn { opacity: 1; }
+.glSnap { transition: opacity var(--orvain-motion-duration-fast); }
+.optEnd { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+.optKb { box-shadow: var(--orvain-shadow-focus-inside); }
+.popFt { display: flex; align-items: center; flex-wrap: wrap; flex-shrink: 0; gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); }
+.popFt > span { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); white-space: nowrap; }
+.popSp { flex: 1 1 0; }
+/* KbdKey size="2xs" draws the key in its own colours; this keeps the footer's typeface. */
+.popKey { font-family: inherit; }
+.none { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); overflow-wrap: anywhere; }
+
+/* on a phone the listbox is a bottom sheet (BlockSheet, drawn on the page): the same rows, bigger targets, no key hints */
+.sheetHost { --pager-fring: var(--orvain-color-overlay-strong); }
+.sheetHost .scr { flex: 1 1 auto; min-height: 0; max-height: min(52vh, 420px); --sel-opt-min-height: 48px; }
+.sheetHost .popQ { flex-shrink: 0; }
+.sheetHost .popQ.popQ input { font-size: calc(var(--orvain-typography-font-size-md) * 1px); } /* 16px keeps a phone from zooming the page on focus */
+
+/* labelled ends, destinations: two quiet tiles under the numbers */
+.dests { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--orvain-global-spacing-2) * 1px); width: 100%; }
+.dest { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); align-items: flex-start; text-align: start; min-width: 0; padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-muted); color: var(--orvain-color-content-primary); font: inherit; cursor: pointer; transition: background-color var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-fast); }
+.destNext { align-items: flex-end; text-align: end; }
+.dest:hover { background: var(--orvain-color-surface-muted-strong); }
+.dest:active { transform: scale(0.985); }
+.dest:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.destOvl { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.destOvl .icon { width: 14px; height: 14px; }
+.destWho { overflow-wrap: anywhere; }
+.dest[aria-disabled='true'] { background: var(--orvain-color-interaction-hover-neutral); color: var(--orvain-color-content-faint); cursor: default; transform: none; }
+.dest[aria-disabled='true'] .destOvl, .dest[aria-disabled='true'] .destWho { color: var(--orvain-color-content-faint); }
+
+/* labelled ends, load more: a list that grows, one labelled button, a bar that fills */
+.cardFill { align-items: stretch; }
+.lmHead { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); flex-wrap: wrap; width: 100%; }
+.lmHead h4 { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: -0.2px; }
+.lmList { list-style: none; margin: 0; padding: calc(var(--orvain-global-spacing-1) * 1px); width: 100%; box-sizing: border-box; max-height: 252px; overflow-y: auto; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-muted); scrollbar-width: thin; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.lmRow { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-height: 44px; padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-medium); outline: none; }
+/* White disc on the grey row (the soft Avatar is grey by default and would sink in). */
+.lmRow .lmAv.lmAv { --avatar-bg: var(--orvain-color-surface-light); --avatar-fg: var(--orvain-color-content-secondary); }
+.lmRow:focus-visible { box-shadow: var(--orvain-shadow-focus-inside); }
+.lmNew { animation: rowIn var(--orvain-motion-duration-slower) cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(6px); } }
+.lmText { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.lmText span { color: var(--orvain-color-content-muted-on-fill); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); }
+.lmN { color: var(--orvain-color-content-muted-on-fill); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-variant-numeric: tabular-nums; }
+
+/* go to page, jump field: one field with "of N" and a divided go segment */
+
+/* rows per page: a table with its footer, and a table that keeps your place */
+.tscroll { width: 100%; max-height: 300px; overflow-y: auto; scrollbar-width: thin; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); }
+.tbl { list-style: none; margin: 0; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-muted); }
+.tr { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: calc(var(--orvain-global-spacing-3) * 1px); align-items: center; min-height: 36px; padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-medium); font-variant-numeric: tabular-nums; }
+.trId { color: var(--orvain-color-content-muted-on-fill); }
+.trName { min-width: 0; overflow-wrap: anywhere; }
+.trAmt { text-align: end; font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.trMore { color: var(--orvain-color-content-muted-on-fill); grid-template-columns: 1fr; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); min-height: 28px; }
+.trAnchor { animation: anch var(--orvain-motion-shimmer-duration) cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes anch { 0%, 55% { background: var(--orvain-color-brand-surface-tint); } 100% { background: transparent; } }
+.tf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); width: 100%; }
+.tfNote { text-align: start; }
+.tfHead { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-2-5) * 1px); flex-wrap: wrap; width: 100%; }
+.tfHead h4 { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: -0.2px; }
+
+/* raised next, next leads: Next is the ink primary and names where it goes */
+ul.nextRow { justify-content: space-between; gap: calc(var(--orvain-global-spacing-2-5) * 1px); width: 100%; }
+.nextCount { flex: 1 1 auto; justify-content: center; }
+/* Next sits at 8px from the end when it ends in the page chip, as drawn. */
+button.nextBtn { padding-inline-end: calc(var(--orvain-global-spacing-2) * 1px); }
+button.nextBtn.nextBack { padding-inline-end: calc(var(--orvain-global-spacing-4) * 1px); }
+.nextBack .icon { margin-inline-end: calc(var(--orvain-global-spacing-2-5) * 1px); vertical-align: middle; }
+.nextNum { margin-inline-start: calc(var(--orvain-global-spacing-2-5) * 1px); vertical-align: middle; height: 28px; min-width: 28px; padding: 0 calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: color-mix(in srgb, var(--orvain-color-content-inverted) 16%, transparent); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+/* ProgressBar (intent ink, size 3): muted-surface track, 2px corners, the 400ms grow */
+.seen { --progress-bar-track: var(--orvain-color-surface-muted); --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px); --progress-bar-transition: width var(--orvain-motion-duration-slower) cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* raised next, segments: every page a segment between the raised ends */
+ul.segsRow { width: 100%; justify-content: space-between; }
+.segs { display: flex; flex: 1 1 200px; min-width: 0; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: 0 calc(var(--orvain-global-spacing-2) * 1px); }
+.segs > * { flex: 1 1 auto; }
+/* the page tooltip is the base Tooltip (dark); the block only places it */
+.tip { position: absolute; z-index: var(--orvain-z-index-tooltip); max-width: calc(100% - 16px); pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap; animation: tipIn var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard) both; }
+.tipDim { opacity: 0.6; }
+@keyframes tipIn { from { opacity: 0; transform: translateY(3px); } }
+
+@container pager (max-width: 460px) {
+  .segs { order: -1; flex-basis: 100%; padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+}
+@container pager (max-width: 420px) {
+  .nextCount { order: -1; flex-basis: 100%; }
+  .tr { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--orvain-global-spacing-2-5) * 1px); row-gap: 0; }
+  .trId { grid-column: 1; grid-row: 1; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); }
+  .trName { grid-column: 1; grid-row: 2; }
+  .trAmt { grid-column: 2; grid-row: 1 / 3; }
+  .trMore { grid-template-columns: 1fr; }
+  .trMore .trId, .trMore .trName { grid-row: auto; }
+}
+@container pager (max-width: 400px) {
+  .dests { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl, .pop, .scrubSl *, .bub { transition: none; animation: none; }
+  .lmNew, .tip, .trAnchor { animation: none; }
+}

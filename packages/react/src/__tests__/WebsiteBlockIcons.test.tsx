@@ -1,0 +1,41 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { ModalStatusIcon } from '../components/blocks/overlay/ModalStatusIcon';
+import { PasswordStrength } from '../components/PasswordStrength';
+import { RatingBar } from '../components/RatingBar';
+
+/* Approved website-blocks icon changes: the components draw the
+   orvain.dev glyphs. Paths are matched by a distinctive fragment of each
+   registry icon, as generated (coordinates rounded to 2 decimals). */
+const STATUS = {
+  error: 'M13.51 2C14.73',
+  warning: 'M13.92 21H10.08',
+  success: 'M8 12.5L10.5 15L16 9',
+  info: 'M12 16V12',
+};
+
+const html = (el: Element | null) => el?.innerHTML ?? '';
+
+describe('website-block icons', () => {
+
+  it('ModalStatusIcon status types use the outline glyphs (container and bare)', () => {
+    const { container, rerender } = render(<ModalStatusIcon type="error" container />);
+    expect(html(container)).toContain(STATUS.error);
+    rerender(<ModalStatusIcon type="info" />);
+    expect(html(container)).toContain(STATUS.info);
+  });
+
+  it('an unmet password rule shows an empty outlined circle', () => {
+    const { container } = render(<PasswordStrength strength="empty" criteria={['At least 8 characters']} />);
+    expect(html(container)).toContain('r="10"');
+  });
+
+  it('the emoji rating bar shows five different faces, angry to grinning', () => {
+    const { container } = render(<RatingBar type="emoji" aria-label="Rate" />);
+    const markup = html(container);
+    for (const id of ['odsFaceAngry', 'odsFaceFrown', 'odsFaceNeutral', 'odsFaceSmile', 'odsEmojiFace']) {
+      expect(markup).toContain(id);
+    }
+  });
+
+});

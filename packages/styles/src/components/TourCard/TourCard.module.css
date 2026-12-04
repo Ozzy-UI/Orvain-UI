@@ -1,0 +1,97 @@
+/* ============================================================
+   TourCard: the step card of a tour. A non-modal dialog that sits inside its
+   container (position: absolute, placed by the tour), white r16 with a hairline
+   ring and a quiet lift (dark: hairline and a top highlight), a 12px tail that
+   points at the target, and the parts its steps are drawn with: a guide header,
+   the title (16/700) and description, segmented progress, a "Step 02 / 04"
+   counter, a progress line, a hands-on task row and the ruled footers that hold
+   the pill buttons. Below the stage's phone width the tour docks it to the
+   bottom (data-side="dock": r20, no tail, a grabber).
+   Hooks (set on any ancestor): --tour-card-bg, --tour-card-ink, --tour-card-muted,
+   --tour-card-line (ring, tail, rules), --tour-card-shadow (ring + lift),
+   --tour-card-highlight (inner top light), --tour-card-tail (tail fill),
+   --tour-card-track (unfilled segments and line), --tour-card-ease,
+   --tour-card-spring, --tour-card-task (task row fill), --tour-card-ok,
+   --tour-card-ok-wash, --tour-card-ok-ink, --tour-card-on-ok, --tour-card-accent-wash,
+   --tour-card-accent-ink.
+   ============================================================ */
+
+.root {
+  --tc-bg: var(--tour-card-bg, var(--orvain-color-surface-light));
+  --tc-ink: var(--tour-card-ink, var(--orvain-color-content-primary));
+  --tc-muted: var(--tour-card-muted, var(--orvain-color-content-muted-on-fill));
+  --tc-line: var(--tour-card-line, var(--orvain-color-border-default));
+  --tc-track: var(--tour-card-track, var(--orvain-color-overlay-medium));
+  --tc-ease: var(--tour-card-ease, var(--orvain-motion-easing-standard));
+  --tc-spring: var(--tour-card-spring, var(--orvain-motion-easing-spring));
+  position: absolute;
+  left: 0;
+  top: 0;
+  scale: 1;
+  pointer-events: auto;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--tc-bg);
+  color: var(--tc-ink);
+  box-shadow: var(--tour-card-shadow, 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--tc-line), var(--orvain-shadow-lift-raised));
+  transition: opacity var(--orvain-motion-duration-base) var(--tc-ease), scale var(--orvain-motion-duration-base) var(--tc-ease);
+}
+.root:focus-visible { outline: none; }
+.root[data-leaving] { opacity: 0 !important; scale: 0.96; transition: opacity var(--orvain-motion-duration-fast), scale var(--orvain-motion-duration-fast); }
+.root[data-glide] { transition: opacity var(--orvain-motion-duration-base) var(--tc-ease), left var(--orvain-motion-duration-slowest) var(--tc-ease), top var(--orvain-motion-duration-slowest) var(--tc-ease), height var(--orvain-motion-duration-slower) var(--tc-ease), width var(--orvain-motion-duration-slower) var(--tc-ease); }
+.root[data-closed] { visibility: hidden; transition: opacity var(--orvain-motion-duration-slow), visibility 0s 0.28s; }
+
+.tail { position: absolute; width: 12px; height: 12px; border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--tour-card-tail, var(--tc-bg)); transform: rotate(45deg); box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--tc-line); }
+.root[data-glide] .tail { transition: left var(--orvain-motion-duration-slowest) var(--tc-ease), top var(--orvain-motion-duration-slowest) var(--tc-ease); }
+.inner { position: relative; overflow: hidden; border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--tc-bg); }
+.inner::after { content: ''; position: absolute; inset: 0; z-index: calc(var(--orvain-z-index-raised) + 1); border-radius: inherit; pointer-events: none; box-shadow: var(--tour-card-highlight, inset 0 1px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 90%, transparent)); }
+.root[data-side^='dock'], .root[data-side^='dock'] .inner { border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+.root[data-side^='dock'] .tail { display: none; }
+.root[data-side='dock'] .inner::before { content: ''; position: absolute; z-index: calc(var(--orvain-z-index-raised) + 2); top: 6px; inset-inline-start: 50%; width: 36px; height: 4px; margin-inline-start: calc(var(--orvain-global-spacing-5) * -1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--tc-track); }
+
+/* ── content ───────────────────────────────────────────────────────────── */
+.section { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px); }
+.sectionTight { gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.guide { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-width: 0; padding-inline-end: calc(var(--orvain-global-spacing-8) * 1px); }
+.face { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--tour-card-accent-wash, var(--orvain-color-brand-surface-tint)); color: var(--tour-card-accent-ink, var(--orvain-color-brand-content-on-tint)); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.who b { overflow: hidden; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-semi-bold); text-overflow: ellipsis; white-space: nowrap; }
+.who small { overflow: hidden; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-medium); color: var(--tc-muted); text-overflow: ellipsis; white-space: nowrap; }
+.text { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.textCenter { align-items: center; text-align: center; }
+.title { margin: 0; font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: -0.3px; overflow-wrap: anywhere; }
+.titleLg { font-size: calc(var(--orvain-typography-font-size-lg) * 1px); letter-spacing: -0.4px; }
+.description { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); color: var(--tc-muted); overflow-wrap: anywhere; }
+.swap { animation: tourCardSwap var(--orvain-motion-duration-slower) var(--tc-ease) both; }
+@keyframes tourCardSwap { from { opacity: 0; transform: translateY(3px); } }
+.close { position: absolute; top: 10px; inset-inline-end: 10px; }
+
+.header { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.header > :last-child:not(:first-child) { margin-inline-start: auto; }
+.eyebrow { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio120); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: 0.8px; text-transform: uppercase; color: var(--tc-muted); }
+.count { display: inline-flex; color: var(--tc-ink); letter-spacing: 0.4px; }
+.of { letter-spacing: 0.4px; }
+
+/* the step pips are SegmentedProgress `pills` in the card's colours */
+.segs { --sp-pill-off: var(--tc-track); --sp-pill-on: var(--tc-ink); }
+.progress { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); margin-inline-end: auto; }
+.progressText { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--tc-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a ProgressBar (ink, size 3, pill) between the footer buttons: the card's track and ink, the 0.5s grow. */
+.line { flex: 1 1 auto; width: auto; min-width: 30px; --progress-bar-track: var(--tc-track); --progress-bar-fill: var(--tc-ink); --progress-bar-transition: width var(--orvain-motion-duration-slower) var(--tc-ease); }
+
+.task { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-height: 38px; padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--tour-card-task, var(--orvain-color-overlay-soft)); color: var(--tc-ink); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-snug); font-weight: var(--orvain-typography-font-weight-semi-bold); overflow-wrap: anywhere; transition: background-color var(--orvain-motion-duration-slow), color var(--orvain-motion-duration-slow); }
+.taskDone { background: var(--tour-card-ok-wash, var(--orvain-color-success-surface-tint)); color: var(--tour-card-ok-ink, var(--orvain-color-success-content-on-tint)); }
+.taskIcon { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: calc(var(--orvain-border-radius-tag) * 1px); background: var(--tc-bg); color: var(--tc-ink); transition: background-color var(--orvain-motion-duration-slow), color var(--orvain-motion-duration-slow); }
+.taskIcon svg { width: 14px; height: 14px; }
+.taskTo, .taskOk { position: absolute; display: grid; place-items: center; transition: opacity var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-slow) var(--tc-spring); }
+.taskOk { opacity: 0; transform: scale(0.4); }
+.taskDone .taskIcon { background: var(--tour-card-ok, var(--orvain-color-success-surface-solid)); color: var(--tour-card-on-ok, var(--orvain-color-brand-content-on-solid)); }
+.taskDone .taskTo { opacity: 0; transform: scale(0.4); }
+.taskDone .taskOk { opacity: 1; transform: none; }
+
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--tc-line); }
+.actions { display: inline-flex; gap: calc(var(--orvain-global-spacing-1) * 1px); margin-inline-start: auto; }
+.footerRow { gap: calc(var(--orvain-global-spacing-1) * 1px); padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.footerRow > :last-child { margin-inline-start: auto; }
+.footerBare { gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) 0 0; border-top: 0; flex-wrap: nowrap; }
+.footerBare > * { flex-shrink: 0; }
+.footerBare > .line { flex-shrink: 1; }

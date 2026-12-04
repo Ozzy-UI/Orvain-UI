@@ -1,0 +1,335 @@
+/* ============================================================
+   SteppedSlider — CSS Module
+   Sourced from Figma "Range Slider Items [2.0]" (5321:55223).
+
+   Figma axes:
+     • Type   = 01 (dots) | 02 (gradient) | 03 (chevron)
+     • State  = Empty / Entry / Half / Full — discrete value
+                progressions (not interaction states). Mapped to
+                `value` integer 0..(steps-1) in code.
+
+   Structure:
+     • .root        — 32px row, position: relative.
+     • .track       — visual rounded surface (bg + fill + dots).
+     • .trackFill   — Figma "Progress" pill: solid blue (Types 01/03) or
+                      the 3-stop gradient (Type 02). It wraps the thumb.
+     • .dots        — Figma "Cuts" row.
+     • .thumb       — visual handle positioned via --ss-pos (0..1).
+     • .thumbIcon   — Icon wrapper (gradient = grip, chevron = arrows).
+     • .input       — native <input type="range"> stretched over the
+                      row; transparent, intercepts pointer + keyboard.
+
+   Positioning: --ss-pos is a unitless 0..1 value. The thumb travels from
+   --ss-thumb-inset (left) to 100% − --ss-thumb-inset-end (right):
+     travel = 100% − thumbWidth − inset − insetEnd
+     left   = inset + pos × travel
+
+   Fill (Types 01/02): Figma's "Progress" is a full-track-wide pill whose
+   right end sits 4px past the thumb, slid left by (1 − pos) × travel and
+   clipped by the track. Reproduced with translateX on a 100%-wide fill, so
+   the Type 02 gradient travels with the fill (darkest stop always at the
+   thumb) exactly like Figma.
+
+   Specificity strategy: state selectors target data attributes on .root
+   and the native :disabled / :focus-visible pseudos on .input.
+   ============================================================ */
+
+.root {
+  /* Custom-property defaults (variant=dots, state=Empty, value=0). */
+  --ss-pos:              0;                                  /* unitless 0..1 — thumb position */
+  --ss-steps:            5;                                  /* dot grid columns */
+  --ss-thumb-width:      24px;                               /* steppedSlider.geometry.thumbSize */
+  --ss-thumb-height:     24px;                               /* steppedSlider.geometry.thumbSize */
+  --ss-thumb-inset:      4px;                                /* steppedSlider.geometry.trackPadding — Figma Progress padding --xxs */
+  --ss-thumb-inset-end:  var(--ss-thumb-inset);
+  --ss-travel:           calc(100% - var(--ss-thumb-width) - var(--ss-thumb-inset) - var(--ss-thumb-inset-end));
+  --ss-track-bg:         var(--orvain-color-surface-disabled);                            /* steppedSlider.track.bgEmpty — Neutrals/Surface/Disabled */
+  --ss-track-fill:       var(--orvain-color-brand-surface-default);                            /* steppedSlider.track.fill — Brand/Surface/Default */
+  --ss-dot-fill:         var(--orvain-color-overlay-soft);                /* steppedSlider.dot.fill — Figma Cuts inner fill (#070707 @ 8%) */
+  --ss-dot-stroke:       var(--orvain-color-focus-gap);                            /* steppedSlider.dot.stroke — Figma Cuts 2px white ring */
+  --ss-thumb-bg:         var(--orvain-color-surface-light);                            /* steppedSlider.thumb.bg — Constants/White */
+  --ss-thumb-border:     transparent;                        /* chevron variant overrides */
+  --ss-thumb-icon:       var(--orvain-color-brand-border-subtle);                            /* steppedSlider.thumb.icon */
+  --ss-thumb-shadow:     0 0 transparent;                          /* Figma Types 01/02: no effect (not `none`: composed with the focus ring) */
+  --ss-focus-ring:       var(--orvain-shadow-focus); /* system focus colour (docs/design-decisions.md) */
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 32px;                                           /* steppedSlider.geometry.trackHeight */
+  font-family: var(--orvain-typography-font-family-primary);
+  box-sizing: border-box;
+}
+
+/* ── Track surface ──────────────────────────────────────────────────── */
+
+.track {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                                   /* steppedSlider.geometry.trackRadius */
+  background: var(--ss-track-bg);
+  overflow: hidden;
+  pointer-events: none;
+  transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.trackFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  /* Right end = thumb right + inset (Figma Progress padding 4px). */
+  transform: translateX(calc((var(--ss-pos) - 1) * var(--ss-travel)));
+  background: var(--ss-track-fill);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                                   /* Figma Progress pill */
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out),
+    width var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out);
+  pointer-events: none;
+}
+
+/* Figma State=Empty (Types 01/02): no Progress pill and no thumb at all —
+   just the empty track (and, for Type 01, the Cuts). */
+.root[data-value='zero']:not(.variantChevron) .trackFill,
+.root[data-value='zero']:not(.variantChevron) .thumb {
+  display: none;
+}
+
+/* ── Step dots ("Cuts") ─────────────────────────────────────────────── */
+
+.dots {
+  /* Type 01: dot centres sit under the thumb centre at each step (the
+     first/last dot sit under the thumb at pos 0 / 1). */
+  --ss-dot-size: 8px;                                     /* steppedSlider.geometry.dotSize — Figma Cuts 8×8 */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left:  calc(var(--ss-thumb-inset) + var(--ss-thumb-width) / 2 - var(--ss-dot-size) / 2);
+  right: calc(var(--ss-thumb-inset-end) + var(--ss-thumb-width) / 2 - var(--ss-dot-size) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.dot {
+  /* Figma Cuts SVG (Type 01): r=3 circle, #070707 @ 8% fill, 2px white
+     stroke centred on the path → 8px white ring around a 4px core. */
+  box-sizing: border-box;
+  width:  var(--ss-dot-size);
+  height: var(--ss-dot-size);
+  border: calc(var(--orvain-border-width-md) * 1px) solid var(--ss-dot-stroke);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--ss-dot-fill);
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ── Thumb (visual) ─────────────────────────────────────────────────── */
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ss-thumb-inset) + var(--ss-pos) * var(--ss-travel));
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ss-thumb-width);
+  height: var(--ss-thumb-height);
+  background: var(--ss-thumb-bg);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ss-thumb-border);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                                   /* steppedSlider.geometry.thumbRadius */
+  box-shadow: var(--ss-thumb-shadow);
+  transition:
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    left var(--orvain-motion-duration-base) var(--orvain-motion-easing-in-out);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.thumbIcon {
+  color: var(--ss-thumb-icon);
+  display: inline-flex;
+}
+
+/* ── Variant: Dots (Type 01) — default circular white thumb. ────────── */
+
+/* (defaults above already cover Type 01) */
+
+/* ── Variant: Gradient (Type 02) — gradient fill + grip thumb. ──────── */
+
+.variantGradient .trackFill {
+  /* Figma Progress fill: Brand/Surface/Default → Base (58.173%) → Strong,
+     painted across the full-width pill so it travels with the thumb. */
+  background: linear-gradient(
+    to right,
+    var(--orvain-color-brand-surface-default) 0%,                                           /* steppedSlider.track.gradientStart — Brand/Surface/Default */
+    var(--orvain-color-brand-surface-base) 58.173%,                                      /* steppedSlider.track.gradientMid — Brand/Surface/Base */
+    var(--orvain-color-brand-surface-hover) 100%                                          /* steppedSlider.track.gradientEnd — Brand/Surface/Strong */
+  );
+}
+
+.variantGradient .thumbIcon {
+  color: var(--orvain-color-content-primary);                                         /* steppedSlider.thumb.iconGrip — Neutrals/Content/Primary */
+}
+
+/* ── Variant: Chevron (Type 03) — thin track, taller fill, floating pill. */
+
+.variantChevron {
+  --ss-thumb-width:      52px;                            /* steppedSlider.geometry.chevronWidth */
+  --ss-thumb-height:     30px;                            /* steppedSlider.geometry.chevronHeight */
+  --ss-thumb-inset:      1px;                             /* Figma Progress sits 1px from the track's left edge */
+  --ss-thumb-inset-end:  0px;                             /* Figma Full: the pill's right edge meets the track's right edge */
+  --ss-thumb-border:     var(--orvain-color-border-subtle);                         /* steppedSlider.thumb.border — Neutrals/Border/Subtle */
+  --ss-thumb-shadow:     var(--orvain-shadow-soft); /* steppedSlider.thumb.shadow — Normal Shadows/Soft */
+}
+
+/* Figma's Type 03 track ("Progress Bar Items [2.0]") is 12px tall, centred
+   in the 32px row, and does not clip: the 16px Progress pill overhangs it
+   by 2px top and bottom. */
+.variantChevron .track {
+  top: 10px;
+  bottom: 10px;
+  overflow: visible;
+}
+
+.variantChevron .trackFill {
+  top: 50%;
+  bottom: auto;
+  left: var(--ss-thumb-inset);
+  height: 16px;                                           /* Figma Type 03 Progress height */
+  width: calc(var(--ss-pos) * var(--ss-travel) + var(--ss-thumb-width));
+  transform: translateY(-50%);
+}
+
+.variantChevron .thumb {
+  /* Figma px 5 is measured from the pill's outer edge (its 1px stroke sits
+     inside), so 1px border + 4px padding. Arrows are centred vertically. */
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);                                         /* steppedSlider.geometry.chevronPadX − border */
+}
+
+.variantChevron .thumbIcon {
+  /* Figma Action: justify-between → the two 14px arrows sit at the
+     padding edges (12px apart inside the 52px pill). */
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Type 03 Cuts: three solid 8px dots (start / middle / end), 4px in from
+   the track ends, independent of `steps`. */
+.variantChevron .dots {
+  left: 4px;                                              /* Figma Cuts left 1.34% of 300 */
+  right: 4px;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.variantChevron .dot {
+  border: 0;
+  background: var(--orvain-color-overlay-soft);                       /* Figma Cuts on the empty track — #070707 @ 8% */
+}
+
+.variantChevron .dot[data-on='true'] {
+  background: var(--orvain-color-overlay-white);                  /* Figma Cuts on the fill — #FCFCFC @ 24% */
+}
+
+/* ── Native <input type="range"> overlays the entire row ────────────── */
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::-webkit-slider-runnable-track {
+  height: 32px;
+  background: transparent;
+  border: none;
+}
+.input::-moz-range-track {
+  height: 32px;
+  background: transparent;
+  border: none;
+}
+.input::-moz-range-progress {
+  height: 32px;
+  background: transparent;
+}
+
+/* Hide the native thumb — visual thumb lives in .thumb. The native
+   thumb still defines the focus + drag hitbox, so keep it sized but
+   transparent. */
+.input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.input::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+/* ── Focus-visible — append the focus ring to the visual thumb. When the
+   thumb is hidden (State=Empty, Types 01/02) the ring goes on the track. */
+
+.root:has(.input:focus-visible) .thumb {
+  box-shadow: var(--ss-thumb-shadow), var(--ss-focus-ring);
+}
+
+/* Types 01/02 have no thumb shadow, and `none, <ring>` is invalid. */
+.root:not(.variantChevron):has(.input:focus-visible) .thumb {
+  box-shadow: var(--ss-focus-ring);
+}
+
+.root[data-value='zero']:not(.variantChevron):has(.input:focus-visible) .track {
+  box-shadow: var(--ss-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trackFill,
+  .thumb {
+    transition: none;
+  }
+}
+
+/* ── Disabled — flat surface, no shadow, no fill. ───────────────────── */
+
+.root.disabled,
+.root.readOnly {
+  --ss-track-bg:     var(--orvain-color-surface-subtle);                             /* steppedSlider.track.bgDisabled */
+  --ss-track-fill:   var(--orvain-color-surface-subtle);                             /* steppedSlider.track.fillDisabled */
+  --ss-thumb-icon:   var(--orvain-color-content-disabled);                             /* steppedSlider.thumb.iconDisabled */
+  --ss-thumb-shadow: 0 0 transparent; /* not `none`: composed with the focus ring, `none` would void it */
+}
+
+.root.disabled .input {
+  cursor: not-allowed;
+}
+.root.readOnly .input {
+  cursor: default;
+}
+
+.root.disabled.variantGradient .trackFill,
+.root.readOnly.variantGradient .trackFill {
+  background: var(--orvain-color-surface-subtle);
+}

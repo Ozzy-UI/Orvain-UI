@@ -22,27 +22,31 @@
      32 → 0.8px (decision G3). Set per size below; a parent can override
      it for a re-sized instance. */
   --btn-stroke: 2px; /* button.scale.effectSpread.lg */
-  /* Brand/Border/Focused, WCAG-darkened (Figma #87b3ff fails 3:1) */
-  --btn-focus-color: var(--orvain-color-brand-border-focused, #1a6ef8);
-  --btn-focus-shadow: 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+  /* One focus ring for every look: the shared focus token. Dark and ink looks swap in the on-colour ring. */
+  --btn-focus-shadow: var(--orvain-shadow-focus);
+  --btn-focus-inside: var(--orvain-shadow-focus-inside);
 
   /* Size-driven geometry — default = Figma size (lg: 60px). Other sizes
      are opt-in via the `size` prop → [data-size] (see SIZES below). */
   --btn-height: 60px;
-  --btn-h-padding: 32px;
-  --btn-pill-padding: 42px;
+  --btn-h-padding: calc(var(--orvain-global-spacing-8) * 1px);
+  --btn-pill-padding: calc(var(--orvain-global-spacing-10) * 1px);
   --btn-only-icon-size: 60px;
-  --btn-font-size: 16px;
+  --btn-font-size: calc(var(--orvain-typography-font-size-md) * 1px);
   --btn-icon-size: 28px;
-  --btn-radius: 16px;
-  --btn-gap: 8px;
+  --btn-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  --btn-gap: calc(var(--orvain-global-spacing-2) * 1px);
 }
 
 .button {
+  /* The height includes the border, so a button rendered as a link (<a>, which
+     defaults to content-box) is as tall as a <button>. */
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--btn-gap);
+  max-width: 100%; /* never wider than its container; siblings don't squeeze it */
   white-space: nowrap;
   text-decoration: none;
   position: relative;
@@ -52,10 +56,10 @@
   padding-inline: var(--btn-h-padding);
   border-radius: var(--btn-radius);
 
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
   font-size: var(--btn-font-size);
   font-weight: var(--orvain-button-typography-font-weight);
-  line-height: 1.5;
+  line-height: var(--orvain-typography-line-height-normal);
 
   background-color: var(--btn-bg);
   border: var(--btn-border-width) solid var(--btn-border);
@@ -113,13 +117,13 @@
   --btn-border-pressed: transparent;
   --btn-text: var(--orvain-color-brand-content-on-solid);
   --btn-border-width: 0px;
-  --btn-focus-shadow: 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+  --btn-focus-shadow: var(--orvain-shadow-focus);
 }
 
 .variantSecondary {
   --btn-bg: var(--orvain-color-surface-light);
   /* Interactions/Brand/Secondary/Hover */
-  --btn-bg-hover: var(--orvain-color-interaction-hover-brand-secondary, #ebf2ff);
+  --btn-bg-hover: var(--orvain-color-interaction-hover-brand-secondary);
   --btn-bg-pressed: var(--orvain-color-brand-surface-subtle);
   /* Secondary stroke keeps the intent colour in every state (Figma). */
   --btn-border: var(--orvain-color-brand-content-default);
@@ -127,19 +131,19 @@
   --btn-border-pressed: var(--orvain-color-brand-content-default);
   --btn-text: var(--orvain-color-brand-content-default);
   --btn-border-width: var(--btn-stroke);
-  --btn-focus-shadow: 0 0 0 var(--btn-border-width) var(--btn-border), 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+  --btn-focus-shadow: var(--orvain-shadow-focus);
 }
 
 /* Focused: same picture as Figma (stroke, 1px white, 3px ring) drawn without changing the border box. */
 .variantSecondary:where(:focus-visible, .stateFocused) {
   border-width: var(--btn-border-width);
-  box-shadow: 0 0 0 1px var(--orvain-color-focus-gap), 0 0 0 4px var(--btn-focus-color);
+  box-shadow: var(--orvain-shadow-focus);
 }
 
 .variantTertiary {
   --btn-bg: transparent;
   /* Interactions/Brand/Tertiary/Hover */
-  --btn-bg-hover: var(--orvain-color-interaction-hover-brand-tertiary, #ebf2ff);
+  --btn-bg-hover: var(--orvain-color-interaction-hover-brand-tertiary);
   --btn-bg-pressed: var(--orvain-color-brand-surface-subtle);
   --btn-border: transparent;
   --btn-border-hover: transparent;
@@ -151,7 +155,7 @@
   /* Tertiary is geometrically smaller than primary/secondary: the same box
      as FlatTertiaryButton at the same size name (lg = 48). */
   --btn-height: 48px;
-  --btn-h-padding: 12px;
+  --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
   --btn-only-icon-size: 48px;
 }
 
@@ -159,13 +163,207 @@
    survives a hover or press on a focused button. */
 .variantTertiary:where(:focus-visible, .stateFocused) {
   border-width: 0;
-  box-shadow: inset 0 0 0 2px var(--btn-focus-color);
+  box-shadow: var(--btn-focus-inside);
+}
+
+/* Soft: a quiet neutral button, grey fill with primary text. It is neutral
+   whatever the intent, so the ring is the neutral one (decision: designer, Nov 2026).
+   Sizes and radius come from the shared button scale. */
+.button.variantSoft {
+  --btn-bg: var(--orvain-color-surface-muted);
+  --btn-bg-hover: var(--orvain-color-surface-muted-strong);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-muted-strong) 88%, var(--orvain-color-content-primary));
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+  --btn-text: var(--orvain-color-content-primary);
+  --btn-border-width: 0px;
+  --btn-focus-shadow: var(--orvain-shadow-focus);
+}
+
+/* Quiet: a text button with no chrome (Clear all, Show more, a disclosure
+   toggle). Muted text that goes to primary on hover with a soft wash. Neutral
+   whatever the intent, so it takes the neutral ring (2px gap + 2px). */
+.button.variantQuiet {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--orvain-color-overlay-soft);
+  --btn-bg-pressed: var(--orvain-color-overlay-medium);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+  --btn-text: var(--orvain-color-content-muted);
+  --btn-text-pressed: var(--orvain-color-content-primary);
+  --btn-border-width: 0px;
+  --btn-focus-shadow: var(--orvain-shadow-focus);
+}
+
+.button.variantQuiet:where(:hover:not(:disabled, .disabled), .stateHover) {
+  color: var(--orvain-color-content-primary);
+}
+
+.button.variantQuiet:not(.iconOnly) {
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* bare: the quiet button with no padding and no wash, so it sits in a line of
+   text or a row as a plain word (hover and press change the colour only). */
+.button.bare {
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-h-padding: 0px;
+  --btn-radius: calc(var(--orvain-border-radius-sm) * 1px);
+}
+
+.button.bare:not(.iconOnly) {
+  padding-inline: 0;
+  height: auto;
+  min-height: 0;
+}
+
+/* inherit: the quiet button reads as part of its row (a value, a link): the row's type and colour,
+   the primary colour on hover. */
+.button.inherit {
+  --btn-text: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.button.inherit:where(:hover:not(:disabled, .disabled), .stateHover, :focus-visible) {
+  color: var(--orvain-color-content-primary);
+}
+
+/* The right icon fades in (reveal) or slides right (nudge) on hover and focus. */
+.iconReveal > .content > .iconSlot:last-child,
+.iconNudge > .content > .iconSlot:last-child {
+  transition:
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.iconReveal > .content > .iconSlot:last-child {
+  opacity: 0;
+  transform: translateX(-3px);
+}
+
+.iconReveal:where(:hover, :focus-visible, .stateHover, [aria-expanded='true']) > .content > .iconSlot:last-child {
+  opacity: 1;
+  transform: none;
+}
+
+.iconNudge:where(:hover, :focus-visible, .stateHover) > .content > .iconSlot:last-child {
+  transform: translateX(2px);
+}
+
+/* A touch screen has no hover: the revealed icon is always there. */
+@media (pointer: coarse) {
+  .iconReveal > .content > .iconSlot:last-child {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconReveal > .content > .iconSlot:last-child,
+  .iconNudge > .content > .iconSlot:last-child {
+    transition: none;
+  }
+}
+
+/* White: a secondary look on a white face, ink text and a hairline, for a
+   control that sits on a coloured or photographic band. Neutral ring. */
+.button.variantWhite {
+  --btn-bg: var(--orvain-color-surface-light);
+  --btn-bg-hover: var(--orvain-color-overlay-soft);
+  --btn-bg-pressed: var(--orvain-color-overlay-medium);
+  --btn-border: var(--orvain-color-overlay-strong);
+  --btn-border-hover: var(--btn-border);
+  --btn-border-pressed: var(--btn-border);
+  --btn-text: var(--orvain-color-content-primary);
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --btn-focus-shadow: var(--orvain-shadow-focus);
+}
+
+.button.variantWhite:where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+  box-shadow: var(--orvain-shadow-focus);
+}
+
+/* elevated (white only): a resting shadow; the focus ring above replaces it while focused. */
+.button.variantWhite.elevated:not(:focus-visible, .stateFocused) {
+  box-shadow: var(--orvain-shadow-light);
+}
+
+/* chip: a tinted chip on an inverse band. */
+.button.chip.intentInverse.variantSecondary {
+  --btn-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 20%, var(--orvain-color-surface-inverse));
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 25%, var(--orvain-color-surface-inverse));
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 30%, var(--orvain-color-surface-inverse));
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+}
+
+/* compact: tighter side padding, on a pill or on a squared button. */
+.button.compact:not(.iconOnly),
+.button.pill.compact:not(.iconOnly) { /* the pill selector keeps its weight over `.pill.variant*` */
+  padding-inline: calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+/* iconWell (primary): the right icon sits in a round well in the label colour, 4px from the edge all round;
+   the glyph takes the face colour. The well stays put: a nudge moves the glyph inside it. */
+.button.iconWell:not(.iconOnly),
+.button.pill.iconWell:not(.iconOnly) { /* the pill selector keeps its weight over `.pill.variant*` */
+  padding-inline-end: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.iconWell > .content > .iconSlot:last-child {
+  width: calc(var(--btn-height) - calc(var(--orvain-global-spacing-2) * 1px));
+  height: calc(var(--btn-height) - calc(var(--orvain-global-spacing-2) * 1px));
+  margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background-color: var(--btn-text);
+  color: var(--btn-bg);
+}
+
+.iconWell > .content > .iconSlot:last-child > svg {
+  max-width: var(--btn-icon-size);
+  max-height: var(--btn-icon-size);
+}
+
+.iconWell.iconNudge > .content > .iconSlot:last-child > svg {
+  transition: translate var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.iconWell.iconNudge:where(:hover, :focus-visible, .stateHover) > .content > .iconSlot:last-child {
+  transform: none;
+}
+
+.iconWell.iconNudge:where(:hover, :focus-visible, .stateHover) > .content > .iconSlot:last-child > svg {
+  translate: 2px 0;
+}
+
+.iconWell.iconNudge:where(:hover, :focus-visible, .stateHover):dir(rtl) > .content > .iconSlot:last-child > svg {
+  translate: -2px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconWell.iconNudge > .content > .iconSlot:last-child > svg {
+    transition: none;
+  }
+}
+
+/* chevronUp: the chevron points up at rest and turns down while expanded. */
+.button.chevronUp .chevron {
+  transform: rotate(180deg);
+}
+
+.button.chevronUp[aria-expanded='true'] .chevron {
+  transform: none;
 }
 
 /* ---------- Intents ---------- */
 
 .intentBrand {
-  --btn-focus-color: var(--orvain-color-brand-border-focused, #1a6ef8); /* Brand/Border/Focused (WCAG-darkened) */
 }
 
 /* The pressed tint (Brand/Surface/Subtle) is darker than the hover one, so
@@ -174,17 +372,31 @@
   --btn-text-pressed: var(--orvain-color-brand-content-on-tint);
 }
 
-/* Neutral and Inverse On Dark share the ring of every other button
-   (button.skeuomorphic.focusRing.*): Figma's 20% greys are below 3:1. */
-.intentNeutral {
-  --btn-focus-color: var(--orvain-button-color-neutral-focused, #070707);
-}
-
 .intentNeutral.variantPrimary {
   --btn-text: var(--orvain-color-content-on-solid); /* text on Surface/Dark: flips with it in dark */
   --btn-bg: var(--orvain-color-surface-dark);
   --btn-bg-hover: var(--orvain-color-surface-strong);
   --btn-bg-pressed: var(--orvain-color-surface-dark-pressed);
+}
+
+/* paint: a primary button in a style's own colour (--btn-paint, set inline).
+   The label is light's primary text colour in both themes, since the paint
+   does not change in dark (`paintText` sets --btn-paint-text for a dark
+   paint); hover and press mix it in a step. */
+.button.painted.variantPrimary {
+  --btn-paint-ink: var(--btn-paint-text, var(--orvain-button-color-paint-text));
+  --btn-text: var(--btn-paint-ink);
+  --btn-text-pressed: var(--btn-paint-ink);
+  --btn-bg: var(--btn-paint);
+  --btn-bg-hover: color-mix(in srgb, var(--btn-paint) 85%, var(--btn-paint-ink));
+  --btn-bg-pressed: color-mix(in srgb, var(--btn-paint) 75%, var(--btn-paint-ink));
+}
+
+.intentInk.variantPrimary {
+  --btn-text: var(--orvain-color-content-inverted);
+  --btn-bg: var(--orvain-color-surface-inverse);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-surface-inverse) 88%, var(--orvain-color-content-inverted));
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-inverse) 76%, var(--orvain-color-content-inverted));
 }
 
 .intentNeutral.variantSecondary {
@@ -196,7 +408,7 @@
   --btn-border-pressed: var(--orvain-color-border-default);
   --btn-text: var(--orvain-color-content-secondary);
   --btn-border-width: var(--btn-stroke); /* Figma Effect-Spread: 2px at 60, 1px at 40 */
-  --btn-focus-shadow: 0 0 0 3px var(--orvain-color-focus-gap), 0 0 0 6px var(--btn-focus-color);
+  --btn-focus-shadow: var(--orvain-shadow-focus);
 }
 
 .intentNeutral.variantSecondary:where(:active:not(:disabled, .disabled, .loading), .statePressed) {
@@ -215,16 +427,10 @@
   --btn-bg-pressed: var(--orvain-color-overlay-soft);
 }
 
-.intentNeutral.variantTertiary:where(:hover:not(:disabled, .disabled), .stateHover) {
-  color: var(--orvain-color-content-secondary);
-}
-
-.intentNeutral.variantTertiary:where(:active:not(:disabled, .disabled, .loading), .statePressed) {
-  color: var(--orvain-color-content-primary);
-}
+/* One state model for neutral tertiary buttons: hover and press only add the
+   4% / 8% overlay; the label keeps its colour (it no longer greys on hover). */
 
 .intentSuccess {
-  --btn-focus-color: var(--orvain-color-success-border-focused, #229a14); /* Success/Border/Focused, darkened for 3:1 */
 }
 
 .intentSuccess.variantPrimary {
@@ -253,7 +459,6 @@
 }
 
 .intentWarning {
-  --btn-focus-color: var(--orvain-color-warning-border-focused, #be6a00); /* Warning/Border/Focused, darkened for 3:1 */
 }
 
 .intentWarning.variantPrimary {
@@ -283,7 +488,6 @@
 }
 
 .intentError {
-  --btn-focus-color: var(--orvain-color-error-border-focused, #ec0d33); /* Error/Border/Focused, darkened for 3:1 */
 }
 
 .intentError.variantPrimary {
@@ -307,8 +511,10 @@
   --btn-bg-pressed: var(--orvain-color-error-surface-subtle);
 }
 
-.intentInverseOnDark {
-  --btn-focus-color: var(--orvain-button-color-inverse-on-dark-focused, #ffffff);
+.intentInverseOnDark,
+.intentInverse,
+.surfaceInk {
+  --btn-focus-inside: inset 0 0 0 var(--orvain-focus-ring-width) var(--orvain-color-focus-on-color);
 }
 
 .intentInverseOnDark.variantPrimary {
@@ -316,43 +522,198 @@
   --btn-bg-hover: var(--orvain-color-surface-on-dark-hover);
   --btn-bg-pressed: var(--orvain-color-surface-on-dark-pressed);
   --btn-text: var(--orvain-color-content-on-light);
-  /* Figma: 2px dark inner ring + 1px gap + 3px halo (6px total). Figma's gap
-     is white, which would merge with the white ring, so it stays dark. */
-  --btn-focus-shadow: 0 0 0 2px var(--orvain-color-elevation-shadow), 0 0 0 3px var(--orvain-button-color-inverse-on-dark-focus-gap, #070707), 0 0 0 6px var(--btn-focus-color);
+  /* On a fill that is dark in both themes: the on-colour ring (white ring, dark gap). */
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
 }
 
 .intentInverseOnDark.variantSecondary {
   --btn-bg: transparent;
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-on-dark) 24%, transparent);
+  --btn-bg-hover: var(--orvain-color-overlay-white-medium);
+  --btn-bg-pressed: var(--orvain-color-overlay-white);
   --btn-border: var(--orvain-color-border-on-dark);
   --btn-border-hover: var(--orvain-color-border-on-dark);
   --btn-border-pressed: var(--orvain-color-border-on-dark);
-  --btn-border-width: 1px;
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
   --btn-text: var(--orvain-color-content-on-dark);
-  --btn-focus-shadow: 0 0 0 2px var(--orvain-color-elevation-shadow-black), 0 0 0 4px var(--btn-focus-color);
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
 }
 
 /* Focused: Figma keeps a 2px #e1e1e1 stroke under the black + white rings. */
 .intentInverseOnDark.variantSecondary:where(:focus-visible, .stateFocused) {
   border-width: var(--btn-border-width);
-  box-shadow: inset 0 0 0 1px var(--btn-border), 0 0 0 2px var(--orvain-color-elevation-shadow-black), 0 0 0 4px var(--btn-focus-color);
+  box-shadow: var(--orvain-shadow-focus-on-color), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--btn-border);
 }
 
 .intentInverseOnDark.variantTertiary {
   --btn-text: var(--orvain-color-content-on-dark);
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-on-dark) 24%, transparent);
+  --btn-bg-hover: var(--orvain-color-overlay-white-medium);
+  --btn-bg-pressed: var(--orvain-color-overlay-white);
+}
+
+/* Inverse: for a button on a band that uses surface-inverse (black in light mode,
+   white in dark mode). Text, fill and ring flip with the band. InverseOnDark
+   above stays fixed white for surfaces that are dark in both themes. */
+.intentInverse.variantPrimary {
+  --btn-bg: var(--orvain-color-content-inverted);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 88%, var(--orvain-color-surface-inverse));
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 76%, var(--orvain-color-surface-inverse));
+  --btn-text: var(--orvain-color-surface-inverse);
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
+}
+
+.intentInverse.variantSecondary {
+  --btn-bg: transparent;
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 12%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 24%, transparent);
+  --btn-border: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+  --btn-border-hover: var(--btn-border);
+  --btn-border-pressed: var(--btn-border);
+  --btn-text: var(--orvain-color-content-inverted);
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
+}
+
+.intentInverse.variantSecondary:where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+  box-shadow: var(--orvain-shadow-focus-on-color), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--btn-border);
+}
+
+.intentInverse.variantTertiary {
+  --btn-text: var(--orvain-color-content-inverted);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 16%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 24%, transparent);
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
+}
+
+/* dashed: an "add" pill. A dashed hairline, no fill, secondary text; hover
+   washes the fill and darkens the text. Works on any variant. */
+.button.dashed {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--orvain-color-overlay-soft);
+  --btn-bg-pressed: var(--orvain-color-overlay-medium);
+  --btn-border: var(--orvain-color-border-default);
+  --btn-border-hover: var(--orvain-color-border-default);
+  --btn-border-pressed: var(--orvain-color-border-default);
+  --btn-text: var(--orvain-color-content-secondary);
+  --btn-text-pressed: var(--orvain-color-content-primary);
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  border-style: dashed;
+}
+
+.button.dashed:where(:hover:not(:disabled, .disabled), .stateHover) {
+  color: var(--orvain-color-content-primary);
+}
+
+.button.dashed:where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+}
+
+/* dashed="row": the dashed add row. Fills the width, icon and label start at
+   the left, muted text; hover and press take the brand tint. */
+.button.dashedRow {
+  --btn-bg-hover: var(--orvain-color-brand-surface-clear);
+  --btn-bg-pressed: var(--orvain-color-brand-surface-clear);
+  --btn-border-hover: var(--orvain-color-brand-surface-base);
+  --btn-border-pressed: var(--orvain-color-brand-surface-base);
+  --btn-text: var(--orvain-color-content-muted);
+  --btn-text-pressed: var(--orvain-color-brand-content-on-tint);
+  width: 100%;
+  justify-content: flex-start;
+  /* set directly: the size steps set the matching variables later in this file */
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+}
+
+.button.dashedRow:where(:hover:not(:disabled, .disabled), .stateHover) {
+  color: var(--orvain-color-brand-content-on-tint);
+}
+
+/* ---------- Raised surface (`surface="raised"`, secondary and tertiary) ----------
+   A white face and a light border so the button reads as clickable on a tinted
+   block. Hover and press darken the white with the same overlay strengths as a
+   plain button (4% / 8%; the fill itself stays opaque). Text colours stay the
+   intent's. */
+
+.surfaceRaised:is(.variantSecondary, .variantTertiary) {
+  /* A white face with a visible edge so the button reads as clickable on a tinted block. */
+  --btn-bg: var(--orvain-color-surface-light);
+  --btn-bg-hover: var(--orvain-color-surface-light);
+  --btn-bg-pressed: var(--orvain-color-surface-light);
+  --btn-border: var(--orvain-color-border-default);
+  --btn-border-hover: var(--orvain-color-border-default);
+  --btn-border-pressed: var(--orvain-color-border-default);
+  --btn-border-width: var(--btn-stroke, calc(var(--orvain-border-width-sm) * 1px));
+  color: var(--orvain-color-content-primary);
+}
+
+.surfaceRaised:is(.variantSecondary, .variantTertiary):where(:hover:not(:disabled, .disabled), .stateHover) {
+  background-image: linear-gradient(var(--orvain-color-overlay-light-x2), var(--orvain-color-overlay-light-x2)); /* Overlays/Light x2 (4%) */
+}
+
+.surfaceRaised:is(.variantSecondary, .variantTertiary):where(:active:not(:disabled, .disabled, .loading), .statePressed) {
+  background-image: linear-gradient(var(--orvain-color-overlay-soft), var(--orvain-color-overlay-soft)); /* Overlays/Soft (8%) */
+}
+
+/* ---------- Ink surface (`surface="ink"`, secondary and tertiary) ----------
+   For a button on the agent blocks' ink header or ink band, which is dark in
+   both themes: the agent ink tokens draw the text, the hover wash, the press
+   and the ring, whatever the intent. Tertiary is the header's ghost icon
+   button (muted glyph, a light wash on hover); secondary adds the ink hairline.
+   The ring is the header's own: a 1px gap of ink, then 1.5px of ink content. */
+
+.surfaceInk:is(.variantSecondary, .variantTertiary) {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--orvain-agent-ink-hover);
+  --btn-bg-pressed: var(--orvain-agent-ink-track);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+  --btn-border-width: 0px;
+  --btn-text: var(--orvain-agent-ink-muted);
+  --btn-text-pressed: var(--orvain-agent-ink-content);
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
+}
+
+.surfaceInk.variantSecondary {
+  --btn-border: var(--orvain-agent-ink-line);
+  --btn-border-hover: var(--orvain-agent-ink-line);
+  --btn-border-pressed: var(--orvain-agent-ink-line);
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --btn-text: var(--orvain-agent-ink-secondary);
+}
+
+.surfaceInk:is(.variantSecondary, .variantTertiary):where(:hover:not(:disabled, .disabled), .stateHover) {
+  color: var(--orvain-agent-ink-content);
+}
+
+/* After the variants' own focus rules (tertiary draws an inset stroke), so the
+   ink ring wins on both. */
+.surfaceInk:is(.variantSecondary, .variantTertiary):where(:focus-visible, .stateFocused) {
+  border-width: var(--btn-border-width);
+  color: var(--orvain-agent-ink-content);
+  box-shadow: var(--btn-focus-shadow);
+}
+
+/* Neutral secondary paints a white face while focused; on ink it keeps the ink fill. */
+.surfaceInk.intentNeutral.variantSecondary:where(:focus-visible, .stateFocused) {
+  background-color: var(--btn-bg);
+}
+
+.surfaceInk.intentNeutral.variantSecondary:where(:focus-visible, .stateFocused):where(:hover:not(:disabled, .disabled), .stateHover) {
+  background-color: var(--btn-bg-hover);
 }
 
 /* ---------- Shape modifiers ---------- */
 
 .pill {
-  border-radius: 9999px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
 .pill.variantPrimary:not(.iconOnly),
-.pill.variantSecondary:not(.iconOnly) {
+.pill.variantSecondary:not(.iconOnly),
+.pill.variantSoft:not(.iconOnly),
+.pill.variantWhite:not(.iconOnly),
+.pill.variantTertiary:not(.iconOnly) {
   padding-inline: var(--btn-pill-padding);
 }
 
@@ -367,6 +728,22 @@
   display: inline-flex;
   align-items: center;
   gap: var(--btn-gap);
+  min-width: 0;
+}
+
+/* An icon-only button may draw its glyph larger than the button (Figma's 2xs
+   info button): its content keeps its natural size. */
+.iconOnly .content {
+  min-width: auto;
+}
+
+/* A long label ends in "…" instead of widening the button. */
+.label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .iconSlot {
@@ -378,8 +755,9 @@
   height: var(--btn-icon-size);
 }
 
-.iconOnly .iconSlot > svg,
-.iconOnly .iconSlot > img {
+/* A round button (roundSize) keeps the glyph's own size; :where keeps the specificity. */
+.iconOnly:where(:not(.round)) .iconSlot > svg,
+.iconOnly:where(:not(.round)) .iconSlot > img {
   width: 100%;
   height: 100%;
 }
@@ -390,21 +768,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.spinnerIcon {
-  width: 20px;
-  height: 20px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: flat-button-spin 0.65s linear infinite;
-}
-
-@keyframes flat-button-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* ---------- Disabled ---------- */
@@ -419,12 +782,22 @@
   --btn-text: var(--orvain-color-content-disabled);         /* Neutrals/Content/Disabled */
 }
 
+/* Soft disabled keeps its grey fill (the proposal's Off state). */
+.button.variantSoft.disabled {
+  --btn-bg: var(--orvain-color-surface-muted);
+  --btn-bg-hover: var(--orvain-color-surface-muted);
+  --btn-bg-pressed: var(--orvain-color-surface-muted);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+}
+
 /* Secondary disabled = no fill + 1px #f2f2f2 stroke (Figma: 233px). */
 .button.variantSecondary.disabled {
   --btn-bg: transparent;
   --btn-bg-hover: transparent;
   --btn-bg-pressed: transparent;
-  --btn-border-width: 1px;
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
 }
 
 .button.variantTertiary.disabled {
@@ -436,11 +809,53 @@
   --btn-border-pressed: transparent;
 }
 
+.button.variantQuiet.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+}
+
+.button.variantWhite.disabled,
+.button.dashed.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
+}
+
+/* softDisabled: the disabled look on a button that stays focusable
+   (aria-disabled), so a tooltip or a screen reader can still say why. The
+   click is swallowed in the component. */
+.button.softDisabled {
+  pointer-events: auto;
+}
+
+/* Inverse disabled: a faint wash of the band's ink, muted text, no stroke. */
+.button.intentInverse.disabled {
+  --btn-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 8%, transparent);
+  --btn-bg-hover: var(--btn-bg);
+  --btn-bg-pressed: var(--btn-bg);
+  --btn-text: color-mix(in srgb, var(--orvain-color-content-inverted) 45%, transparent);
+}
+
+.button.intentInverse.variantSecondary.disabled {
+  --btn-border-width: 0px;
+}
+
+.button.intentInverse.variantTertiary.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+}
+
 /* Inverse On Dark disabled: translucent white wash, #6d6d6d text, no stroke. */
 .button.intentInverseOnDark.disabled {
-  --btn-bg: color-mix(in srgb, var(--orvain-color-content-on-dark) 6%, transparent);
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-on-dark) 6%, transparent);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-on-dark) 6%, transparent);
+  --btn-bg: var(--orvain-color-overlay-white-soft);
+  --btn-bg-hover: var(--orvain-color-overlay-white-soft);
+  --btn-bg-pressed: var(--orvain-color-overlay-white-soft);
   --btn-text: var(--orvain-color-content-on-dark-muted);
 }
 
@@ -457,30 +872,67 @@
   --btn-bg-pressed: transparent;
 }
 
+/* Ink surface disabled: no fill, the ink hairline (secondary), a faded muted glyph. */
+.button.surfaceInk.disabled {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-border: var(--orvain-agent-ink-line);
+  --btn-border-hover: var(--orvain-agent-ink-line);
+  --btn-border-pressed: var(--orvain-agent-ink-line);
+  --btn-text: color-mix(in srgb, var(--orvain-agent-ink-muted) 55%, transparent);
+}
+
+.button.surfaceInk.variantTertiary.disabled {
+  --btn-border-width: 0px;
+}
+
 /* ============================================================
    SIZES — opt-in via the `size` prop (data-size). Default (no
    override) = lg = the only size designed in Figma (60 / 52 / 42).
-   2xs(24) → xs(32) → sm(40) → md(48) → lg(60) → xl(72)
+   2xs(24) → 3xs(28) → xs(32) → xsm(36) → sm(40) → md(48) → lg(60) → xl(72)
+   3xs is the 28px step the blocks draw (pills, quiet row actions); it shares
+   its name with SegmentedControl's 28px scale.
    Tertiary compound rules use FlatTertiaryButton's box at each size:
-   2xs 24 · xs 32 · sm 40 · md 44 · lg 48 · xl 52 (icon-only 42 at xl).
+   2xs 24 · 3xs 28 · xs 32 · xsm 36 · sm 40 · md 44 · lg 48 · xl 52 (icon-only 42 at xl).
    ============================================================ */
 
-.button[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: 8px; --btn-pill-padding: 10px; --btn-only-icon-size: 24px; --btn-font-size: 10px; --btn-icon-size: 12px; --btn-radius: 6px; --btn-gap: 4px; --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
-.variantTertiary[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: 4px; --btn-only-icon-size: 24px; }
+.button[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: 24px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: 12px; --btn-radius: calc(var(--orvain-border-radius-tag) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: calc(var(--orvain-global-spacing-1) * 1px); --btn-only-icon-size: 24px; }
 
-.button[data-size='xs'] { --btn-height: 32px; --btn-h-padding: 12px; --btn-pill-padding: 14px; --btn-only-icon-size: 32px; --btn-font-size: 12px; --btn-icon-size: 14px; --btn-radius: 8px; --btn-gap: 4px; --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
-.variantTertiary[data-size='xs'] { --btn-height: 32px; --btn-h-padding: 6px; --btn-only-icon-size: 32px; }
+.button[data-size='3xs'] { --btn-height: 28px; --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 28px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: 14px; --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='3xs'] { --btn-height: 28px; --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: 28px; }
 
-.button[data-size='sm'] { --btn-height: 40px; --btn-h-padding: 16px; --btn-pill-padding: 20px; --btn-only-icon-size: 40px; --btn-font-size: 13px; --btn-icon-size: 18px; --btn-radius: 10px; --btn-gap: 6px; --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
-.variantTertiary[data-size='sm'] { --btn-height: 40px; --btn-h-padding: 8px; --btn-only-icon-size: 40px; }
+.button[data-size='xs'] { --btn-height: 32px; --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 32px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: 14px; --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='xs'] { --btn-height: 32px; --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: 32px; }
 
-.button[data-size='md'] { --btn-height: 48px; --btn-h-padding: 24px; --btn-pill-padding: 28px; --btn-only-icon-size: 48px; --btn-font-size: 14px; --btn-icon-size: 20px; --btn-radius: 12px; --btn-gap: 6px; --btn-stroke: 1.5px; /* button.scale.effectSpread.md */ }
-.variantTertiary[data-size='md'] { --btn-height: 44px; --btn-h-padding: 10px; --btn-only-icon-size: 44px; }
+.button[data-size='xsm'] { --btn-height: 36px; --btn-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-4) * 1px); --btn-only-icon-size: 36px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 16px; --btn-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.variantTertiary[data-size='xsm'] { --btn-height: 36px; --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: 36px; }
+
+.button[data-size='sm'] { --btn-height: 40px; --btn-h-padding: calc(var(--orvain-global-spacing-4) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-only-icon-size: 40px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 18px; --btn-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.variantTertiary[data-size='sm'] { --btn-height: 40px; --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px); --btn-only-icon-size: 40px; }
+
+.button[data-size='md'] { --btn-height: 48px; --btn-h-padding: calc(var(--orvain-global-spacing-6) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-8) * 1px); --btn-only-icon-size: 48px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 20px; --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1.5px; /* button.scale.effectSpread.md */ }
+.variantTertiary[data-size='md'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: 44px; }
 
 /* lg = base values above (Figma); tertiary lg = the .variantTertiary base. */
 
-.button[data-size='xl'] { --btn-height: 72px; --btn-h-padding: 40px; --btn-pill-padding: 52px; --btn-only-icon-size: 72px; --btn-font-size: 18px; --btn-icon-size: 32px; --btn-radius: 20px; --btn-gap: 10px; }
-.variantTertiary[data-size='xl'] { --btn-height: 52px; --btn-h-padding: 14px; --btn-only-icon-size: 42px; }
+.button[data-size='xl'] { --btn-height: 72px; --btn-h-padding: calc(var(--orvain-global-spacing-10) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-12) * 1px); --btn-only-icon-size: 72px; --btn-font-size: calc(var(--orvain-typography-font-size-lg) * 1px); --btn-icon-size: 32px; --btn-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.variantTertiary[data-size='xl'] { --btn-height: 52px; --btn-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 42px; }
+
+/* 44 is the touch-target step (auth and carousel buttons): between sm 40 and md 48. */
+.button[data-size='44'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-only-icon-size: 44px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 20px; --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2) * 1px); --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.variantTertiary[data-size='44'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: 44px; }
+
+/* roundSize (icon-only): a round icon button with a pixel box between the
+   named steps, for the agent blocks' round controls (26 the strip's pause,
+   28 the ink header's fold chevron, 30 the workers stepper). Declared after
+   the sizes so it wins over any `size`; the stroke is the 1px of the small
+   steps. The glyph keeps its own size (see the .iconOnly .iconSlot rule above). */
+.button.round { border-radius: calc(var(--orvain-border-radius-full) * 1px); --btn-icon-size: 16px; --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.button.round[data-round='26'] { --btn-only-icon-size: 26px; }
+.button.round[data-round='28'] { --btn-only-icon-size: 28px; }
+.button.round[data-round='30'] { --btn-only-icon-size: 30px; }
 
 /* iconOnly must zero h-padding regardless of size. */
 .button.iconOnly {
@@ -511,4 +963,371 @@
   .button.iconOnly:active:not(:disabled, .disabled, .loading) {
     scale: var(--orvain-motion-press-scale-small);
   }
+}
+
+/* ============================================================
+   COUNT / DOT — an unread mark on the corner. The look is Badge's
+   (Badge.module.css: Number Only / Empty, intent Error, appearance
+   Fill, Pill) drawn here with the same tokens, so a plain button
+   does not load Badge. The button stops clipping so the mark can
+   sit over its edge; the ring separates it from what is behind.
+   ============================================================ */
+
+.hasBadge {
+  overflow: visible;
+}
+
+.countBadge,
+.dotBadge {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 256px;                                   /* badge.geometry.radiusPill */
+  background-color: var(--orvain-color-error-surface-solid); /* Badge intentError fill: error/surface/base, darkened for the white label */
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-light);   /* ring on the page surface */
+  pointer-events: none;
+}
+
+.countBadge {
+  top: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  min-width: 24px;                     /* 16px of text room + 4px padding each side */
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
+  transform: translate(30%, -30%);
+  color: var(--orvain-color-brand-content-on-solid);      /* Badge Fill label: content/on-solid */
+  font-family: var(--orvain-typography-font-family-primary);          /* badge.typography.fontFamily */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: 16px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.countBadge:dir(rtl) {
+  transform: translate(-30%, -30%);
+}
+
+/* The number is drawn as content so it stays out of the button's text: the
+   accessible name says ", N new" in words instead. */
+.countBadge::before {
+  content: attr(data-count);
+}
+
+.dotBadge {
+  top: 12%;
+  inset-inline-end: 12%;
+  width: 8px;
+  height: 8px;
+}
+
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+/* ============================================================
+   PRESSED — `pressed` makes the button a toggle; when on, the
+   secondary and tertiary buttons take the selected tint (the
+   Brand / Neutral tertiary hover fill with the intent text).
+   Only buttons with the `pressed` prop get it, so toggles that
+   style their own aria-pressed look are untouched.
+   ============================================================ */
+
+.pressed:is(.variantSecondary, .variantTertiary)[aria-pressed='true']:not(:disabled, .disabled) {
+  --btn-bg: var(--orvain-color-brand-surface-clear);           /* Brand/Surface/Clear */
+  --btn-bg-hover: var(--orvain-color-brand-surface-subtle);    /* Brand/Surface/Subtle */
+  --btn-border: var(--orvain-color-brand-content-default);
+  --btn-border-hover: var(--orvain-color-brand-content-default);
+  --btn-text: var(--orvain-color-brand-content-on-tint);
+}
+
+.pressed.intentNeutral:is(.variantSecondary, .variantTertiary)[aria-pressed='true']:not(:disabled, .disabled) {
+  --btn-bg: var(--orvain-color-overlay-soft);                  /* Neutrals/Overlays/Soft */
+  --btn-bg-hover: var(--orvain-color-overlay-medium);
+  --btn-border: var(--orvain-color-content-primary);
+  --btn-border-hover: var(--orvain-color-content-primary);
+  --btn-text: var(--orvain-color-content-primary);
+}
+
+/* ============================================================
+   STACKED — the label sits under a round icon face, inside the
+   same button (quick actions: Send, Request, Top up). The face
+   takes the button's fill, border, states and focus ring; the
+   button itself becomes a bare column. 0-3-0 beats every state
+   and intent rule above.
+   ============================================================ */
+
+.button.iconOnly.stacked {
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  padding: 0;
+  border-width: 0;
+  background-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+  color: var(--orvain-color-content-primary);
+}
+
+.stacked .content {
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--btn-only-icon-size);
+  height: var(--btn-only-icon-size);
+  border-radius: var(--btn-radius);
+  border: var(--btn-border-width) solid var(--btn-border);
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+.pill .face {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.stacked:where(:hover:not(:disabled, .disabled), .stateHover) .face {
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+}
+
+.stacked:where(:active:not(:disabled, .disabled, .loading), .statePressed) .face {
+  background-color: var(--btn-bg-pressed);
+  border-color: var(--btn-border-pressed);
+  color: var(--btn-text-pressed, var(--btn-text));
+}
+
+.stacked:where(:focus-visible, .stateFocused) .face {
+  box-shadow: var(--btn-focus-shadow);
+}
+
+.stacked.variantTertiary:where(:focus-visible, .stateFocused) .face {
+  box-shadow: var(--btn-focus-inside);
+}
+
+.stackedLabel {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: 18px;
+}
+
+.stacked.disabled .stackedLabel {
+  color: var(--orvain-color-content-disabled);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .face {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+}
+
+/* ============================================================
+   DONE — a brief confirmation state ("Copied", "Saved"). The idle and
+   done labels share one grid cell, so the button holds the wider of the
+   two and never jumps; the hidden one is not read. The success tone
+   re-points the button's own variables, so every variant and intent
+   gets it with its own geometry.
+   ============================================================ */
+
+.labelHold {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.labelHold > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.labelHidden {
+  visibility: hidden;
+}
+
+/* holdWidth={false}: only the label showing takes room. */
+.labelFit > .labelHidden {
+  display: none;
+}
+
+.button.done {
+  --btn-bg: var(--orvain-color-success-surface-clear);
+  --btn-bg-hover: var(--orvain-color-success-surface-clear);
+  --btn-bg-pressed: var(--orvain-color-success-surface-subtle);
+  --btn-border: var(--orvain-color-success-border-focused);
+  --btn-border-hover: var(--orvain-color-success-border-focused);
+  --btn-border-pressed: var(--orvain-color-success-border-focused);
+  --btn-text: var(--orvain-color-success-content-on-tint);
+  --btn-text-pressed: var(--orvain-color-success-content-on-tint);
+}
+
+.button.done:where(:hover:not(:disabled, .disabled), .stateHover) {
+  color: var(--orvain-color-success-content-on-tint);
+}
+
+.button.done.variantPrimary,
+.button.done.variantSoft,
+.button.done.variantQuiet,
+.button.done.variantTertiary {
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+}
+
+/* ============================================================
+   SLOTS — a trailing chevron that turns with `expanded` (select
+   triggers and disclosures), a leading avatar, and a leading
+   progress ring.
+   ============================================================ */
+
+.chevron {
+  width: min(100%, 16px);
+  height: min(100%, 16px);
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.button[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* A leading avatar sits 6px from the edge and fills the button's height less 12px. */
+.avatarSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(var(--btn-height) - 12px);
+  height: calc(var(--btn-height) - 12px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  overflow: hidden;
+}
+
+.avatarSlot > img,
+.avatarSlot > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.button.hasAvatar:not(.iconOnly) {
+  padding-inline-start: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.ring {
+  display: block;
+  width: var(--btn-icon-size);
+  height: var(--btn-icon-size);
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--btn-ring-color, currentColor);
+  stroke-width: 1.8;
+}
+
+/* Ring tones: ink while open, error red, paused muted; `ringDone` is the finished tick. */
+.ringInk {
+  --btn-ring-color: var(--orvain-color-content-primary);
+}
+
+.ringSuccess {
+  --btn-ring-color: var(--orvain-color-success-border-focused);
+}
+
+.ringError {
+  --btn-ring-color: var(--orvain-color-error-content-default);
+}
+
+.ringPaused {
+  --btn-ring-color: var(--orvain-color-content-subtle);
+}
+
+.ringDone {
+  --btn-ring-color: var(--orvain-color-success-content-default);
+}
+
+.ringDone .ringArc {
+  stroke-dashoffset: 0 !important; /* a finished ring is whole whatever `progress` says */
+}
+
+.ring .ringMark {
+  fill: currentColor;
+  stroke: none;
+}
+
+.ring .ringTick {
+  fill: none;
+  stroke: var(--btn-ring-color, currentColor);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Content after the label: a keycap, a count or a rolling percentage. */
+.trailing {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--orvain-color-content-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a solid (primary) face the secondary grey is too dark (2.8:1 on #2a2a2a):
+   the trailing text follows the label colour, a step softer. */
+.variantPrimary .trailing {
+  color: color-mix(in srgb, var(--btn-text) 72%, transparent);
+}
+
+.ringTrack {
+  opacity: 0.22;
+}
+
+.ringArc {
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ringArc {
+    transition: stroke-dashoffset var(--btn-ring-duration, 300ms) linear;
+  }
+}
+
+/* ai: the AI action look. A hairline in the AI accent and a soft accent wash
+   from the leading edge; the leading icon takes the accent. */
+.button.ai:not(.disabled) {
+  --btn-bg: var(--orvain-color-surface-light);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-softer);
+  --btn-border: color-mix(in srgb, var(--orvain-color-ai-accent) 30%, transparent);
+  --btn-border-hover: color-mix(in srgb, var(--orvain-color-ai-accent) 50%, transparent);
+  --btn-border-pressed: color-mix(in srgb, var(--orvain-color-ai-accent) 50%, transparent);
+  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --btn-text: var(--orvain-color-content-primary);
+  background-image: linear-gradient(100deg, color-mix(in srgb, var(--orvain-color-ai-accent) 13%, transparent), transparent 78%);
+}
+
+.button.ai:not(.disabled) .iconSlot:first-child {
+  color: var(--orvain-color-ai-accent);
 }

@@ -1,8 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { FlatButton } from '../../../FlatButton';
-import { LinkButton } from '../../../LinkButton';
-import { SkeuomorphicButton } from '../../../SkeuomorphicButton';
+import { Link } from '../../../Link';
 import { CloseButton } from '../../../../internal/CloseButton';
 import { usePopover } from './Popover';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
@@ -10,7 +9,7 @@ import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.
 /** The 28 × 28 close (×) button of the Popover page sets (Figma `dismissIcon`).
  *  Closes the enclosing Popover and returns focus to the trigger. Internal:
  *  shared by the content popovers. */
-export const PopoverCloseButton = ({ label, className }: { label: string; className?: string }) => {
+export const PopoverCloseButton = ({ label, className }: { label?: string | undefined; className?: string }) => {
   const popover = usePopover();
   return (
     <CloseButton
@@ -27,6 +26,7 @@ export const PopoverCloseButton = ({ label, className }: { label: string; classN
 export const PopoverFooterButton = ({
   fancy = false,
   variant,
+  intent: intentProp,
   children,
   className,
   disabled = false,
@@ -34,6 +34,8 @@ export const PopoverFooterButton = ({
 }: {
   fancy?: boolean;
   variant: 'primary' | 'secondary';
+  /** Primary is Brand and secondary Neutral unless set (the tour steps use the ink, Neutral). */
+  intent?: 'brand' | 'neutral';
   children: ReactNode;
   className?: string;
   disabled?: boolean | undefined;
@@ -43,14 +45,14 @@ export const PopoverFooterButton = ({
   const common = {
     className: clsx(cp.btn, className),
     variant,
-    intent: variant === 'primary' ? ('brand' as const) : ('neutral' as const),
+    intent: intentProp ?? (variant === 'primary' ? ('brand' as const) : ('neutral' as const)),
     size: 'sm' as const,
     leftIcon: false,
     rightIcon: false,
     disabled,
     ...rest,
   };
-  return fancy ? <SkeuomorphicButton {...common}>{children}</SkeuomorphicButton> : <FlatButton {...common}>{children}</FlatButton>;
+  return fancy ? <FlatButton depth="raised" {...common}>{children}</FlatButton> : <FlatButton {...common}>{children}</FlatButton>;
 };
 
 /** The Popover Footer [1.0] link (Link Based Buttons, neutral): an `<a href>`
@@ -70,16 +72,17 @@ export const PopoverFooterLink = ({
 }) => {
   const common = {
     className: clsx(cp.link, className),
-    defaultUnderline: underline,
-    leftIcon: false,
-    rightIcon: false,
+    variant: 'standalone' as const,
+    underline: underline ? ('always' as const) : ('hover' as const),
+    leadingIcon: 'none' as const,
+    trailingIcon: 'none' as const,
     'data-action': 'link',
     onClick,
   };
   return href != null ? (
-    <LinkButton {...common} href={href}>{children}</LinkButton>
+    <Link {...common} href={href}>{children}</Link>
   ) : (
-    <LinkButton {...common}>{children}</LinkButton>
+    <Link {...common}>{children}</Link>
   );
 };
 

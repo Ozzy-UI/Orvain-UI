@@ -43,7 +43,7 @@
       "overlay":      { "value": "rgba(0,0,0,0.5)", "type": "color", "description": "Figma Overlay Opacity — blurred dark blob color" }
     },
     "focusRing": {
-      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Standard Orvain focus ring (white gap + brand-300) for action buttons"
     }

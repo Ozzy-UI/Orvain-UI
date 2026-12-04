@@ -1,0 +1,326 @@
+/* ChartFrame — the axes, grid and plot of every composed chart (Figma
+ * "Chart" page: Bar Chart Vertical 7488:44640, Bar Chart Horizontal
+ * 7488:51413, Stacked Bar Chart 7488:39545, Area Chart 7461:27228). The
+ * ChartFrame component renders it; the bar charts use the same classes
+ * directly (this sheet was internal/ChartAxes.module.css).
+ *
+ *   ┌ yAxis ┐┌yLine┐┌ main ─────────────────────────┐
+ *   │ 8h    ││     ││ plot (grid, reference, marks) │
+ *   │ 4h    ││     ││ x-line (optional)             │
+ *   │ 0     ││     ││ xLabels                       │
+ *   └───────┘└─────┘└───────────────────────────────┘
+ *
+ * Axis labels are ChartAxisDate parts (interactive={false}), or plain muted
+ * text (`.text`, the Area Chart axes); the Y labels sit in a column whose
+ * bottom padding is the x-label row (12 gap + 36) so the first and last
+ * label line up with the top and bottom of the plot.
+ */
+
+.root {
+  --chart-plot-height: 168px;          /* overridden per variant */
+  --chart-axis-gap: calc(var(--orvain-global-spacing-2-5) * 1px);              /* Y-Labels ↔ Stats */
+  --chart-reference: 0;                /* reference line position, 0–1 of the value scale */
+  --chart-below-plot: 48px;            /* x-label row + gap (+ x-line) under the plot */
+  --chart-plot-inset: 0px;             /* padding above the tallest bar (column top padding) */
+  --chart-y-justify: space-between;    /* Y labels spread over the plot (Stacked, Vertical v4) … */
+  --chart-y-gap: 0px;                  /* … or stacked from the top with Figma's own gap (Vertical v3 / v6) */
+  --chart-y-pad-end: calc(var(--orvain-global-spacing-12) * 1px);             /* room under the Y labels (x-label row + gap) */
+  /* Also read with fallbacks, since the bar charts use some parts without .root:
+     --chart-y-pad-start (0), --chart-y-align (stretch), --chart-main-gap (12px),
+     --chart-axis-line (Dark-Tertiary/tr100), --chart-grid-opacity (1),
+     --chart-grid-inset (16px). */
+
+  position: relative;
+  display: flex;
+  gap: var(--chart-axis-gap);
+  /* Charts keep their left-to-right layout in a right-to-left page: the marks
+     are placed physically (left: x%), so the axes and labels must not mirror. */
+  direction: ltr;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: var(--chart-y-align, stretch);
+  justify-content: var(--chart-y-justify);
+  gap: var(--chart-y-gap);
+  padding-block: var(--chart-y-pad-start, 0px) var(--chart-y-pad-end); /* sm 12 + 36px x-label row */
+}
+
+.main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--chart-main-gap, calc(var(--orvain-global-spacing-3) * 1px));           /* sm: plot ↔ x-line ↔ x-labels */
+  min-inline-size: 0;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  block-size: var(--chart-plot-height);
+}
+
+/* "X-Line": 1px Dark-Tertiary/tr100 */
+.xLine {
+  flex-shrink: 0;
+  block-size: 1px;
+  background: var(--chart-axis-line, var(--orvain-data-theme-chart-track)); /* Dark-Tertiary/tr100 */
+}
+
+/* "Y-Line": the same rule between the Y labels and the plot (Area Chart). */
+.yLine {
+  flex-shrink: 0;
+  inline-size: 1px;
+  background: var(--chart-axis-line, var(--orvain-data-theme-chart-track));
+}
+
+/* Bar Chart Vertical draws its X-Line as a 0-height line whose 1px stroke
+   sits in the gap above it, so the line takes no room in the layout. */
+
+.xLabels {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                            /* Spacing/8 */
+  align-items: center;
+  min-block-size: 36px;                /* Chart Footer Date row */
+}
+
+.xLabels > * {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* Responsive: below the tablet breakpoint the x-labels drop their
+ * 16px inline padding and 8px gap so a week (7 labels) fits a 320px screen,
+ * and dense axes (8+ labels, e.g. 12 months) show every other label. The
+ * hidden labels keep their slot so the visible ones stay under their bars.
+ * Figma draws no mobile chart. */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .root .xLabels {
+    gap: 0;
+  }
+
+  .root .xLabels > *,
+  .root .yAxis > * {
+    --cad-pad: 0px;
+    padding-inline: 0;
+  }
+
+  .root .xLabels:has(> :nth-child(8)) > :nth-child(even) {
+    visibility: hidden;
+  }
+
+  /* With every other label hidden, a plain text label takes its hidden
+     neighbours' room instead of ending in an ellipsis: equal grid slots, and
+     each shown label's box grows by half a slot on both sides (a grid item's
+     percentage margins are of its own slot), so it stays centred under its
+     point and its text never runs out of its box. */
+  .text .xLabels:not(.xLabelsScale):has(> :nth-child(8)) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .text .xLabels:not(.xLabelsScale):has(> :nth-child(8)) > .tick:nth-child(odd) {
+    margin-inline: -50%;
+  }
+
+  .text .yAxis > .tick {
+    padding-inline: 0 calc(var(--orvain-global-spacing-2) * 1px);  /* spacing.xs: keeps the labels off the axis rule */
+  }
+}
+
+/* ── Grid ("Vector Lines" of New Content Dividers) ───────────────────────── */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: var(--orvain-z-index-base);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: var(--chart-grid-opacity, 1);
+  pointer-events: none;
+}
+
+.gridLine {
+  flex-shrink: 0;
+  block-size: 1px;
+  background: var(--orvain-color-border-subtle);        /* Section Divider / Subtle #F2F2F2 */
+}
+
+.gridDashed .gridLine {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--orvain-color-border-default) 0 4px,           /* Section Divider / Strong, dashed */
+    transparent 4px 8px
+  );
+  opacity: 0.8;
+}
+
+/* Vertical grid (Bar Chart Horizontal v3 / v4) */
+.gridColumns {
+  flex-direction: row;
+  padding-inline: var(--chart-grid-inset, calc(var(--orvain-global-spacing-4) * 1px));  /* md */
+}
+
+.gridColumns .gridLine {
+  inline-size: 1px;
+  block-size: auto;
+}
+
+.gridColumns.gridDashed .gridLine {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--orvain-color-border-default) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+/* ── plotHeight="fill": the plot takes the frame's height ────────────────── */
+.fill .plot {
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+
+/* ── Generated value ticks: label centres on the grid lines ──────────────── *
+ * The tick labels are evenly spaced, so the Y column runs half a label past
+ * the plot at each end; the X row runs half a slot past each side. */
+.ticks .yAxis {
+  margin-block: calc(var(--chart-tick-size, 36px) / -2);
+  padding-block: 0 var(--chart-below-plot);
+}
+
+.ticks .xLabels {
+  margin-inline: calc(-100% / (2 * var(--chart-tick-count))); /* set by horizontal frames only */
+}
+
+.ticks .gridColumns {
+  padding-inline: 0;
+}
+
+/* ── labelStyle="text": plain muted labels (Area Chart's "Chart Footer
+ * Date": Label/Medium Medium 14, muted) ─────────────────────────────────── */
+.text {
+  --chart-tick-size: 35.6px;           /* 8 + 19.6 (14 × 1.4) + 8 */
+}
+
+.text .xLabels {
+  min-block-size: 0;
+}
+
+/* An x label is centred in its own slot, with the 8px row gap between slots,
+   so it needs no side padding of its own: the 16px only cut narrow slots
+   (a week of thin bars) down to an ellipsis. */
+.text .xLabels > .tick {
+  padding-inline: 0;
+}
+
+.tick {
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);        /* spacing.xs / spacing.md */
+  color: var(--orvain-color-content-muted);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140); /* 1.4 */
+  letter-spacing: -0.21px;  /* -1.5% */
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* labelSize="sm": the 11px tick of the metric charts and blocks (ChartAxisLabel sm) */
+.labelSm {
+  --chart-tick-size: 31.4px;           /* 8 + 15.4 (11 × 1.4) + 8 */
+}
+
+.labelSm .tick {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  letter-spacing: normal;
+}
+
+.tickSelected {
+  color: var(--orvain-color-content-primary);
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+
+/* xLabelLayout="scale": each label sits at the x of the point it names
+ * (`--chart-label-x`, 0–1). Its anchor slides with that x, from its start
+ * edge at the left of the plot to its end edge at the right, so no label
+ * runs past the plot; a label takes its own width and only ends in an
+ * ellipsis when it is wider than the plot. */
+.xLabelsScale {
+  position: relative;
+  display: block;
+  min-block-size: 0;
+  block-size: var(--chart-tick-size, 36px);
+}
+
+.xLabelSlot {
+  position: absolute;
+  inset-block-start: 50%;
+  left: calc(var(--chart-label-x, 0) * 100%); /* physical, like the marks */
+  display: flex;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  transform: translate(calc(var(--chart-label-x, 0) * -100%), -50%);
+}
+
+.xLabelSlot > * {
+  min-inline-size: 0;
+}
+
+/* xLabelEvery: a skipped label keeps its slot. */
+.labelHidden {
+  visibility: hidden;
+}
+
+/* ── Reference line (Chart Item part) ────────────────────────────────────── *
+ * Spans the whole chart (the tag starts over the Y labels, as drawn) at the
+ * reference value's height on the plot's value scale. */
+/* Scoped under .root so it out-ranks AverageLine's own `position: relative`
+   (tagPlacement="end"), whichever sheet loads last. */
+.root .reference {
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 1);                          /* over the bars, under the ForceTips (z 3) */
+  inset-inline: 0;
+  inset-block-end: calc(
+    var(--chart-below-plot) +
+      var(--chart-reference) * (var(--chart-plot-height) - var(--chart-plot-inset))
+  );
+  transform: translateY(50%);
+  pointer-events: none;
+}
+
+/* Visually hidden data table / text, shared by every chart's hidden data table. */
+.srOnly {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: 0; /* a negative margin at the end edge pushed it 1px past the container */
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  /* A table ignores its 1px width and grows to fit its caption and cells, so a
+     hidden table of long labels widened the scroll area of a narrow parent.
+     A fixed layout and 1px parts keep the whole table 1px wide. */
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.srOnly :is(caption, th, td) {
+  max-inline-size: 1px;
+  padding: 0;
+  overflow: hidden;
+}

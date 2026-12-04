@@ -22,8 +22,8 @@
   max-width: 100%; /* fluid below 320px (cells shrink) */
   height: 44px; /* Figma Rating Bar [1.0] row height */
   box-sizing: border-box;
-  background: var(--orvain-color-surface-light, #ffffff); /* Neutrals/Surface/Clear */
-  box-shadow: inset 0 0 0 1px var(--orvain-color-border-subtle, #f2f2f2); /* Neutrals/Border/Subtle, Border/1 */
+  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle, Border/1 */
   overflow: hidden;
 }
 
@@ -38,14 +38,154 @@
 /* Emoji / Number Selected: RatingBarOption's grey cell, restored over the
    transparent reset above. */
 .root .cellSelected {
-  background-color: var(--orvain-color-surface-disabled, #f2f2f2); /* Neutrals/Surface/Disabled */
+  background-color: var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
 }
 
 .root .cell + .cell {
-  box-shadow: inset 1px 0 0 var(--orvain-color-border-subtle, #f2f2f2); /* Neutrals/Border/Subtle — cell divider */
+  box-shadow: inset 1px 0 0 var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle — cell divider */
+}
+
+.root .cell + .cell:dir(rtl) {
+  box-shadow: inset -1px 0 0 var(--orvain-color-border-subtle);
 }
 
 .root .cell:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8);
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+/* ── Tray: the Emoji picker's default look (`look="tray"`, owner call 2026-11-24) ──
+   The rating blocks' face picker: a borderless tray (radius 16, Neutrals/Surface/Softer
+   #F8F8F9, 4px inset) of five 52px cells with 30px faces. A white thumb slides under the
+   pick; once there is a pick the other faces fade and desaturate until hovered.
+   Hooks: --rating-bar-index (set inline, the picked cell, 0..4), --rating-bar-tray-max-width (440px). */
+.root.tray {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: auto;
+  max-width: var(--rating-bar-tray-max-width, 440px);   /* the blocks' tray: five 86px cells + 4px inset */
+  height: auto;
+  padding: calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-softer);
+  box-shadow: none;
+  overflow: visible;
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) / 5);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow: var(--orvain-shadow-hairline), var(--orvain-shadow-ring);
+  transform: translateX(calc(var(--rating-bar-index, 0) * 100%));
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base);
+  opacity: 0;
+}
+
+[dir='rtl'] .thumb { transform: translateX(calc(var(--rating-bar-index, 0) * -100%)); }
+.trayPicked .thumb { opacity: 1; }
+
+.trayCell {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 52px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--orvain-motion-duration-fast);
+}
+
+.trayCell:hover { background: var(--orvain-color-overlay-light); }
+.trayCell[aria-checked='true']:hover,
+.trayReadOnly .trayCell:hover { background: none; }
+.trayReadOnly .trayCell { cursor: default; }
+
+.trayCell:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus); /* color.focus.ring */
+}
+
+.face {
+  display: block;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring), opacity var(--orvain-motion-duration-base), filter var(--orvain-motion-duration-base);
+}
+
+.face svg,
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.trayCell:hover .face { transform: scale(1.1); }
+.trayCell:active .face { transform: scale(0.92); }
+.trayPicked .trayCell:not([aria-checked='true']) .face { opacity: 0.55; filter: saturate(0.35); }
+.trayPicked .trayCell:not([aria-checked='true']):hover .face { opacity: 1; filter: none; }
+.trayCell[aria-checked='true'] .face { transform: scale(1.12); }
+.trayReadOnly .trayCell:hover .face,
+.trayReadOnly .trayCell:active .face { transform: none; }
+.trayReadOnly .trayCell[aria-checked='true'] .face { transform: scale(1.12); }
+
+/* ── Round: the compact Emoji picker (`look="round"`) ──
+   Five 44px round cells, 2px apart, with 26px faces and no tray; the pick is a raised disc
+   (the light surface, a hairline ring and the light shadow). Keys, hover and the fade of the
+   other faces are the tray's. Hooks: --rating-bar-cell-size (44px), --rating-bar-face-size (26px),
+   --rating-bar-cell-radius (round); a block can change them, the cells grow or shrink to them. */
+.root.round {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.round .trayCell {
+  flex: none;
+  width: var(--rating-bar-cell-size, 44px);
+  height: var(--rating-bar-cell-size, 44px);
+  border-radius: var(--rating-bar-cell-radius, calc(var(--orvain-border-radius-full) * 1px));
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    box-shadow var(--orvain-motion-duration-fast),
+    width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    border-radius var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+.round .trayCell[aria-checked='true'] {
+  background: var(--orvain-color-surface-light);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft), var(--orvain-shadow-light);
+}
+
+.round .trayCell:focus-visible {
+  box-shadow: var(--orvain-shadow-focus); /* color.focus.ring */
+}
+
+.round .face {
+  width: var(--rating-bar-face-size, 26px);
+  height: var(--rating-bar-face-size, 26px);
+}
+
+.round .trayCell[aria-checked='true'] .face { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb, .face, .round .trayCell { transition: none; }
 }

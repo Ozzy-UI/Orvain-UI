@@ -399,6 +399,113 @@
                     "type": "color",
                     "description": "Figma Primitives/Red/950"
                 }
+            },
+            "zinc": {
+                "$description": "Zinc: the one neutral ramp of the approved block designs (prototype base palette, ink-round2/style.css). Every neutral semantic token, light and dark, aliases a step of it. color.neutral (Bootstrap slate) is kept for data and charts only.",
+                "0": {
+                    "value": "#ffffff",
+                    "type": "color"
+                },
+                "25": {
+                    "value": "#f8f8f9",
+                    "type": "color"
+                },
+                "50": {
+                    "value": "#f6f6f7",
+                    "type": "color"
+                },
+                "75": {
+                    "value": "#f3f3f5",
+                    "type": "color"
+                },
+                "100": {
+                    "value": "#f2f2f3",
+                    "type": "color"
+                },
+                "125": {
+                    "value": "#f1f1f3",
+                    "type": "color"
+                },
+                "150": {
+                    "value": "#ededef",
+                    "type": "color"
+                },
+                "175": {
+                    "value": "#ececee",
+                    "type": "color"
+                },
+                "200": {
+                    "value": "#e6e6e9",
+                    "type": "color"
+                },
+                "250": {
+                    "value": "#dcdcdf",
+                    "type": "color"
+                },
+                "275": {
+                    "value": "#cfcfd3",
+                    "type": "color"
+                },
+                "300": {
+                    "value": "#c4c4c8",
+                    "type": "color"
+                },
+                "400": {
+                    "value": "#9a9aa0",
+                    "type": "color"
+                },
+                "450": {
+                    "value": "#8e8e94",
+                    "type": "color"
+                },
+                "500": {
+                    "value": "#737373",
+                    "type": "color"
+                },
+                "600": {
+                    "value": "#6d6d72",
+                    "type": "color"
+                },
+                "650": {
+                    "value": "#5c5c61",
+                    "type": "color"
+                },
+                "700": {
+                    "value": "#4a4a4e",
+                    "type": "color"
+                },
+                "750": {
+                    "value": "#343437",
+                    "type": "color"
+                },
+                "800": {
+                    "value": "#2a2a2d",
+                    "type": "color"
+                },
+                "825": {
+                    "value": "#262628",
+                    "type": "color"
+                },
+                "850": {
+                    "value": "#1f1f21",
+                    "type": "color"
+                },
+                "875": {
+                    "value": "#1c1c1f",
+                    "type": "color"
+                },
+                "900": {
+                    "value": "#1a1a1c",
+                    "type": "color"
+                },
+                "925": {
+                    "value": "#121213",
+                    "type": "color"
+                },
+                "950": {
+                    "value": "#0b0b0c",
+                    "type": "color"
+                }
             }
         }
     }

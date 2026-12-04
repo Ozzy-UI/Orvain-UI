@@ -1,0 +1,6 @@
+/* Arrows and chevrons that point along the reading direction (previous / next,
+   back, submenu, carousel, tree) mirror in a right-to-left page. `scale` is its
+   own property, so a component's own rotate or translate still applies. */
+.mirrorRtl:dir(rtl) {
+  scale: -1 1;
+}

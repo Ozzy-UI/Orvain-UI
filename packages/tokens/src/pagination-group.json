@@ -45,7 +45,7 @@
       "fieldSurface":      { "value": "#fcfcfc", "type": "color", "description": "Neutrals/Surface/Default — page-jump / placeholder field bg." },
       "fieldBorder":       { "value": "#e1e1e1", "type": "color", "description": "Neutrals/Border/Default — page-jump / placeholder field border." },
       "fieldText":         { "value": "#2a2a2a", "type": "color", "description": "Neutrals/Content/Primary — page-jump value / typed text." },
-      "focusRing":         { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+      "focusRing":         { "value": "{color.focus.ring}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
     },
     "shadow": {
       "skeuoNeutral": { "value": "0 16px 8px 0 rgba(7, 7, 7, 0.02), 0 12px 6px 0 rgba(7, 7, 7, 0.04), 0 4px 4px 0 rgba(7, 7, 7, 0.06), 0 1.5px 3px 0 rgba(7, 7, 7, 0.08), 0 0 0 1.5px #070707, inset 0 1px 2px 0 rgba(255, 255, 255, 0.12)", "type": "boxShadow", "description": "Skeuomorphic Button Effects — neutral default (ring #070707)." },

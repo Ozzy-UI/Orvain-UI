@@ -3,7 +3,7 @@ import { useControllableState } from '../../../../internal/useControllableState'
 import { IconBase } from '../../../Icon/IconBase';
 import { iconCheck, iconPopoverChevronDown } from '@orvain/icons';
 import { DropdownMenuItem } from '../../../DropdownMenuItem';
-import { LinkButton } from '../../../LinkButton';
+import { Link } from '../../../Link';
 import { clsx } from 'clsx';
 import { useMenuButton } from '../ProfileMenu/useMenuButton';
 import { floatingClass } from '../../../../internal/useFloating';
@@ -61,11 +61,12 @@ export function LinksAccessMenu({ options, value: valueProp, defaultValue, onVal
 
   return (
     <div ref={mb.rootRef} className={styles.accessWrap}>
-      <LinkButton
+      <Link
+        variant="standalone"
         ref={mb.triggerRef as unknown as Ref<HTMLButtonElement | HTMLAnchorElement>}
         className={cp.link!}
-        leftIcon={false}
-        swapRightIcon={<IconBase icon={iconPopoverChevronDown} size={16} />}
+        leadingIcon="none"
+        trailingIcon={<IconBase icon={iconPopoverChevronDown} size={16} />}
         data-action="access"
         aria-haspopup="menu"
         aria-expanded={mb.isOpen}
@@ -74,7 +75,7 @@ export function LinksAccessMenu({ options, value: valueProp, defaultValue, onVal
         onKeyDown={mb.onTriggerKeyDown}
       >
         {current?.label ?? fallbackLabel}
-      </LinkButton>
+      </Link>
       {mb.present ? (
         <div
           ref={mb.menuRef}

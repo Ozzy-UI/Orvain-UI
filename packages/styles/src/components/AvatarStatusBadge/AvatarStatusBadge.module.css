@@ -41,6 +41,11 @@
   overflow: visible;
 }
 
+/* The verified check keeps its line width when the badge is drawn smaller. */
+.hairline path {
+  vector-effect: non-scaling-stroke;
+}
+
 /* Rendered instead of .root's default <span> when `onClick` is set — makes
    Add / Remove / Button Function focusable and operable by mouse and keyboard. */
 .button {
@@ -54,7 +59,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--orvain-color-focus-ring);
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -78,7 +83,7 @@
 }
 
 .button:active::before {
-  background: color-mix(in srgb, var(--orvain-color-overlay-ink) 16%, transparent);
+  background: var(--orvain-color-overlay-strong);
 }
 
 /* Motion: the halo fades in on hover, darkens and the glyph shrinks at once

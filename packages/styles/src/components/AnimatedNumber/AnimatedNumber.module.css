@@ -1,0 +1,7 @@
+/* AnimatedNumber — a figure that counts to its new value (code only). Digits
+   keep their width (tabular), so nothing beside it shifts while it counts.
+   Assistive tech reads only the final value. */
+.root { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}

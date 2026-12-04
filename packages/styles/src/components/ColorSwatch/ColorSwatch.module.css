@@ -35,10 +35,12 @@
   --cmp-fill: #6d6d6d; /* colorDots.color.gray.fill — Grey/700 */
 
   /* White gap between disc and outer ring (Selected). */
-  --cmp-gap: var(--orvain-color-focus-gap); /* colorDots.gap — Neutrals/Surface/Clear */
+  /* A swatch row on a surface other than the page sets --color-swatch-gap to that surface. */
+  --cmp-gap: var(--color-swatch-gap, var(--orvain-color-focus-gap)); /* colorDots.gap — Neutrals/Surface/Clear */
 
   /* Default: 1px inset hairline (website match) so light swatches read on white. */
-  --cmp-ring: inset 0 0 0 1px var(--orvain-color-dots-hairline);
+  /* A block that draws its own swatch edge (one that follows the theme) sets --color-swatch-edge. */
+  --cmp-ring: inset 0 0 0 1px var(--color-swatch-edge, var(--orvain-color-dots-hairline));
 
   position: relative;
   display: inline-flex;
@@ -95,6 +97,20 @@
 /* size="lg": 32px swatch (website colour pickers). */
 .sizeLg {
   --cmp-size: calc(var(--orvain-color-dots-size-lg) * 1px); /* colorDots.sizeLg */
+}
+
+/* size="xs": a 16px swatch, to sit inside a chip or a line of text. */
+.sizeXs {
+  --cmp-size: calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+/* size="sm": a 14px disc in a 28px box (a colour row in a card); the chosen one grows a step. */
+.sizeSm {
+  --cmp-size: 28px;
+  --cmp-dot-size: 14px;
+}
+.sizeSm .input:where(:checked:not(:disabled)) ~ .dot {
+  --cmp-scale: 1.15;
 }
 
 /* ── Per-colour fills + Selected outer-ring colours ──────────
@@ -156,10 +172,37 @@
     0 0 0 4px var(--cmp-fill); /* website match: 2px ring in the swatch colour */
 }
 
+/* ── ring="ink": the chosen swatch wears an ink ring, not one in its own colour.
+   For a fill that is not one plain colour (a gradient, a see-through colour). ── */
+.ringInk .input:where(:checked:not(:disabled)) ~ .dot {
+  --cmp-ring:
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cmp-gap),
+    0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-content-primary);
+}
+
+/* ── shape="tile": a rounded square. The fill covers the whole root, so a block may
+   stretch the root wide (a gradient preset). Hover draws a quiet ring, no grow. ── */
+.shapeTile,
+.shapeTile .input,
+.shapeTile .dot {
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px);
+}
+.shapeTile .dot {
+  width: auto;
+  height: auto;
+}
+.shapeTile .input:where(:hover:not(:checked):not(:disabled)) ~ .dot,
+.shapeTile .input:where(:active:not(:checked):not(:disabled)) ~ .dot {
+  --cmp-scale: 1;
+  --cmp-ring:
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cmp-gap),
+    0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-border-default);
+}
+
 /* ── Focus-visible ring (a11y, role-implied — no Figma variant) ── */
 .root:has(.input:focus-visible) {
   /* System focus colour — rgba(7,7,7,.2) was 1.6:1 on white (WCAG 1.4.11). */
-  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8); /* colorDots.focusRing */
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* colorDots.focusRing */
   outline-offset: 2px;
 }
 .root:has(.input:checked:focus-visible) {
@@ -176,4 +219,96 @@
 
 .root:has(.input:disabled) {
   cursor: not-allowed;
+}
+
+/* ── Menu mode (`menuItem`): a `menuitemradio` button for a colour grid menu ──
+   The root is the button; roving focus and arrow keys belong to the menu. The
+   disc keeps its fill and hairline; hover draws a 2px rule ring 2px off the
+   disc, the chosen one a 2px ink ring, and focus the neutral button ring. */
+.menuItem {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  appearance: none;
+  outline: 0;
+}
+
+.menuItem:hover:not(:disabled) {
+  outline: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-border-default);
+  outline-offset: 2px;
+}
+
+.menuItem[aria-checked='true'] {
+  outline: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-content-primary);
+  outline-offset: 2px;
+}
+
+.menuItem:focus-visible {
+  outline: 0;
+  box-shadow:
+    var(--orvain-shadow-focus);
+}
+
+.menuItem:disabled {
+  cursor: not-allowed;
+}
+
+.menuItem:disabled .dot {
+  --cmp-fill: var(--orvain-color-surface-disabled);
+  --cmp-ring: 0 0 transparent;
+}
+
+/* ── Button mode (`button`): a plain button that opens something (a colour picker) ──
+   The root is the button. Hover grows the disc like the radio; `selected` (its popover
+   is open) draws the ink ring; focus is the standard outline. */
+.button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  appearance: none;
+}
+
+.button:hover:not(:disabled) .dot {
+  --cmp-scale: 1.1;
+}
+
+.button:active:not(:disabled) .dot {
+  --cmp-scale: 0.95;
+}
+
+.button.shapeTile:hover:not(:disabled) .dot,
+.button.shapeTile:active:not(:disabled) .dot {
+  --cmp-scale: 1;
+}
+
+.button.selected:not(:disabled) .dot {
+  --cmp-ring:
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cmp-gap),
+    0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-content-primary);
+}
+
+.button:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: calc(var(--orvain-border-width-md) * 1px);
+}
+
+.button.selected:focus-visible {
+  outline-offset: calc(var(--orvain-global-spacing-1-5) * 1px); /* clears the selected ring, as on the radio */
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.button:disabled .dot {
+  --cmp-fill: var(--orvain-color-surface-disabled);
+  --cmp-ring: 0 0 transparent;
+}
+
+/* ── Display mode (`interactive={false}`): a plain swatch in a span, nothing to press ── */
+.display {
+  cursor: inherit;
+  pointer-events: none;
 }

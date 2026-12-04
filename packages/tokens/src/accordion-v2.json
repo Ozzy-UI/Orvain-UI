@@ -31,9 +31,9 @@
       "toggleSurfaceOpen": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — open (active) toggle surface (neutral)" },
       "toggleSurfaceOpenBrand": { "value": "{color.brand.primary.75}", "type": "color", "description": "Figma Brand/Secondary/Hover — open (active) toggle surface (brand)" },
       "glyph": { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — plus/close glyph" },
-      "focusGap": { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — focus ring inner white gap" },
-      "focusRingNeutral": { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma Neutrals/Border/Focused — neutral focus ring" },
-      "focusRingBrand": { "value": "{color.brand.border.focused}", "type": "color", "description": "Figma Brand/Border/Focused — brand focus ring" }
+      "focusGap": { "value": "{color.focus.gap}", "type": "color", "description": "Figma Neutrals/Surface/Clear — focus ring inner white gap" },
+      "focusRingNeutral": { "value": "{color.focus.ring}", "type": "color", "description": "Figma Neutrals/Border/Focused — neutral focus ring" },
+      "focusRingBrand": { "value": "{color.focus.ring}", "type": "color", "description": "Figma Brand/Border/Focused — brand focus ring" }
     },
     "shadow": {
       "surfaceFancy": {
@@ -47,7 +47,7 @@
         "description": "Figma Skeuomorphic Buttons/Clear-Default — fancy toggle drop stack + Border/Subtle 1.5px ring + inner highlight"
       },
       "focusRing": {
-        "value": "0 0 0 4px #ffffff, 0 0 0 6px rgba(7,7,7,0.2)",
+        "value": "{shadow.focus}",
         "type": "shadow",
         "description": "Figma Focused — white gap (Surface/Clear) + per-intent ring (neutral shown; brand uses #87b3ff). Appended to the surface shadow."
       }

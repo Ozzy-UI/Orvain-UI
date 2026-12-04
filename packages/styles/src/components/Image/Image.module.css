@@ -1,0 +1,45 @@
+/* Image defaults sit in :where() (no specificity), so a block's own CSS
+   (`.slide img`, `.cover > img`) always wins over them. */
+:where(.root) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* fill: the photo covers its nearest positioned parent (a frame). */
+:where(.root.fill) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* placeholder: the skeleton fill shows until the photo paints over it. */
+:where(.root.placeholder) {
+  background-color: var(--orvain-skeleton-color-fill);
+}
+
+/* Hidden until load / error, then the image fades up into place. Under
+   reduced motion it only fades (no travel). */
+.fadeIn:not([data-loaded]) {
+  opacity: 0;
+}
+.fadeIn[data-loaded] {
+  animation: ods-image-fade-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
+}
+
+@keyframes ods-image-fade-in {
+  from { opacity: 0; translate: 0 2px; }
+}
+
+@keyframes ods-image-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeIn[data-loaded] {
+    animation-name: ods-image-fade;
+  }
+}

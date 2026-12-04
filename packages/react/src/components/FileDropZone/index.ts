@@ -1,2 +1,2 @@
 export { FileDropZone } from './FileDropZone';
-export type { FileDropZoneProps, FileDropZoneStyle } from './FileDropZone';
+export type { FileDropZoneProps, FileDropZoneLayout } from './FileDropZone';

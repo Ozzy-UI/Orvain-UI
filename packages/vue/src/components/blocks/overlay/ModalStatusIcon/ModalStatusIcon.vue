@@ -13,11 +13,19 @@ export interface ModalStatusIconProps {
   type?: ModalStatusIconType;
   /** Figma Container — `true` draws the 40px circle (20px glyph); `false` the bare 24px glyph. Defaults to false. */
   container?: boolean;
+  /** With `container`: 'circle' (Modal Icons, default) or 'tile' (the Status Modals 40px
+   *  radius-12 header tile, one tone per type). */
+  shape?: 'circle' | 'tile';
+  /** With shape="tile": 'status' draws the status dialog tile (44px, radius 13, 22px glyph,
+   *  notice tints). Defaults to 'default'. */
+  look?: 'default' | 'status';
 }
 
 const props = withDefaults(defineProps<ModalStatusIconProps>(), {
   type: 'default',
   container: false,
+  shape: 'circle',
+  look: 'default',
 });
 
 defineSlots<{
@@ -44,7 +52,12 @@ const glyphSize = computed(() => (props.container ? 20 : GLYPH[props.type].bareS
      Hidden from assistive tech: the tone must also be conveyed by the title. -->
 <template>
   <span
-    :class="clsx(styles.root, container && styles.container)"
+    :class="clsx(
+      styles.root,
+      container && shape === 'circle' && styles.container,
+      container && shape === 'tile' && styles.iconTile,
+      container && shape === 'tile' && look === 'status' && styles.status,
+    )"
     :data-type="type"
     aria-hidden="true"
   >

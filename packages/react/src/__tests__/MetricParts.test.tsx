@@ -1,0 +1,202 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { iconChevronDown } from '@orvain/icons';
+import {
+  MetricComparison,
+  MetricFooter,
+  MetricLegend,
+  MetricMeta,
+  MetricPeriod,
+  MetricShell,
+  MetricState,
+  MetricValue,
+} from '../components/MetricParts';
+import { metricParts as c } from '../../../../tests/cases/MetricParts';
+import styles from '@orvain/styles/components/MetricParts/MetricParts.module.css';
+import { axe, cls } from './utils';
+
+const periods = [
+  { value: '7d', label: '7d' },
+  { value: '30d', label: '30d' },
+  { value: '90d', label: '90d' },
+];
+
+describe(c.name, () => {
+  it(c.shell, () => {
+    const { container, rerender } = render(
+      <MetricShell title="Revenue" icon={iconChevronDown} accent="purple" period={<span>period</span>} footer={<span>footer</span>}>
+        <p>body</p>
+      </MetricShell>,
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'Revenue' })).toBeInTheDocument();
+    expect(screen.getByText('period')).toBeInTheDocument();
+    expect(screen.getByText('footer')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(container.firstElementChild).not.toHaveAttribute('aria-busy');
+    rerender(<MetricShell title="Revenue" busy headingLevel={2} />);
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
+  });
+
+  it(c.segmented, () => {
+    const onChange = vi.fn();
+    render(<MetricPeriod label="Revenue" options={periods} value="30d" onValueChange={onChange} />);
+    const group = screen.getByRole('radiogroup', { name: 'Revenue period' });
+    expect(group).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '30d' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: '90d' }));
+    expect(onChange).toHaveBeenCalledWith('90d');
+  });
+
+  it(c.menu, () => {
+    function Harness() {
+      const [v, setV] = useState('This week');
+      return <MetricPeriod label="Latency" variant="menu" options={['Today', 'This week', 'This month'].map((x) => ({ value: x, label: x }))} value={v} onValueChange={setV} />;
+    }
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: /Latency period/ });
+    expect(trigger).toHaveTextContent('This week');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menuitemcheckbox', { name: 'This week' })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'This month' }));
+    expect(screen.getByRole('button', { name: /Latency period/ })).toHaveTextContent('This month');
+  });
+
+  it(c.value, () => {
+    const { container, rerender } = render(<MetricValue value={184} unit="ms" />);
+    expect(container).toHaveTextContent('184ms');
+    expect(container).toHaveTextContent('184 ms');
+    rerender(<MetricValue value={48210} currency="$" />);
+    expect(container).toHaveTextContent('$48,210');
+    rerender(<MetricValue value={248300} compact currency="$" label="$248,300" />);
+    expect(container).toHaveTextContent('$248k');
+    expect(container).toHaveTextContent('$248,300');
+    rerender(<MetricValue value={1240000} compact size="sm" />);
+    expect(container).toHaveTextContent('1.24M');
+  });
+
+  it(c.variant, () => {
+    const { container, rerender } = render(<MetricValue value={48210} currency="$" />);
+    expect(container.firstElementChild).not.toHaveClass(cls(styles, 'stat'));
+    rerender(<MetricValue value={48210} currency="$" variant="stat" />);
+    expect(container.firstElementChild).toHaveClass(cls(styles, 'value'), cls(styles, 'stat'));
+    rerender(<MetricValue value={2.1} unit="days" variant="display" size="inherit" decimals={1} count />);
+    expect(container.firstElementChild).toHaveClass(cls(styles, 'display'));
+    expect(container.firstElementChild).not.toHaveClass(cls(styles, 'sizeL'));
+    expect(container).toHaveTextContent('2.1 days');
+  });
+
+  it(c.roll, () => {
+    const { container, rerender } = render(<MetricValue value={12604} roll />);
+    const strips = () => [...container.querySelectorAll('span[style*="translateY"]')] as HTMLElement[];
+    expect(strips()).toHaveLength(5);
+    expect(strips()[0]!.style.transform).toBe('translateY(-1.1em)');
+    rerender(<MetricValue value={12906} roll />);
+    expect(strips()[2]!.style.transform).toBe('translateY(-9.9em)');
+    expect(container).toHaveTextContent('12,906');
+  });
+
+  it(c.comparison, () => {
+    const { container, rerender } = render(<MetricComparison change={12.4}>vs last month</MetricComparison>);
+    expect(container).toHaveTextContent('+12.4%');
+    expect(container).toHaveTextContent('up 12.4%, better');
+    expect(container).toHaveTextContent('vs last month');
+    rerender(<MetricComparison change={8.2} invert>vs yesterday</MetricComparison>);
+    expect(container).toHaveTextContent('up 8.2%, worse');
+    rerender(<MetricComparison change={-6.1} invert>vs last month</MetricComparison>);
+    expect(container).toHaveTextContent('down 6.1%, better');
+    rerender(<MetricComparison change={2.1} neutral>vs last week</MetricComparison>);
+    expect(container).toHaveTextContent('up 2.1%');
+    expect(container).not.toHaveTextContent('better');
+    rerender(<MetricComparison change={0.02}>vs last month</MetricComparison>);
+    expect(container).toHaveTextContent('no change');
+    expect(container).toHaveTextContent('0.0%');
+    rerender(<MetricComparison change={12.4} absolute="+$1,240">vs last month</MetricComparison>);
+    expect(container).toHaveTextContent('+$1,240');
+  });
+
+  it(c.ringed, () => {
+    const { container, rerender } = render(<MetricComparison change={12.4}>vs last month</MetricComparison>);
+    expect(container.querySelector(`.${cls(styles, 'deltaRinged')}`)).toBeNull();
+    rerender(<MetricComparison change={-4.8} appearance="ringed">vs last month</MetricComparison>);
+    const pill = container.querySelector(`.${cls(styles, 'deltaRinged')}`);
+    expect(pill).not.toBeNull();
+    expect(pill!.querySelector(`.${cls(styles, 'deltaChevron')}`)).not.toBeNull();
+    expect(container).toHaveTextContent('down 4.8%, worse');
+  });
+
+  it(c.text, () => {
+    const { container } = render(
+      <MetricComparison>
+        Target <b>99.9%</b> · 0.12% under
+      </MetricComparison>,
+    );
+    expect(container).toHaveTextContent('Target 99.9% · 0.12% under');
+    expect(container.querySelector('b')).toHaveTextContent('99.9%');
+    expect(container).not.toHaveTextContent('%,');
+  });
+
+  it(c.meta, () => {
+    const onToggle = vi.fn();
+    const items = [
+      { key: 'files', label: 'Files', value: '842 GB', share: '59%', tone: 'orange' as const, texture: 'solid' as const },
+      { key: 'backups', label: 'Backups', value: '412 GB', share: '29%', tone: 'orange' as const, texture: 'hatch' as const },
+      { key: 'logs', label: 'Logs', value: '166 GB', share: '12%', texture: 'tick' as const },
+    ];
+    const { container, rerender } = render(
+      <>
+        <MetricMeta items={[{ label: 'P95', value: '0.4s' }, { label: 'P99', value: '3.6s' }]} />
+        <MetricLegend items={items} />
+      </>,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(container).toHaveTextContent('P99 3.6s');
+    expect(container).toHaveTextContent('Backups412 GB29%');
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(<MetricLegend items={items} hidden={new Set(['logs'])} onToggle={onToggle} />);
+    expect(screen.getByRole('button', { name: /Files/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Logs/ })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: /Logs/ }));
+    expect(onToggle).toHaveBeenCalledWith('logs');
+  });
+
+  it(c.footer, () => {
+    const onLink = vi.fn();
+    const { container, rerender } = render(<MetricFooter updated="2 min ago" dateTime="2026-11-08T09:38" source="Stripe" linkLabel="View report" onLinkClick={onLink} />);
+    expect(container).toHaveTextContent('Stripe · Updated 2 min ago');
+    expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-11-08T09:38');
+    fireEvent.click(screen.getByRole('button', { name: /View report/ }));
+    expect(onLink).toHaveBeenCalledTimes(1);
+    rerender(<MetricFooter updated="just now" linkLabel="Open" href="#open" />);
+    expect(screen.getByRole('link', { name: /Open/ })).toHaveAttribute('href', '#open');
+    rerender(<MetricFooter updated="just now" />);
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it(c.states, () => {
+    const onAction = vi.fn();
+    const { rerender } = render(<MetricState state="loading" label="Revenue" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading Revenue');
+    rerender(<MetricState state="empty" label="Revenue" title="No data for this period" description="Try a longer range." actionLabel="Show last 30 days" onAction={onAction} />);
+    expect(screen.getByText('No data for this period')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show last 30 days' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    rerender(<MetricState state="error" label="Revenue" title="Couldn’t load revenue" onAction={onAction} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load revenue');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onAction).toHaveBeenCalledTimes(2);
+  });
+
+  it(c.axe, async () => {
+    const { container } = render(
+      <MetricShell title="Revenue" icon={iconChevronDown} period={<MetricPeriod label="Revenue" options={periods} value="30d" onValueChange={() => undefined} />} footer={<MetricFooter updated="2 min ago" linkLabel="View report" />}>
+        <MetricValue value={48210} currency="$" />
+        <MetricComparison change={12.4}>vs previous 30 days</MetricComparison>
+        <MetricMeta items={[{ label: 'Orders', value: '1,284' }]} />
+        <MetricLegend items={[{ key: 'a', label: 'Organic', value: '18k', share: '55%', tone: 'blue' }]} />
+      </MetricShell>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

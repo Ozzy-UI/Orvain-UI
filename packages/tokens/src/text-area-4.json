@@ -66,7 +66,7 @@
       "disabledSurface":    { "value": "#f2f2f2",            "type": "color", "description": "Brand/Primary/Surface-Disabled — disabled flat surface" },
       "disabledContent":    { "value": "#cbcbcb",            "type": "color", "description": "Brand/Primary/Content-Disabled — disabled flat content" },
       "focusRingHalo":      { "value": "rgba(7,7,7,0.2)",    "type": "color", "description": "Neutrals/Border/Focused — additive halo color" },
-      "focusRingGap":       { "value": "#ffffff",            "type": "color", "description": "Neutrals/Surface/Clear — inner white gap inside focus halo" }
+      "focusRingGap":       { "value": "{color.focus.gap}",            "type": "color", "description": "Neutrals/Surface/Clear — inner white gap inside focus halo" }
     },
     "shadow": {
       "outerSoft": {
@@ -75,7 +75,7 @@
         "description": "Component/Soft — outer container drop stack when Shadow=Yes (Figma inset highlight + 1px ring + 6-stop drop pyramid)"
       },
       "containerFocused": {
-        "value": "0 0 0 4px #ffffff, 0 0 0 6px rgba(7,7,7,0.2)",
+        "value": "{shadow.focus}",
         "type": "boxShadow",
         "description": "Additive focus halo on the outer container when Container Focused (4px white gap + 6px tinted ring)"
       },

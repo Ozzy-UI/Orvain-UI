@@ -1,0 +1,11 @@
+/* ============================================================
+   FileInputTrigger — the visually hidden native file input that
+   sits behind a library button or drop target. Out of the
+   accessibility tree and the tab order: the trigger is the control.
+   ============================================================ */
+
+.input {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+  opacity: 0;
+  pointer-events: none;
+}

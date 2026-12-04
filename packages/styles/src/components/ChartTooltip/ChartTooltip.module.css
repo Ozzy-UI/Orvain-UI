@@ -1,0 +1,217 @@
+/* ChartTooltip — Figma "ForceTip Banner" (7432:79326).
+ *
+ * A value card ("ForceTip") plus the 20px anchor dot that sits on the data
+ * point. `side` says where the card sits relative to the dot, `align` how it
+ * lines up along that edge; the 18 Figma variants are combinations of these.
+ */
+
+.root {
+  display: inline-flex;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                 /* spacing.xxs */
+  align-items: center;
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  pointer-events: none;
+}
+
+/* Card relative to the anchor dot */
+.sideTop    { flex-direction: column; }
+.sideBottom { flex-direction: column-reverse; }
+.sideLeft   { flex-direction: row; }
+.sideRight  { flex-direction: row-reverse; }
+
+.alignStart { align-items: flex-start; }
+.alignEnd   { align-items: flex-end; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                 /* spacing.xxs */
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 240px;   /* floats over the plot, so it can't measure its container: a long line ends in an ellipsis */
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);            /* spacing.sm */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default); /* Neutrals/Border/Default #E1E1E1 */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px); /* radius.16 */
+  background: var(--orvain-color-surface-light);              /* Neutrals/Surface/Clear #FFFFFF */
+  /* Normal Shadows/Default */
+  box-shadow: var(--orvain-shadow-default);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px); /* 12 */
+  line-height: var(--orvain-typography-line-height-normal);     /* 1.5 */
+  white-space: nowrap;
+}
+
+.title,
+.itemLabel,
+.footer {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+  font-weight: var(--orvain-typography-font-weight-medium); /* Label/Small Medium */
+}
+
+.title,
+.itemLabel {
+  color: var(--orvain-color-content-muted); /* Neutrals/Content/Muted */
+}
+
+.items {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "Chart Legends [1.0]" */
+.item {
+  min-inline-size: 0;
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  align-items: center;
+}
+
+.itemBody {
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+}
+
+.itemValue {
+  color: var(--orvain-color-content-primary);              /* #2A2A2A */
+  font-weight: var(--orvain-typography-font-weight-bold);  /* Label/Small SemiBold — Satoshi Bold */
+}
+
+.footer {
+  color: var(--orvain-color-brand-content-default); /* Brand/Content/Default #005CF8 */
+}
+
+/* "Chart Legend Dots v1 [1.0]" is the LegendMarker part (type="dot",
+ * 20px frame, 12px dot, 2px white ring); the banner only keeps it from
+ * shrinking. */
+.dot {
+  flex-shrink: 0;
+}
+
+/* ── variant="compact": the chart value card ───────────────────────────────
+ * The look of the Chart engine's hover card (every metric chart): the root is
+ * the card, 150–260px wide, rows of an 8px dot · muted label · semibold value.
+ * Position it yourself (the engine places it next to the pointer). */
+.compact {
+  display: block;
+  inline-size: max-content;
+  min-inline-size: 150px;
+  max-inline-size: 260px;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-chart-canvas-line);          /* Border/Subtle */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);  /* radius.8 */
+  background: var(--orvain-chart-canvas-tooltip-bg);
+  box-shadow: var(--orvain-chart-canvas-tooltip-shadow);      /* 0 8 24, 12% */
+  color: var(--orvain-color-content-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-snug);
+  font-variant-numeric: tabular-nums;
+}
+
+.compact .title {
+  margin: 0 0 calc(var(--orvain-global-spacing-1) * 1px);          /* spacing.xxs */
+  overflow: visible;
+  color: inherit;
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+.compact .items {
+  display: block;
+}
+
+.compact .item {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                 /* spacing.xs */
+  align-items: center;
+  padding: calc(var(--orvain-global-spacing-px) * 1px) 0;
+}
+
+.compact .itemPlain {
+  grid-template-columns: 1fr auto;
+}
+
+.compact .itemLabel {
+  overflow: visible;
+  color: var(--orvain-chart-text-muted);
+  font-weight: inherit;
+}
+
+.compact .itemActive .itemLabel {
+  color: var(--orvain-color-content-primary);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+.compact .itemValue {
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  text-align: end;
+}
+
+.compactDot {
+  display: block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--chart-tooltip-dot);
+}
+
+/* ── variant="dark": the dark inverse tip ──────────────────────────────────
+ * One inline box (it may sit inside text or a button): the text, then an
+ * optional `<small>` note on its own line or a `<kbd>` key. Position it
+ * yourself (a floating layer, or absolute in its card).
+ *
+ * Documented hooks, set on the tip (defaults = the blocks' majority look):
+ *   --chart-tooltip-padding      6px 10px
+ *   --chart-tooltip-radius       10px (× the corner scale)
+ *   --chart-tooltip-font-size    12.5px
+ *   --chart-tooltip-font-weight  semibold
+ *   --chart-tooltip-line-height  17px
+ *   --chart-tooltip-tracking     normal (letter-spacing)
+ *   --chart-tooltip-numeric      tabular-nums (font-variant-numeric)
+ *   --chart-tooltip-wrap         nowrap (white-space)
+ *   --chart-tooltip-max-width    none
+ *   --chart-tooltip-note-numeric the <small> note's figures (the tip's when unset)
+ *   --chart-tooltip-bg / --chart-tooltip-ink   Surface/Inverse, Content/Inverted */
+.dark {
+  display: inline-block;
+  box-sizing: content-box;  /* the max width is the text's, the padding comes on top */
+  max-inline-size: var(--chart-tooltip-max-width, none);
+  padding: var(--chart-tooltip-padding, calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px));
+  border-radius: var(--chart-tooltip-radius, calc(var(--orvain-border-radius-md-plus) * 1px));
+  background: var(--chart-tooltip-bg, var(--orvain-color-surface-inverse));
+  color: var(--chart-tooltip-ink, var(--orvain-color-content-inverted));
+  font-size: var(--chart-tooltip-font-size, calc(var(--orvain-typography-font-size-xs) * 1px));
+  font-weight: var(--chart-tooltip-font-weight, var(--orvain-typography-font-weight-semi-bold));
+  line-height: var(--chart-tooltip-line-height, 17px);
+  letter-spacing: var(--chart-tooltip-tracking, normal);
+  font-variant-numeric: var(--chart-tooltip-numeric, tabular-nums);
+  white-space: var(--chart-tooltip-wrap, nowrap);
+}
+
+/* A note under the text: 12/16 medium, the ink at 66%. */
+.dark small {
+  display: block;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  font-variant-numeric: var(--chart-tooltip-note-numeric); /* the tip's figures unless set */
+  color: color-mix(in srgb, var(--chart-tooltip-ink, var(--orvain-color-content-inverted)) 66%, transparent);
+  white-space: normal;
+}
+
+/* A keyboard shortcut after the text: a <KbdKey size="2xs" surface="ink">. */
+.dark kbd {
+  margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px);
+  vertical-align: middle;
+}

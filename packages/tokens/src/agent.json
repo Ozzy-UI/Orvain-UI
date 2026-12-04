@@ -1,0 +1,155 @@
+{
+  "agent": {
+    "card": {
+      "shadow": {
+        "value": "rgba(7, 7, 7, 0.28)",
+        "type": "color",
+        "description": "Agent blocks: the card's long soft drop shadow ink."
+      }
+    },
+    "accent": {
+      "default": {
+        "value": "#e4572e",
+        "type": "color",
+        "description": "Agent blocks: the one warm accent, only while an agent is working (running outline, now head, Working now ring)."
+      },
+      "soft": {
+        "value": "rgba(228, 87, 46, 0.13)",
+        "type": "color",
+        "description": "Agent blocks: the accent's glow in the ink header."
+      }
+    },
+    "wait": {
+      "default": {
+        "value": "#e8a200",
+        "type": "color",
+        "description": "Agent blocks: needs you (a waiting outline, the warm dot)."
+      },
+      "wash": {
+        "value": "rgba(232, 162, 0, 0.1)",
+        "type": "color",
+        "description": "Agent blocks: a waiting bar's wash."
+      }
+    },
+    "add": {
+      "wash": {
+        "value": "rgba(31, 138, 76, 0.09)",
+        "type": "color",
+        "description": "Agent blocks: inserted text and added lines."
+      }
+    },
+    "del": {
+      "wash": {
+        "value": "rgba(200, 55, 45, 0.08)",
+        "type": "color",
+        "description": "Agent blocks: a failed bar, deleted text, removed lines."
+      }
+    },
+    "sky": {
+      "default": {
+        "value": "#3d9dff",
+        "type": "color",
+        "description": "Agent blocks: model calls (the Rising star's sky) on TimeTrack and in token splits."
+      },
+      "tint": {
+        "value": "rgba(61, 157, 255, 0.13)",
+        "type": "color",
+        "description": "Agent blocks: a model-call bar's tint."
+      },
+      "edge": {
+        "value": "rgba(61, 157, 255, 0.42)",
+        "type": "color",
+        "description": "Agent blocks: a model-call bar's 1px edge."
+      },
+      "glow": {
+        "value": "rgba(56, 182, 248, 0.16)",
+        "type": "color",
+        "description": "Agent blocks: the soft sky glow behind a lead star."
+      }
+    },
+    "ink": {
+      "surface": {
+        "value": "#18181b",
+        "type": "color",
+        "description": "Agent blocks: the ink header (Card tone ink). Dark in both themes."
+      },
+      "content": {
+        "value": "{color.primitive.zinc.75}",
+        "type": "color",
+        "description": "Agent blocks: titles and numerals on ink."
+      },
+      "secondary": {
+        "value": "{color.primitive.zinc.300}",
+        "type": "color",
+        "description": "Agent blocks: secondary text on ink."
+      },
+      "muted": {
+        "value": "{color.primitive.zinc.450}",
+        "type": "color",
+        "description": "Agent blocks: labels on ink."
+      },
+      "line": {
+        "value": "rgba(255, 255, 255, 0.09)",
+        "type": "color",
+        "description": "Agent blocks: hairlines and pill edges on ink."
+      },
+      "track": {
+        "value": "rgba(255, 255, 255, 0.12)",
+        "type": "color",
+        "description": "Agent blocks: empty segments on ink."
+      },
+      "hover": {
+        "value": "rgba(255, 255, 255, 0.08)",
+        "type": "color",
+        "description": "Agent blocks: hover wash on ink."
+      },
+      "wait": {
+        "value": "#ffc14d",
+        "type": "color",
+        "description": "Agent blocks: needs you on ink."
+      },
+      "bad": {
+        "value": "#ff7a70",
+        "type": "color",
+        "description": "Agent blocks: a failure on ink."
+      },
+      "good": {
+        "value": "#4cc27f",
+        "type": "color",
+        "description": "Agent blocks: a fixed or passed mark on ink."
+      }
+    },
+    "tile": {
+      "top": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Logo tile (light): top of the white squircle."
+      },
+      "bottom": {
+        "value": "#f3f3f5",
+        "type": "color",
+        "description": "Logo tile (light): bottom of the white squircle."
+      },
+      "edge": {
+        "value": "rgba(7, 7, 7, 0.09)",
+        "type": "color",
+        "description": "Logo tile: the hairline on a light tile."
+      },
+      "shadow": {
+        "value": "rgba(7, 7, 7, 0.06)",
+        "type": "color",
+        "description": "Logo tile: the small drop under a tile."
+      },
+      "inkTop": {
+        "value": "#3a3a3f",
+        "type": "color",
+        "description": "Logo tile (ink, GitHub and Figma): top of the dark squircle."
+      },
+      "inkBottom": {
+        "value": "#121214",
+        "type": "color",
+        "description": "Logo tile (ink): bottom of the dark squircle."
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@
   --div-orb-fill: var(--orvain-color-surface-light);          /* divider.color.orbFill — Neutrals/Surface/Clear */
   --div-orb-stroke: var(--orvain-color-border-default);          /* divider.color.orbStroke — Neutrals/Border/Default */
 
-  --div-gap:         12px;             /* divider.geometry.gap — Figma --sm */
+  --div-gap:         calc(var(--orvain-global-spacing-3) * 1px);             /* divider.geometry.gap — Figma --sm */
   --div-pad-inline:  0;
   --div-pad-block:   0;
   --div-bg:          transparent;
@@ -38,6 +38,8 @@
   align-items: center;
   width: 100%;
   gap: var(--div-gap);
+  max-width: 100%;
+  min-width: 0;
   padding: var(--div-pad-block) var(--div-pad-inline);
   background-color: var(--div-bg);
   box-sizing: border-box;
@@ -77,12 +79,15 @@
 
 /* ── Center label slot ───────────────────────────────────── */
 .centerLabel {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--div-label);
   white-space: nowrap;
-  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-md-Medium/Font */
-  font-size: 14px;                              /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;                             /* TypeScale/Label-md-Medium/Weight */
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Label-md-Medium/Font */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                             /* TypeScale/Label-md-Medium/Weight */
   line-height: 20px;                            /* Figma text box 20px (leading 1.4 of 14 rounded) */
   letter-spacing: -0.21px;                      /* Figma tracking -1.5% of 14 */
   font-feature-settings: 'calt' 0, 'liga' 0;
@@ -90,13 +95,16 @@
 
 /* ── Left/solid label slot (Overline) ────────────────────── */
 .leftLabel {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--div-left-label);
   white-space: nowrap;
-  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Overline-md/Font */
-  font-size: 14px;                              /* TypeScale/Overline-md/Size */
-  font-weight: 500;                             /* TypeScale/Overline-md/Weight */
-  line-height: 1.5;                             /* Figma leading[1.5] */
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Overline-md/Font */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* TypeScale/Overline-md/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                             /* TypeScale/Overline-md/Weight */
+  line-height: var(--orvain-typography-line-height-normal);                             /* Figma leading[1.5] */
   letter-spacing: 0.21px;                       /* Figma tracking 1.5% of 14 */
   text-transform: uppercase;                    /* Figma uppercase */
   font-feature-settings: 'calt' 0, 'liga' 0;
@@ -117,9 +125,9 @@
   padding: 0;
   margin: 0;
   border: 0;
-  border-radius: 8px;                           /* button.radius.radiusBox */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                           /* button.radius.radiusBox */
   background-color: var(--div-icon-btn-bg, var(--orvain-color-surface-light));
-  box-shadow: 0 0 0 0.8px var(--div-icon-btn-border, var(--orvain-color-border-default)); /* Button/Scale-Primary+Secondary/Effect-Spread · Neutrals/Border/Default */
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--div-icon-btn-border, var(--orvain-color-border-default)); /* Button/Scale-Primary+Secondary/Effect-Spread · Neutrals/Border/Default */
   color: var(--div-icon-btn-fg, var(--orvain-color-content-secondary));
   cursor: pointer;
   font: inherit;
@@ -141,8 +149,8 @@
 }
 
 .iconButton:focus-visible {
-  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* neutral button ring */
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
 /* Sensible default sizing for an inline SVG passed as content. */
@@ -162,18 +170,18 @@
   align-items: center;
   justify-content: center;
   height: 32px;                                 /* divider.geometry.textButtonHeight */
-  padding: 2px 12px 0;                          /* Button/Scale-Primary+Secondary/H Padding, +1px top nudge for Satoshi rendering */
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) 0;                          /* Button/Scale-Primary+Secondary/H Padding, +1px top nudge for Satoshi rendering */
   margin: 0;
   border: 0;
-  border-radius: 8px;                           /* button.radius.radiusBox */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                           /* button.radius.radiusBox */
   background-color: var(--div-text-btn-bg, var(--orvain-color-surface-light));
-  box-shadow: 0 0 0 0.8px var(--div-text-btn-border, var(--orvain-color-border-default));
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--div-text-btn-border, var(--orvain-color-border-default));
   color: var(--div-text-btn-fg, var(--orvain-color-content-secondary));
   cursor: pointer;
-  font-family: 'Satoshi', system-ui, sans-serif; /* Font Family/Primary */
-  font-size: 11px;                              /* Button/Typography/Font Size */
+  font-family: var(--orvain-typography-font-family-primary); /* Font Family/Primary */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                              /* Button/Typography/Font Size */
   font-weight: var(--orvain-button-typography-font-weight);
-  line-height: 1.5;                             /* Figma leading[1.5] */
+  line-height: var(--orvain-typography-line-height-normal);                             /* Figma leading[1.5] */
   white-space: nowrap;
   appearance: none;
   -webkit-appearance: none;
@@ -193,8 +201,8 @@
 }
 
 .textButton:focus-visible {
-  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* neutral button ring */
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
 /* ── Grouped button slot ─────────────────────────────────
@@ -213,7 +221,7 @@
   display: inline-flex;
   align-items: stretch;
   background-color: var(--orvain-color-surface-light);                    /* Neutrals/Surface/Clear */
-  border-radius: 8px;                           /* radius/8 */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                           /* radius/8 */
   overflow: hidden;
 }
 
@@ -222,7 +230,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--div-group-border, var(--orvain-color-border-subtle)); /* border/1 · Neutrals/Border/Subtle */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--div-group-border, var(--orvain-color-border-subtle)); /* border/1 · Neutrals/Border/Subtle */
   pointer-events: none;
 }
 
@@ -235,7 +243,7 @@
   margin: 0;
   border: 0;
   background-color: var(--div-group-btn-bg, var(--orvain-color-surface-light));
-  box-shadow: inset 0 0 0 1px var(--div-group-border, var(--orvain-color-border-subtle)); /* border/1 · Neutrals/Border/Subtle */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--div-group-border, var(--orvain-color-border-subtle)); /* border/1 · Neutrals/Border/Subtle */
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -266,12 +274,12 @@
   outline: none;
   position: relative;
   z-index: var(--orvain-z-index-raised);
-  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  box-shadow: var(--orvain-shadow-focus-inside); /* neutral button ring */
 }
 
 /* Icon cell: 34×34 = 8px padding + 18px icon + 8px padding (Figma p-[8px]). */
 .groupButton {
-  padding: 8px;                                 /* Figma p-[8px] */
+  padding: calc(var(--orvain-global-spacing-2) * 1px);                                 /* Figma p-[8px] */
   color: var(--div-group-btn-fg, var(--orvain-color-content-primary));       /* Neutrals/Content/Primary */
   font: inherit;
 }
@@ -285,11 +293,11 @@
 
 /* Text cell: 36px tall = 8px + 20px line-height + 8px (Figma px-16 py-8). */
 .groupTextButton {
-  padding: 8px 16px;                            /* spacing/8 · spacing/16 */
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);                            /* spacing/8 · spacing/16 */
   color: var(--div-group-txt-fg, var(--orvain-color-content-secondary));      /* Neutrals/Content/Secondary */
-  font-family: 'Satoshi', system-ui, sans-serif; /* Font Family/Primary */
-  font-size: 14px;                              /* Figma text-[14px] */
-  font-weight: 500;                             /* Font Weight/Medium */
+  font-family: var(--orvain-typography-font-family-primary); /* Font Family/Primary */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* Figma text-[14px] */
+  font-weight: var(--orvain-typography-font-weight-medium);                             /* Font Weight/Medium */
   line-height: 20px;                            /* Figma leading-[20px] */
   letter-spacing: -0.084px;                     /* Figma tracking -0.6% of 14px */
   text-align: center;
@@ -307,7 +315,7 @@
   background-color: var(--div-orb-fill);
   /* Figma draws the 1px stroke INSIDE the 14px circle, so the divider is
      14px tall and the lines stop 12px (the gap) from the stroke. */
-  border: 1px solid var(--div-orb-stroke);      /* divider.geometry.orbBorderWidth */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--div-orb-stroke);      /* divider.geometry.orbBorderWidth */
 }
 
 /* ────────────────────────────────────────────────────────────
@@ -321,14 +329,31 @@
 }
 
 .type-leftLabelDivider {
-  --div-pad-inline: 8px;                        /* divider.geometry.leftLabelPaddingInline */
-  --div-pad-block:  2px;                        /* divider.geometry.leftLabelPaddingBlock */
+  --div-pad-inline: calc(var(--orvain-global-spacing-2) * 1px);                        /* divider.geometry.leftLabelPaddingInline */
+  --div-pad-block:  calc(var(--orvain-global-spacing-0-5) * 1px);                        /* divider.geometry.leftLabelPaddingBlock */
 }
 
 .type-solidTextDivider {
-  --div-pad-inline: 16px;                       /* divider.geometry.solidTextPaddingInline */
-  --div-pad-block:  4px;                        /* divider.geometry.solidTextPaddingBlock */
+  --div-pad-inline: calc(var(--orvain-global-spacing-4) * 1px);                       /* divider.geometry.solidTextPaddingInline */
+  --div-pad-block:  calc(var(--orvain-global-spacing-1) * 1px);                        /* divider.geometry.solidTextPaddingBlock */
   --div-bg:         var(--div-solid-bg);
+}
+
+/* ── Options (code-only) ─────────────────────────────────
+   labelSm: the left label as the 12px bold overline (a day line in a feed).
+   toneBrand: label and line in the brand colour (a "New" line).
+   ──────────────────────────────────────────────────────── */
+.labelSm .leftLabel {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: 14px;                            /* the overlineUi line (Text) */
+  letter-spacing: 0.7px;                        /* the overlineUi tracking (Text) */
+}
+
+.toneBrand {
+  --div-line: var(--orvain-color-brand-border-tint);
+  --div-label: var(--orvain-color-brand-content-on-tint);
+  --div-left-label: var(--orvain-color-brand-content-on-tint);
 }
 
 /* ── Motion ──────────────────────────────────────────────

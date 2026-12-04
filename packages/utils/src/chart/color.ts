@@ -90,8 +90,46 @@ export type ChartFill = ChartColor | ChartShade;
 /** Figma "Theme" of chart fills: Solid, Ghost 20% or Ghost 8% opacity. */
 export type ChartTheme = 'solid' | 'ghost20' | 'ghost8';
 
-/** CSS custom property holding a chart colour, e.g. `var(--orvain-chart-fill-blue)`. */
-export function chartColorVar(color: ChartFill, role: ChartColorRole = 'fill'): string {
+/**
+ * Any paint a chart part accepts: a palette `ChartFill`, or a CSS custom
+ * property such as `var(--brand-lime)`, so a page style can paint a series
+ * with its own accent token without a new palette entry. A `var(...)` paint
+ * has no token roles: its `soft` / `accent` shades are mixed from it.
+ */
+export type ChartPaint = ChartFill | `var(--${string})`;
+
+/**
+ * How a chart mark is filled (one vocabulary for bars, segments, legend
+ * swatches, donut slices and areas):
+ * - `solid`: the plain series colour.
+ * - `hatch`: thin neutral diagonal lines over the mark (Figma "Stylish" / "Fancy Grids").
+ * - `stripes`: diagonal lines in the series colour over its soft tint.
+ * - `dots`: a dot grid in the series colour over its soft tint.
+ * - `gradient`: the series colour fading out along the mark.
+ * The geometry comes from the `--orvain-chart-{hatch,stripes,dots,gradient}-*` tokens.
+ */
+export type ChartTexture = 'solid' | 'hatch' | 'stripes' | 'dots' | 'gradient';
+
+/** Every `ChartTexture`. */
+export const CHART_TEXTURES: readonly ChartTexture[] = ['solid', 'hatch', 'stripes', 'dots', 'gradient'];
+
+/** True for a `var(--…)` paint (as opposed to a palette `ChartFill`). */
+export function isChartVarPaint(paint: ChartPaint): paint is `var(--${string})` {
+  return paint.startsWith('var(');
+}
+
+/**
+ * CSS colour of a chart paint, e.g. `var(--orvain-chart-fill-blue)`. A
+ * `var(...)` paint is returned as is for `fill`, `dot` and `line`; its
+ * `accent` and `soft` shades are mixed from it (`color-mix()`, translucent so
+ * they sit on any surface, light or dark).
+ */
+export function chartColorVar(color: ChartPaint, role: ChartColorRole = 'fill'): string {
+  if (isChartVarPaint(color)) {
+    if (role === 'accent') return `color-mix(in srgb, ${color} 72%, transparent)`;
+    if (role === 'soft') return `color-mix(in srgb, ${color} 14%, transparent)`;
+    return color;
+  }
   return `var(--orvain-chart-${role}-${color})`;
 }
 
@@ -100,7 +138,8 @@ export function chartColorVar(color: ChartFill, role: ChartColorRole = 'fill'): 
  * light for 4.5:1 text have a darker `--orvain-chart-caption-*` token; the
  * others fall back to the dot colour.
  */
-export function chartCaptionColorVar(color: ChartFill): string {
+export function chartCaptionColorVar(color: ChartPaint): string {
+  if (isChartVarPaint(color)) return color;
   return `var(--orvain-chart-caption-${color}, ${chartColorVar(color, 'dot')})`;
 }
 
@@ -120,9 +159,10 @@ export function chartSeriesColor(index: number): ChartColor {
  * CSS custom properties for one series colour, read by the chart items:
  * `--chart-color` (fill), `--chart-color-subtle` (accent edge) and
  * `--chart-color-soft` (area gradient / line nodes), each a `--orvain-chart-*`
- * token.
+ * token. A `var(...)` paint passes straight through, its two shades mixed
+ * from it.
  */
-export function chartFillVars(color: ChartFill, prefix = '--chart-color'): Record<string, string> {
+export function chartFillVars(color: ChartPaint, prefix = '--chart-color'): Record<string, string> {
   return {
     [prefix]: chartColorVar(color, 'fill'),
     [`${prefix}-subtle`]: chartColorVar(color, 'accent'),

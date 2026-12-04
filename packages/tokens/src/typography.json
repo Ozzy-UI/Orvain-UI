@@ -107,6 +107,31 @@
             "5xl": {
                 "value": "48",
                 "type": "number"
+            },
+            "displaySm": {
+                "value": "56",
+                "type": "number",
+                "description": "Display sizes: big marketing figures and titles, above the text scale. Small figure."
+            },
+            "displayMd": {
+                "value": "64",
+                "type": "number",
+                "description": "Display: tablet hero title, Page Header hero title."
+            },
+            "displayLg": {
+                "value": "80",
+                "type": "number",
+                "description": "Display: desktop hero title."
+            },
+            "displayXl": {
+                "value": "96",
+                "type": "number",
+                "description": "Display: large figure."
+            },
+            "displayXxl": {
+                "value": "120",
+                "type": "number",
+                "description": "Display: the largest figure (stat numerals)."
             }
         },
         "lineHeight": {
@@ -140,6 +165,28 @@
                 "value": "1.4",
                 "type": "number",
                 "description": "Figma TypeScale Line-Height 140%"
+            },
+            "none": {
+                "value": "1",
+                "type": "number",
+                "description": "Single line box: display titles, big figures and one-line labels."
+            }
+        },
+        "letterSpacing": {
+            "tight": {
+                "value": "-1",
+                "type": "number",
+                "description": "Percent of the font size (use as calc(var(...) * 0.01em)). Headings."
+            },
+            "tighter": {
+                "value": "-2.5",
+                "type": "number",
+                "description": "Percent of the font size. Large titles (Heading display look, Page Header display)."
+            },
+            "tightest": {
+                "value": "-4",
+                "type": "number",
+                "description": "Percent of the font size. Display titles and big figures."
             }
         }
     }

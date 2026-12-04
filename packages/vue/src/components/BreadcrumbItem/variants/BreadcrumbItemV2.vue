@@ -5,7 +5,7 @@ import IconBase from '../../Icon/IconBase.vue';
 import type { IconProps } from '../../Icon/Icon.vue';
 import { iconFlatChevronDown, iconHomeRounded } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
-import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemV2.module.css';
+import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemBase.module.css';
 import { useAriaLabel } from '../../../internal/useAriaLabel';
 
 /** Force a transient visual state (stories / design parity). `hover` also fires via

@@ -1,0 +1,73 @@
+/* Upload field in three looks (label, zone, previews; one field box; six slots). Builds on UploadParts. */
+.flab { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.fl { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-snug); letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em); color: var(--u-ink); }
+.req { color: var(--u-err-content); }
+.fh { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--u-muted); }
+.fhint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px); margin-top: calc(var(--orvain-global-spacing-1) * -1px); min-width: 0; }
+.msg { flex: 1 1 200px; min-width: 0; }
+.cnt { font-variant-numeric: tabular-nums; }
+
+/* D0: previews of the real pictures, 3:2, radius 12 */
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.pgrid:empty { display: none; }
+.pv { position: relative; isolation: isolate; aspect-ratio: 3 / 2; border-radius: calc(var(--orvain-border-radius-lg) * 1px); overflow: hidden; background: var(--u-sub); animation: fieldIn var(--orvain-motion-duration-slow) var(--u-ease) both; }
+.pv > img { object-fit: cover; transition: opacity var(--orvain-motion-duration-slow), filter var(--orvain-motion-duration-slow); }
+.pv[data-state='uploading'] > img, .pv[data-state='paused'] > img { opacity: 0.55; filter: saturate(0.5); }
+.pvShade { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--orvain-color-surface-inverse) 72%, transparent), transparent 75%); pointer-events: none; } /* legibility scrim under white text on a photo, as in the Figma tile */
+.pvRing { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: grid; place-items: center; transition: opacity var(--orvain-motion-duration-slow); }
+.pvRing b { position: absolute; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold); color: var(--orvain-color-brand-content-on-solid); }
+.pv[data-state='done'] .pvRing, .pv[data-state='failed'] .pvRing { opacity: 0; }
+.pv[data-state='failed']::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--u-err-solid); pointer-events: none; }
+.pva { position: absolute; top: calc(var(--orvain-global-spacing-2) * 1px); right: calc(var(--orvain-global-spacing-2) * 1px); display: flex; gap: calc(var(--orvain-global-spacing-1-5) * 1px); opacity: 0; transition: opacity var(--orvain-motion-duration-fast); }
+.pv:hover .pva, .pv:focus-within .pva { opacity: 1; }
+@media (hover: none) { .pva { opacity: 1; } }
+.pvText { --u-ink: var(--orvain-color-brand-content-on-solid); position: absolute; left: calc(var(--orvain-global-spacing-2-5) * 1px); right: calc(var(--orvain-global-spacing-2-5) * 1px); bottom: calc(var(--orvain-global-spacing-2) * 1px); display: flex; flex-direction: column; min-width: 0; color: var(--orvain-color-brand-content-on-solid); }
+.pvName { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-snug); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pvMeta { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 80%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* D1: the zone and its files are one field box */
+.fbox { position: relative; display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); min-height: 70px; padding: calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); background: var(--u-card); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--u-line-s); transition: box-shadow var(--orvain-motion-duration-base), background var(--orvain-motion-duration-base); }
+.fbox:focus-within { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--u-line-s); }
+.ftiles { display: contents; }
+.fbox .tileCell { width: calc(50% - calc(var(--orvain-global-spacing-1) * 1px)); min-width: 0; }
+.fbox .addt { width: calc(50% - calc(var(--orvain-global-spacing-1) * 1px)); }
+@container upl (max-width: 430px) { .fbox .tileCell, .fbox .addt { width: 100%; } }
+.tileCell { position: relative; display: flex; }
+.tileCell > :first-child { flex: 1 1 auto; min-width: 0; width: 100%; }
+.retryChip { position: absolute; right: calc(var(--orvain-global-spacing-2) * 1px); bottom: calc(var(--orvain-global-spacing-2) * 1px); z-index: var(--orvain-z-index-raised); }
+/* the add tile is the base File Drop Zone (tile look); the box only places it. Empty box: one wide, centred tile without its own edge */
+.fboxEmpty .addt { width: 100%; justify-content: center; min-height: 96px; --fdz-border-width: 0px; }
+.fover { position: absolute; inset: 0; z-index: var(--orvain-z-index-raised); border-radius: inherit; display: flex; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); background: var(--u-brand-wash); color: var(--u-brand-ink); opacity: 0; pointer-events: none; transition: opacity var(--orvain-motion-duration-fast); }
+.fover::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: calc(var(--orvain-border-width-sm) * 1px) dashed var(--u-brand-line); }
+.fover span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--u-brand); color: var(--orvain-color-brand-content-on-solid); }
+.fover span svg { width: 18px; height: 18px; }
+.fover b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); }
+.fboxOver .fover { opacity: 1; }
+
+/* D2: six square slots */
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); transition: box-shadow var(--orvain-motion-duration-base), background var(--orvain-motion-duration-base); }
+.slotsOver { background: var(--u-brand-wash); box-shadow: 0 0 0 6px var(--u-brand-wash); outline: calc(var(--orvain-border-width-sm) * 1px) dashed var(--u-brand-line); outline-offset: 6px; }
+.slot { position: relative; isolation: isolate; aspect-ratio: 1; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); overflow: hidden; min-width: 0; }
+.slotPh { background: var(--u-sub); cursor: grab; animation: fieldIn var(--orvain-motion-duration-slow) var(--u-ease) both; }
+.slotPh img { object-fit: cover; display: block; transition: opacity var(--orvain-motion-duration-slow), filter var(--orvain-motion-duration-slow); pointer-events: none; }
+.slotPh[data-state='uploading'] img { opacity: 0.55; filter: saturate(0.5); }
+.slotPh:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.slotLift { opacity: 0.4; }
+.slotTarget { box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-focus-gap), 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--u-brand-line); }
+.cov { position: absolute; left: calc(var(--orvain-global-spacing-2) * 1px); bottom: calc(var(--orvain-global-spacing-2) * 1px); }
+.sring { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity var(--orvain-motion-duration-slow); pointer-events: none; }
+.sring b { position: absolute; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold); color: var(--orvain-color-brand-content-on-solid); }
+.slotPh[data-state='done'] .sring { opacity: 0; }
+.vx { position: absolute; top: calc(var(--orvain-global-spacing-2) * 1px); right: calc(var(--orvain-global-spacing-2) * 1px); opacity: 0; transition: opacity var(--orvain-motion-duration-fast); }
+.vx::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+.slotPh:hover .vx, .slotPh:focus-within .vx, .slotPh:focus .vx { opacity: 1; }
+@media (hover: none) { .vx { opacity: 1; } }
+
+@keyframes fieldIn { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .pv, .slotPh { animation: none; }
+  .pv > img, .slotPh img, .pvRing, .sring, .fover, .pva, .vx { transition: none; }
+}
+
+/* the list item around an empty slot button; adds no box */
+.slotCell { display: contents; }

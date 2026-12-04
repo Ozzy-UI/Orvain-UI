@@ -3,7 +3,7 @@
    Sourced from Figma "Switch/Toggle [1.0]" (5335:74691).
 
    Variant axes:
-     • size:   md (44×24, Figma Medium) | sm (37×20, Small) |
+     • size:   md (44×24, Figma Medium) | sm (36×20, Small) |
                xs (29×16, x-Small) — `size` prop via [data-size]
      • intent (when checked): grey | brand
      • icon:   true | false   (shows × when off, ✓ when on)
@@ -29,17 +29,14 @@
   --swt-track-border: transparent;       /* off-hover & off-disabled override */
   --swt-thumb-bg:   var(--orvain-switch-toggle-state-thumb-bg);             /* switchToggle.thumb.bg (stays light in dark) */
   --swt-thumb-fg:   var(--orvain-color-content-disabled);             /* switchToggle.thumb.fgOff */
-  --swt-thumb-shadow:
-    0 9px 20px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent),
-    0 36px 36px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),
-    0 80px 48px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),
-    0 143px 57px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 1%, transparent),
-    0 223px 63px 0 transparent;     /* switchToggle.thumb.shadow */
+  /* Figma's thumb shadow drops a halo 80–220px below the switch; on a page it reads as a smudge
+     (designer decision, Nov 2026). Only the contact layers are kept. */
+  --swt-thumb-shadow: var(--orvain-shadow-hairline); /* switchToggle.thumb.shadow, trimmed */
   /* Figma "Rings" halo + track tint. Doubles as the focus-visible style. */
   --swt-ring:
     0 0 0 var(--swt-ring-1) var(--orvain-color-overlay-soft),
     inset 0 0 0 99px var(--orvain-color-overlay-soft); /* switchToggle.focusRing.off */
-  --swt-focus-outline: var(--orvain-switch-toggle-focus-outline-grey, #070707); /* switchToggle.focusOutline.grey */
+  --swt-focus-outline: var(--orvain-color-focus-ring);
 
   position: relative;                    /* anchors the 24×24 hit area */
   display: inline-flex;
@@ -51,9 +48,9 @@
 
   width:  var(--swt-w);
   height: var(--swt-h);
-  padding: calc(var(--swt-pad) - 1px);   /* Figma padding includes the 1px stroke */
-  border: 1px solid var(--swt-track-border);
-  border-radius: 999px;                  /* Figma corner radius = Full */
+  padding: calc(var(--swt-pad) - calc(var(--orvain-global-spacing-px) * 1px));   /* Figma padding includes the 1px stroke */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--swt-track-border);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                  /* Figma corner radius = Full */
 
   background-color: var(--swt-track-bg);
   color: var(--swt-thumb-fg);            /* inherited by glyph (currentColor) */
@@ -93,29 +90,39 @@
 .root:where([data-size='md']) {
   --swt-w:         44px;                 /* switchToggle.geometry.medium.width */
   --swt-h:         24px;                 /* switchToggle.geometry.medium.height */
-  --swt-pad:       3px;                  /* switchToggle.geometry.medium.padding */
+  --swt-pad:       calc(var(--orvain-global-spacing-0-5) * 1px);                  /* switchToggle.geometry.medium.padding */
   --swt-thumb:     16px;                 /* switchToggle.geometry.medium.thumbOff */
-  --swt-glyph-pad: 4px;                  /* switchToggle.geometry.medium.glyphPadding */
+  --swt-glyph-pad: calc(var(--orvain-global-spacing-1) * 1px);                  /* switchToggle.geometry.medium.glyphPadding */
   --swt-ring-1:    3px;                  /* Figma halo: 12.5% / 25% of track height */
   --swt-ring-2:    6px;
 }
 
 .root:where([data-size='sm']) {
-  --swt-w:         37px;                 /* switchToggle.geometry.small.width */
+  --swt-w:         36px;                 /* blocks' small switch (Figma Small is 37; owner call, Nov 2026) */
   --swt-h:         20px;                 /* switchToggle.geometry.small.height */
-  --swt-pad:       2px;                  /* switchToggle.geometry.small.padding */
+  --swt-pad:       calc(var(--orvain-global-spacing-0-5) * 1px);                  /* switchToggle.geometry.small.padding */
   --swt-thumb:     16px;                 /* switchToggle.geometry.small.thumb */
-  --swt-glyph-pad: 4px;                  /* switchToggle.geometry.small.glyphPadding */
+  --swt-glyph-pad: calc(var(--orvain-global-spacing-1) * 1px);                  /* switchToggle.geometry.small.glyphPadding */
   --swt-ring-1:    2.5px;
   --swt-ring-2:    5px;
+}
+
+.root:where([data-size='2xs']) {
+  --swt-w:         26px;                 /* switchToggle.geometry.xxSmall.width */
+  --swt-h:         16px;                 /* switchToggle.geometry.xxSmall.height */
+  --swt-pad:       calc(var(--orvain-global-spacing-0-5) * 1px);
+  --swt-thumb:     12px;
+  --swt-glyph-pad: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --swt-ring-1:    2px;
+  --swt-ring-2:    4px;
 }
 
 .root:where([data-size='xs']) {
   --swt-w:         29px;                 /* switchToggle.geometry.xSmall.width */
   --swt-h:         16px;                 /* switchToggle.geometry.xSmall.height */
-  --swt-pad:       2px;                  /* switchToggle.geometry.xSmall.padding */
+  --swt-pad:       calc(var(--orvain-global-spacing-0-5) * 1px);                  /* switchToggle.geometry.xSmall.padding */
   --swt-thumb:     12px;                 /* switchToggle.geometry.xSmall.thumb */
-  --swt-glyph-pad: 3px;                  /* switchToggle.geometry.xSmall.glyphPadding */
+  --swt-glyph-pad: calc(var(--orvain-global-spacing-0-5) * 1px);                  /* switchToggle.geometry.xSmall.glyphPadding */
   --swt-ring-1:    2px;
   --swt-ring-2:    4px;
 }
@@ -135,7 +142,7 @@
 
 .root:where(.checked.intentGrey) {
   --swt-track-bg: var(--orvain-color-surface-dark);               /* switchToggle.track.grey.default.bg */
-  --swt-thumb-fg: var(--orvain-color-content-disabled);               /* switchToggle.thumb.fgOnGrey (Figma Icons/check on grey) */
+  --swt-thumb-fg: var(--orvain-color-surface-dark);               /* the track colour, like brand's tick (was content-disabled: the tick vanished on the white thumb) */
   --swt-thumb-bg: var(--orvain-color-content-on-solid);               /* thumb on Surface/Dark: #fff light, #070707 dark (track inverts) */
   --swt-ring:
     0 0 0 var(--swt-ring-1) var(--orvain-switch-toggle-state-ring-grey-inner),
@@ -193,23 +200,23 @@
       no visual delta (Figma matches the default). ─────────────────── */
 
 .root:where([data-size='md'].checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
-  --swt-pad:   4px;                      /* switchToggle.geometry.medium.paddingPressed */
+  --swt-pad:   calc(var(--orvain-global-spacing-1) * 1px);                      /* switchToggle.geometry.medium.paddingPressed */
   --swt-thumb: 16px;                     /* switchToggle.geometry.medium.thumbPressed */
 }
 
 .root:where([data-size='sm'].checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
-  --swt-pad:   3px;                      /* switchToggle.geometry.small.paddingPressed */
+  --swt-pad:   calc(var(--orvain-global-spacing-0-5) * 1px);                      /* switchToggle.geometry.small.paddingPressed */
   --swt-thumb: 14px;                     /* switchToggle.geometry.small.thumbPressed */
 }
 
 .root:where([data-size='xs'].checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
-  --swt-pad:   3px;                      /* switchToggle.geometry.xSmall.paddingPressed */
+  --swt-pad:   calc(var(--orvain-global-spacing-0-5) * 1px);                      /* switchToggle.geometry.xSmall.paddingPressed */
   --swt-thumb: 10px;                     /* switchToggle.geometry.xSmall.thumbPressed */
 }
 
 /* The whole switch gives a little while pressed, from itself or from its
    label, and settles back on release. */
-.root:active:not(:disabled):not(.disabled):not(.readOnly) {
+.root:active:not(:disabled):not(.disabled):not(.readOnly):not(.busy):not(.settings) {
   scale: var(--orvain-motion-press-scale-small);
   transition-duration: var(--orvain-motion-duration-instant);
 }
@@ -218,20 +225,14 @@
       plus a tint over it) doubles as the focus style; focus adds a 2px
       outline so it passes 3:1 on white even in the Off state. ─────── */
 
-/* The outline follows the intent, like the buttons: neutral for Grey,
-   brand for Brand, whether the switch is on or off. */
-.root:where([data-intent='brand']) {
-  --swt-focus-outline: var(--orvain-switch-toggle-focus-outline-brand, #1a6ef8); /* switchToggle.focusOutline.brand */
-}
-
 .root:where(.rings),
 .root:where(:focus-visible) {
   box-shadow: var(--swt-ring);
 }
 
 .root:where(:focus-visible) {
-  outline: 2px solid var(--swt-focus-outline);
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--swt-focus-outline);
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
 /* ── Disabled / read-only. Bare class (0-1-0) — wins over every
@@ -249,9 +250,9 @@
 
 /* OFF + disabled: solid white track, grey border, grey thumb, no shadow.
    No opacity fallback — Figma uses solid tokens here. */
-.root:disabled:not(.checked),
-.root.disabled:not(.checked),
-.root.readOnly:not(.checked) {
+.root:disabled:not(.checked):not(.intentInverse):not(.intentInverseOnDark),
+.root.disabled:not(.checked):not(.intentInverse):not(.intentInverseOnDark),
+.root.readOnly:not(.checked):not(.intentInverse):not(.intentInverseOnDark) {
   --swt-track-bg:     var(--orvain-color-surface-light);           /* switchToggle.track.off.disabled.bg */
   --swt-track-border: var(--orvain-color-border-subtle);           /* switchToggle.track.off.disabled.border */
   --swt-thumb-bg:     var(--orvain-color-surface-subtle);           /* switchToggle.thumb.bgDisabledOff */
@@ -263,9 +264,20 @@
    (this matches Figma's explicit opacity-20 on the checked-disabled
    variants — solid token substitution would not match the rendered
    compositing of thumb-over-track). */
-.root:disabled.checked,
-.root.disabled.checked {
+.root:disabled.checked:not(.withLabel),
+.root.disabled.checked:not(.withLabel) {
   opacity: 0.2;                         /* switchToggle.track.disabledOnOpacity */
+}
+
+/* With a label inside, only the track fades; the label takes the disabled text colour, on or off. */
+.root.withLabel:disabled.checked .track,
+.root.withLabel.disabled.checked .track {
+  opacity: 0.2;                         /* switchToggle.track.disabledOnOpacity */
+}
+
+.root.withLabel:disabled,
+.root.withLabel.disabled {
+  color: var(--orvain-color-content-disabled);
 }
 
 /* ON + read-only: Figma draws a flat, full-opacity track (no 0.2 fade, so
@@ -294,7 +306,7 @@
 
   width:  var(--swt-thumb);
   height: var(--swt-thumb);
-  padding: var(--swt-glyph-pad, 4px);    /* Figma icon padding inside the thumb */
+  padding: var(--swt-glyph-pad, calc(var(--orvain-global-spacing-1) * 1px));    /* Figma icon padding inside the thumb */
   border-radius: 50%;
   background-color: var(--swt-thumb-bg);
   box-shadow: var(--swt-thumb-shadow);
@@ -302,15 +314,19 @@
   transform: translateX(0);
 
   transition:
-    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring),
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
     width var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     height var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
-.root.checked .thumb {
+.root.checked:not(.settings) .thumb {
   transform: translateX(calc(var(--swt-w) - 2 * var(--swt-pad) - var(--swt-thumb)));
+}
+
+.root.checked:not(.settings) .thumb:dir(rtl) {
+  transform: translateX(calc(-1 * (var(--swt-w) - 2 * var(--swt-pad) - var(--swt-thumb))));
 }
 
 .glyph {
@@ -343,4 +359,474 @@
 }
 .root.offTint:not(.checked):not(:disabled):not(.disabled):not(.readOnly):hover {
   --swt-track-bg: color-mix(in srgb, var(--orvain-color-brand-surface-base) 35%, transparent); /* Brand/Surface/Base @ 35% */
+}
+
+/* ── Ink tone (code only, the progress cards' switch). Not Figma: the track is a faint ink
+      wash when off and the inverse surface when on, the knob stays light off and takes the
+      ink when on. Same :where() strategy, and it must stay after the grey / hover rules. ── */
+
+.root:where(.intentInk) {
+  --swt-track-bg: var(--orvain-color-overlay-strong); /* ink at 18% (the cards' strokes) */
+  --swt-thumb-shadow: var(--orvain-shadow-hairline); /* the cards' small knob shadow */
+}
+
+.root:where(.intentInk:not(.checked):hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-content-faint);
+}
+
+.root:where(.intentInk.checked) {
+  --swt-track-bg: var(--orvain-color-surface-inverse);
+  --swt-thumb-bg: var(--orvain-color-content-inverted);
+  --swt-thumb-fg: var(--orvain-color-surface-inverse);
+  --swt-ring:
+    0 0 0 var(--swt-ring-1) var(--orvain-switch-toggle-state-ring-grey-inner),
+    0 0 0 var(--swt-ring-2) var(--orvain-color-overlay-soft),
+    inset 0 0 0 99px var(--orvain-color-overlay-soft);
+}
+
+.root:where(.intentInk.checked:hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: color-mix(in srgb, var(--orvain-color-surface-inverse) 82%, var(--orvain-color-content-inverted));
+}
+
+.root:where(.intentInk.checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-surface-inverse);
+}
+
+/* ── Inverse tone (code only): the ink switch on a dark band that flips in dark mode. A faint
+      light wash with a muted knob when off, the light ink with a dark knob when on. ── */
+
+.root:where(.intentInverse) {
+  --swt-track-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 14%, var(--orvain-color-surface-inverse));
+  --swt-thumb-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 64%, var(--orvain-color-surface-inverse));
+  --swt-focus-outline: var(--orvain-color-focus-on-color);
+  --swt-thumb-shadow: none;
+}
+
+.root:where(.intentInverse.checked) {
+  --swt-track-bg: var(--orvain-color-content-inverted);
+  --swt-thumb-bg: var(--orvain-color-surface-inverse);
+  --swt-thumb-fg: var(--orvain-color-content-inverted);
+  --swt-ring: none;
+}
+
+/* ── Inverse on dark (code only): the inverse switch on a surface that is dark in both themes
+      (the agents' ink bar), so it does not flip in dark mode. ── */
+
+.root:where(.intentInverseOnDark) {
+  --swt-track-bg: var(--orvain-agent-ink-track);
+  --swt-thumb-bg: var(--orvain-agent-ink-muted);
+  --swt-focus-outline: var(--orvain-color-focus-on-color);
+  --swt-thumb-shadow: none;
+}
+
+.root:where(.intentInverseOnDark.checked) {
+  --swt-track-bg: var(--orvain-agent-ink-content);
+  --swt-thumb-bg: var(--orvain-color-surface-static-dark);
+  --swt-thumb-fg: var(--orvain-agent-ink-content);
+  --swt-ring: none;
+}
+
+/* Inverse hover and pressed (like ink): the off track lifts a step, the on track dims a step. */
+.root:where(.intentInverse:not(.checked):hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-content-on-dark-muted);
+}
+
+.root:where(.intentInverse:not(.checked):active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-content-on-dark-secondary);
+}
+
+.root:where(.intentInverse.checked:hover:not(:disabled):not(.disabled):not(.readOnly)),
+.root:where(.intentInverse.checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-content-on-dark-pressed);
+}
+
+.root:where(.intentInverseOnDark:not(.checked):hover:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-overlay-on-color-hover);
+}
+
+.root:where(.intentInverseOnDark:not(.checked):active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-color-overlay-on-color-pressed);
+}
+
+.root:where(.intentInverseOnDark.checked:hover:not(:disabled):not(.disabled):not(.readOnly)),
+.root:where(.intentInverseOnDark.checked:active:not(:disabled):not(.disabled):not(.readOnly)) {
+  --swt-track-bg: var(--orvain-agent-ink-secondary);
+}
+
+.root.readOnly.checked.intentInk {
+  --swt-track-bg: var(--orvain-switch-toggle-state-read-only-on-grey);
+  --swt-thumb-fg: var(--orvain-switch-toggle-state-read-only-on-grey);
+}
+
+/* ── Label inside the button. The button becomes the labelled row (label + track, one
+      switch named by its text); the track moves to an inner span that draws the same
+      size, fill and halo from the variables above. The row presses as one, rests
+      transparent and is a pill for the focus outline. ── */
+
+.root.withLabel {
+  width: auto;
+  height: auto;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--orvain-color-content-secondary);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--orvain-typography-font-family-primary);
+  text-align: start;
+}
+
+.root.withLabel[data-label-placement='end'] {
+  flex-direction: row-reverse;
+  padding-inline: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.labelText {
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--swt-w);
+  height: var(--swt-h);
+  padding: calc(var(--swt-pad) - calc(var(--orvain-global-spacing-px) * 1px));
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--swt-track-border);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background-color: var(--swt-track-bg);
+  color: var(--swt-thumb-fg);
+  transition:
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    padding var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* The halo (Rings / focus) goes on the track, not the row. */
+.root.withLabel:where(.rings) .track,
+.root.withLabel:where(:focus-visible) .track {
+  box-shadow: var(--swt-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+
+/* Inverse tone label: muted until hovered or on (after the label block so it wins). */
+.root.withLabel:where(.intentInverse) {
+  color: color-mix(in srgb, var(--orvain-color-content-inverted) 64%, var(--orvain-color-surface-inverse));
+}
+
+.root.withLabel:where(.intentInverse:hover, .intentInverse.checked) {
+  color: var(--orvain-color-content-inverted);
+}
+
+.root.withLabel:where(.intentInverseOnDark) {
+  color: var(--orvain-agent-ink-muted);
+}
+
+.root.withLabel:where(.intentInverseOnDark:hover, .intentInverseOnDark.checked) {
+  color: var(--orvain-agent-ink-content);
+}
+
+/* ============================================================
+   Busy / locked / rest / nudge (code only, Nov 2026). The states of the
+   website settings switch, available at every appearance.
+     • busy:   a change is being saved; the thumb spins (aria-busy) and
+               clicks don't toggle. Same spinner as the settings look.
+     • locked: required and on; a lock in the thumb, aria-disabled,
+               focusable. Default appearance takes the read-only look.
+     • rest:   with aria-disabled, the setting rests and keeps its value:
+               dimmed to 45% instead of the disabled look.
+     • nudge:  the refusal shake (-3 / +3 / -1.5px over 0.36s, the
+               settings blocks' values).
+   ============================================================ */
+
+.root.busy {
+  cursor: progress;
+}
+
+.root:not(.settings) .spin {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.2px solid currentColor;
+  border-right-color: transparent;
+  animation: swtSpin var(--orvain-motion-spin-duration) linear infinite;
+}
+
+.lockGlyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rest (a row that is paused, not broken): the DS disabled tokens, no fade. */
+.root.rest[aria-disabled='true'] {
+  --swt-track-bg: var(--orvain-color-surface-disabled);
+  --swt-thumb-fg: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.root.rest[aria-disabled='true'].checked {
+  --swt-track-bg: var(--orvain-color-surface-soft);
+  --swt-thumb-fg: var(--orvain-color-surface-soft);
+}
+
+.root[aria-disabled='true']:not(.rest) {
+  cursor: not-allowed;
+}
+
+.root.nudge {
+  animation: swtNudge var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+@keyframes swtNudge {
+  20% { transform: translateX(-3px); }
+  45% { transform: translateX(3px); }
+  70% { transform: translateX(-1.5px); }
+}
+
+@keyframes swtSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .spin {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   appearance="settings" (code only, Nov 2026): the switch of the website
+   settings blocks (formerly the blocks' PendingSwitch), rule for rule.
+   md 44×24 / sm 36×20; an ink-wash off track (17% ink on the surface), the
+   brand on track, an 18px knob (16 at sm) with a bold cross / tick / lock,
+   a knob that stretches while pressed, a gap-and-ring focus and a 44px tall
+   hit area. aria-disabled + on = the pale "required" look; locked = grey
+   track with a lock; busy dims the on track and spins the knob.
+   Everything is scoped under .root.settings, so the Figma rules above
+   never reach it and it never reaches them.
+   ============================================================ */
+
+.root.settings {
+  --sw-off: color-mix(in srgb, var(--orvain-color-content-primary) 17%, var(--orvain-color-surface-light));
+  --sw-off-h: color-mix(in srgb, var(--orvain-color-content-primary) 23%, var(--orvain-color-surface-light));
+  --sw-on: var(--orvain-color-brand-surface-base);
+  --sw-on-h: var(--orvain-color-brand-surface-pressed);
+  --sw-lock: color-mix(in srgb, var(--orvain-color-content-primary) 32%, var(--orvain-color-surface-light));
+  --sw-knob: var(--orvain-switch-toggle-state-thumb-bg);
+  --sw-knob-ink: color-mix(in srgb, var(--orvain-color-content-primary) 48%, var(--orvain-color-surface-light));
+  display: inline-block;
+  vertical-align: baseline;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--sw-off);
+  font: revert;
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast), opacity var(--orvain-motion-duration-base);
+}
+.root.settings:dir(rtl) { --sw-dir: -1; }
+.root.settings::after { content: none; }
+.root.settings::before { content: ''; position: absolute; inset: -10px -4px; } /* 44px tall hit area */
+.root.settings .thumb {
+  position: absolute; top: 3px; inset-inline-start: 3px; display: grid; place-items: center; justify-content: normal; width: 18px; height: 18px; padding: 0; line-height: normal; border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--sw-knob); color: var(--sw-knob-ink);
+  box-shadow: var(--orvain-shadow-hairline);
+  transform: none;
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), width var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-base);
+}
+.root.settings .sGlyph { grid-area: 1 / 1; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--orvain-motion-duration-exit), transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.root.settings .sOn, .root.settings .sLock { opacity: 0; transform: scale(0.5); }
+.root.settings .spin { grid-area: 1 / 1; opacity: 0; transition: opacity var(--orvain-motion-duration-fast); } /* the ring is the shared inline Spinner */
+.root.settings:not([aria-disabled='true']):not([aria-busy='true']):hover { background: var(--sw-off-h); }
+.root.settings.checked { background: var(--sw-on); }
+.root.settings.checked:not([aria-disabled='true']):not([aria-busy='true']):hover { background: var(--sw-on-h); }
+.root.settings.checked .thumb { transform: translateX(calc(20px * var(--sw-dir, 1))); color: var(--sw-on); }
+.root.settings.checked .sOn { opacity: 1; transform: none; }
+.root.settings.checked .sOff { opacity: 0; transform: scale(0.5); }
+.root.settings:not([aria-disabled='true']):not([aria-busy='true']):active .thumb { width: 22px; }
+.root.settings.checked:not([aria-disabled='true']):not([aria-busy='true']):active .thumb { transform: translateX(calc(16px * var(--sw-dir, 1))); }
+.root.settings:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.root.settings[aria-busy='true'] .sGlyph { opacity: 0 !important; }
+.root.settings[aria-busy='true'] .spin { opacity: 1; }
+.root.settings[aria-busy='true'].checked { background: color-mix(in srgb, var(--sw-on) 62%, var(--sw-off)); }
+.root.settings.locked[aria-disabled='true'], .root.settings.locked[aria-disabled='true']:hover { background: var(--sw-lock); }
+.root.settings.locked .thumb { color: var(--sw-lock); }
+.root.settings.locked .sOn, .root.settings.locked .sOff { opacity: 0 !important; }
+.root.settings.locked .sLock { opacity: 1; transform: none; }
+.root.settings.rest[aria-disabled='true'] { background: var(--orvain-color-surface-disabled); }
+.root.settings.rest[aria-disabled='true'] .thumb { color: var(--orvain-color-content-disabled); }
+.root.settings.rest[aria-disabled='true'].checked { background: var(--orvain-color-surface-soft); }
+.root.settings.rest[aria-disabled='true'].checked .thumb { color: var(--orvain-color-surface-soft); }
+.root.settings[data-size='sm'] { width: 36px; height: 20px; }
+.root.settings[data-size='sm'] .thumb { top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; }
+.root.settings[data-size='sm'] .sGlyph { width: 9px; height: 9px; }
+.root.settings[data-size='sm'].checked .thumb { transform: translateX(calc(16px * var(--sw-dir, 1))); }
+.root.settings[data-size='sm']:not([aria-disabled='true']):not([aria-busy='true']):active .thumb { width: 19px; }
+.root.settings[data-size='sm'].checked:not([aria-disabled='true']):not([aria-busy='true']):active .thumb { transform: translateX(calc(13px * var(--sw-dir, 1))); }
+/* a required switch: pale brand track and a pale tick, focusable but not togglable */
+.root.settings[aria-disabled='true'].checked:not(.locked):not(.rest), .root.settings[aria-disabled='true'].checked:not(.locked):not(.rest):hover { background: color-mix(in srgb, var(--sw-on) 30%, var(--orvain-color-surface-light)); }
+.root.settings[aria-disabled='true'].checked:not(.locked):not(.rest) .thumb { color: color-mix(in srgb, var(--sw-on) 30%, var(--orvain-color-surface-light)); }
+@media (prefers-reduced-motion: reduce) {
+  .root.settings[aria-busy='true'] .spin { animation-duration: var(--orvain-motion-shimmer-duration); }
+}
+
+/* ============================================================
+   labelLayout="beside" (formerly SwitchWithLabel, Figma "Switch/Toggle
+   Label [1.0]" 5337:74839). A row: the switch + a content column (title
+   with sub-label and pill, description, link).
+   - data-right-switch (labelPlacement start) puts the switch after the
+     text without reversing the DOM, so the title's htmlFor still binds.
+   - With a description the row aligns to flex-start so the switch tops
+     the first text line; otherwise both sides center.
+   - data-readonly: the title is not a click target.
+   - .fieldDisabled flattens the text to the disabled grey (the link is
+     not rendered). Disabled rules sit last so source order wins.
+   ============================================================ */
+
+.field {
+  /* Geometry tokens (Figma --xs / --xxs). */
+  --cmp-gap-switch:   calc(var(--orvain-global-spacing-2) * 1px);  /* spacing.2 / Figma --xs */
+  --cmp-gap-stack:    calc(var(--orvain-global-spacing-1) * 1px);  /* spacing.1 / Figma --xxs */
+  --cmp-width:        300px; /* Figma frame width */
+
+  /* Colour tokens (Figma neutrals/brand). */
+  --cmp-label:        var(--orvain-color-content-primary); /* neutrals/content/primary */
+  --cmp-sub-label:    var(--orvain-color-content-secondary); /* neutrals/content/secondary */
+  --cmp-description:  var(--orvain-color-content-secondary); /* neutrals/content/secondary */
+  --cmp-disabled:     var(--orvain-color-content-disabled); /* neutrals/content/disabled */
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cmp-gap-switch);
+  width: var(--cmp-width);
+  max-width: 100%;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.field.fieldDescribed {
+  align-items: flex-start;
+}
+
+.field[data-right-switch='true'] {
+  flex-direction: row-reverse;
+}
+
+.fieldSlot {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.fieldContent {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 0; /* enable flex shrink for long descriptions */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cmp-gap-stack);
+}
+
+.fieldText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cmp-gap-stack);
+  width: 100%;
+}
+
+/* Title row — label + sublabel + badge. Inline so they baseline-align. */
+.fieldTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cmp-gap-stack);
+  /* The clickable label region — clicks toggle the associated switch
+     (native label htmlFor in React, a forwarded click in Vue). */
+  cursor: pointer;
+  margin: 0;
+}
+
+.fieldLabel {
+  color: var(--cmp-label);
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/H5/Font */
+  font-size: var(--stl-label-size, calc(var(--orvain-typography-font-size-lg) * 1px)); /* TypeScale/H5/Size; compositions may set --stl-label-size */
+  font-weight: var(--orvain-typography-font-weight-medium);      /* TypeScale/H5/Weight = Medium */
+  line-height: var(--orvain-typography-line-height-ratio130);
+  letter-spacing: 0;
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.fieldSubLabel {
+  color: var(--cmp-sub-label);
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Label-md-Regular/Font */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);        /* TypeScale/Label-md-Regular/Size */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.154px; /* Figma -1.1% of 14 */
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* The pill is a Badge (2xs, pill, lighter), as in CheckboxWithLabel. */
+.fieldBadge {
+  flex-shrink: 0;
+}
+
+.fieldDescription {
+  margin: 0;
+  width: 100%;
+  color: var(--cmp-description);
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Body-sm/Font */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);         /* TypeScale/Body-sm/Size */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.084px; /* Figma -0.6% of 14 */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Link Label: a LinkButton, kept at the small text size it had (LinkButton defaults to 16px). */
+.fieldLink {
+  max-width: 100%;
+}
+
+.fieldLink.fieldLink {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+/* `inline`: switch, title and pill are items of one wrapping row (8px
+   apart); label and sublabel stay together. */
+.field.fieldInline {
+  flex-wrap: wrap;
+  width: auto;
+}
+
+.field.fieldInline .fieldContent,
+.field.fieldInline .fieldText {
+  display: contents;
+}
+
+.field.fieldDisabled .fieldTitle {
+  cursor: not-allowed;
+}
+
+.field.fieldDisabled .fieldLabel,
+.field.fieldDisabled .fieldSubLabel,
+.field.fieldDisabled .fieldDescription {
+  color: var(--cmp-disabled);
+}
+
+/* Read-only: the switch doesn't toggle, so the title isn't a click target. */
+.field[data-readonly='true'] .fieldTitle {
+  cursor: default;
 }

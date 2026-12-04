@@ -1,0 +1,231 @@
+/* ============================================================
+   CheckboxCard — CSS Module
+   Sourced from Figma "Checkbox Card [1.0]" (node 4885:35306).
+
+   Variant axes:
+   - data-intent="neutral|brand"
+   - data-type="basic|avatars|logos"
+   - data-state="read-only|disabled" (unset = interactive)
+   - data-curved="true|undefined"   (Figma "Curved Radius=Yes")
+   - data-invalid="true|undefined"  (error, code only)
+   - data-appearance="soft|row|undefined" (soft fills, a plain list row; code only)
+
+   Composition (library pieces only): the shell from
+   @orvain/styles/internal/SelectionCard.module.css (loaded first,
+   both classes on every element), a <FieldLabel> header (title +
+   sublabel, required / optional, a <Badge> in its action slot, the
+   description as its hint line), a <FieldHintText> error line and
+   the real <Checkbox> on the right. The Checkbox's input covers the
+   whole card (hitArea="container"), so the card is the click target,
+   hovering it hovers the box, and :has(input:checked) drives Active.
+
+   Specificity strategy: state rules sit on .root with one attribute
+   or :has() each and only set custom properties; later rules win by
+   source order.
+   ============================================================ */
+
+/* Logos slot (the avatars slot lives in the shell). */
+.root[data-type='logos'] .media {
+  width: var(--orvain-checkbox-card-logo-size);
+  height: var(--orvain-checkbox-card-logo-size);
+}
+
+/* The card draws the keyboard focus ring, so the box inside draws none. */
+.root {
+  --orvain-checkbox-focus-shadow: none;
+}
+
+.header {
+  width: 100%;
+}
+
+/* The title is the <label for>, under the input that covers the card. */
+.header label {
+  cursor: inherit;
+}
+
+/* Sublabel — regular weight, secondary, after the title. */
+.subLabel {
+  margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  color: var(--orvain-color-content-secondary);
+}
+
+.checkbox {
+  flex-shrink: 0;
+}
+
+/* Checkbox first (code only): the DOM keeps the text first, so the reading order stays. */
+.root[data-checkbox-placement='start'] {
+  flex-direction: row-reverse;
+}
+
+/* Trailing content (code only): between the text and the checkbox; with the checkbox first
+   it still reads text → trailing. */
+.trailing {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.root[data-checkbox-placement='start'] > .trailing {
+  order: -1;
+}
+
+/* Body (code only): a full-width line under the row, above the input that covers the card,
+   so its own controls take the pointer. Pressing inside it does not press the card. */
+.root:has(> .body) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.body {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  order: 1;
+  flex: 0 0 100%;
+  min-width: 0;
+  cursor: auto;
+  user-select: auto;
+}
+
+.root[data-interactive='true']:has(> .body:active) {
+  scale: none;
+}
+
+/* ── State machine — data-state + :has(input:checked) ── */
+
+/* Hover — interactive only. */
+.root[data-interactive='true']:hover:not(:has(input:checked)) {
+  --cmp-bg: var(--orvain-color-overlay-light-x2); /* neutrals/overlays/light-x2 */
+}
+
+/* Active (checked or mixed) — neutral intent. */
+.root[data-interactive='true']:has(input:is(:checked, :indeterminate)) {
+  --cmp-border: var(--orvain-color-border-strong); /* neutrals/border/strong */
+}
+
+/* Active — brand intent. */
+.root[data-intent='brand'][data-interactive='true']:has(input:is(:checked, :indeterminate)) {
+  --cmp-border: var(--orvain-color-brand-border-default); /* brand/border/default */
+}
+
+/* Error — the text fields' error border, as the box. */
+.root[data-invalid='true'] {
+  --cmp-border: var(--orvain-checkbox-color-error);
+}
+
+/* Read-Only — the read-only surface; text keeps its colours, the box is read-only. */
+.root[data-state='read-only'] {
+  --cmp-bg:     var(--orvain-color-surface-disabled); /* neutrals/surface/disabled */
+  --cmp-border: var(--orvain-color-border-disabled);  /* neutrals/border/disabled */
+}
+
+/* Disabled — the disabled surface, dimmed text and media, a disabled box. */
+.root[data-state='disabled'] {
+  --cmp-bg:     var(--orvain-color-surface-subtle);
+  --cmp-border: var(--orvain-color-border-subtle);
+  cursor: not-allowed;
+}
+
+.root[data-state='disabled']:not([data-appearance='soft']) .header label,
+.root[data-state='disabled']:not([data-appearance='soft']) .header label *,
+.root[data-state='disabled']:not([data-appearance='soft']) .header p {
+  color: var(--orvain-color-content-disabled); /* neutrals/content/disabled */
+}
+
+.root[data-state='disabled']:not([data-appearance='soft']) .media {
+  opacity: var(--orvain-checkbox-card-media-disabled-opacity);
+}
+
+/* ── Appearance: soft (code only) ──
+   Fills instead of borders, for cards laid out in a grid (the Checkbox
+   blocks): a soft grey card, a light brand tint when checked, a grey
+   read-only card, and a locked (disabled) card drawn as a dashed outline
+   whose text and media stay at full colour. */
+.root[data-appearance='soft'] {
+  --cmp-bg:     var(--orvain-checkbox-card-color-soft-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='soft'][data-interactive='true']:hover {
+  --cmp-bg: var(--orvain-checkbox-card-color-soft-bg-hover);
+}
+
+.root[data-appearance='soft'][data-interactive='true']:has(input:is(:checked, :indeterminate)) {
+  --cmp-bg:     var(--orvain-checkbox-card-color-soft-checked-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='soft'][data-interactive='true']:hover:has(input:is(:checked, :indeterminate)) {
+  --cmp-bg: var(--orvain-checkbox-card-color-soft-checked-bg-hover);
+}
+
+.root[data-appearance='soft'][data-invalid='true'] {
+  --cmp-border: var(--orvain-checkbox-color-error);
+}
+
+.root[data-appearance='soft'][data-state='read-only'] {
+  --cmp-bg:     var(--orvain-checkbox-card-color-soft-read-only-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='soft'][data-state='disabled'] {
+  --cmp-bg:     transparent;
+  --cmp-border: var(--orvain-checkbox-card-color-soft-disabled-border);
+  border-style: dashed;
+}
+.root[data-appearance='soft'][data-state='disabled'] .media {
+  filter: var(--orvain-checkbox-card-media-disabled-filter);
+  opacity: var(--orvain-checkbox-card-media-disabled-opacity);
+}
+
+/* ── Appearance: row (code only) ──
+   A plain list row, the sibling of RadioCard's: no border and no fill at rest, a
+   grey wash on hover, a light brand tint when checked. Tighter padding and
+   corner, everything centred on one line, as wide as its list; the box is 18px.
+   A list that marks its ticked rows another way (struck-through text) clears
+   the tint through --checkbox-card-row-checked-bg. */
+.root[data-appearance='row'] {
+  --cmp-bg:     transparent;
+  --cmp-border: transparent;
+  --cmp-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  --cmp-gap:    calc(var(--orvain-global-spacing-2-5) * 1px);
+  align-items: center;
+  width: 100%;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+/* The text centres on the box and the trailing value, also in a row taller than its line. */
+.root[data-appearance='row'] .content {
+  align-self: center;
+}
+
+.root[data-appearance='row'][data-interactive='true']:hover {
+  --cmp-bg: var(--orvain-checkbox-card-color-soft-bg-hover);
+}
+
+.root[data-appearance='row'][data-interactive='true']:has(input:is(:checked, :indeterminate)) {
+  --cmp-bg:     var(--checkbox-card-row-checked-bg, var(--orvain-checkbox-card-color-soft-checked-bg));
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='row'][data-interactive='true']:hover:has(input:is(:checked, :indeterminate)) {
+  --cmp-bg: var(--checkbox-card-row-checked-bg-hover, var(--orvain-checkbox-card-color-soft-checked-bg-hover));
+}
+
+.root[data-appearance='row'][data-invalid='true'] {
+  --cmp-border: var(--orvain-checkbox-color-error);
+}
+
+.root[data-appearance='row']:is([data-state='read-only'], [data-state='disabled']) {
+  --cmp-bg:     transparent;
+  --cmp-border: transparent;
+}
+
+/* Focus ring — the text fields' ring (2px gap + 2px ring at 22% ink) around
+   the card. Keyboard focus only (:focus-visible on the input), so a mouse
+   click shows no ring. Read-Only cards stay focusable, so they get it too. */
+.root:has(input:focus-visible) {
+  outline: none;
+  box-shadow: var(--orvain-text-field-shadow-focus);
+}

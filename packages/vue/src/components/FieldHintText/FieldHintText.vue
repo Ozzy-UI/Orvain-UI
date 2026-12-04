@@ -2,12 +2,13 @@
 import { computed, useSlots } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
-import { iconInfoCircle } from '@orvain/icons';
+import { iconInfoCircle, iconWarning } from '@orvain/icons';
 import type { IconProps } from '../Icon/Icon.vue';
+import { taCounter } from '@orvain/utils';
 import styles from '@orvain/styles/components/FieldHintText/FieldHintText.module.css';
 
-/** Figma "State" axis. `success` is code-only (used by Input). */
-export type FieldHintTextState = 'default' | 'error' | 'disabled' | 'success';
+/** Figma "State" axis. `success` and `warning` are code-only (Input; the password blocks' Caps Lock note). */
+export type FieldHintTextState = 'default' | 'error' | 'disabled' | 'success' | 'warning';
 
 export interface FieldHintTextProps {
   /** Figma "State" axis — glyph size and colours. */
@@ -18,8 +19,21 @@ export interface FieldHintTextProps {
   info?: string;
   /** Figma "showLeftIcon" — renders the glyph before the hint text. */
   showIcon?: boolean;
-  /** Overrides forwarded to the default info-circle `<Icon>`. */
+  /** Overrides forwarded to the default glyph `<Icon>` (info circle; warning sign in `state="warning"`). */
   iconProps?: Partial<IconProps>;
+  /**
+   * Counter (code only): with `countMax` the info slot shows "212 / 280". It turns amber from 90% of the
+   * limit and red with "12 over" past it (read out politely once over the limit).
+   */
+  count?: number | undefined;
+  /** The limit of the counter. */
+  countMax?: number | undefined;
+  /** Share of the limit (0 to 1) below which the counter stays hidden; it keeps its place. Default 0: always shown. */
+  countFrom?: number | undefined;
+  /** The words shown past the limit in place of "12 over" (for a translated label). */
+  countOverText?: string | undefined;
+  /** Id of the counter text, for the field's `aria-describedby`. */
+  countId?: string | undefined;
   /** Id of the hint text, for the field's `aria-describedby`. */
   id?: string;
   /**
@@ -34,6 +48,11 @@ const props = withDefaults(defineProps<FieldHintTextProps>(), {
   state: 'default',
   showIcon: true,
   announce: true,
+  count: undefined,
+  countMax: undefined,
+  countFrom: 0,
+  countOverText: undefined,
+  countId: undefined,
 });
 
 defineSlots<{
@@ -41,7 +60,7 @@ defineSlots<{
   hint?(): unknown;
   /** Overrides `info`. */
   info?(): unknown;
-  /** Figma "swapLeftIcon" — replaces the info-circle glyph (decorative). */
+  /** Figma "swapLeftIcon" — replaces the default glyph (decorative). */
   icon?(): unknown;
 }>();
 
@@ -51,6 +70,9 @@ const bigIcon = computed(() => props.state === 'error' || props.state === 'disab
 // Slots are not reactive: read them per render, not in a computed.
 const hasHint = () => !!slots.hint || !!props.hint;
 const hasInfo = () => !!slots.info || !!props.info;
+const counter = computed(() =>
+  typeof props.count === 'number' && typeof props.countMax === 'number' ? taCounter(props.count, props.countMax, props.countFrom) : null,
+);
 
 const rootClass = computed(() =>
   clsx(
@@ -58,6 +80,7 @@ const rootClass = computed(() =>
     props.state === 'error' && styles.error,
     props.state === 'disabled' && styles.disabled,
     props.state === 'success' && styles.success,
+    props.state === 'warning' && styles.warning,
   ),
 );
 </script>
@@ -68,7 +91,7 @@ const rootClass = computed(() =>
       <slot name="icon">
         <!-- 24-unit viewBox: 1.2 × 20/24 = 1.5 × 16/24 = 1px (Button/Icon/Icon Weight) -->
         <IconBase
-          :icon="iconInfoCircle"
+          :icon="state === 'warning' ? iconWarning : iconInfoCircle"
           :size="bigIcon ? 20 : 16"
           :stroke-width="bigIcon ? 1.2 : 1.5"
           v-bind="iconProps ?? {}"
@@ -77,7 +100,15 @@ const rootClass = computed(() =>
     </span>
     <p v-if="hasHint()" :id="id" :class="styles.text"><slot name="hint">{{ hint }}</slot></p>
     <!-- A live count here must not speak on every keystroke. -->
-    <p v-if="hasInfo()" :class="styles.info" :aria-live="announce ? 'off' : undefined">
+    <p
+      v-if="counter"
+      :id="countId"
+      :class="clsx(styles.info, styles.count, counter.warn && styles.countWarn, counter.over && styles.countOver, counter.hidden && styles.countHidden)"
+      :aria-live="counter.over ? 'polite' : 'off'"
+    >
+      {{ counter.over && countOverText ? countOverText : counter.text }}
+    </p>
+    <p v-else-if="hasInfo()" :class="styles.info" :aria-live="announce ? 'off' : undefined">
       <slot name="info">{{ info }}</slot>
     </p>
   </div>

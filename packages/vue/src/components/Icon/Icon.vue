@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { IconDefinition, IconName } from '@orvain/icons';
+import type { IconDefinition, IconName, IconSize, IconStroke } from '@orvain/icons';
 import IconBase from './IconBase.vue';
 
 export interface IconProps {
@@ -12,9 +12,11 @@ export interface IconProps {
    *  no registration, and only the icons you import are bundled. Wins over
    *  `name` when both are given. */
   icon?: IconDefinition;
-  size?: number;
+  /** Px, or a step of the size scale: `xs` 12, `sm` 14, `md` 16, `lg` 20, `xl` 24. */
+  size?: IconSize | number;
   color?: string;
-  strokeWidth?: number;
+  /** A width, or a preset: `regular` 1.5 (default), `medium` 1.6. */
+  strokeWidth?: IconStroke | number;
   title?: string;
 }
 

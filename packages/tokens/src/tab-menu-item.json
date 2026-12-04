@@ -114,7 +114,7 @@
                 "description": "Figma Brand/Surface/Base — active underline / bar."
             },
             "focusRing": {
-                "value": "{color.brand.border.focused}",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Figma Brand/Border/Focused — keyboard focus ring (role-implied a11y)."
             },

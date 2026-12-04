@@ -1,4 +1,4 @@
-/** One piece of multi-colour artwork: a logo, flag, emoji, file-type badge or illustration. */
+/** One piece of multi-colour artwork: a logo, flag, emoji or illustration. */
 export interface AssetDefinition {
   /** Kebab-case key within its kind (`google-maps`, `us`, `red-heart`). */
   name: string;

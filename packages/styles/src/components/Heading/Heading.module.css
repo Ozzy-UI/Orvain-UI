@@ -1,0 +1,133 @@
+/* Heading — page, section and card titles.
+
+   Size model (as Text): a size class sets three private steps (--_h-m / -t /
+   -d: Mobile / Tablet / Desktop) and `.root` picks one by the window, then by
+   the nearest container when that container is narrower. With no container
+   the window wins.
+   - `size` h1–h6 (the default follows `level`): Figma Responsive Tokens
+     TypeScale/H1–H6.
+   - `size` display: the marketing hero title, one step above H1 (48 / 64 / 80),
+     with its own single line box and tightest letters.
+   - Fixed sizes 14–24: card, panel and dialog titles, the same at every width. */
+.root {
+  margin: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  --_h-m: var(--orvain-type-scale-mobile-h4-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h4-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h4-font-size);
+  font-size: var(--_h-m);
+  line-height: var(--orvain-typography-line-height-tight);
+  color: var(--orvain-color-content-primary);
+  letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em);
+  /* Long single words (names, URLs) wrap instead of overflowing narrow cards. */
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root { font-size: var(--_h-t); }
+}
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .root { font-size: var(--_h-d); }
+}
+@container (max-width: 1023px) { /* breakpoint.tablet.max */
+  .root { font-size: var(--_h-t); }
+}
+@container (max-width: 767px) { /* breakpoint.mobile.max */
+  .root { font-size: var(--_h-m); }
+}
+
+/* Type-scale sizes */
+.size-display {
+  --_h-m: var(--orvain-type-scale-mobile-display-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-display-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-display-font-size);
+}
+.size-h1 {
+  --_h-m: var(--orvain-type-scale-mobile-h1-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h1-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h1-font-size);
+}
+.size-h2 {
+  --_h-m: var(--orvain-type-scale-mobile-h2-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h2-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h2-font-size);
+}
+.size-h3 {
+  --_h-m: var(--orvain-type-scale-mobile-h3-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h3-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h3-font-size);
+}
+.size-h4 {
+  --_h-m: var(--orvain-type-scale-mobile-h4-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h4-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h4-font-size);
+}
+.size-h5 {
+  --_h-m: var(--orvain-type-scale-mobile-h5-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h5-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h5-font-size);
+}
+.size-h6 {
+  --_h-m: var(--orvain-type-scale-mobile-h6-font-size);
+  --_h-t: var(--orvain-type-scale-tablet-h6-font-size);
+  --_h-d: var(--orvain-type-scale-desktop-h6-font-size);
+}
+
+/* Fixed title sizes (px) */
+.size-14 { --_h-m: calc(var(--orvain-typography-font-size-sm) * 1px); --_h-t: calc(var(--orvain-typography-font-size-sm) * 1px); --_h-d: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.size-16 { --_h-m: calc(var(--orvain-typography-font-size-md) * 1px); --_h-t: calc(var(--orvain-typography-font-size-md) * 1px); --_h-d: calc(var(--orvain-typography-font-size-md) * 1px); }
+.size-18 { --_h-m: calc(var(--orvain-typography-font-size-lg) * 1px); --_h-t: calc(var(--orvain-typography-font-size-lg) * 1px); --_h-d: calc(var(--orvain-typography-font-size-lg) * 1px); }
+.size-20 { --_h-m: calc(var(--orvain-typography-font-size-xl) * 1px); --_h-t: calc(var(--orvain-typography-font-size-xl) * 1px); --_h-d: calc(var(--orvain-typography-font-size-xl) * 1px); }
+.size-24 { --_h-m: calc(var(--orvain-typography-font-size-2xl) * 1px); --_h-t: calc(var(--orvain-typography-font-size-2xl) * 1px); --_h-d: calc(var(--orvain-typography-font-size-2xl) * 1px); }
+
+.balance {
+  text-wrap: balance;
+}
+
+/* Weight */
+.weight-light    { font-weight: var(--orvain-typography-font-weight-light); }
+.weight-regular  { font-weight: var(--orvain-typography-font-weight-regular); }
+.weight-medium   { font-weight: var(--orvain-typography-font-weight-medium); }
+.weight-semiBold { font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.weight-bold     { font-weight: var(--orvain-typography-font-weight-bold); }
+
+/* Tone */
+.tone-primary   { color: var(--orvain-color-content-primary); }
+.tone-secondary { color: var(--orvain-color-content-secondary); }
+.tone-muted     { color: var(--orvain-color-content-muted); }
+.tone-inverted  { color: var(--orvain-color-content-inverted); }
+.tone-onFill    { color: var(--orvain-color-content-on-solid); }
+.tone-brand     { color: var(--orvain-color-brand-content-default); }
+.tone-inherit   { color: inherit; }
+
+/* Line height (default tight) */
+.leading-none    { line-height: var(--orvain-typography-line-height-none); }
+.leading-snug    { line-height: var(--orvain-typography-line-height-snug); }
+.leading-normal  { line-height: var(--orvain-typography-line-height-normal); }
+.leading-18 { line-height: 18px; }
+.leading-20 { line-height: 20px; }
+.leading-22 { line-height: 22px; }
+.leading-24 { line-height: 24px; }
+.leading-28 { line-height: 28px; }
+
+/* Letter spacing: `none` drops the default -0.01em. */
+.tracking-none { letter-spacing: 0; }
+
+/* Display: big marketing titles. Tighter lines and letters than the default
+   (the same pair Page Header's display title uses). */
+.display { line-height: var(--orvain-typography-line-height-ratio120); letter-spacing: calc(var(--orvain-typography-letter-spacing-tighter) * 0.01em); }
+/* Display size: a single line box and the tightest letters (after `.display`, so it wins when both are set). */
+.size-display { line-height: var(--orvain-typography-line-height-none); letter-spacing: calc(var(--orvain-typography-letter-spacing-tightest) * 0.01em); }
+
+/* One line, cut with an ellipsis. */
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Align */
+.align-left   { text-align: start; }
+.align-center { text-align: center; }
+.align-right  { text-align: end; }

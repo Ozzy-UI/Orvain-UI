@@ -89,7 +89,7 @@
                 "description": "Figma Neutrals/Overlays/Light #0707070f — Fill=Yes hover pill background."
             },
             "focusRing": {
-                "value": "{color.brand.border.focused}",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Figma Brand/Border/Focused — keyboard focus ring (role-implied a11y)."
             }

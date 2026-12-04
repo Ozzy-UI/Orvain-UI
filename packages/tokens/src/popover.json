@@ -1,0 +1,12 @@
+{
+  "popover": {
+    "inverse": {
+      "surface":          { "value": "{color.surface.staticDark}", "type": "color", "description": "Popover appearance=\"inverse\" (code only): the dark panel of a follow-up or draft popover. Fixed dark, so the inverse-on-dark controls inside it keep working; a raised dark fill in dark mode." },
+      "border":           { "value": "{color.surface.staticDark}", "type": "color", "description": "Popover inverse stroke: the fill colour in light; a visible edge in dark mode, where the page is dark too." },
+      "content":          { "value": "{color.content.onDark}", "type": "color", "description": "Popover inverse text and icons." },
+      "contentSecondary": { "value": "{color.content.onDarkSecondary}", "type": "color", "description": "Popover inverse secondary text (captions, the quoted prompt): 4.56:1 on the dark fill." },
+      "focusRing":        { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Focus ring of controls in the inverse popover: the fixed white Inverse On Dark ring." },
+      "focusGap":         { "value": "{button.skeuomorphic.focusRing.inverseOnDarkGap}", "type": "color", "description": "Dark gap between a control and its white ring in the inverse popover." }
+    }
+  }
+}

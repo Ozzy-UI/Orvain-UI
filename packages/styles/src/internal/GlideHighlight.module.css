@@ -1,0 +1,51 @@
+/* ============================================================
+   GlideHighlight — one highlight layer that glides to the hovered / focused
+   (or selected) row of a menu or tab row. Opt-in via the `glide` prop.
+   Motion, radius and wash are the ones the blocks' PopMenu and context menus
+   draw: 220ms standard easing on transform / width / height, 120ms opacity,
+   the row's own radius, overlay.soft.
+   ============================================================ */
+
+/* The host paints its own stacking context so the layer (z-index -1) sits above the host's
+   background and below every row, whatever the rows are. */
+.host {
+  isolation: isolate;
+}
+
+.layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--orvain-color-overlay-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    height var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-fast);
+}
+
+.layer[data-on] {
+  opacity: 1;
+}
+
+/* Jumps (first show, resize) and reduced motion: no travel. */
+.layer[data-still] {
+  transition: opacity var(--orvain-motion-duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transition: none;
+  }
+}
+
+/* The rows do not paint their own hover / focus surface while the layer does.
+   A keyboard focus ring (outline / box-shadow) is left alone. */
+.host :is([role^='menuitem'], [role='option'], [role='tab']):is(:hover, :focus-visible, [data-state='hover'], [data-state='focused']):not(:disabled) {
+  background: transparent;
+}

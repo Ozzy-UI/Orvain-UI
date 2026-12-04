@@ -1,0 +1,9 @@
+/* NarrowDash (code only): an en dash drawn narrow. Satoshi draws its en dash
+   as long as an em dash, so a range ("9:00–10:30", "A–Z") gets one squeezed
+   to about half and pulled in on both sides. */
+
+.root {
+  display: inline-block;
+  transform: scaleX(0.52);
+  margin: 0 -0.23em;
+}

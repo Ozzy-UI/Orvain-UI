@@ -1,0 +1,23 @@
+/** Shared test-case titles: packages/{react,vue}/src/__tests__/IconButton.test.* use these, so both read alike. */
+export const iconButton = {
+  name: 'IconButton',
+  role: 'renders a native type="button" named by aria-label, with a decorative icon',
+  defaults: 'defaults to size 32, the tertiary look and the rounded shape',
+  size36: 'size 36 maps to data-size 36',
+  size28: 'size 28 maps to data-size 28',
+  size16: 'size 16, the mini box, maps to data-size 16',
+  inverse: 'look inverse maps to its class',
+  size44: 'size 44 maps to data-size 44 with a 19px glyph',
+  size54: 'size 54 maps to data-size 54 and a 22px glyph',
+  done: 'done swaps the glyph for a tick and takes the done class',
+  softDisabled: 'softDisabled sets aria-disabled with the disabled look, stays focusable and swallows clicks and Enter / Space',
+  axes: 'maps size / look / shape / state to data-size and classes',
+  iconName: 'draws an icon given by name or by definition',
+  click: 'click fires the click handler; disabled blocks it',
+  keyboard: 'Enter and Space activate it from the keyboard',
+  priorities: 'looks primary, secondary and tertiary draw the solid, outlined and plain buttons',
+  legacyLooks: 'the old look names plain, outlined and solid still work',
+  matched: 'a FlatButton size name or an intent draws the icon-only FlatButton of that priority, intent and size',
+  matchedRound: 'with an intent, a round 26 / 28 / 30 box is the round icon button; other round sizes are pills',
+  axe: 'has no axe violations',
+} as const;

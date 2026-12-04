@@ -1,0 +1,499 @@
+{
+  "text-field": {
+    "color": {
+      "border": {
+        "value": "{color.border.subtle}",
+        "type": "color",
+        "description": "Field hairline at rest: Input, SearchField, PasswordField, TextArea, FieldTrigger, the comboboxes and the OTP cells (the blocks' field line, forms brief 2026-11-24)"
+      },
+      "border-hover": {
+        "value": "{color.border.soft}",
+        "type": "color",
+        "description": "Hover: the line steps to border.soft; the fill stays (the blocks' majority look, InputParts kit)"
+      },
+      "border-focused": {
+        "value": "{color.border.soft}",
+        "type": "color",
+        "description": "Focus (pointer or keyboard): the line stays at border.soft under the ring"
+      },
+      "focus-ring": {
+        "value": "{color.focus.ring}",
+        "type": "color",
+        "description": "Outer 2px focus ring, outside a 2px focus gap"
+      },
+      "placeholder": {
+        "value": "{color.content.mutedOnFill}",
+        "type": "color",
+        "description": "Placeholder text and the leading glyph"
+      },
+      "surface-readonly": {
+        "value": "color-mix(in srgb, {color.surface.subtle} 55%, {color.surface.light})",
+        "type": "color",
+        "description": "Read-only field fill (the line stays)"
+      },
+      "content-readonly": {
+        "value": "{color.content.secondary}",
+        "type": "color",
+        "description": "Read-only value text"
+      },
+      "mention-surface": {
+        "value": "color-mix(in srgb, {color.brand.surface.solid} 9%, transparent)",
+        "type": "color",
+        "description": "Tint behind an @mention in a BareTextArea with highlightMentions (the textarea blocks' mention tint)"
+      },
+      "mention-content": {
+        "value": "{color.brand.content.onTint}",
+        "type": "color",
+        "description": "Text of an @mention in a BareTextArea with highlightMentions"
+      }
+    },
+    "shadow": {
+      "focus": {
+        "value": "{shadow.focus}",
+        "type": "shadow",
+        "description": "Focus ring of every text field: 2px gap + 2px ring at 22% ink"
+      },
+      "xs": {
+        "value": "0 1px 2px color-mix(in srgb, {color.elevation.shadow-black} 4%, transparent)",
+        "type": "shadow",
+        "description": "Shadow=Yes drop shadow under every text field box (TextField Effects/xs)"
+      }
+    },
+    "size": {
+      "32": {
+        "height": {
+          "value": "32px",
+          "type": "dimension",
+          "description": "Text field box height at size 32"
+        },
+        "radius": {
+          "value": "8px",
+          "type": "dimension",
+          "description": "Text field corner radius at size 32 (follows the corner scale)"
+        },
+        "inset-start": {
+          "value": "9px",
+          "type": "dimension",
+          "description": "Start padding inside the 1px border at size 32"
+        },
+        "inset-end": {
+          "value": "5px",
+          "type": "dimension",
+          "description": "End padding inside the 1px border at size 32 (the short side, beside an action)"
+        },
+        "inset-pill": {
+          "value": "13px",
+          "type": "dimension",
+          "description": "Start padding of a pill field at size 32"
+        },
+        "font-size": {
+          "value": "13px",
+          "type": "dimension",
+          "description": "Value and placeholder text size at size 32"
+        },
+        "glyph": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Leading glyph box at size 32"
+        },
+        "glyph-trailing": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Trailing glyph box at size 32"
+        },
+        "letter-spacing": {
+          "value": "-0.21px",
+          "type": "dimension",
+          "description": "Value and placeholder tracking at size 32"
+        }
+      },
+      "36": {
+        "height": {
+          "value": "36px",
+          "type": "dimension",
+          "description": "Text field box height at size 36"
+        },
+        "radius": {
+          "value": "10px",
+          "type": "dimension",
+          "description": "Text field corner radius at size 36 (follows the corner scale)"
+        },
+        "inset-start": {
+          "value": "11px",
+          "type": "dimension",
+          "description": "Start padding inside the 1px border at size 36"
+        },
+        "inset-end": {
+          "value": "5px",
+          "type": "dimension",
+          "description": "End padding inside the 1px border at size 36 (the short side, beside an action)"
+        },
+        "inset-pill": {
+          "value": "15px",
+          "type": "dimension",
+          "description": "Start padding of a pill field at size 36"
+        },
+        "font-size": {
+          "value": "14px",
+          "type": "dimension",
+          "description": "Value and placeholder text size at size 36"
+        },
+        "glyph": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Leading glyph box at size 36"
+        },
+        "glyph-trailing": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Trailing glyph box at size 36"
+        },
+        "letter-spacing": {
+          "value": "-0.1px",
+          "type": "dimension",
+          "description": "Value and placeholder tracking at size 36"
+        },
+        "action": {
+          "value": "24px",
+          "type": "dimension",
+          "description": "Inline field button (FieldEdgeButton) box at size 36"
+        }
+      },
+      "40": {
+        "height": {
+          "value": "40px",
+          "type": "dimension",
+          "description": "Text field box height at size 40"
+        },
+        "radius": {
+          "value": "10px",
+          "type": "dimension",
+          "description": "Text field corner radius at size 40 (follows the corner scale)"
+        },
+        "inset-start": {
+          "value": "11px",
+          "type": "dimension",
+          "description": "Start padding inside the 1px border at size 40"
+        },
+        "inset-end": {
+          "value": "5px",
+          "type": "dimension",
+          "description": "End padding inside the 1px border at size 40 (the short side, beside an action)"
+        },
+        "inset-pill": {
+          "value": "15px",
+          "type": "dimension",
+          "description": "Start padding of a pill field at size 40"
+        },
+        "font-size": {
+          "value": "14px",
+          "type": "dimension",
+          "description": "Value and placeholder text size at size 40"
+        },
+        "glyph": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Leading glyph box at size 40"
+        },
+        "glyph-trailing": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Trailing glyph box at size 40"
+        },
+        "letter-spacing": {
+          "value": "-0.1px",
+          "type": "dimension",
+          "description": "Value and placeholder tracking at size 40"
+        },
+        "action": {
+          "value": "28px",
+          "type": "dimension",
+          "description": "Inline field button (FieldEdgeButton) box at size 40"
+        }
+      },
+      "44": {
+        "height": {
+          "value": "44px",
+          "type": "dimension",
+          "description": "Text field box height at size 44"
+        },
+        "radius": {
+          "value": "12px",
+          "type": "dimension",
+          "description": "Text field corner radius at size 44 (follows the corner scale)"
+        },
+        "inset-start": {
+          "value": "11px",
+          "type": "dimension",
+          "description": "Start padding inside the 1px border at size 44"
+        },
+        "inset-end": {
+          "value": "5px",
+          "type": "dimension",
+          "description": "End padding inside the 1px border at size 44 (the short side, beside an action)"
+        },
+        "inset-pill": {
+          "value": "15px",
+          "type": "dimension",
+          "description": "Start padding of a pill field at size 44"
+        },
+        "font-size": {
+          "value": "14.5px",
+          "type": "dimension",
+          "description": "Value and placeholder text size at size 44"
+        },
+        "glyph": {
+          "value": "17px",
+          "type": "dimension",
+          "description": "Leading glyph box at size 44"
+        },
+        "glyph-trailing": {
+          "value": "17px",
+          "type": "dimension",
+          "description": "Trailing glyph box at size 44"
+        },
+        "letter-spacing": {
+          "value": "-0.1px",
+          "type": "dimension",
+          "description": "Value and placeholder tracking at size 44"
+        },
+        "action": {
+          "value": "28px",
+          "type": "dimension",
+          "description": "Inline field button (FieldEdgeButton) box at size 44"
+        }
+      },
+      "48": {
+        "height": {
+          "value": "48px",
+          "type": "dimension",
+          "description": "Text field box height at size 48"
+        },
+        "radius": {
+          "value": "12px",
+          "type": "dimension",
+          "description": "Text field corner radius at size 48 (follows the corner scale)"
+        },
+        "inset-start": {
+          "value": "13px",
+          "type": "dimension",
+          "description": "Start padding inside the 1px border at size 48"
+        },
+        "inset-end": {
+          "value": "7px",
+          "type": "dimension",
+          "description": "End padding inside the 1px border at size 48 (the short side, beside an action)"
+        },
+        "inset-pill": {
+          "value": "17px",
+          "type": "dimension",
+          "description": "Start padding of a pill field at size 48"
+        },
+        "font-size": {
+          "value": "15px",
+          "type": "dimension",
+          "description": "Value and placeholder text size at size 48"
+        },
+        "glyph": {
+          "value": "18px",
+          "type": "dimension",
+          "description": "Leading glyph box at size 48"
+        },
+        "glyph-trailing": {
+          "value": "18px",
+          "type": "dimension",
+          "description": "Trailing glyph box at size 48"
+        },
+        "letter-spacing": {
+          "value": "-0.1px",
+          "type": "dimension",
+          "description": "Value and placeholder tracking at size 48"
+        },
+        "action": {
+          "value": "32px",
+          "type": "dimension",
+          "description": "Inline field button (FieldEdgeButton) box at size 48"
+        }
+      },
+      "60": {
+        "height": {
+          "value": "60px",
+          "type": "dimension",
+          "description": "Text field box height at size 60"
+        },
+        "radius": {
+          "value": "16px",
+          "type": "dimension",
+          "description": "Text field corner radius at size 60 (follows the corner scale)"
+        },
+        "inset-start": {
+          "value": "18px",
+          "type": "dimension",
+          "description": "Start padding inside the 1px border at size 60"
+        },
+        "inset-end": {
+          "value": "12px",
+          "type": "dimension",
+          "description": "End padding inside the 1px border at size 60 (the short side, beside an action)"
+        },
+        "inset-pill": {
+          "value": "22px",
+          "type": "dimension",
+          "description": "Start padding of a pill field at size 60"
+        },
+        "font-size": {
+          "value": "15px",
+          "type": "dimension",
+          "description": "Value and placeholder text size at size 60"
+        },
+        "glyph": {
+          "value": "20px",
+          "type": "dimension",
+          "description": "Leading glyph box at size 60"
+        },
+        "glyph-trailing": {
+          "value": "18px",
+          "type": "dimension",
+          "description": "Trailing glyph box at size 60"
+        },
+        "letter-spacing": {
+          "value": "-0.21px",
+          "type": "dimension",
+          "description": "Value and placeholder tracking at size 60"
+        }
+      }
+    },
+    "space": {
+      "gap": {
+        "value": "8px",
+        "type": "dimension",
+        "description": "Gap between the parts inside the box: glyph, value, actions"
+      },
+      "stack": {
+        "value": "4px",
+        "type": "dimension",
+        "description": "Gap between the label, the box and the hint line"
+      },
+      "label-offset": {
+        "value": "2px",
+        "type": "dimension",
+        "description": "Extra space under the label (label sits 6px above the box)"
+      },
+      "chip-height": {
+        "value": "28px",
+        "type": "dimension",
+        "description": "Row height of a chip (token) inside a chips field"
+      },
+      "chip-inset": {
+        "value": "9px",
+        "type": "dimension",
+        "description": "Start padding of a chips field (10px inset − 1px border)"
+      },
+      "chip-basis": {
+        "value": "96px",
+        "type": "dimension",
+        "description": "Narrowest the text gets beside chips before it wraps"
+      },
+      "value-min": {
+        "value": "48px",
+        "type": "dimension",
+        "description": "Narrowest the value can get (room to type)"
+      },
+      "border": {
+        "value": "1px",
+        "type": "dimension",
+        "description": "Field hairline width; insets give it back when the line is dropped (disabled, filled, ghost)"
+      },
+      "hint-gap": {
+        "value": "6px",
+        "type": "dimension",
+        "description": "Gap between the hint glyph and the hint text under the box (FieldHintText)"
+      }
+    },
+    "label": {
+      "line-height": {
+        "value": "18px",
+        "type": "dimension",
+        "description": "FieldLabel title line height (14px label)"
+      },
+      "letter-spacing": {
+        "value": "-0.1px",
+        "type": "dimension",
+        "description": "FieldLabel title tracking"
+      },
+      "hint-font-size": {
+        "value": "12.5px",
+        "type": "dimension",
+        "description": "FieldLabel standalone hint line size"
+      },
+      "hint-line-height": {
+        "value": "17px",
+        "type": "dimension",
+        "description": "FieldLabel standalone hint line height"
+      }
+    },
+    "masked": {
+      "letter-spacing": {
+        "value": "1.5px",
+        "type": "dimension",
+        "description": "Tracking of a masked password value (dots spaced out)"
+      },
+      "placeholder-letter-spacing": {
+        "value": "-0.1px",
+        "type": "dimension",
+        "description": "Tracking of a password field's placeholder (stays tight)"
+      }
+    },
+    "area": {
+      "inset-inline": {
+        "value": "14px",
+        "type": "dimension",
+        "description": "TextArea side padding from the box's outer edge (the 1px line comes off it): the Bare Text Area host look"
+      },
+      "compact": {
+        "radius": {
+          "value": "10px",
+          "type": "dimension",
+          "description": "Corner radius of a compact TextArea, a small field inside another surface (follows the corner scale)"
+        },
+        "font-size": {
+          "value": "13.5px",
+          "type": "dimension",
+          "description": "Text size of a compact TextArea"
+        },
+        "line-height": {
+          "value": "20px",
+          "type": "dimension",
+          "description": "Line height of a compact TextArea (one auto-grow row)"
+        }
+      }
+    },
+    "bare": {
+      "font-size": {
+        "value": "15px",
+        "type": "dimension",
+        "description": "BareTextArea text size (the composer and note fields of the blocks)"
+      },
+      "line-height": {
+        "value": "22px",
+        "type": "dimension",
+        "description": "BareTextArea line height: one auto-grow row"
+      },
+      "letter-spacing": {
+        "value": "-0.1px",
+        "type": "dimension",
+        "description": "BareTextArea text tracking"
+      },
+      "counter-letter-spacing": {
+        "value": "0.1px",
+        "type": "dimension",
+        "description": "Tracking of the BareTextArea \"n / max\" counter"
+      },
+      "counter-line-height": {
+        "value": "16px",
+        "type": "dimension",
+        "description": "Line height of the BareTextArea \"n / max\" counter"
+      }
+    }
+  }
+}

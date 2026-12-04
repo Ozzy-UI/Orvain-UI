@@ -15,11 +15,17 @@
       "brandShade": { "value": "{color.brand.surface.soft}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Brand style floor shadow. Figma #ccc7fe (purple); follows the system token in light and dark." },
       "brandTint": { "value": "{color.brand.surface.tintOpaque}", "type": "color", "description": "Illustration/… sets (orvain UI 12396:93257): Brand style light fills (opaque in dark too, because they overlap other shapes). Figma #e5e2fe (purple); follows the system token in light and dark." }
     },
+    "rating": {
+      "star": { "value": "color-mix(in srgb, {color.warning.surface.base} 86%, {color.content.primary})", "type": "color", "description": "The rating star (on): Figma Warning/Surface/Base #FF9000 darkened in the same hue to 3:1 on white, #E18206 (the rating blocks' star, owner call 2026-11-24). Follows warning.surface.base and content.primary in dark." },
+      "empty": { "value": "color-mix(in srgb, {color.content.primary} 12%, {color.surface.light})", "type": "color", "description": "The unfilled rating star or heart: 12% ink on the surface, #E5E5E5 (the rating blocks' empty glyph, owner call 2026-11-24). Follows content.primary and surface.light in dark." },
+      "track": { "value": "color-mix(in srgb, {color.content.primary} 8%, {color.surface.light})", "type": "color", "description": "Rating breakdown bar track: 8% ink on the surface, opaque, #EEEEEE (the rating blocks' distribution track, owner call 2026-11-24). Follows content.primary and surface.light in dark." }
+    },
     "surface": {
       "staticDarkRaised": { "value": "#2a2a2a", "type": "color", "description": "Fixed Neutrals/Surface/Dark (#2a2a2a) for explicit theme=\"dark\" components that do not follow the page theme (HoverPopUp). Same in dark; text on it uses content.onDark." },
       "glyphEmpty": { "value": "#f2f2f2", "type": "color", "description": "Figma rating.color.empty (#f2f2f2): the unfilled star/heart glyph. Dark: #6d6d6d (3.9:1 on #070707) so the empty glyphs stay visible (border.subtle #4c4c4c is 2.3:1)." },
       "placeholder": { "value": "#d9d9d9", "type": "color", "description": "Figma image placeholder fill (MegaMenuCard, MenuBanner, Popover image). Dark: #2a2a2a." },
-      "mutedStrong": { "value": "{color.neutral.200}", "type": "color", "description": "Code-only #e9ecef: hover of surface.muted chips, skeleton bars. Dark: #2a2a2a." },
+      "chip": { "value": "{color.primitive.zinc.150}", "type": "color", "description": "Code-only #f2f2f2 (as surface.subtle): a small tag or chip on a raised card. Dark: #2a2a2a, one step above the lifted card (surface.subtle #1f1f1f is no lighter than it)." },
+      "mutedStrong": { "value": "{color.primitive.zinc.150}", "type": "color", "description": "Code-only #e9ecef: hover of surface.muted chips, skeleton bars. Dark: #2a2a2a." },
       "purple": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Figma 🟣 Brand/Surface/Base (#9b49dd): solid purple banner fill. Same in dark (white text 5.0:1)." },
       "purpleClear": { "value": "{color.primitive.purple.50}", "type": "color", "description": "Figma 🟣 Brand/Surface/Clear (#eae7ed): purple banner tint. Dark: purple 20% tint." }
     },

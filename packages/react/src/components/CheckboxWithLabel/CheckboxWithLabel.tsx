@@ -6,22 +6,33 @@ import {
 } from 'react';
 import { clsx } from 'clsx';
 import { Checkbox, type CheckboxProps } from '../Checkbox';
+import { FieldLabel } from '../FieldLabel';
+import { FieldHintText } from '../FieldHintText';
+import { Badge } from '../Badge';
+import { LinkButton } from '../LinkButton';
 import styles from '@orvain/styles/components/CheckboxWithLabel/CheckboxWithLabel.module.css';
 
-export interface CheckboxWithLabelProps extends Omit<CheckboxProps, 'id' | 'aria-describedby'> {
+/* The row draws its header with FieldLabel (title, sublabel, badge, required / optional,
+   description as the hint line), the error with FieldHintText and the link with LinkButton;
+   the mark-only and size options stay on Checkbox (pass them through `checkboxProps`). */
+export interface CheckboxWithLabelProps
+  extends Omit<
+    CheckboxProps,
+    'id' | 'aria-describedby' | 'size' | 'decorative' | 'hitArea' | 'labelPlacement' | 'label' | 'description' | 'errorText'
+  > {
   /** Primary label text. Figma "editLabel". */
   label?: ReactNode;
   /** Parenthetical sublabel next to the primary label. */
   subLabel?: ReactNode;
-  /** Inline pill (defaults to "New") rendered to the right of the sublabel. */
+  /** Inline pill (a Badge, e.g. "New") at the end of the title row. */
   badge?: ReactNode;
-  /** Description paragraph beneath the title row. */
+  /** Description beneath the title row (FieldLabel's hint line). */
   description?: ReactNode;
-  /** Error message below the description. When set, the checkbox is marked
-   *  `invalid` (red border + aria-invalid) and the message is linked through
+  /** Error message below the description (a FieldHintText). When set, the checkbox is marked
+   *  `invalid` (error border + aria-invalid) and the message is linked through
    *  `aria-describedby`. Not in Figma — QA review (required consent boxes). */
   errorText?: ReactNode;
-  /** Inline link rendered below the description. */
+  /** Inline link (a LinkButton) rendered below the description. */
   linkLabel?: ReactNode;
   /** When provided, the link renders as an `<a>` with this href. */
   linkHref?: string;
@@ -45,6 +56,10 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
       description,
       errorText,
       invalid,
+      error,
+      required,
+      optional = false,
+      optionalText,
       linkLabel,
       linkHref,
       onLinkClick,
@@ -52,6 +67,7 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
       id: idProp,
       className,
       disabled,
+      readOnly = false,
       checkboxProps,
       ...checkboxRest
     },
@@ -63,7 +79,6 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
     const errorId = errorText != null ? `${id}-error` : undefined;
     const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 
-    const linkClass = clsx(styles.link, disabled && styles.disabledLink);
     const handleLinkClick = (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
       if (disabled) {
         event.preventDefault();
@@ -73,27 +88,15 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
       onLinkClick?.(event);
     };
 
-    const linkNode = linkLabel != null ? (
-      linkHref != null ? (
-        // A disabled link is not a link (APG): render the same box as plain text.
-        disabled ? (
-          <span className={linkClass}>{linkLabel}</span>
-        ) : (
-          <a className={linkClass} href={linkHref} onClick={handleLinkClick}>
-            {linkLabel}
-          </a>
-        )
-      ) : (
-        <button
-          type="button"
-          className={linkClass}
-          disabled={disabled}
-          onClick={handleLinkClick}
-        >
-          {linkLabel}
-        </button>
-      )
-    ) : null;
+    const linkCommon = {
+      intent: 'neutral',
+      defaultUnderline: true,
+      leftIcon: false,
+      rightIcon: false,
+      disabled: disabled ?? false,
+      className: styles.link,
+      onClick: handleLinkClick,
+    } as const;
 
     return (
       <div
@@ -107,33 +110,47 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
             ref={ref}
             id={id}
             disabled={disabled}
-            invalid={invalid || errorText != null}
+            readOnly={readOnly}
+            required={required}
+            invalid={invalid || error || errorText != null}
             aria-describedby={describedBy}
             {...checkboxRest} {...checkboxProps}
           />
         </span>
         <div className={styles.content}>
-          <div className={styles.text}>
-            {/* `htmlFor` ties label click → toggles checkbox via native label
-                semantics. Description sits outside the <label> so clicks on
-                long body text don't double-toggle the checkbox. */}
-            <label htmlFor={id} className={styles.title}>
-              <span className={styles.label}>{label}</span>
-              {subLabel != null && <span className={styles.subLabel}>{subLabel}</span>}
-              {badge != null && <span className={styles.badge}>{badge}</span>}
-            </label>
-            {description != null && (
-              <p id={descriptionId} className={styles.description}>
-                {description}
-              </p>
-            )}
-            {errorText != null && (
-              <p id={errorId} className={styles.errorText}>
-                {errorText}
-              </p>
-            )}
-          </div>
-          {linkNode}
+          {/* The title is a <label for> (clicking it toggles); the description is
+              FieldLabel's hint line, outside the <label>, so clicks on long body
+              text don't toggle. */}
+          <FieldLabel
+            className={styles.header}
+            label={
+              <>
+                {label}
+                {subLabel != null && <span className={styles.subLabel}>{subLabel}</span>}
+              </>
+            }
+            htmlFor={id}
+            required={required ?? false}
+            optional={optional}
+            optionalText={optionalText}
+            action={
+              badge != null ? (
+                <Badge intent={disabled ? 'disabled' : 'brand'} appearance="lighter" size="2xs" pill label={badge} />
+              ) : undefined
+            }
+            hint={description}
+            hintId={descriptionId}
+          />
+          {errorText != null && <FieldHintText state="error" hint={errorText} id={errorId} />}
+          {linkLabel != null &&
+            // A disabled link is not a link (APG): it renders as a disabled LinkButton (no href).
+            (linkHref != null && !disabled ? (
+              <LinkButton {...linkCommon} href={linkHref}>
+                {linkLabel}
+              </LinkButton>
+            ) : (
+              <LinkButton {...linkCommon}>{linkLabel}</LinkButton>
+            ))}
         </div>
       </div>
     );

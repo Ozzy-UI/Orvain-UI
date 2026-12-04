@@ -14,10 +14,12 @@
 // Figma node and category). src/<kind>/aliases.json maps retired names to the
 // asset that replaced them, so code written against an older set keeps
 // compiling and renders the new artwork. The output is gitignored and rebuilt
-// by `pnpm build` / `pnpm gen:assets`.
+// by `pnpm build` / `pnpm gen:assets`. Shape coordinates are rounded to the
+// artboard's precision (scripts/lib/round-svg.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { roundSvgBody } from '../../../scripts/lib/round-svg.mjs';
 
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const outDir = path.join(src, 'generated');
@@ -26,7 +28,6 @@ const KINDS = [
   { dir: 'logos', prefix: 'logo', type: 'LogoName', what: 'brand logo' },
   { dir: 'flags', prefix: 'flag', type: 'FlagCode', what: 'country flag (ISO 3166-1 alpha-2 code)' },
   { dir: 'emojis', prefix: 'emoji', type: 'EmojiName', what: 'emoji' },
-  { dir: 'file-types', prefix: 'fileType', type: 'FileTypeName', what: 'file-type badge' },
   { dir: 'illustrations', prefix: 'illustration', type: 'IllustrationName', what: 'empty-state illustration' },
 ];
 
@@ -89,7 +90,7 @@ for (const kind of KINDS) {
     const meta = labels[key] ?? {};
     const label = meta.label ?? titleCase(key);
     const source = meta.figma ? ` Figma node ${meta.figma}.` : '';
-    const def = { name: key, label, viewBox, width, height, body };
+    const def = { name: key, label, viewBox, width, height, body: roundSvgBody(body, viewBox) };
     fs.writeFileSync(
       path.join(outDir, kind.dir, `${key}.ts`),
       `${header}import type { AssetDefinition } from '../../types';\n\n` +

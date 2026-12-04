@@ -31,7 +31,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;                          /* dayCell.geometry.rootGap — Figma --xxs */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                          /* dayCell.geometry.rootGap — Figma --xxs */
   margin: 0;
   padding: 0;
   background: transparent;
@@ -48,9 +48,7 @@
 
 /* Focus ring sits on the cell so it follows the rounded corners. */
 .root:focus-visible .cell {
-  box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),                 /* dayCell.color.focusGap (Surface/Clear) */
-    0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8);                 /* dayCell.color.focusRing — Brand/Secondary/Focused */
+  box-shadow: var(--orvain-shadow-focus);
 }
 
 .root:disabled {
@@ -58,17 +56,32 @@
   pointer-events: none;
 }
 
+/* ── Size 32 (`size={32}`): the compact cell for popovers and phone layouts.
+   Same shapes, same 14/500 text; the marker dots sit 4px from the edge.
+   Unset keeps 40 (or the parent calendar's --day-cell-size). ── */
+.size32 {
+  --day-cell-size: calc(var(--orvain-global-spacing-8) * 1px);
+  --cell-mark-inset: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+/* Size 36 (`size={36}`): the step between, for a two-month range calendar in a popover. */
+.size36 {
+  --day-cell-size: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  --cell-mark-inset: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-sm)) * 1px);
+}
+
 /* ── Cell ───────────────────────────────────────────────────── */
 .cell {
   /* Default custom properties (Basic/Marked/Range/Today vary below). */
   --cell-bg:           transparent;  /* dayCell.color.bgDefault */
-  --cell-bg-hover:     var(--orvain-color-brand-surface-clear, #ebf2ff); /* dayCell.color.bgHover — Brand/Surface/Clear #EBF2FF, drawn by .cell::after at full opacity (design decision) */
+  --cell-bg-hover:     var(--orvain-color-brand-surface-clear); /* Brand/Surface/Clear, drawn by .cell::after at full opacity (design decision) */
   --cell-text:         var(--orvain-color-content-secondary);      /* dayCell.color.textBasicDefault — Neutrals/Content/Secondary */
   --cell-text-hover:   var(--orvain-color-content-primary);      /* dayCell.color.textBasicHover — Neutrals/Content/Primary */
   --cell-mark:         var(--orvain-color-brand-surface-base);      /* dayCell.color.markDefault — Brand/Surface/Base. Marker dots always read brand blue on light bg (Active overrides to white, Disabled to faint gray); separated from --cell-text so the dot stays blue even as the label colour shifts between Default/Hover. */
-  --cell-radius:       8px;          /* dayCell.geometry.radius — Figma --xs-8 */
+  --cell-radius:       calc(var(--orvain-border-radius-md) * 1px);          /* dayCell.geometry.radius — Figma --xs-8 */
   --cell-border-width: 0px;          /* dayCell.geometry.borderWidth default */
   --cell-border-color: transparent;
+  --cell-mark-size:    calc((var(--orvain-global-spacing-0-5) + var(--orvain-border-width-sm)) * 1px); /* 3px dot */
 
   position: relative;
   isolation: isolate;                /* keeps the label/marks z-index local to the cell */
@@ -76,8 +89,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: var(--day-cell-size, 40px); /* dayCell.geometry.size — a parent calendar may shrink it on narrow phones */
-  height: var(--day-cell-size, 40px); /* dayCell.geometry.size */
+  width: var(--day-cell-size, calc(var(--orvain-global-spacing-10) * 1px)); /* a parent calendar may shrink it on narrow phones */
+  height: var(--day-cell-size, calc(var(--orvain-global-spacing-10) * 1px));
   flex-shrink: 0;
   background-color: var(--cell-bg);
   color: var(--cell-text);
@@ -93,13 +106,12 @@
 .cellLabel {
   /* Figma Label/Medium Medium — see dayCell.typography.label*. */
   display: inline-block;
-  width: var(--day-cell-size, 40px); /* matches Figma w-[40px] on the <p> for centering */
+  width: var(--day-cell-size, calc(var(--orvain-global-spacing-10) * 1px)); /* matches the cell for centering */
   text-align: center;
-  font-family: 'Satoshi', system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.21px;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
   white-space: nowrap;
   user-select: none;
   font-feature-settings: 'calt' 0, 'liga' 0;
@@ -114,9 +126,9 @@
 .markBottom {
   position: absolute;
   left: 50%;
-  width: 3px;                        /* dayCell.geometry.markSize */
-  height: 3px;                       /* dayCell.geometry.markSize */
-  border-radius: 999px;
+  width: var(--cell-mark-size);
+  height: var(--cell-mark-size);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background-color: var(--cell-mark);
   transform: translateX(-50%);
   pointer-events: none;
@@ -126,10 +138,27 @@
 /* Figma: dot edge is exactly 6px from the OUTER cell edge. When the
    cell has a 1px border, absolute children are positioned relative to
    the padding-box, so we shave 1px to compensate. */
-.markTop    { top:    calc(6px - var(--cell-border-width));
+.markTop    { top:    calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
   transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
-.markBottom { bottom: calc(6px - var(--cell-border-width));
+.markBottom { bottom: calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
   transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+
+/* Your own bottom mark (`bottomMark`): sits where the bottom dot sits. */
+.markOwn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
+  display: flex;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: var(--orvain-z-index-raised);
+}
+
+/* ── Muted (`muted`): a day outside the period on screen. 0-1-0 and before
+   the types, so Today, Range, Active and Disabled keep their own text. ── */
+:where(.muted) .cell {
+  --cell-text: var(--orvain-color-content-outside-month);
+}
 
 /* ── Type axis (flatten to 0-0-0 so state rules below win) ──── */
 :where(.typeRange) .cell,
@@ -138,20 +167,120 @@
   --cell-text-hover: var(--orvain-color-brand-content-default);        /* hover preserves brand for Range/Today */
 }
 
+/* In-range days sit on the band: hover is one step stronger than the band, so it shows. */
+:where(.typeRange) .cell {
+  --cell-bg-hover:   var(--orvain-color-brand-surface-tint-strong);
+}
+
 :where(.typeToday) .cell {
-  --cell-border-width: 1px;          /* dayCell.geometry.borderWidth */
+  --cell-border-width: calc(var(--orvain-border-width-sm) * 1px);          /* dayCell.geometry.borderWidth */
   --cell-border-color: var(--orvain-color-brand-content-default);      /* dayCell.color.borderBrand */
 }
 
 /* ── Pill axis ──────────────────────────────────────────────── */
 :where(.pill) .cell {
-  --cell-radius: 999px;              /* dayCell.geometry.radiusPill — Figma --full */
+  --cell-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
 /* ── Border axis (no-op when type=today, which already has brand border) ── */
 :where(.bordered:not(.typeToday)) .cell {
-  --cell-border-width: 1px;          /* dayCell.geometry.borderWidth */
+  --cell-border-width: calc(var(--orvain-border-width-hair) * 1px);          /* dayCell.geometry.borderWidth */
   --cell-border-color: var(--orvain-color-border-subtle);      /* dayCell.color.borderNeutral — Neutrals/Border/Subtle */
+}
+
+/* ── Bar look (`look="bar"`): a wide, 44px tall pill that fills its column,
+   e.g. the month names of a month grid. Same types and states as a day. ── */
+.lookBar {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.lookBar .cell {
+  width: 100%;
+  height: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.lookBar .cellLabel {
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+/* ── Tab look (`look="tab"`): one day of a week strip. Weekday above the
+   round cell, and under it a dot (`marked`) or a tiny bar (`progress`).
+   The row under the cell always keeps its height so the days line up.
+   Hooks: --day-cell-bar (bar fill), --day-cell-bar-track. ── */
+.lookTab {
+  min-width: 0;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.weekday {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-color-content-muted-on-fill);
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.stateActive .weekday {
+  color: var(--orvain-color-content-primary);
+}
+
+.root:disabled .weekday,
+.stateDisabled .weekday,
+.root[aria-disabled='true'] .weekday {
+  color: var(--orvain-color-content-disabled);
+}
+
+.lookTab .cellLabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.below {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.dot {
+  width: calc(var(--orvain-global-spacing-1) * 1px);
+  height: calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-brand-surface-base);
+}
+
+.progress {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--day-cell-bar-track, var(--orvain-color-border-default));
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--day-cell-bar, var(--orvain-color-brand-surface-base));
+  transition: width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
 }
 
 /* ── Hover (pointer OR forced) ──────────────────────────────
@@ -190,37 +319,38 @@
   color: var(--orvain-color-brand-content-on-solid);
 }
 
-/* ── Disabled (flat tokens, no opacity fallback) ────────────── */
+/* ── Disabled: one look for every route to it (`state`, native `disabled`,
+   `aria-disabled`): content-disabled text, no fill, no opacity. ── */
 .stateDisabled .cell,
-.root:disabled .cell {
+.root:disabled .cell,
+.root[aria-disabled='true'] .cell {
   /* --cell-text-disabled: set by a parent to tint inactive days that are not
      unavailable, e.g. the date picker's out-of-month days. */
-  --cell-text:         var(--cell-text-disabled, var(--orvain-color-content-disabled));      /* dayCell.color.textDisabled — Neutrals/Content/Disabled */
-  --cell-mark:         var(--orvain-color-border-subtle);      /* dayCell.color.markDisabled — Figma disabled "marked" dot fill #F2F2F2 (Neutrals/Border/Subtle) */
+  --cell-text:         var(--cell-text-disabled, var(--orvain-color-content-disabled));
+  --cell-mark:         var(--orvain-color-border-subtle);
   --cell-border-width: 0px;
   --cell-border-color: transparent;
-  background-color: transparent;     /* dayCell.color.bgDisabled */
+  background-color: transparent;
   color: var(--cell-text);
 }
 
-/* ── Filled (`filled`): a Neutrals/Surface/Subtle cell, e.g. the bookable
+/* ── Filled (`filled`): a Neutrals/Surface/Softer cell, e.g. the bookable
    days of a booking calendar. 0-1-0, so Active and Disabled still win. ── */
 :where(.filled) .cell {
   --cell-text: var(--orvain-color-content-secondary);   /* Neutrals/Content/Secondary */
-  background-color: var(--orvain-color-surface-subtle); /* Neutrals/Surface/Subtle */
+  background-color: var(--orvain-color-surface-softer); /* Neutrals/Surface/Softer */
 }
 
-/* ── Unavailable but focusable (`aria-disabled`): the Disabled look without
-   native `disabled`, so a roving grid can still move focus onto the day. ── */
+/* ── Unavailable but focusable (`aria-disabled`): the Disabled look above,
+   without native `disabled`, so a roving grid can still move focus onto the day. ── */
 .root[aria-disabled='true'] {
   cursor: not-allowed;
 }
 
-.root[aria-disabled='true'] .cell {
-  --cell-text: var(--orvain-color-content-disabled);    /* Neutrals/Content/Disabled */
-  --cell-mark: var(--orvain-color-border-subtle);
-  background-color: transparent;
-  color: var(--orvain-color-content-disabled);
+/* A week-strip day that is off loses the today ring too, like a disabled cell. */
+.lookTab[aria-disabled='true'] .cell {
+  --cell-border-width: 0px;
+  --cell-border-color: transparent;
 }
 
 /* ── Footer tag ─────────────────────────────────────────────── */
@@ -228,24 +358,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;                          /* dayCell.geometry.footerGap */
-  border-radius: 8px;                /* matches Figma Footnote rounded-[8px] */
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);                          /* dayCell.geometry.footerGap */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                /* matches Figma Footnote rounded-[8px] */
 }
 
 .footerIcon {
   display: inline-flex;
   flex-shrink: 0;
-  width: 12px;                       /* dayCell.geometry.footerIconSize */
-  height: 12px;                      /* dayCell.geometry.footerIconSize */
+  width: calc(var(--orvain-global-spacing-3) * 1px);
+  height: calc(var(--orvain-global-spacing-3) * 1px);
   color: var(--orvain-color-content-subtle);                    /* dayCell.color.footerLabel — Neutrals/Content/Muted */
 }
 
 .footerLabel {
-  font-family: 'Satoshi', system-ui, sans-serif;
-  font-size: 10px;                   /* dayCell.typography.footerFontSize */
-  font-weight: 400;                  /* dayCell.typography.footerFontWeight */
-  line-height: 1.3;                  /* dayCell.typography.footerLineHeight */
-  letter-spacing: -0.11px;           /* dayCell.typography.footerLetterSpacing */
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                   /* dayCell.typography.footerFontSize */
+  font-weight: var(--orvain-typography-font-weight-regular);                  /* dayCell.typography.footerFontWeight */
+  line-height: var(--orvain-typography-line-height-ratio130);                  /* dayCell.typography.footerLineHeight */
   color: var(--orvain-color-content-subtle);                    /* dayCell.color.footerLabel — Neutrals/Content/Muted */
   white-space: nowrap;
   font-feature-settings: 'calt' 0, 'liga' 0;

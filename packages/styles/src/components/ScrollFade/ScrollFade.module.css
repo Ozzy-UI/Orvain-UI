@@ -1,0 +1,42 @@
+/* ============================================================
+   ScrollFade — CSS Module
+   A mask-image edge fade on a scroll container (or on clipped content that
+   moves, such as a marquee or a drum wheel). Each edge fades only while its
+   `data-fade-start` / `data-fade-end` attribute is set: the component sets
+   them from the scroll position (`mode="auto"`) or always (`mode="always"`).
+
+   A mask, not a white sheet, so the fade works on any surface and in dark.
+
+   Lengths come from the component as `--scroll-fade-start` /
+   `--scroll-fade-end` (any CSS length; default 32px, the HorizontalTabMenu
+   value). An edge that is off has length 0, which leaves it unmasked.
+   ============================================================ */
+
+.root {
+  --sf-dir: to bottom;
+}
+
+.horizontal {
+  --sf-dir: to right;
+}
+
+/* Horizontal start is the inline start: the right edge in right-to-left. */
+.horizontal:dir(rtl) {
+  --sf-dir: to left;
+}
+
+.root[data-fade-start],
+.root[data-fade-end] {
+  --sf-a: 0px;
+  --sf-b: 0px;
+  -webkit-mask-image: linear-gradient(var(--sf-dir), transparent 0, #000 var(--sf-a), #000 calc(100% - var(--sf-b)), transparent 100%);
+  mask-image: linear-gradient(var(--sf-dir), transparent 0, #000 var(--sf-a), #000 calc(100% - var(--sf-b)), transparent 100%);
+}
+
+.root[data-fade-start] {
+  --sf-a: var(--scroll-fade-start, 32px);
+}
+
+.root[data-fade-end] {
+  --sf-b: var(--scroll-fade-end, 32px);
+}

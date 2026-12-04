@@ -1,0 +1,153 @@
+/* ============================================================
+   FormBlocks: the Forms page blocks of orvain.dev (Contact form, refined).
+   One internal kit: panel + fields card, the error summary, the in-place
+   send button, the "what happens next" rail, the message box with attach
+   tiles and the confirmation view. Fields are the core Input; the tile
+   family and counter are the text-area kit's (this root carries its class).
+   Nested radius = outer - inset (card r20 -> panel r12, fields r12).
+   Hover never adds a shadow. Focus rings follow the rulebook.
+   ============================================================ */
+
+.root {
+  --fm-card: var(--orvain-color-surface-light);
+  --fm-panel: var(--orvain-color-surface-softer);
+  --fm-line: var(--orvain-color-border-faint);
+  --fm-ink: var(--orvain-color-content-primary);
+  --fm-ink2: var(--orvain-color-content-secondary);
+  --fm-mut: var(--orvain-color-content-muted-on-fill);
+  --fm-acc: var(--orvain-color-brand-surface-solid);
+  --fm-ok: var(--orvain-color-success-content-default);
+  --fm-ok-solid: var(--orvain-color-success-surface-solid);
+  --fm-err: var(--orvain-color-error-content-default);
+  --fm-err-solid: var(--orvain-color-error-surface-solid);
+  --fm-line-3: var(--orvain-color-border-faint);
+  --fm-wash: var(--orvain-color-surface-subtle);
+  --fm-wash2: var(--orvain-color-surface-softer);
+  --fm-btn: var(--orvain-color-surface-inverse);
+  --fm-btn-ink: var(--orvain-color-content-inverted);
+  --fm-ease: var(--orvain-motion-ui-easing);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 832px;
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: fm;
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--fm-ink);
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+.root :where(button, input, textarea) { font-family: inherit; }
+
+.card { display: flex; flex-direction: row; align-items: stretch; padding: calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); background: var(--fm-card); box-shadow: var(--orvain-shadow-soft); }
+@container fm (max-width: 700px) { .card { flex-direction: column; } }
+
+/* ── the panel: who reads it, what happens next ── */
+.panel { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3-5) * 1px); padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--fm-panel); }
+@container fm (max-width: 700px) { .panel { padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px); } }
+.overline { margin: 0; } /* overline: sentence case */
+.panel h3 { margin: 0; font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-2xl) * 1px)/var(--orvain-typography-line-height-ratio120) var(--orvain-typography-font-family-primary); overflow-wrap: anywhere; text-wrap: balance; }
+@container fm (max-width: 520px) { .panel h3 { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); } }
+.lede { margin: 0; max-width: 46ch; overflow-wrap: anywhere; }
+.grow { flex: 1 1 auto; min-height: calc(var(--orvain-global-spacing-2) * 1px); }
+
+.rail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.railItem { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: calc(var(--orvain-global-spacing-3) * 1px); padding-bottom: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.railItem:last-child { padding-bottom: 0; }
+.railItem::before { content: ''; position: absolute; left: 9.25px; top: 22px; bottom: calc(var(--orvain-global-spacing-0-5) * 1px); width: 1.5px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--orvain-color-border-subtle); }
+.railItem:last-child::before { display: none; }
+.railDone::before { background: var(--fm-acc); }
+.node { align-self: start; width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-border-subtle); color: var(--orvain-color-content-inverted); transition: background-color var(--orvain-motion-duration-slow), box-shadow var(--orvain-motion-duration-slow); }
+.node svg { width: 11px; height: 11px; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset var(--orvain-motion-duration-slower) var(--fm-ease) 0.1s; }
+.railDone .node { background: var(--fm-acc); box-shadow: none; }
+.railDone .node svg { stroke-dashoffset: 0; }
+.railCur .node { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--fm-acc); }
+.railCur .node::after { content: ''; width: calc(var(--orvain-global-spacing-1-5) * 1px); height: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: 50%; background: var(--fm-acc); }
+.railText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-px) * 1px); min-width: 0; padding-top: calc(var(--orvain-global-spacing-px) * 1px); }
+.railText b { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary); overflow-wrap: anywhere; }
+.railText span { font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary); color: var(--fm-mut); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.who { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-width: 0; padding-top: calc(var(--orvain-global-spacing-3-5) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--fm-line); }
+.whoFaces { display: flex; flex-shrink: 0; }
+.whoFaces > * { box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--fm-panel); border-radius: 50%; }
+.whoFaces > * + * { margin-left: calc(var(--orvain-global-spacing-2) * -1px); }
+.whoText { display: flex; flex-direction: column; min-width: 0; }
+.whoText b { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary); overflow-wrap: anywhere; }
+/* the reply time: a plain Badge with a pulsing dot, in the line's own muted text */
+.who .whoText .live { --bdg-h: 17px; --bdg-icon-size: 6px; --bdg-gap: calc(var(--orvain-global-spacing-1-5) * 1px); align-self: flex-start; color: var(--fm-mut); }
+
+/* ── the fields column ── */
+.col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px); }
+@container fm (max-width: 700px) { .col { padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px); } }
+.form { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); min-width: 0; }
+
+/* the core Input at the approved 44px (its own height token; the Figma look is otherwise kept) */
+.form .input { --ti-field-height: 44px; }
+
+/* ── the message box: a textarea grown, with attach and a count from 80% ── */
+.labelRow { display: flex; align-items: baseline; gap: calc(var(--orvain-global-spacing-1-5) * 1px); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary); }
+.req { color: var(--fm-err); font-weight: var(--orvain-typography-font-weight-bold); margin-inline-start: calc(var(--orvain-global-spacing-1) * -1px); }
+.opt { font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary); color: var(--fm-mut); }
+/* the message: a TextArea (r16, four to ten lines), tiles and the attach row in its footer */
+.msg { min-width: 0; }
+.boxOver [data-field-box] { border-color: var(--orvain-color-brand-border-focused); }
+.boxTiles { width: 100%; }
+.boxTiles > * { width: calc(50% - calc(var(--orvain-global-spacing-1) * 1px)); }
+.boxFoot { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); width: 100%; min-width: 0; }
+.attachBtn { flex-shrink: 0; }
+.boxFoot .attachBtn.attachBtn[data-size] { --btn-pill-padding: calc(var(--orvain-global-spacing-2) * 1px); } /* the pill's inset kept short so the hint stays on one line in the narrow columns */ /* the hint gives way, never the Attach label */
+.attachHint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary); color: var(--fm-mut); }
+.counter { margin-left: auto; }
+.foot { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-height: 17px; font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary); color: var(--fm-mut); overflow-wrap: anywhere; }
+.footErr { color: var(--fm-err); }
+.foot svg { width: calc(var(--orvain-global-spacing-3-5) * 1px); height: calc(var(--orvain-global-spacing-3-5) * 1px); margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); flex-shrink: 0; }
+
+/* ── the error summary ── */
+.sum.sum[data-composition] { gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); border-color: var(--orvain-color-border-faint); background: var(--fm-card); box-shadow: none; outline: none; animation: fm-sum-in var(--orvain-motion-duration-slow) var(--fm-ease) both; --fm-sum-line: calc(var(--orvain-typography-font-size-sm) * 2px); }
+.sum.sum[data-composition]:focus-visible { box-shadow: var(--orvain-shadow-focus); }
+/* the Alert's icon tile becomes the bare glyph, centred on the title line; its body drops the padding that pushed the title down; the badge sits on the same line */
+.sum :has(> .sumIcon) { width: calc(var(--orvain-global-spacing-5) * 1px); height: auto; border: 0; background: none; border-radius: 0; }
+.sum :has(> .sumIcon) + * { padding: 0; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.sumIcon { display: grid; place-items: center; width: calc(var(--orvain-global-spacing-5) * 1px); height: var(--fm-sum-line); }
+.sum .sumIcon svg { width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); }
+.sum > :last-child { display: flex; align-items: center; height: var(--fm-sum-line); }
+.sumTitle { display: block; line-height: var(--fm-sum-line); letter-spacing: normal; font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.sumCount { white-space: nowrap; }
+/* rolling counts: RollText (chars look), a short rise from nothing */
+.rollText { --orvain-roll-text-rise: 70%; --orvain-roll-text-fade: 0; --orvain-roll-text-duration: var(--orvain-motion-duration-slow); --orvain-roll-text-easing: var(--orvain-motion-ui-easing); }
+.chips { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin: 0; padding: 0; list-style: none; }
+.chip { display: flex; min-width: 0; animation: fm-chip-in var(--orvain-motion-duration-base) var(--fm-ease) both; }
+
+.mark { width: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-global-spacing-3) * 1px); flex: none; display: grid; place-items: center; }
+.mark::before { content: ''; width: calc(var(--orvain-global-spacing-1-5) * 1px); height: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: 50%; background: var(--fm-err-solid); }
+.mark svg { width: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-global-spacing-3) * 1px); }
+
+@keyframes fm-sum-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fm-chip-in { from { opacity: 0; transform: scale(0.9); } }
+
+/* ── the send button works in place ── */
+.send { width: 100%; }
+
+.send[aria-busy='true'] { cursor: progress; }
+
+/* ── confirmation ── */
+.ok { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); min-width: 0; animation: fm-ok-in var(--orvain-motion-duration-slower) var(--fm-ease) both; outline: none; }
+.okHead { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.okSq { width: 36px; height: 36px; border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); display: grid; place-items: center; flex-shrink: 0; color: var(--fm-card); background: var(--fm-ok-solid); }
+.okSq svg { width: 18px; height: 18px; stroke-dasharray: 22; stroke-dashoffset: 22; animation: fm-draw var(--orvain-motion-duration-slower) var(--fm-ease) 0.2s forwards; }
+.okText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); min-width: 0; }
+.okText h4 { margin: 0; font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-tight) var(--orvain-typography-font-family-primary); overflow-wrap: anywhere; outline: none; }
+.okText p { margin: 0; font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-normal) var(--orvain-typography-font-family-primary); color: var(--fm-ink2); overflow-wrap: anywhere; }
+.okText b { color: var(--fm-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+@keyframes fm-draw { to { stroke-dashoffset: 0; } }
+@keyframes fm-ok-in { from { opacity: 0; transform: translateY(6px); } }
+
+.roll { display: inline-flex; overflow: hidden; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+.roll > span { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sum, .chip, .ok, .okSq svg { animation: none; }
+  .okSq svg { stroke-dashoffset: 0; }
+  .node svg { transition: none; }
+}
+

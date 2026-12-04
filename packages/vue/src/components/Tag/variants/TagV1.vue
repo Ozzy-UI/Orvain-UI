@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { titleWhenCut } from '@orvain/utils';
 import { computed, Comment, Fragment, h, onBeforeUnmount, type FunctionalComponent, type VNode } from 'vue';
 import { clsx } from 'clsx';
 import { removeClosest } from '../../../internal/removeAnimation';
 import IconBase from '../../Icon/IconBase.vue';
-import { iconTagSmile } from '@orvain/icons';
+import { iconCloseSmall, iconTagSmile } from '@orvain/icons';
 import type { IconProps } from '../../Icon/Icon.vue';
 import styles from '@orvain/styles/components/Tag/variants/TagV1.module.css';
+import { enCommon, enGeneralShared } from '@orvain/utils';
+import { useMessages } from '../../../internal/useMessages';
 
 export type TagV1Appearance = 'stroke' | 'gray';
 export type TagV1State = 'default' | 'hover' | 'selected' | 'disabled';
@@ -79,28 +82,9 @@ const LEADING_TYPE_CLASS: Record<TagV1LeadingType, string | undefined> = {
   logo:    undefined,
 };
 
-/* Figma Tag [1.0] × — 12px box, 4.5px cross, 0.8 stroke. */
+/* The library's small cross in the 12px box: 4.5px arms, 0.8px stroke. */
 const DismissGlyph: FunctionalComponent = () =>
-  h(
-    'svg',
-    {
-      class: styles.dismissIcon,
-      viewBox: '0 0 12 12',
-      fill: 'none',
-      xmlns: 'http://www.w3.org/2000/svg',
-      'aria-hidden': 'true',
-      focusable: 'false',
-    },
-    [
-      h('path', {
-        d: 'M3.75 3.75 L8.25 8.25 M8.25 3.75 L3.75 8.25',
-        stroke: 'currentColor',
-        'stroke-width': 0.8,
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round',
-      }),
-    ],
-  );
+  h(IconBase, { class: styles.dismissIcon, icon: iconCloseSmall, size: 12, strokeWidth: 1.6 });
 
 const isDisabled = computed(() => props.state === 'disabled');
 const isSelectable = computed(() => props.selected !== undefined);
@@ -157,8 +141,11 @@ function plainText(nodes: VNode[]): string | undefined {
   return text;
 }
 
+const t = useMessages(enCommon, enGeneralShared);
+
 function dismissLabel(): string {
-  return props.dismissAriaLabel ?? `Remove ${labelText() ?? 'tag'}`;
+  const text = labelText();
+  return props.dismissAriaLabel ?? (text ? t('common.removeItem', { label: text }) : t('general.shared.removeTag'));
 }
 
 // The tag shrinks, fades and closes its gap before the dismiss callback runs.
@@ -200,7 +187,7 @@ function toggle() {
       </slot>
     </span>
     <span :class="styles.text">
-      <span v-if="$slots.default" :class="styles.label" :title="labelText()"><slot /></span>
+      <span v-if="$slots.default" :class="styles.label" @pointerenter="titleWhenCut"><slot /></span>
       <span v-if="hasSubLabel" :class="styles.subLabel"><slot name="subLabel">{{ subLabel }}</slot></span>
     </span>
   </button>
@@ -228,7 +215,7 @@ function toggle() {
         </slot>
       </span>
       <span :class="styles.text">
-        <span v-if="$slots.default" :class="styles.label" :title="labelText()"><slot /></span>
+        <span v-if="$slots.default" :class="styles.label" @pointerenter="titleWhenCut"><slot /></span>
         <span v-if="hasSubLabel" :class="styles.subLabel"><slot name="subLabel">{{ subLabel }}</slot></span>
       </span>
     </button>
@@ -260,7 +247,7 @@ function toggle() {
     </span>
 
     <span :class="styles.text">
-      <span v-if="$slots.default" :class="styles.label" :title="labelText()"><slot /></span>
+      <span v-if="$slots.default" :class="styles.label" @pointerenter="titleWhenCut"><slot /></span>
       <span v-if="hasSubLabel" :class="styles.subLabel"><slot name="subLabel">{{ subLabel }}</slot></span>
       <button
         v-if="dismissible"

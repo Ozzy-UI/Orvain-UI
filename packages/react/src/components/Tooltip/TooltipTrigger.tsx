@@ -44,6 +44,21 @@ export interface TooltipTriggerProps extends Omit<TooltipProps, 'open' | 'childr
   disabled?: boolean;
   /** Class on the inline wrapper around the trigger. */
   wrapperClassName?: string;
+  /** Show the bubble only while the trigger's text is cut off (an ellipsis or a line clamp on the
+   *  trigger or on its first element). For a tip that repeats a text in full. Default off. */
+  onlyWhenCut?: boolean;
+  /** A selector inside the trigger for what the bubble hangs from (a bar inside a table cell).
+   *  Default: the trigger itself. */
+  anchor?: string;
+  /** Escape hides the bubble and still reaches the dialog or popover around it, so one press closes
+   *  both (a tip on a control inside a card). Default off: Escape only hides the bubble. */
+  shareEscape?: boolean;
+}
+
+/** True when the element, or its first element, shows less text than it holds. */
+function isCut(el: HTMLElement | null): boolean {
+  const cut = (n: Element | null | undefined) => !!n && (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1);
+  return cut(el) || cut(el?.firstElementChild);
 }
 
 function readPx(style: ReturnType<typeof getComputedStyle>, name: string): number {
@@ -72,6 +87,9 @@ export function TooltipTrigger({
   collisionPadding = 8,
   disabled = false,
   wrapperClassName,
+  onlyWhenCut = false,
+  anchor,
+  shareEscape = false,
   placement: placementProp = 'top-left',
   side,
   align,
@@ -102,12 +120,14 @@ export function TooltipTrigger({
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const isToggletip = dismissible;
 
+  const getTrigger = () => wrapperRef.current?.firstElementChild as HTMLElement | null;
+  const getAnchor = () => (anchor ? getTrigger()?.querySelector<HTMLElement>(anchor) ?? getTrigger() : getTrigger());
+
   const setOpen = (next: boolean) => {
     clearTimeout(timer.current);
+    if (next && onlyWhenCut && !isCut(getTrigger())) return;
     setOpenValue(next);
   };
-
-  const getTrigger = () => wrapperRef.current?.firstElementChild as HTMLElement | null;
 
   const schedule = (next: boolean, delay: number) => {
     clearTimeout(timer.current);
@@ -144,13 +164,13 @@ export function TooltipTrigger({
   // ── Positioning (top layer, flip + shift) ───────────────────────────
   const layout = useFloating({
     open: present,
-    anchor: getTrigger,
+    anchor: getAnchor,
     floating: tooltipRef,
     ...tooltipFloatingOptions(placement, { gap, padding: collisionPadding }),
     measure: (root) => {
       const cs = getComputedStyle(root);
       return tooltipTailOptions({
-        tail,
+        tail: tail && tooltipProps.appearance !== 'flat',
         tailWidth: readPx(cs, '--tt-tail-w'),
         tailHeight: readPx(cs, '--tt-tail-h'),
         tailOffset: readPx(cs, '--tt-tail-offset'),
@@ -160,14 +180,25 @@ export function TooltipTrigger({
   });
 
   // ── Escape (both) + outside press (toggletip) ───────────────────────
+  // (`shareEscape` leaves the stack of open surfaces alone: the bubble hides on its own listener below)
   useDismiss({
-    open,
+    open: open && !(shareEscape && !isToggletip),
     ignore: [wrapperRef],
     outsidePress: isToggletip,
     onDismiss: (reason) => {
       setOpen(false);
       if (reason === 'escape' && isToggletip) getTrigger()?.focus();
     },
+  });
+
+  // `shareEscape`: hide on Escape without taking the key from the surface around the trigger.
+  useEffect(() => {
+    if (!open || !shareEscape || isToggletip) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   });
 
   // Toggletip: move focus into the card once, when it is first shown.

@@ -1,0 +1,38 @@
+/* Interactive map lite — the free version of Interactive map: a header and
+   the dotted world map with heat where the values are, one marker per place
+   and one callout that moves from place to place on its own and on hover.
+   No globe or flat modes, routes, stat row, region switch or city table. */
+.root {
+  width: 100%;
+  max-width: 680px;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--orvain-color-surface-muted);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-muted);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  container-type: inline-size;
+}
+.head { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; }
+.head > :first-child { flex-shrink: 0; }
+.titles { display: grid; flex: 1; min-width: 0; }
+.title { font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio120); letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live { flex-shrink: 0; }
+.card {
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-muted), var(--orvain-shadow-hairline);
+}
+.map { height: auto; aspect-ratio: 2.13; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); }
+.callout { text-align: center; }
+.place { display: block; color: var(--orvain-color-content-muted); white-space: nowrap; }
+.value { display: block; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@container (max-width: 480px) {
+  .head { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); }
+  .title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+  .sub { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+  .card { padding: calc(var(--orvain-global-spacing-2) * 1px); }
+}

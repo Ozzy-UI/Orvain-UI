@@ -1,0 +1,17 @@
+export const enDataBreadcrumbMenus = {
+  'data.breadcrumbMenus.breadcrumb': 'Breadcrumb',
+  'data.breadcrumbMenus.pagesIn': 'Pages in {name}',
+  'data.breadcrumbMenus.opened': 'Opened {name}',
+  'data.breadcrumbMenus.switched': 'Switched to {name}',
+  'data.breadcrumbMenus.jumped': 'Jumped to {name}',
+  'data.breadcrumbMenus.reset': 'Reset trail',
+  'data.breadcrumbMenus.noMatch': 'Nothing matches “{query}”',
+  'data.breadcrumbMenus.move': 'move',
+  'data.breadcrumbMenus.open': 'open',
+  'data.breadcrumbMenus.switch': 'switch',
+  'data.breadcrumbMenus.go': 'go',
+  'data.breadcrumbMenus.close': 'close',
+  'data.breadcrumbMenus.copyPath': 'Copy path',
+  'data.breadcrumbMenus.copied': 'Copied',
+  'data.breadcrumbMenus.pathCopied': 'Path copied',
+} as const;

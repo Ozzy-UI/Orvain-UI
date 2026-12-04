@@ -1,0 +1,397 @@
+/* AiThinking (code only) — a quiet toggle ("Thought for 6 seconds", or a
+   shimmering live line while working) over the reasoning steps, which reuse
+   Timeline's dot list in a compact size.
+   appearance="timeline": the steps always shown as a quiet timeline, no
+   toggle, no box and no shadow: a 20px outline icon and a grey sentence per
+   step, steps joined by a 1px line, details as small grey chips.
+   appearance="inline": one short line for an answer header ("Reading 4
+   sources 5s"), each phase replacing the last in place; once done it reads
+   "Thought for 8 seconds" with a chevron that opens the steps, each step's
+   sources as chips with their app tile, lit when the step is reached. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                      /* --xs */
+  min-width: 0;
+}
+
+.toggle[data-size] {
+  --btn-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  max-width: 100%;
+  margin-inline-start: calc(var(--orvain-global-spacing-2) * -1px);                     /* the pill's padding lines up with the text column */
+}
+
+.statusIcon {
+  display: inline-flex;
+}
+
+.root[data-status='done'] .statusIcon {
+  color: var(--orvain-color-success-content-default); /* Success/Content/Default */
+}
+
+.root[data-status='error'] .statusIcon {
+  color: var(--orvain-color-error-content-default);   /* Error/Content/Default */
+}
+
+.chevron {
+  display: inline-flex;
+  transition: rotate var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root[data-open] .chevron {
+  rotate: 180deg;
+}
+
+/* The steps: Timeline's compact, quiet state list (size sm, tone quiet). */
+.steps {
+  margin: 0;
+}
+
+.steps[hidden] {
+  display: none;
+}
+
+/* ── appearance="timeline" ─────────────────────────────────────────── */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                               /* TypeScale/Body-md */
+  line-height: var(--orvain-typography-line-height-relaxed);
+  color: var(--orvain-color-content-secondary);  /* Neutrals/Content/Secondary: 4.5:1 on white and grey panels */
+}
+
+.tlStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: calc(var(--orvain-global-spacing-2) * 1px);                               /* --xs */
+  padding-bottom: calc(var(--orvain-global-spacing-5) * 1px);                          /* step rhythm */
+}
+
+.tlStep:last-child {
+  padding-bottom: 0;
+}
+
+/* The line joining a step to the next: under the icon, down the step. */
+.tlStep:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 26px;                                     /* icon (2 + 20) + 4 */
+  bottom: 0;                                     /* stops 4px above the next icon */
+  inset-inline-start: 9.5px;                     /* centred on the 20px icon */
+  width: 1px;
+  background: var(--orvain-color-border-default); /* Neutrals/Border/Default: visible on grey panels */
+}
+
+.tlIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);                               /* centres the icon on the 24px first line */
+  color: var(--orvain-color-content-secondary);
+}
+
+.tlStep[data-state='error'] .tlIcon {
+  color: var(--orvain-color-error-content-default); /* Error/Content/Default */
+}
+
+/* A step without an icon of its own: a small dot (done) or ring (pending). */
+.tlDot {
+  width: 5px;
+  height: 5px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: currentColor;
+}
+
+.tlStep[data-state='pending'] .tlDot {
+  background: transparent;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) currentColor;
+}
+
+.tlMain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                      /* --xs: sentence to chips */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tlChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  max-width: 100%;
+}
+
+/* A found reference: a small grey chip, no border, no icon. */
+.tlChip {
+  display: inline-block;
+  max-width: 100%;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px); /* radius-sm */
+  background: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2: one step darker than the panel */
+  color: var(--orvain-color-content-secondary-on-fill); /* 4.5:1 on the chip fill */                               /* TypeScale/Label-sm */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+/* ── appearance="inline" ───────────────────────────────────────────── */
+
+.root[data-appearance='inline'] {
+  gap: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.root[data-appearance='inline'] .inline {
+  max-width: 100%;
+  margin-inline-start: calc(var(--orvain-global-spacing-1-5) * -1px);
+  padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px);
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+
+.inlineBody {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+}
+
+/* the phase: new words rise into the same spot */
+.phase {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: ods-ai-thinking-rise var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ods-ai-thinking-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.seconds {
+  flex-shrink: 0;
+  min-width: 2ch;
+}
+
+.after { display: inline-flex; align-items: center; }
+
+
+/* the steps fold open under the line: the shared Fold (fade) */
+.fold {
+  width: 100%;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px);
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  column-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding-bottom: calc(var(--orvain-global-spacing-3) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-color-content-secondary);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+}
+
+.item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 5.5px;
+  top: 15px;
+  bottom: 1px;
+  width: 1px;
+  background: var(--orvain-color-border-strong);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0 calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: currentColor;
+}
+
+.item[data-state='active'] {
+  color: var(--orvain-color-content-primary);
+}
+
+.item[data-state='pending'] {
+  color: var(--orvain-color-content-muted);
+}
+
+.item[data-state='pending'] .dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) currentColor;
+}
+
+.item[data-state='error'] .dot {
+  background: var(--orvain-color-error-content-default);
+}
+
+/* a run held at this step: two bars; stopped here: a small square */
+.item[data-state='paused'],
+.item[data-state='stopped'] {
+  color: var(--orvain-color-content-primary);
+}
+
+.item[data-state='paused'] > .dot {
+  width: 7px;
+  height: 8px;
+  margin: calc(var(--orvain-global-spacing-1-5) * 1px) 0 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: 0;
+  background: linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 7px);
+}
+
+.item[data-state='stopped'] > .dot {
+  width: 7px;
+  height: 7px;
+  margin: calc(var(--orvain-global-spacing-1-5) * 1px) 0 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+}
+
+/* steer: the person on the rail, their words, where it landed */
+.item[data-kind='steer'] {
+  column-gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+
+.who {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 20px;
+}
+
+.who > * {
+  flex-shrink: 0;
+  margin-inline: calc(var(--orvain-global-spacing-1-5) * -1px);
+}
+
+.quote {
+  color: var(--orvain-color-content-primary);
+}
+
+.quote::before { content: '“'; }
+.quote::after { content: '”'; }
+
+.quoteMeta {
+  margin-top: calc(var(--orvain-global-spacing-1) * -1px);
+}
+
+.item[data-kind='steer'] {
+  animation: steerIn var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes steerIn {
+  from { opacity: 0; }
+}
+
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  max-width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-default), var(--orvain-shadow-hairline);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  color: var(--orvain-color-content-primary);
+}
+
+/* a source lights up once its step is reached, one after another */
+.source > :first-child,
+.sourceName {
+  transition:
+    filter var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1),
+    color var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--source-index, 0) * 120ms);
+}
+
+.sourceName { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sourceMeta {
+  flex-shrink: 1000; /* the detail gives way before the name does */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sourceMeta::before {
+  content: '·';
+  margin-inline-end: calc(var(--orvain-global-spacing-1-5) * 1px);
+  color: var(--orvain-color-content-faint);
+}
+
+.sourceIcon { margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px); color: var(--orvain-color-content-muted); }
+
+.item[data-state='pending'] .source > :first-child,
+.source[data-pending] > :first-child {
+  filter: grayscale(1);
+  opacity: 0.45;
+  transition-delay: 0s;
+}
+
+.item[data-state='pending'] .sourceName,
+.item[data-state='pending'] .sourceMeta,
+.source[data-pending] .sourceName {
+  color: var(--orvain-color-content-muted);
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item[data-kind='steer'] {
+    animation: none;
+  }
+  .phase {
+    animation: none;
+  }
+
+  .source > :first-child,
+  .sourceName {
+    transition: none;
+  }
+}

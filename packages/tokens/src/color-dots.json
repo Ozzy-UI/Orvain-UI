@@ -8,7 +8,7 @@
     "outerRingWidth":{ "value": "1.5", "type": "number", "description": "Selected — coloured outer ring width (Figma drop-shadow feMorphology dilate 1.5, r8→r9.5)" },
     "gap":           { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Surface/Clear — white gap ring between disc and outer ring (Selected)" },
     "disabled":      { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — flat dot fill across every colour when disabled" },
-    "focusRing":     { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Neutral :focus-visible ring (a11y — no Figma focus variant; role-implied for the radio control)" },
+    "focusRing":     { "value": "{color.focus.ring}", "type": "color", "description": "Neutral :focus-visible ring (a11y — no Figma focus variant; role-implied for the radio control)" },
     "color": {
       "gray":   { "fill": { "value": "#6d6d6d", "type": "color", "description": "Figma Grey/700" },  "ring": { "value": "#afafaf", "type": "color", "description": "Figma Grey/500 — Selected outer ring" } },
       "blue":   { "fill": { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Blue/700" },  "ring": { "value": "{color.primitive.blue.400}", "type": "color", "description": "Figma Blue/400 — Selected outer ring" } },

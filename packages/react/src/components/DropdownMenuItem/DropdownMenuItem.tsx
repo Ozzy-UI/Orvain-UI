@@ -6,9 +6,13 @@ import {
 } from 'react';
 import { clsx } from 'clsx';
 import { Avatar, type AvatarProps } from '../Avatar';
+import { Badge } from '../Badge';
 import { IconBase } from '../Icon/IconBase';
-import { iconCheckBadge, iconCheckStraight, iconInfoCircle, iconKbdChevronRight } from '@orvain/icons';
+import { iconCheckBadge, iconCheckStraight, iconChevronRight, iconInfoCircle, iconKbdChevronRight } from '@orvain/icons';
 import { KbdKey, type KbdKeyArrow } from '../KbdKey';
+import { enCommon, menuMatchParts } from '@orvain/utils';
+import { Highlight } from '../Highlight';
+import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/DropdownMenuItem/DropdownMenuItem.module.css';
 
 /** Figma "🧩 Type" axis — the leading visual. */
@@ -27,6 +31,17 @@ export type DropdownMenuItemState =
   | 'focused'
   | 'activeNeutral'
   | 'activeBrand';
+
+/** Compact row height in px. Leave unset for the standard 48px row; `48` is the
+ *  compact row at 48 (no hover stroke, inset focus ring, 20px glyph). */
+export type DropdownMenuItemRowSize = 36 | 40 | 44 | 48;
+
+/** Choice row: `single` is a `menuitemradio` with a trailing check, `multiple` a
+ *  `menuitemcheckbox`; both show the trailing check on the checked row. */
+export type DropdownMenuItemSelection = 'single' | 'multiple';
+
+/** Colour of the resting fill of `highlightSelected`: the grey hover wash or the brand tint. */
+export type DropdownMenuItemHighlightTone = 'neutral' | 'brand';
 
 /** Selection List [1.0] "🎨 Application" axis — tints the leading icon / label. */
 export type DropdownMenuItemApplication = 'primary' | 'secondary' | 'error';
@@ -48,6 +63,33 @@ export interface DropdownMenuItemProps
   variant?: DropdownMenuItemVariant;
   /** Figma "Type" axis — leading visual. */
   type?: DropdownMenuItemType;
+  /** Compact row height in px (Basic style): `36`, `40`, `44` (room for a second
+   *  line) or `48` (a roomy context menu row: 12px inset, 8px gap, 20px glyph).
+   *  Unset keeps the standard 48px row. Hover and pressed change the fill only; focus is an
+   *  inset blue ring. */
+  rowSize?: DropdownMenuItemRowSize;
+  /** Choice row (not in Figma): `single` is a `menuitemradio` (a bare check on the
+   *  right of the selected row), `multiple` a `menuitemcheckbox` (the same trailing check). The state is `checked`. The check
+   *  slot is always reserved, so rows never jump. Sets `rowSize` to 36 unless given,
+   *  and replaces the trailing checkbox (`showCheckbox`) and the default leading
+   *  glyph (pass `leading` to keep one). Unset keeps the row as it was. */
+  selection?: DropdownMenuItemSelection;
+  /** Second muted line under the label (not in Figma). Works on the compact rows;
+   *  `rowSize={44}` is the row that fits it. */
+  secondLine?: ReactNode;
+  /** Trailing slot after the text (not in Figma): a value, a time or any small
+   *  node. Muted, tabular figures, never wraps. */
+  trailing?: ReactNode;
+  /** Round done mark in the trailing slot (not in Figma). `true` fills it with a
+   *  tick and mutes the label, `false` draws the empty ring, unset draws nothing.
+   *  A done row also says "Done" to screen readers (`common.done`). */
+  done?: boolean;
+  /** Lets the fill rest on the checked row (`aria-checked="true"`), so a menu
+   *  shows its current choice without a sliding highlight. Off by default. */
+  highlightSelected?: boolean;
+  /** With `highlightSelected`: the colour of the resting fill. `neutral` (default) is the grey
+   *  hover wash, `brand` the brand tint (a menu whose current choice is the highlighted one). */
+  highlightTone?: DropdownMenuItemHighlightTone;
   /** Figma "Pill" axis — full-radius surfaces. */
   pill?: boolean;
   /** Figma "State" axis — forces the visual state (Storybook / controlled). */
@@ -102,20 +144,56 @@ export interface DropdownMenuItemProps
    *  it calls `onInfo`. */
   showInfo?: boolean;
   /** Accessible name of the info button. The row label is appended when it is
-   *  a string ("More information: Label"). */
+   *  a string ("More information: Label"). Default `common.moreInformation` ("More information"). */
   infoLabel?: string;
   /** Called when the info button is activated. */
   onInfo?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** Armed: a destructive row that asks once. The row turns the error fill with
+   *  white text, and shows `armedLabel` (when given) instead of `label`. */
+  armed?: boolean;
+  /** What an armed row says ("Click again to remove"). */
+  armedLabel?: string;
+  /** The row's action just succeeded ("Link copied"): the leading glyph turns the
+   *  success colour, and `doneLabel` (when given) shows instead of `label` in it.
+   *  Not the round `done` mark. */
+  success?: boolean;
+  /** What a succeeded row says, in the success colour. */
+  doneLabel?: string;
+  /** Marks the letters of a string `label` (and a string `secondLine`) that
+   *  match this query: the first case-insensitive match is drawn bold in ink
+   *  (`<Highlight tone="strong">`). Empty or no match draws the plain text. */
+  highlight?: string;
+  /** The name type-ahead matches (`data-label`). Defaults to a string `label`. */
+  typeaheadLabel?: string;
+  /** The row opens a flyout (submenu): `aria-haspopup="menu"`, `aria-expanded`
+   *  from `expanded`, and a muted chevron that nudges right on hover. */
+  flyout?: boolean;
+  /** With `flyout`: the flyout is open (the row keeps a soft fill). */
+  expanded?: boolean;
+  /** Lets the label wrap: long text breaks onto more lines and the row grows
+   *  from its `rowSize` height (6px block padding, `--cmp-pb`). */
+  wrap?: boolean;
+  /** Keeps a long label on one line, cut with an ellipsis before the trailing slot
+   *  (a dialling code, a value), instead of running into it. Default false. */
+  truncate?: boolean;
+  /** The row draws no fill at rest or on hover: the list it sits in draws one
+   *  highlight that slides under the pointer or focus. Pressed, expanded, armed
+   *  and focus still show. */
+  bare?: boolean;
+  /** An inline tag after the label (a model name, a status chip), 6px from it. */
+  tag?: ReactNode;
+  /** The roomier two-line row (opt-in): 9px block padding (`--cmp-roomy-pb`), an 18px
+   *  title line, 2px gap and a 12.5/500 second line on 17px, so a row with a
+   *  `secondLine` is 55px. Unset keeps the compact rows. */
+  roomy?: boolean;
+  /** The bolder 16px chevron (`iconChevronRight`) instead of the thin keyboard chevron,
+   *  also on compact rows (opt-in). */
+  boldChevron?: boolean;
   /** Overrides forwarded to the inner `<Avatar>`.
    *  @example <DropdownMenuItem avatarProps={{ variant: 'image' }} /> */
   avatarProps?: Partial<AvatarProps>;
 }
 
-const typeClass: Record<DropdownMenuItemType, string | undefined> = {
-  icon:          undefined,
-  iconContainer: styles.typeIconContainer,
-  avatar:        styles.typeAvatar,
-};
 
 const applicationClass: Record<DropdownMenuItemApplication, string | undefined> = {
   primary:   styles.appPrimary,
@@ -143,6 +221,9 @@ const VerifiedSeal = <IconBase icon={iconCheckBadge} size={20} strokeWidth={1.8}
 /** Trailing chevron — Figma "Icons/arrow-right", 16px @ 1px stroke. */
 const ChevronRight = <IconBase icon={iconKbdChevronRight} size={16} strokeWidth={1} />;
 
+/** `boldChevron`: the context menus' 16px chevron. */
+const ChevronBold = <IconBase icon={iconChevronRight} size={16} />;
+
 export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemProps>(
   (
     {
@@ -153,6 +234,13 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
       variant = 'basic',
       type = 'icon',
       pill = false,
+      rowSize: rowSizeProp,
+      selection,
+      secondLine,
+      trailing,
+      done,
+      highlightSelected = false,
+      highlightTone = 'neutral',
       state = 'default',
       disabled = false,
       leading,
@@ -177,15 +265,51 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
       shortcutArrow,
       swapBadge = null,
       showInfo = false,
-      infoLabel = 'More information',
+      infoLabel: infoLabelProp,
       onInfo,
+      armed = false,
+      armedLabel,
+      success = false,
+      doneLabel,
+      highlight,
+      typeaheadLabel,
+      flyout = false,
+      expanded,
+      wrap = false,
+      truncate = false,
+      bare = false,
+      tag,
+      roomy = false,
+      boldChevron = false,
+      role: roleProp,
+      'aria-selected': ariaSelectedProp,
       ...rest
     },
     ref,
   ) => {
+    const t = useMessages(enCommon);
+    const infoLabel = infoLabelProp ?? t('common.moreInformation');
     const isDescription = variant === 'description';
+    const rowSize = rowSizeProp ?? (selection ? 36 : undefined);
+    const isChoice = selection != null;
+    const isOption = roleProp === 'option';
+    const marked = (text: ReactNode) =>
+      typeof text === 'string' && highlight
+        ? menuMatchParts(text, highlight).map((p, i) =>
+            p.match ? <Highlight key={i} tone="strong">{p.text}</Highlight> : <span key={i}>{p.text}</span>,
+          )
+        : text;
+    const shownLabel =
+      armed && armedLabel != null ? (
+        <span className={styles.armedText}>{armedLabel}</span>
+      ) : success && doneLabel != null ? (
+        <span className={styles.doneText}>{doneLabel}</span>
+      ) : (
+        marked(label)
+      );
+    const arrowOn = showArrow || flyout;
 
-    const renderedLeading = !showLeading ? null : type === 'iconContainer' ? (
+    const renderedLeading = !showLeading || (isChoice && leading == null) ? null : type === 'iconContainer' ? (
       <span className={styles.iconContainer}>
         <span className={styles.leading}>{leading ?? VerifiedSeal}</span>
       </span>
@@ -197,7 +321,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
     );
 
     const badgeChip = (
-      <span className={styles.badge}>{badgeLabel}</span>
+      <Badge intent={disabled ? 'disabled' : 'brand'} appearance="fill" size="xs" pill={pill} label={badgeLabel} />
     );
     const titleBadge = swapBadge ?? badgeChip;
 
@@ -211,14 +335,33 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
       <Row
         ref={ref}
         {...rowTagProps}
-        role={showCheckbox ? 'menuitemcheckbox' : 'menuitem'}
-        aria-checked={showCheckbox ? checked : undefined}
+        role={roleProp ?? (selection === 'single' ? 'menuitemradio' : selection === 'multiple' || showCheckbox ? 'menuitemcheckbox' : 'menuitem')}
+        aria-checked={!isOption && (isChoice || showCheckbox) ? checked : undefined}
+        aria-selected={ariaSelectedProp ?? (isOption ? checked : undefined)}
+        aria-haspopup={flyout ? 'menu' : undefined}
+        aria-expanded={flyout ? !!expanded : undefined}
+        data-label={typeaheadLabel ?? (typeof label === 'string' ? label : undefined)}
         aria-label={ariaLabel}
         data-state={state}
+        data-row-size={rowSize}
         className={clsx(
           styles.root,
-          typeClass[type],
           isDescription && styles.description,
+          rowSize === 36 && styles.rowSize36,
+          rowSize === 40 && styles.rowSize40,
+          rowSize === 44 && styles.rowSize44,
+          rowSize === 48 && styles.rowSize48,
+          wrap && styles.wrap,
+          truncate && styles.truncate,
+          roomy && styles.roomy,
+          bare && styles.bare,
+          armed && styles.armed,
+          success && styles.success,
+          secondLine != null && styles.twoLine,
+          done && styles.doneRow,
+          highlightSelected && styles.restHighlight,
+          highlightSelected && highlightTone === 'brand' && styles.restHighlightBrand,
+          selection && styles.selection,
           pill && styles.pill,
           spacing && spacingClass[spacing],
           application && applicationClass[application],
@@ -233,7 +376,8 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
           {renderedLeading}
           <span className={styles.content}>
             <span className={styles.titleRow}>
-              <span className={styles.label}>{label}</span>
+              <span className={styles.label}>{shownLabel}</span>
+              {tag != null && <span className={styles.titleTag}>{tag}</span>}
               {!isDescription && showSubLabel && (
                 <span className={styles.subLabel}>{subLabel}</span>
               )}
@@ -242,8 +386,23 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
             {isDescription && description != null && (
               <span className={styles.descriptionText}>{description}</span>
             )}
+            {!isDescription && secondLine != null && (
+              <span className={styles.secondLine}>{marked(secondLine)}</span>
+            )}
           </span>
         </span>
+
+        {(trailing != null || done !== undefined) && (
+          <span className={styles.trailing}>
+            {trailing}
+            {done !== undefined && (
+              <span className={clsx(styles.doneMark, done && styles.doneMarkOn)} data-done={done} aria-hidden={done ? undefined : true}>
+                <IconBase icon={iconCheckStraight} size={16} strokeWidth={2} />
+                {done && <span className={styles.srOnly}>{t('common.done')}</span>}
+              </span>
+            )}
+          </span>
+        )}
 
         {showShortcut && spacing && (
           <KbdKey className={styles.kbd ?? ''} {...(shortcutArrow ? { arrow: shortcutArrow } : {})} aria-hidden="true">
@@ -254,35 +413,40 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
         {showShortcut && !spacing && (
           <span className={styles.shortcuts} aria-hidden="true">
             {shortcuts.map((key, i) => (
-              <span key={i} className={styles.shortcutKey}>
+              <KbdKey key={i} className={styles.shortcutKey}>
                 {key}
-              </span>
+              </KbdKey>
             ))}
           </span>
         )}
 
         {showBadge && badgeChip}
 
-        {showArrow &&
+        {arrowOn &&
           (swapArrow != null ? (
             <span className={styles.arrow} aria-hidden="true">
               {swapArrow}
             </span>
           ) : (
-            <span className={styles.arrow} aria-hidden="true">
-              {ChevronRight}
+            <span className={clsx(styles.arrow, flyout && styles.flyoutArrow, boldChevron && styles.boldArrow)} aria-hidden="true">
+              {boldChevron ? ChevronBold : ChevronRight}
             </span>
           ))}
 
         {showInfo && <span className={styles.infoSpacer} aria-hidden="true" />}
 
-        {showCheckbox &&
+        {isChoice && (
+          <span className={clsx(styles.selectCheck, checked && styles.selectCheckOn)} aria-hidden="true">
+            <IconBase icon={iconCheckStraight} size={16} strokeWidth={2} />
+          </span>
+        )}
+
+        {showCheckbox && !isChoice &&
           (swapCheckbox != null ? (
             <span className={styles.swapSlot}>{swapCheckbox}</span>
           ) : (
             <span className={clsx(styles.checkbox, checked && styles.checkboxChecked)} aria-hidden="true">
-              <span className={styles.checkboxBox} />
-              {checked && <IconBase icon={iconCheckStraight} size={12} strokeWidth={2.5} className={styles.checkboxTick} />}
+              {checked && <IconBase icon={iconCheckStraight} size={16} strokeWidth={2} className={styles.checkboxTick} />}
             </span>
           ))}
       </Row>
@@ -295,10 +459,9 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
         role="none"
         className={clsx(
           styles.infoWrap,
-          typeClass[type],
           isDescription && styles.description,
           spacing && spacingClass[spacing],
-          !showCheckbox && styles.infoNoCheckbox,
+          (!showCheckbox || isChoice) && styles.infoNoCheckbox,
           disabled && styles.infoDisabled,
         )}
       >

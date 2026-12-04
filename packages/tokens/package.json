@@ -1,7 +1,7 @@
 {
   "name": "@orvain/tokens",
-  "version": "0.1.3",
-  "description": "Orvain Design System — design tokens (CSS custom properties, JS/TS, SCSS)",
+  "version": "1.0.0",
+  "description": "Orvain UI: the React and Vue design system your AI coding tools can read. Design tokens as CSS variables, JS/TS and SCSS.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -55,15 +55,14 @@
     "url": "git+https://github.com/Ozzy-UI/Orvain-UI.git",
     "directory": "packages/tokens"
   },
-  "homepage": "https://github.com/Ozzy-UI/Orvain-UI/tree/main/packages/tokens#readme",
-  "bugs": {
-    "url": "https://github.com/Ozzy-UI/Orvain-UI/issues"
-  },
+  "bugs": "https://github.com/Ozzy-UI/Orvain-UI/issues",
+  "homepage": "https://orvain.dev",
   "keywords": [
     "design-system",
     "design-tokens",
     "css-variables",
     "style-dictionary",
-    "theming"
+    "theming",
+    "orvain"
   ]
 }

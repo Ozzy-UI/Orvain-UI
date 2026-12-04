@@ -42,8 +42,7 @@
       "content": { "value": "{color.content.purple}", "type": "color", "description": "Purple label on the purple tint: Figma #9b49dd (3.91:1) darkened to content.purple #913dd1 (4.52:1). Dark: Purple/400 #c4a9da (#9b49dd is 4.2:1 on #070707)." }
     },
     "yellow": {
-      "surface": { "value": "{color.primitive.yellow.50}",  "type": "color", "description": "Timeline yellow tone tint (#fefae7). Dark: Yellow/600 at 12%." },
-      "content": { "value": "{color.primitive.yellow.600}", "type": "color", "description": "Timeline yellow tone glyph (#fdda2a, as drawn). Same in dark (13:1 on #070707)." }
+      "surface": { "value": "{color.primitive.yellow.50}",  "type": "color", "description": "Timeline yellow tone tint (#fefae7). Dark: Yellow/600 at 12%." }
     }
   }
 }

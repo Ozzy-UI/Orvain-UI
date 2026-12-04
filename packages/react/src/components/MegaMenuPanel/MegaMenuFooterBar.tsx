@@ -1,9 +1,10 @@
 import { forwardRef, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
 import { iconLink } from '@orvain/icons';
-import { SkeuomorphicButton } from '../SkeuomorphicButton';
+import { FlatButton } from '../FlatButton';
 import { IconBase } from '../Icon/IconBase';
 import { MegaMenuCtaLink, type MegaMenuCtaLinkItem } from './MegaMenuCtaLink';
+import type { MegaMenuSize } from '../MegaMenuLink';
 import styles from '@orvain/styles/components/MegaMenuPanel/MegaMenuPanel.module.css';
 
 
@@ -16,6 +17,12 @@ export interface MegaMenuFooterBarAction {
 }
 
 export interface MegaMenuFooterBarProps extends HTMLAttributes<HTMLDivElement> {
+  /**
+   * `sm` (compact): the navbar panels' footer, a hairline strip 16px in from the
+   * panel edges with quiet links (pass them as children: FlatButtons, keys).
+   * Defaults to `lg`.
+   */
+  size?: MegaMenuSize;
   /** Rounded box inside the panel padding (grid panels) instead of a full-bleed strip. */
   inset?: boolean;
   /** Bold label ("Want the tour?"). */
@@ -36,13 +43,14 @@ const leadIcon = <IconBase icon={iconLink} size={28} strokeWidth={0.86} />;
 /**
  * MegaMenuFooterBar — the grey strip at the bottom of a mega-menu panel: a label
  * over a muted line with links at the end, or (inset) an outline button and a
- * solid one, both the bar's 40px Skeuomorphic pills.
+ * solid one, both the bar's 40px Skeuomorphic pills. Children follow them.
  */
 export const MegaMenuFooterBar = forwardRef<HTMLDivElement, MegaMenuFooterBarProps>(
-  ({ inset = false, label, text, leadingAction, links, action, className, ...rest }, ref) => (
-    <div ref={ref} className={clsx(styles.footer, inset && styles.footerInset, className)} {...rest}>
+  ({ size = 'lg', inset = false, label, text, leadingAction, links, action, className, children, ...rest }, ref) => (
+    <div ref={ref} className={clsx(styles.footer, inset && styles.footerInset, size === 'sm' && styles.footerCompact, className)} {...rest}>
       {leadingAction && (
-        <SkeuomorphicButton
+        <FlatButton
+          depth="raised"
           variant="secondary"
           intent="neutral"
           label={leadingAction.label}
@@ -61,7 +69,8 @@ export const MegaMenuFooterBar = forwardRef<HTMLDivElement, MegaMenuFooterBarPro
       )}
       {links && links.length > 0 && <MegaMenuCtaLink links={links} />}
       {action && (
-        <SkeuomorphicButton
+        <FlatButton
+          depth="raised"
           variant="primary"
           intent={action.tone === 'neutral' ? 'neutral' : 'brand'}
           label={action.label}
@@ -71,6 +80,7 @@ export const MegaMenuFooterBar = forwardRef<HTMLDivElement, MegaMenuFooterBarPro
           className={styles.button}
         />
       )}
+      {children}
     </div>
   ),
 );

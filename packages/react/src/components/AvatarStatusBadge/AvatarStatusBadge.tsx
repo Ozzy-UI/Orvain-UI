@@ -1,5 +1,7 @@
 import { forwardRef, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { iconCheck, iconCloseSmall, iconInfo, iconPlus, iconStarRounded, type IconDefinition } from '@orvain/icons';
+import { IconBase } from '../Icon/IconBase';
 import styles from '@orvain/styles/components/AvatarStatusBadge/AvatarStatusBadge.module.css';
 
 export type AvatarStatusBadgeType =
@@ -32,29 +34,29 @@ export interface AvatarStatusBadgeProps
 }
 
 const DOT_FILL: Record<'online' | 'offline' | 'busy' | 'away' | 'notifications', string> = {
-  online:        '#2ed714',
-  offline:       '#cbcbcb',
-  busy:          '#ec0d33',
-  away:          '#ff9000',
-  notifications: '#ec0d33',
+  online:        'var(--orvain-color-success-surface-base)',
+  offline:       'var(--orvain-color-content-faint)',
+  busy:          'var(--orvain-color-error-surface-base)',
+  away:          'var(--orvain-color-warning-surface-base)',
+  notifications: 'var(--orvain-color-error-surface-base)',
 };
 
 const DISC_FILL: Record<'badge' | 'info' | 'rating' | 'add' | 'buttonFunction' | 'remove', string> = {
-  badge:          '#3582ff',
-  info:           '#005cf8',
-  rating:         '#2ed714',
-  add:            '#4c4c4c',
-  buttonFunction: '#f2f2f2',
-  remove:         '#ec0d33',
+  badge:          'var(--orvain-color-brand-surface-default)',
+  info:           'var(--orvain-color-brand-content-default)',
+  rating:         'var(--orvain-color-success-surface-base)',
+  add:            'var(--orvain-color-surface-strong)',
+  buttonFunction: 'var(--orvain-color-surface-glyph-empty)',
+  remove:         'var(--orvain-color-error-surface-base)',
 };
 
 const DISC_INK: Record<'badge' | 'info' | 'rating' | 'add' | 'buttonFunction' | 'remove', string> = {
-  badge:          '#ffffff',
-  info:           '#ffffff',
-  rating:         '#ffffff',
-  add:            '#ffffff',
-  buttonFunction: '#6d6d6d',
-  remove:         '#ffffff',
+  badge:          'var(--orvain-color-brand-content-on-solid)',
+  info:           'var(--orvain-color-content-on-solid)',
+  rating:         'var(--orvain-color-content-on-dark)',
+  add:            'var(--orvain-color-content-on-solid)',
+  buttonFunction: 'var(--orvain-color-content-secondary)',
+  remove:         'var(--orvain-color-content-on-dark)',
 };
 
 // Verified rosette — exact Figma export (file blWtGvjhWTPe85F0nU14TE, node 4900:13602,
@@ -81,69 +83,26 @@ export const STATUS_LABEL: Record<AvatarStatusBadgeType, string> = {
   remove:         'Remove',
 };
 
-function CheckGlyph({ stroke }: { stroke: string }) {
-  // Figma "Icons/check" in the 32px badge frame, 0.8 stroke. `vectorEffect`
-  // keeps the stroke at 0.8 CSS px even when this SVG is scaled down in an
-  // avatar's badge frame (see Avatar).
+/** A library icon set in the middle of the 32px badge frame. The frame is twice
+ *  the size of the glyphs drawn in it, so a 12px icon with the `medium` (1.6)
+ *  stroke draws the 0.8px line of the badge set. */
+function Glyph({ icon, ink, size = 12, strokeWidth = 1.6, hairline = false }: {
+  icon: IconDefinition;
+  ink: string;
+  size?: number;
+  strokeWidth?: number;
+  hairline?: boolean;
+}) {
+  const at = 16 - size / 2;
   return (
-    <path
-      d="M12.5 16.6 L15.125 19 L19.5 13"
-      stroke={stroke}
-      strokeWidth={0.8}
-      vectorEffect="non-scaling-stroke"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    />
-  );
-}
-
-function InfoGlyph({ stroke }: { stroke: string }) {
-  // Outlined info-circle: Ø9 ring (0.8 stroke) with a dotted "i" inside.
-  return (
-    <g stroke={stroke} strokeWidth={0.8} strokeLinecap="round" strokeLinejoin="round" fill="none">
-      <path d="M16 15.5V18.25M16 15.5H16.25M16 15.5H15.75M16 18.25H15.75M16 18.25H16.25" />
-      <circle cx={16} cy={16} r={4.5} />
-      <path d="M16.0625 14H16M16.125 14C16.125 14.069 16.069 14.125 16 14.125C15.931 14.125 15.875 14.069 15.875 14C15.875 13.931 15.931 13.875 16 13.875C16.069 13.875 16.125 13.931 16.125 14Z" />
-    </g>
-  );
-}
-
-function StarGlyph({ stroke }: { stroke: string }) {
-  // Outlined, rounded 5-point star (~9.6×9.1px).
-  return (
-    <path
-      fill="none"
-      stroke={stroke}
-      strokeWidth={0.8}
-      strokeLinejoin="round"
-      d="M15.4908 11.8799C15.6376 11.3734 16.3624 11.3734 16.5092 11.8799L17.1936 14.2418C17.2607 14.4732 17.4781 14.6297 17.7211 14.6214L20.2008 14.5362C20.7326 14.5179 20.9565 15.2005 20.5154 15.4953L18.4588 16.8698C18.2573 17.0045 18.1742 17.2578 18.2573 17.484L19.1054 19.7933C19.2873 20.2885 18.7009 20.7104 18.2816 20.3861L16.326 18.8737C16.1344 18.7255 15.8656 18.7255 15.674 18.8737L13.7185 20.3861C13.2991 20.7104 12.7127 20.2885 12.8946 19.7933L13.7427 17.484C13.8258 17.2578 13.7427 17.0045 13.5412 16.8698L11.4846 15.4953C11.0435 15.2005 11.2675 14.5179 11.7992 14.5362L14.2789 14.6214C14.5218 14.6297 14.7394 14.4732 14.8064 14.2418L15.4908 11.8799Z"
-    />
-  );
-}
-
-function PlusGlyph({ stroke }: { stroke: string }) {
-  // 6px arms centred on (16,16) — used by add + buttonFunction.
-  return (
-    <path
-      d="M16 13V19M19 16H13"
-      stroke={stroke}
-      strokeWidth={0.8}
-      strokeLinecap="round"
-      fill="none"
-    />
-  );
-}
-
-function CrossGlyph({ stroke }: { stroke: string }) {
-  // 4.5px arms — used by remove.
-  return (
-    <path
-      d="M18.25 13.75L13.75 18.25M18.25 18.25L13.75 13.75"
-      stroke={stroke}
-      strokeWidth={0.8}
-      strokeLinecap="round"
-      fill="none"
+    <IconBase
+      className={hairline ? styles.hairline : undefined}
+      icon={icon}
+      x={at}
+      y={at}
+      size={size}
+      color={ink}
+      strokeWidth={strokeWidth}
     />
   );
 }
@@ -151,17 +110,19 @@ function CrossGlyph({ stroke }: { stroke: string }) {
 function renderInnerIcon(type: AvatarStatusBadgeType): ReactNode {
   switch (type) {
     case 'badge':
-      return <CheckGlyph stroke={DISC_INK.badge} />;
+      // `hairline` keeps the check at 0.8 CSS px even when the badge is scaled
+      // down in an avatar's badge frame (see Avatar).
+      return <Glyph icon={iconCheck} ink={DISC_INK.badge} strokeWidth={0.8} hairline />;
     case 'info':
-      return <InfoGlyph stroke={DISC_INK.info} />;
+      return <Glyph icon={iconInfo} ink={DISC_INK.info} />;
     case 'rating':
-      return <StarGlyph stroke={DISC_INK.rating} />;
+      return <Glyph icon={iconStarRounded} ink={DISC_INK.rating} />;
     case 'add':
-      return <PlusGlyph stroke={DISC_INK.add} />;
+      return <Glyph icon={iconPlus} ink={DISC_INK.add} size={10} strokeWidth={1.9} />;
     case 'buttonFunction':
-      return <PlusGlyph stroke={DISC_INK.buttonFunction} />;
+      return <Glyph icon={iconPlus} ink={DISC_INK.buttonFunction} size={10} strokeWidth={1.9} />;
     case 'remove':
-      return <CrossGlyph stroke={DISC_INK.remove} />;
+      return <Glyph icon={iconCloseSmall} ink={DISC_INK.remove} />;
     default:
       return null;
   }

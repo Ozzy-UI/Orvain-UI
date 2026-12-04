@@ -25,23 +25,23 @@
   /* Defaults — Default state, Pill=No, Border=No */
   --pr-bg:                  var(--orvain-color-surface-light);          /* periodRange.color.bgDefault — Neutrals/Surface/Clear */
   --pr-text:                var(--orvain-color-content-secondary);          /* periodRange.color.textDefault — Neutrals/Content/Secondary */
-  --pr-border-width:        0px;
+  --pr-border-width:        calc(var(--orvain-border-width-hair) * 1px);   /* always present (transparent when off), so toggling `border` never shifts the label */
   --pr-border-color:        transparent;
   --pr-border-bottom-width: var(--pr-border-width);
-  --pr-radius:              8px;              /* periodRange.geometry.radius — Figma --xs-8 */
-  --pr-pad-inline-start:    12px;             /* periodRange.geometry.paddingInlineStart — Figma --sm */
-  --pr-pad-inline-end:      8px;              /* periodRange.geometry.paddingInlineEnd — Figma --xs */
-  --pr-pad-block-start:     8px;              /* periodRange.geometry.paddingBlock — Figma --xs */
-  --pr-pad-block-end:       8px;              /* periodRange.geometry.paddingBlock — Figma --xs */
+  --pr-radius:              calc(var(--orvain-border-radius-md) * 1px);              /* periodRange.geometry.radius — Figma --xs-8 */
+  --pr-pad-inline-start:    calc(var(--orvain-global-spacing-3) * 1px);             /* periodRange.geometry.paddingInlineStart — Figma --sm */
+  --pr-pad-inline-end:      calc(var(--orvain-global-spacing-2) * 1px);              /* periodRange.geometry.paddingInlineEnd — Figma --xs */
+  --pr-pad-block-start:     calc(var(--orvain-global-spacing-2) * 1px);              /* periodRange.geometry.paddingBlock — Figma --xs */
+  --pr-pad-block-end:       calc(var(--orvain-global-spacing-2) * 1px);              /* periodRange.geometry.paddingBlock — Figma --xs */
   --pr-shadow:              0 0 transparent;        /* transparent no-op (not `none`: it is appended to the focus-ring list, where `none` would invalidate the whole box-shadow) */
 
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 8px;                                    /* periodRange.geometry.gap — Figma --xs */
-  width: 168px;                                /* periodRange.geometry.width */
-  height: 36px;                                /* periodRange.geometry.height */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                    /* periodRange.geometry.gap — Figma --xs */
+  width: calc(var(--orvain-global-spacing-10) * 4.2 * 1px);                 /* 168 */
+  height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);  /* 36 */
 
   padding-block-start: var(--pr-pad-block-start);
   padding-block-end:   var(--pr-pad-block-end);
@@ -55,12 +55,11 @@
   box-shadow:           var(--pr-shadow);
 
   margin: 0;
-  font-family: 'Inter', system-ui, sans-serif; /* periodRange.typography.fontFamily */
-  font-size: 14px;                              /* periodRange.typography.fontSize */
-  font-weight: 500;                             /* periodRange.typography.fontWeight */
-  line-height: 20px;                            /* periodRange.typography.lineHeight */
-  letter-spacing: -0.084px;                     /* periodRange.typography.letterSpacing */
-  text-align: left;
+  font-family: var(--orvain-typography-font-family-primary); /* periodRange.typography.fontFamily */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* periodRange.typography.fontSize */
+  font-weight: var(--orvain-typography-font-weight-medium);                             /* periodRange.typography.fontWeight */
+  line-height: var(--orvain-typography-line-height-ratio140);                            /* periodRange.typography.lineHeight */
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -76,18 +75,10 @@
 .root:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),                          /* focus inner gap — Neutrals/Surface/Clear */
-    0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707), /* neutral button ring */
+    var(--orvain-shadow-focus),
     var(--pr-shadow);                           /* preserve any variant shadow (additive) */
 }
 
-/* The brand-active states show brand colours, so they keep the brand ring. */
-.root:is(.stateActiveBrand, .stateActiveBrandBorder):focus-visible {
-  box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),
-    0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8),                          /* periodRange.color.focusRing — Brand/Secondary/Focused */
-    var(--pr-shadow);
-}
 
 .root:disabled {
   cursor: not-allowed;
@@ -112,8 +103,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 16px;                                  /* periodRange.geometry.iconSize */
-  height: 16px;                                 /* periodRange.geometry.iconSize */
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
 }
 
 .iconSlot > svg,
@@ -125,29 +116,82 @@
 
 /* ── Pill axis ──────────────────────────────────────────────── */
 .pill {
-  --pr-radius:           256px;                 /* periodRange.geometry.radiusPill — Figma --pill */
-  --pr-pad-inline-start: 16px;                  /* periodRange.geometry.paddingInlineStartPill — Figma --md */
+  --pr-radius:           calc(var(--orvain-border-radius-full) * 1px);                 /* periodRange.geometry.radiusPill — Figma --pill */
+  --pr-pad-inline-start: calc(var(--orvain-global-spacing-4) * 1px);                  /* periodRange.geometry.paddingInlineStartPill — Figma --md */
 }
 
 /* ── Border axis ────────────────────────────────────────────── */
 .bordered {
-  --pr-border-width: 1px;                       /* periodRange.geometry.borderWidth */
   --pr-border-color: var(--orvain-color-border-subtle);                   /* periodRange.color.borderDefault — Neutrals/Border/Subtle */
 }
 
-/* ── Active (neutral toggled-on) ────────────────────────────── */
+/* ── Size, width, alignment, plain rest fill ────────────────── */
+.sizeLg {
+  height: calc(var(--orvain-global-spacing-10) * 1px);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.alignCenter {
+  --pr-pad-inline-start: calc(var(--orvain-global-spacing-2) * 1px);
+  --pr-pad-inline-end:   calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.alignCenter .label {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.plain {
+  --pr-bg: transparent;
+}
+
+/* ── Two lines (label over a quieter description) ───────────── */
+.twoLine {
+  --pr-text: var(--orvain-color-content-primary);
+  --pr-pad-inline-end: calc(var(--orvain-global-spacing-3) * 1px);
+  height: auto;
+  min-height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+}
+
+.text {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.twoLine .label {
+  flex: none;
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  font-variant-numeric: tabular-nums;
+  color: var(--pr-description, var(--orvain-color-content-muted-on-fill));
+}
+
+/* ── Active (toggled-on): a brand tint + brand text, distinct from the grey hover ── */
 .stateActive {
-  --pr-bg:   var(--orvain-color-surface-disabled);                           /* periodRange.color.bgActive — Neutrals/Surface/Disabled */
-  --pr-text: var(--orvain-color-content-primary);                           /* periodRange.color.textActive — Neutrals/Content/Primary */
+  --pr-bg:   var(--orvain-color-brand-surface-clear);
+  --pr-text: var(--orvain-color-brand-content-default);
 }
 
 .stateActive.bordered {
-  --pr-border-color: var(--orvain-color-border-default);                   /* periodRange.color.borderActive — Neutrals/Border/Default */
+  --pr-border-color: var(--orvain-color-brand-border-soft);
 }
 
 /* ── Active-Brand (Border=No is a clear tint; Border=Yes is filled) ── */
 .stateActiveBrand {
-  --pr-bg:   var(--orvain-color-brand-surface-clear, #ebf2ff); /* periodRange.color.bgActiveBrandClear — Figma Brand/Surface/Clear #EBF2FF */
+  --pr-bg:   var(--orvain-color-brand-surface-clear); /* periodRange.color.bgActiveBrandClear — Figma Brand/Surface/Clear #EBF2FF */
   --pr-text: var(--orvain-color-brand-content-default);                           /* periodRange.color.textActiveBrand — Brand/Content/Default */
 }
 
@@ -158,34 +202,39 @@
 }
 
 .stateActiveBrand.bordered.pill {
-  --pr-shadow: 0px 1px 1px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 3%, transparent); /* periodRange.effect.shadowActiveBrandPillFill (Figma: only this node) */
+  --pr-shadow: var(--orvain-shadow-hairline); /* periodRange.effect.shadowActiveBrandPillFill (Figma: only this node) */
 }
 
-/* ── Active-Brand-Border (gradient surface, optional 1.5px bottom) ─── */
+/* ── Active-Brand-Border (gradient surface, optional bottom bar) ─── */
 .stateActiveBrandBorder {
-  --pr-bg:               linear-gradient(to bottom, var(--orvain-color-surface-light) 0%, var(--orvain-color-brand-surface-clear, #ebf2ff) 100%);
+  --pr-bg:               linear-gradient(to bottom, var(--orvain-color-surface-light) 0%, var(--orvain-color-brand-surface-clear) 100%);
                                                 /* periodRange.color.bgBrandBorderGradientFrom → bgBrandBorderGradientTo */
   --pr-text:             var(--orvain-color-brand-content-default);               /* periodRange.color.textActiveBrand — Brand/Content/Default */
-  --pr-pad-inline-start: 12px;                  /* Figma override: Active-Brand-Border keeps --sm even for Pill=Yes */
+  --pr-pad-inline-start: calc(var(--orvain-global-spacing-3) * 1px);                  /* Figma override: Active-Brand-Border keeps --sm even for Pill=Yes */
 }
 
 .stateActiveBrandBorder.bordered {
-  /* Figma strokes only the bottom edge here (1.5px, inside the box): no
-     side/top border. Drawn as an inset shadow so the 1.5px isn't snapped to
-     1px and the 168×36 box and 12px start padding stay as in Figma. */
-  --pr-border-width:        0px;
-  --pr-shadow:              inset 0 -1.5px 0 var(--orvain-color-brand-content-default); /* periodRange.geometry.borderWidthBrandBorderBottom · Brand/Border/Default */
-  --pr-pad-block-end:       9.5px;              /* periodRange.geometry.paddingBlockEndBrandBorder */
+  /* Only the bottom edge is stroked: no side/top border (the hairline stays
+     transparent so the box never moves). Drawn as an inset bar of the md
+     border width. */
+  --pr-border-color:        transparent;
+  --pr-shadow:              inset 0 calc(var(--orvain-border-width-md) * -1px) 0 var(--orvain-color-brand-content-default);
 }
 
 .stateActiveBrandBorder.pill {
-  --pr-radius: 999px;                           /* periodRange.geometry.radiusBrandBorderPill — Figma --full */
+  --pr-radius: calc(var(--orvain-border-radius-full) * 1px);                           /* periodRange.geometry.radiusBrandBorderPill — Figma --full */
 }
 
 /* ── Hover (pointer OR forced) — only on Default state ──────── */
 .root:hover:not(:disabled):not(.stateActive):not(.stateActiveBrand):not(.stateActiveBrandBorder):not(.stateDisabled),
 .stateHover:not(:disabled) {
-  --pr-bg: var(--orvain-color-surface-disabled);                             /* periodRange.color.bgHover — Neutrals/Surface/Disabled */
+  --pr-bg: var(--orvain-color-surface-softer);                               /* Neutrals/Surface/Softer */
+}
+
+/* The picked brand looks colour the second line with the label. */
+.stateActiveBrand,
+.stateActiveBrandBorder {
+  --pr-description: currentColor;
 }
 
 /* ── Disabled (flat tokens, no opacity fallback) — placed LAST so it wins by source order ── */
@@ -195,4 +244,10 @@
   --pr-text:         var(--orvain-color-content-disabled);                   /* periodRange.color.textDisabled — Neutrals/Content/Disabled */
   --pr-border-color: var(--orvain-color-border-disabled);                   /* periodRange.color.borderDisabled — Neutrals/Border/Disabled */
   --pr-shadow:       0 0 transparent;
+  --pr-description:  currentColor;
+}
+
+/* ── Taken (was on offer, no longer free): struck through ───── */
+.taken .label {
+  text-decoration: line-through;
 }

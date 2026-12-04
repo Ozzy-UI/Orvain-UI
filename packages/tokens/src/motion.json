@@ -10,6 +10,7 @@
       "base": { "value": "220ms", "type": "other", "description": "Default for state changes that move or resize: toggles, checks, chevrons, indicators, tooltips. Same as motion.ui.duration." },
       "slow": { "value": "320ms", "type": "other", "description": "Larger surfaces entering: popovers, menus, dropdowns, accordion bodies, toasts." },
       "slower": { "value": "420ms", "type": "other", "description": "Big surfaces: modals, drawers, sheets, page-level panels." },
+      "slowest": { "value": "600ms", "type": "other", "description": "The longest one-off transition: big reveals and progress fills that should read as calm." },
       "exit": { "value": "160ms", "type": "other", "description": "Anything leaving the screen; exits are quicker than entrances." }
     },
     "easing": {
@@ -28,6 +29,9 @@
     },
     "exit": {
       "scale": { "value": "0.8", "type": "other", "description": "Scale a removed item (a tag dismissed with its ×) shrinks to while it fades out." }
+    },
+    "spin": {
+      "duration": { "value": "900ms", "type": "other", "description": "One turn of every spinner (Spinner ring, arc and icon) and one beat of the typing dots. Spinners hold still under reduced motion." }
     },
     "shimmer": {
       "duration": { "value": "1600ms", "type": "other", "description": "One sweep of the skeleton loading shimmer; slow so it reads as calm." }

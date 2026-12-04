@@ -5,34 +5,35 @@
                    error    — 20px glyph #2A2A2A, text #EC0D33
                    disabled — 20px glyph #2A2A2A, text + info #CBCBCB
                    success  — code-only (Input): glyph + text #229A14
+                   warning  — code-only (Caps Lock): warning glyph + text in warning content
    The glyph colours are what Figma renders (4991:29512 / 4991:29517
    export Neutrals/Content/Primary #2A2A2A, not red / grey).
    States only override custom properties on .root.
    ============================================================ */
 
 .root {
-  --hint-text:      var(--orvain-color-content-secondary, #6d6d6d); /* Neutrals/Content/Secondary */
-  --hint-info:      var(--orvain-color-content-secondary, #6d6d6d); /* Neutrals/Content/Secondary */
+  --hint-text:      var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  --hint-info:      var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
   --hint-icon:      var(--orvain-color-content-subtle); /* Neutrals/Content/Muted */
   --hint-icon-size: 16px;    /* Icons/info-circle — State=Default */
 
   display: flex;
   align-items: center;
-  gap: 6px; /* TextField/Content Spacing-Footer */
+  gap: var(--orvain-text-field-space-hint-gap); /* TextField/Content Spacing-Footer */
   min-width: 0;
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif); /* TypeScale/Footnote/Font */
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Footnote/Font */
 }
 
 .error {
   --hint-text:      var(--orvain-color-error-content-default); /* Error/Content/Default, darkened for 4.5:1 */
-  --hint-icon:      var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary — Figma 4991:29512 */
+  --hint-icon:      var(--orvain-color-content-primary); /* Neutrals/Content/Primary — Figma 4991:29512 */
   --hint-icon-size: 20px;    /* Icons/info-circle — State=Error */
 }
 
 .disabled {
-  --hint-text:      var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
-  --hint-info:      var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
-  --hint-icon:      var(--orvain-color-content-primary, #2a2a2a);  /* Neutrals/Content/Primary — Figma 4991:29517 */
+  --hint-text:      var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+  --hint-info:      var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
+  --hint-icon:      var(--orvain-color-content-primary);  /* Neutrals/Content/Primary — Figma 4991:29517 */
   --hint-icon-size: 20px;    /* Icons/info-circle — State=Disabled */
 }
 
@@ -40,6 +41,11 @@
 .success {
   --hint-text: var(--orvain-color-success-content-default); /* Success/Content/Default, darkened for 4.5:1 */
   --hint-icon: var(--orvain-color-success-border-focused); /* Success/Content/Default */
+}
+
+.warning {
+  --hint-text: var(--orvain-color-warning-content-default); /* Warning/Content/Default */
+  --hint-icon: var(--orvain-color-warning-content-default); /* Warning/Content/Default */
 }
 
 .icon {
@@ -59,9 +65,9 @@
 .text,
 .info {
   margin: 0;
-  font-size: 12px;   /* TypeScale/Footnote/Size */
-  font-weight: 500;  /* TypeScale/Footnote/Weight Medium */
-  line-height: 1.5;  /* Help Text/Footnote */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);   /* TypeScale/Footnote/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);  /* TypeScale/Footnote/Weight Medium */
+  line-height: var(--orvain-typography-line-height-normal);  /* Help Text/Footnote */
   letter-spacing: 0; /* Help Text/Footnote */
   -webkit-font-feature-settings: 'calt' 0, 'liga' 0;
           font-feature-settings: 'calt' 0, 'liga' 0;
@@ -79,8 +85,29 @@
 
 /* Right-aligned info text keeps its width and takes the remaining space. */
 .info {
-  flex: 1 0 auto;
-  text-align: right;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  min-width: 0;
+  max-width: 50%;
+  text-align: end;
   color: var(--hint-info);
+  overflow-wrap: anywhere;
+}
+
+/* Counter (code only): "212 / 280" in the info slot. Amber from 90% of the limit,
+   red past it; hidden (but keeping its place) until `countFrom` of the limit. */
+.count {
+  max-width: none;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition:
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.countWarn { --hint-info: var(--orvain-color-warning-content-default); }
+.countOver { --hint-info: var(--orvain-color-error-content-default); }
+.countHidden { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .count { transition: none; }
 }

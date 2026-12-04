@@ -1,319 +1,2760 @@
 {
   "$description": "Dark theme overrides, compiled by build.mjs into the opt-in [data-theme=\"dark\"] block and the [data-theme=\"system\"] block inside @media (prefers-color-scheme: dark) of dist/tokens.css. Keys are token paths from src/*.json. `value` is a literal or a {token.path} reference (emitted as var(--orvain-…)). `source`: \"figma\" = the value Figma's Dark mode of the Neutrals collection gives (read with get_variable_defs on CodeSnippet Theme=Dark 7489:55174 / 7489:55234); \"choice\" = derived here, Figma has no Dark value for it (Choice made (review)). Only list tokens whose dark value differs from light. Primitives (color.primitive.*, color.neutral.*, color.brand.primary.*, color.<status>.100) never change: components must not use them for colour.",
   "tokens": {
-    "color.surface.light":   { "value": "#070707", "source": "figma", "figma": "Neutrals/Surface/Clear" },
-    "color.surface.default": { "value": "#121212", "source": "choice", "figma": "Neutrals/Surface/Default", "note": "Read-only field fill: one step above the page." },
-    "color.surface.subtle":  { "value": "#1f1f1f", "source": "choice", "figma": "Neutrals/Surface/Subtle", "note": "Neutral fill / chip / hover surface. Muted text #a3a3a3 6.53:1, border.default 3.19:1 on it." },
-    "color.surface.disabled":{ "value": "#1f1f1f", "source": "choice", "figma": "Neutrals/Surface/Disabled" },
-    "color.surface.muted":   { "value": "#1f1f1f", "source": "choice", "figma": "(code-only, #f1f3f5)" },
-    "color.surface.dark":    { "value": "#fcfcfc", "source": "figma", "figma": "Neutrals/Surface/Dark", "note": "Inverts: the 'dark' neutral fill becomes the light one." },
-    "color.surface.inverse": { "value": "#fcfcfc", "source": "choice", "figma": "Neutrals/Surface/Inverse", "note": "Inverse surfaces (tooltips, inverse buttons) invert with the page, like Surface/Dark does in Figma. Components with an explicit theme=\"dark\" prop should keep their own fixed dark values." },
-
-    "color.content.primary":   { "value": "#fcfcfc", "source": "figma", "figma": "Neutrals/Content/Primary" },
-    "color.content.secondary": { "value": "#e1e1e1", "source": "figma", "figma": "Neutrals/Content/Secondary" },
-    "color.content.muted":     { "value": "#a3a3a3", "source": "choice", "figma": "Neutrals/Content/Muted", "note": "≥4.5:1 on every dark surface up to #2a2a2a (7.99 on #070707, 5.69 on #2a2a2a)." },
-    "color.content.disabled":  { "value": "#6d6d6d", "source": "figma", "figma": "Neutrals/Content/Disabled" },
-    "color.content.mutedOnFill": { "value": "{color.content.muted}", "source": "choice", "figma": "Neutrals/Content/Muted", "note": "Dark fills are dark, so content.muted (#a3a3a3, 6.53:1 on #1f1f1f) already passes." },
-    "color.content.secondaryOnFill": { "value": "{color.content.secondary}", "source": "choice", "figma": "Neutrals/Content/Secondary" },
-    "color.content.outsideMonth": { "value": "{color.content.disabled}", "source": "choice", "figma": "(code-only, out-of-month day numbers)", "note": "Same 3:1 rule as light: the dark disabled grey #6d6d6d already clears it (3.70:1 on the outside stripes #0f0f0f, 3.89:1 on #070707) and stays well below in-month days (#e1e1e1)." },
-    "color.content.onSolid":   { "value": "#070707", "source": "figma", "figma": "Neutrals/Content/On-solid", "note": "Text on Surface/Dark (which is light in dark mode). NOT for text on brand/status fills: use brand.content.onSolid (#fff stays) there; #070707 on #005cf8 is only 3.73:1." },
-    "color.content.inverted":  { "value": "#070707", "source": "choice", "figma": "(code-only, #ffffff)", "note": "Text on inverse surfaces, which are light in dark mode." },
-    "color.content.inverse":   { "value": "#fcfcfc", "source": "choice", "figma": "Neutrals/Content/Inverse" },
-
-    "color.border.default":  { "value": "#6d6d6d", "source": "figma", "figma": "Neutrals/Border/Default", "note": "3.89:1 on #070707, 3.19:1 on #1f1f1f." },
-    "color.border.soft":     { "value": "#8f8f8f", "source": "choice", "figma": "Neutrals/Border/Soft", "note": "Soft is stronger than Default in light (#cbcbcb vs #e1e1e1), kept one step stronger in dark." },
-    "color.border.subtle":   { "value": "#4c4c4c", "source": "figma", "figma": "Neutrals/Border/Subtle", "note": "Decorative divider (2.35:1), same role as #f2f2f2 in light." },
-    "color.border.strong":   { "value": "#ffffff", "source": "figma", "figma": "Neutrals/Border/Strong" },
-    "color.border.disabled": { "value": "#2a2a2a", "source": "choice", "figma": "Neutrals/Border/Disabled" },
-    "color.border.focused":  { "value": "rgba(252, 252, 252, 0.4)", "source": "choice", "figma": "Neutrals/Border/Focused", "note": "Neutral field-box ring: 3.67:1 on #070707, 3.00:1 on #1f1f1f." },
-
-    "color.overlay.heavy":   { "value": "rgba(0, 0, 0, 0.64)", "source": "choice", "figma": "Neutrals/Overlays/Heavy", "note": "Modal/drawer scrim (G2 keeps the 5px blur). Darker than light's 40% so the dialog still reads as raised over a dark page." },
-    "color.overlay.light":   { "value": "rgba(252, 252, 252, 0.06)", "source": "choice", "figma": "Neutrals/Overlays/Light" },
-    "color.overlay.lightX2": { "value": "rgba(252, 252, 252, 0.04)", "source": "choice", "figma": "Neutrals/Overlays/Light x2", "note": "Hover wash: same alpha, white instead of black." },
-    "color.overlay.lightX3": { "value": "rgba(252, 252, 252, 0.02)", "source": "choice", "figma": "Neutrals/Overlays/Light x3" },
-    "color.overlay.soft":    { "value": "rgba(252, 252, 252, 0.08)", "source": "figma", "figma": "Neutrals/Overlays/Soft", "note": "Figma Dark #fcfcfc14." },
-
-    "color.brand.surface.clear":   { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Brand/Surface/Clear", "note": "Primitives/Blue/600 at 16%: selected / tint surface. Brand text #629dff 6.42:1 on it over #070707." },
-    "color.brand.surface.subtle":  { "value": "rgba(53, 130, 255, 0.32)", "source": "choice", "figma": "Brand/Surface/Subtle", "note": "Blue/600 at 32%: brand hover tint. Brand text 4.97:1." },
-    "color.brand.border.focused":  { "value": "{color.primitive.blue.500}", "source": "choice", "figma": "Brand/Border/Focused", "note": "Dark focus ring: Primitives/Blue/500 #629dff, chosen over #1a6ef8 (4.44:1 on #070707 but only 3.16:1 on #2a2a2a). 7.47:1 on #070707, 5.32:1 on #2a2a2a, 4.35:1+ on the brand tints." },
-    "color.brand.content.default": { "value": "{color.brand.primary.350}", "source": "choice", "figma": "Brand/Content/Default", "note": "Blue/500 #629dff: brand text/links. #005cf8 is 3.73:1 on #070707 (fails 4.5)." },
-    "color.brand.content.onTint":  { "value": "{color.brand.content.default}", "source": "choice", "figma": "(code-only, brand text on brand tints)", "note": "Dark brand tints are translucent over a dark page, so brand.content.default (#629dff) already passes: 4.97:1 on brand.surface.subtle." },
-
-    "color.purple.surface.subtle":  { "value": "rgba(155, 73, 221, 0.24)", "source": "choice", "figma": "(website match, purple badge tint #eae7ed)", "note": "wm-foundation: Purple/600 at 24%, like the other dark status tints." },
-    "color.purple.surface.clear":   { "value": "rgba(155, 73, 221, 0.12)", "source": "choice", "figma": "(website match)", "note": "wm-foundation: Purple/600 at 12%." },
-    "color.purple.border.subtle":   { "value": "{color.primitive.purple.600}", "source": "choice", "figma": "(website match)", "note": "wm-foundation: stroke visible on the dark tints." },
-    "color.purple.content.default": { "value": "{color.primitive.purple.400}", "source": "choice", "figma": "(website match, #9b49dd)", "note": "wm-foundation: #c4a9da, 9.6:1 on #070707." },
-
-    "color.success.surface.subtle":  { "value": "rgba(46, 215, 20, 0.24)", "source": "choice", "figma": "Success/Surface/Subtle" },
-    "color.success.surface.clear":   { "value": "rgba(46, 215, 20, 0.12)", "source": "choice", "figma": "Success/Surface/Clear" },
-    "color.success.border.focused":  { "value": "{color.primitive.green.700}", "source": "choice", "figma": "Success/Border/Focused", "note": "#2ed714: 10.4:1 on #070707, 6.73:1 on the dark subtle tint." },
-    "color.success.content.default": { "value": "{color.primitive.green.600}", "source": "choice", "figma": "Success/Content/Default", "note": "#56ee3d: 13.1:1 on #070707, 8.50:1 on the subtle tint." },
-    "color.success.content.onTint": { "value": "{color.success.content.default}", "source": "choice", "figma": "(code-only, text on success tints)", "note": "Dark tints are dark, so the light content.default already passes there." },
-    "color.success.content.onPressed": { "value": "{color.success.content.onTint}", "source": "choice", "figma": "(code-only, text on the pressed secondary fill)", "note": "Dark pressed fills are dark, so the dark onTint (#56ee3d) already passes." },
-
-    "color.warning.surface.subtle":  { "value": "rgba(255, 144, 0, 0.24)", "source": "choice", "figma": "Warning/Surface/Subtle" },
-    "color.warning.surface.clear":   { "value": "rgba(255, 144, 0, 0.12)", "source": "choice", "figma": "Warning/Surface/Clear" },
-    "color.warning.border.focused":  { "value": "{color.primitive.orange.700}", "source": "choice", "figma": "Warning/Border/Focused", "note": "#ff9000: 8.86:1 on #070707, 6.00:1 on the subtle tint." },
-    "color.warning.content.default": { "value": "{color.primitive.orange.500}", "source": "choice", "figma": "Warning/Content/Default", "note": "#ffbe71: 12.3:1 on #070707, 8.35:1 on the subtle tint." },
-    "color.warning.content.onTint": { "value": "{color.warning.content.default}", "source": "choice", "figma": "(code-only, text on warning tints)", "note": "Dark tints are dark, so the light content.default already passes there." },
-    "color.warning.content.onPressed": { "value": "{color.warning.content.onTint}", "source": "choice", "figma": "(code-only, text on the pressed secondary fill)", "note": "Dark pressed fills are dark, so the dark onTint (#ffbe71) already passes." },
-
-    "color.error.surface.subtle":  { "value": "rgba(236, 13, 51, 0.28)", "source": "choice", "figma": "Error/Surface/Subtle" },
-    "color.error.surface.clear":   { "value": "rgba(236, 13, 51, 0.14)", "source": "choice", "figma": "Error/Surface/Clear" },
-    "color.error.border.focused":  { "value": "{color.primitive.red.600}", "source": "choice", "figma": "Error/Border/Focused", "note": "#f34261: 5.53:1 on #070707, 4.38:1 on the subtle tint." },
-    "color.error.content.default": { "value": "{color.primitive.red.400}", "source": "choice", "figma": "Error/Content/Default", "note": "#f8a3b3: 10.4:1 on #070707, 8.27:1 on the subtle tint." },
-    "color.error.content.onTint": { "value": "{color.error.content.default}", "source": "choice", "figma": "(code-only, text on error tints)", "note": "Dark tints are dark, so the light content.default already passes there." },
-
-    "threadActivityFeedItemV2.color.codeType":     { "value": "#4ec9b0", "source": "figma", "figma": "(code preview type identifiers)", "note": "Figma's editor colour, drawn for a dark code card: 9.8:1 on #070707. Light darkens it for the white card." },
-    "threadActivityFeedItemV2.color.codeFunc":     { "value": "#dcdcaa", "source": "figma", "figma": "(code preview function names)", "note": "Figma's editor colour: 13.5:1 on #070707." },
-    "threadActivityFeedItemV2.color.codeKeywordField": { "value": "{color.brand.primary.450}", "source": "figma", "figma": "Blue/600", "note": "#3582ff: 5.2:1 on the dark card; the light-mode step would drop under 4.5:1." },
-    "threadActivityFeedItemV2.color.codeVariable": { "value": "#9cdcfe", "source": "figma", "figma": "(code preview variables)", "note": "Figma's editor colour: 12.7:1 on #070707." },
-
-    "fieldEdgeButton.color.segmentHoverBg":   { "value": "rgba(252, 252, 252, 0.10)", "source": "choice", "figma": "(code-only, approved)", "note": "Same alpha as light, white instead of black (as the other overlays)." },
-    "fieldEdgeButton.color.segmentPressedBg": { "value": "rgba(252, 252, 252, 0.14)", "source": "choice", "figma": "(code-only, approved)", "note": "Same alpha as light, white instead of black." },
-    "badge.color.soft.success.surface": { "value": "rgba(46, 215, 20, 0.16)", "source": "choice", "figma": "(code-only, soft badge #e8f8e4)", "note": "Green/700 at 16%. Text 11.4:1 on #070707, 8.71:1 over #1f1f1f." },
-    "badge.color.soft.success.content": { "value": "{color.success.content.default}", "source": "choice", "figma": "(code-only, soft badge #177a0a)", "note": "#56ee3d." },
-    "badge.color.soft.warning.surface": { "value": "rgba(255, 144, 0, 0.16)", "source": "choice", "figma": "(code-only, soft badge #fdf1e0)", "note": "Orange/700 at 16%. Text 9.89:1 on #070707, 7.59:1 over #1f1f1f." },
-    "badge.color.soft.warning.content": { "value": "{color.warning.content.default}", "source": "choice", "figma": "(code-only, soft badge #945900)", "note": "#ffbe71." },
-    "badge.color.soft.error.surface":   { "value": "rgba(196, 32, 32, 0.24)", "source": "choice", "figma": "(code-only, soft badge #fdeaea)", "note": "The light chip's #c42020 at 24%. Text 8.81:1 on #070707, 7.18:1 over #1f1f1f." },
-    "badge.color.soft.error.content":   { "value": "#f5a3a3", "source": "choice", "figma": "(code-only, soft badge #c42020)", "note": "Light tint of the same red, so the chip keeps the light theme's hue." },
-    "list-blocks.chip.brand.ring":      { "value": "rgba(53, 130, 255, 0.24)", "source": "choice", "figma": "(code-only, list chip ring #d9e6ff)", "note": "A step above the brand chip fill." },
-    "list-blocks.chip.danger.surface":  { "value": "{badge.color.soft.error.surface}", "source": "choice", "figma": "(code-only, list chip #fdeaea)" },
-    "list-blocks.chip.danger.content":  { "value": "{badge.color.soft.error.content}", "source": "choice", "figma": "(code-only, list chip #d42f2f)" },
-    "list-blocks.chip.danger.ring":     { "value": "rgba(196, 32, 32, 0.36)", "source": "choice", "figma": "(code-only, list chip ring #fad7d7)" },
-    "list-blocks.chip.success.surface": { "value": "{badge.color.soft.success.surface}", "source": "choice", "figma": "(code-only, list chip #e8f8e4)" },
-    "list-blocks.chip.success.content": { "value": "{badge.color.soft.success.content}", "source": "choice", "figma": "(code-only, list chip #1c8c0c)" },
-    "list-blocks.chip.success.ring":    { "value": "rgba(46, 215, 20, 0.28)", "source": "choice", "figma": "(code-only, list chip ring #d3f0cc)" },
-    "list-blocks.row.dangerHover":      { "value": "rgba(245, 163, 163, 0.08)", "source": "choice", "figma": "(code-only, rgba(212,47,47,.06))" },
-    "list-blocks.row.dangerPressed":    { "value": "rgba(245, 163, 163, 0.16)", "source": "choice", "figma": "(code-only, rgba(212,47,47,.12))" },
-
-    "color.interaction.hover.brandSecondary":   { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Interactions/Brand/Secondary/Hover" },
-    "color.interaction.hover.brandTertiary":    { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Interactions/Brand/Tertiary/Hover" },
-    "color.interaction.hover.successSecondary": { "value": "rgba(46, 215, 20, 0.18)", "source": "choice", "figma": "Interactions/Success/Secondary/Hover" },
-    "color.interaction.hover.warningSecondary": { "value": "rgba(255, 144, 0, 0.18)", "source": "choice", "figma": "Interactions/Warning/Secondary/Hover" },
-
-    "color.elevation.edge": { "value": "rgba(252, 252, 252, 0.08)", "source": "choice", "figma": "(code-only)", "note": "Hairline edge for raised surfaces on dark." },
-
-    "shadow.light":   { "value": "0 1px 2px 0 rgba(0, 0, 0, 0.32), 0 0 6px 0 rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "Normal Shadows/Light" },
-    "shadow.soft":    { "value": "0 8px 10px 0 rgba(0, 0, 0, 0.48)", "source": "choice", "figma": "Normal Shadows/Soft" },
-    "shadow.default": { "value": "0 -4px 32px 0 rgba(0, 0, 0, 0.4), 0 4px 32px 0 rgba(0, 0, 0, 0.48)", "source": "choice", "figma": "Normal Shadows/Default" },
-    "shadow.hover":   { "value": "0 18px 40px 0 rgba(0, 0, 0, 0.4), 0 74px 74px 0 rgba(0, 0, 0, 0.24), 0 166px 99px 0 rgba(0, 0, 0, 0.12), 0 294px 118px 0 rgba(0, 0, 0, 0.04), 0 460px 129px 0 rgba(0, 0, 0, 0)", "source": "choice", "figma": "Normal Shadows/Hover" },
-
-    "color.content.faint":    { "value": "#8f8f8f", "source": "choice", "figma": "Neutrals/Content/Faint", "note": "forms-b: live faint text (weekday headers, separators); 5.95:1 on #070707, 4.9:1 on #1f1f1f." },
-    "color.content.subtle":   { "value": "{color.content.muted}", "source": "choice", "figma": "Neutrals/Content/Muted (#8f8f8f as drawn)", "note": "forms-b: same dark value as content.muted (#a3a3a3, 7.99:1 on #070707)." },
-    "color.surface.strong":   { "value": "#e1e1e1", "source": "choice", "figma": "Neutrals/Surface/Strong", "note": "forms-b: Surface/Dark inverts to #fcfcfc, so the strong step (checked neutral checkbox, dark-button hover) inverts to #e1e1e1; on-solid ink #070707 is 15.6:1 on it." },
-    "color.overlay.ink":      { "value": "#fcfcfc", "source": "choice", "figma": "Neutrals/Overlays base", "note": "forms-b: base for color-mix washes with no Figma overlay step (10/12/16%); white like overlay.light*." },
-    "color.elevation.shadow": { "value": "#000000", "source": "choice", "figma": "(code-only)", "note": "forms-b: drop-shadow ink used through color-mix." },
-    "forms-theme.date-picker.range-fill":           { "value": "{color.brand.surface.clear}", "source": "choice", "figma": "(literal #e5eefe)" },
-    "forms-theme.drop-zone.dragover-bg":            { "value": "{color.brand.surface.clear}", "source": "choice", "figma": "(literal #f5f9ff)" },
-    "forms-theme.surface-hover-soft":               { "value": "{color.surface.subtle}", "source": "choice", "figma": "(literal #f8f8f8)" },
-    "forms-theme.select.error-text":                { "value": "{color.error.content.default}", "source": "choice", "figma": "Primitives/Red/800" },
-    "forms-theme.select.success-text":              { "value": "{color.success.content.default}", "source": "choice", "figma": "Primitives/Green/900" },
-    "forms-theme.select.warning-text":              { "value": "{color.warning.content.default}", "source": "choice", "figma": "Primitives/Orange/900" },
-    "forms-theme.brand-ring-soft": { "value": "{color.brand.border.subtle}", "source": "choice", "figma": "Primitives/Blue/400" },
-    "forms-theme.string-time-picker.wheel-faded":   { "value": "#8f8f8f", "source": "choice", "figma": "(literal #a8a8a8)", "note": "5.95:1 on #070707." },
-    "forms-theme.string-time-picker.wheel-line":    { "value": "{color.border.default}", "source": "choice", "figma": "(literal #b5b5b5)" },
-    "forms-theme.string-time-picker.tick-long":     { "value": "{color.border.soft}", "source": "choice", "figma": "(orvain.dev literal #bdbdbd)" },
-    "forms-theme.string-time-picker.tick-short":    { "value": "{color.border.default}", "source": "choice", "figma": "(orvain.dev literal #dedede)" },
-    "forms-theme.alarm-time-picker.callout-bg":     { "value": "{color.surface.subtle}", "source": "choice", "figma": "(orvain.dev literal #f5f5f5)" },
-    "forms-theme.block.border":          { "value": "{color.border.default}", "source": "choice", "figma": "(code-only, neutral-200)" },
-    "forms-theme.block.border-strong":   { "value": "{color.border.soft}", "source": "choice", "figma": "(code-only, neutral-300)" },
-    "forms-theme.block.divider":         { "value": "{color.border.subtle}", "source": "choice", "figma": "(code-only, neutral-100)" },
-    "forms-theme.block.inverse-surface": { "value": "{color.surface.inverse}", "source": "choice", "figma": "(code-only, neutral-900)" },
-    "forms-theme.block.danger-text":     { "value": "{color.error.content.default}", "source": "choice", "figma": "(code-only #d92020)" },
-    "forms-theme.block.danger-hover":    { "value": "{color.error.surface.clear}", "source": "choice", "figma": "(code-only)" },
-
-    "chart.text.muted":       { "value": "{color.content.muted}", "source": "choice", "figma": "Neutrals/Content/Muted", "note": "Light keeps Figma's #8f8f8f literal." },
-    "chart.text.group-title": { "value": "{color.content.muted}", "source": "choice", "figma": "Dark-Tertiary/tr70" },
-    "chart.text.success":     { "value": "{color.success.content.default}", "source": "choice", "figma": "Success/Content/Default" },
-    "chart.footer-date.text": { "value": "{color.content.muted}", "source": "choice", "figma": "Neutrals/Content/Muted" },
-    "chart.footer-date.bg-hover":  { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "Neutrals/Overlays/Light x2" },
-    "chart.footer-date.bg-active": { "value": "rgba(53, 130, 255, 0.2)", "source": "choice", "figma": "Brand/Surface/Base @12%" },
-    "chart.hatch.color":      { "value": "{color.overlay.soft}", "source": "choice", "figma": "Neutrals/Overlays/Soft" },
-    "chart.summary.neutral-bg":  { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "Neutrals/Overlays/Light x2" },
-    "chart.summary.warning-bg":  { "value": "{color.warning.surface.clear}", "source": "choice", "figma": "Warning/Surface/Soft" },
-    "chart.summary.warning-fg":  { "value": "{color.warning.content.default}", "source": "choice", "figma": "Warning/Content/Default" },
-    "chart.summary.success-bg":  { "value": "{color.success.surface.clear}", "source": "choice", "figma": "Success/Surface/Soft" },
-    "chart.summary.success-fg":  { "value": "{color.success.content.default}", "source": "choice", "figma": "Success/Content/Default" },
-    "chart.summary.error-bg":    { "value": "{color.error.surface.clear}", "source": "choice", "figma": "Error/Surface/Soft" },
-    "chart.summary.error-fg":    { "value": "{color.error.content.default}", "source": "choice", "figma": "Error/Content/Default" },
-    "chart.tip.brand":        { "value": "{color.brand.primary.350}", "source": "choice", "figma": "Brand/Surface/Base", "note": "Tip text follows content.onSolid (#070707 in dark): 7.47:1 on #629dff vs 3.73:1 on #005cf8." },
-    "chart.caption.orange":   { "value": "{color.warning.content.default}", "source": "choice", "figma": "Warning/Content/Default" },
-    "chart.caption.green":    { "value": "{color.success.content.default}", "source": "choice", "figma": "Success/Content/Default" },
-    "chart.caption.red":      { "value": "{color.error.content.default}", "source": "choice", "figma": "Error/Content/Default" },
-    "chart.tip.negative":     { "value": "{color.error.surface.base}", "source": "choice", "figma": "Force Tip ❤️ Negative (Error/Surface/Base)", "note": "Dark tips carry a black label, which needs the brighter Figma fill: #000 4.67:1 on #ec0d33 (4.30:1 on the light-mode #e10c31)." },
-    "chart.tip.positive":     { "value": "{color.primitive.green.800}", "source": "choice", "figma": "Force Tip 💚 Positive (Success/Surface/Strong)", "note": "Figma #229a14: the black label is 5.47:1 here, 4.24:1 on the light-mode #1d8511." },
-    "chart.tip.text":         { "value": "#000000", "source": "choice", "figma": "Neutrals/Content/On-solid", "note": "Pure black instead of #070707 so the label clears 4.5:1 on the error tip (4.67:1 vs 4.48:1); darker on every other tip too." },
-    "chart.soft.neutral":      { "value": "{color.surface.subtle}", "source": "choice", "figma": "Neutrals/Surface/Subtle" },
-    "chart.soft.grey":         { "value": "{color.surface.subtle}", "source": "choice", "figma": "Neutrals/Surface/Subtle" },
-    "chart.soft.blue":         { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Brand/Surface/Clear" },
-    "chart.soft.blue-light":   { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Brand/Surface/Clear" },
-    "chart.soft.blue-lighter": { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Brand/Surface/Clear" },
-    "chart.soft.blue-dark":    { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "Brand/Surface/Clear" },
-    "chart.soft.purple":       { "value": "rgba(155, 73, 221, 0.2)", "source": "choice", "figma": "Purple/300" },
-    "chart.soft.yellow":       { "value": "rgba(253, 218, 42, 0.12)", "source": "choice", "figma": "Orange/50" },
-    "chart.soft.yellow-light": { "value": "rgba(253, 218, 42, 0.12)", "source": "choice", "figma": "Orange/50" },
-    "chart.soft.orange":       { "value": "rgba(255, 144, 0, 0.16)", "source": "choice", "figma": "Orange/200" },
-    "chart.soft.orange-light": { "value": "rgba(255, 144, 0, 0.16)", "source": "choice", "figma": "Orange/200" },
-    "chart.soft.green":        { "value": "rgba(46, 215, 20, 0.16)", "source": "choice", "figma": "Green/200" },
-    "chart.soft.green-dark":   { "value": "rgba(46, 215, 20, 0.16)", "source": "choice", "figma": "Green/200" },
-    "chart.soft.green-darker": { "value": "rgba(46, 215, 20, 0.16)", "source": "choice", "figma": "Green/200" },
-    "chart.soft.red":          { "value": "rgba(236, 13, 51, 0.14)", "source": "choice", "figma": "Red/50" },
-
-    "color.surface.darkPressed": { "value": "#cbcbcb", "source": "choice", "figma": "(code-only, #070707)", "note": "p3-general: pressed of Surface/Dark in dark." },
-    "color.interaction.pressed.successSecondary": { "value": "rgba(46, 215, 20, 0.32)", "source": "choice", "figma": "(code-only, #85f371)", "note": "p3-general: pressed tint, one alpha step above Interactions/Success/Secondary/Hover." },
-    "color.interaction.pressed.warningSecondary": { "value": "rgba(255, 144, 0, 0.32)", "source": "choice", "figma": "(code-only, #ffbe71)", "note": "p3-general: pressed tint, one alpha step above Interactions/Warning/Secondary/Hover." },
-    "color.brand.content.pressed":   { "value": "{color.brand.primary.250}", "source": "choice", "figma": "Brand/Content/Inverse (#000f2d)", "note": "p3-general: pressed link text must stay readable on dark: #a6c5ff." },
-    "color.success.content.pressed": { "value": "{color.primitive.green.400}", "source": "choice", "figma": "Success/Content/Inverse (#0c2c0b)", "note": "p3-general: #acf79e." },
-    "color.warning.content.pressed": { "value": "{color.primitive.orange.400}", "source": "choice", "figma": "Warning/Content/Inverse (#351d00)", "note": "p3-general: #ffd19f." },
-    "color.error.content.pressed":   { "value": "{color.primitive.red.300}", "source": "choice", "figma": "Error/Content/Inverse (#760619)", "note": "p3-general: #fac6d0." },
-    "color.brand.surface.soft":     { "value": "rgba(53, 130, 255, 0.24)", "source": "choice", "figma": "Brand/Surface/Soft", "note": "p3-general: Loader track." },
-    "color.surface.softer":         { "value": "#121212", "source": "choice", "figma": "(code-only, neutral-50)", "note": "p3-general: as surface.default." },
-    "color.surface.darkSection":    { "value": "#1f1f1f", "source": "choice", "figma": "(code-only, neutral-900)", "note": "p3-general: dark sections stay dark, one step above the page." },
-    "color.border.muted":           { "value": "#4c4c4c", "source": "choice", "figma": "(code-only, neutral-200)", "note": "p3-general: as border.subtle." },
-    "color.border.faint":           { "value": "#2a2a2a", "source": "choice", "figma": "(code-only, neutral-100)", "note": "p3-general: as border.disabled." },
-    "color.border.mutedStrong":     { "value": "#6d6d6d", "source": "choice", "figma": "(code-only, neutral-300)", "note": "p3-general: as border.default." },
-    "color.success.surface.tint":   { "value": "rgba(46, 215, 20, 0.24)", "source": "choice", "figma": "(code-only)", "note": "p3-general: as success.surface.subtle." },
-    "color.warning.surface.tint":   { "value": "rgba(255, 144, 0, 0.24)", "source": "choice", "figma": "(code-only)", "note": "p3-general: as warning.surface.subtle." },
-    "color.error.surface.tint":     { "value": "rgba(236, 13, 51, 0.28)", "source": "choice", "figma": "(code-only)", "note": "p3-general: as error.surface.subtle." },
-    "color.brand.surface.tint":     { "value": "rgba(53, 130, 255, 0.16)", "source": "choice", "figma": "(code-only)", "note": "p3-general: as brand.surface.clear." },
-    "color.brand.border.tint":      { "value": "rgba(53, 130, 255, 0.4)", "source": "choice", "figma": "(code-only)", "note": "p3-general" },
-    "color.brand.content.strong":   { "value": "{color.brand.primary.250}", "source": "choice", "figma": "(code-only)", "note": "p3-general: #a6c5ff on the dark brand tint." },
-    "color.error.surface.soft":      { "value": "rgba(236, 13, 51, 0.2)", "source": "choice", "figma": "Error/Surface/Soft", "note": "p3-general" },
-    "color.warning.surface.soft":    { "value": "rgba(255, 144, 0, 0.18)", "source": "choice", "figma": "Warning/Surface/Soft", "note": "p3-general: as interaction.hover.warningSecondary." },
-    "color.success.surface.soft":    { "value": "rgba(46, 215, 20, 0.18)", "source": "choice", "figma": "Success/Surface/Soft", "note": "p3-general: as interaction.hover.successSecondary." },
-    "color.brand.surface.tintStrong":{ "value": "rgba(53, 130, 255, 0.24)", "source": "choice", "figma": "(code-only)", "note": "p3-general" },
-    "color.error.surface.notice":    { "value": "rgba(236, 13, 51, 0.14)", "source": "choice", "figma": "(code-only)", "note": "p3-general: as error.surface.clear." },
-    "color.error.surface.zone":      { "value": "rgba(236, 13, 51, 0.1)", "source": "choice", "figma": "(code-only)", "note": "p3-general" },
-    "color.error.border.notice":     { "value": "rgba(243, 66, 97, 0.6)", "source": "choice", "figma": "(code-only)", "note": "p3-general" },
-    "color.error.border.zone":       { "value": "rgba(243, 66, 97, 0.28)", "source": "choice", "figma": "(code-only)", "note": "p3-general" },
-    "color.error.content.strong":    { "value": "{color.primitive.red.300}", "source": "choice", "figma": "(code-only)", "note": "p3-general: #fac6d0." },
-    "color.error.content.strongAlt": { "value": "{color.primitive.red.400}", "source": "choice", "figma": "(code-only)", "note": "p3-general: #f8a3b3." },
-    "color.success.surface.notice":  { "value": "rgba(46, 215, 20, 0.12)", "source": "choice", "figma": "(code-only)", "note": "p3-general: as success.surface.clear." },
-    "color.success.content.strong":  { "value": "{color.primitive.green.400}", "source": "choice", "figma": "(code-only)", "note": "p3-general: #acf79e." },
-    "color.success.content.check":   { "value": "{color.primitive.green.600}", "source": "choice", "figma": "(code-only)", "note": "p3-general: #56ee3d." },
-    "color.surface.offline":         { "value": "#6d6d6d", "source": "choice", "figma": "(code-only)", "note": "p3-general: offline dot, 3.9:1 on #070707." },
-
-    "color.surface.soft":    { "value": "#4c4c4c", "source": "choice", "figma": "Neutrals/Surface/Soft", "note": "Forms-A sweep. Mid neutral fill, between surface.subtle #1f1f1f and the light fills." },
-    "color.overlay.medium":  { "value": "rgba(252, 252, 252, 0.12)", "source": "choice", "figma": "Neutrals/Overlays (12%)", "note": "Forms-A sweep. Same alpha, white instead of black (as the other overlays)." },
-
-    "color.elevation.drop.slate3": { "value": "rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "(media xs 3%)" },
-    "color.elevation.drop.navy3":  { "value": "rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "(slider thumb 3%)" },
-    "color.elevation.drop.navy6":  { "value": "rgba(0, 0, 0, 0.4)", "source": "choice", "figma": "(popover drop 6%)" },
-
-    "otpInput.state.cellBgHover": { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Hover wash, as the other field boxes." },
-    "otpInput.state.validText": { "value": "{color.success.content.default}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. #56ee3d, 13.1:1 on #070707." },
-    "slider.thumbFill.bg": { "value": "#fcfcfc", "source": "choice", "figma": "Neutrals/Surface/Clear (thumb)", "note": "Forms-A sweep. Light thumb on the dark track, as the switch thumb; the at-min dot (surface.subtle #1f1f1f) and the brand dot read on it." },
-    "slider.thumbRing.hover": { "value": "rgba(98, 157, 255, 0.24)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Blue/500 (dark brand) at 24% so it still reads on #070707." },
-    "slider.thumbRing.pressed": { "value": "rgba(98, 157, 255, 0.4)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Blue/500 at 40%." },
-    "switchToggle.state.thumbBg": { "value": "#fcfcfc", "source": "choice", "figma": "Neutrals/Surface/Clear (thumb)", "note": "Forms-A sweep. Light thumb on the dark tracks (18.9:1 on #1f1f1f); grey ON uses content.onSolid (#070707) on the inverted #fcfcfc track." },
-    "switchToggle.state.readOnlyOnGrey": { "value": "{color.surface.soft}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. #4c4c4c: flat mid-grey track on #070707." },
-    "switchToggle.state.readOnlyOnBrand": { "value": "rgba(53, 130, 255, 0.32)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Brand tint, as brand.surface.subtle." },
-    "switchToggle.state.ringGreyInner": { "value": "rgba(252, 252, 252, 0.24)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. White alpha so the grey halo reads on dark." },
-    "switchToggle.state.ringBrandInner": { "value": "rgba(98, 157, 255, 0.44)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Blue/500 based, reads on dark." },
-    "switchToggle.state.ringBrandOuter": { "value": "rgba(98, 157, 255, 0.28)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Blue/500 based." },
-    "textEditor.state.tileHoverBg": { "value": "#2a2a2a", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. One step lighter than the dark tile (#1f1f1f)." },
-    "textArea3.state.hintActionHoverBg": { "value": "rgba(98, 157, 255, 0.12)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Blue/500 at 12%." },
-    "searchField.action.hoverBg": { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Hover wash." },
-    "searchField.action.pressedBg": { "value": "{color.overlay.light}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Pressed wash." },
-    "richTextArea.state.disabledActiveBg": { "value": "rgba(53, 130, 255, 0.08)", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Faint brand tint." },
-    "formField.color.required": { "value": "{color.error.content.default}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Error text tone." },
-    "formField.color.messageError": { "value": "{color.error.content.default}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep." },
-    "formField.color.messageSuccess": { "value": "{color.success.content.default}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep." },
-    "formField.color.messageWarning": { "value": "{color.warning.content.default}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep." },
-    "optionSlider.color.bgHover": { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "(code-only / approved proposal)", "note": "Forms-A sweep. Hover wash (light #fafafa)." },
-    "iconTile.icon.yellow": { "value": "{color.warning.content.default}", "source": "choice", "figma": "Warning/Border/Dark", "note": "Forms-A sweep. #7a4400 is 1.9:1 on dark; warning content #ffbe71." },
-    "iconTile.lineSoft.brand": { "value": "{color.brand.surface.subtle}", "source": "choice", "figma": "Brand/Border/Focused (decorative)", "note": "Forms-A sweep." },
-    "iconTile.lineSoft.success": { "value": "{color.success.surface.subtle}", "source": "choice", "figma": "(Success/Border/Subtle)", "note": "Forms-A sweep." },
-    "iconTile.lineSoft.warning": { "value": "{color.warning.surface.subtle}", "source": "choice", "figma": "(Warning/Border/Subtle)", "note": "Forms-A sweep." },
-    "iconTile.lineSoft.error": { "value": "{color.error.surface.subtle}", "source": "choice", "figma": "(Error/Border/Subtle)", "note": "Forms-A sweep." },
-    "iconTile.purple.icon": { "value": "{color.primitive.purple.400}", "source": "choice", "figma": "🟣 Brand/Surface/Base", "note": "Forms-A sweep. #c4a9da, 10:1 on #070707." },
-    "iconTile.purple.tint": { "value": "rgba(155, 73, 221, 0.2)", "source": "choice", "figma": "🟣 Brand/Surface/Clear", "note": "Forms-A sweep. As chart.soft.purple." },
-    "inlineEditField.hover.bg": { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "(code-only)", "note": "Forms-A sweep. Hover wash." },
-    "inlineEditField.hover.border": { "value": "{color.border.default}", "source": "choice", "figma": "(code-only)", "note": "Forms-A sweep." },
-
-    "color.elevation.shadow-slate": {"value": "#000000", "source": "choice", "figma": "(code-only)", "note": "data-display: cool drop-shadow ink (rgba(14,18,27,a)); black on dark."},
-    "color.elevation.shadow-grey": {"value": "#000000", "source": "choice", "figma": "(code-only)", "note": "data-display: MetricCard grey drop ink; black on dark."},
-    "dataTheme.block.surface-soft": {"value": "{color.overlay.lightX2}", "source": "choice", "figma": "(code-only #f8f9fa)", "note": "data-display: block header / row hover wash."},
-    "dataTheme.block.chip": {"value": "#2a2a2a", "source": "choice", "figma": "(code-only #dee2e6)", "note": "data-display: Timeline default dot; content.secondary #e1e1e1 is 11:1 on it."},
-    "dataTheme.chart.track": {"value": "#2a2a2a", "source": "choice", "figma": "Dark-Tertiary/tr100", "note": "data-display: bar track / axis line, one step above the dark surfaces."},
-    "dataTheme.metric.border": {"value": "{color.border.subtle}", "source": "choice", "figma": "Dark-Tertiary/tr110", "note": "data-display"},
-    "dataTheme.brand-tint": {"value": "{color.brand.surface.clear}", "source": "choice", "figma": "(code-only #f0f6ff)", "note": "data-display: InfoCard icon tile."},
-    "productCard.shadowHover": {"value": "0 25px 54px 0 rgba(0, 0, 0, 0.4), 0 99px 99px 0 rgba(0, 0, 0, 0.24), 0 223px 134px 0 rgba(0, 0, 0, 0.12), 0 396px 158px 0 rgba(0, 0, 0, 0.04), 0 619px 173px 0 rgba(0, 0, 0, 0)", "source": "choice", "figma": "Card hover (Overlay - Floating Actions)", "note": "data-display: same stops, black alphas raised like shadow.hover."},
-    "dataTheme.image-placeholder": {"value": "#2a2a2a", "source": "choice", "figma": "Image placeholder", "note": "data-display: grey placeholder one step above Surface/Subtle."},
-    "dataTheme.send-button.bg": {"value": "{color.surface.dark}", "source": "choice", "figma": "(code-only #1c1c1c)", "note": "data-display: inverts with its content.onSolid ink, like FlatButton neutral primary."},
-    "dataTheme.trend.up": {"value": "{color.success.content.default}", "source": "choice", "figma": "(code-only #16a34a)", "note": "data-display"},
-    "dataTheme.purple.surface": {"value": "rgba(155, 73, 221, 0.16)", "source": "choice", "figma": "Purple clear (#eae7ed)", "note": "data-display: Purple/600 at 16%, like the other dark tints."},
-    "dataTheme.purple.content": {"value": "{color.primitive.purple.400}", "source": "choice", "figma": "Purple content (#9b49dd)", "note": "data-display: #c4a9da, 9.6:1 on #070707; #9b49dd is 4.2:1."},
-    "dataTheme.yellow.surface": {"value": "rgba(253, 218, 42, 0.12)", "source": "choice", "figma": "Yellow clear (#fefae7)", "note": "data-display"},
-    "calendar.app.success.soft": {"value": "rgba(46, 215, 20, 0.16)", "source": "choice", "figma": "Success/Surface/Soft", "note": "data-display"},
-    "calendar.app.warning.soft": {"value": "rgba(255, 144, 0, 0.16)", "source": "choice", "figma": "Warning/Surface/Soft", "note": "data-display"},
-    "calendar.app.error.soft": {"value": "rgba(236, 13, 51, 0.14)", "source": "choice", "figma": "Error/Surface/Soft", "note": "data-display"},
-    "calendar.app.purple.subtle": {"value": "rgba(155, 73, 221, 0.32)", "source": "choice", "figma": "Brand/Surface/Subtle (purple mode)", "note": "data-display"},
-    "calendar.shadow.lightFirst": {"value": "0 1px 2px 0 rgba(0, 0, 0, 0.32)", "source": "choice", "figma": "Normal Shadows/Light (first stop)", "note": "data-display: same as shadow.light dark, first stop."},
-    "chart.dot.shadow": {"value": "0 2px 4px rgba(0, 0, 0, 0.32)", "source": "choice", "figma": "Legend Dots drop shadow", "note": "data-display"},
-    "chart.tip.shadow": {"value": "0 12px 24px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "Tooltip [1.0] bubble shadow", "note": "data-display"},
-    "chart.header.shadow": {"value": "0 1px 1px rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "Chart Header Buttons drop shadow", "note": "data-display"},
-    "codeSnippet.dot.shadow": {"value": "0 2px 4px 0 rgba(0, 0, 0, 0.32)", "source": "choice", "figma": "Chart Legend Dots drop shadow", "note": "data-display"},
-    "codeSnippet.light.codeSurfaceRounded": {"value": "{codeSnippet.dark.codeSurface}", "source": "figma", "figma": "Neutrals/Overlays/Soft (dark mode)", "note": "figma: CodeSnippet Theme=Dark 7489:55174"},
-    "codeSnippet.light.codeSurfaceMinimal": {"value": "{codeSnippet.dark.codeSurface}", "source": "figma", "figma": "Neutrals/Overlays/Soft (dark mode)", "note": "figma: CodeSnippet Theme=Dark 7489:55234"},
-    "codeSnippet.light.lineNumber": {"value": "{codeSnippet.dark.lineNumber}", "source": "choice", "figma": "Neutrals/Content/Disabled (dark mode) #6d6d6d, 3.3:1", "note": "Theme=Dark line numbers, darkened to #858585 (4.67:1 on the dark code box)"},
-    "codeSnippet.light.number": {"value": "{color.content.faint}", "source": "choice", "figma": "#6d6d6d (dark mode)", "note": "data-display: Figma Theme=Dark draws numeric literals #6d6d6d, 3.3:1 on the dark code box; nearest passing step content.faint #8f8f8f (5.3:1). The explicit theme=\"dark\" variant keeps Figma's #6d6d6d."},
-    "codeSnippet.light.keyword": {"value": "{codeSnippet.dark.keyword}", "source": "figma", "figma": "Neutrals/Content/Primary (dark mode)", "note": "figma: Theme=Dark"},
-    "codeSnippet.light.comment": {"value": "{codeSnippet.dark.comment}", "source": "figma", "figma": "#8f8f8f in dark", "note": "figma: Theme=Dark"},
-    "codeSnippet.light.variable": {"value": "{codeSnippet.syntax.variable}", "source": "figma", "figma": "#8BACE0", "note": "figma: Theme=Dark; the darkened light-theme hues are 3.4:1 on the dark code box"},
-    "codeSnippet.light.string": {"value": "{codeSnippet.syntax.string}", "source": "figma", "figma": "#C3B75C", "note": "figma: Theme=Dark"},
-    "codeSnippet.light.type": {"value": "{codeSnippet.syntax.type}", "source": "figma", "figma": "#83B1AA", "note": "figma: Theme=Dark"},
-    "codeSnippet.light.function": {"value": "{codeSnippet.syntax.function}", "source": "figma", "figma": "#C4A2D3", "note": "figma: Theme=Dark"},
-    "activityFeedItem.shadow.buttonSecondary": {"value": "0 0 0 1px {color.border.default}", "source": "choice", "figma": "Skeuomorphic secondary ring", "note": "data-display"},
-    "activityFeedItem.shadow.buttonPrimary": {"value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.surface.base}, 0 1.5px 3px rgba(0, 0, 0, 0.4), 0 4px 4px rgba(0, 0, 0, 0.3), 0 12px 6px rgba(0, 0, 0, 0.2), 0 16px 8px rgba(0, 0, 0, 0.1)", "source": "choice", "figma": "Skeuomorphic Button Effects/Brand", "note": "data-display: same geometry, black drops."},
-    "notificationFeedItem.shadow.buttonSecondary": {"value": "0 0 0 1px {color.border.default}", "source": "choice", "figma": "Skeuomorphic secondary ring", "note": "data-display"},
-    "notificationFeedItem.shadow.buttonPrimary": {"value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.surface.base}, 0 1.5px 3px rgba(0, 0, 0, 0.4), 0 4px 4px rgba(0, 0, 0, 0.3), 0 12px 6px rgba(0, 0, 0, 0.2), 0 16px 8px rgba(0, 0, 0, 0.1)", "source": "choice", "figma": "Skeuomorphic Button Effects/Brand", "note": "data-display"},
-    "alarmTimePicker.color.minLabel": {"value": "{color.brand.border.subtle}", "source": "choice", "figma": "Brand/Border/Subtle", "note": "#3582ff reads on the dark highlighted row; the light-mode darkening would lower it."},
-    "loader.color.eyebrow": {"value": "{color.brand.primary.450}", "source": "choice", "figma": "Brand/Content/Subtle", "note": "#3582ff: 5.2:1 on #070707; the darker light-mode step would drop under 4.5:1."},
-    "kanban.card.metaMuted": {"value": "{color.content.muted}", "source": "choice", "figma": "Neutrals/Content/Muted", "note": "#a3a3a3 on the dark card fill: keeps muted below secondary in dark."},
-    "kanban.column.shadow": {"value": "0 12px 48px 0 rgba(0, 0, 0, 0.48)", "source": "choice", "figma": "Kanban column shadow", "note": "data-display"},
-    "kanban.card.panelShadow": {"value": "0 2px 4px 0 rgba(0, 0, 0, 0.32)", "source": "choice", "figma": "Kanban card panel", "note": "data-display"},
-    "kanban.card.shadowV1": {"value": "inset 0 -1px 1px -0.5px rgba(0, 0, 0, 0.24), 0 0 0 1px {color.elevation.edge}, 0 48px 48px -24px rgba(0, 0, 0, 0.24), 0 24px 24px -12px rgba(0, 0, 0, 0.24), 0 12px 12px -6px rgba(0, 0, 0, 0.24), 0 6px 6px -3px rgba(0, 0, 0, 0.24), 0 3px 3px -1.5px rgba(0, 0, 0, 0.12), 0 1px 1px 0.5px rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "Kanban card v1", "note": "data-display: the 1px rgba(51,51,51,.1) ring becomes the elevation edge."},
-    "kanban.card.shadowV2": {"value": "0 0 0 1px {color.elevation.edge}, 0 12px 48px 0 rgba(0, 0, 0, 0.48)", "source": "choice", "figma": "Kanban card v2", "note": "data-display"},
-    "kanban.card.shadowLifted": {"value": "0 0 0 1px {color.elevation.edge}, 0 24px 48px -8px rgba(0, 0, 0, 0.6), 0 12px 48px 0 rgba(0, 0, 0, 0.48)", "source": "choice", "figma": "Kanban dragged card", "note": "data-display"},
-    "kanban.card.chipShadow": {"value": "0 1px 2px 0 rgba(0, 0, 0, 0.24)", "source": "choice", "figma": "Kanban chip", "note": "data-display"},
-    "treeView.block.shadow": {"value": "0 0 0 1px {color.elevation.edge}, 0 2px 3px -1px rgba(0, 0, 0, 0.48), 0 1px 0 0 rgba(0, 0, 0, 0.16)", "source": "choice", "figma": "Tree block shadow", "note": "data-display: the 8% ink ring becomes the elevation edge."},
-    "treeView.block.openedShadow": {"value": "0 2px 4px rgba(0, 0, 0, 0.4)", "source": "choice", "figma": "Tree opened block", "note": "data-display"},
-    "treeView.knot.shadow": {"value": "drop-shadow(0 25px 27px rgba(0, 0, 0, 0.24)) drop-shadow(0 99px 49.5px rgba(0, 0, 0, 0.12))", "source": "choice", "figma": "Overlay - Floating Actions", "note": "data-display: two strongest stops only."},
-    "treeView.thin.spine": {"value": "{color.border.default}", "source": "choice", "figma": "(orvain.dev parameter tree spine)", "note": "data-display: same as the Figma rail in dark."},
-    "treeView.thin.elbowOpen": {"value": "{color.brand.border.subtle}", "source": "choice", "figma": "(orvain.dev parameter tree open elbow)", "note": "data-display: Blue/400 is too pale on #070707; Brand/Border/Subtle #3582ff."},
-    "treeView.thin.shadowHover": {"value": "0 0 0 1px {color.elevation.edge}, 0 6px 10px -2px rgba(0, 0, 0, 0.56), 0 2px 0 0 rgba(0, 0, 0, 0.16)", "source": "choice", "figma": "(orvain.dev card hover)", "note": "data-display: block shadow, lifted."},
-    "color.surface.placeholder": { "value": "#2a2a2a", "source": "choice", "figma": "Figma image placeholder", "note": "Nav/Feedback sweep. One step above the dark surfaces, like the light grey on white." },
-    "color.surface.mutedStrong": { "value": "#2a2a2a", "source": "choice", "figma": "(code-only #e9ecef)", "note": "Nav/Feedback sweep. Hover of surface.muted chips (#1f1f1f), skeleton bars." },
-    "color.surface.purpleClear": { "value": "rgba(155, 73, 221, 0.2)", "source": "choice", "figma": "🟣 Brand/Surface/Clear", "note": "Nav/Feedback sweep. As iconTile.purple.tint." },
-    "color.border.light": { "value": "#1f1f1f", "source": "choice", "figma": "Neutrals/Border/Light", "note": "Nav/Feedback sweep. Near-invisible hairline, as in light." },
-    "color.border.cool": { "value": "{color.border.default}", "source": "choice", "figma": "stroke/soft-200", "note": "Nav/Feedback sweep." },
-    "color.content.onSolidSubtle": { "value": "#6d6d6d", "source": "choice", "figma": "Neutrals/Content/Muted on Surface/Dark", "note": "Nav/Feedback sweep. Surface/Dark turns #fcfcfc in dark; #6d6d6d is 5.1:1 on it." },
-    "color.illustration.shade": { "value": "{color.surface.light}", "source": "choice", "figma": "Illustration floor shadow", "note": "Design-approved: in dark the floor shadow sits darker than the floor (#121212) instead of a lighter #4c4c4c patch." },
-    "color.surface.glyphEmpty": { "value": "#6d6d6d", "source": "choice", "figma": "rating.color.empty", "note": "Nav/Feedback sweep. 3.9:1 on #070707 so empty rating glyphs read." },
-    "color.content.cool": { "value": "{color.content.secondary}", "source": "choice", "figma": "icon/sub-600", "note": "Nav/Feedback sweep." },
-    "color.content.purple": { "value": "{color.primitive.purple.400}", "source": "choice", "figma": "🟣 Brand/Content/Default", "note": "Nav/Feedback sweep. #c4a9da, 10:1 on #070707." },
-    "color.overlay.glass": { "value": "rgba(252, 252, 252, 0.08)", "source": "choice", "figma": "(frosted-glass CTA fill)", "note": "Nav/Feedback sweep. White wash instead of the light grey glass." },
-    "color.interaction.hover.neutral": { "value": "{color.overlay.lightX2}", "source": "choice", "figma": "(code-only #f7f7f7)", "note": "Nav/Feedback sweep. Hover wash." },
-    "color.brand.content.emphasis": { "value": "{color.brand.primary.300}", "source": "choice", "figma": "(code-only #0042b7)", "note": "Nav/Feedback sweep. #87b3ff, 8:1 on the dark brand tint." },
-    "color.brand.surface.track": { "value": "{color.brand.primary.150}", "source": "choice", "figma": "Brand/Surface/Clear (gauge track)", "note": "Nav/Feedback sweep. Surface/Dark turns #fcfcfc in dark, so the 30% track needs a stronger blue to read on it." },
-    "color.brand.surface.tintOpaque": { "value": "#0e1b2f", "source": "choice", "figma": "Brand/Surface/Clear (opaque)", "note": "Nav/Feedback sweep. brand.surface.clear (16% Blue/600) pre-composited on #070707, so overlapping illustration fills stay opaque." },
-    "color.warning.surface.notice": { "value": "rgba(255, 144, 0, 0.12)", "source": "choice", "figma": "(code-only #fef6ec)", "note": "Nav/Feedback sweep. As warning.surface.clear." },
-    "color.warning.content.strong": { "value": "{color.primitive.orange.400}", "source": "choice", "figma": "(code-only #7c3d00)", "note": "Nav/Feedback sweep. #ffd19f, 13:1 on #070707; as success/error content.strong." },
-    "banner.color.intent.information.lighter": { "value": "rgba(53, 130, 255, 0.12)", "source": "choice", "figma": "(Figma literal rgba(206,223,255,.4))", "note": "Nav/Feedback sweep. Lighter brand tint than brand.surface.clear (16%)." },
-    "commandMenuBlock.color.triggerBorderHover": { "value": "{color.border.soft}", "source": "choice", "figma": "(orvain.dev #cfcfcf)", "note": "One step above the trigger's border.default (#6d6d6d), as in light." },
-    "commandMenuBlock.color.triggerBorderOpen":  { "value": "#a3a3a3", "source": "choice", "figma": "(orvain.dev #a3a3a3)", "note": "Strongest stroke of the three, 7.99:1 on #070707." },
-    "chart.heat.1": { "value": "#16201b", "source": "choice", "figma": "(orvain.dev #f1f4f2)", "note": "Soft heatmap in dark: steps brighten towards More, so the fewest is a faint mint one step off #070707." },
-    "chart.heat.2": { "value": "#183b2c", "source": "choice", "figma": "(orvain.dev #dcede3)" },
-    "chart.heat.3": { "value": "#1f5c41", "source": "choice", "figma": "(orvain.dev #b5dcc5)" },
-    "chart.heat.4": { "value": "#2b8a5e", "source": "choice", "figma": "(orvain.dev #6fbf94)" },
-    "chart.heat.5": { "value": "#4fc88f", "source": "choice", "figma": "(orvain.dev #2f8a63)", "note": "Most: the brightest step." },
-    "chart.heat.ink": { "value": "#59eaa9", "source": "choice", "figma": "(orvain.dev #064438)", "note": "Inverted: its text is content.onSolid (#070707 in dark), 13.4:1." },
-    "chart.heat.ink-accent": { "value": "#064438", "source": "choice", "figma": "(orvain.dev #59eaa9)", "note": "Peak value on the light ink tag, 7.4:1." },
-    "chart.heat.wash": { "value": "rgba(89, 234, 169, 0.1)", "source": "choice", "figma": "(orvain.dev #f1faf5)" },
-    "chart.heat.trend": { "value": "#59eaa9", "source": "choice", "figma": "(orvain.dev #0f7d56)", "note": "Trend pill text and peak dot, ≥10:1 on its pill." },
-    "chart.heat.trend-surface": { "value": "rgba(89, 234, 169, 0.14)", "source": "choice", "figma": "(orvain.dev #e3f6ec)" },
-    "chart.heat.tip": { "value": "#e3f6ec", "source": "choice", "figma": "(orvain.dev #0d1f1a)", "note": "Inverted like the other tooltips: content.onSolid (#070707) text, 17.4:1." }
+    "color.surface.light": {
+      "value": "{color.primitive.zinc.950}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Clear",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.default": {
+      "value": "{color.primitive.zinc.925}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Default",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.subtle": {
+      "value": "{color.primitive.zinc.900}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Subtle",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.disabled": {
+      "value": "{color.primitive.zinc.900}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Disabled",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.muted": {
+      "value": "{color.primitive.zinc.875}",
+      "source": "choice",
+      "figma": "(code-only, #f1f3f5)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.dark": {
+      "value": "#fcfcfc",
+      "source": "figma",
+      "figma": "Neutrals/Surface/Dark",
+      "note": "Inverts: the 'dark' neutral fill becomes the light one."
+    },
+    "color.surface.inverse": {
+      "value": "#fcfcfc",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Inverse",
+      "note": "Inverse surfaces (tooltips, inverse buttons) invert with the page, like Surface/Dark does in Figma. Components with an explicit theme=\"dark\" prop should keep their own fixed dark values."
+    },
+    "color.content.primary": {
+      "value": "#fcfcfc",
+      "source": "figma",
+      "figma": "Neutrals/Content/Primary"
+    },
+    "color.content.secondary": {
+      "value": "{color.primitive.zinc.275}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Secondary",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.content.muted": {
+      "value": "{color.primitive.zinc.400}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.content.disabled": {
+      "value": "{color.primitive.zinc.650}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Disabled",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.content.mutedOnFill": {
+      "value": "{color.primitive.zinc.400}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted",
+      "note": "Dark fills are dark, so content.muted (#a3a3a3, 6.53:1 on #1f1f1f) already passes."
+    },
+    "color.content.secondaryOnFill": {
+      "value": "{color.content.secondary}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Secondary"
+    },
+    "color.content.mutedOnStrongFill": {
+      "value": "{color.primitive.zinc.400}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted",
+      "note": "Same as content.mutedOnFill: dark fills are dark, so content.muted already passes."
+    },
+    "color.content.outsideMonth": {
+      "value": "{color.primitive.zinc.600}",
+      "source": "choice",
+      "figma": "(code-only, out-of-month day numbers)",
+      "note": "Same 3:1 rule as light: the dark disabled grey #6d6d6d already clears it (3.70:1 on the outside stripes #0f0f0f, 3.89:1 on #070707) and stays well below in-month days (#e1e1e1)."
+    },
+    "color.content.onSolid": {
+      "value": "#070707",
+      "source": "figma",
+      "figma": "Neutrals/Content/On-solid",
+      "note": "Text on Surface/Dark (which is light in dark mode). NOT for text on brand/status fills: use brand.content.onSolid (#fff stays) there; #070707 on #005cf8 is only 3.73:1."
+    },
+    "color.content.inverted": {
+      "value": "#070707",
+      "source": "choice",
+      "figma": "(code-only, #ffffff)",
+      "note": "Text on inverse surfaces, which are light in dark mode."
+    },
+    "color.content.inverse": {
+      "value": "#fcfcfc",
+      "source": "choice",
+      "figma": "Neutrals/Content/Inverse"
+    },
+    "color.border.default": {
+      "value": "{color.primitive.zinc.825}",
+      "source": "choice",
+      "figma": "Neutrals/Border/Default",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.soft": {
+      "value": "{color.primitive.zinc.750}",
+      "source": "choice",
+      "figma": "Neutrals/Border/Soft",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.subtle": {
+      "value": "{color.primitive.zinc.850}",
+      "source": "choice",
+      "figma": "Neutrals/Border/Subtle",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.strong": {
+      "value": "#ffffff",
+      "source": "figma",
+      "figma": "Neutrals/Border/Strong"
+    },
+    "color.border.disabled": {
+      "value": "{color.primitive.zinc.850}",
+      "source": "choice",
+      "figma": "Neutrals/Border/Disabled",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.focused": {
+      "value": "rgba(252, 252, 252, 0.4)",
+      "source": "choice",
+      "figma": "Neutrals/Border/Focused",
+      "note": "Neutral field-box ring: 3.67:1 on #070707, 3.00:1 on #1f1f1f."
+    },
+    "color.overlay.heavy": {
+      "value": "rgba(0, 0, 0, 0.64)",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Heavy",
+      "note": "Modal/drawer scrim (G2 keeps the 5px blur). Darker than light's 40% so the dialog still reads as raised over a dark page."
+    },
+    "color.overlay.light": {
+      "value": "rgba(252, 252, 252, 0.06)",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Light"
+    },
+    "color.overlay.lightX2": {
+      "value": "rgba(252, 252, 252, 0.04)",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Light x2",
+      "note": "Hover wash: same alpha, white instead of black."
+    },
+    "color.overlay.lightX3": {
+      "value": "rgba(252, 252, 252, 0.02)",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Light x3"
+    },
+    "color.overlay.soft": {
+      "value": "rgba(252, 252, 252, 0.08)",
+      "source": "figma",
+      "figma": "Neutrals/Overlays/Soft",
+      "note": "Figma Dark #fcfcfc14."
+    },
+    "color.brand.surface.clear": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear",
+      "note": "Primitives/Blue/600 at 16%: selected / tint surface. Brand text #629dff 6.42:1 on it over #070707."
+    },
+    "color.brand.surface.subtle": {
+      "value": "rgba(53, 130, 255, 0.32)",
+      "source": "choice",
+      "figma": "Brand/Surface/Subtle",
+      "note": "Blue/600 at 32%: brand hover tint. Brand text 4.97:1."
+    },
+    "color.focus.ring": {
+      "value": "{color.primitive.blue.500}",
+      "source": "choice",
+      "note": "Dark focus ring: Primitives/Blue/500 #629dff (the lighter blue of option B). 7.47:1 on #070707, 5.32:1 on #2a2a2a."
+    },
+    "color.brand.border.focused": {
+      "value": "{color.primitive.blue.500}",
+      "source": "choice",
+      "figma": "Brand/Border/Focused",
+      "note": "Dark focus ring: Primitives/Blue/500 #629dff, chosen over #1a6ef8 (4.44:1 on #070707 but only 3.16:1 on #2a2a2a). 7.47:1 on #070707, 5.32:1 on #2a2a2a, 4.35:1+ on the brand tints."
+    },
+    "color.brand.content.default": {
+      "value": "{color.brand.primary.350}",
+      "source": "choice",
+      "figma": "Brand/Content/Default",
+      "note": "Blue/500 #629dff: brand text/links. #005cf8 is 3.73:1 on #070707 (fails 4.5)."
+    },
+    "color.brand.content.onTint": {
+      "value": "{color.brand.primary.250}",
+      "source": "choice",
+      "figma": "(code-only, brand text on brand tints)",
+      "note": "Brand text on brand tints, one step lighter than brand.content.default so small chip and count text does not dim on the navy tint: #a6c5ff is 8.4:1 on brand.surface.subtle."
+    },
+    "color.purple.surface.subtle": {
+      "value": "rgba(155, 73, 221, 0.24)",
+      "source": "choice",
+      "figma": "(website match, purple badge tint #eae7ed)",
+      "note": "wm-foundation: Purple/600 at 24%, like the other dark status tints."
+    },
+    "color.purple.surface.clear": {
+      "value": "rgba(155, 73, 221, 0.12)",
+      "source": "choice",
+      "figma": "(website match)",
+      "note": "wm-foundation: Purple/600 at 12%."
+    },
+    "color.purple.border.subtle": {
+      "value": "{color.primitive.purple.600}",
+      "source": "choice",
+      "figma": "(website match)",
+      "note": "wm-foundation: stroke visible on the dark tints."
+    },
+    "color.purple.content.default": {
+      "value": "{color.primitive.purple.400}",
+      "source": "choice",
+      "figma": "(website match, #9b49dd)",
+      "note": "wm-foundation: #c4a9da, 9.6:1 on #070707."
+    },
+    "color.ai.accent": {
+      "value": "#ff8a5c",
+      "source": "choice",
+      "figma": "(orvain.dev rewrite blocks)",
+      "note": "The working AI mark on the dark page."
+    },
+    "color.success.surface.subtle": {
+      "value": "rgba(76, 194, 127, 0.14)",
+      "source": "choice",
+      "figma": "Success/Surface/Subtle",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.success.surface.clear": {
+      "value": "rgba(76, 194, 127, 0.08)",
+      "source": "choice",
+      "figma": "Success/Surface/Clear",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.success.border.focused": {
+      "value": "{color.primitive.green.700}",
+      "source": "choice",
+      "figma": "Success/Border/Focused",
+      "note": "#2ed714: 10.4:1 on #070707, 6.73:1 on the dark subtle tint."
+    },
+    "color.success.content.default": {
+      "value": "{color.primitive.green.600}",
+      "source": "choice",
+      "figma": "Success/Content/Default",
+      "note": "#56ee3d: 13.1:1 on #070707, 8.50:1 on the subtle tint."
+    },
+    "color.success.content.onTint": {
+      "value": "#4cc27f",
+      "source": "choice",
+      "figma": "(code-only, text on success tints)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.success.content.onPressed": {
+      "value": "{color.success.content.onTint}",
+      "source": "choice",
+      "figma": "(code-only, text on the pressed secondary fill)",
+      "note": "Dark pressed fills are dark, so the dark onTint (#56ee3d) already passes."
+    },
+    "color.warning.surface.subtle": {
+      "value": "rgba(255, 193, 77, 0.14)",
+      "source": "choice",
+      "figma": "Warning/Surface/Subtle",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.warning.surface.clear": {
+      "value": "rgba(255, 193, 77, 0.08)",
+      "source": "choice",
+      "figma": "Warning/Surface/Clear",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.warning.border.focused": {
+      "value": "{color.primitive.orange.700}",
+      "source": "choice",
+      "figma": "Warning/Border/Focused",
+      "note": "#ff9000: 8.86:1 on #070707, 6.00:1 on the subtle tint."
+    },
+    "color.warning.content.default": {
+      "value": "{color.primitive.orange.500}",
+      "source": "choice",
+      "figma": "Warning/Content/Default",
+      "note": "#ffbe71: 12.3:1 on #070707, 8.35:1 on the subtle tint."
+    },
+    "color.warning.content.onTint": {
+      "value": "#ffc14d",
+      "source": "choice",
+      "figma": "(code-only, text on warning tints)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.warning.content.onPressed": {
+      "value": "{color.warning.content.onTint}",
+      "source": "choice",
+      "figma": "(code-only, text on the pressed secondary fill)",
+      "note": "Dark pressed fills are dark, so the dark onTint (#ffbe71) already passes."
+    },
+    "color.error.surface.subtle": {
+      "value": "rgba(255, 122, 112, 0.14)",
+      "source": "choice",
+      "figma": "Error/Surface/Subtle",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.error.surface.clear": {
+      "value": "rgba(255, 122, 112, 0.08)",
+      "source": "choice",
+      "figma": "Error/Surface/Clear",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.error.border.focused": {
+      "value": "{color.primitive.red.600}",
+      "source": "choice",
+      "figma": "Error/Border/Focused",
+      "note": "#f34261: 5.53:1 on #070707, 4.38:1 on the subtle tint."
+    },
+    "color.error.content.default": {
+      "value": "{color.primitive.red.400}",
+      "source": "choice",
+      "figma": "Error/Content/Default",
+      "note": "#f8a3b3: 10.4:1 on #070707, 8.27:1 on the subtle tint."
+    },
+    "color.error.content.onTint": {
+      "value": "#ff7a70",
+      "source": "choice",
+      "figma": "(code-only, text on error tints)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "threadActivityFeedItemV2.color.codeType": {
+      "value": "#4ec9b0",
+      "source": "figma",
+      "figma": "(code preview type identifiers)",
+      "note": "Figma's editor colour, drawn for a dark code card: 9.8:1 on #070707. Light darkens it for the white card."
+    },
+    "threadActivityFeedItemV2.color.codeFunc": {
+      "value": "#dcdcaa",
+      "source": "figma",
+      "figma": "(code preview function names)",
+      "note": "Figma's editor colour: 13.5:1 on #070707."
+    },
+    "threadActivityFeedItemV2.color.codeKeywordField": {
+      "value": "{color.brand.primary.450}",
+      "source": "figma",
+      "figma": "Blue/600",
+      "note": "#3582ff: 5.2:1 on the dark card; the light-mode step would drop under 4.5:1."
+    },
+    "threadActivityFeedItemV2.color.codeVariable": {
+      "value": "#9cdcfe",
+      "source": "figma",
+      "figma": "(code preview variables)",
+      "note": "Figma's editor colour: 12.7:1 on #070707."
+    },
+    "fieldEdgeButton.color.segmentHoverBg": {
+      "value": "rgba(252, 252, 252, 0.10)",
+      "source": "choice",
+      "figma": "(code-only, approved)",
+      "note": "Same alpha as light, white instead of black (as the other overlays)."
+    },
+    "fieldEdgeButton.color.segmentPressedBg": {
+      "value": "rgba(252, 252, 252, 0.14)",
+      "source": "choice",
+      "figma": "(code-only, approved)",
+      "note": "Same alpha as light, white instead of black."
+    },
+    "list-blocks.chip.brand.ring": {
+      "value": "rgba(53, 130, 255, 0.24)",
+      "source": "choice",
+      "figma": "(code-only, list chip ring #d9e6ff)",
+      "note": "A step above the brand chip fill."
+    },
+    "list-blocks.chip.danger.surface": {
+      "value": "{badge.color.soft.error.surface}",
+      "source": "choice",
+      "figma": "(code-only, list chip #fdeaea)"
+    },
+    "list-blocks.chip.danger.content": {
+      "value": "{badge.color.soft.error.content}",
+      "source": "choice",
+      "figma": "(code-only, list chip #d42f2f)"
+    },
+    "list-blocks.chip.danger.ring": {
+      "value": "rgba(196, 32, 32, 0.36)",
+      "source": "choice",
+      "figma": "(code-only, list chip ring #fad7d7)"
+    },
+    "list-blocks.chip.success.surface": {
+      "value": "{badge.color.soft.success.surface}",
+      "source": "choice",
+      "figma": "(code-only, list chip #e8f8e4)"
+    },
+    "list-blocks.chip.success.content": {
+      "value": "{badge.color.soft.success.content}",
+      "source": "choice",
+      "figma": "(code-only, list chip #1c8c0c)"
+    },
+    "list-blocks.chip.success.ring": {
+      "value": "rgba(46, 215, 20, 0.28)",
+      "source": "choice",
+      "figma": "(code-only, list chip ring #d3f0cc)"
+    },
+    "list-blocks.row.dangerHover": {
+      "value": "rgba(245, 163, 163, 0.08)",
+      "source": "choice",
+      "figma": "(code-only, rgba(212,47,47,.06))"
+    },
+    "list-blocks.row.dangerPressed": {
+      "value": "rgba(245, 163, 163, 0.16)",
+      "source": "choice",
+      "figma": "(code-only, rgba(212,47,47,.12))"
+    },
+    "color.interaction.hover.brandSecondary": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Interactions/Brand/Secondary/Hover"
+    },
+    "color.interaction.hover.brandTertiary": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Interactions/Brand/Tertiary/Hover"
+    },
+    "color.interaction.hover.successSecondary": {
+      "value": "rgba(46, 215, 20, 0.18)",
+      "source": "choice",
+      "figma": "Interactions/Success/Secondary/Hover"
+    },
+    "color.interaction.hover.warningSecondary": {
+      "value": "rgba(255, 144, 0, 0.18)",
+      "source": "choice",
+      "figma": "Interactions/Warning/Secondary/Hover"
+    },
+    "color.elevation.edge": {
+      "value": "rgba(252, 252, 252, 0.08)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Hairline edge for raised surfaces on dark."
+    },
+    "shadow.light": {
+      "value": "0 1px 2px 0 rgba(0, 0, 0, 0.32), 0 0 6px 0 rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "Normal Shadows/Light"
+    },
+    "color.content.faint": {
+      "value": "#8f8f8f",
+      "source": "choice",
+      "figma": "Neutrals/Content/Faint",
+      "note": "forms-b: live faint text (weekday headers, separators); 5.95:1 on #070707, 4.9:1 on #1f1f1f."
+    },
+    "color.content.subtle": {
+      "value": "{color.primitive.zinc.400}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted (#8f8f8f as drawn)",
+      "note": "forms-b: same dark value as content.muted (#a3a3a3, 7.99:1 on #070707)."
+    },
+    "color.surface.strong": {
+      "value": "#e1e1e1",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Strong",
+      "note": "forms-b: Surface/Dark inverts to #fcfcfc, so the strong step (checked neutral checkbox, dark-button hover) inverts to #e1e1e1; on-solid ink #070707 is 15.6:1 on it."
+    },
+    "color.overlay.ink": {
+      "value": "#fcfcfc",
+      "source": "choice",
+      "figma": "Neutrals/Overlays base",
+      "note": "forms-b: base for color-mix washes with no Figma overlay step (10/12/16%); white like overlay.light*."
+    },
+    "color.elevation.shadow": {
+      "value": "#000000",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "forms-b: drop-shadow ink used through color-mix."
+    },
+    "forms-theme.date-picker.range-fill": {
+      "value": "{color.brand.surface.clear}",
+      "source": "choice",
+      "figma": "(literal #e5eefe)"
+    },
+    "forms-theme.drop-zone.dragover-bg": {
+      "value": "{color.brand.surface.clear}",
+      "source": "choice",
+      "figma": "(literal #f5f9ff)"
+    },
+    "forms-theme.surface-hover-soft": {
+      "value": "{color.surface.subtle}",
+      "source": "choice",
+      "figma": "(literal #f8f8f8)"
+    },
+    "forms-theme.select.error-text": {
+      "value": "{color.error.content.default}",
+      "source": "choice",
+      "figma": "Primitives/Red/800"
+    },
+    "forms-theme.select.success-text": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "Primitives/Green/900"
+    },
+    "forms-theme.select.warning-text": {
+      "value": "{color.warning.content.default}",
+      "source": "choice",
+      "figma": "Primitives/Orange/900"
+    },
+    "forms-theme.brand-ring-soft": {
+      "value": "{color.brand.border.subtle}",
+      "source": "choice",
+      "figma": "Primitives/Blue/400"
+    },
+    "forms-theme.string-time-picker.wheel-faded": {
+      "value": "#8f8f8f",
+      "source": "choice",
+      "figma": "(literal #a8a8a8)",
+      "note": "5.95:1 on #070707."
+    },
+    "forms-theme.string-time-picker.wheel-line": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "(literal #b5b5b5)"
+    },
+    "forms-theme.string-time-picker.tick-long": {
+      "value": "{color.border.soft}",
+      "source": "choice",
+      "figma": "(orvain.dev literal #bdbdbd)"
+    },
+    "forms-theme.string-time-picker.tick-short": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "(orvain.dev literal #dedede)"
+    },
+    "forms-theme.alarm-time-picker.callout-bg": {
+      "value": "{color.surface.subtle}",
+      "source": "choice",
+      "figma": "(orvain.dev literal #f5f5f5)"
+    },
+    "forms-theme.block.border": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "(code-only, neutral-200)"
+    },
+    "forms-theme.block.border-strong": {
+      "value": "{color.border.soft}",
+      "source": "choice",
+      "figma": "(code-only, neutral-300)"
+    },
+    "forms-theme.block.divider": {
+      "value": "{color.border.subtle}",
+      "source": "choice",
+      "figma": "(code-only, neutral-100)"
+    },
+    "forms-theme.block.inverse-surface": {
+      "value": "{color.surface.inverse}",
+      "source": "choice",
+      "figma": "(code-only, neutral-900)"
+    },
+    "forms-theme.block.danger-text": {
+      "value": "{color.error.content.default}",
+      "source": "choice",
+      "figma": "(code-only #d92020)"
+    },
+    "forms-theme.block.danger-hover": {
+      "value": "{color.error.surface.clear}",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.text.muted": {
+      "value": "{color.content.muted}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted",
+      "note": "Light keeps Figma's #8f8f8f literal."
+    },
+    "chart.text.group-title": {
+      "value": "{color.content.muted}",
+      "source": "choice",
+      "figma": "Dark-Tertiary/tr70"
+    },
+    "chart.text.success": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "Success/Content/Default"
+    },
+    "chart.footer-date.text": {
+      "value": "{color.content.muted}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted"
+    },
+    "chart.footer-date.bg-hover": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Light x2"
+    },
+    "chart.footer-date.bg-active": {
+      "value": "rgba(53, 130, 255, 0.2)",
+      "source": "choice",
+      "figma": "Brand/Surface/Base @12%"
+    },
+    "chart.hatch.color": {
+      "value": "{color.overlay.soft}",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Soft"
+    },
+    "chart.summary.neutral-bg": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "Neutrals/Overlays/Light x2"
+    },
+    "chart.summary.warning-bg": {
+      "value": "{color.warning.surface.clear}",
+      "source": "choice",
+      "figma": "Warning/Surface/Soft"
+    },
+    "chart.summary.warning-fg": {
+      "value": "{color.warning.content.default}",
+      "source": "choice",
+      "figma": "Warning/Content/Default"
+    },
+    "chart.summary.success-bg": {
+      "value": "{color.success.surface.clear}",
+      "source": "choice",
+      "figma": "Success/Surface/Soft"
+    },
+    "chart.summary.success-fg": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "Success/Content/Default"
+    },
+    "chart.summary.error-bg": {
+      "value": "{color.error.surface.clear}",
+      "source": "choice",
+      "figma": "Error/Surface/Soft"
+    },
+    "chart.summary.error-fg": {
+      "value": "{color.error.content.default}",
+      "source": "choice",
+      "figma": "Error/Content/Default"
+    },
+    "chart.tip.brand": {
+      "value": "{color.brand.primary.350}",
+      "source": "choice",
+      "figma": "Brand/Surface/Base",
+      "note": "Tip text follows content.onSolid (#070707 in dark): 7.47:1 on #629dff vs 3.73:1 on #005cf8."
+    },
+    "chart.caption.orange": {
+      "value": "{color.warning.content.default}",
+      "source": "choice",
+      "figma": "Warning/Content/Default"
+    },
+    "chart.caption.green": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "Success/Content/Default"
+    },
+    "chart.caption.red": {
+      "value": "{color.error.content.default}",
+      "source": "choice",
+      "figma": "Error/Content/Default"
+    },
+    "chart.tip.negative": {
+      "value": "{color.error.surface.base}",
+      "source": "choice",
+      "figma": "Force Tip ❤️ Negative (Error/Surface/Base)",
+      "note": "Dark tips carry a black label, which needs the brighter Figma fill: #000 4.67:1 on #ec0d33 (4.30:1 on the light-mode #e10c31)."
+    },
+    "chart.tip.positive": {
+      "value": "{color.primitive.green.800}",
+      "source": "choice",
+      "figma": "Force Tip 💚 Positive (Success/Surface/Strong)",
+      "note": "Figma #229a14: the black label is 5.47:1 here, 4.24:1 on the light-mode #1d8511."
+    },
+    "chart.tip.text": {
+      "value": "#000000",
+      "source": "choice",
+      "figma": "Neutrals/Content/On-solid",
+      "note": "Pure black instead of #070707 so the label clears 4.5:1 on the error tip (4.67:1 vs 4.48:1); darker on every other tip too."
+    },
+    "chart.soft.neutral": {
+      "value": "{color.surface.subtle}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Subtle"
+    },
+    "chart.soft.grey": {
+      "value": "{color.surface.subtle}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Subtle"
+    },
+    "chart.soft.blue": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear"
+    },
+    "chart.soft.blue-light": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear"
+    },
+    "chart.soft.blue-lighter": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear"
+    },
+    "chart.soft.blue-dark": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear"
+    },
+    "chart.soft.purple": {
+      "value": "rgba(155, 73, 221, 0.2)",
+      "source": "choice",
+      "figma": "Purple/300"
+    },
+    "chart.soft.yellow": {
+      "value": "rgba(253, 218, 42, 0.12)",
+      "source": "choice",
+      "figma": "Orange/50"
+    },
+    "chart.soft.yellow-light": {
+      "value": "rgba(253, 218, 42, 0.12)",
+      "source": "choice",
+      "figma": "Orange/50"
+    },
+    "chart.soft.orange": {
+      "value": "rgba(255, 144, 0, 0.16)",
+      "source": "choice",
+      "figma": "Orange/200"
+    },
+    "chart.soft.orange-light": {
+      "value": "rgba(255, 144, 0, 0.16)",
+      "source": "choice",
+      "figma": "Orange/200"
+    },
+    "chart.soft.green": {
+      "value": "rgba(46, 215, 20, 0.16)",
+      "source": "choice",
+      "figma": "Green/200"
+    },
+    "chart.soft.green-dark": {
+      "value": "rgba(46, 215, 20, 0.16)",
+      "source": "choice",
+      "figma": "Green/200"
+    },
+    "chart.soft.green-darker": {
+      "value": "rgba(46, 215, 20, 0.16)",
+      "source": "choice",
+      "figma": "Green/200"
+    },
+    "chart.soft.red": {
+      "value": "rgba(236, 13, 51, 0.14)",
+      "source": "choice",
+      "figma": "Red/50"
+    },
+    "color.surface.darkPressed": {
+      "value": "#cbcbcb",
+      "source": "choice",
+      "figma": "(code-only, #070707)",
+      "note": "p3-general: pressed of Surface/Dark in dark."
+    },
+    "color.interaction.pressed.successSecondary": {
+      "value": "rgba(46, 215, 20, 0.32)",
+      "source": "choice",
+      "figma": "(code-only, #85f371)",
+      "note": "p3-general: pressed tint, one alpha step above Interactions/Success/Secondary/Hover."
+    },
+    "color.interaction.pressed.warningSecondary": {
+      "value": "rgba(255, 144, 0, 0.32)",
+      "source": "choice",
+      "figma": "(code-only, #ffbe71)",
+      "note": "p3-general: pressed tint, one alpha step above Interactions/Warning/Secondary/Hover."
+    },
+    "color.brand.content.pressed": {
+      "value": "{color.brand.primary.250}",
+      "source": "choice",
+      "figma": "Brand/Content/Inverse (#000f2d)",
+      "note": "p3-general: pressed link text must stay readable on dark: #a6c5ff."
+    },
+    "color.success.content.pressed": {
+      "value": "{color.primitive.green.400}",
+      "source": "choice",
+      "figma": "Success/Content/Inverse (#0c2c0b)",
+      "note": "p3-general: #acf79e."
+    },
+    "color.warning.content.pressed": {
+      "value": "{color.primitive.orange.400}",
+      "source": "choice",
+      "figma": "Warning/Content/Inverse (#351d00)",
+      "note": "p3-general: #ffd19f."
+    },
+    "color.error.content.pressed": {
+      "value": "{color.primitive.red.300}",
+      "source": "choice",
+      "figma": "Error/Content/Inverse (#760619)",
+      "note": "p3-general: #fac6d0."
+    },
+    "color.brand.surface.soft": {
+      "value": "rgba(53, 130, 255, 0.24)",
+      "source": "choice",
+      "figma": "Brand/Surface/Soft",
+      "note": "p3-general: Loader track."
+    },
+    "color.surface.softer": {
+      "value": "{color.primitive.zinc.925}",
+      "source": "choice",
+      "figma": "(code-only, neutral-50)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.darkSection": {
+      "value": "#1f1f1f",
+      "source": "choice",
+      "figma": "(code-only, neutral-900)",
+      "note": "p3-general: dark sections stay dark, one step above the page."
+    },
+    "color.border.muted": {
+      "value": "{color.primitive.zinc.825}",
+      "source": "choice",
+      "figma": "(code-only, neutral-200)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.faint": {
+      "value": "{color.primitive.zinc.850}",
+      "source": "choice",
+      "figma": "(code-only, neutral-100)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.mutedStrong": {
+      "value": "{color.primitive.zinc.750}",
+      "source": "choice",
+      "figma": "(code-only, neutral-300)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.success.surface.tint": {
+      "value": "rgba(46, 215, 20, 0.24)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: as success.surface.subtle."
+    },
+    "color.warning.surface.tint": {
+      "value": "rgba(255, 144, 0, 0.24)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: as warning.surface.subtle."
+    },
+    "color.error.surface.tint": {
+      "value": "rgba(236, 13, 51, 0.28)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: as error.surface.subtle."
+    },
+    "color.brand.surface.tint": {
+      "value": "rgba(53, 130, 255, 0.16)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: as brand.surface.clear."
+    },
+    "color.brand.border.tint": {
+      "value": "rgba(53, 130, 255, 0.4)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general"
+    },
+    "color.brand.content.strong": {
+      "value": "{color.brand.primary.250}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: #a6c5ff on the dark brand tint."
+    },
+    "color.error.surface.soft": {
+      "value": "rgba(236, 13, 51, 0.2)",
+      "source": "choice",
+      "figma": "Error/Surface/Soft",
+      "note": "p3-general"
+    },
+    "color.warning.surface.soft": {
+      "value": "rgba(255, 144, 0, 0.18)",
+      "source": "choice",
+      "figma": "Warning/Surface/Soft",
+      "note": "p3-general: as interaction.hover.warningSecondary."
+    },
+    "color.success.surface.soft": {
+      "value": "rgba(46, 215, 20, 0.18)",
+      "source": "choice",
+      "figma": "Success/Surface/Soft",
+      "note": "p3-general: as interaction.hover.successSecondary."
+    },
+    "color.brand.surface.tintStrong": {
+      "value": "rgba(53, 130, 255, 0.24)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general"
+    },
+    "color.error.surface.notice": {
+      "value": "rgba(236, 13, 51, 0.14)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: as error.surface.clear."
+    },
+    "color.error.surface.zone": {
+      "value": "rgba(236, 13, 51, 0.1)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general"
+    },
+    "color.error.border.notice": {
+      "value": "rgba(243, 66, 97, 0.6)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general"
+    },
+    "color.error.border.zone": {
+      "value": "rgba(243, 66, 97, 0.28)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general"
+    },
+    "color.error.content.strong": {
+      "value": "{color.primitive.red.300}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: #fac6d0."
+    },
+    "color.error.content.strongAlt": {
+      "value": "{color.primitive.red.400}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: #f8a3b3."
+    },
+    "color.success.surface.notice": {
+      "value": "rgba(46, 215, 20, 0.12)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: as success.surface.clear."
+    },
+    "color.success.content.strong": {
+      "value": "{color.primitive.green.400}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: #acf79e."
+    },
+    "color.success.content.check": {
+      "value": "{color.primitive.green.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: #56ee3d."
+    },
+    "color.surface.offline": {
+      "value": "#6d6d6d",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "p3-general: offline dot, 3.9:1 on #070707."
+    },
+    "color.surface.soft": {
+      "value": "#4c4c4c",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Soft",
+      "note": "Forms-A sweep. Mid neutral fill, between surface.subtle #1f1f1f and the light fills."
+    },
+    "color.overlay.medium": {
+      "value": "rgba(252, 252, 252, 0.12)",
+      "source": "choice",
+      "figma": "Neutrals/Overlays (12%)",
+      "note": "Forms-A sweep. Same alpha, white instead of black (as the other overlays)."
+    },
+    "color.elevation.drop.slate3": {
+      "value": "rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "(media xs 3%)"
+    },
+    "color.elevation.drop.navy3": {
+      "value": "rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "(slider thumb 3%)"
+    },
+    "color.elevation.drop.navy6": {
+      "value": "rgba(0, 0, 0, 0.4)",
+      "source": "choice",
+      "figma": "(popover drop 6%)"
+    },
+    "otpInput.state.cellBgHover": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Hover wash, as the other field boxes."
+    },
+    "otpInput.state.validText": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. #56ee3d, 13.1:1 on #070707."
+    },
+    "slider.thumbFill.bg": {
+      "value": "#fcfcfc",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Clear (thumb)",
+      "note": "Forms-A sweep. Light thumb on the dark track, as the switch thumb; the at-min dot (surface.subtle #1f1f1f) and the brand dot read on it."
+    },
+    "slider.thumbRing.hover": {
+      "value": "rgba(98, 157, 255, 0.24)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Blue/500 (dark brand) at 24% so it still reads on #070707."
+    },
+    "slider.thumbRing.pressed": {
+      "value": "rgba(98, 157, 255, 0.4)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Blue/500 at 40%."
+    },
+    "switchToggle.state.thumbBg": {
+      "value": "#fcfcfc",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Clear (thumb)",
+      "note": "Forms-A sweep. Light thumb on the dark tracks (18.9:1 on #1f1f1f); grey ON uses content.onSolid (#070707) on the inverted #fcfcfc track."
+    },
+    "switchToggle.state.readOnlyOnGrey": {
+      "value": "{color.surface.soft}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. #4c4c4c: flat mid-grey track on #070707."
+    },
+    "switchToggle.state.readOnlyOnBrand": {
+      "value": "rgba(53, 130, 255, 0.32)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Brand tint, as brand.surface.subtle."
+    },
+    "switchToggle.state.ringGreyInner": {
+      "value": "rgba(252, 252, 252, 0.24)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. White alpha so the grey halo reads on dark."
+    },
+    "switchToggle.state.ringBrandInner": {
+      "value": "rgba(98, 157, 255, 0.44)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Blue/500 based, reads on dark."
+    },
+    "switchToggle.state.ringBrandOuter": {
+      "value": "rgba(98, 157, 255, 0.28)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Blue/500 based."
+    },
+    "textEditor.state.tileHoverBg": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. One step lighter than the dark tile (#1f1f1f)."
+    },
+    "searchField.action.hoverBg": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Hover wash."
+    },
+    "searchField.action.pressedBg": {
+      "value": "{color.overlay.light}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Pressed wash."
+    },
+    "richTextArea.state.disabledActiveBg": {
+      "value": "rgba(53, 130, 255, 0.08)",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Faint brand tint."
+    },
+    "formField.color.required": {
+      "value": "{color.error.content.default}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Error text tone."
+    },
+    "formField.color.messageError": {
+      "value": "{color.error.content.default}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep."
+    },
+    "formField.color.messageSuccess": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep."
+    },
+    "formField.color.messageWarning": {
+      "value": "{color.warning.content.default}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep."
+    },
+    "optionSlider.color.bgHover": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "(code-only / approved proposal)",
+      "note": "Forms-A sweep. Hover wash (light #fafafa)."
+    },
+    "iconTile.icon.yellow": {
+      "value": "{color.warning.content.default}",
+      "source": "choice",
+      "figma": "Warning/Border/Dark",
+      "note": "Forms-A sweep. #7a4400 is 1.9:1 on dark; warning content #ffbe71."
+    },
+    "iconTile.lineSoft.brand": {
+      "value": "{color.brand.surface.subtle}",
+      "source": "choice",
+      "figma": "Brand/Border/Focused (decorative)",
+      "note": "Forms-A sweep."
+    },
+    "iconTile.lineSoft.success": {
+      "value": "{color.success.surface.subtle}",
+      "source": "choice",
+      "figma": "(Success/Border/Subtle)",
+      "note": "Forms-A sweep."
+    },
+    "iconTile.lineSoft.warning": {
+      "value": "{color.warning.surface.subtle}",
+      "source": "choice",
+      "figma": "(Warning/Border/Subtle)",
+      "note": "Forms-A sweep."
+    },
+    "iconTile.lineSoft.error": {
+      "value": "{color.error.surface.subtle}",
+      "source": "choice",
+      "figma": "(Error/Border/Subtle)",
+      "note": "Forms-A sweep."
+    },
+    "iconTile.purple.icon": {
+      "value": "{color.primitive.purple.400}",
+      "source": "choice",
+      "figma": "🟣 Brand/Surface/Base",
+      "note": "Forms-A sweep. #c4a9da, 10:1 on #070707."
+    },
+    "iconTile.purple.tint": {
+      "value": "rgba(155, 73, 221, 0.2)",
+      "source": "choice",
+      "figma": "🟣 Brand/Surface/Clear",
+      "note": "Forms-A sweep. As chart.soft.purple."
+    },
+    "inlineEditField.hover.bg": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Forms-A sweep. Hover wash."
+    },
+    "inlineEditField.hover.border": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Forms-A sweep."
+    },
+    "color.elevation.shadow-slate": {
+      "value": "#000000",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "data-display: cool drop-shadow ink (rgba(14,18,27,a)); black on dark."
+    },
+    "color.elevation.shadow-grey": {
+      "value": "#000000",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "data-display: MetricCard grey drop ink; black on dark."
+    },
+    "dataTheme.block.surface-soft": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "(code-only #f8f9fa)",
+      "note": "data-display: block header / row hover wash."
+    },
+    "dataTheme.block.chip": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "(code-only #dee2e6)",
+      "note": "data-display: Timeline default dot; content.secondary #e1e1e1 is 11:1 on it."
+    },
+    "dataTheme.chart.track": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "Dark-Tertiary/tr100",
+      "note": "data-display: bar track / axis line, one step above the dark surfaces."
+    },
+    "dataTheme.metric.border": {
+      "value": "{color.border.subtle}",
+      "source": "choice",
+      "figma": "Dark-Tertiary/tr110",
+      "note": "data-display"
+    },
+    "dataTheme.brand-tint": {
+      "value": "{color.brand.surface.clear}",
+      "source": "choice",
+      "figma": "(code-only #f0f6ff)",
+      "note": "data-display: InfoCard icon tile."
+    },
+    "productCard.shadowHover": {
+      "value": "0 25px 54px 0 rgba(0, 0, 0, 0.4), 0 99px 99px 0 rgba(0, 0, 0, 0.24), 0 223px 134px 0 rgba(0, 0, 0, 0.12), 0 396px 158px 0 rgba(0, 0, 0, 0.04), 0 619px 173px 0 rgba(0, 0, 0, 0)",
+      "source": "choice",
+      "figma": "Card hover (Overlay - Floating Actions)",
+      "note": "data-display: same stops, black alphas raised like shadow.hover."
+    },
+    "dataTheme.image-placeholder": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "Image placeholder",
+      "note": "data-display: grey placeholder one step above Surface/Subtle."
+    },
+    "dataTheme.send-button.bg": {
+      "value": "{color.surface.dark}",
+      "source": "choice",
+      "figma": "(code-only #1c1c1c)",
+      "note": "data-display: inverts with its content.onSolid ink, like FlatButton neutral primary."
+    },
+    "dataTheme.trend.up": {
+      "value": "{color.success.content.default}",
+      "source": "choice",
+      "figma": "(code-only #16a34a)",
+      "note": "data-display"
+    },
+    "dataTheme.purple.surface": {
+      "value": "rgba(155, 73, 221, 0.16)",
+      "source": "choice",
+      "figma": "Purple clear (#eae7ed)",
+      "note": "data-display: Purple/600 at 16%, like the other dark tints."
+    },
+    "dataTheme.purple.content": {
+      "value": "{color.primitive.purple.400}",
+      "source": "choice",
+      "figma": "Purple content (#9b49dd)",
+      "note": "data-display: #c4a9da, 9.6:1 on #070707; #9b49dd is 4.2:1."
+    },
+    "dataTheme.yellow.surface": {
+      "value": "rgba(253, 218, 42, 0.12)",
+      "source": "choice",
+      "figma": "Yellow clear (#fefae7)",
+      "note": "data-display"
+    },
+    "calendar.app.success.soft": {
+      "value": "rgba(46, 215, 20, 0.16)",
+      "source": "choice",
+      "figma": "Success/Surface/Soft",
+      "note": "data-display"
+    },
+    "calendar.app.warning.soft": {
+      "value": "rgba(255, 144, 0, 0.16)",
+      "source": "choice",
+      "figma": "Warning/Surface/Soft",
+      "note": "data-display"
+    },
+    "calendar.app.error.soft": {
+      "value": "rgba(236, 13, 51, 0.14)",
+      "source": "choice",
+      "figma": "Error/Surface/Soft",
+      "note": "data-display"
+    },
+    "calendar.app.purple.subtle": {
+      "value": "rgba(155, 73, 221, 0.32)",
+      "source": "choice",
+      "figma": "Brand/Surface/Subtle (purple mode)",
+      "note": "data-display"
+    },
+    "calendar.shadow.lightFirst": {
+      "value": "0 1px 2px 0 rgba(0, 0, 0, 0.32)",
+      "source": "choice",
+      "figma": "Normal Shadows/Light (first stop)",
+      "note": "data-display: same as shadow.light dark, first stop."
+    },
+    "chart.dot.shadow": {
+      "value": "0 2px 4px rgba(0, 0, 0, 0.32)",
+      "source": "choice",
+      "figma": "Legend Dots drop shadow",
+      "note": "data-display"
+    },
+    "chart.tip.shadow": {
+      "value": "0 12px 24px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "Tooltip [1.0] bubble shadow",
+      "note": "data-display"
+    },
+    "chart.header.shadow": {
+      "value": "0 1px 1px rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "Chart Header Buttons drop shadow",
+      "note": "data-display"
+    },
+    "codeSnippet.dot.shadow": {
+      "value": "0 2px 4px 0 rgba(0, 0, 0, 0.32)",
+      "source": "choice",
+      "figma": "Chart Legend Dots drop shadow",
+      "note": "data-display"
+    },
+    "codeSnippet.light.codeSurfaceRounded": {
+      "value": "{codeSnippet.dark.codeSurface}",
+      "source": "figma",
+      "figma": "Neutrals/Overlays/Soft (dark mode)",
+      "note": "figma: CodeSnippet Theme=Dark 7489:55174"
+    },
+    "codeSnippet.light.codeSurfaceMinimal": {
+      "value": "{codeSnippet.dark.codeSurface}",
+      "source": "figma",
+      "figma": "Neutrals/Overlays/Soft (dark mode)",
+      "note": "figma: CodeSnippet Theme=Dark 7489:55234"
+    },
+    "codeSnippet.light.lineNumber": {
+      "value": "{codeSnippet.dark.lineNumber}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Disabled (dark mode) #6d6d6d, 3.3:1",
+      "note": "Theme=Dark line numbers, darkened to #858585 (4.67:1 on the dark code box)"
+    },
+    "codeSnippet.light.number": {
+      "value": "{color.content.faint}",
+      "source": "choice",
+      "figma": "#6d6d6d (dark mode)",
+      "note": "data-display: Figma Theme=Dark draws numeric literals #6d6d6d, 3.3:1 on the dark code box; nearest passing step content.faint #8f8f8f (5.3:1). The explicit theme=\"dark\" variant keeps Figma's #6d6d6d."
+    },
+    "codeSnippet.light.keyword": {
+      "value": "{codeSnippet.dark.keyword}",
+      "source": "figma",
+      "figma": "Neutrals/Content/Primary (dark mode)",
+      "note": "figma: Theme=Dark"
+    },
+    "codeSnippet.light.comment": {
+      "value": "{codeSnippet.dark.comment}",
+      "source": "figma",
+      "figma": "#8f8f8f in dark",
+      "note": "figma: Theme=Dark"
+    },
+    "codeSnippet.light.variable": {
+      "value": "{codeSnippet.syntax.variable}",
+      "source": "figma",
+      "figma": "#8BACE0",
+      "note": "figma: Theme=Dark; the darkened light-theme hues are 3.4:1 on the dark code box"
+    },
+    "codeSnippet.light.string": {
+      "value": "{codeSnippet.syntax.string}",
+      "source": "figma",
+      "figma": "#C3B75C",
+      "note": "figma: Theme=Dark"
+    },
+    "codeSnippet.light.type": {
+      "value": "{codeSnippet.syntax.type}",
+      "source": "figma",
+      "figma": "#83B1AA",
+      "note": "figma: Theme=Dark"
+    },
+    "codeSnippet.light.function": {
+      "value": "{codeSnippet.syntax.function}",
+      "source": "figma",
+      "figma": "#C4A2D3",
+      "note": "figma: Theme=Dark"
+    },
+    "activityFeedItem.shadow.buttonSecondary": {
+      "value": "0 0 0 1px {color.border.default}",
+      "source": "choice",
+      "figma": "Skeuomorphic secondary ring",
+      "note": "data-display"
+    },
+    "activityFeedItem.shadow.buttonPrimary": {
+      "value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.surface.base}, 0 1.5px 3px rgba(0, 0, 0, 0.4), 0 4px 4px rgba(0, 0, 0, 0.3), 0 12px 6px rgba(0, 0, 0, 0.2), 0 16px 8px rgba(0, 0, 0, 0.1)",
+      "source": "choice",
+      "figma": "Skeuomorphic Button Effects/Brand",
+      "note": "data-display: same geometry, black drops."
+    },
+    "notificationFeedItem.shadow.buttonSecondary": {
+      "value": "0 0 0 1px {color.border.default}",
+      "source": "choice",
+      "figma": "Skeuomorphic secondary ring",
+      "note": "data-display"
+    },
+    "notificationFeedItem.shadow.buttonPrimary": {
+      "value": "inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 0 0 1px {color.brand.surface.base}, 0 1.5px 3px rgba(0, 0, 0, 0.4), 0 4px 4px rgba(0, 0, 0, 0.3), 0 12px 6px rgba(0, 0, 0, 0.2), 0 16px 8px rgba(0, 0, 0, 0.1)",
+      "source": "choice",
+      "figma": "Skeuomorphic Button Effects/Brand",
+      "note": "data-display"
+    },
+    "alarmTimePicker.color.minLabel": {
+      "value": "{color.brand.border.subtle}",
+      "source": "choice",
+      "figma": "Brand/Border/Subtle",
+      "note": "#3582ff reads on the dark highlighted row; the light-mode darkening would lower it."
+    },
+    "loader.color.eyebrow": {
+      "value": "{color.brand.primary.450}",
+      "source": "choice",
+      "figma": "Brand/Content/Subtle",
+      "note": "#3582ff: 5.2:1 on #070707; the darker light-mode step would drop under 4.5:1."
+    },
+    "kanban.card.metaMuted": {
+      "value": "{color.content.muted}",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted",
+      "note": "#a3a3a3 on the dark card fill: keeps muted below secondary in dark."
+    },
+    "kanban.column.shadow": {
+      "value": "0 12px 48px 0 rgba(0, 0, 0, 0.48)",
+      "source": "choice",
+      "figma": "Kanban column shadow",
+      "note": "data-display"
+    },
+    "kanban.card.panelShadow": {
+      "value": "0 2px 4px 0 rgba(0, 0, 0, 0.32)",
+      "source": "choice",
+      "figma": "Kanban card panel",
+      "note": "data-display"
+    },
+    "kanban.card.shadowV1": {
+      "value": "inset 0 -1px 1px -0.5px rgba(0, 0, 0, 0.24), 0 0 0 1px {color.elevation.edge}, 0 48px 48px -24px rgba(0, 0, 0, 0.24), 0 24px 24px -12px rgba(0, 0, 0, 0.24), 0 12px 12px -6px rgba(0, 0, 0, 0.24), 0 6px 6px -3px rgba(0, 0, 0, 0.24), 0 3px 3px -1.5px rgba(0, 0, 0, 0.12), 0 1px 1px 0.5px rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "Kanban card v1",
+      "note": "data-display: the 1px rgba(51,51,51,.1) ring becomes the elevation edge."
+    },
+    "kanban.card.shadowV2": {
+      "value": "0 0 0 1px {color.elevation.edge}, 0 12px 48px 0 rgba(0, 0, 0, 0.48)",
+      "source": "choice",
+      "figma": "Kanban card v2",
+      "note": "data-display"
+    },
+    "kanban.card.shadowLifted": {
+      "value": "0 0 0 1px {color.elevation.edge}, 0 24px 48px -8px rgba(0, 0, 0, 0.6), 0 12px 48px 0 rgba(0, 0, 0, 0.48)",
+      "source": "choice",
+      "figma": "Kanban dragged card",
+      "note": "data-display"
+    },
+    "kanban.card.chipShadow": {
+      "value": "0 1px 2px 0 rgba(0, 0, 0, 0.24)",
+      "source": "choice",
+      "figma": "Kanban chip",
+      "note": "data-display"
+    },
+    "tagPicker.tone.blue.dot": {
+      "value": "#2f74f0",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.blue.tint": {
+      "value": "rgba(110, 162, 255, 0.16)",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.blue.ink": {
+      "value": "#a9c8ff",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.violet.dot": {
+      "value": "#8b5fe6",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.violet.tint": {
+      "value": "rgba(167, 130, 240, 0.18)",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.violet.ink": {
+      "value": "#cbb4ff",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.green.dot": {
+      "value": "#2f9a22",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.green.tint": {
+      "value": "rgba(88, 201, 74, 0.16)",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.green.ink": {
+      "value": "#8edb83",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.orange.dot": {
+      "value": "#d4561c",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.orange.tint": {
+      "value": "rgba(240, 128, 70, 0.16)",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.orange.ink": {
+      "value": "#ffb48c",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.pink.dot": {
+      "value": "#c63f84",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.pink.tint": {
+      "value": "rgba(236, 110, 170, 0.16)",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.pink.ink": {
+      "value": "#ffa9d2",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.teal.dot": {
+      "value": "#138f8f",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.teal.tint": {
+      "value": "rgba(60, 200, 200, 0.15)",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "tagPicker.tone.teal.ink": {
+      "value": "#86e0e0",
+      "source": "choice",
+      "figma": "(code-only, tag pickers)",
+      "note": "Tag pickers: the light tone lifted so a dot, a tint and its ink hold on the dark card."
+    },
+    "treeView.block.shadow": {
+      "value": "0 0 0 1px {color.elevation.edge}, 0 2px 3px -1px rgba(0, 0, 0, 0.48), 0 1px 0 0 rgba(0, 0, 0, 0.16)",
+      "source": "choice",
+      "figma": "Tree block shadow",
+      "note": "data-display: the 8% ink ring becomes the elevation edge."
+    },
+    "treeView.block.openedShadow": {
+      "value": "0 2px 4px rgba(0, 0, 0, 0.4)",
+      "source": "choice",
+      "figma": "Tree opened block",
+      "note": "data-display"
+    },
+    "treeView.knot.shadow": {
+      "value": "drop-shadow(0 25px 27px rgba(0, 0, 0, 0.24)) drop-shadow(0 99px 49.5px rgba(0, 0, 0, 0.12))",
+      "source": "choice",
+      "figma": "Overlay - Floating Actions",
+      "note": "data-display: two strongest stops only."
+    },
+    "treeView.thin.spine": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "(orvain.dev parameter tree spine)",
+      "note": "data-display: same as the Figma rail in dark."
+    },
+    "treeView.thin.elbowOpen": {
+      "value": "{color.brand.border.subtle}",
+      "source": "choice",
+      "figma": "(orvain.dev parameter tree open elbow)",
+      "note": "data-display: Blue/400 is too pale on #070707; Brand/Border/Subtle #3582ff."
+    },
+    "treeView.thin.shadowHover": {
+      "value": "0 0 0 1px {color.elevation.edge}, 0 6px 10px -2px rgba(0, 0, 0, 0.56), 0 2px 0 0 rgba(0, 0, 0, 0.16)",
+      "source": "choice",
+      "figma": "(orvain.dev card hover)",
+      "note": "data-display: block shadow, lifted."
+    },
+    "color.surface.placeholder": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "Figma image placeholder",
+      "note": "Nav/Feedback sweep. One step above the dark surfaces, like the light grey on white."
+    },
+    "color.surface.chip": {
+      "value": "{color.primitive.zinc.800}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.mutedStrong": {
+      "value": "{color.primitive.zinc.800}",
+      "source": "choice",
+      "figma": "(code-only #e9ecef)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.surface.purpleClear": {
+      "value": "rgba(155, 73, 221, 0.2)",
+      "source": "choice",
+      "figma": "🟣 Brand/Surface/Clear",
+      "note": "Nav/Feedback sweep. As iconTile.purple.tint."
+    },
+    "color.border.light": {
+      "value": "#1f1f1f",
+      "source": "choice",
+      "figma": "Neutrals/Border/Light",
+      "note": "Nav/Feedback sweep. Near-invisible hairline, as in light."
+    },
+    "color.border.cool": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "stroke/soft-200",
+      "note": "Nav/Feedback sweep."
+    },
+    "color.content.onSolidSubtle": {
+      "value": "#6d6d6d",
+      "source": "choice",
+      "figma": "Neutrals/Content/Muted on Surface/Dark",
+      "note": "Nav/Feedback sweep. Surface/Dark turns #fcfcfc in dark; #6d6d6d is 5.1:1 on it."
+    },
+    "color.illustration.shade": {
+      "value": "{color.surface.light}",
+      "source": "choice",
+      "figma": "Illustration floor shadow",
+      "note": "Design-approved: in dark the floor shadow sits darker than the floor (#121212) instead of a lighter #4c4c4c patch."
+    },
+    "color.surface.glyphEmpty": {
+      "value": "#6d6d6d",
+      "source": "choice",
+      "figma": "rating.color.empty",
+      "note": "Nav/Feedback sweep. 3.9:1 on #070707 so empty rating glyphs read."
+    },
+    "color.content.cool": {
+      "value": "{color.content.secondary}",
+      "source": "choice",
+      "figma": "icon/sub-600",
+      "note": "Nav/Feedback sweep."
+    },
+    "color.content.purple": {
+      "value": "{color.primitive.purple.400}",
+      "source": "choice",
+      "figma": "🟣 Brand/Content/Default",
+      "note": "Nav/Feedback sweep. #c4a9da, 10:1 on #070707."
+    },
+    "color.overlay.glass": {
+      "value": "rgba(252, 252, 252, 0.08)",
+      "source": "choice",
+      "figma": "(frosted-glass CTA fill)",
+      "note": "Nav/Feedback sweep. White wash instead of the light grey glass."
+    },
+    "color.interaction.hover.neutral": {
+      "value": "{color.overlay.lightX2}",
+      "source": "choice",
+      "figma": "(code-only #f7f7f7)",
+      "note": "Nav/Feedback sweep. Hover wash."
+    },
+    "color.brand.content.emphasis": {
+      "value": "{color.brand.primary.300}",
+      "source": "choice",
+      "figma": "(code-only #0042b7)",
+      "note": "Nav/Feedback sweep. #87b3ff, 8:1 on the dark brand tint."
+    },
+    "color.brand.surface.track": {
+      "value": "{color.brand.primary.150}",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear (gauge track)",
+      "note": "Nav/Feedback sweep. Surface/Dark turns #fcfcfc in dark, so the 30% track needs a stronger blue to read on it."
+    },
+    "color.brand.surface.tintOpaque": {
+      "value": "#0e1b2f",
+      "source": "choice",
+      "figma": "Brand/Surface/Clear (opaque)",
+      "note": "Nav/Feedback sweep. brand.surface.clear (16% Blue/600) pre-composited on #070707, so overlapping illustration fills stay opaque."
+    },
+    "color.warning.surface.notice": {
+      "value": "rgba(255, 144, 0, 0.12)",
+      "source": "choice",
+      "figma": "(code-only #fef6ec)",
+      "note": "Nav/Feedback sweep. As warning.surface.clear."
+    },
+    "color.warning.content.strong": {
+      "value": "{color.primitive.orange.400}",
+      "source": "choice",
+      "figma": "(code-only #7c3d00)",
+      "note": "Nav/Feedback sweep. #ffd19f, 13:1 on #070707; as success/error content.strong."
+    },
+    "banner.color.intent.information.lighter": {
+      "value": "rgba(53, 130, 255, 0.12)",
+      "source": "choice",
+      "figma": "(Figma literal rgba(206,223,255,.4))",
+      "note": "Nav/Feedback sweep. Lighter brand tint than brand.surface.clear (16%)."
+    },
+    "commandMenuBlock.color.triggerBorderHover": {
+      "value": "{color.border.soft}",
+      "source": "choice",
+      "figma": "(orvain.dev #cfcfcf)",
+      "note": "One step above the trigger's border.default (#6d6d6d), as in light."
+    },
+    "commandMenuBlock.color.triggerBorderOpen": {
+      "value": "#a3a3a3",
+      "source": "choice",
+      "figma": "(orvain.dev #a3a3a3)",
+      "note": "Strongest stroke of the three, 7.99:1 on #070707."
+    },
+    "chart.heat.1": {
+      "value": "#16201b",
+      "source": "choice",
+      "figma": "(orvain.dev #f1f4f2)",
+      "note": "Soft heatmap in dark: steps brighten towards More, so the fewest is a faint mint one step off #070707."
+    },
+    "chart.heat.2": {
+      "value": "#183b2c",
+      "source": "choice",
+      "figma": "(orvain.dev #dcede3)"
+    },
+    "chart.heat.3": {
+      "value": "#1f5c41",
+      "source": "choice",
+      "figma": "(orvain.dev #b5dcc5)"
+    },
+    "chart.heat.4": {
+      "value": "#2b8a5e",
+      "source": "choice",
+      "figma": "(orvain.dev #6fbf94)"
+    },
+    "chart.heat.5": {
+      "value": "#4fc88f",
+      "source": "choice",
+      "figma": "(orvain.dev #2f8a63)",
+      "note": "Most: the brightest step."
+    },
+    "chart.heat.ink": {
+      "value": "#59eaa9",
+      "source": "choice",
+      "figma": "(orvain.dev #064438)",
+      "note": "Inverted: its text is content.onSolid (#070707 in dark), 13.4:1."
+    },
+    "button.color.paintText": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "(code-only, FlatButton paint)",
+      "note": "A paint keeps its light colour in dark, so its label keeps light's content.primary (#2a2a2a) instead of turning white (1.26:1 on yellow-light)."
+    },
+    "card.selected.surface": {
+      "value": "#2a2a2a",
+      "source": "choice",
+      "figma": "(code-only, Card selected)",
+      "note": "The inverse surface would be a large white card on the dark page; a raised dark fill instead (light's Surface/Dark), #fcfcfc text 14:1."
+    },
+    "card.selected.content": {
+      "value": "{color.content.primary}",
+      "source": "choice",
+      "figma": "(code-only, Card selected)"
+    },
+    "card.selected.border": {
+      "value": "{color.border.strong}",
+      "source": "choice",
+      "figma": "(code-only, Card selected)",
+      "note": "The white ring marks the chosen card on any dark surface."
+    },
+    "chart.heat.ink-accent": {
+      "value": "#064438",
+      "source": "choice",
+      "figma": "(orvain.dev #59eaa9)",
+      "note": "Peak value on the light ink tag, 7.4:1."
+    },
+    "chart.heat.wash": {
+      "value": "rgba(89, 234, 169, 0.1)",
+      "source": "choice",
+      "figma": "(orvain.dev #f1faf5)"
+    },
+    "chart.heat.trend": {
+      "value": "#59eaa9",
+      "source": "choice",
+      "figma": "(orvain.dev #0f7d56)",
+      "note": "Trend pill text and peak dot, ≥10:1 on its pill."
+    },
+    "chart.heat.trend-surface": {
+      "value": "rgba(89, 234, 169, 0.14)",
+      "source": "choice",
+      "figma": "(orvain.dev #e3f6ec)"
+    },
+    "chart.heat.tip": {
+      "value": "#e3f6ec",
+      "source": "choice",
+      "figma": "(orvain.dev #0d1f1a)",
+      "note": "Inverted like the other tooltips: content.onSolid (#070707) text, 17.4:1."
+    },
+    "color.ai.accentOnInverse": {
+      "value": "#d4481f",
+      "source": "choice",
+      "figma": "(orvain.dev rewrite blocks)",
+      "note": "The working AI mark on the inverse pill, which is light in dark mode."
+    },
+    "textArea.fileTone.pdf.top": {
+      "value": "#d5374b",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.pdf.base": {
+      "value": "#c5293d",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.pdf.glyph": {
+      "value": "#8a1d2b",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.pdf.deep": {
+      "value": "#721823",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.doc.top": {
+      "value": "#4574df",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.doc.base": {
+      "value": "#2b60da",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.doc.glyph": {
+      "value": "#1e4399",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.doc.deep": {
+      "value": "#19387e",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.sheet.top": {
+      "value": "#189153",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.sheet.base": {
+      "value": "#147744",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.sheet.glyph": {
+      "value": "#0e5330",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.sheet.deep": {
+      "value": "#0c4527",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slides.top": {
+      "value": "#cf4d18",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slides.base": {
+      "value": "#b44315",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slides.glyph": {
+      "value": "#7e2f0f",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slides.deep": {
+      "value": "#68270c",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.image.top": {
+      "value": "#0c9189",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.image.base": {
+      "value": "#0a756e",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.image.glyph": {
+      "value": "#07524d",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.image.deep": {
+      "value": "#064440",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.audio.top": {
+      "value": "#b96900",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.audio.base": {
+      "value": "#9a5800",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.audio.glyph": {
+      "value": "#6c3e00",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.audio.deep": {
+      "value": "#593300",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.video.top": {
+      "value": "#756de0",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.video.base": {
+      "value": "#5d54db",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.video.glyph": {
+      "value": "#413b99",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.video.deep": {
+      "value": "#36317f",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.archive.top": {
+      "value": "#7b7871",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.archive.base": {
+      "value": "#6b6862",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.archive.glyph": {
+      "value": "#4b4945",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.archive.deep": {
+      "value": "#3e3c39",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.design.top": {
+      "value": "#9c57d7",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.design.base": {
+      "value": "#8d3ed1",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.design.glyph": {
+      "value": "#632b92",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.design.deep": {
+      "value": "#522479",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slate.top": {
+      "value": "#61789a",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slate.base": {
+      "value": "#556987",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slate.glyph": {
+      "value": "#3b4a5e",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.slate.deep": {
+      "value": "#313d4e",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.code.top": {
+      "value": "#3c3c43",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.code.base": {
+      "value": "#2b2b30",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.code.glyph": {
+      "value": "#111113",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "textArea.fileTone.code.deep": {
+      "value": "#0b0b0c",
+      "source": "choice",
+      "figma": "(code-only, text-area blocks)",
+      "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
+    },
+    "chart.canvas.series.blue": {
+      "value": "#3582ff",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.series.green": {
+      "value": "#2ed714",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.series.grey": {
+      "value": "#8b8b91",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.neutral.1": {
+      "value": "#7a7a7c",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.neutral.2": {
+      "value": "#5c5c5e",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.neutral.3": {
+      "value": "#444446",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.neutral.4": {
+      "value": "#323234",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.accent.tint": {
+      "value": "#25477f",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.accent.deep": {
+      "value": "#a6c5ff",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.on.neutral-1": {
+      "value": "#070707",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.texture.faint": {
+      "value": "rgba(255, 255, 255, 0.14)",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.texture.soft": {
+      "value": "rgba(255, 255, 255, 0.26)",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.texture.strong": {
+      "value": "rgba(255, 255, 255, 0.46)",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.texture.halo": {
+      "value": "0.28",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.texture.accent-faint": {
+      "value": "0.26",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.texture.accent-soft": {
+      "value": "0.38",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.grid": {
+      "value": "rgba(255, 255, 255, 0.06)",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.connector": {
+      "value": "rgba(255, 255, 255, 0.24)",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.band.1": {
+      "value": "#4a4a50",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.band.2": {
+      "value": "#38383c",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.band.3": {
+      "value": "#2a2a2d",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential.1": {
+      "value": "#1a2333",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential.2": {
+      "value": "#1c3260",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential.3": {
+      "value": "#1f4590",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential.4": {
+      "value": "#2a5fc4",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential.5": {
+      "value": "#3582ff",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential.6": {
+      "value": "#a6c5ff",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.diverging.neg2": {
+      "value": "#9b49dd",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.diverging.neg1": {
+      "value": "#603384",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.diverging.zero": {
+      "value": "#333336",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.diverging.pos1": {
+      "value": "#1f4590",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.diverging.pos2": {
+      "value": "#3582ff",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.tooltip.shadow": {
+      "value": "none",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.on.accent": {
+      "value": "#0e0e0f",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential-on.5": {
+      "value": "#0e0e0f",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.sequential-on.6": {
+      "value": "#0e0e0f",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "popover.inverse.surface": {
+      "value": "{color.surface.staticDarkRaised}",
+      "source": "choice",
+      "figma": "(code only)",
+      "note": "One step above the dark page, so the inverse popover still reads as a raised panel. White text 14.3:1."
+    },
+    "popover.inverse.border": {
+      "value": "{color.border.default}",
+      "source": "choice",
+      "figma": "(code only)",
+      "note": "A visible edge on the dark page."
+    },
+    "color.surface.page": {
+      "value": "{color.primitive.zinc.950}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.border.control": {
+      "value": "{color.primitive.zinc.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.success.border.line": {
+      "value": "rgba(76, 194, 127, 0.26)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.warning.border.line": {
+      "value": "rgba(255, 193, 77, 0.36)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "color.error.border.line": {
+      "value": "rgba(255, 122, 112, 0.26)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+    },
+    "popover.inverse.contentSecondary": {
+      "value": "#919191",
+      "source": "choice",
+      "figma": "(code only)",
+      "note": "Light's #787878 (color.content.onDarkSecondary) is 3.25:1 on the raised dark fill #2a2a2a. Same grey, lightened just enough: 4.55:1 on #2a2a2a."
+    },
+    "canvas.surface": {
+      "value": "#1d1d20",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.dot": {
+      "value": "#36363c",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.tray": {
+      "value": "#141416",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas blocks on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.shell": {
+      "value": "#19191c",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas blocks on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.node.surface": {
+      "value": "#252529",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.node.edge": {
+      "value": "#3c3c41",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.node.edgeHover": {
+      "value": "#4a4a4f",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.node.well": {
+      "value": "#1e1e21",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.line": {
+      "value": "#313136",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.wire.default": {
+      "value": "#4f4f55",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.wire.reached": {
+      "value": "rgba(244, 244, 245, 0.58)",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.port.ring": {
+      "value": "#4a4a4f",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "CanvasNode.Port on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.port.wired": {
+      "value": "#bdbdc1",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "CanvasNode.Port on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.sky": {
+      "value": "#6aa8ff",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.control.surface": {
+      "value": "#252529",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "canvas.control.hover": {
+      "value": "#303034",
+      "source": "choice",
+      "figma": "(code only, canvas blocks)",
+      "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
+    },
+    "agent.card.shadow": {
+      "value": "rgba(0, 0, 0, 0.8)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Deeper drop on dark."
+    },
+    "agent.accent.default": {
+      "value": "#ff8a5c",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Lighter warm accent, 7.6:1 on the dark card."
+    },
+    "agent.accent.soft": {
+      "value": "rgba(255, 138, 92, 0.16)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Accent glow on dark."
+    },
+    "agent.wait.default": {
+      "value": "#ffc14d",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Needs you on dark."
+    },
+    "agent.wait.wash": {
+      "value": "rgba(255, 193, 77, 0.1)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Waiting wash on dark."
+    },
+    "agent.add.wash": {
+      "value": "rgba(76, 194, 127, 0.1)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Inserted wash on dark."
+    },
+    "agent.del.wash": {
+      "value": "rgba(255, 122, 112, 0.09)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Deleted wash on dark."
+    },
+    "agent.sky.default": {
+      "value": "#62adff",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Model calls on dark."
+    },
+    "agent.sky.tint": {
+      "value": "rgba(98, 173, 255, 0.16)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Model-call tint on dark."
+    },
+    "agent.sky.edge": {
+      "value": "rgba(98, 173, 255, 0.5)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Model-call edge on dark."
+    },
+    "agent.sky.glow": {
+      "value": "rgba(56, 182, 248, 0.12)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Sky glow on dark."
+    },
+    "agent.ink.surface": {
+      "value": "#1e1e21",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "The ink header lifts one step off the dark tray."
+    },
+    "agent.tile.top": {
+      "value": "#f7f7f8",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Light tiles stay light on dark, a touch dimmer."
+    },
+    "agent.tile.bottom": {
+      "value": "#e6e6ea",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Light tile bottom on dark."
+    },
+    "agent.tile.edge": {
+      "value": "rgba(255, 255, 255, 0.1)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Tile hairline on dark."
+    },
+    "agent.tile.shadow": {
+      "value": "rgba(0, 0, 0, 0.4)",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Tile drop on dark."
+    },
+    "agent.tile.inkTop": {
+      "value": "#34343a",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Ink tile top on dark."
+    },
+    "agent.tile.inkBottom": {
+      "value": "#1b1b1e",
+      "source": "choice",
+      "figma": "(code only, agent blocks)",
+      "note": "Ink tile bottom on dark."
+    },
+    "map.surface.raised": {
+      "value": "#232326",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Raised map controls and the follow toggle."
+    },
+    "map.tint.default": {
+      "value": "rgba(255, 255, 255, 0.08)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Quiet fills: tracks, chips, a callout footer."
+    },
+    "map.tint.strong": {
+      "value": "rgba(255, 255, 255, 0.12)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "A stronger quiet fill: gauge tracks, a selected ring."
+    },
+    "map.tint.line": {
+      "value": "rgba(255, 255, 255, 0.2)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "A hairline that shows on any fill: hover rings, sparkline averages."
+    },
+    "map.inverse.surface": {
+      "value": "#f4f4f5",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Ink chips and pills on a light map (an ETA chip, a selected zone label)."
+    },
+    "map.inverse.content": {
+      "value": "#121213",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Text on the inverse surface."
+    },
+    "map.inverse.muted": {
+      "value": "#5c5c61",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Quiet text on the inverse surface."
+    },
+    "map.glass": {
+      "value": "rgba(28, 28, 31, 0.78)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The glass callout and plates over a light map."
+    },
+    "map.wait": {
+      "value": "#ffc14d",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Slow traffic, running late."
+    },
+    "map.globe.sea": {
+      "value": "#141417",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The globe: the sphere on the ink header."
+    },
+    "map.flat.sea": {
+      "value": "#121214",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The flat and dot maps: the sea."
+    },
+    "map.flat.land": {
+      "value": "#1f1f23",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The flat map: land."
+    },
+    "map.flat.edge": {
+      "value": "#3a3a41",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The flat map: the coastline."
+    },
+    "map.flat.graticule": {
+      "value": "rgba(255, 255, 255, 0.035)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The flat map: 20 degree lines."
+    },
+    "map.flat.stipple": {
+      "value": "rgba(255, 255, 255, 0.07)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The flat map: the fine stipple on land."
+    },
+    "map.flat.dot": {
+      "value": "rgba(255, 255, 255, 0.15)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The dot map: a land dot with no sales near."
+    },
+    "map.area.land": {
+      "value": "#1e1e22",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: land and streets."
+    },
+    "map.area.block": {
+      "value": "#151517",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: city blocks."
+    },
+    "map.area.road": {
+      "value": "#2c2c31",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: main roads and bridges."
+    },
+    "map.area.roadCase": {
+      "value": "#17171a",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: the edge of a main road."
+    },
+    "map.area.water": {
+      "value": "#0f1114",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: water."
+    },
+    "map.area.shore": {
+      "value": "#1d2128",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: the shore and depth lines."
+    },
+    "map.area.park": {
+      "value": "#171c18",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: parks."
+    },
+    "map.area.labelWater": {
+      "value": "#4c5664",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: water names."
+    },
+    "map.area.route": {
+      "value": "#f4f4f5",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: a route ridden."
+    },
+    "map.area.routeCase": {
+      "value": "#17171a",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: the casing under a route."
+    },
+    "map.area.veil": {
+      "value": "#18181b",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The area map: the veil that sets the map away from a route back."
+    },
+    "map.plan.land": {
+      "value": "#0f0f11",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: the ground around the zones."
+    },
+    "map.plan.stipple": {
+      "value": "rgba(255, 255, 255, 0.055)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: the stipple on the ground."
+    },
+    "map.plan.zone": {
+      "value": "#19191c",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: a zone."
+    },
+    "map.plan.zoneEdge": {
+      "value": "rgba(255, 255, 255, 0.08)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: a zone's hairline edge."
+    },
+    "map.plan.level": {
+      "value": "rgba(255, 255, 255, 0.075)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: the level that rises inside a zone."
+    },
+    "map.plan.waterline": {
+      "value": "rgba(255, 255, 255, 0.32)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: the fine line on top of the level."
+    },
+    "map.plan.unit": {
+      "value": "rgba(244, 244, 245, 0.42)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: seats, people and stall lines."
+    },
+    "map.plan.unitOn": {
+      "value": "#e9e9ec",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: units in a selected zone, couriers."
+    },
+    "map.plan.grid": {
+      "value": "rgba(255, 255, 255, 0.05)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: a floor grid."
+    },
+    "map.plan.gridZone": {
+      "value": "rgba(255, 255, 255, 0.035)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: grid lines over the zones."
+    },
+    "map.plan.water": {
+      "value": "#0c0e11",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: water."
+    },
+    "map.plan.shore": {
+      "value": "#1d222a",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: the shore."
+    },
+    "map.plan.labelWater": {
+      "value": "#4f5a68",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: water names."
+    },
+    "map.plan.line": {
+      "value": "rgba(255, 255, 255, 0.12)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: walls, lanes, axis."
+    },
+    "map.plan.stage": {
+      "value": "#1d1d20",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: a stage or a fixed fixture."
+    },
+    "map.plan.hatch": {
+      "value": "rgba(255, 255, 255, 0.15)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: the hatch on a full zone."
+    },
+    "map.plan.pill": {
+      "value": "#1c1c1f",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The plan: a zone label."
+    },
+    "shadow.raised": {
+      "value": "inset 0 1px 0 color-mix(in srgb, {color.elevation.highlight} 8%, transparent), 0 1px 2px color-mix(in srgb, {color.elevation.shadow} 32%, transparent)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Raised on dark: the top highlight is a faint white line and the lift is darker, as the other dark shadows."
+    }
   }
 }

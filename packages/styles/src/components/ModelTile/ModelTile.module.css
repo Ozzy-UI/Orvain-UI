@@ -1,0 +1,41 @@
+/* ============================================================
+   ModelTile: the square that stands for an AI model in a model menu or
+   a prompt box. A provider (OpenAI, Claude, Gemini) is its logo on the
+   logo set's tile (Logo appearance="tile", tileSize="fill"); Auto is the
+   magic wand on the brand-blue IconTile (appearance="flat", intent="brand").
+   Both fill this box and take its corners.
+
+   Sizes: `xs` 20px (6px corners), `sm` 24px, `md` 28px, `lg` 32px (8px corners).
+   ============================================================ */
+
+.root {
+  --model-tile-size: calc(var(--orvain-global-spacing-8) * 1px);
+  --model-tile-radius: calc(var(--orvain-border-radius-md) * 1px);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: var(--model-tile-size);
+  block-size: var(--model-tile-size);
+  border-radius: var(--model-tile-radius);
+  vertical-align: middle;
+}
+
+.sizeXs {
+  --model-tile-size: calc(var(--orvain-global-spacing-5) * 1px);
+  --model-tile-radius: calc(var(--orvain-border-radius-tag) * 1px);
+}
+.sizeSm { --model-tile-size: calc(var(--orvain-global-spacing-6) * 1px); }
+.sizeMd { --model-tile-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); }
+.sizeLg { --model-tile-size: calc(var(--orvain-global-spacing-8) * 1px); }
+
+/* Auto: the IconTile fills the box and takes its corners; the wand sits at
+   56% of the side with the tile's standard stroke. Two classes, so it wins
+   over the IconTile's own size and corner rules. */
+.root > .auto {
+  --icon-tile-icon-size: 56%;
+  --icon-tile-look-stroke: calc((var(--orvain-border-width-sm) + var(--orvain-border-width-hair)) * 1px);
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+}

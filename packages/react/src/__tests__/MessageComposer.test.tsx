@@ -2,24 +2,25 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MessageComposer } from '../components/MessageComposer';
+import styles from '@orvain/styles/components/MessageComposer/MessageComposer.module.css';
 import { textArea2 as c } from '../../../../tests/cases/MessageComposer';
+import { cls } from './utils';
 
 describe(c.name, () => {
-  it(c.removeTaggedUser, async () => {
-    const onRemove = vi.fn();
-    render(
-      <MessageComposer
-       
-        taggedUsers={[{ id: 1, name: 'Ann Lee', onRemove }, { id: 2, name: 'Bo Chen' }]}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Remove Ann Lee' }));
-    expect(onRemove).toHaveBeenCalledTimes(1);
+  it(c.submitOnEnter, async () => {
+    const onSubmit = vi.fn();
+    render(<MessageComposer aria-label="Message" submitOnEnter={false} onSubmit={onSubmit} />);
+    const box = screen.getByRole('textbox', { name: 'Message' });
+    await userEvent.type(box, 'one{Enter}two');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(box).toHaveValue('one\ntwo');
   });
 
-  it(c.noRemoveWithoutHandler, () => {
-    render(<MessageComposer taggedUsers={[{ id: 1, name: 'Ann Lee' }]} />);
-    expect(screen.getByText('Ann Lee')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
+  it(c.mentionsShared, () => {
+    const { container } = render(<MessageComposer aria-label="Message" mentions={['Ann']} defaultValue="Hi @Ann" />);
+    const mention = container.querySelector(`.${cls(styles, 'mention')}`)!;
+    expect(mention).toHaveTextContent('@Ann');
+    expect(mention.parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(mention.parentElement).toHaveClass(cls(styles, 'mentionMirror'));
   });
 });

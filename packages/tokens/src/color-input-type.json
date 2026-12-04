@@ -25,7 +25,7 @@
       "placeholder":     { "value": "#8f8f8f",          "type": "color", "description": "Figma Neutrals/Content/Muted — input placeholder (a11y addition)" },
       "hoverWash":       { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — trigger hover wash (role-implied)" },
       "pressedWash":     { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Figma Neutrals/Overlays/Light x3 — trigger pressed wash (role-implied)" },
-      "focusRing":       { "value": "rgba(7,7,7,0.2)",  "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" },
+      "focusRing":       { "value": "{color.focus.ring}",  "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" },
       "focusBorder":     { "value": "#2a2a2a",          "type": "color", "description": "Figma Neutrals/Content/Primary — focused border (a11y addition)" },
       "disabledSurface": { "value": "#f2f2f2",          "type": "color", "description": "Figma Neutrals/Surface/Subtle — disabled field fill (role-implied)" },
       "disabledContent": { "value": "#cbcbcb",          "type": "color", "description": "Figma Neutrals/Content/Disabled — disabled text + chevron (role-implied)" },

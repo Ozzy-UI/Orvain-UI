@@ -72,7 +72,7 @@
       "retryLineHeight":    { "value": "1.5",      "type": "number", "description": "Figma — retry button label unitless line-height" }
     },
     "focusRing": {
-      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Standard Orvain focus ring (white gap + brand-300) on every interactive control inside FileUpload"
     }

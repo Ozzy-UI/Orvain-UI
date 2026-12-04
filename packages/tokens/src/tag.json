@@ -62,7 +62,7 @@
       "subLabelSelected": { "value": "#6d6d6d", "type": "color", "description": "Neutrals/Content/Secondary — sub-label darkens slightly when selected (per Figma)" }
     },
     "focusRing": {
-      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Standard Orvain focus ring — 2px white halo + 2px brand-focused, role-implied for keyboard a11y on the dismiss × button"
     }

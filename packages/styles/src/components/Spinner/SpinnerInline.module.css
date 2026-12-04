@@ -1,0 +1,136 @@
+/* ============================================================
+   SpinnerInline — CSS Module for the Spinner shapes
+   (`line`, `dots`, `ring`, `arc`, `stopwatch`). Kept apart from
+   Spinner.module.css so light consumers (FlatButton, blocks) load
+   only these rules.
+   ============================================================ */
+
+/* ── The five "busy, no number" shapes ───────────────────────
+   Inline, `size` px square (8–40), drawn in currentColor. `tone`
+   sets that colour: `brand` (Brand/Content/Default) or `inherit`
+   (the text colour). The box stays still and only its inner shape
+   turns, so a consumer class may place, size (`--spinner-size`) or
+   tint the box freely. Hooks:
+     --spinner-size    the box side (set by `size`)
+     --spinner-stroke  the ring's border width (set by `size`)
+     --spinner-arc     the arc's stroke, in 24-unit viewBox units
+     --spinner-track   the unlit part (line spokes, ring / arc with
+                       `track`): currentColor at 30%
+   One speed for every shape: motion.spin.duration. Reduced motion
+   holds the first frame. Geometry with no token: the size scale
+   (8–40px), the thin strokes (1.5 / 1.6 / 1.8 / 3px), the svg units
+   (arc 2.2 / 2.6, dash 46 / 28, spokes) and the dot bounce. */
+.inline {
+  --spinner-size: 16px;
+  --spinner-stroke: calc(var(--orvain-border-width-md) * 1px);
+  --spinner-arc: 2.2;
+  --spinner-track: color-mix(in srgb, currentColor 30%, transparent);
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  line-height: 0;
+}
+.inline[data-size='8']  { --spinner-size: 8px;  --spinner-stroke: 1.5px; }
+.inline[data-size='12'] { --spinner-size: 12px; --spinner-stroke: 1.6px; }
+.inline[data-size='14'] { --spinner-size: 14px; --spinner-stroke: 1.8px; }
+.inline[data-size='18'] { --spinner-size: 18px; }
+.inline[data-size='20'] { --spinner-size: 20px; }
+.inline[data-size='24'] { --spinner-size: 24px; }
+.inline[data-size='40'] { --spinner-size: 40px; --spinner-stroke: 3px; --spinner-arc: 2.6; }
+
+/* tone: brand by default on Spinner; zero specificity so a consumer class can still tint it */
+:where(.inline[data-tone='brand']) {
+  color: var(--orvain-color-brand-content-default);
+}
+
+/* line: eight rounded spokes, one lit, turning (the former spinnerV1) */
+.inline > .lineSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: spinner-inline-spin var(--orvain-motion-spin-duration) linear infinite;
+}
+.lineSpoke { fill: var(--spinner-track); }
+.lineHead  { fill: currentColor; }
+
+/* ring: an open border ring (a quarter gap), or a quarter head on a track */
+.inline > .ringShape {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: var(--spinner-stroke) solid currentColor;
+  border-right-color: transparent;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  animation: spinner-inline-spin var(--orvain-motion-spin-duration) linear infinite;
+}
+.track > .ringShape {
+  border-color: var(--spinner-track);
+  border-top-color: currentColor;
+}
+
+/* arc: a round-capped arc (about half a turn), or a short head on a track */
+.inline > .arcSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-width: var(--spinner-arc);
+  animation: spinner-inline-spin var(--orvain-motion-spin-duration) linear infinite;
+}
+.arcTrack { stroke: var(--spinner-track); }
+.arcHead {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 46 100;
+}
+.track .arcHead { stroke-dasharray: 28 100; }
+
+/* stopwatch: a loading glyph that turns (the timer by default) */
+.inline > .iconSpin {
+  display: inline-flex;
+  animation: spinner-inline-spin var(--orvain-motion-spin-duration) linear infinite;
+}
+
+/* dots: three typing dots that rise and brighten in turn */
+.type-dots {
+  --spinner-dot: calc(var(--spinner-size) / 4);
+  width: auto;
+  height: var(--spinner-dot);
+  gap: min(calc(var(--spinner-size) / 5), calc(var(--orvain-global-spacing-1) * 1px));
+}
+.inline > .dot {
+  display: block;
+  flex: none;
+  width: var(--spinner-dot);
+  height: var(--spinner-dot);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: currentColor;
+  animation: spinner-inline-dot var(--orvain-motion-spin-duration) var(--orvain-motion-easing-in-out) infinite;
+}
+.inline > .dot:nth-child(2) { animation-delay: calc(var(--orvain-motion-spin-duration) / 6); }
+.inline > .dot:nth-child(3) { animation-delay: calc(var(--orvain-motion-spin-duration) / 3); }
+
+@keyframes spinner-inline-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes spinner-inline-dot {
+  0%, 60%, 100% { opacity: 0.35; transform: none; }
+  30%           { opacity: 1; transform: translateY(calc(var(--spinner-dot) * -0.4)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline > .lineSvg,
+  .inline > .ringShape,
+  .inline > .arcSvg,
+  .inline > .iconSpin,
+  .inline > .dot {
+    animation: none;
+  }
+}

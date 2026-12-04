@@ -1,0 +1,303 @@
+{
+  "map": {
+    "surface": {
+      "subtle": {
+        "value": "{color.surface.subtle}",
+        "type": "color",
+        "description": "Map blocks: a selected row, a hovered control."
+      },
+      "raised": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: raised map controls and the follow toggle."
+      }
+    },
+    "tint": {
+      "default": {
+        "value": "rgba(7, 7, 7, 0.06)",
+        "type": "color",
+        "description": "Map blocks: quiet fills: tracks, chips, a callout footer."
+      },
+      "strong": {
+        "value": "rgba(7, 7, 7, 0.09)",
+        "type": "color",
+        "description": "Map blocks: a stronger quiet fill: gauge tracks, a selected ring."
+      },
+      "line": {
+        "value": "rgba(7, 7, 7, 0.16)",
+        "type": "color",
+        "description": "Map blocks: a hairline that shows on any fill: hover rings, sparkline averages."
+      }
+    },
+    "inverse": {
+      "surface": {
+        "value": "#1c1c1e",
+        "type": "color",
+        "description": "Map blocks: ink chips and pills on a light map (an ETA chip, a selected zone label)."
+      },
+      "content": {
+        "value": "#f4f4f5",
+        "type": "color",
+        "description": "Map blocks: text on the inverse surface."
+      },
+      "muted": {
+        "value": "#a1a1a6",
+        "type": "color",
+        "description": "Map blocks: quiet text on the inverse surface."
+      }
+    },
+    "glass": {
+      "value": "rgba(255, 255, 255, 0.8)",
+      "type": "color",
+      "description": "Map blocks: the glass callout and plates over a light map."
+    },
+    "wait": {
+      "value": "#c98a00",
+      "type": "color",
+      "description": "Map blocks: slow traffic, running late."
+    },
+    "globe": {
+      "sea": {
+        "value": "#121215",
+        "type": "color",
+        "description": "Map blocks: the globe: the sphere on the ink header."
+      },
+      "land": {
+        "value": "{color.primitive.zinc.825}",
+        "type": "color",
+        "description": "Map blocks: the globe: land tint."
+      },
+      "edge": {
+        "value": "rgba(255, 255, 255, 0.2)",
+        "type": "color",
+        "description": "Map blocks: the globe: the coastline."
+      },
+      "rim": {
+        "value": "rgba(255, 255, 255, 0.16)",
+        "type": "color",
+        "description": "Map blocks: the globe: its outline."
+      },
+      "atmosphere": {
+        "value": "rgba(255, 255, 255, 0.06)",
+        "type": "color",
+        "description": "Map blocks: the globe: the hairline ring one step off the sphere."
+      },
+      "graticule": {
+        "value": "rgba(255, 255, 255, 0.045)",
+        "type": "color",
+        "description": "Map blocks: the globe: 15 degree lines."
+      },
+      "back": {
+        "value": "rgba(255, 255, 255, 0.03)",
+        "type": "color",
+        "description": "Map blocks: the globe: the far side through the glass."
+      },
+      "backLine": {
+        "value": "rgba(255, 255, 255, 0.025)",
+        "type": "color",
+        "description": "Map blocks: the globe: far side graticule."
+      },
+      "stipple": {
+        "value": "rgba(255, 255, 255, 0.11)",
+        "type": "color",
+        "description": "Map blocks: the globe: the fine stipple on land."
+      },
+      "glass": {
+        "value": "rgba(36, 36, 41, 0.72)",
+        "type": "color",
+        "description": "Map blocks: the globe: the glass callout on ink."
+      },
+      "raised": {
+        "value": "rgba(38, 38, 43, 0.92)",
+        "type": "color",
+        "description": "Map blocks: the globe: the controls on ink."
+      }
+    },
+    "flat": {
+      "sea": {
+        "value": "#f3f3f5",
+        "type": "color",
+        "description": "Map blocks: the flat and dot maps: the sea."
+      },
+      "land": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: the flat map: land."
+      },
+      "edge": {
+        "value": "#d3d3d9",
+        "type": "color",
+        "description": "Map blocks: the flat map: the coastline."
+      },
+      "graticule": {
+        "value": "rgba(7, 7, 7, 0.05)",
+        "type": "color",
+        "description": "Map blocks: the flat map: 20 degree lines."
+      },
+      "stipple": {
+        "value": "rgba(7, 7, 7, 0.075)",
+        "type": "color",
+        "description": "Map blocks: the flat map: the fine stipple on land."
+      },
+      "dot": {
+        "value": "rgba(7, 7, 7, 0.16)",
+        "type": "color",
+        "description": "Map blocks: the dot map: a land dot with no sales near."
+      }
+    },
+    "area": {
+      "land": {
+        "value": "#f7f7f9",
+        "type": "color",
+        "description": "Map blocks: the area map: land and streets."
+      },
+      "block": {
+        "value": "#ebebef",
+        "type": "color",
+        "description": "Map blocks: the area map: city blocks."
+      },
+      "road": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: the area map: main roads and bridges."
+      },
+      "roadCase": {
+        "value": "#dcdce1",
+        "type": "color",
+        "description": "Map blocks: the area map: the edge of a main road."
+      },
+      "water": {
+        "value": "#e2e7ed",
+        "type": "color",
+        "description": "Map blocks: the area map: water."
+      },
+      "shore": {
+        "value": "#d5dbe3",
+        "type": "color",
+        "description": "Map blocks: the area map: the shore and depth lines."
+      },
+      "park": {
+        "value": "#e6ebe4",
+        "type": "color",
+        "description": "Map blocks: the area map: parks."
+      },
+      "label": {
+        "value": "{color.border.control}",
+        "type": "color",
+        "description": "Map blocks: the area map: district names."
+      },
+      "labelWater": {
+        "value": "#97a3b1",
+        "type": "color",
+        "description": "Map blocks: the area map: water names."
+      },
+      "route": {
+        "value": "#18181b",
+        "type": "color",
+        "description": "Map blocks: the area map: a route ridden."
+      },
+      "routeCase": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: the area map: the casing under a route."
+      },
+      "veil": {
+        "value": "#f7f7f9",
+        "type": "color",
+        "description": "Map blocks: the area map: the veil that sets the map away from a route back."
+      }
+    },
+    "plan": {
+      "land": {
+        "value": "#f3f3f5",
+        "type": "color",
+        "description": "Map blocks: the plan: the ground around the zones."
+      },
+      "stipple": {
+        "value": "rgba(7, 7, 7, 0.08)",
+        "type": "color",
+        "description": "Map blocks: the plan: the stipple on the ground."
+      },
+      "zone": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: the plan: a zone."
+      },
+      "zoneEdge": {
+        "value": "rgba(7, 7, 7, 0.11)",
+        "type": "color",
+        "description": "Map blocks: the plan: a zone's hairline edge."
+      },
+      "level": {
+        "value": "rgba(24, 24, 27, 0.11)",
+        "type": "color",
+        "description": "Map blocks: the plan: the level that rises inside a zone."
+      },
+      "waterline": {
+        "value": "rgba(24, 24, 27, 0.42)",
+        "type": "color",
+        "description": "Map blocks: the plan: the fine line on top of the level."
+      },
+      "unit": {
+        "value": "rgba(24, 24, 27, 0.5)",
+        "type": "color",
+        "description": "Map blocks: the plan: seats, people and stall lines."
+      },
+      "unitOn": {
+        "value": "#2a2a2e",
+        "type": "color",
+        "description": "Map blocks: the plan: units in a selected zone, couriers."
+      },
+      "grid": {
+        "value": "rgba(7, 7, 7, 0.07)",
+        "type": "color",
+        "description": "Map blocks: the plan: a floor grid."
+      },
+      "gridZone": {
+        "value": "rgba(7, 7, 7, 0.045)",
+        "type": "color",
+        "description": "Map blocks: the plan: grid lines over the zones."
+      },
+      "water": {
+        "value": "#e3e8ee",
+        "type": "color",
+        "description": "Map blocks: the plan: water."
+      },
+      "shore": {
+        "value": "#d2d9e2",
+        "type": "color",
+        "description": "Map blocks: the plan: the shore."
+      },
+      "label": {
+        "value": "{color.border.control}",
+        "type": "color",
+        "description": "Map blocks: the plan: printed names (stage, ramp, km)."
+      },
+      "labelWater": {
+        "value": "#8c9aab",
+        "type": "color",
+        "description": "Map blocks: the plan: water names."
+      },
+      "line": {
+        "value": "rgba(7, 7, 7, 0.14)",
+        "type": "color",
+        "description": "Map blocks: the plan: walls, lanes, axis."
+      },
+      "stage": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: the plan: a stage or a fixed fixture."
+      },
+      "hatch": {
+        "value": "rgba(7, 7, 7, 0.16)",
+        "type": "color",
+        "description": "Map blocks: the plan: the hatch on a full zone."
+      },
+      "pill": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Map blocks: the plan: a zone label."
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "chatMessage": {
+    "layout": {
+      "bubble": { "value": "460", "type": "dimension", "description": "Chat Message — widest message column (bubble, reactions, meta)" }
+    }
+  }
+}

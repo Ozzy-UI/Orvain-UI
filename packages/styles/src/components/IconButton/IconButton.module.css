@@ -1,0 +1,240 @@
+/* ============================================================
+   IconButton — one button that holds one icon (row actions,
+   close buttons, carousel arrows, hearts on photos).
+   Axes: size 16/20/24/26/28/30/32/36/40/44/48/54 · look tertiary (plain)/
+   secondary (outlined)/soft/primary (solid)/frosted/glass/veil/inverse ·
+   shape rounded/round · state (real pseudo-classes AND the `state` prop
+   classes) · disabled. The class names keep the old look names.
+   Tertiary, secondary, soft and primary are neutral buttons and take the
+   neutral focus ring; frosted sits on a photo and takes the white
+   ring with a dark gap. Hover never adds a shadow.
+   With an `intent` or a FlatButton size name the component draws
+   FlatButton's icon-only button instead (FlatButton.module.css).
+   ============================================================ */
+
+.root {
+  --ib-size: 32px;
+  --ib-glyph: 16px;
+  --ib-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --ib-bg: transparent;
+  --ib-bg-hover: var(--orvain-color-overlay-soft);
+  --ib-bg-pressed: var(--orvain-color-overlay-medium);
+  --ib-fg: var(--orvain-color-content-muted);
+  --ib-fg-active: var(--orvain-color-content-primary);
+  --ib-border: transparent;
+  --ib-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --ib-ring: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral);
+  --ib-disabled-bg: transparent;
+  --ib-disabled-fg: var(--orvain-color-content-disabled);
+
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--ib-size);
+  height: var(--ib-size);
+  padding: 0;
+  margin: 0;
+  border: var(--ib-border-width) solid var(--ib-border);
+  border-radius: var(--ib-radius);
+  background-color: var(--ib-bg);
+  color: var(--ib-fg);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+}
+
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ib-glyph);
+  height: var(--ib-glyph);
+  pointer-events: none;
+}
+
+.glyph > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Sizes (the Button scale plus 20, 26, 28, 30 and 36; 36 follows the blocks: 10px radius) ---------- */
+.root[data-size='16'] { --ib-size: 16px; --ib-glyph: 12px; --ib-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.root[data-size='20'] { --ib-size: 20px; --ib-glyph: 12px; --ib-radius: calc(var(--orvain-border-radius-tag) * 1px); }
+.root[data-size='24'] { --ib-size: 24px; --ib-glyph: 14px; --ib-radius: calc(var(--orvain-border-radius-tag) * 1px); }
+.root[data-size='26'] { --ib-size: 26px; --ib-glyph: 14px; --ib-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.root[data-size='28'] { --ib-size: 28px; --ib-glyph: 15px; --ib-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.root[data-size='30'] { --ib-size: 30px; --ib-glyph: 15px; --ib-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.root[data-size='32'] { --ib-size: 32px; --ib-glyph: 16px; --ib-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.root[data-size='36'] { --ib-size: 36px; --ib-glyph: 17px; --ib-radius: calc(var(--orvain-border-radius-md-plus) * 1px); }
+.root[data-size='40'] { --ib-size: 40px; --ib-glyph: 18px; --ib-radius: calc(var(--orvain-border-radius-md-plus) * 1px); }
+.root[data-size='44'] { --ib-size: 44px; --ib-glyph: 19px; --ib-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+.root[data-size='48'] { --ib-size: 48px; --ib-glyph: 20px; --ib-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+.root[data-size='54'] { --ib-size: 54px; --ib-glyph: 22px; --ib-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); }
+
+/* ---------- Shape ---------- */
+.shapeRound,
+.root.shapeRound[data-size] {
+  --ib-radius: 999px;
+}
+
+/* ---------- Looks (plain is the base above) ---------- */
+.lookOutlined {
+  /* Secondary: the same white face as FlatButton secondary, a lightest hairline, one step darker per state. */
+  --ib-bg: var(--orvain-color-surface-light);
+  --ib-border: var(--orvain-color-border-subtle);
+  --ib-border-width: calc(var(--orvain-border-width-hair) * 1px);
+  --ib-fg: var(--orvain-color-content-secondary);
+  --ib-bg-hover: var(--orvain-color-surface-softer);
+  --ib-bg-pressed: var(--orvain-color-surface-subtle);
+  --ib-disabled-bg: var(--orvain-color-surface-light);
+}
+
+.lookSoft {
+  --ib-bg: var(--orvain-color-surface-muted);
+  --ib-fg: var(--orvain-color-content-primary);
+  --ib-bg-hover: var(--orvain-color-surface-muted-strong);
+  --ib-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-muted-strong) 88%, var(--orvain-color-content-primary));
+  --ib-disabled-bg: var(--orvain-color-surface-muted);
+}
+
+.lookFrosted {
+  --ib-bg: color-mix(in srgb, var(--orvain-color-surface-on-dark) 86%, transparent);
+  --ib-bg-hover: var(--orvain-color-surface-on-dark);
+  --ib-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-on-dark-pressed) 86%, transparent);
+  --ib-fg: var(--orvain-color-content-on-light);
+  --ib-fg-active: var(--orvain-color-content-on-light);
+  --ib-ring: 0 0 0 2px var(--orvain-color-focus-on-color-gap), 0 0 0 4px var(--orvain-color-focus-on-color);
+  --ib-disabled-bg: var(--orvain-color-surface-muted);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.lookVeil {
+  --ib-bg: color-mix(in srgb, var(--orvain-color-surface-light) 86%, transparent);
+  --ib-bg-hover: color-mix(in srgb, var(--orvain-color-surface-light) 97%, transparent);
+  --ib-bg-pressed: var(--orvain-color-surface-light);
+  --ib-fg: var(--orvain-color-content-primary);
+  --ib-fg-active: var(--orvain-color-content-primary);
+  --ib-ring: 0 0 0 2px var(--orvain-color-focus-on-color-gap), 0 0 0 4px var(--orvain-color-focus-on-color);
+  --ib-disabled-bg: var(--orvain-color-surface-muted);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.lookGlass {
+  --ib-bg: var(--orvain-color-overlay-on-color-hover);
+  --ib-bg-hover: var(--orvain-color-overlay-on-color-pressed);
+  --ib-bg-pressed: var(--orvain-color-overlay-on-color-pressed);
+  --ib-fg: var(--orvain-color-content-on-dark);
+  --ib-fg-active: var(--orvain-color-content-on-dark);
+  --ib-ring: 0 0 0 2px var(--orvain-color-focus-on-color-gap), 0 0 0 4px var(--orvain-color-focus-on-color);
+  --ib-disabled-bg: var(--orvain-color-overlay-on-color-hover);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.lookSolid {
+  --ib-bg: var(--orvain-color-surface-dark);
+  --ib-fg: var(--orvain-color-content-on-solid);
+  --ib-fg-active: var(--orvain-color-content-on-solid);
+  --ib-bg-hover: var(--orvain-color-surface-strong);
+  --ib-bg-pressed: var(--orvain-color-surface-dark-pressed);
+  --ib-disabled-bg: var(--orvain-color-surface-soft);
+  --ib-disabled-fg: var(--orvain-color-content-on-solid);
+}
+
+/* Inverse: quiet, for a band that uses surface-inverse (black in light mode, white
+   in dark mode); glyph, wash and ring flip with the band. */
+.lookInverse {
+  --ib-fg: color-mix(in srgb, var(--orvain-color-content-inverted) 66%, transparent);
+  --ib-fg-active: var(--orvain-color-content-inverted);
+  --ib-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 16%, transparent);
+  --ib-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 24%, transparent);
+  --ib-ring: 0 0 0 2px var(--orvain-color-surface-inverse), 0 0 0 4px var(--orvain-color-content-inverted);
+}
+
+.lookInverse:disabled,
+.lookInverse.disabled {
+  color: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+}
+
+/* ---------- Done: a brief confirmation, whatever the look ---------- */
+.root.done {
+  --ib-bg: var(--orvain-color-success-surface-clear);
+  --ib-bg-hover: var(--orvain-color-success-surface-clear);
+  --ib-bg-pressed: var(--orvain-color-success-surface-subtle);
+  --ib-fg: var(--orvain-color-success-content-on-tint);
+  --ib-fg-active: var(--orvain-color-success-content-on-tint);
+  --ib-border: transparent;
+  --ib-ring: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-color-success-border-focused);
+}
+
+/* ---------- copy (begin): the copy option's tip; the announcement is a VisuallyHidden status ---------- */
+.copy { position: relative; }
+/* The tip is a dark 2xs Tooltip (tail pointing at the button); the button only places it. */
+.copy .copyTip {
+  position: absolute;
+  bottom: calc(100% + var(--orvain-global-spacing-0-5) * 1px);
+  left: 50%;
+  z-index: var(--orvain-z-index-raised);
+  translate: -50% 0;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: orvain-icon-button-copy-tip var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+@keyframes orvain-icon-button-copy-tip {
+  from { opacity: 0; translate: -50% 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy .copyTip { animation: none; }
+}
+/* ---------- copy (end) ---------- */
+
+/* ---------- States (hover < pressed < focused by source order) ---------- */
+.root:is(:hover, .stateHover):not(:disabled, .disabled) {
+  background-color: var(--ib-bg-hover);
+  color: var(--ib-fg-active);
+}
+
+.root:is(:active, .statePressed):not(:disabled, .disabled) {
+  background-color: var(--ib-bg-pressed);
+  color: var(--ib-fg-active);
+}
+
+.root:is(:focus-visible, .stateFocused):not(:disabled, .disabled) {
+  box-shadow: var(--ib-ring);
+  color: var(--ib-fg-active);
+}
+
+.root:disabled,
+.root.disabled {
+  background-color: var(--ib-disabled-bg);
+  color: var(--ib-disabled-fg);
+  cursor: not-allowed;
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .root:is(:active, .statePressed):not(:disabled, .disabled) {
+    scale: 0.97;
+  }
+
+  .lookFrosted:is(:active, .statePressed):not(:disabled, .disabled),
+  .lookGlass:is(:active, .statePressed):not(:disabled, .disabled),
+  .lookVeil:is(:active, .statePressed):not(:disabled, .disabled) {
+    scale: 0.94;
+  }
+}

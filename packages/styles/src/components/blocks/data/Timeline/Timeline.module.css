@@ -1,0 +1,442 @@
+.root { list-style: none; margin: 0; padding: 0; font-family: var(--orvain-typography-font-family-primary); }
+.item { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: calc(var(--orvain-global-spacing-3-5) * 1px); padding-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.item:last-child { padding-bottom: 0; }
+.item::before {
+  content: ''; position: absolute; inset-inline-start: 11px; top: 18px; bottom: -4px;
+  width: 2px; background: var(--orvain-forms-theme-block-border);
+}
+.item:last-child::before { display: none; }
+.dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-brand-content-on-solid); z-index: var(--orvain-z-index-raised);
+}
+.dot-default { background: var(--orvain-data-theme-block-chip); color: var(--orvain-color-content-secondary); }
+.dot-brand   { background: var(--orvain-color-brand-surface-base); }
+.dot-success { background: var(--orvain-data-theme-status-dot-success); }
+.dot-warning { background: var(--orvain-data-theme-status-dot-warning); }
+.dot-error   { background: var(--orvain-data-theme-status-dot-error); }
+.body { min-width: 0; }
+.titleRow { display: flex; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px); align-items: baseline; }
+.title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.time  { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); }
+.desc  { margin: calc(var(--orvain-global-spacing-0-5) * 1px) 0 0 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-secondary); }
+
+/* dot items with a `state`: the node and the line below it are a Combined
+   Timeline Icon (as in v2), so the plain connector is dropped. Its lower line
+   runs on across the row gap (--ti-tail) to meet the next node. */
+.stateItem { grid-template-columns: 35px 1fr; }
+.stateItem::before { display: none; }
+.stateNode.stateNode { align-self: stretch; height: auto; min-height: 35px; --ti-tail: 20px; }
+.tag { display: inline-flex; flex-shrink: 0; }
+.titleRow:has(.tag) { justify-content: flex-start; flex-wrap: wrap; }
+.titleRow:has(.tag) .time { margin-inline-start: auto; }
+.itemContent { margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-secondary); }
+.itemContent :where(ul, ol) { margin: 0; padding-inline-start: calc(var(--orvain-global-spacing-4) * 1px); }
+.stateItem .body { padding-top: calc(var(--orvain-global-spacing-1-5) * 1px); }
+
+/* size="sm" — the compact list for cards: 18px dots, 24px state nodes,
+   tighter rows and smaller text. */
+.sm .item { grid-template-columns: 18px 1fr; gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+.sm .item:last-child { padding-bottom: 0; }
+.sm .item::before { inset-inline-start: 8px; top: 14px; }
+.sm .dot { width: 18px; height: 18px; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.sm .stateItem { grid-template-columns: 24px 1fr; }
+.sm .stateNode.stateNode { --tpi-size: 24px; width: 24px; min-height: 24px; --ti-tail: 12px; }
+.sm .stateItem .body { padding-top: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.sm .title { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.sm .desc, .sm .itemContent { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+
+/* tone="quiet" — a reasoning log: state nodes draw as resting nodes (their
+   glyph kept, no ring, a muted ink) on a hairline, and plain dots are a
+   small neutral disc. The state is still read from the status text. */
+.quiet {
+  --tpi-border-override: transparent;
+  --tpi-bg-override: transparent;
+  --tpi-fg-override: var(--orvain-color-content-subtle);       /* Neutrals/Content/Muted */
+  --tpb-track: var(--orvain-color-border-subtle);              /* Neutrals/Border/Subtle */
+}
+.quiet .dot { background: var(--orvain-color-border-subtle); color: var(--orvain-color-content-subtle); }  /* neutral disc */
+
+/* ============================================================
+   variant="v1": Figma "Timeline [v1]" (7235:11700).
+   Card (white, 32 padding, 32 radius, 4 gap) holding sections:
+   a dashed time badge, then an "Overall Content Type [1.0]"
+   block (7232:9992): 32px indent, a 1.5px dashed connector,
+   24px gap, then "Content Items [1.0]" (7232:9955) rows.
+   ============================================================ */
+.v1 {
+  display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px);            /* --xxs */
+  padding: calc(var(--orvain-global-spacing-8) * 1px);                                               /* --xl */
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--orvain-color-surface-light);               /* neutrals/surface/clear */
+}
+.section { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }  /* --xxs */
+
+/* The time is the base Tag in its dashed look (32px); here it only takes the ink colour
+   of a heading and tabular figures. */
+.timeBadge { align-self: flex-start; display: inline-flex; }
+.timeChip.timeChip {
+  --tag-bg: var(--orvain-color-surface-light);
+  --tag-fg: var(--orvain-color-content-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Overall Content Type [1.0]: 32px indent, divider column (1px + 24px). */
+.block { display: flex; align-items: stretch; padding-inline-start: calc(var(--orvain-global-spacing-8) * 1px); }   /* --xl */
+.connector { position: relative; flex: none; width: 1px; margin-inline-end: calc(var(--orvain-global-spacing-6) * 1px); }  /* --lg */
+/* New Content Divider [1.0]/Section Divider/Strong: 1.5px stroke, 4/4 dash,
+   centred on the 1px column (the stroke overhangs 0.25px on each side). */
+.connector::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -0.25px; width: 1.5px;
+  background: repeating-linear-gradient(
+    to bottom, var(--orvain-color-border-default) 0 4px, transparent 4px 8px
+  );
+}
+.tasks {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px);             /* --xxs */
+  list-style: none; margin: 0; padding: 0;
+}
+.taskItem { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); } /* --xxs */
+/* List rows are separated by a 1.5px divider with a 2/2 dash. */
+.separator {
+  display: block; height: 1.5px;
+  background: repeating-linear-gradient(
+    to right, var(--orvain-color-border-default) 0 2px, transparent 2px 4px
+  );
+}
+
+/* Content Items [1.0] */
+.task {
+  position: relative;
+  display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-4) * 1px);               /* --md */
+  padding: calc(var(--orvain-global-spacing-4) * 1px);                                               /* --md */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);                                         /* radius/16 */
+  background: var(--orvain-color-surface-light);               /* neutrals/surface/clear */
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+/* State=Hover (only when the row links somewhere). */
+.taskLinked:hover { background: var(--orvain-color-overlay-light); }   /* neutrals/overlays/light */
+.task .taskCheck {
+  align-self: flex-start;
+  --cmp-border-w: 1.5px;                                               /* Checkbox [1.0] border --md */
+  --cmp-border: 1.5px solid var(--orvain-timeline-color-checkbox-border);  /* #C4C4C4 (orvain.dev) */
+}
+.task .taskCheck:hover { --cmp-border: 1.5px solid var(--orvain-color-content-muted); }  /* #8F8F8F */
+/* A one-line row (no body, no tags) centres its checkbox on the title. */
+.taskSingle .taskCheck { align-self: center; }
+/* A ticked task fades its title to secondary. */
+.task:has(.taskCheck input:checked) .taskTitle { color: var(--orvain-color-content-secondary); }
+.taskTitle { transition: color var(--orvain-timeline-motion-duration) var(--orvain-timeline-motion-easing); }
+.content {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--orvain-global-spacing-2) * 1px);  /* --xs */
+  word-break: break-word;
+}
+.taskTitle {
+  margin: 0;
+  color: var(--orvain-color-content-primary);
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);        /* TypeScale/H6 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
+}
+.taskDesc {
+  margin: 0;
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);        /* Body/Medium */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-normal);
+  letter-spacing: -0.176px;                                            /* Body/Medium tracking (-1.1%) */
+}
+/* Type4: long text block (Label/Large Medium, primary colour). */
+.taskText {
+  color: var(--orvain-color-content-primary);
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-snug);                                                   /* Label/Large 16/22 */
+  letter-spacing: -0.24px;                                             /* Label/Large Medium tracking (-1.5%) */
+}
+.taskText p { margin: 0; }
+.taskText p + p { margin-top: calc(var(--orvain-global-spacing-5) * 1px); }  /* one empty line between paragraphs */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); }  /* --xxs */
+.progressValue { color: var(--orvain-color-content-primary); }
+
+/* Button Container: 32×48 slot, always reserved (Figma keeps it at opacity 0). */
+/* ↗ action: a 28px Brand Flat Tertiary icon button with a 24px arrow, shown
+   while the task row is pointed at or holds focus. */
+.action.action[data-size] { --btn-icon-size: 24px; }
+.action {
+  align-self: flex-start; flex: none;
+  opacity: 0;
+  transition:
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.actionSpacer { width: 28px; height: 28px; }
+.taskLinked:hover .action,
+.taskLinked:focus-within .action,
+.action:focus-visible { opacity: 1; }
+/* Touch: no hover to reveal the arrow, so it is always shown. */
+@media (hover: none) {
+  .taskLinked .action { opacity: 1; }
+}
+
+/* ============================================================
+   Overall Content Type = Collapsed List (7235:10986) with the
+   Content Items [1.0] types "List Drop down Base" (collapsed) and
+   "Dropdown Opened" (expanded). APG disclosure: the 32px button
+   carries aria-expanded / aria-controls.
+   ============================================================ */
+.blockBody { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }  /* --xxs */
+.tasks[hidden] { display: none; }
+.dropdown { cursor: pointer; }
+/* Pointer convenience: a transparent layer under the disclosure button makes the
+   whole row clickable. Hidden from AT; the button is the keyboard / AT control. */
+.dropdownHit { position: absolute; inset: 0; border-radius: inherit; }
+.dropdown:hover { background: var(--orvain-color-overlay-light); }      /* State=Hover: neutrals/overlays/light */
+.dropdownDesc {
+  color: var(--orvain-color-content-primary);                             /* the summary line is primary in Figma */
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);           /* Body/Medium */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-normal);
+  letter-spacing: -0.176px;
+}
+.dropdownOpen {
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-default);                   /* neutrals/border/default #E1E1E1 */
+  background: var(--orvain-color-surface-softer);                         /* neutrals/surface/subtle #F2F2F2 */
+  box-shadow: var(--orvain-shadow-hover);                                    /* Overlay - Floating Actions/Overlay */
+}
+.dropdownOpen:hover {
+  border-color: var(--orvain-color-border-subtle);                        /* Hover: neutrals/border/subtle */
+  background: var(--orvain-color-overlay-light);
+}
+/* 32px pill icon button (dark when collapsed, white when open), 12px chevron. */
+.dropdownButton.dropdownButton.dropdownButton { align-self: flex-start; --skb-icon-size: 12px; }
+/* The whole row shows keyboard focus. The disclosure button
+   stays the single Tab stop and control (APG; no nested interactive roles), but
+   its ring moves to the row: 2px #1A6EF8 around the 16px-radius row. */
+.dropdown:has(.dropdownButton:focus-visible) {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: 2px;
+}
+.dropdownButton.dropdownButton.dropdownButton:focus-visible { --skb-shadow-focused: var(--skb-shadow-default); }
+
+/* ============================================================
+   v1 density="compact" (the default): the Day checklist look the
+   blocks use: a 32px dashed time chip and connector in the ink at
+   22%, list dashes at 14%, and 12px task rows (12 6 12 10, radius 12).
+   density="comfortable" keeps the Figma 37px chip and 16px rows.
+   ============================================================ */
+.compact {
+  --tl-v1-rail: var(--orvain-color-overlay-bold);
+  --tl-v1-dash: var(--orvain-color-overlay-medium);
+}
+.compact .timeChip { border-color: var(--tl-v1-rail); }
+.compact .connector::before {
+  background: repeating-linear-gradient(to bottom, var(--tl-v1-rail) 0 4px, transparent 4px 8px);
+}
+.compact .separator {
+  background: repeating-linear-gradient(to right, var(--tl-v1-dash) 0 2px, transparent 2px 4px);
+}
+.compact .task {
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+/* Optional "Load more" after a v2 / v3 list. It is rendered
+   after the <ol>, not as a list item, so the announced entry count stays right.
+   20px below the last row (the row gap), lined up with the content column
+   (v2: 100 time + 16 + 35 rail + 16; v3: 35 rail + 16). */
+.loadMore { display: flex; margin-top: calc(var(--orvain-global-spacing-5) * 1px); padding-inline-start: calc(var(--tl-time-col, calc(var(--orvain-global-spacing-20) * 1px)) + calc(var(--orvain-global-spacing-16) * 1px)); }
+.loadMoreV3 { padding-inline-start: calc(var(--orvain-global-spacing-12) * 1px); }
+
+/* ============================================================
+   variant="v2" / "v3": Content Items for Timeline v2 (7249:1233)
+   and v3 (7252:4360) stacked as drawn (20px apart).
+   ============================================================ */
+.v2, .v3 { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-5) * 1px); container-type: inline-size; }
+
+.v2Row, .v3Row { position: relative; display: flex; gap: calc(var(--orvain-global-spacing-4) * 1px); min-width: 0; }   /* --md */
+.v2Rail, .v3Rail { position: relative; display: flex; flex-direction: column; align-items: center; flex: none; width: 35px; }
+.v2Icon { align-self: stretch; height: auto; min-height: 48px; }
+.v2Center { align-items: center; }
+/* --tl-time-col: the time column (Timeline `timeColumn`), 100px by default. */
+.v2Time {
+  flex: none;
+  width: var(--tl-time-col, 100px);
+  color: var(--orvain-color-content-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);           /* Label/Small Medium 12 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
+  text-align: center;
+}
+.v2Body { flex: 1 1 0; min-width: 0; }
+/* Rows start at the top: the time sits 8px down, level with the node's centre line. */
+.v2Row:not(.v2Center) > .v2Time { padding-top: calc(var(--orvain-global-spacing-2) * 1px); }
+.v2TimeInline { display: none; }
+/* Resting nodes: a #E6E6E6 ring and rail, and the line carries on 21px past the
+   row (the 20px gap + 1px under the next node). */
+.v2Icon { --ti-tail: 21px; }
+/* A v2 node keeps its white disc; the tone only colours the glyph. */
+.v2Icon.v2Icon { --tpi-bg-override: initial; }
+.v2IconRest { --tpi-border-override: var(--orvain-timeline-color-rail); --tpb-track: var(--orvain-timeline-color-rail); }
+.v2Date .railBar { margin-bottom: calc(var(--orvain-global-spacing-5) * -1px); }
+/* content=Timeline: the date row (48px; v3 40px, the tile and its 4px insets). */
+.v2Date { height: 48px; }
+.v3Date { height: 40px; }
+/* The date is the base Badge (neutral); the block keeps its 32px height on the rail. */
+.v2DateBadge { flex: none; display: inline-flex; }
+.v2DateBadge > * { --bdg-h: 32px; }
+.railBar { --tpb-length: auto; flex: 1 1 0; min-height: 1px; }
+/* The rail is one continuous #E6E6E6 line: it runs through the 20px row gap
+   and tucks under the next node, and the last entry has none. */
+.railBar.railBar { --tpb-track: var(--orvain-timeline-color-rail); border-radius: 0; }
+/* Attachment rows: header + attachments box, 12px vertical padding. */
+.v2Attach { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; }  /* --sm; 6px top keeps the title on the node's centre */
+.v2Head { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding-inline-start: calc(var(--orvain-global-spacing-5) * 1px); }                  /* 8 tail + 12 */
+.v2Title {
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);           /* Label/Large SemiBold 16 */
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-snug);                                                      /* Label/Large 16/22 */
+  letter-spacing: -0.24px;
+  color: var(--orvain-color-content-primary);
+}
+.v2Sub {
+  display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px);                           /* --xs */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);           /* Label/Medium Medium 14 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);                                                      /* Label/Medium 14/20 */
+}
+.v2Sub { padding: calc(var(--orvain-global-spacing-1) * 1px) 0; color: var(--orvain-color-content-secondary); }
+/* Each file is the base FileTile row. In the static lists the list item gives the inset. */
+.v2FileRow { padding: 0; }
+.v2Files {
+  display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px);                       /* --sm */
+  margin: 0; padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-5) * 1px);                                          /* --sm, --md-20 */
+  list-style: none;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);                                                    /* --md */
+  background: var(--orvain-color-surface-softer);                       /* neutrals/overlays/light-x3 */
+}
+.v2FilesList { gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) 0; border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); }  /* --xs; Attachment List */
+.v2FilesList .v2File { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+/* New Content Divider (1px #F2F2F2) with the 8px list gap on both sides. */
+.v2FilesList .v2File + .v2File { padding-top: calc(var(--orvain-global-spacing-4) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); }
+
+/* toggleAttachments: each file is a 36px toggle row in an 8px-inset box. */
+.v2FilesToggle { gap: 0; padding: calc(var(--orvain-global-spacing-2) * 1px); }                                  /* --xs */
+@media (prefers-reduced-motion: reduce) {
+  .taskTitle, .task, .action { transition: none; }
+}
+
+/* v3 */
+.v3Rail { padding: calc(var(--orvain-global-spacing-1) * 1px) 0; }                                               /* --xxs */
+.v3 .railBar { margin-bottom: calc(var(--orvain-global-spacing-8) * -1px); }                                    /* 4 rail padding + 20 row gap + 5 into the next tile */
+/* The tile glyphs are outlines standing in for the ones Figma fills, so they
+   draw 0.25px heavier than a 16px icon's 1px line: 1.875 units of the 24-unit
+   grid = 1.25px. */
+.v3Rail svg { stroke-width: 1.875; }
+.v3Event { min-height: 64px; }
+.v3Body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); }  /* --sm */
+.v3Labels { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-height: 40px; }  /* --xs */
+.v3Group { display: inline-flex; flex: none; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); }                    /* --xs */
+/* The middle dot only separates words on one line; once the sentence wraps
+   (below 420px) it would start a line, so it goes. */
+@container (max-width: 420px) {
+  .v3Separator { display: none; }
+}
+/* The action buttons reuse the attachment and chat tile glyphs; they get the
+   same heavier line. The trailing arrow is a true outline and keeps its own. */
+.v3Labels svg:is([data-icon-name='timeline-attachment'], [data-icon-name='timeline-chat']) { stroke-width: 1.875; }
+.v3DateWrap { padding: calc(var(--orvain-global-spacing-1) * 1px) 0; }
+.v3DateBadge { display: inline-flex; }
+.v3DateBadge > * { --bdg-h: 32px; }
+/* v3 node="square": the Timeline Events look, a 24px rounded-square tile
+   (radius 8) on a 1px rail that starts 7px under the tile and stops 2px short
+   of the next one, centred in the 35px rail column. */
+.v3Square .railBar.railBar { --tpb-width: 1px; margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); margin-bottom: calc(var(--orvain-global-spacing-5) * -1px); }
+.v3Square .v3Rail { padding-top: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* Icon tile tones (Timeline Progress Icons, Style=Tint, recoloured per event type). */
+.toneBrand   { --tpi-bg-override: var(--orvain-color-brand-surface-clear);  --tpi-fg-override: var(--orvain-color-brand-content-default); }  /* #EBF2FF / #005CF8 */
+.tonePurple  { --tpi-bg-override: var(--orvain-data-theme-purple-surface);  --tpi-fg-override: var(--orvain-data-theme-purple-content); }  /* #EAE7ED / #9B49DD */
+.toneYellow  { --tpi-bg-override: var(--orvain-data-theme-yellow-surface);  --tpi-fg-override: var(--orvain-timeline-color-yellow-glyph); }  /* #FEFAE7 / #D4A300 */
+.toneSuccess { --tpi-bg-override: var(--orvain-color-success-surface-clear); --tpi-fg-override: var(--orvain-color-success-border-focused); }  /* #F4FEF2 / #229A14 */
+
+/* Narrow timelines: the time column shrinks to 76px below 460px; below 420px
+   it goes and the time heads each entry's content instead. */
+@container (max-width: 460px) {
+  .v2Time { width: min(var(--tl-time-col, 100px), 76px); }
+}
+@container (max-width: 420px) {
+  /* The time column is gone, so the date badge (wider than the 35px rail)
+     starts at the rail's edge instead of hanging out of the timeline. */
+  .v2Date .v2DateBadge { align-self: flex-start; }
+  .v2Row { gap: calc(var(--orvain-global-spacing-3) * 1px); }                                                  /* --sm */
+  .v2Time { display: none; }
+  .v2TimeInline {
+    display: block;
+    padding-block: calc(var(--orvain-global-spacing-2) * 1px) 0;
+    padding-inline: calc(var(--orvain-global-spacing-5) * 1px) 0;
+    color: var(--orvain-color-content-secondary);
+    font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+    font-weight: var(--orvain-typography-font-weight-medium);
+    line-height: var(--orvain-typography-line-height-normal);
+  }
+  .v2TimeInline + .v2Attach { padding-top: calc(var(--orvain-global-spacing-3) * 1px); }
+}
+
+/* Phone (design-approved, orvain.dev "Day checklist"): tighter card, rail
+   and task insets so the content column keeps its width. */
+@media (max-width: 767px) /* breakpoint.mobile.max */ { /* breakpoint.mobile.max */
+  .v1 {
+    padding: calc(var(--orvain-global-spacing-4) * 1px);                                             /* --md */
+  }
+
+  .block {
+    padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px);                                        /* --sm */
+  }
+
+  .connector {
+    margin-inline-end: calc(var(--orvain-global-spacing-4) * 1px);                                        /* --md */
+  }
+
+  .task {
+    gap: calc(var(--orvain-global-spacing-3) * 1px);                                                 /* --sm */
+    padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px);                                        /* --md --sm */
+  }
+
+  /* The empty action slot only reserves room for the hover arrow; phones have no hover. */
+  .actionSpacer {
+    display: none;
+  }
+}
+@container (max-width: 767px) /* breakpoint.mobile.max */ { /* breakpoint.mobile.max */
+  .v1 {
+    padding: calc(var(--orvain-global-spacing-4) * 1px);                                             /* --md */
+  }
+
+  .block {
+    padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px);                                        /* --sm */
+  }
+
+  .connector {
+    margin-inline-end: calc(var(--orvain-global-spacing-4) * 1px);                                        /* --md */
+  }
+
+  .task {
+    gap: calc(var(--orvain-global-spacing-3) * 1px);                                                 /* --sm */
+    padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px);                                        /* --md --sm */
+  }
+
+  /* The empty action slot only reserves room for the hover arrow; phones have no hover. */
+  .actionSpacer {
+    display: none;
+  }
+}

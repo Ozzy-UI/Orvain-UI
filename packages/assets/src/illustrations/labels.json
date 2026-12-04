@@ -478,5 +478,95 @@
   "locked-brand-grid": {
     "label": "Locked (Brand, Grid)",
     "figma": "12396:92903"
+  },
+  "processing-filled-floor": {
+    "label": "Processing (Filled, Floor)"
+  },
+  "processing-filled-grid": {
+    "label": "Processing (Filled, Grid)"
+  },
+  "processing-outlined-floor": {
+    "label": "Processing (Outlined, Floor)"
+  },
+  "processing-outlined-grid": {
+    "label": "Processing (Outlined, Grid)"
+  },
+  "processing-brand-floor": {
+    "label": "Processing (Brand, Floor)"
+  },
+  "processing-brand-grid": {
+    "label": "Processing (Brand, Grid)"
+  },
+  "session-expired-filled-floor": {
+    "label": "Session Expired (Filled, Floor)"
+  },
+  "session-expired-filled-grid": {
+    "label": "Session Expired (Filled, Grid)"
+  },
+  "session-expired-outlined-floor": {
+    "label": "Session Expired (Outlined, Floor)"
+  },
+  "session-expired-outlined-grid": {
+    "label": "Session Expired (Outlined, Grid)"
+  },
+  "session-expired-brand-floor": {
+    "label": "Session Expired (Brand, Floor)"
+  },
+  "session-expired-brand-grid": {
+    "label": "Session Expired (Brand, Grid)"
+  },
+  "something-went-wrong-filled-floor": {
+    "label": "Something Went Wrong (Filled, Floor)"
+  },
+  "something-went-wrong-filled-grid": {
+    "label": "Something Went Wrong (Filled, Grid)"
+  },
+  "something-went-wrong-outlined-floor": {
+    "label": "Something Went Wrong (Outlined, Floor)"
+  },
+  "something-went-wrong-outlined-grid": {
+    "label": "Something Went Wrong (Outlined, Grid)"
+  },
+  "something-went-wrong-brand-floor": {
+    "label": "Something Went Wrong (Brand, Floor)"
+  },
+  "something-went-wrong-brand-grid": {
+    "label": "Something Went Wrong (Brand, Grid)"
+  },
+  "success-filled-floor": {
+    "label": "Success (Filled, Floor)"
+  },
+  "success-filled-grid": {
+    "label": "Success (Filled, Grid)"
+  },
+  "success-outlined-floor": {
+    "label": "Success (Outlined, Floor)"
+  },
+  "success-outlined-grid": {
+    "label": "Success (Outlined, Grid)"
+  },
+  "success-brand-floor": {
+    "label": "Success (Brand, Floor)"
+  },
+  "success-brand-grid": {
+    "label": "Success (Brand, Grid)"
+  },
+  "under-maintenance-filled-floor": {
+    "label": "Under Maintenance (Filled, Floor)"
+  },
+  "under-maintenance-filled-grid": {
+    "label": "Under Maintenance (Filled, Grid)"
+  },
+  "under-maintenance-outlined-floor": {
+    "label": "Under Maintenance (Outlined, Floor)"
+  },
+  "under-maintenance-outlined-grid": {
+    "label": "Under Maintenance (Outlined, Grid)"
+  },
+  "under-maintenance-brand-floor": {
+    "label": "Under Maintenance (Brand, Floor)"
+  },
+  "under-maintenance-brand-grid": {
+    "label": "Under Maintenance (Brand, Grid)"
   }
 }

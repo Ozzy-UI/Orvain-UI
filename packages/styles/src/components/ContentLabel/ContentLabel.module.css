@@ -1,106 +1,20 @@
-/* ============================================================
-   ContentLabel — CSS Module
-   Sourced from Figma "Content Label [1.0]" (node 5270:712) — the plain
-   row used across the Type × Size grid — and the bordered/shadowed
-   "card" presentation of the same Type axis (nodes 5270:802/819/837),
-   toggled via the `card` prop.
-
-   Variant axes:
-     • type: basic | leftIcon | avatar | brand | company | cardProvider
-       (leading visual; cardProvider is a Content Card [1.0] type, 5270:801)
-     • size: md | lg
-     • card: plain row (default) vs. bordered/shadowed card
-   ============================================================ */
-
+/* ContentLabel composes Orvain primitives; only layout and row states live here. */
 .root {
-  /* ── Size vars (defaults = Medium) ── */
-  --cl-gap:              14px;                                                 /* contentLabel.geometry.gap */
-  --cl-text-gap:         4px;                                                  /* contentLabel.geometry.textGap */
-  --cl-title-gap:        4px;                                                  /* contentLabel.geometry.titleGap */
-  --cl-leading-size:     40px;                                                 /* contentLabel.geometry.leadingSize.medium */
-  --cl-icon-size:        20px;                                                 /* contentLabel.geometry.iconSize.medium */
-
-  --cl-label-font-size:      14px;                                             /* typescale.label-md-medium.size */
-  --cl-label-tracking:       -0.21px;                                         /* typescale.label-md-medium.tracking */
-  --cl-sublabel-font-size:   12px;                                             /* typescale.label-sm-regular.size */
-  --cl-sublabel-tracking:    0px;                                              /* typescale.label-sm-regular.tracking */
-  --cl-sublabel-line-height: 1.5;                                              /* typescale.label-sm-regular.lineHeight */
-  --cl-desc-font-size:       14px;                                             /* typescale.body-sm.size */
-  --cl-desc-line-height:     1.4;                                              /* typescale.body-sm.lineHeight */
-  /* Figma Body/Small letter-spacing "-0.6": only -0.6px reproduces Figma's
-     rendered description width (209px); -0.6% (-0.084px) renders 17px wider.
-     Unit still to be confirmed with design. */
-  --cl-desc-tracking:        -0.6px;                                           /* typescale.body-sm.tracking */
-  /* Default chip glyph stroke: Figma draws 1.5px at the rendered size. Icon
-     paths live in a 24-unit viewBox, so the unit stroke is 1.5 × 24 / size. */
-  --cl-icon-stroke:          1.8;                                              /* 1.5px @ 20px */
-
-  --cl-sublabel-color:   var(--orvain-color-content-muted-on-fill);                                              /* neutrals.content.muted (plain row) */
-  --cl-badge-h:          20px;                                                 /* contentLabel.geometry.badgeHeight.medium */
-  --cl-badge-pad:        8px;                                                  /* contentLabel.geometry.badgePaddingInline.medium */
-
+  --cl-leading-size: calc(var(--orvain-global-spacing-10) * 1px);
   display: flex;
   align-items: center;
-  gap: var(--cl-gap);
-  overflow: visible; /* text truncates via .label / .subLabel; keeps the switch focus ring unclipped */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
   box-sizing: border-box;
-
-  font-family: 'Satoshi', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
   transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
-
-/* ── Size=Large ── */
-.sizeLarge {
-  --cl-leading-size:   48px;                                                   /* contentLabel.geometry.leadingSize.large */
-  --cl-icon-size:      24px;                                                   /* contentLabel.geometry.iconSize.large */
-
-  --cl-label-font-size:    16px;                                               /* typescale.label-l-medium.size */
-  --cl-label-tracking:     -0.24px;                                            /* typescale.label-l-medium.tracking */
-  --cl-sublabel-font-size: 14px;                                               /* typescale.label-md-regular.size */
-  --cl-sublabel-tracking:  -0.154px;                                          /* typescale.label-md-regular.tracking */
-  --cl-sublabel-line-height: 1.4;                                              /* title row leading (Figma Large) */
-  --cl-desc-font-size:     16px;                                               /* typescale.body-md.size */
-  --cl-desc-line-height:   1.5;                                                /* typescale.body-md.lineHeight */
-  --cl-desc-tracking:      -0.176px;                                          /* typescale.body-md.tracking */
-  --cl-icon-stroke:        1.5;                                                /* 1.5px @ 24px */
-
-  --cl-badge-h:   24px;                                                        /* contentLabel.geometry.badgeHeight.large */
-  --cl-badge-pad: 10px;                                                        /* contentLabel.geometry.badgePaddingInline.large */
-}
-
-/* ── Card presentation — bordered/shadowed container + darker sublabel. ── */
+.sizeLarge { --cl-leading-size: calc(var(--orvain-global-spacing-12) * 1px); }
 .card {
-  --cl-sublabel-color: var(--orvain-color-content-secondary);                                                /* neutrals.content.secondary (card) */
-
-  background: var(--orvain-color-surface-light);                                                         /* neutrals.surface.clear */
-  border: 1px solid var(--orvain-color-border-subtle);                                                   /* neutrals.border.subtle */
-  border-radius: 12px;                                                         /* radius.12 */
-  box-shadow: 0px 1px 2px 0px var(--orvain-color-elevation-drop-slate3);                          /* regular-shadow.x-small */
-  /* Figma's 1px stroke sits inside the frame, so content is 16px from the
-     outer edge: 1px border + 15px padding (76px tall, not 77.6). */
-  padding: 15px;                                                               /* spacing.16 − 1px stroke */
+  background: var(--orvain-color-surface-light);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  box-shadow: var(--orvain-shadow-lift);
+  padding: calc((var(--orvain-global-spacing-4) - var(--orvain-border-width-sm)) * 1px);
 }
-
-/* ── Leading visual — "leftIcon" chip. ── */
-.iconChip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--cl-leading-size);
-  height: var(--cl-leading-size);
-  border-radius: 999px;                                                        /* full */
-  background: var(--orvain-color-surface-light);                                                         /* neutrals.surface.clear */
-  border: 1px solid var(--orvain-color-border-subtle);                                                   /* neutrals.border.subtle */
-  box-shadow: 0px 1px 2px 0px var(--orvain-color-elevation-drop-slate3);                          /* regular-shadow.x-small */
-  color: var(--orvain-color-content-primary);                                                              /* neutrals.content.primary */
-  flex-shrink: 0;
-  box-sizing: border-box;                                                      /* Figma stroke is inside the 40/48 box */
-}
-
-.iconChip > * { display: block; width: var(--cl-icon-size); height: var(--cl-icon-size); }
-
-/* ── Leading visual — "brand" / "company" swap slot (no chrome). ── */
 .plainVisual {
   display: inline-flex;
   align-items: center;
@@ -109,218 +23,31 @@
   height: var(--cl-leading-size);
   flex-shrink: 0;
 }
-
 .plainVisual > * { display: block; width: 100%; height: 100%; }
-
-/* Default "profile" glyph: its paths hard-code stroke-width="2", so the Icon
-   strokeWidth prop never reaches them. Only the built-in default is
-   re-weighted; consumer icons keep their own stroke. */
-.defaultIcon path { stroke-width: var(--cl-icon-stroke); }
-
-/* ── Leading visual — "cardProvider" swap slot (Figma Card Providers, 37.33×28). ── */
-.providerVisual {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 37.33px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.providerVisual > * { display: block; width: 100%; height: 100%; }
-
-/* ── Text column. ── */
-.content {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  align-items: center;
-  align-self: stretch;
-}
-
+.content { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; align-self: stretch; }
 .text {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
   flex-direction: column;
-  gap: var(--cl-text-gap);
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
   align-items: flex-start;
   justify-content: center;
   height: 100%;
 }
-
-.title {
-  display: flex;
-  align-items: center;
-  gap: var(--cl-title-gap);
-  flex-wrap: nowrap;
-  /* Long strings: the title row never outgrows the text column, so the label
-     / sub-label truncate instead of running under the close / toggle. */
-  max-width: 100%;
-  min-width: 0;
-}
-
-.label {
-  margin: 0;
-  color: var(--orvain-color-content-primary);                                                              /* neutrals.content.primary */
-  font-size: var(--cl-label-font-size);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: var(--cl-label-tracking);
-  white-space: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-feature-settings: 'calt' 0, 'liga' 0;
-}
-
-.subLabel {
-  margin: 0;
-  color: var(--cl-sublabel-color);
-  font-size: var(--cl-sublabel-font-size);
-  font-weight: 400;
-  line-height: var(--cl-sublabel-line-height);
-  letter-spacing: var(--cl-sublabel-tracking);
-  white-space: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-feature-settings: 'calt' 0, 'liga' 0;
-}
-
-.description {
-  margin: 0;
-  color: var(--orvain-color-content-secondary);                                                              /* neutrals.content.secondary */
-  font-size: var(--cl-desc-font-size);
-  font-weight: 400;
-  line-height: var(--cl-desc-line-height);
-  letter-spacing: var(--cl-desc-tracking);
-  overflow-wrap: anywhere;                                                     /* long tokens break instead of overflowing */
-  font-feature-settings: 'calt' 0, 'liga' 0;
-}
-
-/* ── Pill badge — in the title row on the card; after the text column
-      (before the toggle) on the plain row, like Figma. ── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--cl-badge-h);
-  padding: 0 var(--cl-badge-pad);
-  border-radius: 999px;                                                        /* pill */
-  background: var(--orvain-color-brand-surface-clear, #ebf2ff);                                                         /* brand.surface.clear */
-  color: var(--orvain-color-brand-content-default);                                                              /* brand.content.default */
-  /* Figma "01/Font Size" = 10px. The Large badge layers are hidden in every
-     Figma variant, so 10px is used for both sizes (to confirm with design). */
-  font-size: 10px;                                                             /* contentLabel.typography.badgeFontSize */
-  font-weight: 500;                                                            /* contentLabel.typography.badgeFontWeight */
-  line-height: 12px;                                                           /* contentLabel.typography.badgeLineHeight */
-  letter-spacing: 0.2px;                                                       /* contentLabel.typography.badgeLetterSpacing */
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-feature-settings: 'calt' 0, 'liga' 0;
-}
-
-/* ── Close button (card only). ── */
-.close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;                                                         /* button.radius.radius-box */
-  background: transparent;
-  color: var(--orvain-color-content-primary);                                                              /* neutrals.content.primary */
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
-.close:hover { background: var(--orvain-color-overlay-light-x2); }                             /* neutrals.overlays.light-x2 */
-
-/* Pressed step (proposed, approved) — one 4 % step above hover. */
-.close:active { background: var(--orvain-color-overlay-soft); }
-
-.close:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
-}
-
-.close > * { display: block; }
-
-/* ── Interactive row — Figma "Content Label [1.0]" popover row (5275:8200).
-      Opt-in via `interactive`; the static row above is untouched. ── */
-.interactive {
-  padding: 12px;                                                               /* Figma sm (Medium) */
-  border-radius: 12px;                                                         /* radius.12 (Medium) */
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-.interactive.sizeLarge {
-  padding: 16px;                                                               /* Figma md (Large) */
-  border-radius: 16px;                                                         /* radius.16 (Large) */
-}
-/* Figma "Contents": 12px from the leading visual to the text (the root keeps
-   its 14px gap before the badge / actions). */
-.interactive > :first-child:not(.content) { margin-inline-end: -2px; }
-/* Key Icons [1.0] in the row is a rounded square, not the static circle. */
-.interactive .iconChip { border-radius: 12px; }                               /* Figma sm */
-
-/* 🖱️ Hover=Yes — row tint. Also while keyboard focus is inside the row
-   so the actions read as one group. */
-.interactive:hover,
-.interactive.hovered,
-.interactive:has(:focus-visible) {
-  background: var(--orvain-color-overlay-light-x2);                                             /* neutrals.overlays.light-x2 */
-}
-
-/* ── Actions — 40px pill Flat Buttons, 16px glyph, 12px apart. ── */
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;                                                                   /* spacing.12 */
-  flex-shrink: 0;
-}
-
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  box-sizing: border-box;
-  border: 1px solid var(--orvain-color-border-default);                                                   /* neutrals.border.default */
-  border-radius: 999px;                                                        /* button.radius.radius-pill */
-  background: transparent;
-  color: var(--orvain-color-content-secondary);                                                              /* neutrals.content.secondary (Figma icon stroke) */
-  cursor: pointer;
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-.action > svg { display: block; width: 16px; height: 16px; }
-
-/* Hover=Yes: actions turn solid dark with white glyphs. With
-   `actionHover="button"` the row only tints and the dark fill follows the
-   pointer to the one button under it. */
+.title { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); max-width: 100%; min-width: 0; }
+.label, .subLabel { flex-shrink: 1; min-width: 0; }
+.description { overflow-wrap: anywhere; width: 100%; }
+.interactive { padding: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+.interactive.sizeLarge { padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+.interactive:hover, .interactive.hovered, .interactive:has(:focus-visible) { background: var(--orvain-color-overlay-light-x2); }
+.actions { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); flex-shrink: 0; }
 .interactive:not(.actionHoverButton):hover .action,
 .interactive.hovered:not(.actionHoverButton) .action,
 .interactive:not(.actionHoverButton):has(:focus-visible) .action,
 .actionHoverButton .action:hover {
-  border-color: transparent;
-  background: var(--orvain-color-surface-dark);                                                         /* neutrals.surface.dark */
+  background: var(--orvain-color-surface-dark);
   color: var(--orvain-color-content-on-solid);
+  border-color: var(--orvain-color-surface-dark);
 }
-
-.action:focus-visible {
-  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .interactive, .action { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { .root { transition: none; } }

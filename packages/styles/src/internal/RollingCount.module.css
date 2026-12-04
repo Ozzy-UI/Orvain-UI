@@ -1,0 +1,13 @@
+/* ============================================================
+   The rolling count of SegmentedControl, HorizontalTabItem, ReactionPill and
+   the marketing HeroEvent / NewsletterCovers blocks: RollText's digits look,
+   tuned here. The window follows `--rc-lh` (default 1.25em), so the host sets
+   it to match its own line; the figure hangs from the top of the line.
+   ============================================================ */
+
+.root {
+  --orvain-roll-text-height: var(--rc-lh, 1.25em);
+  --orvain-roll-text-align: top;
+  height: var(--rc-lh, 1.25em);
+  overflow: hidden;
+}

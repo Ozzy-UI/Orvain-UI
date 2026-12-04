@@ -1,0 +1,92 @@
+{
+  "canvas": {
+    "surface": {
+      "value": "#f8f9fa",
+      "type": "color",
+      "description": "Canvas: the dotted surface the nodes sit on."
+    },
+    "dot": {
+      "value": "rgba(220, 220, 223, 0.8)",
+      "type": "color",
+      "description": "Canvas: the 0.9px dots on the 20px grid."
+    },
+    "tray": {
+      "value": "#f3f3f5",
+      "type": "color",
+      "description": "Canvas blocks: the tray around a canvas that fills a block."
+    },
+    "shell": {
+      "value": "#f7f7f8",
+      "type": "color",
+      "description": "Canvas blocks: the page behind a page-wide canvas (Workflow canvas)."
+    },
+    "node": {
+      "surface": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "CanvasNode: the card."
+      },
+      "edge": {
+        "value": "#dcdcdf",
+        "type": "color",
+        "description": "CanvasNode: the card's 1px hairline."
+      },
+      "edgeHover": {
+        "value": "#c4c4c8",
+        "type": "color",
+        "description": "CanvasNode: the hairline under the pointer or while dragged."
+      },
+      "well": {
+        "value": "#f2f2f2",
+        "type": "color",
+        "description": "CanvasNode: a well inside the card, 6px in and concentric (radius 10)."
+      }
+    },
+    "line": {
+      "value": "#ececee",
+      "type": "color",
+      "description": "Canvas: hairlines inside a node and around floating controls."
+    },
+    "wire": {
+      "default": {
+        "value": "#cfcfd3",
+        "type": "color",
+        "description": "Canvas: a connector before anything has passed along it."
+      },
+      "reached": {
+        "value": "rgba(42, 42, 42, 0.58)",
+        "type": "color",
+        "description": "Canvas: a connector once work has passed along it (soft ink)."
+      }
+    },
+    "port": {
+      "ring": {
+        "value": "#c4c4c8",
+        "type": "color",
+        "description": "CanvasNode.Port: the ring of a free port."
+      },
+      "wired": {
+        "value": "#5f5f5f",
+        "type": "color",
+        "description": "CanvasNode.Port: a wired port (ink 70% on the card)."
+      }
+    },
+    "sky": {
+      "value": "#3d8bfd",
+      "type": "color",
+      "description": "Canvas: the step at work (progress outline, comet, today's bar)."
+    },
+    "control": {
+      "surface": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Canvas: floating controls (zoom, dock, schedule)."
+      },
+      "hover": {
+        "value": "#f2f2f2",
+        "type": "color",
+        "description": "Canvas: a hovered floating control."
+      }
+    }
+  }
+}

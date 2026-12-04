@@ -1,0 +1,75 @@
+/* ============================================================
+   GettingStartedBlock, plain look: the same card as the steps look, with the
+   tasks as a flat list. Real checkboxes tick them, done ones are struck
+   through, a task can carry a meta line and a trailing status, progress is a
+   bar or a count, and the list can drop its frame (bare).
+   ============================================================ */
+
+.plain { padding: calc(var(--orvain-global-spacing-5) * 1px); display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); font-family: var(--orvain-typography-font-family-primary); }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+/* One long word wraps instead of pushing the count and the dismiss button out. */
+.header > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.title { margin: 0; font-size: calc(var(--orvain-typography-font-size-lg) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.desc  { margin: calc(var(--orvain-global-spacing-0-5) * 1px) 0 0 0; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.item { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) 0; border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-faint); }
+.bullet { width: 22px; height: 22px; border-radius: 50%; border: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-border-muted-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; margin-top: calc(var(--orvain-global-spacing-px) * 1px); }
+.itemDone .bullet { background: var(--orvain-color-brand-surface-base); border-color: var(--orvain-color-brand-surface-base); color: var(--orvain-color-brand-content-on-solid); }
+.body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* Narrow screens: when the title column would drop under 160px the
+   action wraps onto its own line instead of squeezing the text. */
+.item { flex-wrap: wrap; }
+.body { flex-basis: 160px; }
+.itemTitle { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.itemDone .itemTitle { color: var(--orvain-color-content-muted); text-decoration: line-through; }
+.itemDesc  { margin: calc(var(--orvain-global-spacing-0-5) * 1px) 0 0 0; }
+/* Checklist options: a ticked count, real checkboxes, a meta line, a
+   trailing status and the frameless (bare) list. */
+.count { margin-inline-start: auto; align-self: center; flex-shrink: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-secondary); font-variant-numeric: tabular-nums; }
+.check { flex-shrink: 0; margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); }
+label.itemTitle { cursor: pointer; }
+.itemMeta { margin: calc(var(--orvain-global-spacing-0-5) * 1px) 0 0 0; color: var(--orvain-color-content-muted); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.trailing { flex-shrink: 0; align-self: center; display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.bare { padding: 0; }
+.bare .item:first-child { border-top: 0; }
+
+/* The progress bar keeps the look it had as the blocks/state ProgressBar:
+   a muted track, 6 / 10 / 14px by breakpoint. */
+.progress[role='progressbar'],
+.progress [role='progressbar'] {
+  --pb-track: var(--orvain-color-surface-muted);
+}
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .progress[role='progressbar'],
+  .progress [role='progressbar'] {
+    --pb-height: 10px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .progress[role='progressbar'],
+  .progress [role='progressbar'] {
+    --pb-height: 14px;
+  }
+}
+
+/* In a narrower container the bar steps back down to that width's height. */
+@container (max-width: 1023px) { /* breakpoint.tablet.max */
+  .progress[role='progressbar'],
+  .progress [role='progressbar'] {
+    --pb-height: 10px;
+  }
+}
+@container (max-width: 767px) { /* breakpoint.mobile.max */
+  .progress[role='progressbar'],
+  .progress [role='progressbar'] {
+    --pb-height: 6px;
+  }
+}
+
+/* The former indeterminate sweep was drawn in the text colour. */
+.progress [aria-busy='true'] > *,
+.progress[aria-busy='true'] > * {
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+}

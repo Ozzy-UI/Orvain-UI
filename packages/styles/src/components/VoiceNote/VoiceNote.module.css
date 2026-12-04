@@ -1,0 +1,153 @@
+/* VoiceNote — a voice message at chat size: an ink play button, a wave you
+ * can press to seek, the time counting down, the speed, and the words when
+ * asked. A dot sits by the time until it has been heard. */
+
+.root { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-inline-size: 0; inline-size: 100%; }
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding-block: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-tag) * 1px);
+  background: var(--md-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--md-border);
+}
+[dir='rtl'] .note { border-radius: calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-xl) * 1px); }
+
+.play {
+  --ib-bg: var(--md-inv);
+  --ib-bg-hover: color-mix(in srgb, var(--md-inv) 88%, var(--md-surface));
+  --ib-fg: var(--md-inv-ink);
+  --ib-fg-active: var(--md-inv-ink);
+  flex-shrink: 0;
+}
+
+.meta { position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.meta[data-unheard]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -9px;
+  inset-block-start: 50%;
+  inline-size: 5px;
+  block-size: 5px;
+  margin-block-start: calc(var(--orvain-global-spacing-0-5) * -1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--md-ink);
+}
+.time { min-inline-size: 30px; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); font-variant-numeric: tabular-nums; color: var(--md-muted); }
+.root[data-playing] .time { color: var(--md-ink); }
+/* the speed chip: the base Flat Button (secondary, 28px), the same chip as the Audio Player speed, as wide as two digits */
+.rate { min-inline-size: 32px; font-variant-numeric: tabular-nums; }
+
+.text { margin: calc(var(--orvain-global-spacing-0-5) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--md-ink-2); }
+.root[data-text] .word { animation: vn-word var(--orvain-motion-duration-slow) ease both; animation-delay: var(--d); }
+@keyframes vn-word { from { opacity: 0; } }
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--md-muted);
+  cursor: pointer;
+}
+.toggle:hover { color: var(--md-ink); }
+.toggle:focus-visible { outline: none; border-radius: calc(var(--orvain-border-radius-sm) * 1px); box-shadow: var(--orvain-shadow-focus); }
+
+/* appearance="attachment": a plain tile for a note attached to a message or a form. Even corners, one
+ * flat fill and no edge, a 40px play button, the wave over the time and an optional caption; no speed
+ * chip. With a remove handler the tile is one focusable group (Delete removes) with a small × in its
+ * corner, shown on hover or focus and always on touch.
+ * Hooks: --voice-note-surface (the fill), --voice-note-radius. */
+.root[data-appearance='attachment'] .note {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0; /* a tile row may set the height */
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: var(--voice-note-radius, calc(var(--orvain-border-radius-lg-plus) * 1px));
+  background: var(--voice-note-surface, var(--md-subtle));
+  box-shadow: none;
+  transition: background-color var(--orvain-motion-duration-fast);
+}
+.body { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.root[data-appearance='attachment'] .wave { flex: none; block-size: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-appearance='attachment'][data-removable] .wave { inline-size: calc(100% - var(--orvain-global-spacing-6) * 1px); }
+.caption { position: relative; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio130); font-variant-numeric: tabular-nums; color: var(--md-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption .time { min-inline-size: 0; font: inherit; color: inherit; }
+.root[data-playing] .caption .time { color: var(--md-ink); }
+.caption[data-unheard] { padding-inline-start: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.caption[data-unheard]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  inline-size: 5px;
+  block-size: 5px;
+  margin-block-start: calc(var(--orvain-global-spacing-0-5) * -1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--md-ink);
+}
+.root[data-appearance='attachment'][data-removable] { outline: none; }
+.root[data-appearance='attachment'][data-removable]:focus-visible .note { box-shadow: var(--orvain-shadow-focus); }
+.remove { position: absolute; inset-block-start: calc(var(--orvain-global-spacing-2) * 1px); inset-inline-end: calc(var(--orvain-global-spacing-2) * 1px); margin: 0; opacity: 0; transform: scale(0.85); transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-fast) var(--md-ease); }
+.remove::before { content: ''; position: absolute; inset: calc(var(--orvain-global-spacing-1) * -1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.root[data-removable]:hover .remove, .root[data-removable]:focus-within .remove, .root[data-removable]:focus .remove { opacity: 1; transform: none; }
+@media (hover: none) { .remove { opacity: 1; transform: none; } }
+
+/* appearance="card" and "chip": one line, play, a short wave and the time, sized to its content.
+ * card: a raised card with a hairline edge and a resting lift, for a note waiting in a composer;
+ * it rises in once and a remove × sits on its corner, always shown. chip: a small pill with an
+ * inset edge, for a note sent with a question. */
+.root[data-appearance='card'], .root[data-appearance='chip'] { display: inline-flex; inline-size: auto; max-inline-size: 100%; }
+.root[data-appearance='card'] .note {
+  position: relative;
+  inline-size: auto;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding-block: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--md-border);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow:
+    var(--orvain-shadow-lift-soft);
+  animation: vn-card-in var(--orvain-motion-duration-slower) var(--orvain-motion-ui-easing) both;
+}
+.root[data-appearance='chip'] .note {
+  inline-size: auto;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding-block: calc(var(--orvain-global-spacing-1) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--md-border);
+}
+/* the card and chip play button is the plain primary Icon Button */
+.linePlay { flex-shrink: 0; }
+.root[data-appearance='card'] .wave, .root[data-appearance='chip'] .wave { flex: 0 0 auto; inline-size: calc((var(--orvain-global-spacing-16) * 2 + var(--orvain-global-spacing-2)) * 1px); block-size: calc(var(--orvain-global-spacing-6) * 1px); }
+.root[data-appearance='chip'] .wave { block-size: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-appearance='card'] .time, .root[data-appearance='chip'] .time { position: relative; min-inline-size: 0; color: color-mix(in srgb, var(--md-ink) 86%, var(--orvain-color-surface-light)); }
+.root[data-appearance='card'] .remove {
+  inset-block-start: calc(var(--orvain-global-spacing-2) * -1px);
+  inset-inline-end: calc(var(--orvain-global-spacing-2) * -1px);
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-light);
+}
+@keyframes vn-card-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-text] .word { animation: none; }
+  .root[data-appearance='attachment'] .note, .remove { transition: none; }
+  .root[data-appearance='card'] .note { animation: none; }
+}

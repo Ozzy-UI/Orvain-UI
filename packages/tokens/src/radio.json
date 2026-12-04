@@ -1,54 +1,314 @@
 {
   "radio": {
-    "size":               { "value": "20",  "type": "dimension", "description": "Figma Radio [1.0] — outer click target (20×20)" },
-    "boxSize":            { "value": "16",  "type": "dimension", "description": "Visible circle (inset 10% of size — 16×16)" },
-    "innerSize":          { "value": "13",  "type": "dimension", "description": "Elevated inner tile for Resting+Shadow=Yes (inset 17.5% of size — 13×13)" },
-    "dotSize":            { "value": "10",  "type": "dimension", "description": "Floating inner dot for Active=Yes + Shadow=Yes (inset 25% of size — 10×10). Not used when Shadow=No — Active=Yes renders as a hollow ring border with no dot." },
-    "borderWidth":        { "value": "1.5", "type": "dimension", "description": "Figma Border/1-&-half — default outline for Resting (Active=No)" },
-    "borderWidthActive":  { "value": "3",   "type": "dimension", "description": "Figma border-3 — ring thickness for Active=Yes + Shadow=No (hollow ring, no filled centre)" },
-    "shadowDefault":      { "value": "0 4px 32px 0 rgba(7,7,7,0.08), 0 -4px 32px 0 rgba(7,7,7,0.08)", "type": "shadow", "description": "Figma Normal Shadows/Default — dual drop applied to the floating inner tile/dot (never the outer circle) when Shadow=Yes" },
+    "size": {
+      "value": "20",
+      "type": "dimension",
+      "description": "Figma Radio [1.0] — outer click target (20×20)"
+    },
+    "boxSize": {
+      "value": "16",
+      "type": "dimension",
+      "description": "Visible circle (inset 10% of size — 16×16)"
+    },
+    "innerSize": {
+      "value": "13",
+      "type": "dimension",
+      "description": "Elevated inner tile for Resting+Shadow=Yes (inset 17.5% of size — 13×13)"
+    },
+    "dotSize": {
+      "value": "10",
+      "type": "dimension",
+      "description": "Floating inner dot for Active=Yes + Shadow=Yes (inset 25% of size — 10×10). Not used when Shadow=No — Active=Yes renders as a hollow ring border with no dot."
+    },
+    "borderWidth": {
+      "value": "1.5",
+      "type": "dimension",
+      "description": "Figma Border/1-&-half — default outline for Resting (Active=No)"
+    },
+    "borderWidthActive": {
+      "value": "3",
+      "type": "dimension",
+      "description": "Figma border-3 — ring thickness for Active=Yes + Shadow=No (hollow ring, no filled centre)"
+    },
+    "shadowDefault": {
+      "value": "0 4px 32px 0 rgba(7,7,7,0.08), 0 -4px 32px 0 rgba(7,7,7,0.08)",
+      "type": "shadow",
+      "description": "Figma Normal Shadows/Default — dual drop applied to the floating inner tile/dot (never the outer circle) when Shadow=Yes"
+    },
     "color": {
       "neutral": {
-        "restingDefault":  { "bg": { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear" },
-                             "border": { "value": "#e1e1e1", "type": "color", "description": "Figma neutrals/border/default" } },
-        "restingHover":    { "bg": { "value": "#fcfcfc", "type": "color", "description": "Figma neutrals/surface/default" },
-                             "border": { "value": "#e1e1e1", "type": "color" } },
-        "restingFocused":  { "bg": { "value": "#ffffff", "type": "color" },
-                             "border": { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma neutrals/border/focused" },
-                             "ring":   { "value": "rgba(7,7,7,0.2)", "type": "color" } },
-        "activeDefault":   { "bg": { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear — ring centre stays visible, not filled" },
-                             "border": { "value": "#2a2a2a", "type": "color", "description": "Figma neutrals/content/primary — 3px ring colour" } },
-        "activeHover":     { "bg": { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/surface/subtle" },
-                             "border": { "value": "#070707", "type": "color", "description": "Figma neutrals/content/inverse" } },
-        "activeFocused":   { "bg": { "value": "#ffffff", "type": "color" },
-                             "border": { "value": "#2a2a2a", "type": "color" },
-                             "ring":   { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma neutrals/border/focused — white gap + 2px outer ring (additive)" } }
+        "restingDefault": {
+          "bg": {
+            "value": "#ffffff",
+            "type": "color",
+            "description": "Figma neutrals/surface/clear"
+          },
+          "border": {
+            "value": "#e1e1e1",
+            "type": "color",
+            "description": "Figma neutrals/border/default"
+          }
+        },
+        "restingHover": {
+          "bg": {
+            "value": "#fcfcfc",
+            "type": "color",
+            "description": "Figma neutrals/surface/default"
+          },
+          "border": {
+            "value": "#e1e1e1",
+            "type": "color"
+          }
+        },
+        "restingFocused": {
+          "bg": {
+            "value": "#ffffff",
+            "type": "color"
+          },
+          "border": {
+            "value": "rgba(7,7,7,0.2)",
+            "type": "color",
+            "description": "Figma neutrals/border/focused"
+          },
+          "ring": {
+            "value": "rgba(7,7,7,0.2)",
+            "type": "color"
+          }
+        },
+        "activeDefault": {
+          "bg": {
+            "value": "#ffffff",
+            "type": "color",
+            "description": "Figma neutrals/surface/clear — ring centre stays visible, not filled"
+          },
+          "border": {
+            "value": "#2a2a2a",
+            "type": "color",
+            "description": "Figma neutrals/content/primary — 3px ring colour"
+          }
+        },
+        "activeHover": {
+          "bg": {
+            "value": "#f2f2f2",
+            "type": "color",
+            "description": "Figma neutrals/surface/subtle"
+          },
+          "border": {
+            "value": "#070707",
+            "type": "color",
+            "description": "Figma neutrals/content/inverse"
+          }
+        },
+        "activeFocused": {
+          "bg": {
+            "value": "#ffffff",
+            "type": "color"
+          },
+          "border": {
+            "value": "#2a2a2a",
+            "type": "color"
+          },
+          "ring": {
+            "value": "rgba(7,7,7,0.2)",
+            "type": "color",
+            "description": "Figma neutrals/border/focused — white gap + 2px outer ring (additive)"
+          }
+        }
       },
       "brand": {
-        "activeDefault":   { "bg": { "value": "#ffffff", "type": "color" },
-                             "border": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/border/default" } },
-        "activeHover":     { "bg": { "value": "{color.brand.primary.75}", "type": "color", "description": "Figma brand/surface/clear" },
-                             "border": { "value": "{color.brand.primary.700}", "type": "color", "description": "Figma brand/border/dark" } },
-        "activeFocused":   { "bg": { "value": "#ffffff", "type": "color" },
-                             "border": { "value": "{color.brand.primary.600}", "type": "color" },
-                             "ring":   { "value": "{color.brand.border.focused}", "type": "color", "description": "Figma brand/border/focused — white gap + 2px outer ring (additive)" } },
-        "restingFocusedRing": { "value": "{color.brand.border.focused}", "type": "color", "description": "Brand outer focus ring on Resting (replaces neutral rgba(7,7,7,0.2))" }
+        "activeDefault": {
+          "bg": {
+            "value": "#ffffff",
+            "type": "color"
+          },
+          "border": {
+            "value": "{color.brand.primary.600}",
+            "type": "color",
+            "description": "Figma brand/border/default"
+          }
+        },
+        "activeHover": {
+          "bg": {
+            "value": "{color.brand.primary.75}",
+            "type": "color",
+            "description": "Figma brand/surface/clear"
+          },
+          "border": {
+            "value": "{color.brand.primary.700}",
+            "type": "color",
+            "description": "Figma brand/border/dark"
+          }
+        },
+        "activeFocused": {
+          "bg": {
+            "value": "#ffffff",
+            "type": "color"
+          },
+          "border": {
+            "value": "{color.brand.primary.600}",
+            "type": "color"
+          },
+          "ring": {
+            "value": "{color.brand.border.focused}",
+            "type": "color",
+            "description": "Figma brand/border/focused — white gap + 2px outer ring (additive)"
+          }
+        },
+        "restingFocusedRing": {
+          "value": "{color.focus.ring}",
+          "type": "color",
+          "description": "Brand outer focus ring on Resting (replaces neutral rgba(7,7,7,0.2))"
+        }
       },
       "shadow": {
-        "outerRestingDefault": { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/surface/subtle — outer 16×16 for shadow=Yes Resting/Default" },
-        "outerRestingHover":   { "value": "#cbcbcb", "type": "color", "description": "Figma neutrals/surface/soft — outer 16×16 for shadow=Yes Resting/Hover" },
-        "innerDefaultBg":      { "value": "#ffffff", "type": "color", "description": "Inner 13×13 elevated tile fill — Resting/Default — Figma neutrals/surface/clear" },
-        "innerHoverBg":        { "value": "#f2f2f2", "type": "color", "description": "Inner 13×13 elevated tile fill — Resting/Hover — Figma neutrals/surface/subtle" },
-        "outerActiveDefault":  { "value": "#2a2a2a", "type": "color", "description": "Figma neutrals/surface/dark — outer 16×16 for shadow=Yes Active/Default (solid fill, no border)" },
-        "outerActiveHover":    { "value": "#070707", "type": "color", "description": "Figma neutrals/content/inverse — outer 16×16 for shadow=Yes Active/Hover" },
-        "dotBg":               { "value": "#ffffff", "type": "color", "description": "Figma neutrals/surface/clear — floating 10×10 dot for shadow=Yes Active (Default/Hover/Focused, neutral)" },
-        "brandOuterActiveDefault": { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/primary/default — outer 16×16 for shadow=Yes Active/Default (brand)" },
-        "brandOuterActiveHover":   { "value": "{color.brand.primary.700}", "type": "color", "description": "Figma brand/surface/strong — outer 16×16 for shadow=Yes Active/Hover (brand)" },
-        "brandDotHover":           { "value": "{color.brand.primary.75}", "type": "color", "description": "Figma brand/surface/clear — floating dot on shadow=Yes Active/Hover (brand only — diverges from the white dot used elsewhere)" }
+        "outerRestingDefault": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/surface/subtle — outer 16×16 for shadow=Yes Resting/Default"
+        },
+        "outerRestingHover": {
+          "value": "#cbcbcb",
+          "type": "color",
+          "description": "Figma neutrals/surface/soft — outer 16×16 for shadow=Yes Resting/Hover"
+        },
+        "innerDefaultBg": {
+          "value": "#ffffff",
+          "type": "color",
+          "description": "Inner 13×13 elevated tile fill — Resting/Default — Figma neutrals/surface/clear"
+        },
+        "innerHoverBg": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Inner 13×13 elevated tile fill — Resting/Hover — Figma neutrals/surface/subtle"
+        },
+        "outerActiveDefault": {
+          "value": "#2a2a2a",
+          "type": "color",
+          "description": "Figma neutrals/surface/dark — outer 16×16 for shadow=Yes Active/Default (solid fill, no border)"
+        },
+        "outerActiveHover": {
+          "value": "#070707",
+          "type": "color",
+          "description": "Figma neutrals/content/inverse — outer 16×16 for shadow=Yes Active/Hover"
+        },
+        "dotBg": {
+          "value": "#ffffff",
+          "type": "color",
+          "description": "Figma neutrals/surface/clear — floating 10×10 dot for shadow=Yes Active (Default/Hover/Focused, neutral)"
+        },
+        "brandOuterActiveDefault": {
+          "value": "{color.brand.primary.600}",
+          "type": "color",
+          "description": "Figma brand/primary/default — outer 16×16 for shadow=Yes Active/Default (brand)"
+        },
+        "brandOuterActiveHover": {
+          "value": "{color.brand.primary.700}",
+          "type": "color",
+          "description": "Figma brand/surface/strong — outer 16×16 for shadow=Yes Active/Hover (brand)"
+        },
+        "brandDotHover": {
+          "value": "{color.brand.primary.75}",
+          "type": "color",
+          "description": "Figma brand/surface/clear — floating dot on shadow=Yes Active/Hover (brand only — diverges from the white dot used elsewhere)"
+        }
       },
       "disabled": {
-        "bg":   { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/surface/disabled — flat across every variant when disabled" },
-        "box":  { "value": "#f2f2f2", "type": "color", "description": "Figma neutrals/border/disabled — Active ring collapses to disabled tone" }
+        "bg": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/surface/disabled — flat across every variant when disabled"
+        },
+        "box": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/border/disabled — Active ring collapses to disabled tone"
+        }
+      },
+      "error": {
+        "value": "{color.error.border.focused}",
+        "type": "color",
+        "description": "Invalid resting ring — the text fields error border, as Checkbox"
+      },
+      "readOnly": {
+        "bg": {
+          "value": "{text-field.color.surface-readonly}",
+          "type": "color",
+          "description": "Read-only surface — the text fields read-only surface, as Checkbox"
+        },
+        "fill": {
+          "value": "{checkbox.color.readOnly.fill}",
+          "type": "color",
+          "description": "Read-only chosen ring / fill — the read-only Checkbox's light grey fill"
+        }
+      },
+      "size18": {
+        "ring": {
+          "value": "{checkbox.color.size18.ring}",
+          "type": "color",
+          "description": "18px mark resting ring (3:1 on the card), as the 18px Checkbox"
+        },
+        "ringHover": {
+          "value": "{checkbox.color.size18.ringHover}",
+          "type": "color",
+          "description": "18px mark hover ring"
+        },
+        "fillHover": {
+          "value": "color-mix(in srgb, {color.content.primary} 86%, {color.surface.light})",
+          "type": "color",
+          "description": "18px mark chosen fill on hover (neutral)"
+        }
+      }
+    },
+    "hitTarget": {
+      "value": "24",
+      "type": "dimension",
+      "description": "Click target the invisible input covers around the 20px slot (WCAG 2.5.8)"
+    },
+    "focusShadow": {
+      "value": "{text-field.shadow.focus}",
+      "type": "shadow",
+      "description": "Keyboard focus ring — the text fields focus ring (2px gap + 2px ring at 22% ink), as Checkbox"
+    },
+    "innerShadow": {
+      "value": "0 4px 32px 0 color-mix(in srgb, {color.elevation.shadow} 8%, transparent), 0 -4px 32px 0 color-mix(in srgb, {color.elevation.shadow} 8%, transparent)",
+      "type": "shadow",
+      "description": "Figma Normal Shadows/Default — on the 13px disc and the 10px floating dot (Shadow=Yes)"
+    },
+    "innerShadowDisabled": {
+      "value": "{checkbox.shadow}",
+      "type": "shadow",
+      "description": "Figma Normal Shadows/Soft — the raised disc on Resting + Disabled + Shadow=Yes"
+    },
+    "markEnterScale": {
+      "value": "0.4",
+      "type": "number",
+      "description": "Scale the 10px floating dot pops in from"
+    },
+    "size18": {
+      "size": {
+        "value": "18",
+        "type": "dimension",
+        "description": "Code-only 18px mark (website blocks): the root is the circle"
+      },
+      "dotSize": {
+        "value": "7",
+        "type": "dimension",
+        "description": "18px mark: the dot that scales in when chosen"
+      },
+      "ringWidth": {
+        "value": "1.5",
+        "type": "dimension",
+        "description": "18px mark inset ring"
+      },
+      "pressScale": {
+        "value": "0.88",
+        "type": "number",
+        "description": "18px mark press scale"
+      },
+      "dotDelay": {
+        "value": "30ms",
+        "type": "other",
+        "description": "Delay before the 18px dot springs in"
       }
     }
   }

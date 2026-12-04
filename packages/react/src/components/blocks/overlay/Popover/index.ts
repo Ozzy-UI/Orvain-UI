@@ -1,5 +1,7 @@
 export { Popover, usePopover } from './Popover';
-export type { PopoverProps, PopoverPlacement, PopoverAlign } from './Popover';
+export type { PopoverProps, PopoverPlacement, PopoverAlign, PopoverAppearance, PopoverLook } from './Popover';
+export { PopoverPanel } from './PopoverPanel';
+export type { PopoverPanelProps } from './PopoverPanel';
 export { ContextPopover } from './ContextPopover';
 export type { ContextPopoverProps, ContextPopoverFooter } from './ContextPopover';
 export { TourStepImage } from './TourStepImage';

@@ -33,8 +33,8 @@
   --cmp-track-h: 10px; /* colorSliders.geometry.trackHeightSingle */
   --cmp-thumb: 20px; /* colorSliders.geometry.thumbSingle */
   --cmp-track-border: 1px; /* colorSliders.geometry.trackBorder */
-  --cmp-radius: 999px; /* colorSliders.geometry.trackRadius */
-  --cmp-ring: 2px; /* colorSliders.geometry.thumbRing */
+  --cmp-radius: calc(var(--orvain-border-radius-full) * 1px); /* colorSliders.geometry.trackRadius */
+  --cmp-ring: calc(var(--orvain-border-width-md) * 1px); /* colorSliders.geometry.thumbRing */
 
   /* Colour. */
   --cmp-border-color: var(--orvain-color-border-subtle); /* colorSliders.color.trackBorder — Neutrals/Border/Subtle */
@@ -42,12 +42,7 @@
   --cmp-color: var(--orvain-color-brand-content-default); /* colorSliders.color.color — Blue/700 (opacity/gradient end, prop-overridable) */
   --cmp-thumb-fill: var(--orvain-color-brand-surface-base); /* colorSliders.color.thumbFill — Blue/700 */
   --cmp-thumb-ring: #ffffff; /* colorSliders.color.thumbRing — Neutrals/Content/On-solid */
-  /* System focus colour — Figma's Neutrals/Border/Focused rgba(7,7,7,.2) is
-     1.6:1 on white and fails WCAG 1.4.11; #1a6ef8 is 4.5:1. */
-  --cmp-focus-ring: var(--orvain-color-brand-border-focused, #1a6ef8); /* colorSliders.color.focusRing */
-  --cmp-shadow:
-    0 2px 4px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 3%, transparent),
-    0 6px 10px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent); /* colorSliders.shadow.thumb — toggle/switch */
+  --cmp-shadow: var(--orvain-shadow-lift-soft); /* colorSliders.shadow.thumb — toggle/switch */
 
   /* Track fill — Hue (default): the canonical HSL hue wheel (0°→360°). */
   --cmp-track-bg: linear-gradient(
@@ -182,7 +177,7 @@
   /* 1.5px blue ring outside the disc (Figma active stop, 35px). */
   box-shadow:
     var(--cmp-shadow),
-    0 0 0 1.5px var(--orvain-color-brand-content-default); /* fixed blue: a white / light stop colour must not lose the ring */
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-brand-content-default); /* fixed blue: a white / light stop colour must not lose the ring */
 }
 
 /* Hue / opacity thumbs take the colour under them (Figma Color Sliders). */
@@ -201,10 +196,7 @@
    the outline-offset gap. */
 .thumb:focus-visible {
   outline: none;
-  box-shadow:
-    var(--cmp-shadow),
-    0 0 0 2px var(--cmp-base), /* white gap (offset) */
-    0 0 0 4px var(--cmp-focus-ring); /* colored ring */
+  box-shadow: var(--orvain-shadow-focus), var(--cmp-shadow);
 }
 
 /* Disabled (role-implied — no Figma variant). Non-interactive; colours kept. */
@@ -222,4 +214,66 @@
   width: max(100%, 25px);   /* 24px minimum + 1px for sub-pixel rounding */
   height: max(100%, 25px);
   transform: translate(-50%, -50%);
+}
+
+/* ── look="panel": the track of the colour blocks ────────────
+   Fills its container; a 12px track with a hairline edge in place of the
+   border, and a handle that keeps its size on hover and grows while it is
+   dragged. The edge is fixed ink at low strength, not a border token: it has
+   to read on every colour the track can show. */
+.panel {
+  --cmp-width: 100%;
+  --cmp-track-h: 12px;
+  --cmp-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  --cmp-ring: calc(var(--orvain-border-width-md) * 1px);
+  --cmp-thumb-ring: var(--orvain-color-content-on-dark); /* the handle ring stays white in both themes */
+  --cmp-edge: var(--orvain-color-overlay-medium);
+  --cmp-shadow:
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cmp-edge),
+    var(--orvain-shadow-light);
+  min-width: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.panel .track {
+  border: 0;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cmp-edge);
+}
+
+/* Opacity: the checkerboard follows the theme. */
+.panel.typeOpacity .track {
+  background-image:
+    var(--cmp-track-bg),
+    repeating-conic-gradient(
+      color-mix(in srgb, var(--orvain-color-content-primary) 11%, var(--orvain-color-surface-light)) 0 25%,
+      var(--orvain-color-surface-light) 0 50%
+    );
+}
+
+.panel .thumb {
+  transition:
+    transform var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast);
+}
+
+.panel:not(.disabled) .thumb:hover,
+.panel:not(.disabled) .thumb:active {
+  transform: translate(-50%, -50%);
+}
+
+.panel.dragging:not(.disabled) .thumb {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.panel .thumb:focus-visible {
+  box-shadow:
+    var(--orvain-shadow-focus), var(--orvain-shadow-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel .thumb {
+    transition: none;
+  }
 }

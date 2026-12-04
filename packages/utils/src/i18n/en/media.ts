@@ -1,0 +1,78 @@
+// The words of the media parts and blocks (video player, audio player, voice
+// note, gallery and the lightbox).
+
+export const enGeneralMedia = {
+  'general.media.play': 'Play',
+  'general.media.pause': 'Pause',
+  'general.media.captions': 'Captions',
+  'general.media.speed': 'Speed',
+  'general.media.speedValue': 'Speed, {rate}',
+  'general.media.normal': 'Normal',
+  'general.media.mute': 'Mute',
+  'general.media.unmute': 'Unmute',
+  'general.media.volume': 'Volume',
+  'general.media.pip': 'Picture in picture',
+  'general.media.fullscreen': 'Full screen',
+  'general.media.controls': 'Player controls',
+  'general.media.seek': 'Seek',
+  'general.media.timeOf': '{time} of {duration}',
+  'general.media.timeIn': '{time} of {duration}, {chapter}',
+  'general.media.chapterN': 'Chapter {n}',
+  'general.media.chapterOf': 'Chapter {n} of {count}',
+  'general.media.chapters': 'Chapters',
+  'general.media.chapterCount': '{count} chapters',
+  'general.media.remaining': '{time} left',
+  'general.media.video': 'Video player',
+  'general.media.audio': 'Audio player',
+  'general.media.watchAgain': 'Watch again',
+  'general.media.back': 'Back {n} seconds',
+  'general.media.forward': 'Forward {n} seconds',
+  'general.media.transcript': 'Transcript',
+  'general.media.playFrom': 'Play from {time}',
+  'general.media.speaking': '{name} is speaking',
+  'general.media.hosts': 'Hosts',
+} as const;
+
+export const enGeneralVoiceNote = {
+  'general.voiceNote.play': 'Play voice note, {duration}',
+  'general.voiceNote.pause': 'Pause voice note',
+  'general.voiceNote.showText': 'Show as text',
+  'general.voiceNote.hideText': 'Hide text',
+  'general.voiceNote.unheard': 'Not heard yet',
+} as const;
+
+export const enGeneralGallery = {
+  'general.gallery.photos': '{count} photos',
+  'general.gallery.matching': '{shown} of {count} photos are {colour}',
+  'general.gallery.selected': '{count} selected',
+  'general.gallery.adding': '{name} is adding one',
+  'general.gallery.filter': 'Filter by colour',
+  'general.gallery.all': 'All',
+  'general.gallery.upload': 'Upload',
+  'general.gallery.download': 'Download',
+  'general.gallery.share': 'Share',
+  'general.gallery.addToPage': 'Add to page',
+  'general.gallery.clear': 'Clear selection',
+  'general.gallery.open': 'Open {name}',
+  'general.gallery.select': 'Select {name}',
+  'general.gallery.added': 'Added',
+  'general.gallery.empty': 'No photos yet',
+  'general.gallery.emptyHint': 'Upload photos and they line up here.',
+} as const;
+
+export const enGeneralLightbox = {
+  'general.lightbox.zoomIn': 'Zoom in',
+  'general.lightbox.zoomOut': 'Zoom out',
+  'general.lightbox.zoom': 'Zoom',
+  'general.lightbox.details': 'Details',
+  'general.lightbox.download': 'Download',
+  'general.lightbox.share': 'Share',
+  'general.lightbox.altText': 'Alt text',
+  'general.lightbox.size': 'Size',
+  'general.lightbox.camera': 'Camera',
+  'general.lightbox.added': 'Added',
+  'general.lightbox.usedIn': 'Used in',
+  'general.lightbox.notUsed': 'Not used yet',
+  'general.lightbox.photos': 'Photos',
+  'general.lightbox.of': 'of {count}',
+} as const;

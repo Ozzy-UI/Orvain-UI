@@ -1,0 +1,231 @@
+/* ============================================================
+   ChatMessage — one message of a chat thread: the author's avatar (with presence),
+   the author and time line, the bubble, the reactions under it and a meta line
+   ("Seen" with faces). Incoming: soft surface, tail corner on the avatar side.
+   Yours (`own`): ink surface, mirrored. Consecutive messages of one author hide the
+   author line and the avatar (the avatar column stays) and keep the tail corners
+   tight while another message follows (`continued`). Hover or focus shows the
+   `actions` slot beside the bubble; it moves above when there is no room.
+   Options: `size="sm"` (14px text), `headerEnd`, `bare` (a File Tile in the
+   bubble's place), `clampLines` (a folded message with a Show more link) and
+   `actionsAbove="auto"` (the message finds the room for its tools itself).
+   ============================================================ */
+
+.root {
+  --cm-gap: calc((var(--orvain-global-spacing-1) - var(--orvain-border-width-sm)) * 1px);
+  --cm-tag: calc(var(--orvain-border-radius-tag) * 1px);
+  --cm-round: calc(var(--orvain-border-radius-xl) * 1px);
+  --cm-incoming: var(--orvain-color-surface-subtle);
+  --cm-incoming-ink: var(--orvain-color-content-primary);
+  --cm-own: color-mix(in srgb, var(--orvain-color-surface-inverse) 92%, var(--orvain-color-content-inverted));
+  --cm-own-ink: var(--orvain-color-content-inverted);
+  --cm-ring:
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-focus-gap),
+    0 0 0 calc(var(--orvain-global-spacing-1) * 1px) var(--orvain-button-skeuomorphic-focus-ring-neutral);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: calc((var(--orvain-global-spacing-2) + var(--orvain-border-width-md)) * 1px);
+  align-items: start;
+  min-width: 0;
+  outline: none;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+/* the avatar column: its width is the avatar's, also when a grouped message hides it; yours sit on the end */
+.av20 { --cm-av: calc(var(--orvain-global-spacing-5) * 1px); }
+.av24 { --cm-av: calc(var(--orvain-global-spacing-6) * 1px); }
+.av28 { --cm-av: calc((var(--orvain-global-spacing-6) + var(--orvain-border-width-lg)) * 1px); }
+.av32 { --cm-av: calc(var(--orvain-global-spacing-8) * 1px); }
+.hasAvatar { grid-template-columns: var(--cm-av) minmax(0, 1fr); }
+.own { justify-items: end; }
+.own.hasAvatar { grid-template-columns: minmax(0, 1fr) var(--cm-av); }
+.own.hasAvatar .avatar { grid-column: 2; grid-row: 1; }
+.own.hasAvatar .body { grid-column: 1; grid-row: 1; }
+
+.avatar { display: flex; }
+/* with the author line on top, the avatar lines up with the bubble */
+.withHeader .avatar { margin-top: calc((var(--orvain-global-spacing-5) + var(--orvain-border-width-md)) * 1px); }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cm-gap);
+  min-width: 0;
+  max-width: min(var(--orvain-chat-message-layout-bubble), 100%);
+}
+.own .body { align-items: flex-end; }
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-sm)) * 1px);
+  height: calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-md)) * 1px);
+  margin-bottom: calc(var(--orvain-border-width-sm) * 1px);
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.author { min-width: 0; }
+
+.bubbleWrap {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.bubble {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: calc((var(--orvain-global-spacing-2) + var(--orvain-border-width-md)) * 1px) calc((var(--orvain-global-spacing-3) + var(--orvain-border-width-md)) * 1px);
+  border-radius: var(--cm-tag) var(--cm-round) var(--cm-round) var(--cm-round);
+  background: var(--cm-incoming);
+  color: var(--cm-incoming-ink);
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.continued .bubble { border-bottom-left-radius: var(--cm-tag); }
+.own .bubble {
+  border-radius: var(--cm-round) var(--cm-tag) var(--cm-round) var(--cm-round);
+  background: var(--cm-own);
+  color: var(--cm-own-ink);
+}
+.own.continued .bubble { border-bottom-right-radius: var(--cm-tag); }
+
+/* appearance="ask": the question put to an assistant. A soft grey bubble with regular 14px text,
+   the tight corner at the bottom end, as wide as its row allows; the avatar is level with its foot. */
+.ask { column-gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.ask .avatar { align-self: end; }
+.ask .body { max-width: 100%; }
+.ask .bubble,
+.own.ask .bubble {
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: var(--cm-round) var(--cm-round) var(--cm-tag) var(--cm-round);
+  background: var(--cm-incoming);
+  color: var(--cm-incoming-ink);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  white-space: normal;
+  /* a block on a grey panel can give the bubble a hairline (--cm-ask-edge) */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cm-ask-edge, transparent);
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  height: calc((var(--orvain-global-spacing-10) + var(--orvain-border-width-md)) * 1px);
+  padding-block: 0;
+  color: var(--orvain-color-content-muted-on-fill);
+}
+
+.root:focus-visible .bubble { box-shadow: var(--cm-ring); }
+
+/* the actions slot: beside the bubble (after it, before yours), above it when `actionsAbove` */
+.actions {
+  position: absolute;
+  z-index: var(--orvain-z-index-raised);
+  top: calc(var(--orvain-border-width-md) * -1px);
+  left: calc(100% + calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-md)) * 1px));
+  opacity: 0;
+  transform: translateY(calc(var(--orvain-border-width-md) * 1px));
+  pointer-events: none;
+  transition:
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-ui-easing),
+    transform var(--orvain-motion-duration-fast) var(--orvain-motion-ui-easing);
+}
+.own .actions { left: auto; right: calc(100% + calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-md)) * 1px)); }
+.actionsAbove .actions {
+  top: calc((var(--orvain-global-spacing-6) + var(--orvain-border-width-lg)) * -1px);
+  left: auto;
+  right: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-md)) * 1px);
+}
+.own.actionsAbove .actions { right: auto; left: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-md)) * 1px); }
+.root:hover .actions,
+.root:focus-within .actions,
+.actions:has([aria-expanded='true']) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin-top: calc(var(--orvain-border-width-sm) * 1px);
+}
+.own .reactions { justify-content: flex-end; }
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-md)) * 1px);
+  margin-top: calc((var(--orvain-global-spacing-1) - var(--orvain-border-width-sm)) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-color-content-muted-on-fill);
+}
+
+/* ── options ──────────────────────────────────────────────── */
+
+/* `size="sm"`: 14px text for dense feeds and side panels */
+.sizeSm .bubble { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+
+/* `headerEnd`: what follows the time on the author line (an "Edited" note, an unread dot) */
+.headerEnd {
+  display: inline-flex;
+  align-items: baseline;
+  gap: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-snug);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-color-content-muted-on-fill);
+}
+
+/* `bare`: the content is its own surface (a File Tile); the focus ring goes round it */
+.bubble.bare,
+.own .bubble.bare {
+  padding: 0;
+  border-radius: var(--cm-round);
+  background: none;
+  color: var(--cm-incoming-ink);
+  white-space: normal;
+}
+.root:focus-visible .bubble.bare { box-shadow: none; }
+.root:focus-visible .bubble.bare > * { box-shadow: var(--cm-ring); }
+
+/* `clampLines`: a long message folds after a few lines; the link under the bubble opens it */
+.text { min-width: 0; }
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--cm-lines, 3);
+  overflow: hidden;
+}
+.more { margin-left: calc(var(--orvain-global-spacing-1) * 1px); }
+
+/* `actionsAbove="auto"`: while hidden the tools wait inside the bubble, not beside it, so they never
+   widen the page's scroll area; they move out only once the fade-out has finished */
+.actionsAuto:not(:hover, :focus-within) .actions:not(:has([aria-expanded='true'])) {
+  left: 0;
+  right: auto;
+  max-width: 100%;
+  overflow: hidden;
+  transition:
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-ui-easing),
+    transform var(--orvain-motion-duration-fast) var(--orvain-motion-ui-easing),
+    left 0s var(--orvain-motion-duration-fast),
+    right 0s var(--orvain-motion-duration-fast),
+    max-width 0s var(--orvain-motion-duration-fast);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions { transition: none; }
+  .actionsAuto:not(:hover, :focus-within) .actions:not(:has([aria-expanded='true'])) { transition: none; }
+}

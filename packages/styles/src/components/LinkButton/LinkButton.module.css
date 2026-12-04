@@ -1,5 +1,6 @@
 /*
- * LinkButton — Figma "Link Based Buttons" (4804:18665).
+ * Link, variant="standalone" — Figma "Link Based Buttons" (4804:18665).
+ * (Also drawn by the deprecated LinkButton, which wraps Link.)
  *
  * Intents only override custom properties; every state rule below is written
  * once. State rules pair the real pseudo-class with its `state` preview class
@@ -12,34 +13,35 @@
  *                       needs no !important.
  */
 .button {
-  --lb-text: var(--orvain-button-link-button-color-neutral-default, #6d6d6d); /* Neutrals/Content/Secondary */
+  --lb-text: var(--orvain-button-link-button-color-neutral-default, #4a4a4e); /* Neutrals/Content/Secondary */
   --lb-text-hover: var(--orvain-button-link-button-color-neutral-hover, #2a2a2a); /* Neutrals/Content/Primary */
   --lb-text-pressed: var(--orvain-button-link-button-color-neutral-pressed, #070707); /* Neutrals/Content/Inverse */
   /* Focus ring follows the intent, like the skeuomorphic button. Figma's
      Neutrals/Border/Focused (1.5:1) is below 3:1, so neutral takes Border/Strong. */
-  --lb-focus-ring: var(--orvain-button-link-button-color-neutral-focus-ring, #070707);
-  --lb-hover-bg: var(--orvain-color-overlay-light, rgba(7, 7, 7, 0.06)); /* Neutrals/Overlays/Light */
+  --lb-focus-ring: var(--orvain-color-focus-ring);
+  --lb-hover-bg: var(--orvain-color-overlay-soft); /* Neutrals/Overlays/Light */
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px; /* button.linkButton.scale.gap */
-  padding: 4px; /* button.linkButton.scale.padding */
+  gap: calc(var(--orvain-global-spacing-2) * 1px); /* button.linkButton.scale.gap */
+  padding: calc(var(--orvain-global-spacing-1) * 1px); /* button.linkButton.scale.padding */
   border: 0;
-  border-radius: 8px; /* button.linkButton.scale.borderRadius */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px); /* button.linkButton.scale.borderRadius */
   /* Figma focus ring is a 2px OUTSIDE stroke: an outline follows the radius
      and takes no layout space, so the box stays 156 × 36 in every state. */
-  outline: 2px solid transparent; /* button.linkButton.scale.focusRing */
-  outline-offset: 0;
+  outline: var(--orvain-focus-ring-width) solid transparent;
+  outline-offset: var(--orvain-focus-gap-width);
 
   background-color: transparent;
   color: var(--lb-text);
 
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
-  font-size: 16px;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
   font-weight: var(--orvain-button-typography-font-weight);
-  line-height: 1.5;
+  line-height: var(--orvain-typography-line-height-normal);
   text-decoration: none;
+  max-width: 100%; /* never wider than its container; siblings don't squeeze it */
   white-space: nowrap;
 
   cursor: pointer;
@@ -86,7 +88,7 @@
 
 /* ── Disabled ──────────────────────────────────────────────────────────── */
 .button.disabled {
-  color: var(--orvain-button-link-button-color-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
+  color: var(--orvain-button-link-button-color-disabled, #c4c4c8); /* Neutrals/Content/Disabled */
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -102,10 +104,20 @@
 .label {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   text-decoration-line: none;
   text-decoration-style: solid;
   text-decoration-thickness: 0.08em; /* Figma underline 8% of 16px = 1.28px */
   text-underline-offset: 2px;
+}
+
+/* A plain-text label ends in "…" instead of widening the button. */
+.labelText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Shown on hover + focus, and always on Default Underline = Yes.
@@ -125,7 +137,39 @@
   text-decoration-line: none;
 }
 
+/* ── Disclosure (Link `expanded`) ──────────────────────────────────────────
+   A link that unfolds content in place: hover washes the box instead of
+   underlining the words, and the chevron is a 16px glyph, 4px from the text,
+   that turns over while open. */
+.disclosure {
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.button.disclosure:hover:not(.disabled),
+.button.disclosure.stateHover:not(.disabled) {
+  background-color: var(--lb-hover-bg);
+}
+
+.button.disclosure:not(.underline):not(.disabled) .label {
+  text-decoration-line: none;
+}
+
+.iconDisclosure {
+  --lb-icon-size: calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+/* also the inline Link's disclosure glyph */
+[aria-expanded='true'] > .iconDisclosure > svg {
+  transform: rotate(180deg);
+}
+
 /* ── Intents ───────────────────────────────────────────────────────────── */
+.intentInk {
+  --lb-text: var(--orvain-color-content-primary);
+  --lb-text-hover: var(--orvain-color-content-primary);
+  --lb-text-pressed: var(--orvain-color-content-primary);
+}
+
 .intentInverseOnDark {
   --lb-text: var(--orvain-button-link-button-color-inverse-on-dark-default, #ffffff); /* Neutrals/Content/On-solid */
   --lb-text-hover: var(--orvain-button-link-button-color-inverse-on-dark-hover, #ffffff);
@@ -133,40 +177,36 @@
   --lb-icon-pressed: var(--orvain-color-content-subtle); /* Figma Inverse On Dark / Pressed — icons */
   /* Figma's light-mode tokens are invisible on dark: use the Button / Fancy
      Inverse Tertiary hover and a fixed light ring. */
-  --lb-hover-bg: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
-  --lb-focus-ring: var(--orvain-button-link-button-color-inverse-on-dark-focus-ring, #ffffff);
+  --lb-hover-bg: var(--orvain-color-overlay-white-medium);
+  --lb-focus-ring: var(--orvain-color-focus-on-color);
 }
 
 .intentBrand {
   --lb-text: var(--orvain-button-link-button-color-brand-default, #005cf8); /* Brand/Tertiary/Content */
   --lb-text-hover: var(--orvain-button-link-button-color-brand-hover, #005cf8);
   --lb-text-pressed: var(--orvain-button-link-button-color-brand-pressed, #000f2d); /* Brand/Content/Inverse */
-  --lb-focus-ring: var(--orvain-button-link-button-color-brand-focus-ring, #1a6ef8); /* Brand/Tertiary/Focused */
   --lb-hover-bg: var(--orvain-color-interaction-hover-brand-tertiary, #ebf2ff); /* Interactions/Brand/Tertiary/Hover */
 }
 
 .intentSuccess {
-  --lb-text: var(--orvain-button-link-button-color-success-default, #229a14); /* Success/Tertiary/Content */
-  --lb-text-hover: var(--orvain-button-link-button-color-success-hover, #229a14);
+  --lb-text: var(--orvain-button-link-button-color-success-default, #1d8511); /* Success/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-success-hover, #1d8511);
   --lb-text-pressed: var(--orvain-button-link-button-color-success-pressed, #0c2c0b); /* Success/Content/Inverse */
-  --lb-focus-ring: var(--orvain-button-link-button-color-success-focus-ring, #229a14); /* Success/Tertiary/Focused, darkened for 3:1 */
-  --lb-hover-bg: var(--orvain-color-success-surface-clear, #f4fef2); /* Success/Surface/Clear */
+  --lb-hover-bg: var(--orvain-color-success-surface-clear, #f5faf7); /* Success/Surface/Clear */
 }
 
 .intentWarning {
-  --lb-text: var(--orvain-button-link-button-color-warning-default, #be6a00); /* Warning/Tertiary/Content */
-  --lb-text-hover: var(--orvain-button-link-button-color-warning-hover, #be6a00);
+  --lb-text: var(--orvain-button-link-button-color-warning-default, #ad6000); /* Warning/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-warning-hover, #ad6000);
   --lb-text-pressed: var(--orvain-button-link-button-color-warning-pressed, #351d00); /* Warning/Content/Inverse */
-  --lb-focus-ring: var(--orvain-button-link-button-color-warning-focus-ring, #be6a00); /* Warning/Tertiary/Focused, darkened for 3:1 */
-  --lb-hover-bg: var(--orvain-color-warning-surface-clear, #fffaf5); /* Warning/Surface/Clear */
+  --lb-hover-bg: var(--orvain-color-warning-surface-clear, #fefbf4); /* Warning/Surface/Clear */
 }
 
 .intentError {
-  --lb-text: var(--orvain-button-link-button-color-error-default, #ec0d33); /* Error/Tertiary/Content */
-  --lb-text-hover: var(--orvain-button-link-button-color-error-hover, #ec0d33);
+  --lb-text: var(--orvain-button-link-button-color-error-default, #e10c31); /* Error/Tertiary/Content */
+  --lb-text-hover: var(--orvain-button-link-button-color-error-hover, #e10c31);
   --lb-text-pressed: var(--orvain-button-link-button-color-error-pressed, #760619); /* Error/Content/Inverse */
-  --lb-focus-ring: var(--orvain-button-link-button-color-error-focus-ring, #ec0d33); /* Error/Tertiary/Focused, darkened for 3:1 */
-  --lb-hover-bg: var(--orvain-color-error-surface-clear, #fef4f6); /* Error/Surface/Clear */
+  --lb-hover-bg: var(--orvain-color-error-surface-clear, #fdf7f7); /* Error/Surface/Clear */
 }
 
 .intentPlaceholder {
@@ -175,9 +215,9 @@
   /* Pressed matches Inverse On Dark (Figma's #FFFFFF is identical to Default). */
   --lb-text-pressed: var(--orvain-color-content-disabled);
   --lb-icon-pressed: var(--orvain-color-content-subtle);
-  --lb-hover-bg: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  --lb-hover-bg: var(--orvain-color-overlay-white-medium);
   /* White text for dark backgrounds, so it takes the Inverse On Dark ring. */
-  --lb-focus-ring: var(--orvain-button-link-button-color-placeholder-focus-ring, #ffffff);
+  --lb-focus-ring: var(--orvain-color-focus-on-color);
 }
 
 /* ── Parts ─────────────────────────────────────────────────────────────── */
@@ -189,6 +229,19 @@
   /* --lb-icon-size: hook for links set at a smaller type scale. */
   width: var(--lb-icon-size, 28px); /* button.linkButton.scale.iconSize */
   height: var(--lb-icon-size, 28px);
+}
+
+/* ── Link sizes (code only) ───────────────────────────────────────────────
+   The box is 16px; Link's `size` sets a smaller type size (or the sentence's).
+   No class at 16, so a size set from a block's own stylesheet still wins. */
+.size12 { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.size13 { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.size14 { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.sizeInherit { font-size: inherit; }
+
+/* "(opens in a new tab)" for a Link with `external`: read, not shown. */
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
 /* ── Motion ──────────────────────────────────────────────────────────────
@@ -208,6 +261,10 @@
 
   .iconSlot {
     transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .iconDisclosure > svg {
+    transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
   }
 
   .button:active:not(.disabled) .iconSlot {

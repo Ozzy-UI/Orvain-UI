@@ -1,3 +1,4 @@
+import { titleWhenCut } from '@orvain/utils';
 import {
   forwardRef,
   useEffect,
@@ -11,8 +12,10 @@ import { clsx } from 'clsx';
 import { removeClosest } from '../../../internal/removeAnimation';
 import type { IconProps } from '../../Icon';
 import { IconBase } from '../../Icon/IconBase';
-import { iconTagSmile } from '@orvain/icons';
+import { iconCloseSmall, iconTagSmile } from '@orvain/icons';
 import styles from '@orvain/styles/components/Tag/variants/TagV1.module.css';
+import { enCommon, enGeneralShared } from '@orvain/utils';
+import { useMessages } from '../../../internal/useMessages';
 
 export type TagV1Appearance = 'stroke' | 'gray';
 export type TagV1State = 'default' | 'hover' | 'selected' | 'disabled';
@@ -81,25 +84,8 @@ const LEADING_TYPE_CLASS: Record<TagV1LeadingType, string | undefined> = {
 };
 
 function DismissGlyph() {
-  // Figma Tag [1.0] × — 12px box, 4.5px cross, 0.8 stroke.
-  return (
-    <svg
-      className={styles.dismissIcon}
-      viewBox="0 0 12 12"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M3.75 3.75 L8.25 8.25 M8.25 3.75 L3.75 8.25"
-        stroke="currentColor"
-        strokeWidth={0.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  // The library's small cross in the 12px box: 4.5px arms, 0.8px stroke.
+  return <IconBase className={styles.dismissIcon} icon={iconCloseSmall} size={12} strokeWidth={1.6} />;
 }
 
 export const TagV1 = forwardRef<HTMLElement, TagV1Props>(
@@ -123,6 +109,7 @@ export const TagV1 = forwardRef<HTMLElement, TagV1Props>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enGeneralShared);
     const isDisabled = state === 'disabled';
     const isSelectable = selected !== undefined;
     // A selectable tag's Selected look follows `selected`; disabled always wins.
@@ -169,7 +156,7 @@ export const TagV1 = forwardRef<HTMLElement, TagV1Props>(
     );
 
     const labelEl = children !== undefined && children !== null && children !== '' && (
-      <span className={styles.label} title={labelText}>{children}</span>
+      <span className={styles.label} onPointerEnter={titleWhenCut}>{children}</span>
     );
 
     const subLabelEl = subLabel !== undefined && subLabel !== null && subLabel !== '' && (
@@ -182,7 +169,7 @@ export const TagV1 = forwardRef<HTMLElement, TagV1Props>(
         className={styles.dismiss}
         onClick={handleDismiss}
         disabled={isDisabled}
-        aria-label={dismissAriaLabel ?? `Remove ${labelText ?? 'tag'}`}
+        aria-label={dismissAriaLabel ?? (labelText ? t('common.removeItem', { label: labelText }) : t('general.shared.removeTag'))}
       >
         <DismissGlyph />
       </button>

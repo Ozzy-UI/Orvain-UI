@@ -1,6 +1,6 @@
 {
   "name": "@orvain/styles",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Orvain Design System — the CSS Modules shared by @orvain/react and @orvain/vue (bundled into each, never published)",
   "type": "module",

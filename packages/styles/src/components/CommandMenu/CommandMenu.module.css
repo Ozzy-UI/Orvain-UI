@@ -1,0 +1,224 @@
+/* ============================================================
+   CommandMenu: the ⌘K palette on the one menu chrome: radius 24, surface-light,
+   an inset 1px border-subtle hairline, the one floating shadow. A search header
+   and a listbox of labelled groups whose options are DropdownMenuItem rows with
+   role="option" (row geometry from the row itself: padding 12, gap 12, radius 16,
+   44 high), and a full-bleed footer strip of keyboard hints (KbdShortcutGroup xs, quiet).
+   Text starts 20 from the edge everywhere (panel padding 8 + row padding 12).
+   Colour only through semantic tokens.
+   ============================================================ */
+
+.root {
+  --cm-ink: var(--orvain-color-content-primary);
+  --cm-muted: var(--orvain-color-content-muted);
+  --cm-font: var(--orvain-typography-font-family-primary);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(580px, 100%);
+  overflow: hidden;
+  background: var(--orvain-color-surface-light);
+  color: var(--cm-ink);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  box-shadow:
+    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle),
+    var(--orvain-shadow-lift-soft);
+  font-family: var(--cm-font);
+}
+
+.wide {
+  width: min(760px, 100%);
+}
+
+/* ── search header ─────────────────────────────────────────── */
+
+.search {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-height: 54px;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  border-bottom: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+}
+
+.searchIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--cm-muted);
+  --cm-gl: var(--cm-muted);
+}
+
+.searchIcon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.search .input {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 38px;
+}
+
+.search .input input {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  background: none;
+  padding: 0;
+  outline: none;
+  color: var(--cm-ink, var(--orvain-color-content-primary));
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-md) * 1px) var(--cm-font, var(--orvain-typography-font-family-primary));
+}
+
+.search .input input::placeholder {
+  color: var(--cm-muted);
+  opacity: 1;
+}
+
+/* ── listbox and groups ────────────────────────────────────── */
+
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: min(calc(var(--orvain-global-spacing-10) * 9px), calc(100dvh - var(--orvain-global-spacing-8) * 1px)); /* the one menu height: 360, clamped */
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.group {
+  display: block;
+}
+
+/* Group label: normal case, label-sm, muted, aligned with the row text (12). Groups sit 8 apart, no rule. */
+.groupLabel {
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  font-family: var(--cm-font);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--cm-muted);
+}
+
+.group + .group {
+  margin-top: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* ── option row: a DropdownMenuItem with role="option" ─────── */
+
+/* The row is the shared DropdownMenuItem: pad 12, gap 12, radius 16, surface-softer on hover / active, focus-inside, disabled.
+   Only the type is set here. */
+.option.option {
+  --cmp-label: var(--cm-ink);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-snug);
+}
+
+/* the active option rests on the shared row fill (a host with a sliding highlight turns this off) */
+.option.activeFill[aria-selected='true'] {
+  --cmp-bg: var(--orvain-color-surface-softer);
+}
+
+.lead {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.twoLine.twoLine {
+  --cmp-h: auto;
+}
+
+.text {
+  display: block;
+  min-width: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-snug);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.text :is(b, mark) {
+  font-weight: var(--orvain-typography-font-weight-bold);
+  color: var(--cm-ink, var(--orvain-color-content-primary));
+}
+
+.title {
+  display: block;
+}
+
+.subtitle {
+  display: block;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--cm-font, var(--orvain-typography-font-family-primary));
+  color: var(--orvain-color-content-muted);
+  overflow-wrap: anywhere;
+}
+
+.end {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  flex-shrink: 0;
+}
+
+.meta {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-variant-numeric: tabular-nums;
+  color: var(--cm-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.keys {
+  display: inline-flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  flex-shrink: 0;
+}
+
+/* ── empty state ───────────────────────────────────────────── */
+
+.empty {
+  display: block;
+}
+
+/* ── footer of keyboard hints ──────────────────────────────── */
+
+/* A real footer: full bleed (spans the panel edge to edge), a 1px border-subtle hairline on top,
+   padding 12 16, content vertically centred. */
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--cm-font);
+  color: var(--cm-muted);
+}
+
+.footer .hints {
+  --kbdgroup-gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --kbdgroup-row-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --kbdgroup-item-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --kbdgroup-keys-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --kbdgroup-label-font: 500 calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--cm-font, var(--orvain-typography-font-family-primary));
+  --kbdgroup-label-color: var(--cm-muted);
+
+  flex-wrap: wrap;
+}
+
+.footerSpacer {
+  flex: 1 1 0;
+}

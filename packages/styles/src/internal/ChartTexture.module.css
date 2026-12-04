@@ -1,0 +1,123 @@
+/* ChartTexture — the one fill vocabulary of the chart parts (`texture`
+ * prop: solid | hatch | stripes | dots | gradient), shared by ChartBar,
+ * ChartBarSegment, LegendMarker, ProgressTrack and the chart marks.
+ *
+ * A texture class goes on the painted element (which must be positioned) and
+ * draws an `::after` layer over it. The geometry and the ink come from the
+ * `--orvain-chart-{hatch,stripes,dots,gradient}-*` tokens; a part that Figma
+ * draws with its own angle or pitch overrides the matching `--chart-*` custom
+ * property on itself or an ancestor, never the drawing below.
+ *
+ *   hatch     neutral lines over the mark          --chart-hatch-{angle,line,pitch,offset,ink,opacity}
+ *   stripes   series-colour lines over its tint     --chart-stripes-{angle,line,pitch}
+ *   dots      series-colour dots over its tint      --chart-dots-{size,gap}
+ *   gradient  series colour fading out             --chart-gradient-{angle,from-opacity,to-opacity}
+ *
+ * `--chart-texture-color` (default `--chart-color`) is the series colour and
+ * `--chart-texture-base` (default `--chart-color-soft`) the tint under stripes,
+ * dots and the gradient. SVG marks use the same tokens through the internal
+ * ChartTextureDefs (the `svg*` classes below).
+ */
+
+.hatch::after,
+.stripes::after,
+.dots::after,
+.gradient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Stripes, dots and gradient cover the mark: they keep its corners. */
+.stripes::after,
+.dots::after,
+.gradient::after {
+  border-radius: inherit;
+}
+
+/* Neutral diagonal lines. `--chart-hatch-offset` shifts the first line along
+   the gradient (ProgressTrack draws its print after a gap). */
+.hatch::after {
+  --hatch-start: var(--chart-hatch-offset, 0px);
+  --hatch-end: calc(var(--hatch-start) + var(--chart-hatch-line, var(--orvain-chart-hatch-line)));
+
+  opacity: var(--chart-hatch-opacity, var(--orvain-chart-hatch-opacity));
+  background: repeating-linear-gradient(
+    var(--chart-hatch-angle, calc(var(--orvain-chart-hatch-angle) * 1deg)),
+    transparent 0 var(--hatch-start),
+    var(--chart-hatch-ink, var(--orvain-chart-hatch-color)) var(--hatch-start) var(--hatch-end),
+    transparent var(--hatch-end) var(--chart-hatch-pitch, var(--orvain-chart-hatch-pitch))
+  );
+}
+
+.stripes::after {
+  --stripes-line: var(--chart-stripes-line, var(--orvain-chart-stripes-line));
+
+  background:
+    repeating-linear-gradient(
+      var(--chart-stripes-angle, calc(var(--orvain-chart-stripes-angle) * 1deg)),
+      var(--chart-texture-color, var(--chart-color)) 0 var(--stripes-line),
+      transparent var(--stripes-line) var(--chart-stripes-pitch, var(--orvain-chart-stripes-pitch))
+    ),
+    var(--chart-texture-base, var(--chart-color-soft));
+}
+
+.dots::after {
+  --dots-size: var(--chart-dots-size, var(--orvain-chart-dots-size));
+  --dots-pitch: calc(var(--dots-size) + var(--chart-dots-gap, var(--orvain-chart-dots-gap)));
+
+  background:
+    radial-gradient(
+        circle,
+        var(--chart-texture-color, var(--chart-color)) 0 calc(var(--dots-size) / 2),
+        transparent calc(var(--dots-size) / 2 + 0.5px)
+      )
+      0 0 / var(--dots-pitch) var(--dots-pitch),
+    var(--chart-texture-base, var(--chart-color-soft));
+}
+
+/* Strongest at the far end of the mark (top of a column), fading to the base. */
+.gradient::after {
+  background:
+    linear-gradient(
+      var(--chart-gradient-angle, 0deg),
+      color-mix(
+        in srgb,
+        var(--chart-texture-color, var(--chart-color))
+          calc(var(--chart-gradient-to-opacity, var(--orvain-chart-gradient-to-opacity)) * 100%),
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        var(--chart-texture-color, var(--chart-color))
+          calc(var(--chart-gradient-from-opacity, var(--orvain-chart-gradient-from-opacity)) * 100%),
+        transparent
+      )
+    ),
+    var(--chart-texture-base, var(--chart-color-soft));
+}
+
+/* ── SVG (ChartTextureDefs) ──────────────────────────────────────────────── */
+.svgHatch {
+  fill: var(--chart-hatch-ink, var(--orvain-chart-hatch-color));
+  opacity: var(--chart-hatch-opacity, var(--orvain-chart-hatch-opacity));
+}
+
+.svgInk {
+  fill: var(--chart-texture-color, var(--chart-color));
+}
+
+.svgBase {
+  fill: var(--chart-texture-base, var(--chart-color-soft));
+}
+
+.svgFrom {
+  stop-color: var(--chart-gradient-from, var(--chart-texture-color, var(--chart-color)));
+  stop-opacity: var(--chart-gradient-from-opacity, var(--orvain-chart-gradient-from-opacity));
+}
+
+.svgTo {
+  stop-color: var(--chart-gradient-to, var(--chart-texture-color, var(--chart-color)));
+  stop-opacity: var(--chart-gradient-to-opacity, var(--orvain-chart-gradient-to-opacity));
+}

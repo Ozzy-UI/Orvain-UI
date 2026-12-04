@@ -66,9 +66,9 @@
 
 /* ── Text separators (/ • :) — Inter Medium 14 / 20, Neutrals/Content/Faint ─ */
 .text {
-  font-family: 'Inter', sans-serif; /* Figma Label/Small font */
-  font-weight: 500; /* Inter Medium */
-  font-size: 14px; /* pageSeparator.geometry.fontSize */
+  font-family: var(--orvain-typography-font-family-primary); /* Figma Label/Small font */
+  font-weight: var(--orvain-typography-font-weight-medium); /* Inter Medium */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px); /* pageSeparator.geometry.fontSize */
   line-height: 20px; /* pageSeparator.geometry.lineHeight */
   letter-spacing: -0.084px; /* pageSeparator.geometry.letterSpacing */
   text-align: center;
@@ -87,7 +87,7 @@
 
 .doubleDotTop,
 .doubleDotBottom {
-  font-family: 'Satoshi', sans-serif; /* Figma draws the Double Dot in Satoshi, not Inter */
+  font-family: var(--orvain-typography-font-family-primary); /* Figma draws the Double Dot in Satoshi, not Inter */
 }
 
 .doubleDotTop {
@@ -96,4 +96,36 @@
 
 .doubleDotBottom {
   top: 13px; /* 9 (midline) + 4 (doubleDotOffset) */
+}
+
+/* ============================================================
+   The trail look (`variant="trail"`, Breadcrumbs' default): the breadcrumb
+   blocks' drawn marks (chevron, arrow, slash, dot, colon, arrow head, rule).
+   One 16px glyph centred in a 16×32 slot (the rule 12 wide), 2px each side,
+   in the darker faint ink (Content/Outside month).
+   ============================================================ */
+.trail {
+  box-sizing: border-box;
+  width: 16px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--orvain-color-content-outside-month);
+  flex-shrink: 0;
+  margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.trailRule {
+  width: 12px;
+}
+
+.trail svg {
+  width: 16px;
+  height: 16px;
+}
+
+.trailDot,
+.trailColon,
+.trailRule {
+  transform: translateY(0.5px);
 }

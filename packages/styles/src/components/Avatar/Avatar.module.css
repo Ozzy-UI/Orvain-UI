@@ -10,11 +10,11 @@
    - .image → <img> covers full disc; rounded full
    - .text  → centred initials, Satoshi Bold, --avatar-fg
    - .icon  → icon glyph (default: Figma person silhouette), --avatar-icon
-   - .statusTop / .statusBottom → Figma badge frames, anchored at
-              61% (x) and -4% / 64% (y) of the avatar
+   - .statusTop → the verified badge frame, anchored at 61% (x) and
+              -4% (y) of the avatar. The online dot is `presence`
 
    Size: Figma "Avatar [1.0]" defines a discrete Size property
-   24 / 32 / 40 / 48 / 56 / 64 / 72 / 80 / 100. The component renders
+   20 / 24 / 32 / 40 / 48 / 56 / 64 / 72 / 80 / 100 (code only: 16, 28 and 36). The component renders
    it as `data-size` (default 40) — never derived from the viewport,
    so an avatar in a 32px list row stays 32px on any screen.
 
@@ -29,10 +29,9 @@
   --avatar-text-size:     14px;
   --avatar-inner-border:  1px;
   --avatar-badge-top:     16px;
-  --avatar-badge-bottom:  16px;
   --avatar-bg: var(--orvain-color-surface-default);
   --avatar-fg: var(--orvain-color-content-primary);
-  --avatar-icon:          var(--orvain-color-border-subtle);
+  --avatar-icon:          var(--orvain-color-border-default); /* the face icon: one step above the hairline, so it reads on white */
 
   position: relative;
   display: inline-block;
@@ -41,8 +40,8 @@
   height: var(--avatar-size);
   /* Outer 1px ring — Figma neutrals/border/default. */
   box-sizing: border-box;
-  border: 1px solid var(--orvain-color-border-default);
-  border-radius: 9999px;
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   vertical-align: middle;
   isolation: isolate; /* keep status-slot drop-shadows from leaking */
 }
@@ -52,28 +51,34 @@
    Figma's 72 tier uses a 24px top badge but a 20px bottom badge.
    ───────────────────────────────────────────────────────────── */
 
-.root[data-size='24']  { --avatar-size: 24px;  --avatar-text-size: 10px; --avatar-inner-border: 1px; --avatar-badge-top: 12px; --avatar-badge-bottom: 12px; }
-.root[data-size='32']  { --avatar-size: 32px;  --avatar-text-size: 12px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; --avatar-badge-bottom: 16px; }
-.root[data-size='40']  { --avatar-size: 40px;  --avatar-text-size: 14px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; --avatar-badge-bottom: 16px; }
-.root[data-size='48']  { --avatar-size: 48px;  --avatar-text-size: 16px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; --avatar-badge-bottom: 16px; }
-.root[data-size='56']  { --avatar-size: 56px;  --avatar-text-size: 18px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; --avatar-badge-bottom: 20px; }
-.root[data-size='64']  { --avatar-size: 64px;  --avatar-text-size: 20px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; --avatar-badge-bottom: 20px; }
-.root[data-size='72']  { --avatar-size: 72px;  --avatar-text-size: 24px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; --avatar-badge-bottom: 20px; }
-.root[data-size='80']  { --avatar-size: 80px;  --avatar-text-size: 28px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; --avatar-badge-bottom: 24px; }
-.root[data-size='100'] { --avatar-size: 100px; --avatar-text-size: 32px; --avatar-inner-border: 2px; --avatar-badge-top: 32px; --avatar-badge-bottom: 32px; }
+/* 16 (code only): a face inside a line of text or a small pill (a mention, the
+   faces in a "new" pill). One 8px / 700 initial (two letters cannot be read at
+   this size), 1px ring, no status badge and no presence dot. */
+.root[data-size='16']  { --avatar-size: 16px;  --avatar-text-size: 8px;  --avatar-inner-border: 1px; --avatar-badge-top: 0px;  }
+.root[data-size='16'] > .statusTop { display: none; }
+/* 20: the smallest step with two initials, for dense rows, tab labels and chips. 8px / 700 initials,
+   1px ring, no status badge (a badge would cover most of the face). */
+.root[data-size='20']  { --avatar-size: 20px;  --avatar-text-size: 8px;  --avatar-inner-border: 1px; --avatar-badge-top: 0px;  }
+.root[data-size='20'] > .statusTop { display: none; }
+/* 28: the chat avatar beside the last bubble of a group; 11px / 700 initials. A 14px
+   verified badge (code only, first used by the day checklist), no online badge:
+   use `presence` for the dot. */
+.root[data-size='28']  { --avatar-size: 28px;  --avatar-text-size: 11px; --avatar-inner-border: 1px; --avatar-badge-top: 14px; }
+.root[data-size='24']  { --avatar-size: 24px;  --avatar-text-size: 10px; --avatar-inner-border: 1px; --avatar-badge-top: 12px; }
+.root[data-size='32']  { --avatar-size: 32px;  --avatar-text-size: 12px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
+/* 36 (code only): a row face that lines up with the 36px icon tiles of a feed.
+   The 32 step's 12px initials and 10px presence dot, the 16px badge of both neighbours. */
+.root[data-size='36']  { --avatar-size: 36px;  --avatar-text-size: 12px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
+.root[data-size='40']  { --avatar-size: 40px;  --avatar-text-size: 14px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
+.root[data-size='48']  { --avatar-size: 48px;  --avatar-text-size: 16px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
+.root[data-size='56']  { --avatar-size: 56px;  --avatar-text-size: 18px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; }
+.root[data-size='64']  { --avatar-size: 64px;  --avatar-text-size: 20px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; }
+.root[data-size='72']  { --avatar-size: 72px;  --avatar-text-size: 24px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; }
+.root[data-size='80']  { --avatar-size: 80px;  --avatar-text-size: 28px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; }
+.root[data-size='100'] { --avatar-size: 100px; --avatar-text-size: 32px; --avatar-inner-border: 2px; --avatar-badge-top: 32px; }
 
-/* Online (bottom) badge position overrides — Figma "orvain UI (Copy)". */
-.root[data-size='48']  { --avatar-badge-bottom-x: 30px;    --avatar-badge-bottom-y: 33px; }
-.root[data-size='64']  { --avatar-badge-bottom-x: 42.85px; --avatar-badge-bottom-y: 44px; }
-.root[data-size='72']  { --avatar-badge-bottom-y: 55.5px; }
-.root[data-size='80']  { --avatar-badge-bottom-y: 59.2px; }
-.root[data-size='100'] { --avatar-badge-bottom-y: 76.5px; }
-
-/* ── Disabled (code-only; no Figma state) ──────────────────── */
-
-.root[aria-disabled='true'] {
-  opacity: 0.4;
-}
+/* Fill (code only): the face takes the size of its box; `size` keeps the type, ring and badge scale. */
+.root[data-fill] { width: 100%; height: 100%; }
 
 /* ── Inner disc (text / icon / imageWithBg / memoji / illustration) ── */
 
@@ -82,7 +87,7 @@
   /* Figma's Background stroke is centred on the avatar's edge (not inset inside
      it), so the ring sits half its width outside the avatar box on every side. */
   inset: calc(-1px - var(--avatar-inner-border) / 2);
-  border-radius: 9999px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--avatar-bg);
   border: var(--avatar-inner-border) solid var(--orvain-color-border-subtle);
   box-sizing: border-box;
@@ -96,7 +101,7 @@
 .imageOnly {
   position: absolute;
   inset: -1px;
-  border-radius: 9999px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   overflow: hidden;
 }
 
@@ -106,7 +111,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 9999px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   pointer-events: none;
   /* Avoid alt-text overflow before the image loads. */
   font-size: 0;
@@ -133,6 +138,25 @@
 
 /* ── Text (initials) ──────────────────────────────────────── */
 
+/* Initials are a fill only: no outer ring, no inner stroke (the disc runs to the
+   face's own edge, like the soft and mark faces). */
+.root[data-variant='text'] {
+  border: 0;
+}
+
+.root[data-variant='text'] > .disc {
+  inset: 0;
+  border: 0;
+}
+
+.root[data-variant='text'] > .disc > .text {
+  inset: 0;
+}
+
+.text::before {
+  content: attr(data-initials);
+}
+
 .text {
   position: absolute;
   /* Fills the full avatar box (not .disc's inset ring padding-box) — same
@@ -141,10 +165,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Satoshi', system-ui, sans-serif;
-  font-weight: 700;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-weight: var(--orvain-typography-font-weight-bold);
   font-size: var(--avatar-text-size);
-  line-height: 1.2;
+  line-height: var(--orvain-typography-line-height-ratio120);
   color: var(--avatar-fg);
   text-align: center;
   user-select: none;
@@ -164,7 +188,7 @@
   color: var(--avatar-icon);
   /* .disc no longer clips (overflow: visible) — the silhouette clips itself
      to the circle here instead. */
-  border-radius: 9999px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   overflow: hidden;
 }
 
@@ -184,14 +208,13 @@
 
 /* ── Status badge slots ───────────────────────────────────── */
 
-.statusBottom,
 .statusTop {
   position: absolute;
   /* Figma badge frames sit at 61% of the avatar from its outer left edge;
      absolute offsets start inside the 1px outer border, hence the -1px.
      --avatar-badge-nudge (default 0) pushes both badges outwards; groups
      whose Figma frames sit further out (CompactAvatarGroup) set it. */
-  left: calc(var(--avatar-size) * 0.61 - 1px + var(--avatar-badge-nudge, 0px));
+  inset-inline-start: calc(var(--avatar-size) * 0.61 - 1px + var(--avatar-badge-nudge, 0px));
   pointer-events: none;
   z-index: var(--orvain-z-index-raised);
 }
@@ -203,26 +226,206 @@
   /* Figma's verified badge carries no shadow. */
 }
 
-.statusBottom {
-  width:  var(--avatar-badge-bottom);
-  height: var(--avatar-badge-bottom);
-  /* Figma "orvain UI (Copy)" places the online badge lower (and, at 48/64, further right)
-     than the 61% / 64% rule; the per-size --avatar-badge-bottom-x/-y overrides carry it. */
-  left: calc(var(--avatar-badge-bottom-x, calc(var(--avatar-size) * 0.61)) - 1px + var(--avatar-badge-nudge, 0px));
-  top: calc(var(--avatar-badge-bottom-y, calc(var(--avatar-size) * 0.64)) - 1px + var(--avatar-badge-nudge, 0px));
-  /* Figma "Normal Shadows/Default" on the online badge — AvatarStatusBadge now draws its
-     own shadow for online/offline/busy/away/notifications (see AvatarStatusBadge), so
-     this slot no longer duplicates it. */
-}
-
-.root .statusBottom > *,
-.root .statusTop > * {
-  /* Size the nested badge to the slot. `filter: none` here is overridden by
-     AvatarStatusBadge's own more-specific `.root[data-type='online']` shadow rule
-     (see AvatarStatusBadge) — this fallback only matters for badge types that draw
-     no shadow of their own, e.g. the verified badge in .statusTop. */
+.root .statusTop > [class] {
+  /* Size the nested badge to the slot, with no drop shadow: a badge on a face
+     sits flat (AvatarStatusBadge's own shadow is for a badge on its own). The
+     [class] keeps this rule above AvatarStatusBadge's `.root[data-type]` shadow
+     whatever order the two stylesheets load in. */
   display: block;
   width: 100%;
   height: 100%;
   filter: none;
 }
+
+/* ── Soft (code only) ─────────────────────────────────────────
+   A quiet face for dense lists and menus: no outer ring, the disc in a soft
+   tint (`--avatar-bg`, set per person), an 8% hairline inside the edge and
+   small 700 initials in the secondary ink. The photo, when there is one,
+   takes the same disc. First used by the command menu blocks.
+   ───────────────────────────────────────────────────────────── */
+
+.root[data-variant='soft'] {
+  --avatar-bg: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-content-primary) 8%);
+  --avatar-fg: var(--orvain-color-content-secondary);
+  border: 0;
+}
+
+.root[data-variant='soft'] > .disc {
+  inset: 0;
+  border: 0;
+  background: none;
+}
+
+.root[data-variant='soft'] > .disc > .image,
+.root[data-variant='soft'] > .disc > .text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-soft);
+}
+
+.root[data-variant='soft'] > .disc > .text {
+  display: grid;
+  place-items: center;
+  /* --avatar-soft-text-size (code only): a host that sets the face in a smaller
+     or larger type (a breadcrumb trail, an account head) sizes the letters. */
+  font: var(--orvain-typography-font-weight-bold) var(--avatar-soft-text-size, 12px) var(--orvain-typography-font-family-primary);
+  font-feature-settings: normal;
+}
+
+/* The 16 face: the soft initial takes the 16 step's 8px. */
+.root[data-size='16'][data-variant='soft'] > .disc > .text {
+  font-size: var(--avatar-soft-text-size, 8px);
+}
+
+/* ── Presence (code only) ─────────────────────────────────────
+   `presence`: THE presence dot of the library (Avatar, AvatarButton, the
+   deprecated PresenceIndicator and the old `showOnlineStatus` all draw this one).
+   A dot cut out of the surface the face sits on (`--avatar-cutout`, white by
+   default), centred on the circle's edge at the 45 degree point (bottom right).
+   Online is green, away amber, busy red, offline grey: the same colours in every
+   host. Ladder: 8 / 9 / 10 / 12 / 12 / 14 / 16 / 16 / 18 / 20 px at 24 / 28 / 32 /
+   40 / 48 / 56 / 64 / 72 / 80 / 100, a 2px cut (3px from 80); 36 takes 32's 10px.
+   None at 20 and 16.
+   The position is computed from the face's size and the dot's size, so it lands
+   on the edge at every size. Hooks (code only): --avatar-presence-online / -away /
+   -busy / -offline set the fills; --avatar-presence-size, --avatar-presence-ring
+   and --avatar-presence-inset replace the ladder; --avatar-presence-display
+   (block) shows it on the 20px face. */
+
+.root {
+  --avatar-edge: 1px; /* the face's own ring: the dot is placed from inside it */
+  --avatar-presence-d: var(--avatar-presence-size, 10px);
+  --avatar-presence-r: var(--avatar-presence-ring, 2px);
+}
+.root[data-size='24']  { --avatar-presence-d: var(--avatar-presence-size, 8px); }
+.root[data-size='28']  { --avatar-presence-d: var(--avatar-presence-size, 9px); }
+.root[data-size='32']  { --avatar-presence-d: var(--avatar-presence-size, 10px); }
+.root[data-size='36']  { --avatar-presence-d: var(--avatar-presence-size, 10px); }
+.root[data-size='40']  { --avatar-presence-d: var(--avatar-presence-size, 12px); }
+.root[data-size='48']  { --avatar-presence-d: var(--avatar-presence-size, 12px); }
+.root[data-size='56']  { --avatar-presence-d: var(--avatar-presence-size, 14px); }
+.root[data-size='64']  { --avatar-presence-d: var(--avatar-presence-size, 16px); }
+.root[data-size='72']  { --avatar-presence-d: var(--avatar-presence-size, 16px); }
+.root[data-size='80']  { --avatar-presence-d: var(--avatar-presence-size, 18px); --avatar-presence-r: var(--avatar-presence-ring, 3px); }
+.root[data-size='100'] { --avatar-presence-d: var(--avatar-presence-size, 20px); --avatar-presence-r: var(--avatar-presence-ring, 3px); }
+/* faces without the 1px outer ring */
+.root:is([data-variant='soft'], [data-variant='mark'], [data-variant='text']) { --avatar-edge: 0px; }
+
+.presence {
+  position: absolute;
+  /* centre of the dot = the 45 degree point of the circle: 14.64% of the face
+     in from the right and the bottom edges */
+  right: var(--avatar-presence-inset, calc(var(--avatar-size) * 0.1464 - var(--avatar-presence-d) / 2 - var(--avatar-edge)));
+  bottom: var(--avatar-presence-inset, calc(var(--avatar-size) * 0.1464 - var(--avatar-presence-d) / 2 - var(--avatar-edge)));
+  width: var(--avatar-presence-d);
+  height: var(--avatar-presence-d);
+  border-radius: 50%;
+  background: var(--avatar-presence-online, var(--orvain-color-success-surface-base));
+  box-shadow: 0 0 0 var(--avatar-presence-r) var(--avatar-cutout, var(--orvain-color-surface-light));
+  transition: background-color var(--orvain-motion-duration-base);
+}
+
+.presence[data-presence='away'] {
+  background: var(--avatar-presence-away, var(--orvain-color-warning-surface-base));
+}
+
+.presence[data-presence='busy'] {
+  background: var(--avatar-presence-busy, var(--orvain-color-error-surface-base));
+}
+
+.presence[data-presence='offline'] {
+  background: var(--avatar-presence-offline, var(--orvain-color-content-faint));
+}
+
+.root[data-size='20'] > .presence,
+.root[data-size='16'] > .presence {
+  display: var(--avatar-presence-display, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presence {
+    transition: none;
+  }
+}
+
+/* ── Tone (code only) (begin) ─────────────────────────────────
+   `tone`: the disc (`--avatar-bg`) and its initials (`--avatar-fg`) take a
+   semantic tint and its ink: brand blue, violet, success green, warning amber.
+   For the text and soft faces (a photo covers the disc). A persona's colours,
+   set inline, still win. First used by the account, breadcrumb and input
+   blocks' letter faces.
+   ───────────────────────────────────────────────────────────── */
+
+.root[data-tone='brand'] {
+  --avatar-bg: var(--orvain-color-brand-surface-tint-strong);
+  --avatar-fg: var(--orvain-color-brand-content-on-tint);
+}
+
+.root[data-tone='violet'] {
+  --avatar-bg: var(--orvain-color-surface-purple-clear);
+  --avatar-fg: var(--orvain-color-content-purple);
+}
+
+.root[data-tone='success'] {
+  --avatar-bg: var(--orvain-color-success-surface-tint);
+  --avatar-fg: var(--orvain-color-success-content-on-tint);
+}
+
+.root[data-tone='warning'] {
+  --avatar-bg: var(--orvain-color-warning-surface-tint);
+  --avatar-fg: var(--orvain-color-warning-content-on-tint);
+}
+/* ── Tone (end) ── */
+
+/* ── Mark (code only) (begin) ─────────────────────────────────
+   An agent's face: the `icon` content (a mark, such as the Rising star) at
+   84% on a filled disc. No ring; the fill is `--avatar-bg` (a colour or a
+   gradient) and the face clips its mark to its own corners, so a block can
+   square them off. First used by the AI builder's agents.
+   ───────────────────────────────────────────────────────────── */
+
+.root[data-variant='mark'] {
+  --avatar-bg: var(--orvain-color-surface-muted);
+  overflow: hidden;
+  line-height: 0;
+  border: 0;
+  background: var(--avatar-bg);
+}
+
+.root[data-variant='mark'] > .disc {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.root[data-variant='mark'] > .disc > .icon {
+  inset: 0;
+  border-radius: 0;
+  overflow: visible;
+  color: inherit;
+}
+
+/* The mark is placed from the face's own box (8% in, 84% wide) rather than
+   from a nested inset, so it lands on the same pixels at every size. */
+.root[data-variant='mark'] > .disc > .icon > * {
+  position: absolute;
+  left: 8%;
+  top: 8%;
+  width: 84%;
+  height: 84%;
+}
+/* An AiMark with shape="round" already draws its star with room inside its own
+   circle, so it fills the whole face instead of the 84% box. */
+.root[data-variant='mark'] > .disc > .icon > [data-shape='round'] {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* ── Mark (end) ── */

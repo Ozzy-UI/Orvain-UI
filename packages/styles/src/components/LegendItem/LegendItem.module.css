@@ -1,0 +1,242 @@
+/* LegendItem — Figma "Chart Legends [1.0]" (7431:59532):
+ * Type (v1–v3) × Size (Large / Medium / Small) × Legend Type (v1 / v2 / Border).
+ * Supersedes the older "Chart Legends [1.0]" set 5270:1124.
+ *
+ *   [marker] label        value
+ *   └ body (gap: per marker/size) ┘ 20px ┘
+ *
+ * Size and marker classes only set custom properties. `.marker` targets the
+ * LegendMarker root through `.body .marker` (0-2-0) so it beats the
+ * marker's own single-class rules whatever the stylesheet order.
+ */
+
+.root {
+  --legend-font-size: calc(var(--orvain-typography-font-size-md) * 1px);            /* TypeScale/Label-l Size (Figma 16) */
+  --legend-line-height: 22px;          /* 16 × 1.4, Figma rounds to 22 */
+  --legend-letter-spacing: -0.24px;    /* -1.5% */
+  --legend-gap: calc(var(--orvain-global-spacing-1) * 1px);                   /* xxs — marker ↔ label */
+
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;               /* never wider than its row */
+  min-inline-size: 0;
+  gap: calc(var(--orvain-global-spacing-5) * 1px);                           /* md-20 — body ↔ value */
+  font-family: var(--orvain-typography-font-family-primary);
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  font-size: var(--legend-font-size);
+  line-height: var(--legend-line-height);
+  letter-spacing: var(--legend-letter-spacing);
+  white-space: nowrap;
+}
+
+.body {
+  min-inline-size: 0;
+  display: inline-flex;
+  align-self: stretch;
+  align-items: center;
+  gap: var(--legend-gap);
+}
+
+.body .marker {
+  flex-shrink: 0;
+}
+
+/* Legend Type=Border: the bar spans the row height. */
+.body .markerBar {
+  align-self: stretch;
+  block-size: auto;
+}
+
+.label,
+.value {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Type v1 / v2 — bold primary label, medium muted value. */
+.label {
+  font-weight: var(--orvain-typography-font-weight-bold);                    /* Label-*-Semi-Bold (Satoshi Bold) */
+  color: var(--orvain-chart-text-primary);
+}
+
+.value {
+  font-weight: var(--orvain-typography-font-weight-medium);                    /* Label-*-Medium */
+  color: var(--orvain-chart-text-muted); /* Neutrals/Content/Muted — known #8F8F8F contrast issue */
+}
+
+/* Type v3 — medium secondary label, bold primary value. */
+.emphasisValue .label {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-chart-text-secondary);
+}
+
+.emphasisValue .value {
+  font-weight: var(--orvain-typography-font-weight-bold);
+  color: var(--orvain-chart-text-primary);
+}
+
+/* ── Size × Legend Type → marker gap ─────────────────────────────────────── */
+.sizeLg {
+  --legend-font-size: calc(var(--orvain-typography-font-size-md) * 1px);            /* Label/Large */
+  --legend-line-height: 22px;          /* 16 × 1.4 → 22 */
+  --legend-letter-spacing: -0.24px;
+}
+
+.sizeMd {
+  --legend-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);            /* Label/Medium */
+  --legend-line-height: 20px;          /* 14 × 1.4 → 20 */
+  --legend-letter-spacing: -0.21px;
+}
+
+.sizeSm {
+  --legend-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);            /* Label/Small */
+  --legend-line-height: 18px;          /* 12 × 1.5 */
+  --legend-letter-spacing: 0;
+}
+
+/* dot (Legend Type v1): 4 / 4 / 0 */
+.sizeSm.markerTypeDot {
+  --legend-gap: 0px;                   /* none */
+}
+
+/* swatch + bar (Legend Type v2 / Border): 12 / 8 / 4 */
+.sizeLg:is(.markerTypeSwatch, .markerTypeBar) {
+  --legend-gap: calc(var(--orvain-global-spacing-3) * 1px);                  /* sm */
+}
+
+.sizeMd:is(.markerTypeSwatch, .markerTypeBar) {
+  --legend-gap: calc(var(--orvain-global-spacing-2) * 1px);                   /* xs */
+}
+
+.sizeSm:is(.markerTypeSwatch, .markerTypeBar) {
+  --legend-gap: calc(var(--orvain-global-spacing-1) * 1px);                   /* xxs */
+}
+
+/* ── Size xs: the flat legend of the blocks ─────────────────────────────────
+ * 12.5px, weight-500 muted label, weight-600 value in tabular figures, 6px
+ * between marker, label and value. Family, line height, letter spacing and
+ * wrapping come from the surrounding text. Hooks (set on the item or an
+ * ancestor): --legend-text-size, --legend-item-gap, --legend-label-color,
+ * --legend-label-weight, --legend-value-color, --legend-value-weight. */
+.sizeXs {
+  gap: var(--legend-item-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+  font-family: inherit;
+  font-feature-settings: inherit;
+  font-size: var(--legend-text-size, calc(var(--orvain-typography-font-size-xs) * 1px));
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: inherit;
+}
+
+.sizeXs .body {
+  gap: var(--legend-item-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+}
+
+.sizeXs .label,
+.sizeXs .value {
+  min-inline-size: auto;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.sizeXs .label {
+  font-weight: var(--legend-label-weight, var(--orvain-typography-font-weight-medium));
+  color: var(--legend-label-color, var(--orvain-color-content-muted));
+}
+
+.sizeXs .value {
+  font-weight: var(--legend-value-weight, var(--orvain-typography-font-weight-semi-bold));
+  color: var(--legend-value-color, var(--orvain-color-content-primary));
+  font-variant-numeric: tabular-nums;
+}
+
+/* flat markers (flat-dot / flat-square): marker to label gap as for swatches */
+.sizeLg.markerTypeFlat {
+  --legend-gap: calc(var(--orvain-global-spacing-3) * 1px);                  /* sm */
+}
+
+.sizeMd.markerTypeFlat {
+  --legend-gap: calc(var(--orvain-global-spacing-2) * 1px);                   /* xs */
+}
+
+.sizeSm.markerTypeFlat {
+  --legend-gap: calc(var(--orvain-global-spacing-1) * 1px);                   /* xxs */
+}
+
+/* A drawing in place of the marker (the `art` content). */
+.art {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* ── Layout row: a full-width row. Marker and label take the free space (the
+ * label cuts with an ellipsis), the value sits right-aligned in its own column
+ * and a muted share in a last fixed column. Hooks: --legend-share-size (40px),
+ * --legend-share-color (content muted). */
+.layoutRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.layoutRow.hasShare {
+  grid-template-columns: minmax(0, 1fr) auto var(--legend-share-size, calc(var(--orvain-global-spacing-10) * 1px));
+}
+
+.layoutRow .body {
+  display: flex;
+}
+
+.layoutRow .label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layoutRow .value,
+.share {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.share {
+  color: var(--legend-share-color, var(--orvain-color-content-muted));
+}
+
+/* ── Toggle: the item is a button with aria-pressed; a hidden series fades. ── */
+.toggle {
+  box-sizing: border-box;
+  margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1-5) * -1px);
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  /* the side padding hangs outside the row (the negative margin), so the row limit grows by it */
+  max-inline-size: calc(100% + var(--orvain-global-spacing-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: none;
+  color: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  font-variant-numeric: inherit;       /* a button drops it; the plain key keeps it */
+  text-align: start;
+  cursor: pointer;
+  transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.toggle:hover {
+  background: var(--orvain-color-overlay-light-x2);
+}
+
+.toggle:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.toggle[aria-pressed='false'] {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle { transition: none; }
+}

@@ -1,0 +1,188 @@
+/*
+ * KeyValueList: a description list of label / value pairs.
+ *
+ *   <dl .root .<layout> .<size> [.eyebrow] [.valueFirst] [.colsN]>
+ *     <div .item> <dt .label>[icon] label</dt> <dd .value>value</dd> </div>
+ *
+ * Layouts:
+ *   stacked  the label over the value; pairs side by side, wrapping (or a grid with .colsN)
+ *   inline   one row per pair: label at the start, value at the end
+ *   table    one row per pair, labels in one column and values in the next (subgrid rows,
+ *            so a row can still carry its own padding and hairline)
+ *
+ * Every size and colour reads a --key-value-* property first, so a block keeps its own type
+ * while it shares the list:
+ *   --key-value-label-size / -line-height / -weight / -color / -tracking
+ *   --key-value-value-size / -line-height / -weight / -color / -tracking
+ *   --key-value-value-numeric   font-variant-numeric of the values (inherited when unset)
+ *   --key-value-font-family     the family of labels and values (the list's primary family when unset)
+ *   --key-value-gap             label to value
+ *   --key-value-row-gap, --key-value-column-gap   between pairs
+ *   --key-value-label-width     the label column of `table`
+ *   --key-value-icon-gap, --key-value-icon-color  the label glyph
+ *
+ * Every rule sits in :where(), so a block's own selectors (layout, hairlines, placement)
+ * win without a specificity fight. Colours are semantic tokens, so dark mode follows.
+ */
+
+:where(.root) {
+  margin: 0;
+  padding: 0;
+  /* the library's family, like every other part; --key-value-font-family overrides it */
+  font-family: var(--orvain-typography-font-family-primary);
+  --_label-color: var(--orvain-color-content-secondary);
+  --_label-weight: var(--orvain-typography-font-weight-regular);
+  --_value-color: var(--orvain-color-content-primary);
+  --_value-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+/* ── sizes (stacked) ── */
+:where(.sm) {
+  --_label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-ratio130);
+  --_value-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --_value-lh: var(--orvain-typography-line-height-ratio130);
+  --_gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+:where(.md) {
+  --_label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-normal);
+  --_value-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --_value-lh: var(--orvain-typography-line-height-normal);
+  --_gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+:where(.lg) {
+  --_label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-normal);
+  --_value-size: calc(var(--orvain-typography-font-size-xl) * 1px);
+  --_value-lh: var(--orvain-typography-line-height-ratio120);
+  --_gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+/* ── sizes (inline and table: label and value the same size) ── */
+:where(.inline, .table):where(.sm) {
+  --_label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-ratio140);
+  --_value-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_value-lh: var(--orvain-typography-line-height-ratio140);
+}
+
+:where(.inline, .table):where(.md) {
+  --_label-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-ratio130);
+  --_value-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --_value-lh: var(--orvain-typography-line-height-ratio130);
+}
+
+:where(.inline, .table):where(.lg) {
+  --_label-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-ratio140);
+  --_value-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --_value-lh: var(--orvain-typography-line-height-ratio140);
+}
+
+/* ── eyebrow label: small, bold, uppercase, tracked ── */
+:where(.eyebrow) {
+  --_label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_label-lh: var(--orvain-typography-line-height-ratio120);
+  --_label-weight: var(--orvain-typography-font-weight-bold);
+  --_label-tracking: 0.7px;
+  --_label-case: uppercase;
+}
+
+:where(.eyebrow.lg) {
+  --_label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+/* ── layouts ── */
+:where(.stacked) {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--key-value-row-gap, calc(var(--orvain-global-spacing-3) * 1px));
+  column-gap: var(--key-value-column-gap, calc(var(--orvain-global-spacing-6) * 1px));
+}
+
+:where(.stacked) > :where(.item) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--key-value-gap, var(--_gap));
+}
+
+:where(.stacked.cols2, .stacked.cols3, .stacked.cols4, .stacked.colsAuto) {
+  display: grid;
+}
+
+:where(.stacked.cols2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(.stacked.cols3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:where(.stacked.cols4) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:where(.stacked.colsAuto) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+:where(.inline) {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--key-value-row-gap, calc(var(--orvain-global-spacing-2) * 1px));
+}
+
+:where(.inline) > :where(.item) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--key-value-gap, calc(var(--orvain-global-spacing-3) * 1px));
+}
+
+:where(.inline) :where(.value) { text-align: end; }
+
+:where(.table) {
+  display: grid;
+  grid-template-columns: var(--key-value-label-width, auto) minmax(0, 1fr);
+  row-gap: var(--key-value-row-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+  column-gap: var(--key-value-column-gap, calc(var(--orvain-global-spacing-3) * 1px));
+}
+
+:where(.table) > :where(.item) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/* ── label and value ── */
+:where(.label) {
+  margin: 0;
+  /* no fallback: unset, the family comes from the list (primary) */
+  font-family: var(--key-value-font-family);
+  color: var(--key-value-label-color, var(--_label-color));
+  font-size: var(--key-value-label-size, var(--_label-size));
+  font-weight: var(--key-value-label-weight, var(--_label-weight));
+  line-height: var(--key-value-label-line-height, var(--_label-lh));
+  /* unset (no eyebrow, no hook): tracking and case are inherited */
+  letter-spacing: var(--key-value-label-tracking, var(--_label-tracking));
+  text-transform: var(--_label-case);
+}
+
+:where(.withIcon) {
+  display: flex;
+  align-items: center;
+  gap: var(--key-value-icon-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+}
+
+:where(.icon) {
+  flex-shrink: 0;
+  color: var(--key-value-icon-color, currentColor);
+}
+
+:where(.value) {
+  margin: 0;
+  font-family: var(--key-value-font-family);
+  color: var(--key-value-value-color, var(--_value-color));
+  font-size: var(--key-value-value-size, var(--_value-size));
+  font-weight: var(--key-value-value-weight, var(--_value-weight));
+  line-height: var(--key-value-value-line-height, var(--_value-lh));
+  letter-spacing: var(--key-value-value-tracking);
+  /* no fallback: unset, the value inherits its numerals from the list */
+  font-variant-numeric: var(--key-value-value-numeric);
+}
+
+/* ── the value above its label ── */
+:where(.valueFirst) :where(.value) { order: -1; }

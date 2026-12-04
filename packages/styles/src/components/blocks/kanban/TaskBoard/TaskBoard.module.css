@@ -1,0 +1,373 @@
+/* Task board engine: the Task board (refined), Sprint pipeline and Task board,
+   ink blocks share this sheet. Satoshi throughout; hover never adds a shadow,
+   only a dragged or lifted card lifts. Cards have no outer stroke: the surface,
+   a top highlight and a resting lift separate them. Colour only through the
+   semantic tokens (mixes of them for the in-between greys), so dark mode is
+   the token theme. */
+
+.board {
+  --tb-font: var(--orvain-typography-font-family-primary);
+  --tb-ease: var(--orvain-motion-easing-standard);
+  --tb-spring: var(--orvain-motion-easing-spring);
+  --tb-surface: var(--orvain-color-surface-default);
+  --tb-card-base: var(--orvain-color-surface-default);
+  --tb-frame: var(--orvain-color-surface-softer);
+  --tb-chip: var(--orvain-color-surface-softer);
+  --tb-border: var(--orvain-color-border-default);
+  --tb-ink: var(--orvain-color-content-primary);
+  --tb-ink2: color-mix(in srgb, var(--orvain-color-content-primary) 78%, var(--orvain-color-surface-light));
+  --tb-muted: var(--orvain-color-content-muted-on-fill);
+  --tb-faint: var(--orvain-color-content-faint);
+  --tb-line: var(--orvain-color-overlay-soft);
+  --tb-line-h: var(--orvain-color-overlay-medium);
+  --tb-wash: var(--orvain-color-overlay-light-x2);
+  --tb-wash-2: var(--orvain-color-overlay-light);
+  --tb-seg-off: var(--orvain-color-overlay-soft);
+  --tb-btn: var(--orvain-color-surface-inverse);
+  --tb-btn-h: color-mix(in srgb, var(--orvain-color-surface-inverse) 84%, var(--orvain-color-surface-light));
+  --tb-btn-ink: var(--orvain-color-content-inverted);
+  --tb-ok: var(--orvain-color-success-content-default);
+  --tb-warn: var(--orvain-color-warning-border-focused);
+  --tb-warn-2: color-mix(in srgb, var(--orvain-color-warning-border-focused) 42%, transparent);
+  --tb-warn-wash: color-mix(in srgb, var(--orvain-color-warning-border-focused) 12%, transparent);
+  --tb-warn-ink: var(--orvain-color-warning-content-on-tint);
+  --tb-err: var(--orvain-color-error-content-default);
+  --tb-late: var(--orvain-color-error-content-on-tint);
+  --tb-m-todo: var(--orvain-color-border-soft);
+  --tb-m-review: var(--orvain-color-content-faint);
+  --tb-inv: var(--orvain-color-surface-inverse);
+  --tb-inv-ink: var(--orvain-color-content-inverted);
+  --tb-inv-muted: color-mix(in srgb, var(--orvain-color-content-inverted) 62%, var(--orvain-color-surface-inverse));
+  --tb-inv-line: color-mix(in srgb, var(--orvain-color-content-inverted) 16%, transparent);
+  --tb-inv-err: var(--orvain-color-error-border-notice);
+  --tb-ph-line: var(--orvain-color-overlay-bold);
+  --tb-rest: var(--orvain-shadow-light);
+  --tb-lift: var(--orvain-kanban-card-shadow-lifted);
+  --tb-pop-sh: var(--orvain-kanban-card-shadow-v2);
+
+  container: tb / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--tb-ink);
+  font-family: var(--tb-font);
+  -webkit-font-smoothing: antialiased;
+}
+.board *, .layer * { box-sizing: border-box; }
+.board :focus-visible { outline: none; }
+.board button { font-family: var(--tb-font); -webkit-tap-highlight-color: transparent; }
+:where(.board, .layer) svg { display: block; }
+.board img { -webkit-user-drag: none; }
+.spacer { flex: 1 1 0; min-width: 0; }
+
+/* ── shared controls ───────────────────────────────────────────────────── */
+.board button:focus-visible { box-shadow: var(--orvain-shadow-focus); }
+.count {
+  display: inline-block; min-width: 22px; height: 22px; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--tb-card-base); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-relaxed) var(--tb-font); font-variant-numeric: tabular-nums; text-align: center; color: var(--tb-ink2); flex-shrink: 0; white-space: nowrap;
+  transition: background-color var(--orvain-motion-duration-base), color var(--orvain-motion-duration-base);
+}
+.of { color: var(--tb-muted); }
+.bump { animation: tbBump var(--orvain-motion-duration-slow) var(--tb-spring); }
+@keyframes tbBump { 40% { transform: scale(1.18); } }
+
+/* glyphs: column status, priority bars */
+/* The glyph takes its colour from `--tb-status-ink` (IconBase sets `color` inline); the done check is the glyph's path. */
+.status { width: 16px; height: 16px; flex-shrink: 0; --tb-status-ink: var(--tb-muted); }
+.statusDone { --tb-status-ink: var(--tb-ok); }
+.statusDoing, .statusReview { --tb-status-ink: var(--tb-ink); }
+.statusDone path { stroke: var(--tb-card-base); }
+.bars { width: 14px; height: 14px; flex-shrink: 0; }
+.bars rect { fill: currentColor; }
+.bars rect[data-off] { opacity: .22; }
+.barsNone rect { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: 1; }
+
+/* faces: AvatarGroup (tight) cut out of the card colour; on a card the stack
+   opens a little on hover (spreadOnHover, the card is its data-avatar-spread host) */
+.faces { display: inline-flex; align-items: center; flex-shrink: 0; --avatar-cutout: var(--kanban-card-fill, var(--tb-card-base)); }
+.pop { animation: tbPop var(--orvain-motion-duration-slower) var(--tb-spring); }
+@keyframes tbPop { from { transform: scale(.4); opacity: 0; } }
+.nobody {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--tb-ph-line); color: var(--tb-muted); flex-shrink: 0;
+}
+
+/* ── the card: the shared Kanban Card draws the surface; this sheet lays out what is written on it ── */
+.body { position: relative; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); min-width: 0; }
+
+/* meta: #ID · priority bars · due, one quiet line */
+.meta1 { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-height: 20px; min-width: 0; }
+.meta {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--tb-font); color: var(--tb-muted);
+  font-variant-numeric: tabular-nums; letter-spacing: .1px;
+}
+.cid { letter-spacing: .2px; white-space: nowrap; }
+.dot { width: 3px; height: 3px; border-radius: 50%; background: var(--tb-faint); flex-shrink: 0; opacity: .8; }
+.pr { display: inline-flex; color: var(--tb-ink2); }
+.pr .bars { width: 13px; height: 13px; }
+.prUrgent, .pr.prUrgent { color: var(--tb-err); }
+.prHigh, .pr.prHigh { color: var(--tb-ink); }
+.due { white-space: nowrap; }
+.dueSoon { color: var(--tb-ink); }
+.dueLate { color: var(--tb-late); }
+.metaTag { white-space: nowrap; }
+/* a done card's check: the base Status Icon (done), in the board's quiet grey instead of ink */
+.card .okCheck[data-status] { color: var(--tb-muted); flex-shrink: 0; }
+.fraction { margin-left: auto; display: inline-flex; align-items: baseline; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--tb-font); color: var(--tb-ink2); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.tickWrap { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.tick { display: inline-block; }
+.metaEnd { margin-left: auto; display: inline-flex; align-items: center; flex-shrink: 0; }
+.metaEnd .nobody { width: 22px; height: 22px; }
+
+/* the title is the hero */
+.title { margin: 0; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--tb-font); letter-spacing: -.28px; color: var(--tb-ink); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+.desc {
+  margin: calc(var(--orvain-global-spacing-1) * -1px) 0 0; font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--tb-font); color: var(--tb-muted);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.why { margin: calc(var(--orvain-global-spacing-0-5) * -1px) 0 0; font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--tb-font); color: var(--tb-muted); }
+.blk { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); color: var(--tb-ink); white-space: nowrap; vertical-align: -2px; margin-right: calc(var(--orvain-global-spacing-1-5) * 1px); }
+
+/* footer: text tags left, counts and faces right, no divider */
+.foot { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); min-height: 26px; }
+.footEnd { margin-left: auto; display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); flex-shrink: 0; }
+.tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1) * 1px); min-width: 0; font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--tb-font); color: var(--tb-ink2); }
+.counts { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); flex-shrink: 0; }
+.ct { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--tb-font); color: var(--tb-muted); font-variant-numeric: tabular-nums; }
+
+/* progress: a slim segmented line flush with the bottom edge */
+.edge { height: 3px; display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.edge i { flex: 1 1 0; background: var(--tb-seg-off); }
+.edge i[data-on] { background: var(--tb-edge, var(--tb-ink)); transform-origin: left center; }
+
+
+/* blocked: a hatched left edge and the reason */
+.card:where([data-blocked]) .body { padding-left: calc(var(--orvain-global-spacing-5) * 1px); }
+
+/* done quiets down: muted title, a check, no progress */
+.card:where([data-quiet]) .title { color: var(--tb-muted); font-weight: var(--orvain-typography-font-weight-medium); }
+.card:where([data-quiet]) .faces { opacity: .8; }
+.card:where([data-quiet]) .meta { flex-wrap: nowrap; }
+.card:where([data-quiet]) .due { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* a menu's wrapper inside the card's quick actions */
+.quickSlot { display: contents; }
+
+
+/* ── the draft: a card you type into ───────────────────────────────────── */
+.draft .body { gap: calc(var(--orvain-global-spacing-2) * 1px); padding-bottom: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.board .draftTitle { --bta-lh: 20px; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--tb-font); letter-spacing: -.28px; color: var(--tb-ink); --bta-placeholder: var(--tb-muted); }
+.pickers { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-px) * 1px); margin: 0 0 0 calc(var(--orvain-global-spacing-1-5) * -1px); min-height: 24px; }
+.pickers .dot { margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px); }
+.picker { font-variant-numeric: tabular-nums; }
+.pickerTight { padding: 0 calc(var(--orvain-global-spacing-1) * 1px); }
+.picker .bars { width: 13px; height: 13px; }
+.picker .nobody { width: 18px; height: 18px; }
+.draftActions { display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.draftTip { margin-right: auto; display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--tb-font); color: var(--tb-muted); white-space: nowrap; opacity: 0; transition: opacity var(--orvain-motion-duration-base); }
+.draftHas .draftTip { opacity: 1; }
+/* KbdKey size="xs" draws the keys, at their own content height (no 20px box, no hairline); this keeps the board's chip. */
+.key { --kbd-height: auto; border: 0; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--tb-font); letter-spacing: .3px; border-radius: calc(var(--orvain-border-radius-tag) * 1px); background: var(--tb-surface); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-border); color: var(--tb-ink2); }
+.draftTip .key { padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px); }
+.addButton span { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-none); opacity: .8; }
+@container (max-width: 250px) { .draftTip { display: none; } }
+
+/* menus (Popover + DropdownMenuItem) */
+.menu { list-style: none; margin: 0; padding: calc(var(--orvain-global-spacing-1) * 1px); min-width: 210px; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.menuHeading { padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px); font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); letter-spacing: .7px; text-transform: uppercase; color: var(--tb-muted); }
+.menuSeparator { height: 1px; background: var(--tb-line); margin: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+.menuCount { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-muted); font-variant-numeric: tabular-nums; }
+
+/* the keyboard move hint */
+.hintWrap { position: sticky; bottom: 16px; height: 0; display: flex; justify-content: center; z-index: calc(var(--orvain-z-index-raised) + 19); pointer-events: none; }
+.hint {
+  transform: translateY(calc(-100% - 4px)); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--tb-card-base); box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line), var(--tb-pop-sh); font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-ink2);
+  max-width: calc(100% - 16px); animation: tbHint var(--orvain-motion-duration-base) var(--tb-ease);
+}
+.hint span { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); white-space: nowrap; }
+.hint .key { padding: calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); background: var(--tb-chip); box-shadow: none; color: var(--tb-ink); }
+@keyframes tbHint { from { opacity: 0; transform: translateY(calc(-100% + 6px)); } }
+
+/* dragging: the ghost, the placeholder and the body cursor come from the shared Kanban Card and Column */
+.layer { font-family: var(--tb-font); color: var(--tb-ink); }
+
+/* ══ Task board (refined): a grey frame holds white cards ════════════════ */
+.frame { background: var(--tb-frame); border: calc(var(--orvain-border-width-hair) * 1px) solid var(--tb-line); border-radius: calc(var(--orvain-border-radius-2xl) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.heading { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
+.heading h3 { margin: 0; font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-md) * 1px)/var(--orvain-typography-line-height-normal) var(--tb-font); letter-spacing: -.35px; white-space: nowrap; }
+.sub { font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.team { --avatar-cutout: var(--tb-frame); }
+.filterBar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); background: var(--tb-card-base); border-radius: calc(var(--orvain-border-radius-xl) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line); padding: calc(var(--orvain-global-spacing-1) * 1px); margin-bottom: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.filterButton {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: .8px; text-transform: uppercase;
+}
+.filterOn { color: var(--tb-ink); }
+.filterChevron { transition: transform var(--orvain-motion-duration-base) var(--tb-ease); }
+.filterButton[aria-expanded='true'] .filterChevron { transform: rotate(180deg); }
+/* The filter count is the base Badge; the block keeps the pop and resets the button's caps. */
+.filterCount { letter-spacing: 0; text-transform: none; animation: tbBump var(--orvain-motion-duration-slow) var(--tb-spring); }
+.vsep { --divider-color: var(--tb-line); align-self: center; height: calc(var(--orvain-global-spacing-4) * 1px); flex-shrink: 0; margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px); }
+.clear {
+  margin-left: auto;
+}
+
+/* label-on-active segmented: the column switch on a phone */
+/* The column switch on a phone is the base Segmented Control (label only on the chosen column). */
+.switcher { margin: 0 0 calc(var(--orvain-global-spacing-1-5) * 1px); }
+/* hidden off a phone; two classes so the base control's own display never wins */
+.board .switcher { display: none; --gtb-track: var(--tb-wash-2); --gtb-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --gtb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.cols { display: grid; grid-template-columns: repeat(var(--tb-cols, 4), minmax(0, 1fr)); }
+.refined .cols { gap: calc(var(--orvain-global-spacing-1) * 1px); }
+/* the columns are the shared Kanban Column (plain, outlined in the pipeline, divided on the ink board) */
+.colHead { --kanban-column-head-height: 30px; }
+@container tb (max-width: 879px) {
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--orvain-global-spacing-2) * 1px); }
+}
+@container tb (max-width: 519px) {
+  .refined .switcher { display: flex; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .refined .col:not(.colOn), .pipeline .col:not(.colOn) { display: none; }
+  .refined .col { --kanban-column-pad: calc(var(--orvain-global-spacing-0-5) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); }
+  .refined .sub, .refined .team { display: none; }
+  .filterButton { padding: 0 calc(var(--orvain-global-spacing-2) * 1px); gap: calc(var(--orvain-global-spacing-1-5) * 1px); letter-spacing: .6px; }
+  .filterIcon { display: none; }
+  .frame { padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+}
+
+/* ══ Sprint pipeline: the board shows its own shape ══════════════════════ */
+.pipeline .surface { background: var(--tb-card-base); border-radius: calc(var(--orvain-border-radius-2xl) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line), var(--tb-rest); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.plHead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); padding: 0 calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.plHead h3 { margin: 0; font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-ratio140) var(--tb-font); letter-spacing: -.55px; }
+.plSub { margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-muted); font-variant-numeric: tabular-nums; }
+.plSub b { color: var(--tb-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.plFilters { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); flex-wrap: wrap; }
+.people { display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); flex-wrap: wrap; }
+.personButton { transition: box-shadow var(--orvain-motion-duration-base); }
+.personButton .face { transition: opacity var(--orvain-motion-duration-base), filter var(--orvain-motion-duration-base); }
+.personButton:hover { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line-h); }
+.personButton[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--tb-ink); }
+.peopleSome .personButton[aria-pressed='false'] .face { opacity: .4; filter: grayscale(1); }
+/* the pipeline meter: the base Segmented Progress (labelled), in the board's type and colours through its hooks */
+.meter { margin: 0 0 calc(var(--orvain-global-spacing-3-5) * 1px); }
+.board .meter {
+  --sp-seg-height: calc(var(--orvain-global-spacing-2-5) * 1px); --sp-col-gap: calc(var(--orvain-global-spacing-1) * 1px); --sp-col-min: 84px;
+  --sp-col-pad: calc(var(--orvain-global-spacing-1-5) * 1px); --sp-col-radius: calc(var(--orvain-border-radius-lg) * 1px); --sp-col-hover: var(--tb-wash); --sp-label-on: var(--tb-ink2);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font);
+}
+.meterName { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.meterCount { margin-left: auto; font-weight: var(--orvain-typography-font-weight-bold); font-variant-numeric: tabular-nums; color: var(--tb-ink); white-space: nowrap; }
+.limit { color: var(--tb-muted); }
+[data-tb-over='true'] .meterCount { color: var(--tb-warn-ink); }
+.meter .flash > :first-child { animation: tbMeter var(--orvain-motion-duration-slowest) var(--tb-ease); }
+@keyframes tbMeter { 30% { transform: scaleY(1.6); } }
+.pipeline .cols { gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.pipeline .col { --kanban-column-pad: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.pipeline .colFlash { animation: tbColFlash var(--orvain-motion-duration-slowest) var(--tb-ease); }
+@keyframes tbColFlash { 30% { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary); } }
+.pipeline .colHead { --kanban-column-head-height: 32px; }
+.overLimit .colHead .count { background: var(--tb-warn-wash); color: var(--tb-warn-ink); box-shadow: none; }
+.overLimit .colHead .count .limit { color: inherit; }
+.limitLine { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin: calc(var(--orvain-global-spacing-1) * -1px) 0 0; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-warn-ink); }
+.limitLine i { width: 6px; height: 6px; border-radius: 50%; background: var(--tb-warn); }
+.pipeline .body { gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+.pipeline .title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-snug); }
+.mid { display: flex; gap: calc(var(--orvain-global-spacing-2-5) * 1px); align-items: flex-start; }
+.mid .title { flex: 1 1 auto; min-width: 0; }
+.thumbImg { width: 40px; height: 40px; border-radius: calc(var(--orvain-border-radius-md) * 1px); object-fit: cover; flex-shrink: 0; pointer-events: none; box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line); margin-top: calc(var(--orvain-global-spacing-px) * 1px); }
+.pipeline .footEnd { gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.pipeline .foot .nobody { width: 22px; height: 22px; }
+.pipeline [data-tb-list][data-status='todo'] .edge { --tb-edge: var(--tb-ink2); }
+.pipeline [data-tb-list][data-status='doing'] .edge { --tb-edge: var(--tb-ink); }
+.pipeline [data-tb-list][data-status='review'] .edge { --tb-edge: var(--tb-m-review); }
+.pipeline .card:where([data-blocked]) .body { padding-left: calc(var(--orvain-global-spacing-4) * 1px); }
+@container tb (max-width: 519px) {
+  .pipeline .surface { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+  .plHead { padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+  .plHead h3 { font-size: calc(var(--orvain-typography-font-size-lg) * 1px); line-height: var(--orvain-typography-line-height-ratio130); }
+  .board .meter {
+    --sp-col-gap: calc(var(--orvain-global-spacing-0-5) * 1px); --sp-col-min: 54px; --sp-col-pad: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+    --sp-col-on-bg: var(--tb-card-base); --sp-col-on-ring: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line);
+    padding: calc(var(--orvain-global-spacing-0-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-softer); margin-bottom: calc(var(--orvain-global-spacing-2-5) * 1px);
+  }
+  .meter .meterName { display: none; }
+  .meter [data-tb-colsel] > :last-child { justify-content: center; }
+  .meter .meterCount { margin-left: 0; }
+}
+
+/* ══ Task board, ink: one quiet white board, cards turn to ink ═══════════ */
+.ink .surface { background: var(--tb-card-base); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.ikHead { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: 0 calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--tb-line); }
+.ikTitle { display: flex; align-items: baseline; gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-width: 0; }
+.ikTitle h3 { margin: 0; font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-ratio130) var(--tb-font); letter-spacing: -.45px; white-space: nowrap; }
+.ikCount { font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.field { flex: 0 1 220px; width: auto; min-width: 0; } /* the filter: Input 36 pill; this only sizes it in the header row */
+.ink .col { --kanban-column-gap: calc(var(--orvain-global-spacing-2-5) * 1px); --kanban-column-pad: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.ikHeadCol { --kanban-column-head-pad: 0 0 0 calc(var(--orvain-global-spacing-1) * 1px); }
+.ikN { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ikN.bump { display: inline-block; }
+/* The folded column header on a phone is the shared Disclosure Row; it only shows there. */
+.fold { display: none; margin-inline-start: calc(var(--orvain-global-spacing-1) * -1px); --disclosure-row-pad-inline: calc(var(--orvain-global-spacing-1-5) * 1px); }
+/* cards: the Kanban Card's tinted surface (grey fill on the white board) */
+.ink .body { gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.ink .title { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-ratio130); letter-spacing: -.35px; }
+.ink .card:where([data-quiet]) .title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); }
+.ink .foot { gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.ink .foot .nobody { width: 22px; height: 22px; }
+.ring { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-ink2); font-variant-numeric: tabular-nums; }
+.ring svg { width: 15px; height: 15px; transform: rotate(-90deg); --progress-ring-track: var(--tb-seg-off); --progress-ring-value: var(--tb-ink); --progress-ring-complete: var(--progress-ring-value); --progress-ring-transition: stroke-dashoffset var(--orvain-motion-duration-slower) var(--tb-ease); /* the shared ProgressRing */ }
+.ringNum { display: inline-flex; }
+.board.ink { --kanban-card-actions-bg: var(--tb-inv); --kanban-card-actions-shadow: none; --kanban-card-grip-color: var(--tb-inv-muted); }
+/* the keyboard-lifted card inverts to ink */
+.board.ink .card[data-lifted] {
+  --kanban-card-fill: var(--tb-inv); --kanban-card-hatch: var(--tb-inv-muted); --tb-ink: var(--tb-inv-ink); --tb-ink2: var(--tb-inv-ink); --tb-muted: var(--tb-inv-muted);
+  --tb-faint: var(--tb-inv-muted); --tb-line: var(--tb-inv-line); --tb-seg-off: var(--tb-inv-line); --tb-chip: var(--tb-inv-line);
+  --tb-late: var(--tb-inv-err); --tb-err: var(--tb-inv-err);
+  background: var(--tb-inv); color: var(--tb-inv-ink); box-shadow: var(--tb-lift); transform: none;
+}
+.ink .slot {
+  height: 48px; display: flex; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font); color: var(--tb-muted);
+  animation: tbSlot var(--orvain-motion-duration-base) var(--tb-ease); overflow: hidden; white-space: nowrap;
+}
+.ink .slot svg { width: 14px; height: 14px; flex-shrink: 0; }
+@keyframes tbSlot { from { height: 0; opacity: 0; } }
+/* the ink drag pill */
+.pillGhost {
+  position: fixed; left: 0; top: 0; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--tb-card-base); box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tb-line); overflow: hidden; will-change: transform;
+  transition: width var(--orvain-motion-duration-slow) var(--tb-ease), height var(--orvain-motion-duration-slow) var(--tb-ease), border-radius var(--orvain-motion-duration-slow) var(--tb-ease), background-color var(--orvain-motion-duration-base), box-shadow var(--orvain-motion-duration-slow);
+}
+.pillCard { position: absolute; left: 0; top: 0; transition: opacity var(--orvain-motion-duration-fast); pointer-events: none; }
+.pillCard .card { box-shadow: none; }
+.pillLabel {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: 0 calc(var(--orvain-global-spacing-4) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); color: var(--tb-inv-ink); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--tb-font);
+  white-space: nowrap; opacity: 0; transition: opacity var(--orvain-motion-duration-base) .1s;
+}
+.pillLabel svg { width: 16px; height: 16px; opacity: .6; flex-shrink: 0; }
+.pillId { color: var(--tb-inv-muted); font-variant-numeric: tabular-nums; }
+.pillLabel b { font-weight: var(--orvain-typography-font-weight-semi-bold); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pillOn { width: 260px !important; height: 42px !important; border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--tb-inv); box-shadow: var(--tb-pop-sh); }
+.pillOn .pillCard { opacity: 0; }
+.pillOn .pillLabel { opacity: 1; }
+.ink .hint { background: var(--tb-inv); color: var(--tb-inv-muted); box-shadow: var(--tb-pop-sh); }
+.ink .hint .key { background: var(--tb-inv-line); color: var(--tb-inv-ink); }
+@container tb (max-width: 879px) {
+  .ink .col:nth-child(3) { border-left: 0; }
+  .ink .col:nth-child(n + 3) { border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--tb-line); }
+}
+@container tb (max-width: 519px) {
+  .ink .surface { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+  .ikHead { padding: 0 calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .ikHead .field { flex: 1 1 100%; order: 3; }
+  .ink .col { border-left: 0 !important; border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--tb-line); --kanban-column-pad: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); --kanban-column-gap: calc(var(--orvain-global-spacing-2) * 1px); }
+  .ink .col:first-child { border-top: 0; }
+  .ikHeadCol h4, .ikHeadCol > .ikN { display: none; }
+  .fold { display: inline-flex; }
+  .ikHeadCol { --kanban-column-head-height: 0px; --kanban-column-head-pad: 0; }
+  .folded .list, .folded .addRow, .folded .draft, .folded .ikHeadCol [data-tb-add] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board *, .board *::before, .board *::after, .layer * {
+    transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important;
+  }
+}

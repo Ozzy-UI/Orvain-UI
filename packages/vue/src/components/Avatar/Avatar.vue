@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots, type ImgHTMLAttributes } from 'vue';
+import { computed } from 'vue';
 import { clsx } from 'clsx';
 import styles from '@orvain/styles/components/Avatar/Avatar.module.css';
 import { avatarPersonas, getPersonaAsset, type PersonaId } from './personas';
@@ -7,8 +7,10 @@ import AvatarStatusBadge from '../AvatarStatusBadge/AvatarStatusBadge.vue';
 import { STATUS_LABEL } from '../AvatarStatusBadge/statusLabels';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 
-/** Figma "Avatar [1.0]" Size property, in px. */
-export type AvatarSize = 24 | 32 | 40 | 48 | 56 | 64 | 72 | 80 | 100;
+/** Figma "Avatar [1.0]" Size property, in px. Code only: `16` (a face inside a line of
+ *  text or a small pill: one initial, no badge, no presence dot), `28` and `36` (a row
+ *  face beside 36px icon tiles). */
+export type AvatarSize = 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 56 | 64 | 72 | 80 | 100;
 
 /**
  * Mirrors Figma's six "style?" booleans on the Avatar [1.0] component:
@@ -19,6 +21,12 @@ export type AvatarSize = 24 | 32 | 40 | 48 | 56 | 64 | 72 | 80 | 100;
  * - `text`          → initials (persona text colour) over the persona-coloured disc
  * - `icon`          → light person silhouette over the persona-coloured disc
  *
+ * Code only: `soft` → a quiet face for dense lists and menus: no outer ring, the
+ * disc in a soft tint (`--avatar-bg`), an 8% hairline and small secondary-ink
+ * initials; the photo takes the same disc when `src` is set.
+ *
+ * Legacy `mark` draws icon content on a filled disc. For AI, use AiMark.
+ *
  * Without a `persona` the disc uses Figma's neutral palette (#fcfcfc / #2a2a2a).
  */
 export type AvatarVariant =
@@ -27,32 +35,39 @@ export type AvatarVariant =
   | 'memoji'
   | 'illustration'
   | 'text'
-  | 'icon';
+  | 'icon'
+  | 'soft'
+  /** @deprecated for AI, use AiMark. */
+  | 'mark';
 
-/** Extra `<img>` attributes; `src` / `alt` come from the Avatar props. */
-type AvatarImgProps = Omit<ImgHTMLAttributes, 'src' | 'alt'>;
+/** Presence drawn as a dot cut out of the surface behind (`--avatar-cutout`): the one
+ *  presence dot of the library (AvatarButton and the deprecated PresenceIndicator draw it too). */
+export type AvatarPresence = 'online' | 'away' | 'busy' | 'offline';
+
+/** Code only: a coloured disc for the initials (and the disc under a photo): the
+ *  semantic tint with its own ink. `brand` blue, `violet`, `success` green,
+ *  `warning` amber. For the `text` and `soft` faces; a `persona` colour wins. */
+export type AvatarTone = 'brand' | 'violet' | 'success' | 'warning';
 
 export interface AvatarProps {
+  /** Avatar style.
+   * @deprecated Only `variant="mark"`: for AI, use AiMark. */
   variant?: AvatarVariant;
   /** Figma Size property in px. Default `40`. Sets text size, inner ring and badge frames. */
   size?: AvatarSize;
-  /** Dims the avatar (opacity 0.4) and sets `aria-disabled`. Not a Figma state. */
-  disabled?: boolean;
   /** Image source for image / imageWithBg / memoji / illustration variants. */
   src?: string;
   /** Alt text for the image — falls back to `name` then `aria-label`. */
   alt?: string;
   /** Full name used to derive initials when `variant="text"` and `initials` is unset. */
   name?: string;
-  /** Override the auto-derived initials (max 2 characters used by Figma). */
+  /** Override the auto-derived initials (max 2 characters used by Figma; the 16 face shows the first one). */
   initials?: string;
   /** Named persona from the built-in persona set. When set, auto-populates src, name, initials, alt
    *  and the Figma persona colours (disc, initials, icon, verified badge). Explicit props override. */
   persona?: PersonaId;
-  /** Forwarded to the underlying `<img>` for image-bearing variants. */
-  imgProps?: AvatarImgProps;
-  /** Convenience: renders a `<AvatarStatusBadge type="badge">` (verified checkmark) in the
-   *  top-right slot. Ignored when the `topStatusIcon` slot is filled. Optional — omit for no badge. */
+  /** Renders a `<AvatarStatusBadge type="badge">` (verified checkmark) in the
+   *  top-right badge frame. Optional — omit for no badge. */
   showVerifiedBadge?: boolean;
   /** Overrides the verified badge's fill (Figma "Brand/Surface/Default") — e.g. set to
    *  the avatar's own background color instead of the default brand blue. Only applies
@@ -62,9 +77,17 @@ export interface AvatarProps {
   /** Overrides the verified badge's check colour (default white, or the persona's check
    *  colour when `persona` is set) — e.g. #070707 on a light `verifiedBadgeColor`. */
   verifiedBadgeCheckColor?: string;
-  /** Convenience: renders a `<AvatarStatusBadge type="online">` (green dot) in the
-   *  bottom-right slot. Ignored when the `bottomStatusIcon` slot is filled. Optional — omit for no badge. */
+  /** @deprecated Use `presence="online"`. Kept as a wrapper: it draws the same
+   *  presence dot, so every online dot in the library is one dot, one green. */
   showOnlineStatus?: boolean;
+  /** A presence dot at the bottom right, cut out of the surface the face sits on
+   *  (`--avatar-cutout`, white by default): `online` green, `away` amber, `busy` red,
+   *  `offline` grey. Sized for the soft face (none at 20). Announced with the name. */
+  presence?: AvatarPresence;
+  /** Code only: tints the disc and its initials. See `AvatarTone`. */
+  tone?: AvatarTone;
+  /** Code only: the face takes the size of the box it sits in (a big upload stage, a ring drawn around it). `size` still picks the ring and badge scale. */
+  fill?: boolean;
 }
 
 const props = withDefaults(defineProps<AvatarProps>(), {
@@ -73,28 +96,9 @@ const props = withDefaults(defineProps<AvatarProps>(), {
 });
 const { ariaLabel } = useAriaLabel();
 
-const slots = useSlots();
-
-/** Spoken name of a badge passed through the `topStatusIcon` / `bottomStatusIcon` slot:
- *  the badge's own `aria-label`, else its type's default label ("Online", "Verified" …). */
-function slotStatusName(name: 'topStatusIcon' | 'bottomStatusIcon'): string | undefined {
-  const nodes = slots[name]?.() ?? [];
-  for (const node of nodes) {
-    const p = (node as { props?: Record<string, unknown> | null }).props;
-    if (!p) continue;
-    const label = (p['aria-label'] ?? p['aria-label'] ?? (typeof p.type === 'string' ? STATUS_LABEL[p.type] : undefined)) as string | undefined;
-    if (label) return label.toLowerCase();
-  }
-  return undefined;
-}
-
 defineSlots<{
-  /** Custom icon SVG for `variant="icon"` (defaults to a person silhouette). */
+  /** Custom icon SVG for `variant="icon"` (defaults to a person silhouette), or the mark drawn on the disc for `variant="mark"`. */
   icon?(): unknown;
-  /** Status badge rendered at the top-right slot (Figma badge frame for the current size). */
-  topStatusIcon?(): unknown;
-  /** Status badge rendered at the bottom-right slot (Figma badge frame for the current size). */
-  bottomStatusIcon?(): unknown;
 }>();
 
 function deriveInitials(name?: string, override?: string): string {
@@ -120,16 +124,21 @@ const resolvedName = computed(() => props.name ?? personaData.value?.name);
 const resolvedInitials = computed(() => props.initials ?? personaData.value?.initials);
 const resolvedAlt = computed(() => props.alt ?? resolvedName.value);
 
-const initialsText = computed(() => deriveInitials(resolvedName.value, resolvedInitials.value));
+// Two letters cannot be read on the 16 face: it shows the first one.
+const initialsText = computed(() => {
+  const both = deriveInitials(resolvedName.value, resolvedInitials.value);
+  return props.size === 16 ? both.slice(0, 1) : both;
+});
 const fallbackAlt  = computed(() => resolvedAlt.value ?? ariaLabel.value ?? '');
+// `showOnlineStatus` is the old name of `presence="online"`: one dot for both.
+const dot = computed<AvatarPresence | undefined>(() => props.presence ?? (props.showOnlineStatus ? 'online' : undefined));
 // Append the status words for the built-in badges so online/verified state
 // is announced, not just visible. aria-hidden on the badges themselves
 // means this is the only place it's exposed.
 const accessibleName = computed(() => {
-  // Badges passed as slot elements are named from their own label.
   const status = [
-    props.showOnlineStatus ? 'online' : slotStatusName('bottomStatusIcon'),
-    props.showVerifiedBadge ? 'verified' : slotStatusName('topStatusIcon'),
+    dot.value ? STATUS_LABEL[dot.value]!.toLowerCase() : undefined,
+    props.showVerifiedBadge ? 'verified' : undefined,
   ].filter(Boolean) as string[];
   return ariaLabel.value ?? ([resolvedName.value ?? resolvedAlt.value, ...status].filter(Boolean).join(', ') || undefined);
 });
@@ -153,7 +162,7 @@ const rootStyle = computed(() => {
 
 const badgeColor = computed(() => props.verifiedBadgeColor ?? personaData.value?.verifiedBadgeColor);
 const checkColor = computed(
-  () => props.verifiedBadgeCheckColor ?? personaData.value?.verifiedCheckColor ?? '#ffffff',
+  () => props.verifiedBadgeCheckColor ?? personaData.value?.verifiedCheckColor ?? 'var(--orvain-color-brand-content-on-solid)',
 );
 
 const needsDisc = computed(() =>
@@ -161,13 +170,16 @@ const needsDisc = computed(() =>
   props.variant === 'memoji' ||
   props.variant === 'illustration' ||
   props.variant === 'text' ||
-  props.variant === 'icon',
+  props.variant === 'icon' ||
+  props.variant === 'soft' ||
+  props.variant === 'mark',
 );
 const needsImage = computed(() =>
   props.variant === 'image' ||
   props.variant === 'imageWithBg' ||
   props.variant === 'memoji' ||
-  props.variant === 'illustration',
+  props.variant === 'illustration' ||
+  props.variant === 'soft',
 );
 </script>
 
@@ -177,22 +189,22 @@ const needsImage = computed(() =>
     :style="rootStyle"
     :data-variant="variant"
     :data-size="size"
+    :data-tone="tone"
+    :data-fill="fill || undefined"
     :role="role"
     :aria-label="role ? accessibleName : undefined"
-    :aria-disabled="disabled || undefined"
   >
     <span v-if="needsDisc" :class="styles.disc" aria-hidden="true">
       <img
         v-if="needsImage && resolvedSrc"
-        v-bind="imgProps ?? {}"
         :class="styles.image"
         :src="resolvedSrc"
         :alt="fallbackAlt"
-        :draggable="imgProps?.draggable ?? false"
+        :draggable="false"
       />
-      <span v-if="variant === 'text' && initialsText" :class="styles.text">
-        {{ initialsText }}
-      </span>
+      <!-- Drawn by CSS from data-initials: the disc is a picture, so its letters are not page text. -->
+      <span v-if="(variant === 'text' || (variant === 'soft' && !resolvedSrc)) && initialsText" :class="styles.text" :data-initials="initialsText"></span>
+      <span v-if="variant === 'mark' && $slots.icon" :class="styles.icon"><slot name="icon" /></span>
       <span v-if="variant === 'icon'" :class="styles.icon">
         <slot name="icon">
           <!-- Figma "Icon Style": head Ø40% at (30%, 20%) with 90% opacity,
@@ -214,45 +226,34 @@ const needsImage = computed(() =>
     <span v-else-if="variant === 'image'" :class="styles.imageOnly" aria-hidden="true">
       <img
         v-if="resolvedSrc"
-        v-bind="imgProps ?? {}"
         :class="styles.image"
         :src="resolvedSrc"
         :alt="fallbackAlt"
-        :draggable="imgProps?.draggable ?? false"
+        :draggable="false"
       />
     </span>
 
     <span
-      v-if="$slots.topStatusIcon || showVerifiedBadge"
+      v-if="showVerifiedBadge"
       :class="styles.statusTop"
       aria-hidden="true"
     >
-      <slot name="topStatusIcon">
-        <AvatarStatusBadge type="badge" :accent-color="badgeColor">
-          <!-- Figma "Icons/check" in the 32px badge frame, 0.8 stroke; swapped in so
-               the check colour can follow the persona. -->
-          <template #swapIcon>
-            <path
-              d="M12.5 16.6 L15.125 19 L19.5 13"
-              :stroke="checkColor"
-              stroke-width="0.8"
-              vector-effect="non-scaling-stroke"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </template>
-        </AvatarStatusBadge>
-      </slot>
+      <AvatarStatusBadge type="badge" :accent-color="badgeColor">
+        <!-- Figma "Icons/check" in the 32px badge frame, 0.8 stroke; swapped in so
+             the check colour can follow the persona. -->
+        <template #swapIcon>
+          <path
+            d="M12.5 16.6 L15.125 19 L19.5 13"
+            :stroke="checkColor"
+            stroke-width="0.8"
+            vector-effect="non-scaling-stroke"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+        </template>
+      </AvatarStatusBadge>
     </span>
-    <span
-      v-if="$slots.bottomStatusIcon || showOnlineStatus"
-      :class="styles.statusBottom"
-      aria-hidden="true"
-    >
-      <slot name="bottomStatusIcon">
-        <AvatarStatusBadge type="online" />
-      </slot>
-    </span>
+    <span v-if="dot" :class="styles.presence" :data-presence="dot" aria-hidden="true"></span>
   </span>
 </template>

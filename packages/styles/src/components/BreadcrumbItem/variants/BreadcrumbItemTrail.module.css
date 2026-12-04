@@ -1,0 +1,143 @@
+/* ============================================================
+   BreadcrumbItem — the trail look (`variant="trail"`), the look of the
+   breadcrumb blocks and the default look of Breadcrumbs.
+
+   One crumb: a 32px row (padding 0/8, radius 8), an optional lead (the 16px
+   house, an avatar, a file icon or a symbol) and a label of 14/500 with
+   -0.1px letter spacing in the muted ink. An ancestor is a link; hovering it
+   only tints (a wash and the ink colour, never an underline). The current page
+   is ink text of 14/600 and does not react to hover.
+
+   Labels cut with an ellipsis past 20ch (34ch for the current page); a trail
+   can tune both through --orvain-breadcrumb-label-max and
+   --orvain-breadcrumb-current-max. A `compact` crumb (the home crumb) keeps its
+   lead and hides its label while the trail is narrow (`data-narrow` on an
+   ancestor, which Breadcrumbs sets from its container width).
+   `shape="capsule"` is the glide look: radius 16, padding 0/12, no hover wash
+   (the trail's gliding highlight paints it).
+   Colour only through semantic tokens, so dark mode follows.
+   ============================================================ */
+
+.root {
+  box-sizing: border-box;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin: 0;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: none;
+  color: var(--orvain-color-content-muted-on-fill);
+  text-decoration: none;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/20px var(--orvain-typography-font-family-primary);
+  letter-spacing: -0.1px;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast);
+  white-space: nowrap;
+}
+
+.root:hover {
+  background: var(--orvain-color-overlay-light);
+  color: var(--orvain-color-content-primary);
+}
+
+.root:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--orvain-shadow-focus);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: var(--orvain-breadcrumb-label-max, 20ch);
+}
+
+/* the current page: ink text, not a link */
+.current {
+  color: var(--orvain-color-content-primary);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  cursor: default;
+}
+
+.current:hover {
+  background: none;
+}
+
+.current .label {
+  max-width: var(--orvain-breadcrumb-current-max, 34ch);
+}
+
+.lead {
+  display: block;
+  flex: none;
+}
+
+/* the home crumb keeps its house and drops the word on a narrow trail */
+[data-narrow] .compact .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ── capsule (the glide look) ── */
+.capsule {
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+.capsule:hover {
+  background: none;
+}
+
+/* ── the truncation tooltip: dark, delayed, above the crumb ── */
+.tipOn {
+  position: relative;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: var(--orvain-z-index-raised, 40);
+  width: max-content;
+  max-width: 320px;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--orvain-color-surface-inverse);
+  color: var(--orvain-color-content-inverted);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/17px var(--orvain-typography-font-family-primary);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  pointer-events: none;
+  animation: orvainBreadcrumbTipIn var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) both;
+}
+
+@keyframes orvainBreadcrumbTipIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+
+  .tip {
+    animation: none;
+  }
+}

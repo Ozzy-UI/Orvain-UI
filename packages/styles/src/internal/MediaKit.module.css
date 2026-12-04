@@ -1,0 +1,60 @@
+/* The media parts' shared look (ChapterScrubber, MediaControls, Waveform,
+ * Transcript, VoiceNote, Filmstrip and the media blocks): one palette, the
+ * frosted glass that sits on top of a picture, and the in-place text swap.
+ * Real media carries the colour; the chrome stays quiet. */
+
+/* The card palette, light and dark from the block palette. */
+.palette {
+  --md-ink: var(--orvain-color-content-primary);
+  --md-ink-2: var(--orvain-color-content-secondary);
+  --md-muted: var(--orvain-color-content-muted);
+  --md-faint: var(--orvain-color-content-disabled);
+  --md-surface: var(--orvain-color-surface-default);
+  --md-subtle: var(--orvain-color-surface-subtle);
+  --md-sunk: var(--orvain-color-surface-subtle);
+  --md-border: var(--orvain-color-border-muted);
+  --md-border-strong: var(--orvain-color-border-soft);
+  --md-inv: color-mix(in srgb, var(--orvain-color-surface-inverse) 92%, var(--orvain-color-content-inverted));
+  --md-inv-ink: var(--orvain-color-content-inverted);
+  --md-hair: 0 0 0 1px var(--md-border), 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent);
+  --md-ease: var(--orvain-motion-easing-standard);
+  /* On a picture: white glyphs on dark glass, in both themes. */
+  --md-on: var(--orvain-color-content-on-dark);
+  --md-glass: color-mix(in srgb, var(--orvain-agent-ink-surface) 48%, transparent);
+  --md-glass-edge: var(--orvain-color-overlay-white-soft);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+/* Frosted glass over media: controls, labels, chips. */
+.glass {
+  background: var(--md-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--md-glass-edge);
+  color: var(--md-on);
+}
+
+/* Text that changes in place: keyed spans settle in from 6px below. */
+.swap {
+  display: inline-block;
+  max-inline-size: 100%;
+  animation: md-swap var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
+}
+@keyframes md-swap {
+  from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset, 6px)); filter: blur(2px); }
+}
+
+/* Two glyphs in one place (play and pause, sound and mute): the one off fades and shrinks. */
+.pair { display: grid; place-items: center; }
+.pair > * { grid-area: 1 / 1; transition: opacity var(--orvain-motion-duration-exit) ease, transform var(--orvain-motion-duration-base) var(--md-ease); }
+.pair > [data-off] { opacity: 0; transform: scale(0.7); }
+
+/* A panel that opens in place: rows from 0fr to 1fr. Set data-open on it. */
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--orvain-motion-duration-slower) var(--md-ease); }
+.fold > * { min-block-size: 0; overflow: hidden; }
+.fold[data-open] { grid-template-rows: 1fr; }
+
+@media (prefers-reduced-motion: reduce) {
+  .swap { animation: none; }
+  .pair > *, .fold { transition: none; }
+}

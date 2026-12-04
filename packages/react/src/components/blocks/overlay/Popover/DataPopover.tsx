@@ -5,6 +5,8 @@ import type { ChartColor } from '@orvain/utils';
 import { PopoverDataRow } from '../../../PopoverDataRow';
 import { Popover, type PopoverProps } from './Popover';
 import { PopoverInfoFooter } from './popoverParts';
+import { enCommon } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/PopoverContent.module.css';
 
@@ -20,7 +22,7 @@ export interface DataPopoverItem {
   icon?: IconSource;
 }
 
-export interface DataPopoverProps extends Omit<PopoverProps, 'children' | 'title'> {
+export interface DataPopoverProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
   /** Title — Figma "Impressions" (H6). Names the dialog. */
   title: ReactNode;
   /** Line under the title — Figma "Tuesday 17 February 2026". */
@@ -55,7 +57,7 @@ export const DataPopover = forwardRef<HTMLDivElement, DataPopoverProps>(
       items,
       buttons = true,
       step,
-      dismissLabel = 'Close',
+      dismissLabel: dismissLabelProp,
       actionLabel,
       onAction,
       // Popover's defaults, spelled out so the wrapper documents them.
@@ -70,6 +72,8 @@ export const DataPopover = forwardRef<HTMLDivElement, DataPopoverProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon);
+    const dismissLabel = dismissLabelProp === undefined ? t('common.close') : dismissLabelProp;
     const uid = useId().replace(/:/g, '');
     const titleId = `ods-dp-title-${uid}`;
     const labelled = popoverProps['aria-label'] || popoverProps['aria-labelledby'];

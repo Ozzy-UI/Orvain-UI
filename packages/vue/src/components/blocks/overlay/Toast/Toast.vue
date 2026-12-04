@@ -2,6 +2,7 @@
 import { inject, type InjectionKey, type Ref } from 'vue';
 
 export type ToastIntent = 'info' | 'success' | 'warning' | 'error';
+export type ToastAppearance = 'default' | 'tint' | 'island';
 
 export interface ToastInput {
   title: string;
@@ -35,6 +36,18 @@ export interface ToastProps {
     | 'bottom-left'
     | 'top-center'
     | 'bottom-center';
+  /**
+   * `default`: the toast card. `tint`: every toast is a Premium Banner (Tint / Lighter,
+   * pill, label) in the toast's intent, with at most one action and a dismiss. `island`: one ink
+   * pill at a time (intent ring, words, at most one action, dismiss); a newer toast takes the pill
+   * over and its words blur in, so `max` does not apply.
+   */
+  appearance?: ToastAppearance;
+  /**
+   * Shows the toasts inside the provider's own box instead of the page corner: the provider wraps its
+   * children in a `position: relative` box and the viewport is placed absolutely within it at `position`.
+   */
+  contained?: boolean;
 }
 
 export const ToastContextKey: InjectionKey<ToastContextValue> = Symbol('OrvainToastContext');
@@ -57,23 +70,43 @@ interface TimerState {
 </script>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, provide, ref, useId } from 'vue';
+import { computed, h, nextTick, type FunctionalComponent, onBeforeUnmount, onMounted, provide, ref, useId } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../../../Icon/IconBase.vue';
-import { iconInbox } from '@orvain/icons';
+import { ALERT_CARD_GLYPHS } from '../../../Alert/glyphs';
 import styles from '@orvain/styles/components/blocks/overlay/Toast/Toast.module.css';
 import { playExit } from '../../../../internal/exitAnimation';
-import LinkButton from '../../../LinkButton/LinkButton.vue';
+import FlatButton from '../../../FlatButton/FlatButton.vue';
+import IconTile from '../../../IconTile/IconTile.vue';
+import ProgressBar from '../../../ProgressBar/ProgressBar.vue';
+import ProgressRing from '../../../ProgressRing/ProgressRing.vue';
+import PremiumBanner from '../PremiumBanner/PremiumBanner.vue';
 import CloseButton from '../../../../internal/CloseButton.vue';
 import { measureList, slideList } from '../../../../internal/slideList';
+import { enCommon } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 
-/* The text action takes the intent's Link Button colour. */
-const ACTION_INTENT = { info: 'brand', success: 'success', warning: 'warning', error: 'error' } as const;
+/* The status square of the card carries the intent's glyph (the same ones the Alert card draws). */
+const GLYPH = {
+  info: ALERT_CARD_GLYPHS['info-circle'],
+  success: ALERT_CARD_GLYPHS['check-circle-01'],
+  warning: ALERT_CARD_GLYPHS.warning,
+  error: ALERT_CARD_GLYPHS['warning-octagon'],
+} as const;
+
+const t = useMessages(enCommon);
 
 const props = withDefaults(defineProps<ToastProps>(), {
   max: 5,
   position: 'bottom-right',
+  appearance: 'default',
+  contained: false,
 });
+const island = computed(() => props.appearance === 'island');
+/** contained: the children and the viewport share the provider's own box; otherwise no wrapper is drawn. */
+const Box: FunctionalComponent<{ contained: boolean }> = (p, { slots }) =>
+  p.contained ? h('div', { class: styles.contained }, slots.default?.()) : slots.default?.();
+Box.props = ['contained'];
 
 defineSlots<{
   default?(): unknown;
@@ -101,7 +134,7 @@ function dismiss(id: string) {
   if (hadFocus) {
     nextTick(() => {
       const next = Array.from(
-        viewportRef.value?.querySelectorAll<HTMLElement>('output:not([data-leaving]) button[aria-label="Dismiss"]') ?? [],
+        viewportRef.value?.querySelectorAll<HTMLElement>('output:not([data-leaving]) button[data-toast-dismiss], output[data-appearance]:not([data-leaving]) button') ?? [],
       ).find((b) => b.closest('output')?.getAttribute('data-toast-id') !== id);
       (next ?? (opener?.isConnected ? opener : null))?.focus();
     });
@@ -125,10 +158,28 @@ function toast(input: ToastInput): string {
   const item: ToastItem = { id, intent: 'info', duration: defaultDuration, ...input };
   openers.set(id, document.activeElement as HTMLElement | null);
   const before = measureList(viewportRef.value, 'data-toast-id');
-  toasts.value = [...toasts.value.slice(Math.max(0, toasts.value.length - props.max + 1)), item];
+  // The island's pill stays put, so a pointer or focus on it carries over to the toast that takes it over.
+  let held = { hovered: false, focused: false };
+  if (island.value) {
+    // The island holds one toast: the newest takes the pill over, and the replaced one's clock stops with it.
+    timerStates.forEach((s) => {
+      if (s.timerId) clearTimeout(s.timerId);
+      held = { hovered: held.hovered || s.hovered, focused: held.focused || s.focused };
+    });
+    timerStates.clear();
+    openers.forEach((_, key) => { if (key !== id) openers.delete(key); });
+    toasts.value = [item];
+  } else {
+    toasts.value = [...toasts.value.slice(Math.max(0, toasts.value.length - props.max + 1)), item];
+  }
   // The others make room for the new toast.
   nextTick(() => slideList(viewportRef.value, 'data-toast-id', before));
   startTimer(item);
+  const state = timerStates.get(id);
+  if (state && (held.hovered || held.focused)) {
+    Object.assign(state, held);
+    pauseTimer(id);
+  }
   return id;
 }
 
@@ -215,41 +266,73 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <Box :contained="contained">
   <slot />
-  <div ref="viewportRef" :class="clsx(styles.viewport, styles[`pos-${position}`])" role="region" aria-label="Notifications">
+  <div ref="viewportRef" :class="clsx(styles.viewport, styles[`pos-${position}`], island && styles.islands)" role="region" :aria-label="t('common.notifications')">
     <TransitionGroup :css="false" @leave="onLeave">
+      <!-- The island keeps one pill: a newer toast takes it over (its words change in place). -->
       <output
-        v-for="t in toasts"
-        :key="t.id"
-        :data-toast-id="t.id"
-        :class="clsx(styles.toast, styles[`intent-${t.intent ?? 'info'}`])"
-        :role="t.intent === 'error' ? 'alert' : undefined"
-        :aria-labelledby="titleId(t.id)"
-        @focusin="handleFocus(t.id)"
-        @focusout="handleBlur(t.id)"
+        v-for="item in toasts"
+        :key="island ? 'island' : item.id"
+        :data-toast-id="item.id"
+        :data-appearance="appearance === 'tint' || island ? appearance : undefined"
+        :data-timed="appearance !== 'tint' && item.duration != null ? '' : undefined"
+        :class="clsx(styles.toast, appearance === 'tint' ? styles.tint : styles[`intent-${item.intent ?? 'info'}`], island && styles.island, appearance === 'default' && styles.card)"
+        :style="appearance !== 'tint' && item.duration != null ? { '--t-duration': `${item.duration}ms` } : undefined"
+        :role="item.intent === 'error' ? 'alert' : undefined"
+        :aria-labelledby="titleId(item.id)"
+        @focusin="handleFocus(item.id)"
+        @focusout="handleBlur(item.id)"
       >
-        <span :class="styles.icon">
-          <!-- Figma 4878:20555 draws no per-intent glyphs: Icons/inbox in the intent colour. -->
-          <IconBase :icon="iconInbox" :size="24" />
-        </span>
+        <template v-if="island">
+          <span :class="styles.islandRing" aria-hidden="true">
+            <!-- Keyed by toast: a new toast's ring starts full. -->
+            <ProgressRing :key="item.id" :value="1" :max="1" :size="28" :radius="11" />
+            <i />
+          </span>
+          <span :key="item.id" :class="styles.islandText">
+            <span :id="titleId(item.id)">{{ item.title }}</span>
+            <span v-if="item.description != null" :class="styles.islandDesc">{{ item.description }}</span>
+          </span>
+          <FlatButton v-if="item.action" variant="secondary" surface="ink" size="xs" pill :left-icon="false" :right-icon="false" :class="styles.islandAction" @click="handleAction(item)" @keydown.escape.prevent="dismiss(item.id)">{{ item.action.label }}</FlatButton>
+          <CloseButton :label="t('common.dismiss')" data-toast-dismiss="" shape="round" intent="inverseOnDark" :class="styles.islandClose" @click="dismiss(item.id)" @keydown.escape.prevent="dismiss(item.id)" />
+        </template>
+        <PremiumBanner
+          v-else-if="appearance === 'tint'"
+          appearance="tint"
+          shape="pill"
+          composition="label"
+          :intent="item.intent ?? 'info'"
+          :primary-action="item.action ? { label: item.action.label, onClick: () => handleAction(item) } : undefined"
+          @dismiss="dismiss(item.id)"
+          @keydown.escape.prevent="dismiss(item.id)"
+        >
+          <template #title><span :id="titleId(item.id)">{{ item.title }}</span></template>
+          <template v-if="item.description != null" #default>{{ item.description }}</template>
+        </PremiumBanner>
+        <template v-else>
+        <IconTile appearance="tone" :size="36" :class="styles.sq"><IconBase :icon="GLYPH[item.intent ?? 'info']" :size="18" :stroke-width="1.6" /></IconTile>
         <div :class="styles.body">
-          <div :id="titleId(t.id)" :class="styles.title">{{ t.title }}</div>
-          <div v-if="t.description != null" :class="styles.desc">{{ t.description }}</div>
-          <LinkButton
-            v-if="t.action"
-            :class="styles.action"
-            :intent="ACTION_INTENT[t.intent ?? 'info']"
-            default-underline
-            :left-icon="false"
-            :right-icon="false"
-            :label="t.action.label"
-            @click="handleAction(t)"
-            @keydown.escape.prevent="dismiss(t.id)"
-          />
+          <div :id="titleId(item.id)" :class="styles.title">{{ item.title }}</div>
+          <div v-if="item.description != null" :class="styles.desc">{{ item.description }}</div>
         </div>
+        <FlatButton
+          v-if="item.action"
+          variant="soft"
+          size="xs"
+          pill
+          :left-icon="false"
+          :right-icon="false"
+          :class="styles.btn"
+          @click="handleAction(item)"
+          @keydown.escape.prevent="dismiss(item.id)"
+        >{{ item.action.label }}</FlatButton>
         <!-- Escape on a toast's button (its only focusable parts) closes that toast. -->
-        <CloseButton label="Dismiss" pill @click="dismiss(t.id)" @keydown.escape.prevent="dismiss(t.id)" />
+        <CloseButton :label="t('common.dismiss')" data-toast-dismiss="" shape="round" @click="dismiss(item.id)" @keydown.escape.prevent="dismiss(item.id)" />
+        <ProgressBar v-if="item.duration != null" :class="styles.bar" size="2" :value="0" :duration="item.duration" aria-hidden="true" />
+        </template>
       </output>
     </TransitionGroup>
   </div>
+  </Box>
 </template>

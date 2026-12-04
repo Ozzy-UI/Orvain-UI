@@ -1,0 +1,48 @@
+/* ============================================================
+   Spotlight: the coach-mark layer a tour points with. It sits inside its
+   container (position: absolute, inset 0), never over the window: a hole that
+   takes the target's own shape and dims everything round it (the Modal
+   Overlay: overlay-heavy + a 5px blur), four blurred veils round the hole, and
+   a ring that pulses on a target that waits to be used. Whatever goes inside
+   (the tour card) fades in and out with the layer.
+   Hooks: --spotlight-dim, --spotlight-blur, --spotlight-z, --spotlight-ease,
+   --spotlight-move (the glide between targets), --spotlight-pulse (ring colour).
+   ============================================================ */
+
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: var(--spotlight-z, var(--orvain-z-index-raised));
+  pointer-events: none;
+}
+:where(.root) > * { opacity: 0; transition: opacity var(--orvain-motion-duration-slow) var(--spotlight-ease, var(--orvain-motion-easing-standard)); }
+:where(.root[data-open]) > * { opacity: 1; }
+/* (zero specificity: what rides on the layer, the tour card, keeps its own transitions) */
+.root[data-instant], .root[data-instant] * { transition: none !important; }
+
+.veil {
+  position: absolute;
+  -webkit-backdrop-filter: blur(var(--spotlight-blur, 5px));
+  backdrop-filter: blur(var(--spotlight-blur, 5px));
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-slow) var(--spotlight-ease, var(--orvain-motion-easing-standard)), left var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), top var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), width var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), height var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard)));
+}
+.root[data-open] .veil { pointer-events: auto; }
+.hole {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px var(--spotlight-dim, var(--orvain-color-overlay-heavy));
+  transition: opacity var(--orvain-motion-duration-slow) var(--spotlight-ease, var(--orvain-motion-easing-standard)), left var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), top var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), width var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), height var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), border-radius var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard)));
+}
+.pulse {
+  position: absolute;
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-slow), left var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), top var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), width var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), height var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard))), border-radius var(--spotlight-move, 0.5s var(--spotlight-ease, var(--orvain-motion-easing-standard)));
+}
+.pulse::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--spotlight-pulse, var(--orvain-color-content-on-dark)); opacity: 0; }
+.root[data-open][data-pulse] .pulse::after { animation: spotlightPulse var(--orvain-motion-shimmer-duration) var(--spotlight-ease, var(--orvain-motion-easing-standard)) infinite; }
+@keyframes spotlightPulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.18); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-open][data-pulse] .pulse::after { animation: none; opacity: 1; }
+}

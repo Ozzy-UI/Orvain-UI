@@ -7,29 +7,32 @@
    Variants (Figma):
      shadow   — false | true  (xs drop shadow on field)
      disabled — flat surface, no border, suppressed focus
-   Interaction states:
-     :hover        → Hover (light wash)
-     .active       → Active / Typing (JS-driven: pointer-focused, no ring)
-     .focusedRing  → Focused (JS-driven: keyboard-focused — ring)
+   Interaction states (one look at every size, the blocks' majority look,
+   owner call 2026-11-24 "one look, blocks snap to it"):
+     :hover        → the line darkens to 30% ink (the fill stays)
+     focus         → 30% ink line + 2px gap + 2px ring at 22% ink, for
+                     pointer and keyboard focus alike (.active / .focusedRing
+                     are the JS hooks for the same look)
+     read-only     → the line stays, a faint fill, secondary text
    Mirrors TextArea field/header/disabled treatment for consistency.
    ============================================================ */
 
 .root {
   --ti-field-bg:           var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
-  --ti-field-border:       var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  --ti-field-border:       var(--orvain-text-field-color-border); /* border.muted-strong, the blocks' field hairline */
   --ti-field-border-color: var(--ti-field-border);
-  --ti-field-radius:       16px;    /* TextField/Radius Default */
-  --ti-field-height:       60px;    /* TextField/FixedHeight-Field */
+  --ti-field-radius:       var(--orvain-text-field-size-60-radius);    /* TextField/Radius Default */
+  --ti-field-height:       var(--orvain-text-field-size-60-height);    /* TextField/FixedHeight-Field */
   --ti-field-shadow:       none;
   /* Figma strokes are inside and take no space; the CSS border does, so
      1px comes off the padding to keep content 19px (pill 23px) from the
      outer edge, like Figma. */
-  --ti-field-pad-left:     18px;    /* 19px content inset − 1px border */
-  --ti-field-pad-right:    12px;    /* 13px content inset − 1px border */
+  --ti-field-pad-left:     var(--orvain-text-field-size-60-inset-start);    /* 19px content inset − 1px border */
+  --ti-field-pad-right:    var(--orvain-text-field-size-60-inset-end);    /* 13px content inset − 1px border */
 
   --ti-text-primary:   var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
   --ti-text-secondary: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
-  --ti-text-muted:     var(--orvain-color-content-subtle); /* Neutrals/Content/Muted (placeholder) */
+  --ti-text-muted:     var(--orvain-text-field-color-placeholder); /* content.muted-on-fill: placeholder + leading glyph */
   --ti-text-disabled:  var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
   --ti-error:          var(--orvain-color-error-border-focused); /* Error/Content/Default */
   --ti-success:        var(--orvain-color-success-border-focused); /* Success/Content/Default */
@@ -37,81 +40,17 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 4px; /* TextField/Space Between Containers */
+  gap: var(--orvain-text-field-space-stack); /* TextField/Space Between Containers */
   width: 100%;
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
 }
 
-/* ── Header ───────────────────────────────────────────────── */
+/* ── Header — <FieldLabel> ───────────────────────────────────
+   The label sits 6px above the field (8px below a hint line), as the
+   blocks draw it: the root's 4px gap plus 2px. */
 
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px; /* TextField/Content Spacing-Header */
-  line-height: 1.4;
-}
-
-.headerRow {
-  display: flex;
-  align-items: center;
-  gap: 4px; /* --xxs */
-}
-
-.title {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px; /* --xxs — title ↔ (Optional), which lives inside the label */
-  margin: 0;
-  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;         /* Label/Medium Medium */
-  line-height: 1.4;
-  letter-spacing: -0.21px;
-  color: var(--ti-text-primary);
-  white-space: nowrap;
-}
-
-.required {
-  margin: 0;
-  font-size: 14px;          /* TypeScale/Label-md-Bold/Size */
-  font-weight: 700;         /* Label/Medium SemiBold */
-  line-height: 1.4;
-  letter-spacing: -0.21px;
-  color: var(--ti-error);
-  white-space: nowrap;
-}
-
-.optional {
-  margin: 0;
-  font-size: 14px;          /* TypeScale/Label-md-Regular/Size */
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: -0.154px;
-  color: var(--ti-text-secondary);
-  white-space: nowrap;
-}
-
-.headerInfo {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 16px;  /* Header info icon */
-  height: 16px;
-  color: var(--ti-text-disabled); /* Figma #CBCBCB */
-}
-
-/* Figma "Field Header Label [1.0]" Fancy Button = Yes (4992:29626): the info-circle
-   uses Neutrals/Content/Primary, in every state (Disabled included). */
-.headerInfoFancy {
-  color: var(--orvain-color-content-primary);           /* Neutrals/Content/Primary */
-}
-
-.hint {
-  margin: 0;
-  font-size: 12px;          /* TypeScale/Label-sm-Regular/Size */
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--ti-text-secondary);
-  white-space: nowrap;
+.label {
+  margin-bottom: var(--orvain-text-field-space-label-offset);
 }
 
 /* ── Field ────────────────────────────────────────────────── */
@@ -119,13 +58,13 @@
 .field {
   display: flex;
   align-items: center;
-  gap: 8px; /* Figma icon ↔ text gap */
+  gap: var(--orvain-text-field-space-gap); /* Figma icon ↔ text gap */
   box-sizing: border-box;
   height: var(--ti-field-height);
   padding-inline-start: var(--ti-field-pad-left);
   padding-inline-end:   var(--ti-field-pad-right);
   background: var(--ti-field-bg);
-  border: 1px solid var(--ti-field-border-color); /* TextField/Border */
+  border: var(--orvain-text-field-space-border) solid var(--ti-field-border-color); /* TextField/Border */
   border-radius: var(--ti-field-radius);
   box-shadow: var(--ti-field-shadow);
   overflow: hidden;
@@ -138,7 +77,7 @@
 
 .input {
   flex: 1 0 0;
-  min-width: 0;
+  min-width: var(--orvain-text-field-space-value-min); /* room to type */
   width: 100%;
   padding: 0;
   margin: 0;
@@ -146,10 +85,10 @@
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.21px;
+  font-size: var(--ti-font-size, var(--orvain-text-field-size-60-font-size));
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: var(--ti-letter-spacing, var(--orvain-text-field-size-60-letter-spacing));
   color: var(--ti-text-primary);
   caret-color: var(--ti-text-primary);
   /* No text-transform: Figma's capitalize is only on its sample text.
@@ -162,7 +101,7 @@
 .input::placeholder {
   color: var(--ti-text-muted);
   opacity: 1;
-  letter-spacing: -0.21px;
+  letter-spacing: var(--ti-letter-spacing, var(--orvain-text-field-size-60-letter-spacing));
 }
 
 /* Neutral selection tint instead of the browser-default blue (QA review:
@@ -183,15 +122,15 @@
 
 .leadingIcon {
   /* A composed field can pin another glyph frame (e.g. 18px). */
-  width: var(--ti-leading-icon-size, 20px);
-  height: var(--ti-leading-icon-size, 20px);
+  width: var(--ti-leading-icon-size, var(--orvain-text-field-size-60-glyph));
+  height: var(--ti-leading-icon-size, var(--orvain-text-field-size-60-glyph));
   color: var(--ti-text-muted);
   transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .trailingIcon {
-  width: 18px;
-  height: 18px;
+  width: var(--ti-trailing-icon-size, var(--orvain-text-field-size-60-glyph-trailing));
+  height: var(--ti-trailing-icon-size, var(--orvain-text-field-size-60-glyph-trailing));
   color: var(--ti-text-primary);
 }
 
@@ -204,17 +143,32 @@
 /* ── Shadow=Yes — field gets xs drop shadow ───────────────── */
 
 .root.shadow .field {
-  --ti-field-shadow: 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent); /* TextField Effects/xs */
+  --ti-field-shadow: var(--orvain-text-field-shadow-xs); /* TextField Effects/xs */
 }
 
 /* ── Pill — rounds the field to a full pill ─────────────────── */
 
 .root.pill .field {
-  --ti-field-radius:   9999px; /* Radius/Full — --pill */
-  --ti-field-pad-left: 22px;   /* 23px pill inset − 1px border */
+  --ti-field-radius:   calc(var(--orvain-border-radius-full) * 1px); /* Radius/Full — --pill */
+  --ti-field-pad-left: var(--orvain-text-field-size-60-inset-pill);   /* 23px pill inset − 1px border */
 }
 
 /* ── State — error / success ───────────────────────────────── */
+
+/* `size` 32 — the xs field (radius 8, 13px value). 36–48 are the compact
+   family below; 60 is the base rule. */
+.root.sizeXs {
+  --ti-field-height:    var(--orvain-text-field-size-32-height);
+  --ti-field-radius:    var(--orvain-text-field-size-32-radius);  /* 32px control radius */
+  --ti-field-pad-left:  var(--orvain-text-field-size-32-inset-start);    /* 10 − 1px border */
+  --ti-field-pad-right: var(--orvain-text-field-size-32-inset-end);    /* 6 − 1px border */
+  --ti-leading-icon-size: var(--orvain-text-field-size-32-glyph);
+  --ti-trailing-icon-size: var(--orvain-text-field-size-32-glyph-trailing);
+  --ti-font-size:       var(--orvain-text-field-size-32-font-size);
+}
+
+
+.root.pill.sizeXs .field { --ti-field-pad-left: var(--orvain-text-field-size-32-inset-pill); }  /* 14 − 1px border */
 
 .root.error .field {
   --ti-field-border:       var(--ti-error); /* Error/Border/Default */
@@ -235,7 +189,7 @@
    root gap so the layout matches a field without a footer. */
 
 .footer:empty {
-  margin-top: -4px; /* cancels .root gap */
+  margin-top: calc(var(--orvain-text-field-space-stack) * -1); /* cancels .root gap */
 }
 
 /* ── Interaction states (driven by CSS pseudo-classes) ────── */
@@ -246,65 +200,46 @@
 }
 
 .root:not(.disabled, .readonly) .field:hover {
-  --ti-field-bg: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+  --ti-field-border-color: var(--orvain-text-field-color-border-hover); /* 30% ink */
 }
 
-.root:not(.disabled):not(.readonly) .field:focus-within {
-  --ti-field-border-color: var(--orvain-color-border-strong);             /* Neutrals/Border/Strong */
-}
-
-.root:not(.disabled, .readonly) .field.active {
-  --ti-field-bg: var(--orvain-color-overlay-light-x3); /* Neutrals/Overlays/Light x3 */
-}
-
-/* Figma Active / Typing: leading icon dims to #CBCBCB. Keyed on .active (pointer
-   focus), not :focus-within, so Tab-Focused and Filled keep #8F8F8F. */
-.root:not(.disabled, .readonly) .field.active .leadingIcon {
-  color: var(--ti-text-disabled); /* #CBCBCB */
-}
-
-/* Kept for read-only too: the field stays focusable, so it earns a ring. */
+/* Focus, pointer or keyboard (and read-only: it stays focusable). */
+.root:not(.disabled) .field:focus-within,
+.root:not(.disabled) .field.active,
 .root:not(.disabled) .field.focusedRing {
-  --ti-field-bg:           var(--orvain-color-surface-light);
-  --ti-field-border-color: var(--orvain-color-border-strong);
-  --ti-field-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),           /* TextField Effects/Focused Rings — white gap */
-    0 0 0 4px var(--orvain-color-border-focused); /* TextField Effects/Focused Rings — halo */
+  --ti-field-border-color: var(--orvain-text-field-color-border-focused); /* 30% ink */
+  --ti-field-shadow:       var(--orvain-text-field-shadow-focus);         /* 2px gap + 2px ring at 22% ink */
 }
 
 /* Error / success keep their border colour while focused (Figma). These
    must come after the neutral focus rules above — equal specificity, so
    source order decides. The keyboard ring itself is kept. */
-.root.error:not(.disabled):not(.readonly) .field:focus-within,
-.root.error:not(.disabled):not(.readonly) .field.focusedRing {
+.root.error:not(.disabled) .field:is(:hover, :focus-within, .active, .focusedRing) {
   --ti-field-border-color: var(--ti-error);
 }
 
-.root.success:not(.disabled):not(.readonly) .field:focus-within,
-.root.success:not(.disabled):not(.readonly) .field.focusedRing {
+.root.success:not(.disabled) .field:is(:hover, :focus-within, .active, .focusedRing) {
   --ti-field-border-color: var(--ti-success);
 }
 
-/* ── Read-only — locked value, legible, no hover/typing wash ─
-   Figma: #FCFCFC surface, no stroke, padding 18 / 12. Stays focusable,
-   so the focus ring above still applies. Declared before .disabled so
-   disabled wins when both are set. */
+/* ── Read-only — locked value, legible, no hover ────────────
+   The line stays (it is still a field), the fill turns faint and the value
+   is secondary text, as the blocks draw a read-only field (share links).
+   Stays focusable, so the focus ring above still applies. Declared before
+   .disabled so disabled wins when both are set. */
 
 .root.readonly .field {
-  --ti-field-bg:        var(--orvain-color-surface-default); /* Figma read-only surface */
-  --ti-field-shadow:    none;
-  --ti-field-pad-left:  18px;
-  --ti-field-pad-right: 12px;
-  border-width: 0;
+  --ti-field-bg:     var(--orvain-text-field-color-surface-readonly);
+  --ti-field-shadow: none;
+}
+
+.root.readonly:not(.disabled) .field:focus-within {
+  --ti-field-shadow: var(--orvain-text-field-shadow-focus);
 }
 
 .root.readonly .input {
-  color: var(--ti-text-primary); /* black — full-contrast static value */
+  color: var(--orvain-text-field-color-content-readonly);
   cursor: default;
-}
-
-.root.readonly .input::placeholder {
-  color: var(--ti-text-primary); /* black placeholder too */
 }
 
 /* ── Disabled — flat surface, no border, locked ───────────── */
@@ -316,8 +251,8 @@
 .root.disabled .field {
   --ti-field-bg:        var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
   --ti-field-shadow:    none;
-  --ti-field-pad-left:  18px;
-  --ti-field-pad-right: 12px;
+  --ti-field-pad-left:  var(--orvain-text-field-size-60-inset-start);
+  --ti-field-pad-right: var(--orvain-text-field-size-60-inset-end);
   border-width: 0;
 }
 
@@ -332,4 +267,277 @@
 .root.disabled .leadingIcon,
 .root.disabled .trailingIcon {
   color: var(--ti-text-disabled);
+}
+
+/* ── Compact sizes: fieldSize 36 / 40 / 44 / 48 (additive; unset keeps the 60px field) ──
+   36: radius 10, inset 12, text 14, glyph 16, inline button 24. 44: radius 12, inset 12, text 14.5, glyph 17, inline button 28.
+   40: radius 10, inset 12 (6 beside a button), text 14, glyph 16, inline button 28.
+   48: radius 12, inset 14 (8 beside a button), text 15, glyph 18, inline button 32.
+   The 1px border comes off each inset. The end inset is always the short
+   one (6px at 40/44), as the blocks draw it. ─────────────────────────── */
+
+.root.size36 {
+  --ti-c-h: var(--orvain-text-field-size-36-height);
+  --ti-c-r: var(--orvain-text-field-size-36-radius);
+  --ti-c-px: var(--orvain-text-field-size-36-inset-start);
+  --ti-c-pxb: var(--orvain-text-field-size-36-inset-end);
+  --ti-c-pp: var(--orvain-text-field-size-36-inset-pill);
+  --ti-c-fs: var(--orvain-text-field-size-36-font-size);
+  --ti-c-ic: var(--orvain-text-field-size-36-glyph);
+  --ti-c-ict: var(--orvain-text-field-size-36-glyph-trailing);
+  --ti-c-eb: var(--orvain-text-field-size-36-action);
+  --ti-c-ls: var(--orvain-text-field-size-36-letter-spacing);
+}
+
+.root.size40 {
+  --ti-c-h: var(--orvain-text-field-size-40-height);
+  --ti-c-r: var(--orvain-text-field-size-40-radius);
+  --ti-c-px: var(--orvain-text-field-size-40-inset-start);
+  --ti-c-pxb: var(--orvain-text-field-size-40-inset-end);
+  --ti-c-pp: var(--orvain-text-field-size-40-inset-pill);
+  --ti-c-fs: var(--orvain-text-field-size-40-font-size);
+  --ti-c-ic: var(--orvain-text-field-size-40-glyph);
+  --ti-c-ict: var(--orvain-text-field-size-40-glyph-trailing);
+  --ti-c-eb: var(--orvain-text-field-size-40-action);
+  --ti-c-ls: var(--orvain-text-field-size-40-letter-spacing);
+}
+
+.root.size44 {
+  --ti-c-h: var(--orvain-text-field-size-44-height);
+  --ti-c-r: var(--orvain-text-field-size-44-radius);
+  --ti-c-px: var(--orvain-text-field-size-44-inset-start);
+  --ti-c-pxb: var(--orvain-text-field-size-44-inset-end);
+  --ti-c-pp: var(--orvain-text-field-size-44-inset-pill);
+  --ti-c-fs: var(--orvain-text-field-size-44-font-size);
+  --ti-c-ic: var(--orvain-text-field-size-44-glyph);
+  --ti-c-ict: var(--orvain-text-field-size-44-glyph-trailing);
+  --ti-c-eb: var(--orvain-text-field-size-44-action);
+  --ti-c-ls: var(--orvain-text-field-size-44-letter-spacing);
+}
+
+.root.size48 {
+  --ti-c-h: var(--orvain-text-field-size-48-height);
+  --ti-c-r: var(--orvain-text-field-size-48-radius);
+  --ti-c-px: var(--orvain-text-field-size-48-inset-start);
+  --ti-c-pxb: var(--orvain-text-field-size-48-inset-end);
+  --ti-c-pp: var(--orvain-text-field-size-48-inset-pill);
+  --ti-c-fs: var(--orvain-text-field-size-48-font-size);
+  --ti-c-ic: var(--orvain-text-field-size-48-glyph);
+  --ti-c-ict: var(--orvain-text-field-size-48-glyph-trailing);
+  --ti-c-eb: var(--orvain-text-field-size-48-action);
+  --ti-c-ls: var(--orvain-text-field-size-48-letter-spacing);
+}
+
+.root:is(.size36, .size40, .size44, .size48) .field {
+  --ti-field-height: var(--ti-c-h);
+  --ti-field-radius: var(--ti-c-r);
+  --ti-field-pad-left: var(--ti-c-px);
+  --ti-field-pad-right: var(--ti-c-pxb);
+  --field-edge-size: var(--ti-c-eb);
+  --field-edge-chip-radius: calc(var(--ti-c-r) - 2px);
+}
+
+.root:is(.size36, .size40, .size44, .size48).pill .field {
+  --ti-field-radius: calc(var(--orvain-border-radius-full) * 1px); /* Radius/Full */
+  --ti-field-pad-left: var(--ti-c-pp);
+  --field-edge-chip-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.root:is(.size36, .size40, .size44, .size48).disabled .field {
+  --ti-field-pad-left: calc(var(--ti-c-px) + var(--orvain-text-field-space-border)); /* no border */
+  --ti-field-pad-right: calc(var(--ti-c-pxb) + var(--orvain-text-field-space-border));
+}
+
+.root:is(.size36, .size40, .size44, .size48).pill.disabled .field {
+  --ti-field-pad-left: calc(var(--ti-c-pp) + var(--orvain-text-field-space-border)); /* no border */
+}
+
+.root:is(.size36, .size40, .size44, .size48) {
+  --ti-font-size: var(--ti-c-fs);
+  --ti-letter-spacing: var(--ti-c-ls);
+  --ti-trailing-icon-size: var(--ti-c-ict); /* trailing glyph, apart from a block's wider lead */
+}
+
+.root:is(.size36, .size40, .size44, .size48) .leadingIcon {
+  width: var(--ti-c-ic);
+  height: var(--ti-c-ic);
+}
+
+.root:is(.size36, .size40, .size44, .size48) .field {
+  --ti-leading-icon-size: var(--ti-c-ic);
+}
+
+/* ── Text size sm — 13px value (colour and code fields) ────── */
+
+.root.textSm .input,
+.root.textSm .input::placeholder {
+  font-size: var(--orvain-text-field-size-32-font-size);              /* TypeScale/Label-sm */
+}
+
+/* ── Appearance — filled (grey, no border) / ghost (no fill, no border) ──
+   Both drop the border and add its 1px back to the insets, as read-only does.
+   Hover keeps the fill; focus (pointer or keyboard) shows the neutral field
+   ring, as the blocks' filled fields draw it. */
+
+.root:is(.filled, .ghost) .field {
+  border-color: transparent;
+  border-width: 0;
+}
+
+/* disabled already adds the border's 1px back */
+.root:is(.filled, .ghost):not(.disabled) .field {
+  padding-inline-start: calc(var(--ti-field-pad-left) + var(--orvain-text-field-space-border));
+  padding-inline-end:   calc(var(--ti-field-pad-right) + var(--orvain-text-field-space-border));
+}
+
+.root.filled:not(.disabled) .field {
+  --ti-field-bg: var(--orvain-color-surface-subtle); /* Neutrals/Surface/Subtle */
+}
+
+.root.ghost .field {
+  --ti-field-bg: transparent;
+}
+
+.root.filled:not(.disabled, .readonly) .field:hover,
+.root.filled:not(.disabled, .readonly) .field.active {
+  --ti-field-bg: var(--orvain-color-surface-subtle);
+}
+
+.root.ghost:not(.disabled, .readonly) .field:hover,
+.root.ghost:not(.disabled, .readonly) .field.active {
+  --ti-field-bg: transparent;
+}
+
+.root:is(.filled, .ghost):not(.disabled) .field:is(:focus-within, .active, .focusedRing) {
+  --ti-field-shadow: var(--orvain-text-field-shadow-focus);
+}
+
+.root.filled:not(.disabled) .field:focus-within {
+  --ti-field-bg: var(--orvain-color-surface-subtle);
+}
+
+.root:is(.filled, .ghost).error .field {
+  border-width: var(--orvain-text-field-space-border);
+  border-color: var(--ti-error);
+  padding-inline-start: var(--ti-field-pad-left);
+  padding-inline-end:   var(--ti-field-pad-right);
+}
+
+/* ── Chips — tokens and the text in one wrapping row ─────────
+   The field grows a line at a time: 28px tokens 4px apart, the box keeps
+   (height − 28) / 2 above and below (7px at 44), and starts 10px in. */
+
+.field.hasChips {
+  align-items: flex-start;
+  height: auto;
+  min-height: var(--ti-field-height);
+  padding-block: calc((var(--ti-field-height) - var(--orvain-text-field-space-chip-height) - 2 * var(--orvain-text-field-space-border)) / 2); /* (h − 2px border − 28px token) / 2 */
+  padding-inline-start: var(--orvain-text-field-space-chip-inset); /* 10px inset − 1px border */
+}
+
+.chips {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+}
+
+.chips .input {
+  flex: 1 1 var(--orvain-text-field-space-chip-basis);
+  width: auto;
+  min-width: 0;
+  height: var(--orvain-text-field-space-chip-height);
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.field.hasChips > :is(.leadingIcon, .trailingIcon) {
+  height: var(--orvain-text-field-space-chip-height);
+}
+
+/* An end action (a 32–36px button) is centred on the first 28px row and
+   overhangs into the block padding, so the box keeps its size height. */
+.chipsEnd {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: inherit;                /* its parts keep the field's gap between them */
+  height: var(--orvain-text-field-space-chip-height);
+  margin-inline-start: auto;   /* stays at the end when the row wraps */
+}
+
+/* endText: the end adornment is plain text, so the end inset equals the start inset (not the shorter button-side one). */
+.field.endText,
+.root:is(.filled, .ghost) .field.endText {
+  padding-inline-end: var(--ti-field-pad-left);
+}
+
+/* ── End segment — a divided segment flush to the end edge ───
+   A 1px divider in the field's border colour, then the content stretched to
+   the field's height and edge (the field clips it to its radius). A
+   FieldEdgeButton segment inside absorbs no padding of its own. */
+
+.field.hasEndSegment,
+.root:is(.filled, .ghost) .field.hasEndSegment {
+  padding-inline-end: 0;
+}
+
+.endSegment {
+  --field-edge-pad: 0;
+  --field-edge-radius: 0;
+
+  position: relative;
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.endSegment::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--orvain-text-field-space-border) * -1);
+  width: var(--orvain-text-field-space-border);
+  background: var(--ti-field-border-color);
+  pointer-events: none;
+}
+
+.endSegment > * {
+  align-self: stretch;
+}
+
+/* ── Start segment — a divided segment flush to the start edge ─
+   The mirror of the end segment: the content stretched to the field's height
+   and start edge, then a 1px divider in the field's border colour. */
+
+.field.hasStartSegment,
+.root:is(.filled, .ghost) .field.hasStartSegment {
+  padding-inline-start: 0;
+}
+
+.startSegment {
+  --field-edge-pad: 0;
+  --field-edge-radius: 0;
+
+  position: relative;
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.startSegment::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--orvain-text-field-space-border) * -1);
+  width: var(--orvain-text-field-space-border);
+  background: var(--ti-field-border-color);
+  pointer-events: none;
+}
+
+.startSegment > * {
+  align-self: stretch;
 }

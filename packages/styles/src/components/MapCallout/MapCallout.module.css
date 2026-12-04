@@ -1,0 +1,54 @@
+/* MapCallout — the small card a selected marker or zone opens on a GeoMap
+   (code only). It places itself beside its point (`placement="beside"`: above,
+   below, right or left, clear of what it must not cover) or above it on a
+   hairline stem (`placement="above"`, flipping below when there is no room).
+   Glass on the map by default (translucent, blurred, a lit top edge);
+   `appearance="solid"` sits on the card surface. It rises 4px into place. */
+
+.root {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: calc(var(--orvain-z-index-base) + 6);
+  width: var(--map-callout-width, 224px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  color: var(--map-ink);
+  background: color-mix(in srgb, var(--map-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge-strong), var(--orvain-shadow-light);
+  cursor: default;
+  pointer-events: auto;
+  animation: rise var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
+}
+.root[data-surface='ink'] {
+  background: var(--map-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--map-edge-strong), var(--orvain-shadow-light);
+}
+.root[data-appearance='solid'] {
+  background: var(--map-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge), var(--orvain-shadow-light);
+}
+.root[data-placement='above'] { transform: translate(-50%, -100%); border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+.root[data-placement='above'][data-flipped] { transform: translate(-50%, 0); }
+.root[data-placement='above']::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--map-stem, 0px));
+  top: 100%;
+  width: 1px;
+  height: var(--map-stem-length, 8px);
+  background: var(--map-edge-strong);
+}
+.root[data-placement='above'][data-flipped]::after { top: auto; bottom: 100%; }
+.root[data-hidden] { visibility: hidden; }
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .root { animation: none; } }

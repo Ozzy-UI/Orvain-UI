@@ -2,7 +2,10 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import type { IconProps } from '../Icon';
 import { IconBase } from '../Icon/IconBase';
+import { IconButton } from '../IconButton';
 import { iconChevronLeft, iconChevronRight } from '@orvain/icons';
+import { enCommon } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/MonthSwitcher/MonthSwitcher.module.css';
 
 export interface MonthSwitcherProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -12,19 +15,19 @@ export interface MonthSwitcherProps extends Omit<HTMLAttributes<HTMLDivElement>,
   leftIcon?: boolean;
   /** Figma "Right Icon" — render the next (chevron-right) nav button. */
   rightIcon?: boolean;
-  /** Figma "Fill" — container surface uses Neutrals/Surface/Disabled. */
+  /** Figma "Fill" — container surface uses Neutrals/Surface/Softer. */
   fill?: boolean;
-  /** Figma "Pill" — pill radius (256px) on container + nav buttons. */
+  /** Figma "Pill" — pill radius on the container. The nav buttons are always round. */
   pill?: boolean;
-  /** Figma "Shadow" — nav buttons render the skeuomorphic shadow stack instead of a flat outline. */
+  /** @deprecated No effect: the nav buttons are DS IconButtons (secondary, round) and carry their own look. */
   shadow?: boolean;
   /** Called when the previous (left) nav button is activated. */
   onPrevious?: () => void;
   /** Called when the next (right) nav button is activated. */
   onNext?: () => void;
-  /** Accessible label for the previous nav button. */
+  /** Accessible label for the previous nav button. Default `common.previous` ("Previous"). */
   previousLabel?: string;
-  /** Accessible label for the next nav button. */
+  /** Accessible label for the next nav button. Default `common.next` ("Next"). */
   nextLabel?: string;
   /** Disable the previous (left) nav button. */
   previousDisabled?: boolean;
@@ -43,11 +46,11 @@ export const MonthSwitcher = forwardRef<HTMLDivElement, MonthSwitcherProps>(
       rightIcon = false,
       fill = false,
       pill = false,
-      shadow = false,
+      shadow: _shadow = false,
       onPrevious,
       onNext,
-      previousLabel = 'Previous',
-      nextLabel = 'Next',
+      previousLabel: previousLabelProp,
+      nextLabel: nextLabelProp,
       previousDisabled = false,
       nextDisabled = false,
       className,
@@ -56,16 +59,14 @@ export const MonthSwitcher = forwardRef<HTMLDivElement, MonthSwitcherProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon);
+    const previousLabel = previousLabelProp ?? t('common.previous');
+    const nextLabel = nextLabelProp ?? t('common.next');
     const hasLeft = leftIcon;
     const hasRight = rightIcon;
-    const hasNav = hasLeft || hasRight;
+    
     const onlyLeft = hasLeft && !hasRight;
     const onlyRight = hasRight && !hasLeft;
-
-    const navClasses = clsx(
-      styles.navButton,
-      shadow ? styles.navShadow : [styles.navFlat, fill ? styles.navFilled : styles.navOutlined],
-    );
 
     return (
       <div
@@ -74,7 +75,6 @@ export const MonthSwitcher = forwardRef<HTMLDivElement, MonthSwitcherProps>(
           styles.root,
           fill && styles.fill,
           pill && styles.pill,
-          hasNav && styles.hasNav,
           onlyRight && styles.padLeftEmpty,
           onlyLeft && styles.padRightEmpty,
           className,
@@ -82,39 +82,37 @@ export const MonthSwitcher = forwardRef<HTMLDivElement, MonthSwitcherProps>(
         {...rest}
       >
         {hasLeft && (
-          <button
-            type="button"
-            className={navClasses}
+          <IconButton
+            look="secondary"
+            shape="round"
+            size={32}
             aria-label={previousLabel}
             disabled={previousDisabled}
             onClick={onPrevious}
           >
             <IconBase
               icon={iconChevronLeft}
-              size={20}
-              strokeWidth={0.96} /* 0.8px rendered at 20/24 scale — Button/Icon/Icon Weight */
-              className={styles.navIcon}
+              size={16}
               aria-hidden="true" {...iconProps}
             />
-          </button>
+          </IconButton>
         )}
         <p className={styles.label}>{children}</p>
         {hasRight && (
-          <button
-            type="button"
-            className={navClasses}
+          <IconButton
+            look="secondary"
+            shape="round"
+            size={32}
             aria-label={nextLabel}
             disabled={nextDisabled}
             onClick={onNext}
           >
             <IconBase
               icon={iconChevronRight}
-              size={20}
-              strokeWidth={0.96} /* 0.8px rendered at 20/24 scale — Button/Icon/Icon Weight */
-              className={styles.navIcon}
+              size={16}
               aria-hidden="true" {...iconProps}
             />
-          </button>
+          </IconButton>
         )}
       </div>
     );

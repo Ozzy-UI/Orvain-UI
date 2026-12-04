@@ -1,12 +1,17 @@
 import { forwardRef, useId, type MouseEvent, type ReactNode } from 'react';
 import { isIconDefinition } from '@orvain/icons';
 import { clsx } from 'clsx';
+import { FlatButton } from '../../../FlatButton';
 import type { IconSource } from '@orvain/icons';
 import { IconTile } from '../../../IconTile';
+import { DotPicker } from '../../../DotPicker';
+import { Image } from '../../../Image';
 import { CheckboxWithLabel } from '../../../CheckboxWithLabel';
-import { FlatTertiaryButton } from '../../../FlatTertiaryButton';
+import { enCommon, enNavigationContextPopover } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import { Popover, type PopoverProps } from './Popover';
 import { PopoverCloseButton, PopoverFooterButton, PopoverFooterLink } from './popoverParts';
+import { Text } from '../../../Text';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
 
 /** Figma "Popover Footer [1.0]" (5275:7328) 🧩 Type axis.
@@ -20,7 +25,7 @@ export type ContextPopoverFooter =
   | 'linkButton'
   | 'linkOnly';
 
-export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'title'> {
+export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
   /** Popover text — Figma `editDescription`. Names the dialog when there is no `title`. */
   description: ReactNode;
   /** Title above the description — Onboarding "Popover [1.0]" `editText`
@@ -36,7 +41,7 @@ export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'ti
   imageAlt?: string;
   /** Show the 28 × 28 close button — Figma `dismissIcon`. Defaults to true. */
   dismissible?: boolean;
-  /** Accessible name of the close button. Defaults to "Close". */
+  /** Accessible name of the close button. Default `common.close` ("Close"). */
   closeLabel?: string;
   /** Show the footer — Figma `buttons`.
    *  Defaults to true when `onBack` or `onNext` is set. */
@@ -57,7 +62,7 @@ export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'ti
   stepCount?: number;
   /** Current dot in the `stepper` footer, 1-based. Defaults to 1. */
   currentStep?: number;
-  /** `checkbox` footer label. Defaults to "Don't show it again". */
+  /** `checkbox` footer label. Default `navigation.contextPopover.dontShowAgain` ("Don't show it again"). */
   checkboxLabel?: ReactNode;
   /** `checkbox` footer: controlled checked state. */
   checked?: boolean;
@@ -72,9 +77,9 @@ export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'ti
   onLinkClick?: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
   onBack?: () => void;
   onNext?: () => void;
-  /** Defaults to "Back". */
+  /** Default `common.back` ("Back"). */
   backLabel?: ReactNode;
-  /** Defaults to "Next". */
+  /** Default `common.next` ("Next"). */
   nextLabel?: ReactNode;
   /** Disable Back (e.g. on the first step). */
   backDisabled?: boolean;
@@ -111,7 +116,7 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
       image,
       imageAlt = '',
       dismissible = true,
-      closeLabel = 'Close',
+      closeLabel,
       buttons,
       footer = 'information',
       fancy = false,
@@ -119,7 +124,7 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
       step,
       stepCount = 4,
       currentStep = 1,
-      checkboxLabel = "Don't show it again",
+      checkboxLabel: checkboxLabelProp,
       checked,
       defaultChecked,
       onCheckedChange,
@@ -128,8 +133,8 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
       onLinkClick,
       onBack,
       onNext,
-      backLabel = 'Back',
-      nextLabel = 'Next',
+      backLabel: backLabelProp,
+      nextLabel: nextLabelProp,
       backDisabled,
       nextDisabled,
       // Popover's defaults, spelled out so the wrapper documents them.
@@ -144,6 +149,10 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enNavigationContextPopover);
+    const checkboxLabel = checkboxLabelProp === undefined ? t('navigation.contextPopover.dontShowAgain') : checkboxLabelProp;
+    const backLabel = backLabelProp === undefined ? t('common.back') : backLabelProp;
+    const nextLabel = nextLabelProp === undefined ? t('common.next') : nextLabelProp;
     const uid = useId().replace(/:/g, '');
     const textId = `ods-cp-text-${uid}`;
     const titleId = `ods-cp-title-${uid}`;
@@ -159,9 +168,10 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
       </PopoverFooterButton>
     ) : null;
     const next = footer === 'linkOnly' ? (
-      <FlatTertiaryButton
-        className={styles.btn!}
-        intent="brand"
+      <FlatButton
+        className={clsx(styles.btn, styles.tertiaryLink)}
+        variant="tertiary"
+        intent="neutral"
         size="sm"
         leftIcon={false}
         rightIcon={false}
@@ -170,9 +180,9 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
         disabled={nextDisabled ?? false}
       >
         {nextLabel}
-      </FlatTertiaryButton>
+      </FlatButton>
     ) : (
-      <PopoverFooterButton fancy={fancy} variant="primary" data-action="next" onClick={onNext} disabled={nextDisabled}>
+      <PopoverFooterButton fancy={fancy} variant="primary" intent="neutral" data-action="next" onClick={onNext} disabled={nextDisabled}>
         {nextLabel}
       </PopoverFooterButton>
     );
@@ -186,12 +196,8 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
       const total = Math.max(1, Math.floor(stepCount));
       const cur = Math.min(Math.max(currentStep, 1), total);
       lead = (
-        <span className={styles.stepper} role="group" aria-label={`Step ${cur} of ${total}`}>
-          <span className={styles.dots} aria-hidden="true">
-            {Array.from({ length: total }, (_, i) => (
-              <span key={i} className={clsx(styles.dot, i === cur - 1 && styles.dotActive)} />
-            ))}
-          </span>
+        <span className={styles.stepper} role="group" aria-label={t('common.stepOf', { current: cur, total })}>
+          <DotPicker readOnly shape="pill" labels={Array.from({ length: total }, () => '')} value={cur - 1} aria-hidden="true" />
           {isPresent(step) ? <span className={styles.stepText} aria-hidden="true">{step}</span> : null}
         </span>
       );
@@ -214,10 +220,10 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
 
     // Figma Key Icons [1.0] Stroke × Large (48px circle, 24px glyph at 1.5px), via IconTile.
     const iconNode = isPresent(image)
-      ? <span className={styles.keyImage}><img src={image} alt={imageAlt} /></span>
+      ? <span className={styles.keyImage}><Image src={image} alt={imageAlt} loading="eager" /></span>
       : (typeof icon === 'string' || isIconDefinition(icon))
-      ? <IconTile icon={icon as IconSource} appearance="stroke" size="lg" className={styles.keyIcon} />
-      : <IconTile appearance="stroke" size="lg" className={styles.keyIcon}>{icon}</IconTile>;
+      ? <IconTile icon={icon as IconSource} appearance="outline" size="lg" className={styles.keyIcon} />
+      : <IconTile appearance="outline" size="lg" className={styles.keyIcon}>{icon}</IconTile>;
 
     return (
       <Popover
@@ -238,7 +244,7 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
             <>
               {hasIcon ? iconNode : null}
               <div className={clsx(styles.textBlock, !hasIcon && dismissible && styles.besideClose)}>
-                {hasTitle ? <p id={titleId} className={styles.title}>{title}</p> : null}
+                {hasTitle ? <Text size={16} weight="medium" tone="primary" leading={1.3} tracking="inherit" ligatures={false} id={titleId} className={styles.title}>{title}</Text> : null}
                 <p id={textId} className={clsx(styles.text, hasTitle && styles.textBody)}>{description}</p>
               </div>
             </>

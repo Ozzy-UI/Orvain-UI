@@ -1,0 +1,534 @@
+/* ============================================================
+   FlatButton depth="raised" — Figma Skeuomorphic Buttons (node 4748:35208),
+   primary and secondary. Was the SkeuomorphicButton component.
+   Single-layer architecture. All depth comes from box-shadow stacks
+   (Figma has solid fills only, no gradients).
+
+   Shadow order: Figma lists effects bottom-to-top, CSS lists them
+   top-to-bottom, so every stack below is written in REVERSE Figma
+   order (drops first = painted over the ring, as in Figma).
+
+   Every stack is a custom property; the state rules only pick which
+   one applies. Variants/intents override the properties, never the
+   state rules themselves.
+     default  — --skb-shadow-default
+     hover    — bg shift + --skb-shadow-hover (Secondary: tint only)
+     pressed  — NO effects at all (flat solid bg)
+     focused  — --skb-shadow-focused: default stack + 1px white gap
+                + 3px halo
+     disabled — NO effects (Secondary: 1px inside stroke)
+   ============================================================ */
+
+.button {
+  /* Per-intent CSS variables — overridden by intent/variant blocks. */
+  --skb-bg: var(--orvain-color-surface-dark);
+  --skb-bg-hover: var(--orvain-color-surface-strong);
+  --skb-bg-pressed: var(--orvain-color-surface-dark-pressed);
+  --skb-ring-color: var(--orvain-color-border-strong);
+  --skb-ring-width: 2px;
+  --skb-text: var(--orvain-color-content-on-solid);
+  /* Focused: ring colour (defaults to the resting ring), white gap, halo.
+     The halo takes the intent's colour so focus reads as part of the button;
+     every intent block sets its own (all >= 3:1 on the surface around them). */
+  --skb-focus-ring-color: var(--skb-ring-color);
+
+  /* Mobile-first size geometry (base = mobile <768px = the xs scale, 32px;
+     design decision: a better touch target than the old 24px base). Grows
+     at the two Figma breakpoints near the end of this file (tablet 40px,
+     desktop 48px) unless the `size` prop pins one scale. */
+  --skb-height: 32px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --skb-only-icon-size: 32px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --skb-icon-size: 14px;
+  --skb-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --skb-content-spacing: 4px;
+
+  /* Figma "Skeuomorphic Button Effects" — Primary drops, top-most first */
+  --skb-drops:
+    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),
+    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
+    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent);
+  --skb-highlight: inset 0 1px 2px var(--orvain-color-overlay-white-medium);
+  --skb-shadow-default:
+    var(--skb-drops),
+    0 0 0 var(--skb-ring-width) var(--skb-ring-color),
+    var(--skb-highlight);
+  --skb-shadow-hover: var(--skb-shadow-default);
+  --skb-shadow-focused:
+    var(--orvain-shadow-focus),
+    var(--skb-drops),
+    0 0 0 var(--skb-ring-width) var(--skb-focus-ring-color),
+    var(--skb-highlight);
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box; /* a link (<a>) is as tall as a <button> */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--skb-content-spacing);
+  height: var(--skb-height);
+  padding-inline: var(--skb-h-padding);
+  border: 0;
+  border-radius: var(--skb-radius);
+  background: var(--skb-bg);
+  color: var(--skb-text);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: var(--skb-font-size);
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: var(--orvain-typography-line-height-normal);
+  max-width: 100%; /* never wider than its container; siblings don't squeeze it */
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--skb-shadow-default);
+}
+
+/* For SkeuomorphicButton, .face is just a flex wrapper (not a sub-layer). */
+.face {
+  display: contents;
+}
+
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--skb-icon-size);
+  height: var(--skb-icon-size);
+}
+
+/* The SVG follows the slot at every viewport size. */
+.iconSlot svg {
+  width: 100%;
+  height: 100%;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* A plain-text label ends in "…" instead of widening the button. */
+.labelText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   STATES — the forced `state` prop classes mirror the real pseudo-
+   classes. Every rule below is 0-3-0 (a `:not()` list counts as its
+   most specific argument), so source order decides:
+   pressed > focused > hover. The focus ring therefore always wins
+   over hover, and pressed always wins over both.
+   ============================================================ */
+
+.button:hover:not(.disabled, :active, .statePressed),
+.button.stateHover:not(.disabled, .statePressed) {
+  background: var(--skb-bg-hover);
+  box-shadow: var(--skb-shadow-hover);
+}
+
+.button:focus-visible {
+  outline: none;
+}
+
+.button:focus-visible:not(.disabled),
+.button.stateFocused:not(.disabled, .statePressed) {
+  box-shadow: var(--skb-shadow-focused);
+}
+
+.button:active:not(.disabled),
+.button.statePressed:not(.disabled) {
+  /* Pressed: flat solid bg, NO effects (no shadow, no highlight, no ring) */
+  background: var(--skb-bg-pressed);
+  color: var(--skb-text-pressed, var(--skb-text));
+  box-shadow: none;
+}
+
+/* ============================================================
+   VARIANTS
+   ============================================================ */
+
+.variantPrimary {
+  /* defaults already match neutral primary */
+}
+
+.variantSecondary {
+  /* Ring = Figma Button/Scale-Primary+Secondary/Effect-Spread, which follows
+     the button scale (decision G3): 0.8px at 24/32, 1px at 40, 1.5px at 48,
+     2px at 60/72 (0.8px on the 32px mobile base, raised per breakpoint below
+     and per fixed `size`). A consumer that pins the
+     button to one height sets --skb-secondary-ring (primary rings untouched). */
+  --skb-secondary-ring: 0.8px; /* button.scale.effectSpread.xs */
+  --skb-ring-width: var(--skb-secondary-ring);
+  /* Figma Secondary Default (coloured intents), top-most first */
+  --skb-shadow-default:
+    0 0 0 var(--skb-ring-width) var(--skb-ring-color),
+    var(--orvain-shadow-ring),
+    var(--orvain-shadow-hairline);
+  /* Hover is the intent tint alone over the resting stack, the same step
+     FlatButton's secondary uses. Figma's six-drop hover lift (down to 48px)
+     read too heavy next to the other buttons. */
+  --skb-shadow-hover: var(--skb-shadow-default);
+}
+
+/* ============================================================
+   INTENTS — Primary (filled)
+   ============================================================ */
+
+.intentNeutral.variantPrimary {
+  --skb-bg: var(--orvain-color-surface-dark);
+  --skb-bg-hover: var(--orvain-color-surface-strong);
+  --skb-bg-pressed: var(--orvain-color-surface-dark-pressed);
+  --skb-ring-color: var(--orvain-color-border-strong);
+  --skb-text: var(--orvain-color-content-on-solid);
+}
+
+.intentBrand.variantPrimary {
+  --skb-bg: var(--orvain-color-brand-surface-base);
+  --skb-bg-hover: var(--orvain-color-brand-surface-hover);
+  --skb-bg-pressed: var(--orvain-color-brand-surface-pressed);
+  --skb-ring-color: var(--orvain-color-brand-surface-base);
+  --skb-text: var(--orvain-color-brand-content-on-solid);
+}
+
+.intentSuccess.variantPrimary {
+  --skb-bg: var(--orvain-color-success-surface-base);
+  --skb-bg-hover: var(--orvain-color-success-surface-hover);
+  --skb-bg-pressed: var(--orvain-color-success-surface-pressed);
+  --skb-ring-color: var(--orvain-color-success-surface-base);
+  /* White fails on the bright default and hover fills; the pressed fill is dark. */
+  --skb-text: var(--orvain-color-content-on-bright);
+  --skb-text-pressed: var(--orvain-color-content-on-dark);
+}
+
+.intentWarning.variantPrimary {
+  --skb-bg: var(--orvain-color-warning-surface-base);
+  --skb-bg-hover: var(--orvain-color-warning-surface-hover);
+  --skb-bg-pressed: var(--orvain-color-warning-surface-pressed);
+  --skb-ring-color: var(--orvain-color-warning-surface-base);
+  /* White fails on the bright default and hover fills; the pressed fill is dark. */
+  --skb-text: var(--orvain-color-content-on-bright);
+  --skb-text-pressed: var(--orvain-color-content-on-dark);
+}
+
+.intentError.variantPrimary {
+  --skb-bg: var(--orvain-color-error-surface-solid);
+  --skb-bg-hover: var(--orvain-color-interaction-hover-error-primary);
+  --skb-bg-pressed: var(--orvain-color-error-surface-pressed);
+  --skb-ring-color: var(--orvain-color-error-surface-base);
+  --skb-text: var(--orvain-color-brand-content-on-solid);
+}
+
+.intentInverseOnDark.variantPrimary {
+  --skb-bg: var(--orvain-color-surface-on-dark);
+  --skb-bg-hover: var(--orvain-color-surface-on-dark-hover);
+  --skb-bg-pressed: var(--orvain-color-surface-on-dark-pressed);
+  --skb-ring-color: var(--orvain-color-surface-on-dark-hover);
+  --skb-text: var(--orvain-color-content-on-light);
+  --skb-focus-ring-color: var(--orvain-color-elevation-shadow); /* Figma Focused ring: Neutrals/Border/Strong */
+  --skb-shadow-focused:
+    var(--orvain-shadow-focus-on-color),
+    var(--skb-drops),
+    0 0 0 var(--skb-ring-width) var(--skb-focus-ring-color),
+    var(--skb-highlight);
+}
+
+/* ============================================================
+   INTENTS — Secondary (white face + coloured ring)
+   ============================================================ */
+
+.intentNeutral.variantSecondary {
+  --skb-bg: var(--orvain-color-surface-light);
+  --skb-bg-hover: var(--orvain-color-overlay-light-x2);
+  --skb-bg-pressed: var(--orvain-color-overlay-soft);
+  --skb-ring-color: var(--orvain-color-border-default);
+  --skb-focus-ring-color: var(--orvain-color-border-strong); /* Figma Focused ring: Neutrals/Border/Strong */
+  --skb-text: var(--orvain-button-skeuomorphic-neutral-text-default);
+  /* Figma Neutral Secondary Default: the ring only. Hover adds FlatButton's
+     neutral secondary wash (bg-hover above) and no lift. */
+  --skb-shadow-default: 0 0 0 var(--skb-ring-width) var(--skb-ring-color);
+}
+
+.intentBrand.variantSecondary {
+  --skb-bg: var(--orvain-color-surface-light);
+  --skb-bg-hover: var(--orvain-color-brand-surface-clear); /* Figma Brand/Surface/Lighter */
+  --skb-bg-pressed: var(--orvain-color-brand-surface-subtle);
+  --skb-ring-color: var(--orvain-color-brand-content-default);
+  --skb-text: var(--orvain-color-brand-content-default);
+  --skb-text-pressed: var(--orvain-color-brand-content-on-tint); /* 4.5:1 on the pressed Brand/Surface/Subtle */
+}
+
+.intentSuccess.variantSecondary {
+  --skb-bg: var(--orvain-color-surface-light);
+  --skb-bg-hover: var(--orvain-color-interaction-hover-success-secondary);
+  --skb-bg-pressed: var(--orvain-color-interaction-pressed-success-secondary);
+  --skb-ring-color: var(--orvain-color-success-border-focused);
+  --skb-focus-ring-color: var(--orvain-color-success-surface-base); /* Figma Focused ring: Success/Surface/Base */
+  --skb-text: var(--orvain-color-success-content-on-tint);
+  --skb-text-pressed: var(--orvain-color-success-content-on-pressed);
+}
+
+.intentWarning.variantSecondary {
+  --skb-bg: var(--orvain-color-surface-light);
+  --skb-bg-hover: var(--orvain-color-interaction-hover-warning-secondary);
+  --skb-bg-pressed: var(--orvain-color-interaction-pressed-warning-secondary);
+  --skb-ring-color: var(--orvain-color-warning-surface-base);
+  --skb-text: var(--orvain-color-warning-content-on-tint);
+  --skb-text-pressed: var(--orvain-color-warning-content-on-pressed);
+}
+
+.intentError.variantSecondary {
+  --skb-bg: var(--orvain-color-surface-light);
+  --skb-bg-hover: var(--orvain-color-error-surface-clear);
+  --skb-bg-pressed: var(--orvain-color-error-surface-subtle);
+  --skb-ring-color: var(--orvain-color-error-border-focused);
+  --skb-text: var(--orvain-color-error-content-on-tint);
+}
+
+.intentInverseOnDark.variantSecondary {
+  --skb-bg: transparent;
+  --skb-bg-hover: var(--orvain-color-overlay-white-medium);
+  --skb-bg-pressed: var(--orvain-color-overlay-white);
+  --skb-ring-color: var(--orvain-color-border-on-dark);
+  --skb-text: var(--orvain-color-content-on-dark);
+  /* Figma: 1px INSIDE stroke, no drops (default and hover) */
+  --skb-shadow-default: inset 0 0 0 1px var(--skb-ring-color);
+  --skb-shadow-hover: inset 0 0 0 1px var(--skb-ring-color);
+  /* Figma Focused: 1px inside stroke .20 + 2px black ring + 4px halo. Figma's
+     halo is white .24 (under 3:1 on dark), so it takes the solid light ring.
+     (Figma's extra white .01 fill is invisible and not copied.) */
+  --skb-shadow-focused:
+    var(--orvain-shadow-focus-inside);
+}
+
+/* Neutral text per Figma:
+     Secondary — default/hover #6D6D6D, pressed/focused #2A2A2A */
+.intentNeutral.variantSecondary:active:not(.disabled),
+.intentNeutral.variantSecondary:focus-visible:not(.disabled),
+.intentNeutral.variantSecondary.statePressed:not(.disabled),
+.intentNeutral.variantSecondary.stateFocused:not(.disabled) {
+  --skb-text: var(--orvain-button-skeuomorphic-neutral-text-engaged);
+}
+
+/* ============================================================
+   MODIFIERS
+   ============================================================ */
+
+.pill {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.variantPrimary.pill:not(.onlyIcon),
+.variantSecondary.pill:not(.onlyIcon) {
+  --skb-h-padding: var(--skb-pill-padding);
+}
+
+.onlyIcon {
+  --skb-h-padding: 0px;
+  aspect-ratio: 1 / 1;
+  width: var(--skb-only-icon-size);
+  height: var(--skb-only-icon-size);
+}
+
+/* ============================================================
+   DISABLED — flat surface/disabled fill, flat content/disabled text,
+   NO effects. Every state rule above excludes .disabled, so these
+   0-2-0 rules only compete with each other (source order).
+   ============================================================ */
+
+.button.disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  background: var(--orvain-button-skeuomorphic-disabled-surface);
+  color: var(--orvain-button-skeuomorphic-disabled-content);
+  box-shadow: none;
+}
+
+.variantSecondary.disabled {
+  /* Figma Secondary Disabled: 1px INSIDE stroke, no fill */
+  background: transparent;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-button-skeuomorphic-border-subtle);
+}
+
+.intentInverseOnDark.disabled {
+  /* Figma Inverse On Dark Disabled: white .06 fill, #6D6D6D text, no effects */
+  background: var(--orvain-color-overlay-white-soft);
+  color: var(--orvain-color-content-on-dark-muted);
+  box-shadow: none;
+}
+
+/* ============================================================
+   SIZES — viewport-driven at the Figma breakpoints only (design
+   decision). Scales height/padding/font/icon/radius
+   for both variants, including onlyIcon mode.
+     mobile  (base, <768px) — xs, 32px   ring 0.8px
+     tablet  (≥768px)       — sm, 40px   ring 1px
+     desktop (≥1024px)      — md, 48px   ring 1.5px
+   The 24 / 60 / 72px scales (2xs / lg / xl) are reached only through
+   the fixed `size` prop below; nothing grows past 48px on its own.
+   ============================================================ */
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .variantSecondary { --skb-secondary-ring: 1px; } /* button.scale.effectSpread.sm */
+  .button {
+    --skb-height: 40px;
+    --skb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
+    --skb-pill-padding: calc(var(--orvain-global-spacing-5) * 1px);
+    --skb-only-icon-size: 40px;
+    --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+    --skb-icon-size: 18px;
+    --skb-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+    --skb-content-spacing: 6px;
+  }
+}
+
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .variantSecondary { --skb-secondary-ring: 1.5px; } /* button.scale.effectSpread.md */
+  .button {
+    --skb-height: 48px;
+    --skb-h-padding: calc(var(--orvain-global-spacing-6) * 1px);
+    --skb-pill-padding: calc(var(--orvain-global-spacing-8) * 1px);
+    --skb-only-icon-size: 48px;
+    --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+    --skb-icon-size: 20px;
+    --skb-radius: calc(var(--orvain-border-radius-lg) * 1px);
+    --skb-content-spacing: 6px;
+  }
+}
+
+/* ============================================================
+   FIXED SIZE — optional `size` prop. Pins one Figma scale instead
+   of the viewport-driven one above (xs/sm/md use the same values as
+   the mobile/tablet/desktop tiers; 2xs, lg and xl exist only here). 0-2-0 rules, so they beat the 0-1-0 media rules; the
+   .button.onlyIcon rule below still zeroes the padding.
+   ============================================================ */
+
+.button.sizeXxs {
+  --skb-height: 24px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-2) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --skb-only-icon-size: 24px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --skb-icon-size: 12px;
+  --skb-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  --skb-content-spacing: 4px;
+}
+.variantSecondary.sizeXxs { --skb-secondary-ring: 0.8px; } /* button.scale.effectSpread.xs */
+
+.button.sizeXs {
+  --skb-height: 32px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --skb-only-icon-size: 32px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --skb-icon-size: 14px;
+  --skb-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --skb-content-spacing: 4px;
+}
+.variantSecondary.sizeXs { --skb-secondary-ring: 0.8px; } /* button.scale.effectSpread.xs */
+
+.button.sizeSm {
+  --skb-height: 40px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-5) * 1px);
+  --skb-only-icon-size: 40px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --skb-icon-size: 18px;
+  --skb-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  --skb-content-spacing: 6px;
+}
+.variantSecondary.sizeSm { --skb-secondary-ring: 1px; } /* button.scale.effectSpread.sm */
+
+.button.sizeMd {
+  --skb-height: 48px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-6) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-8) * 1px);
+  --skb-only-icon-size: 48px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --skb-icon-size: 20px;
+  --skb-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --skb-content-spacing: 6px;
+}
+.variantSecondary.sizeMd { --skb-secondary-ring: 1.5px; } /* button.scale.effectSpread.md */
+
+.button.sizeLg {
+  --skb-height: 60px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-8) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-10) * 1px);
+  --skb-only-icon-size: 60px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  --skb-icon-size: 28px;
+  --skb-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  --skb-content-spacing: 8px;
+}
+.variantSecondary.sizeLg { --skb-secondary-ring: 2px; } /* button.scale.effectSpread.lg */
+
+.button.sizeXl {
+  --skb-height: 72px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-10) * 1px);
+  --skb-pill-padding: calc(var(--orvain-global-spacing-12) * 1px);
+  --skb-only-icon-size: 72px;
+  --skb-font-size: calc(var(--orvain-typography-font-size-lg) * 1px);
+  --skb-icon-size: 32px;
+  --skb-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  --skb-content-spacing: 10px;
+}
+.variantSecondary.sizeXl { --skb-secondary-ring: 2px; } /* button.scale.effectSpread.lg */
+
+/* ============================================================
+   TRANSLUCENT — Figma Card page "$650" button (Vacation v1/v2):
+   Neutrals/Overlays/White face, On-solid label, no ring, no drops
+   (the Inverse On Dark / Secondary look without its stroke). Hover
+   and pressed are not drawn, so the face stays the same; the focus
+   ring is the variant's own focused stack.
+   ============================================================ */
+.button.translucent {
+  --skb-bg: var(--orvain-color-overlay-white);
+  --skb-bg-hover: var(--skb-bg);
+  --skb-bg-pressed: var(--skb-bg);
+  --skb-text: var(--orvain-color-content-on-solid);
+  --skb-shadow-default: none;
+  --skb-shadow-hover: none;
+}
+
+/* onlyIcon must zero h-padding regardless of size. Higher specificity than
+   .button so it wins source-order ties. */
+.button.onlyIcon {
+  --skb-h-padding: 0px;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   Hover face, shadow stack and focus ring fade in quickly; a real press
+   scales the button down at once (the flat pressed face lands with it) and
+   it settles back on release. Forced `state` previews stay static; `scale`
+   composes with any transform a parent sets. Nothing moves under reduced
+   motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
+
+  .button:active:not(.disabled) {
+    scale: var(--orvain-motion-press-scale);
+    transition-duration: var(--orvain-motion-duration-instant);
+  }
+
+  .button.onlyIcon:active:not(.disabled) {
+    scale: var(--orvain-motion-press-scale-small);
+  }
+}

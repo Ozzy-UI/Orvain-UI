@@ -31,7 +31,7 @@
       "textDisabled":          { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — item label color when disabled." },
       "bgHover":               { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — subtle hover tint (Figma has no hover variant; matches Tag2 / iconSquare overlay convention)." },
       "bgPressed":             { "value": "rgba(7,7,7,0.08)", "type": "color", "description": "Neutrals/Overlays/Light-x3 — slightly deeper pressed tint (derived; Figma has no pressed variant)." },
-      "focusRing":             { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+      "focusRing":             { "value": "{color.focus.ring}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
     }
   }
 }

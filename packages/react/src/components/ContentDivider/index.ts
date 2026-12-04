@@ -3,5 +3,7 @@ export type {
   ContentDividerProps,
   ContentDividerType,
   ContentDividerPattern,
+  ContentDividerLabelSize,
+  ContentDividerTone,
   ContentDividerGroupItem,
 } from './ContentDivider';

@@ -94,12 +94,14 @@ Needs React 18 or 19, or Vue 3. Full setup steps are in the [React](./packages/r
 
 ## Try it in your browser
 
-Starters built only from the free components. The AI console is a calm monochrome dashboard: KPI cells, a line chart with a target, a satisfaction gauge, a queue list and a ⌘K search menu; the settings starter has a form, a members table and a toast. Each has a light and dark switch.
+Starters built only from the free components and blocks. The AI console uses components only: a calm monochrome dashboard with KPI cells, a line chart with a target, a satisfaction gauge, a queue list and a ⌘K search menu. The AI workspace is a support agent's dashboard: KPI cards, a trend chart, the agent's plan, a live tool-call run, the context window, a model picker and a ⌘K menu. The settings screen keeps to plain components: a form, a members table, a toast and a light and dark switch.
 
 | | StackBlitz | CodeSandbox | Source |
 |---|---|---|---|
 | AI console, React | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-ai-console) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-ai-console) | [examples/react-ai-console](./examples/react-ai-console) |
 | AI console, Vue | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-ai-console) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-ai-console) | [examples/vue-ai-console](./examples/vue-ai-console) |
+| AI workspace, React | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-ai-workspace) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-ai-workspace) | [examples/react-ai-workspace](./examples/react-ai-workspace) |
+| AI workspace, Vue | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-ai-workspace) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-ai-workspace) | [examples/vue-ai-workspace](./examples/vue-ai-workspace) |
 | Settings, React | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/react-vite) | [examples/react-vite](./examples/react-vite) |
 | Settings, Vue | [Open](https://stackblitz.com/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [Open](https://codesandbox.io/s/github/Ozzy-UI/Orvain-UI/tree/main/examples/vue-vite) | [examples/vue-vite](./examples/vue-vite) |
 

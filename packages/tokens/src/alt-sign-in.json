@@ -18,13 +18,13 @@
       "raisedRing":      { "value": "#e1e1e1",          "type": "color",     "description": "Figma Neutrals/Border/Default — raised button drop-shadow ring (Skeuomorphic Button Effects/Neutral-Secondary-Default)" },
       "overlayHover":    { "value": "rgba(7,7,7,0.04)", "type": "color",     "description": "Figma Neutrals/Overlays/Light — role-implied hover overlay" },
       "overlayPressed":  { "value": "rgba(7,7,7,0.08)", "type": "color",     "description": "Figma Neutrals/Overlays/Light x2 — role-implied pressed overlay" },
-      "focusRing":       { "value": "{button.skeuomorphic.focusRing.neutral}",  "type": "color",     "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." },
+      "focusRing":       { "value": "{color.focus.ring}",  "type": "color",     "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." },
       "disabledSurface": { "value": "#f2f2f2",          "type": "color",     "description": "Figma Neutrals/Surface/Disabled — disabled button fill" },
       "disabledContent": { "value": "#cbcbcb",          "type": "color",     "description": "Figma Neutrals/Content/Disabled — disabled label color" }
     },
     "shadow": {
       "raised":  { "value": "0 0 0 1.5px #e1e1e1", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Neutral-Secondary-Default — DROP_SHADOW (0,0) blur 0 spread 1.5 Neutrals/Border/Default" },
-      "focusHalo": { "value": "0 0 0 3px #ffffff, 0 0 0 6px {button.skeuomorphic.focusRing.neutral}", "type": "boxShadow", "description": "Additive focus stack — 3px white gap + 3px neutral button ring" }
+      "focusHalo": { "value": "{shadow.focus}", "type": "boxShadow", "description": "Additive focus stack — 3px white gap + 3px neutral button ring" }
     }
   }
 }

@@ -1,6 +1,6 @@
 /* ============================================================
    MegaMenuPanel — the Navbar's mega-menu panel, drawn as the orvain.dev
-   navbar block panels: a white card with a 1.5px border, 32px
+   navbar block panels: a white card with a 1px border, 32px
    radius and the floating overlay shadow.
 
    Layouts follow the content:
@@ -18,37 +18,36 @@
    ============================================================ */
 
 .menu {
-  --mm-col-gap: 65px;                   /* 32 + 1px divider + 32 */
+  --mm-col-gap: calc(var(--orvain-global-spacing-16) * 1px);                   /* 32 + 1px divider + 32 */
   --mm-ease: var(--orvain-mega-menu-motion-easing, cubic-bezier(0.22, 1, 0.36, 1));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 12px;                            /* sm — body ↔ inset footer */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);                            /* sm — body ↔ inset footer */
   max-width: 100%;
-  padding: 20px;                        /* md-20 */
+  padding: calc(var(--orvain-global-spacing-5) * 1px);                        /* md-20 */
   overflow: hidden;
   background: var(--orvain-color-surface-light);                     /* Neutrals/Surface/Clear */
-  border: var(--orvain-mega-menu-border-width, 1.5px) solid var(--orvain-color-border-default);          /* Neutrals/Border/Default */
-  border-radius: var(--orvain-mega-menu-radius, 32px);
-  font-family: var(--orvain-typography-font-family-primary, 'Satoshi', system-ui, sans-serif);
+  border: var(--orvain-mega-menu-border-width, calc(var(--orvain-border-width-sm) * 1px)) solid var(--orvain-color-border-default);          /* Neutrals/Border/Default */
+  border-radius: var(--orvain-mega-menu-radius, calc(var(--orvain-border-radius-2xl) * 1px));
+  font-family: var(--orvain-typography-font-family-primary);
   text-align: start;
   /* Overlay - Floating Actions/Overlay */
-  box-shadow: 0 25px 54px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent), 0 99px 99px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 3%, transparent),
-    0 223px 134px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 2%, transparent), 0 396px 158px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 1%, transparent);
+  box-shadow: var(--orvain-shadow-hover);
 }
 
 /* List + banner panels: the footer runs full-bleed. Sub List banner:
    32px padding, 12px column gaps, banner 12px after the lists. Blog
    banner: flush right. */
 .withAside {
-  --mm-col-gap: 25px;                   /* 12 + 1px divider + 12 */
+  --mm-col-gap: calc(var(--orvain-global-spacing-6) * 1px);                   /* 12 + 1px divider + 12 */
   gap: 0;
   padding: 0;
 }
 
 .withAside .body {
-  gap: 12px;                            /* sm */
-  padding: 32px;                        /* xl */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);                            /* sm */
+  padding: calc(var(--orvain-global-spacing-8) * 1px);                        /* xl */
 }
 
 .withAside .columns {
@@ -61,7 +60,7 @@
 }
 
 .flushAside .columns {
-  padding: 16px 20px;                   /* md / md-20 */
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px);                   /* md / md-20 */
 }
 
 .body {
@@ -76,7 +75,7 @@
   align-items: stretch;                 /* dividers run the full row height */
   gap: var(--mm-col-gap);
   min-width: 0;
-  padding: 16px;                        /* md */
+  padding: calc(var(--orvain-global-spacing-4) * 1px);                        /* md */
 }
 
 /* ---------- Column (MegaMenuLinkColumn) ---------- */
@@ -86,9 +85,9 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: 12px;                            /* sm — header ↔ list */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);                            /* sm — header ↔ list */
   min-width: 0;
-  font-family: var(--orvain-typography-font-family-primary, 'Satoshi', system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
 }
 
 /* New Content Divider [1.0] (Section, Subtle), centred in the column gap. */
@@ -97,7 +96,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--mm-col-gap) / -2 - 0.5px);
+  inset-inline-start: calc(var(--mm-col-gap) / -2 - 0.5px);
   width: 1px;
   background: var(--orvain-color-border-subtle);                  /* Neutrals/Border/Subtle */
 }
@@ -105,9 +104,9 @@
 .heading {
   margin: 0;
   color: var(--orvain-color-content-subtle);                       /* Neutrals/Content/Muted */
-  font-size: 16px;                      /* TypeScale/H6/Size */
-  font-weight: 500;
-  line-height: 1.3;
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);                      /* TypeScale/H6/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
@@ -119,7 +118,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;                             /* xxs */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                             /* xxs */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -128,11 +127,11 @@
 /* Logo grid (integrations): four tight columns, 8px padding, dividers
    4px from the text. */
 .logos {
-  --mm-col-gap: 9px;                    /* 4 + 1px divider + 4 */
+  --mm-col-gap: calc(var(--orvain-global-spacing-2) * 1px);                    /* 4 + 1px divider + 4 */
 }
 
 .logos .columns {
-  padding: 8px 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) 0;
 }
 
 /* ---------- Banner ---------- */
@@ -173,17 +172,17 @@
 .footer {
   display: flex;
   align-items: center;
-  gap: 12px;                            /* sm */
-  padding: 16px 32px;                   /* md / xl */
-  font-family: var(--orvain-typography-font-family-primary, 'Satoshi', system-ui, sans-serif);
+  gap: calc(var(--orvain-global-spacing-3) * 1px);                            /* sm */
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-8) * 1px);                   /* md / xl */
+  font-family: var(--orvain-typography-font-family-primary);
   background: var(--orvain-color-overlay-light-x2);      /* Neutrals/Overlays/Light x2 */
 }
 
 /* Inset: 20px padding, ends pushed apart. */
 .footerInset {
   justify-content: space-between;
-  padding: 20px;                        /* md-20 */
-  border-radius: 16px;                  /* md */
+  padding: calc(var(--orvain-global-spacing-5) * 1px);                        /* md-20 */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);                  /* md */
 }
 
 /* The label sits over the muted line ("Want the tour?"). */
@@ -194,16 +193,16 @@
   align-items: flex-start;
   min-width: 0;
   margin: 0;
-  font-size: 14px;                      /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                      /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.21px;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 .footerLabel {
   color: var(--orvain-color-content-primary);                       /* Neutrals/Content/Primary */
-  font-weight: 700;                     /* Label/Medium SemiBold */
+  font-weight: var(--orvain-typography-font-weight-bold);                     /* Label/Medium SemiBold */
 }
 
 .footerMuted {
@@ -213,17 +212,17 @@
 /* Footer buttons: the bar's Skeuomorphic pills at 40px. */
 .footer .button.button {
   --skb-height: 40px;
-  --skb-h-padding: 16px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
   --skb-content-spacing: 4px;
-  --skb-radius: var(--orvain-navbar-action-radius, 9999px);
-  --skb-font-size: var(--orvain-navbar-item-font-size, 16px);
+  --skb-radius: var(--orvain-navbar-action-radius, calc(var(--orvain-border-radius-full) * 1px));
+  --skb-font-size: var(--orvain-navbar-item-font-size, calc(var(--orvain-typography-font-size-md) * 1px));
   --skb-icon-size: 28px;
   --skb-ring-width: var(--orvain-navbar-action-ring-width, 1.5px);
   flex-shrink: 0;
 }
 
 .footer .buttonLead {
-  padding-inline-start: 12px;           /* pl-3: icon side */
+  padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px);           /* pl-3: icon side */
 }
 
 /* ---------- Group CTA (MegaMenuCtaLink) ---------- */
@@ -236,8 +235,8 @@
 
 /* Link Based Buttons at the bar's label size (16px bold). */
 .cta .ctaLink {
-  --lb-focus-ring: var(--orvain-color-brand-border-focused, #1a6ef8);
-  font-size: var(--orvain-navbar-item-font-size, 16px);
+  --lb-focus-ring: var(--orvain-color-focus-ring);
+  font-size: var(--orvain-navbar-item-font-size, calc(var(--orvain-typography-font-size-md) * 1px));
   font-weight: var(--orvain-button-typography-font-weight);
 }
 
@@ -277,7 +276,7 @@
   }
   .columns {
     flex-wrap: wrap;
-    row-gap: 4px;
+    row-gap: calc(var(--orvain-global-spacing-1) * 1px);
   }
   .column {
     flex-basis: 40%;
@@ -286,9 +285,9 @@
     display: none;
   }
   .flushAside .aside {
-    padding: 0 20px 20px;
-    border-top: 1px solid var(--orvain-color-border-subtle);
-    padding-top: 20px;
+    padding: 0 calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+    border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+    padding-top: calc(var(--orvain-global-spacing-5) * 1px);
   }
   .aside > * {
     width: 100%;
@@ -297,3 +296,80 @@
     flex-wrap: wrap;
   }
 }
+
+/* ── compact size and bare panel (begin) ──────────────────────
+   size="compact": the navbar mega panels (Marketing and Compact navbar
+   blocks). Panel: 780px, columns 6px apart with no dividers, 14px in
+   (10px at the bottom), a 20px radius. Column (MegaMenuLinkColumn):
+   an 11px bold caps overline, header and rows 2px apart, no enter
+   stagger (the host popover moves the pane). Footer (MegaMenuFooterBar):
+   a hairline strip 16px in from the panel edges, 11px / 13px padding,
+   quiet links passed as children.
+   bare: no card at all (border, fill, radius, shadow, padding, enter
+   motion) and the host's type, for a panel inside a nav popover that
+   draws the card itself. */
+.menuCompact {
+  --mm-col-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  gap: 0;
+  inline-size: 780px;
+  padding: 0;
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+}
+
+.menuCompact .columns {
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.menuCompact .columns > .column + .column::before {
+  display: none;
+}
+
+.columnCompact {
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.columnCompact > .heading {
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  color: var(--orvain-color-content-muted-on-fill);
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/14px var(--orvain-typography-font-family-primary);
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  font-feature-settings: inherit;
+}
+
+.columnCompact > .headingSpacer {
+  height: calc(14px + var(--orvain-global-spacing-1) * 1px + 6px);
+}
+
+.columnCompact > .list {
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.columnCompact > .list > li {
+  animation: none;
+}
+
+.footerCompact {
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  margin: 0 calc(var(--orvain-global-spacing-4) * 1px);
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px);
+  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-overlay-soft);
+  background: none;
+  font-family: inherit;
+}
+
+.bare {
+  inline-size: auto;
+  padding: 0;
+  gap: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: inherit;
+  text-align: inherit;
+  animation: none;
+}
+/* ── compact size and bare panel (end) ── */

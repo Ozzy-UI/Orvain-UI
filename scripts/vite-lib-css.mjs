@@ -1,9 +1,44 @@
 // @ts-check
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Where the shared CSS Modules live (`@orvain/styles/*` resolves here). */
 const STYLES_SRC = fileURLToPath(new URL('../packages/styles/src/', import.meta.url));
+
+const REPO = fileURLToPath(new URL('../', import.meta.url));
+
+/**
+ * CSS Modules options for the @orvain/react and @orvain/vue library builds:
+ * scoped names `_<file>_<local>` (`_k3x9q_root`) in place of Vite's
+ * `_<local>_<hash>_<line>`. Class names are about a fifth of the compiled CSS
+ * and repeat in every class map; a per-file hash shared by all of a sheet's
+ * classes compresses far better than a per-class one, and the local name keeps
+ * DevTools readable. The file part hashes the stylesheet's path in the repo,
+ * so React, Vue and the free builds agree and names don't move between builds.
+ * A collision fails the build rather than sharing a class.
+ * Vitest keeps its own naming (`css.modules.classNameStrategy`).
+ *
+ * @returns {import('vite').CSSModulesOptions}
+ */
+export function cssModules() {
+  /** @type {Map<string, string>} scoped name → `file:local` that owns it */
+  const owners = new Map();
+  return {
+    generateScopedName(local, file) {
+      const rel = path.relative(REPO, file.split('?')[0]).split(path.sep).join('/');
+      const owner = `${rel}:${local}`;
+      const hash = createHash('sha256').update(rel).digest().readUIntBE(0, 6).toString(36);
+      const name = `_${hash.padStart(5, '0').slice(-5)}_${local}`;
+      const prev = owners.get(name);
+      if (prev && prev !== owner) {
+        throw new Error(`CSS Modules name ${name} collides: ${prev} and ${owner}`);
+      }
+      owners.set(name, owner);
+      return name;
+    },
+  };
+}
 
 /**
  * Per-component CSS for the @orvain/react and @orvain/vue library builds.
@@ -22,7 +57,9 @@ const STYLES_SRC = fileURLToPath(new URL('../packages/styles/src/', import.meta.
  *  2. ES output: it still writes the aggregated `style.css` (every component)
  *     in the ES evaluation order of the emitted modules, so
  *     `import '@orvain/react/style.css'` keeps working unchanged and cascades
- *     exactly like the per-component imports.
+ *     exactly like the per-component imports. With `blocks` (below) the
+ *     blocks' own stylesheets go to a second file, `blocks.css`, imported
+ *     after style.css.
  *  3. CJS output: stays CSS-free (CJS consumers such as Node `require`, Jest
  *     and SSR cannot load `.css`); the CSS files emitted for it are dropped
  *     because the ES output already ships them.
@@ -31,10 +68,14 @@ const STYLES_SRC = fileURLToPath(new URL('../packages/styles/src/', import.meta.
  * `libFileNames`) so a consumer's bundler never re-processes them as CSS
  * Modules (that would re-hash the already-hashed class names).
  *
- * @param {{ bundleName?: string }} [options]
+ * With `blocks`, style.css holds only the CSS of `blocks.coreEntry` (the
+ * components) and `blocks.fileName` the rest (the blocks' own stylesheets), so
+ * an app that uses only the components does not ship the blocks' CSS.
+ *
+ * @param {{ bundleName?: string, blocks?: { coreEntry: string, fileName: string } }} [options]
  * @returns {import('vite').Plugin[]}
  */
-export function libCss({ bundleName = 'style.css' } = {}) {
+export function libCss({ bundleName = 'style.css', blocks } = {}) {
   /** CSS file name → id of the module it was compiled from, per output. */
   /** @type {WeakMap<object, Map<string, string>>} */
   const sourceOfCss = new WeakMap();
@@ -125,14 +166,19 @@ export function libCss({ bundleName = 'style.css' } = {}) {
         if (classMaps.has(chunk.fileName)) continue;
         const own = [...(chunk.viteMetadata?.importedCss ?? [])];
         for (const imp of chunk.imports) {
-          if (classMaps.has(imp)) addCss(chunk.fileName, /** @type {any} */ (bundle[imp]).viteMetadata.importedCss);
+          if (classMaps.has(imp))
+            addCss(chunk.fileName, /** @type {any} */ (bundle[imp]).viteMetadata.importedCss);
         }
         if (own.length) addCss(chunk.fileName, own);
       }
-      const classMapSheets = new Set(
-        [...classMaps].flatMap((f) => [.../** @type {any} */ (bundle[f]).viteMetadata.importedCss]),
+      /** @type {Map<string, string[]>} class map → its sheet(s) */
+      const sheetsOf = new Map(
+        [...classMaps].map((f) => [
+          f,
+          [.../** @type {any} */ (bundle[f]).viteMetadata.importedCss],
+        ]),
       );
-      addSharedSheetDeps(chunks, classMaps, classMapSheets, cssImports);
+      const before = orderSheets(chunks, sheetsOf, cssImports);
 
       for (const chunk of chunks) {
         const css = cssImports.get(chunk.fileName);
@@ -149,29 +195,45 @@ export function libCss({ bundleName = 'style.css' } = {}) {
       // (entries in order, imports depth-first, then the module's own CSS):
       // the same order a consumer's bundler produces from the per-component
       // imports above, so global and per-component loading cascade alike.
-      /** @type {string[]} */
-      const order = [];
-      const seen = new Set();
-      /** @param {string} fileName */
-      const collect = (fileName) => {
-        const chunk = bundle[fileName];
-        if (!chunk || chunk.type !== 'chunk' || seen.has(fileName)) return;
-        seen.add(fileName);
-        chunk.imports.forEach(collect);
-        for (const css of chunk.viteMetadata?.importedCss ?? []) {
-          if (!order.includes(css)) order.push(css);
-        }
+      /** @param {string[]} entries @returns {string[]} */
+      const evaluationOrder = (entries) => {
+        /** @type {string[]} */
+        const order = [];
+        const seen = new Set();
+        /** @param {string} fileName */
+        const collect = (fileName) => {
+          const chunk = bundle[fileName];
+          if (!chunk || chunk.type !== 'chunk' || seen.has(fileName)) return;
+          seen.add(fileName);
+          chunk.imports.forEach(collect);
+          for (const css of chunk.viteMetadata?.importedCss ?? []) {
+            for (const p of before(css)) if (!order.includes(p)) order.push(p);
+            if (!order.includes(css)) order.push(css);
+          }
+        };
+        entries.forEach(collect);
+        return order;
       };
-      for (const chunk of Object.values(bundle)) {
-        if (chunk.type === 'chunk' && chunk.isEntry) collect(chunk.fileName);
-      }
-      const source = order
-        .map((file) => {
-          const asset = bundle[file];
-          return asset && asset.type === 'asset' ? String(asset.source) : '';
-        })
-        .join('');
+      const entries = chunks.filter((c) => c.isEntry);
+      const order = evaluationOrder(entries.map((c) => c.fileName));
+      /** @param {string[]} files */
+      const sourceOf = (files) =>
+        files
+          .map((file) => {
+            const asset = bundle[file];
+            return asset && asset.type === 'asset' ? String(asset.source) : '';
+          })
+          .join('');
+      // With `blocks`, the CSS that the core entry needs stays in style.css and
+      // the rest (the blocks' own stylesheets) goes to its own file, loaded after it.
+      const core = blocks && entries.find((c) => c.name === blocks.coreEntry);
+      const inCore = new Set(core ? evaluationOrder([core.fileName]) : order);
+      const source = sourceOf(order.filter((f) => inCore.has(f)));
       if (source) this.emitFile({ type: 'asset', fileName: bundleName, source });
+      if (blocks) {
+        const rest = sourceOf(order.filter((f) => !inCore.has(f)));
+        if (rest) this.emitFile({ type: 'asset', fileName: blocks.fileName, source: rest });
+      }
     },
   };
 
@@ -179,86 +241,162 @@ export function libCss({ bundleName = 'style.css' } = {}) {
 }
 
 /**
- * A stylesheet shared by several modules (MegaMenuPanel.module.css, used by
- * MegaMenuPanel, MegaMenuLinkColumn, MegaMenuCtaLink, …) loads where the first of them
- * is evaluated: in a consumer that imports MegaMenuPanel, MegaMenuCtaLink (via
- * MegaMenuFooterBar) loads MegaMenuPanel.css before MegaMenuLinkColumn has loaded
- * MegaMenuLink.css, so MegaMenuPanel's overrides of the card could lose. Before
- * such a sheet, each module that uses it therefore also imports the CSS (only
- * the CSS, no JS) of the components that the sheet's other users import, in
- * their evaluation order. CSS of a module that itself depends on the sheet's
- * users (a parent, which must load after the sheet) is left out.
+ * Orders the CSS imports so that every module's own stylesheet loads after the
+ * CSS of everything it imports, whichever module happens to load a sheet first.
  *
- * Mutates `cssImports` (module file name → CSS files it imports, in order).
+ * A stylesheet shared by several modules (SwitchParts.module.css, used by
+ * AccountRows, EmailRows, PendingSwitch, …) loads where the first of them is
+ * evaluated. In a consumer that imports only EmailPreferencesBlock, PendingSwitch
+ * may load SwitchParts.css before AccountRows has loaded the CSS of the parts it
+ * imports (AppTile → CheckboxParts.css, LinkButton.css), and SwitchParts' overrides
+ * of those parts could lose. So:
+ *
+ *  1. Every module M that uses sheets `own(M)` (through the class maps it
+ *     imports) and imports a module T (not part of an import cycle with M)
+ *     requires each CSS file in T's subtree to load before `own(M)`.
+ *  2. Those requirements, taken transitively, give each CSS file the CSS that
+ *     must load before it; a cycle is a real conflict and fails the build.
+ *  3. Before each CSS file a module imports, it also imports (only the CSS, no
+ *     JS) the files that must precede it and that its own imports do not load
+ *     already, in one global order consistent with every requirement.
+ *
+ * Mutates `cssImports` (module file name → CSS files it imports, in order) and
+ * returns, for a CSS file, the files that must load before it (for style.css).
  *
  * @param {import('rollup').OutputChunk[]} chunks
- * @param {Set<string>} classMaps file names of class-map chunks (no CSS of their own)
- * @param {Set<string>} sheets CSS Module sheets (plain CSS imports, which are
- *   not a component's stylesheet, are left alone)
+ * @param {Map<string, string[]>} sheetsOf class-map file name → its sheet(s)
  * @param {Map<string, string[]>} cssImports
+ * @returns {(css: string) => string[]}
  */
-function addSharedSheetDeps(chunks, classMaps, sheets, cssImports) {
+function orderSheets(chunks, sheetsOf, cssImports) {
   const byName = new Map(chunks.map((c) => [c.fileName, c]));
-  /** @type {Map<string, string[]>} CSS loaded by evaluating a module, in order */
-  const evalMemo = new Map();
-  /** @param {string} fileName @param {Set<string>} stack @returns {string[]} */
-  const evalCss = (fileName, stack = new Set()) => {
-    const memo = evalMemo.get(fileName);
-    if (memo) return memo;
-    const chunk = byName.get(fileName);
-    if (!chunk || stack.has(fileName) || classMaps.has(fileName)) return [];
-    stack.add(fileName);
-    const out = new Set();
-    for (const imp of chunk.imports) for (const css of evalCss(imp, stack)) out.add(css);
-    for (const css of cssImports.get(fileName) ?? []) out.add(css);
-    stack.delete(fileName);
-    const list = [...out];
-    evalMemo.set(fileName, list);
-    return list;
+  /** @param {string} f */
+  const importsOf = (f) => (byName.get(f)?.imports ?? []).filter((i) => byName.has(i));
+  /** @param {string} f */
+  const own = (f) => importsOf(f).flatMap((i) => sheetsOf.get(i) ?? []);
+
+  /** @type {Map<string, Set<string>>} module → modules reachable through its imports */
+  const reachMemo = new Map();
+  /** @param {string} f */
+  const reach = (f) => {
+    let set = reachMemo.get(f);
+    if (set) return set;
+    set = new Set();
+    const stack = [f];
+    while (stack.length) {
+      const cur = /** @type {string} */ (stack.pop());
+      for (const i of importsOf(cur)) {
+        if (!set.has(i)) {
+          set.add(i);
+          stack.push(i);
+        }
+      }
+    }
+    reachMemo.set(f, set);
+    return set;
   };
-  /** CSS loaded by a module's imports, before its own. @param {string} fileName */
-  const depCss = (fileName) => {
+  /** @type {Map<string, Set<string>>} module → CSS its subtree imports */
+  const baseMemo = new Map();
+  /** @param {string} f */
+  const base = (f) => {
+    let set = baseMemo.get(f);
+    if (set) return set;
+    set = new Set();
+    for (const m of [f, ...reach(f)]) for (const css of cssImports.get(m) ?? []) set.add(css);
+    baseMemo.set(f, set);
+    return set;
+  };
+
+  // 1. Requirements: css → CSS that must load before it. A module's subtree
+  // also loads, through step 3, everything that must precede the CSS in it, so
+  // the requirements are grown until they stop changing.
+  /** @type {Map<string, Set<string>>} */
+  const preds = new Map();
+  /** @param {Iterable<string>} start @returns {Set<string>} start and everything that must precede it */
+  const withPreds = (start) => {
     const out = new Set();
-    for (const imp of byName.get(fileName)?.imports ?? []) for (const css of evalCss(imp)) out.add(css);
+    const stack = [...start];
+    while (stack.length) {
+      const css = /** @type {string} */ (stack.pop());
+      if (out.has(css)) continue;
+      out.add(css);
+      for (const p of preds.get(css) ?? []) stack.push(p);
+    }
     return out;
   };
-
-  /** @type {Map<string, string[]>} sheet → modules importing it */
-  const users = new Map();
-  for (const [fileName, list] of cssImports) {
-    for (const css of list) users.set(css, [...(users.get(css) ?? []), fileName]);
-  }
-  /** @type {Map<string, Set<string>>} */
-  const deps = new Map([...cssImports.keys()].map((f) => [f, depCss(f)]));
-
-  /** @type {Map<string, string[]>} sheet → CSS to load before it */
-  const before = new Map();
-  for (const [sheet, list] of users) {
-    if (list.length < 2 || !sheets.has(sheet)) continue;
-    /** @type {Set<string>} */
-    const pre = new Set();
-    for (const user of list) for (const css of deps.get(user) ?? []) pre.add(css);
-    pre.delete(sheet);
-    // Leave out parents of the sheet: CSS whose own users depend on the sheet.
-    for (const css of [...pre]) {
-      if ((users.get(css) ?? []).some((u) => deps.get(u)?.has(sheet))) pre.delete(css);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const chunk of chunks) {
+      const mine = own(chunk.fileName);
+      if (!mine.length) continue;
+      for (const t of importsOf(chunk.fileName)) {
+        if (sheetsOf.has(t) || t === chunk.fileName || reach(t).has(chunk.fileName)) continue;
+        for (const css of withPreds(base(t))) {
+          if (mine.includes(css)) continue;
+          for (const s of mine) {
+            const set = preds.get(s) ?? new Set();
+            if (!set.has(css)) {
+              set.add(css);
+              preds.set(s, set);
+              changed = true;
+            }
+          }
+        }
+      }
     }
-    if (pre.size) before.set(sheet, [...pre]);
   }
-  if (!before.size) return;
+  if (!preds.size) return () => [];
 
-  for (const [fileName, list] of cssImports) {
-    const own = deps.get(fileName) ?? new Set();
+  // 2. One global order (depth-first topological sort), failing on a cycle.
+  /** @type {Map<string, number>} */
+  const rank = new Map();
+  /** @type {Set<string>} */
+  const onStack = new Set();
+  /** @param {string} css @param {string[]} path */
+  const visit = (css, path) => {
+    if (rank.has(css)) return;
+    if (onStack.has(css)) {
+      const cyc = [...path.slice(path.indexOf(css)), css];
+      throw new Error(`CSS order cycle: ${cyc.join(' → ')}`);
+    }
+    onStack.add(css);
+    for (const p of [...(preds.get(css) ?? [])].sort()) visit(p, [...path, css]);
+    onStack.delete(css);
+    rank.set(css, rank.size);
+  };
+  for (const css of [...preds.keys()].sort()) visit(css, []);
+  /** @type {Map<string, string[]>} css → every CSS that must precede it, in global order */
+  const closure = new Map();
+  /** @param {string} css @returns {string[]} */
+  const before = (css) => {
+    const memo = closure.get(css);
+    if (memo) return memo;
+    const out = new Set();
+    for (const p of preds.get(css) ?? []) {
+      for (const q of before(p)) out.add(q);
+      out.add(p);
+    }
+    const list = [...out].sort(
+      (a, b) => /** @type {number} */ (rank.get(a)) - /** @type {number} */ (rank.get(b)),
+    );
+    closure.set(css, list);
+    return list;
+  };
+
+  // 3. Inject the missing predecessors in front of each CSS import.
+  for (const [fileName, list] of [...cssImports]) {
+    /** @type {Set<string>} CSS the module's imports load before its own */
+    const loaded = new Set();
+    for (const i of importsOf(fileName)) for (const css of base(i)) loaded.add(css);
     /** @type {string[]} */
     const next = [];
     for (const css of list) {
-      for (const dep of before.get(css) ?? []) {
-        if (!own.has(dep) && !next.includes(dep) && !list.includes(dep)) next.push(dep);
-      }
+      for (const p of before(css)) if (!loaded.has(p) && !next.includes(p)) next.push(p);
       if (!next.includes(css)) next.push(css);
     }
     cssImports.set(fileName, next);
   }
+  return before;
 }
 
 /**

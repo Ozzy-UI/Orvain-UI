@@ -1,0 +1,87 @@
+/* Figma "Timeline Progress Bar." (7236:2096): the 2px connector between
+   timeline icons. A #F2F2F2 track with a coloured fill: none (Default),
+   full (Active / Error / Success / Disabled) or the top half (In Progress).
+   The shared rail of the Timeline family: blocks draw their rails with it and
+   tune it through custom properties (each defaults to the Figma value):
+     --tpb-width   stroke width (2px)        --tpb-length  height (80px; `auto` with top/bottom)
+     --tpb-track   track colour              --tpb-radius  end rounding (pill)
+     --tpb-dash / --tpb-gap  dash and gap of `look="dashed"` (4px / 4px)
+   The same four can be set as real options on the part (weight, length, tone, ends);
+   an option sets the matching property on the line itself.
+   Each segment of a rail is its own line, so a rail can mix done (solid ink,
+   `state="active"`), upcoming (`look="dashed"`) and progress (`state="in-progress"`). */
+.root {
+  --tpb-fill: transparent;
+  --tpb-fill-size: 100%;
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--tpb-width, 2px);
+  height: var(--tpb-length, 80px);              /* Figma frame 2 × 80 */
+  border-radius: var(--tpb-radius, calc(var(--orvain-border-radius-full) * 1px));     /* radius/999 */
+  overflow: hidden;
+  background: var(--tpb-track, var(--orvain-color-surface-subtle));  /* neutrals/surface/subtle #F2F2F2; a timeline may retint the track */
+}
+.root::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--tpb-fill-size);
+  background: var(--tpb-fill);
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.active     { --tpb-fill: var(--orvain-color-surface-inverse); }        /* neutrals/surface/inverse #070707 */
+.inProgress { --tpb-fill: var(--orvain-color-warning-surface-base); --tpb-fill-size: 50%; }  /* warning/surface/base #FF9000, top half */
+.error      { --tpb-fill: var(--orvain-color-error-surface-base); }     /* error/surface/base #EC0D33 */
+.success    { --tpb-fill: var(--orvain-color-success-surface-base); }   /* success/surface/base #2ED714 */
+.disabled   { --tpb-fill: var(--orvain-color-surface-disabled); }       /* neutrals/surface/disabled #F2F2F2 */
+
+/* look="dashed": the upcoming part of a rail, the track drawn as dashes. */
+.dashed {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--tpb-track, var(--orvain-color-surface-subtle)) 0 var(--tpb-dash, 4px),
+    transparent var(--tpb-dash, 4px) calc(var(--tpb-dash, 4px) + var(--tpb-gap, 4px))
+  );
+}
+/* horizontal: the rail runs across (a row of steps); --tpb-length is its width. */
+.horizontal {
+  width: var(--tpb-length, 80px);
+  height: var(--tpb-width, 2px);
+}
+.horizontal::after { inset: 0 auto 0 0; width: var(--tpb-fill-size); height: auto; }
+.horizontal.dashed {
+  background: repeating-linear-gradient(
+    to right,
+    var(--tpb-track, var(--orvain-color-surface-subtle)) 0 var(--tpb-dash, 4px),
+    transparent var(--tpb-dash, 4px) calc(var(--tpb-dash, 4px) + var(--tpb-gap, 4px))
+  );
+}
+
+/* weight: how thick the line is (default 2px) */
+.weightThin { --tpb-width: calc(var(--orvain-border-width-sm) * 1px); }
+.weightFine { --tpb-width: calc((var(--orvain-border-width-sm) + var(--orvain-border-width-hair)) * 1px); }
+.weightRegular { --tpb-width: calc(var(--orvain-border-width-md) * 1px); }
+/* length: how long one segment is (default 80px); `fill` takes the room it is given */
+.lengthSm { --tpb-length: calc(var(--orvain-global-spacing-12) * 1px); }
+.lengthMd { --tpb-length: calc(var(--orvain-global-spacing-16) * 1px); }
+.lengthLg { --tpb-length: calc(var(--orvain-global-spacing-20) * 1px); }
+.lengthFill { --tpb-length: auto; }
+/* tone: the track colour (default the subtle surface) */
+.toneSubtle { --tpb-track: var(--orvain-color-surface-subtle); }
+.toneSoft { --tpb-track: var(--orvain-color-border-soft); }
+.toneDefault { --tpb-track: var(--orvain-color-border-default); }
+.toneStrong { --tpb-track: var(--orvain-color-border-muted-strong); }
+.toneInk { --tpb-track: var(--orvain-color-content-primary); }
+.toneBrand { --tpb-track: var(--orvain-color-brand-surface-base); }
+/* ends: how the two ends are rounded (default a pill) */
+.endsRound { --tpb-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.endsSoft { --tpb-radius: calc(var(--orvain-border-radius-xs) * 1px); }
+.endsSquare { --tpb-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root::after {
+    transition: none;
+  }
+}

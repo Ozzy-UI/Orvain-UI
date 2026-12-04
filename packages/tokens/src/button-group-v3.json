@@ -54,7 +54,7 @@
       "disabledFieldBg":       { "value": "#f2f2f2", "type": "color", "description": "Neutrals/Surface/Disabled — flat field surface when disabled (derived from MultiPurposeField; Figma has no Disabled variant for this frame)." },
       "itemHoverBg":           { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Neutrals/Overlays/Light-x2 — derived hover wash on chevron buttons (matches ButtonGroup item hover; Figma has no hover variant for this frame)." },
       "itemPressedBg":         { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Neutrals/Overlays/Light-x3 — derived pressed wash on chevron buttons (matches ButtonGroup item pressed)." },
-      "focusRing":             { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+      "focusRing":             { "value": "{color.focus.ring}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
     }
   }
 }

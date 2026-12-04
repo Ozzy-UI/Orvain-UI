@@ -2,9 +2,15 @@ export type {
   IconDefinition,
   IconRegistry,
   IconSizeToken,
+  IconSize,
+  IconStroke,
 } from './types';
 export {
   iconSizeMap,
+  iconSizes,
+  iconStrokes,
+  resolveIconSize,
+  resolveIconStroke,
   defaultIconViewBox,
   defaultIconStrokeWidth,
 } from './types';
@@ -13,7 +19,7 @@ export {
 export * from './generated/icons';
 // All icons by name. Referencing these includes every icon; `<Icon name="…">`
 // does not (names resolve through the registered icons, see ./name-store.ts).
-export { iconRegistry, iconNames } from './generated/registry';
+export { iconRegistry, iconNames, iconAliases, iconAliasStrokes } from './generated/registry';
 export type { IconName } from './generated/registry';
 export type { IconSource } from './icon-source';
 export { isIconDefinition, iconNameOf } from './is-icon-definition';

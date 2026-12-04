@@ -29,10 +29,17 @@ export function useBackdropDismiss(
     let downOnBackdrop = false;
     // Both listeners sit on the component's own <dialog> and go away with it.
     el.addEventListener('pointerdown', (e) => {
-      downOnBackdrop = e.target === el;
+      downOnBackdrop = isBackdrop(el, e.target);
     });
     el.addEventListener('click', (e) => {
-      if (enabled() && e.target === el && (downOnBackdrop || !requirePressStart)) onDismiss();
+      if (enabled() && isBackdrop(el, e.target) && (downOnBackdrop || !requirePressStart)) onDismiss();
     });
   });
+}
+
+/** The backdrop: the dialog element itself (its `::backdrop`), or the Scrim a
+ *  contained dialog draws as its own child. */
+function isBackdrop(el: HTMLElement, target: EventTarget | null): boolean {
+  if (target === el) return true;
+  return target instanceof HTMLElement && target.parentElement === el && target.hasAttribute('data-scrim');
 }

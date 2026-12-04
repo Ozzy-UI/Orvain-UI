@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { iconLink, type IconSource } from '@orvain/icons';
-import LinkButton from '../LinkButton/LinkButton.vue';
+import Link from '../Link/Link.vue';
 import IconBase from '../Icon/IconBase.vue';
 import styles from '@orvain/styles/components/MegaMenuPanel/MegaMenuPanel.module.css';
 
@@ -26,19 +26,20 @@ defineProps<MegaMenuCtaLinkProps>();
 
 <template>
   <div :class="styles.cta">
-    <LinkButton
+    <Link
       v-for="l in links"
       :key="l.label"
+      variant="standalone"
       :href="l.href"
-      :label="l.label"
-      intent="brand"
-      :left-icon="false"
-      :right-icon="false"
+      tone="brand"
+      leading-icon="none"
+      trailing-icon="none"
       :class="styles.ctaLink"
       @click="l.onSelect?.()"
     >
+      {{ l.label }}
       <!-- Icons/link: 12-unit glyph, 0.8 stroke → 1.07px; registry `link` is 24-unit. -->
-      <template #swapLeftIcon><IconBase :icon="l.icon ?? iconLink" :size="16" :stroke-width="l.icon ? 1.5 : 1.6" /></template>
-    </LinkButton>
+      <template #leadingIcon><IconBase :icon="l.icon ?? iconLink" :size="16" :stroke-width="l.icon ? 1.5 : 1.6" /></template>
+    </Link>
   </div>
 </template>

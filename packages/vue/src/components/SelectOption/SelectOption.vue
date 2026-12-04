@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted } from 'vue';
 import { clsx } from 'clsx';
-import type { IconSource } from '@orvain/icons';
+import { iconCheckStraight, type IconSource } from '@orvain/icons';
+import Badge from '../Badge/Badge.vue';
 import IconBase from '../Icon/IconBase.vue';
-import { DropdownFieldContextKey } from '../DropdownField/context';
+import { DropdownFieldContextKey } from './context';
 import styles from '@orvain/styles/components/SelectOption/SelectOption.module.css';
+
+export type SelectOptionTone = 'brand' | 'neutral';
+export type SelectOptionHighlight = 'own' | 'shared';
 
 export interface SelectOptionProps {
   /** Stable value used for selection matching + keyboard navigation. */
@@ -28,9 +32,15 @@ export interface SelectOptionProps {
   active?: boolean;
   /** Forces the checkbox layout (standalone preview only — ignored inside `<DropdownField>`). */
   multiple?: boolean;
+  /** Highlight and tick: `neutral` (default, the shared menu look: surface-softer fill, dark tick) or `brand` (opt-in brand tint token, brand label and tick). */
+  tone?: SelectOptionTone;
+  /** `shared` leaves the row unpainted, for a list that slides one highlight behind its rows. */
+  highlight?: SelectOptionHighlight;
 }
 
 const props = withDefaults(defineProps<SelectOptionProps>(), {
+  tone: 'neutral',
+  highlight: 'own',
   disabled: false,
   selected: false,
   active: false,
@@ -46,6 +56,8 @@ defineSlots<{
   description?(): unknown;
   /** Overrides `badge`. */
   badge?(): unknown;
+  /** Content before the tick (a count, a range). The tick then keeps its place on every row. */
+  trailing?(): unknown;
 }>();
 
 const ctx = inject(DropdownFieldContextKey, null);
@@ -75,6 +87,8 @@ const rootClass = computed(() =>
     styles.root,
     isActive.value && !props.disabled && styles.active,
     isSelected.value && !props.disabled && styles.selected,
+    props.tone === 'brand' && styles.brand,
+    props.highlight === 'shared' && styles.sharedHighlight,
     props.disabled && styles.disabled,
   ),
 );
@@ -124,43 +138,20 @@ function onKeyDown(e: KeyboardEvent) {
         <span :class="styles.titleRow">
           <span :class="styles.label"><slot name="label">{{ resolvedLabel }}</slot></span>
           <span v-if="subLabel != null" :class="styles.subLabel">{{ subLabel }}</span>
-          <span v-if="badge != null || $slots.badge" :class="styles.badge">
+          <Badge v-if="badge != null || $slots.badge" :intent="disabled ? 'disabled' : 'brand'" appearance="lighter" size="xs" pill>
             <slot name="badge">{{ badge }}</slot>
-          </span>
+          </Badge>
         </span>
         <span v-if="description != null || $slots.description" :class="styles.description">
           <slot name="description">{{ description }}</slot>
         </span>
       </span>
+      <span v-if="$slots.trailing" :class="styles.trailing"><slot name="trailing" /></span>
       <span v-if="isMultiple" :class="[styles.checkbox, isSelected && styles.checkboxChecked]" aria-hidden="true">
-        <span :class="styles.checkboxBox" />
-        <svg
-          v-if="isSelected"
-          :class="styles.checkboxIcon"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M2 6.4 L4.7 9.1 L10 3.4"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <IconBase :class="styles.checkboxIcon" :icon="iconCheckStraight" :size="16" :stroke-width="2" />
       </span>
-      <span v-else-if="isSelected" :class="styles.check" aria-hidden="true">
-        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
-          <path
-            d="M2 6.4 L4.7 9.1 L10 3.4"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+      <span v-else-if="isSelected || $slots.trailing" :class="[styles.check, !isSelected && styles.checkHidden]" aria-hidden="true">
+        <IconBase :icon="iconCheckStraight" :size="16" :stroke-width="2" />
       </span>
     </slot>
   </li>

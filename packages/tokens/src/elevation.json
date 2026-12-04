@@ -2,9 +2,9 @@
     "color": {
         "focus": {
             "ring": {
-                "value": "{color.brand.border.focused}",
+                "value": "{color.brand.primary.450}",
                 "type": "color",
-                "description": "Theme-aware focus ring (alias of brand.border.focused): #1a6ef8 in light, #629dff in dark. Use for every :focus-visible ring except the neutral field-box ring (color.border.focused)."
+                "description": "THE focus ring colour (one ring, Ozzy 2026-12-02 option B): the lighter blue Primitives/Blue/600 #3582ff in light (3.7:1 on white), Primitives/Blue/500 #629dff in dark. Use through shadow.focus / focus-inside; never hand-write a ring."
             },
             "gap": {
                 "value": "{color.surface.light}",
@@ -45,6 +45,28 @@
                     "description": "Drop-shadow colour, #0e121b 6% (popover drop). Darker in dark mode."
                 }
             }
+        },
+        "overlay": {
+            "strong": {
+                "value": "color-mix(in srgb, {color.overlay.ink} 16%, transparent)",
+                "type": "color",
+                "description": "Ink tint 16%: the step after overlay.medium (12%). Pressed wells and stronger hairlines. Follows the theme through color.overlay.ink. The ink tint scale is lightX2 (4), soft (8), medium (12), strong (16), bold (24): snap any hand-mixed ink wash to the nearest."
+            },
+            "bold": {
+                "value": "color-mix(in srgb, {color.overlay.ink} 24%, transparent)",
+                "type": "color",
+                "description": "Ink tint 24%: the strongest step of the ink tint scale (tracks, strong dividers). Follows the theme through color.overlay.ink."
+            },
+            "whiteSoft": {
+                "value": "rgba(252, 252, 252, 0.08)",
+                "type": "color",
+                "description": "Light tint 8% for surfaces that are dark in both themes (dark islands, photos, brand fills). Same in dark. The light tint scale is whiteSoft (8), whiteMedium (12), white (24)."
+            },
+            "whiteMedium": {
+                "value": "rgba(252, 252, 252, 0.12)",
+                "type": "color",
+                "description": "Light tint 12% for surfaces that are dark in both themes. Same in dark."
+            }
         }
     },
     "shadow": {
@@ -54,19 +76,76 @@
             "description": "Figma Normal Shadows/Light (both stops). Darker in dark mode."
         },
         "soft": {
-            "value": "0 8px 10px 0 rgba(7, 7, 7, 0.12)",
+            "value": "{shadow.lift-soft}",
             "type": "shadow",
-            "description": "Figma Normal Shadows/Soft. Darker in dark mode."
+            "description": "Alias of shadow.lift-soft (one floating shadow). Name kept so existing uses keep working."
         },
         "default": {
-            "value": "0 -4px 32px 0 rgba(7, 7, 7, 0.08), 0 4px 32px 0 rgba(7, 7, 7, 0.08)",
+            "value": "{shadow.lift-soft}",
             "type": "shadow",
-            "description": "Figma Normal Shadows/Default (above + below): cards, popovers, panels. Darker in dark mode."
+            "description": "Alias of shadow.lift-soft (one floating shadow). Name kept so existing uses keep working."
         },
         "hover": {
-            "value": "0 18px 40px 0 rgba(0, 0, 0, 0.05), 0 74px 74px 0 rgba(0, 0, 0, 0.04), 0 166px 99px 0 rgba(0, 0, 0, 0.03), 0 294px 118px 0 rgba(0, 0, 0, 0.01), 0 460px 129px 0 rgba(0, 0, 0, 0)",
+            "value": "{shadow.lift-soft}",
             "type": "shadow",
-            "description": "Figma Normal Shadows/Hover. Darker in dark mode."
+            "description": "Alias of shadow.lift-soft (one floating shadow). Name kept so existing uses keep working."
+        },
+        "lift": {
+            "value": "{shadow.lift-soft}",
+            "type": "shadow",
+            "description": "Alias of shadow.lift-soft (one floating shadow). Name kept so existing uses keep working."
+        },
+        "lift-soft": {
+            "value": "0 1px 2px color-mix(in srgb, {color.elevation.shadow} 4%, transparent), 0 8px 24px -8px color-mix(in srgb, {color.elevation.shadow} 10%, transparent)",
+            "type": "shadow",
+            "description": "THE floating shadow: every menu, popover, dropdown panel and card that floats uses this one. shadow.default, soft, lift, lift-raised and hover alias it. Follows the theme through color.elevation.shadow."
+        },
+        "lift-raised": {
+            "value": "{shadow.lift-soft}",
+            "type": "shadow",
+            "description": "Alias of shadow.lift-soft (one floating shadow). Name kept so existing uses keep working."
+        },
+        "focus": {
+            "value": "0 0 0 {focus.gapWidth} {color.focus.gap}, 0 0 0 calc({focus.gapWidth} + {focus.ringWidth}) {color.focus.ring}",
+            "type": "shadow",
+            "description": "THE focus ring (default): a 2px gap, then a 2px ring. Buttons, fields, checks, switches. Use as `box-shadow: var(--orvain-shadow-focus)` on :focus-visible; put a part's own shadow after it when it has one."
+        },
+        "focus-inside": {
+            "value": "inset 0 0 0 {focus.ringWidth} {color.focus.ring}",
+            "type": "shadow",
+            "description": "Focus ring drawn inside the edge: rows, tabs, cells, anything that sits edge to edge and would clip an outer ring."
+        },
+        "focus-on-color": {
+            "value": "0 0 0 {focus.gapWidth} {color.focus.onColorGap}, 0 0 0 calc({focus.gapWidth} + {focus.ringWidth}) {color.focus.onColor}",
+            "type": "shadow",
+            "description": "Focus ring on blue or coloured fills, where the blue ring would vanish."
+        },
+        "hairline": {
+            "value": "0 1px 2px color-mix(in srgb, {color.elevation.shadow} 6%, transparent)",
+            "type": "shadow",
+            "description": "Hairline lift: the smallest shadow, under chips and small cards. Follows the theme through color.elevation.shadow."
+        },
+        "raised": {
+            "value": "inset 0 1px 0 color-mix(in srgb, {color.elevation.highlight} 90%, transparent), 0 1px 2px color-mix(in srgb, {color.elevation.shadow} 8%, transparent)",
+            "type": "shadow",
+            "description": "Raised: a top highlight plus a small lift, for raised buttons and keys. The highlight drops to a faint line in dark."
+        },
+        "ring": {
+            "value": "0 0 0 1px {color.overlay.soft}",
+            "type": "shadow",
+            "description": "Soft ring: a 1px ink ring used in place of a border, so it adds no size."
+        }
+    },
+    "focus": {
+        "ringWidth": {
+            "value": "2px",
+            "type": "dimension",
+            "description": "Thickness of the focus ring."
+        },
+        "gapWidth": {
+            "value": "2px",
+            "type": "dimension",
+            "description": "Gap between a control and its focus ring."
         }
     }
 }

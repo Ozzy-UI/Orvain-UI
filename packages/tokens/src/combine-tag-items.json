@@ -1,6 +1,6 @@
 {
   "combineTagItems": {
-    "description": "Sourced from Figma 'Combine Tag Items [1.0]' (node 7189:27151). A horizontal collection of dismissible tag chips with overflow collapse (… + total-count badge) and an optional trailing clear-all button. Tag chips reuse Tag (Shadow=No) / SkeuomorphicTag (Shadow=Yes); the overflow badge, breaker and clear button are private leaves.",
+    "description": "Sourced from Figma 'Combine Tag Items [1.0]' (node 7189:27151). A horizontal collection of dismissible tag chips with overflow collapse (… + total-count badge) and an optional trailing clear-all button. Tag chips reuse Tag; the overflow badge, breaker and clear button are private leaves.",
     "geometry": {
       "gapFlat":      { "value": "8", "type": "dimension", "description": "Figma --xs — gap between flat tags / breaker / badge / clear" },
       "gapShadow":    { "value": "6", "type": "dimension", "description": "Figma — gap between skeuomorphic (Shadow=Yes) tags / breaker / badge / clear" },

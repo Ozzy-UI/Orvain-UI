@@ -39,6 +39,57 @@ describe(c.name, () => {
     expect(root).toHaveAttribute('data-size', 'xs');
   });
 
+  it(c.size2xs, async () => {
+    const { container, rerender } = render(Badge, {
+      props: { label: '3', intent: 'error', appearance: 'soft', pill: true, size: '2xs' },
+    });
+    const root = () => container.firstElementChild!;
+    expect(root()).toHaveClass(cls(styles, 'size2xs'), cls(styles, 'pill'));
+    expect(root()).not.toHaveClass(cls(styles, 'sizeXs'), cls(styles, 'sizeSm'), cls(styles, 'sizeLg'));
+    expect(root()).toHaveAttribute('data-size', '2xs');
+    await rerender({ label: 'Draft', size: '2xs', pill: false });
+    expect(root()).toHaveClass(cls(styles, 'size2xs'));
+    expect(root()).not.toHaveClass(cls(styles, 'pill'));
+  });
+
+  it(c.statusDot, async () => {
+    const { container, rerender } = render(Badge, {
+      props: { label: 'Live', intent: 'success', appearance: 'soft', pill: true, statusDot: true },
+    });
+    const root = () => container.firstElementChild!;
+    const dot = () => root().querySelector(`.${cls(styles, 'statusDot')}`);
+    expect(dot()).toHaveAttribute('aria-hidden', 'true');
+    expect(root()).toHaveClass(cls(styles, 'hasStatusDot'));
+    expect(root()).toHaveAttribute('data-status-dot', 'true');
+    // The dot comes before the label, and the label is still the badge's text.
+    expect(root().firstElementChild).toBe(dot());
+    expect(root()).toHaveTextContent('Live');
+    await rerender({ statusDot: false });
+    expect(dot()).toBeNull();
+    expect(root()).not.toHaveClass(cls(styles, 'hasStatusDot'));
+    expect(root()).not.toHaveAttribute('data-status-dot');
+  });
+
+  it(c.statusDotColor, async () => {
+    const { container, rerender } = render(Badge, { props: { label: 'Live', statusDot: true, dotColor: 'success' } });
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--bdg-dot')).toContain('success');
+    // Types that draw their own slot, and the label-less squares, keep a single dot.
+    await rerender({ type: 'withDot' });
+    expect(container.querySelector(`.${cls(styles, 'statusDot')}`)).toBeNull();
+    await rerender({ label: '3', type: 'numberOnly' });
+    expect(container.querySelector(`.${cls(styles, 'statusDot')}`)).toBeNull();
+    expect(container.firstElementChild).not.toHaveClass(cls(styles, 'hasStatusDot'));
+  });
+
+  it(c.onPhoto, () => {
+    const { container } = render(Badge, { props: { label: '$650 night', appearance: 'onPhoto', size: 'md' } });
+    const root = container.firstElementChild!;
+    expect(root).toHaveClass(cls(styles, 'appOnPhoto'));
+    expect(root).toHaveAttribute('data-appearance', 'onPhoto');
+    expect(root).not.toHaveClass(cls(styles, 'outlineBorder'));
+    expect(screen.getByText('$650 night')).toBeInTheDocument();
+  });
+
   it(c.iconOnlyNamed, () => {
     render(Badge, { props: { type: 'iconOnly' }, attrs: { 'aria-label': 'Verified' }, slots: { leadingIcon: svg } });
     expect(screen.getByRole('img', { name: 'Verified' })).toBeInTheDocument();
@@ -59,6 +110,47 @@ describe(c.name, () => {
     expect(screen.getByText('New').parentElement).not.toHaveAttribute('aria-disabled');
   });
 
+  it(c.onDark, () => {
+    render(
+      defineComponent(() => () =>
+        h('div', [
+          h(Badge, { appearance: 'onDark', intent: 'warning', statusDot: true }, () => 'Waiting'),
+          h(Badge, { appearance: 'onDark', intent: 'neutral' }, () => '04:12'),
+        ]),
+      ),
+    );
+    const waiting = screen.getByText('Waiting').parentElement!;
+    expect(waiting).toHaveClass(cls(styles, 'appOnDark'), cls(styles, 'intentWarning'), cls(styles, 'hasStatusDot'));
+    expect(waiting).toHaveAttribute('data-appearance', 'onDark');
+    expect(screen.getByText('04:12').parentElement).not.toHaveClass(cls(styles, 'hasStatusDot'));
+  });
+
+  it(c.count, () => {
+    const { container } = render(
+      defineComponent(() => () =>
+        h('div', [h(Badge, { count: 5 }), h(Badge, { count: 128, rollCount: true }), h(Badge, { count: 9, label: 'New' })]),
+      ),
+    );
+    const [still, rolling, labelled] = [...container.firstElementChild!.children] as HTMLElement[];
+    expect(still).toHaveTextContent('5');
+    expect(still!.querySelector(`.${cls(styles, 'roll')}`)).toBeNull();
+    expect(rolling!.querySelector(`.${cls(styles, 'roll')}`)).toHaveAttribute('data-value', '128');
+    expect(rolling!.querySelector(`.${cls(styles, 'roll')} > :not([aria-hidden])`)).toHaveTextContent('128');
+    expect(labelled).toHaveTextContent('New');
+  });
+
+  it(c.hideZero, async () => {
+    const { container, rerender } = render(Badge, { props: { count: 0, rollCount: true, hideZero: true } });
+    const root = container.firstElementChild!;
+    expect(root).toHaveClass(cls(styles, 'hidesZero'), cls(styles, 'zero'));
+    expect(root).toHaveAttribute('aria-hidden', 'true');
+    await rerender({ count: 3 });
+    expect(root).not.toHaveClass(cls(styles, 'zero'));
+    expect(root).not.toHaveAttribute('aria-hidden');
+    await rerender({ count: 0, hideZero: false });
+    expect(root).not.toHaveClass(cls(styles, 'zero'));
+  });
+
   it(c.axe, async () => {
     const { container } = render(
       defineComponent(() => () =>
@@ -67,6 +159,8 @@ describe(c.name, () => {
           h(Badge, { label: 'Archived', intent: 'disabled' }),
           h(Badge, { type: 'iconOnly', 'aria-label': 'Verified' }, { leadingIcon: svg }),
           h(Badge, { type: 'withDot', label: 'Online' }),
+          h(Badge, { label: 'Live', appearance: 'soft', pill: true, statusDot: true, size: '2xs' }),
+          h(Badge, { label: '$650 night', appearance: 'onPhoto' }),
         ]),
       ),
     );
@@ -89,11 +183,11 @@ describe(t.name, () => {
 
   it(t.dismissDisabled, async () => {
     const { rerender } = render(Tag, {
-      props: { dismissible: true, state: 'disabled' },
+      props: { dismissible: true, disabled: true },
       slots: { default: 'Design' },
     });
     expect(screen.getByRole('button', { name: 'Remove Design' })).toBeDisabled();
-    await rerender({ dismissible: true, state: 'readOnly' });
+    await rerender({ variant: 'v1', dismissible: true, state: 'disabled' });
     expect(screen.getByRole('button', { name: 'Remove Design' })).toBeDisabled();
   });
 
@@ -127,7 +221,7 @@ describe(t.name, () => {
 
   it(t.toggleDisabled, async () => {
     const { emitted } = render(Tag, {
-      props: { selected: false, state: 'disabled' },
+      props: { selected: false, disabled: true },
       slots: { default: 'Design' },
     });
     const button = screen.getByRole('button', { name: 'Design' });
@@ -160,7 +254,7 @@ describe(a.name, () => {
 
   it(a.initials, () => {
     render(Avatar, { props: { variant: 'text', name: 'Jane Cooper' } });
-    expect(screen.getByRole('img', { name: 'Jane Cooper' })).toHaveTextContent('JC');
+    expect(screen.getByRole('img', { name: 'Jane Cooper' }).querySelector('[data-initials="JC"]')).not.toBeNull();
   });
 
   it(a.status, () => {

@@ -1,0 +1,271 @@
+{
+  "chart": {
+    "canvas": {
+      "series": {
+        "blue": {
+          "value": "{color.primitive.blue.700}",
+          "type": "color",
+          "description": "Series 1 / default accent (#005cf8; dark #3582ff)."
+        },
+        "purple": {
+          "value": "{color.primitive.purple.600}",
+          "type": "color",
+          "description": "Series 2 (#9b49dd)."
+        },
+        "orange": {
+          "value": "{color.primitive.orange.700}",
+          "type": "color",
+          "description": "Series 3 (#ff9000)."
+        },
+        "green": {
+          "value": "{color.primitive.green.800}",
+          "type": "color",
+          "description": "Series 4 (#229a14; dark #2ed714)."
+        },
+        "yellow": {
+          "value": "{color.primitive.yellow.600}",
+          "type": "color",
+          "description": "Series 5 (#fdda2a), fills only."
+        },
+        "red": {
+          "value": "{color.primitive.red.700}",
+          "type": "color",
+          "description": "Series 6 (#ec0d33)."
+        },
+        "blue-light": {
+          "value": "{color.primitive.blue.600}",
+          "type": "color",
+          "description": "Series 7 (#3582ff)."
+        },
+        "grey": {
+          "value": "#85858b",
+          "type": "color",
+          "description": "Series 8, neutral (#85858b; dark #8b8b91)."
+        }
+      },
+      "texture": {
+        "faint": {
+          "value": "rgba(7, 7, 7, 0.13)",
+          "type": "color",
+          "description": "Faint tick / dot / hatch: tracks, the empty part of a scale."
+        },
+        "soft": {
+          "value": "rgba(7, 7, 7, 0.22)",
+          "type": "color",
+          "description": "Soft tick: secondary series, dotted gridlines."
+        },
+        "strong": {
+          "value": "rgba(7, 7, 7, 0.4)",
+          "type": "color",
+          "description": "Strong tick: past or context values, drop lines."
+        },
+        "ink": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Ink marks (dots, target lines)."
+        },
+        "halo": {
+          "value": "0.2",
+          "type": "number",
+          "description": "Opacity of the filled ring around the live point."
+        },
+        "accent-faint": {
+          "value": "0.16",
+          "type": "number",
+          "description": "Accent at the faint step (area under a line, hatch ground)."
+        },
+        "accent-soft": {
+          "value": "0.26",
+          "type": "number",
+          "description": "Accent at the soft step."
+        }
+      },
+      "grid": {
+        "value": "rgba(7, 7, 7, 0.06)",
+        "type": "color",
+        "description": "Horizontal gridline."
+      },
+      "line": {
+        "value": "{color.border.subtle}",
+        "type": "color",
+        "description": "Baseline and card hairline."
+      },
+      "connector": {
+        "value": "rgba(7, 7, 7, 0.24)",
+        "type": "color",
+        "description": "Dashed connector between marks (waterfall, sankey, funnel)."
+      },
+      "band": {
+        "1": {
+          "value": "#d9d9dd",
+          "type": "color",
+          "description": "Qualitative band, poor (bullet chart)."
+        },
+        "2": {
+          "value": "#e6e6e9",
+          "type": "color",
+          "description": "Qualitative band, fair."
+        },
+        "3": {
+          "value": "#f1f1f3",
+          "type": "color",
+          "description": "Qualitative band, good."
+        }
+      },
+      "sequential": {
+        "1": {
+          "value": "#eef4ff",
+          "type": "color",
+          "description": "Sequential ramp, step 1 (lowest)."
+        },
+        "2": {
+          "value": "#cfe0ff",
+          "type": "color",
+          "description": "Sequential ramp, step 2."
+        },
+        "3": {
+          "value": "{color.primitive.blue.300}",
+          "type": "color",
+          "description": "Sequential ramp, step 3."
+        },
+        "4": {
+          "value": "#6ea2ff",
+          "type": "color",
+          "description": "Sequential ramp, step 4."
+        },
+        "5": {
+          "value": "{color.primitive.blue.600}",
+          "type": "color",
+          "description": "Sequential ramp, step 5."
+        },
+        "6": {
+          "value": "{color.primitive.blue.700}",
+          "type": "color",
+          "description": "Sequential ramp, step 6 (highest)."
+        }
+      },
+      "diverging": {
+        "neg2": {
+          "value": "#9b49dd",
+          "type": "color",
+          "description": "Diverging ramp, strong negative."
+        },
+        "neg1": {
+          "value": "#cfa6f0",
+          "type": "color",
+          "description": "Diverging ramp, soft negative."
+        },
+        "zero": {
+          "value": "#e4e4e7",
+          "type": "color",
+          "description": "Diverging ramp, neutral centre."
+        },
+        "pos1": {
+          "value": "#8fb6ff",
+          "type": "color",
+          "description": "Diverging ramp, soft positive."
+        },
+        "pos2": {
+          "value": "{color.primitive.blue.700}",
+          "type": "color",
+          "description": "Diverging ramp, strong positive."
+        }
+      },
+      "tooltip": {
+        "bg": {
+          "value": "{color.surface.light}",
+          "type": "color",
+          "description": "Chart value card background."
+        },
+        "shadow": {
+          "value": "0 8px 24px rgba(7, 7, 7, 0.12)",
+          "type": "shadow",
+          "description": "Chart value card (the design-system popover shadow; none in dark)."
+        }
+      },
+      "on": {
+        "accent": {
+          "value": "{color.content.onSolid}",
+          "type": "color",
+          "description": "Text on an accent mark (white; near-black in dark, where the accent is lighter)."
+        },
+        "purple": {
+          "value": "{color.content.onSolid}",
+          "type": "color",
+          "description": "Text on a purple mark."
+        },
+        "neutral-1": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Text on neutral step 1 (pie and mosaic labels)."
+        }
+      },
+      "sequential-on": {
+        "1": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Text on sequential step 1 (map and grid labels)."
+        },
+        "2": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Text on sequential step 2 (map and grid labels)."
+        },
+        "3": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Text on sequential step 3 (map and grid labels)."
+        },
+        "4": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Text on sequential step 4 (map and grid labels)."
+        },
+        "5": {
+          "value": "{color.content.primary}",
+          "type": "color",
+          "description": "Text on sequential step 5 (map and grid labels)."
+        },
+        "6": {
+          "value": "{color.content.onSolid}",
+          "type": "color",
+          "description": "Text on sequential step 6 (map and grid labels)."
+        }
+      },
+      "neutral": {
+        "1": {
+          "value": "#8c8c8c",
+          "type": "color",
+          "description": "Neutral step 1 of 4 (darkest first): pie slices, polar area, mosaic."
+        },
+        "2": {
+          "value": "#b3b3b3",
+          "type": "color",
+          "description": "Neutral step 2 of 4 (darkest first): pie slices, polar area, mosaic."
+        },
+        "3": {
+          "value": "#cfcfcf",
+          "type": "color",
+          "description": "Neutral step 3 of 4 (darkest first): pie slices, polar area, mosaic."
+        },
+        "4": {
+          "value": "#e3e3e3",
+          "type": "color",
+          "description": "Neutral step 4 of 4 (darkest first): pie slices, polar area, mosaic."
+        }
+      },
+      "accent": {
+        "tint": {
+          "value": "#8cb6fc",
+          "type": "color",
+          "description": "Tint of the blue accent: second segment of a mosaic, the soft step of a ring."
+        },
+        "deep": {
+          "value": "{color.primitive.blue.800}",
+          "type": "color",
+          "description": "Deeper step of the blue accent: the part of a ring past its goal."
+        }
+      }
+    }
+  }
+}

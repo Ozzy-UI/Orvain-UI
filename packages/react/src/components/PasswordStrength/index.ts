@@ -3,4 +3,6 @@ export type {
   PasswordStrengthProps,
   PasswordStrengthType,
   PasswordStrengthStrength,
+  PasswordStrengthRule,
+  PasswordStrengthScore,
 } from './PasswordStrength';

@@ -1,117 +1,201 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref } from 'vue';
-import { buttonGroupAppearanceKey, buttonGroupDisabledKey } from './keys';
+import { computed, Comment, Fragment, h, Text, type FunctionalComponent, type VNode } from 'vue';
 import { clsx } from 'clsx';
-import { slideTabIndicator } from '../../internal/tabIndicatorSlide';
+import { iconCheck01, iconChevronDown, type IconSource } from '@orvain/icons';
+import IconBase from '../Icon/IconBase.vue';
 import styles from '@orvain/styles/components/ButtonGroup/ButtonGroup.module.css';
 
-/** Figma "Size" axis — `sm` = Small (36), `xs` = X-Small (32), `2xs` = 2X-Small (28). */
-export type ButtonGroupSize = 'sm' | 'xs' | '2xs';
+/** `bordered`: one face with a hairline around it, cells joined edge to edge. `tray`: a filled tray with padding, holding round cells. `separated`: each cell is its own outlined pill, a gap apart, wrapping; a cell that is on gets a tick. */
+export type ButtonGroupLook = 'bordered' | 'tray' | 'separated';
+/** Cell height in px, on the button ladder. */
+export type ButtonGroupSize = 24 | 28 | 32 | 36 | 40 | 44;
+/** Colour of a `tray`: `grey` (default), `white` (with a hairline), `dark` (the inverse surface: ink in light mode, white in dark mode), `ink` (dark in both themes) or `glass` (translucent, blurred, over a photo). */
+export type ButtonGroupTone = 'grey' | 'white' | 'dark' | 'ink' | 'glass';
+/** `rounded` (default): the button radius. `round`: fully round ends (a pill). */
+export type ButtonGroupCorners = 'rounded' | 'round';
+/** `none` (default): every cell is an action. `single`: one cell is on at a time. `multi`: each cell toggles. */
+export type ButtonGroupSelection = 'none' | 'single' | 'multi';
+/** Colour of a cell that is on: `neutral` (default, the group's own face) or `brand` (a brand tint with brand text). */
+export type ButtonGroupSelectedTone = 'neutral' | 'brand';
 
-/**
- * Visual family.
- * - `default` — Figma "Button Group [1.0]" (5158:17180): connected items in one outlined box.
- * - `v2` — Figma "Button Group v2 [1.0]" (5166:10658): pill items on a grey track,
- *   with optional `start` / `end` actions, `separated` and `fancy` axes.
- */
-export type ButtonGroupVariant = 'default' | 'v2';
+export interface ButtonGroupItem {
+  value: string;
+  label?: string;
+  /** Glyph before the label, or alone (give the item an `aria-label` then). The `item` slot replaces it. */
+  icon?: IconSource;
+  'aria-label'?: string;
+  /** Extra words read after the cell's name (`aria-description`), e.g. "Monday" for a cell that shows "M". */
+  description?: string;
+  disabled?: boolean;
+  /** Shortcut announced with the cell (`aria-keyshortcuts`), e.g. `Meta+B`. */
+  keyshortcuts?: string;
+  /** The cell opens a menu: a chevron after the label that turns over while the menu is open (`expanded`). */
+  menu?: boolean;
+}
 
 export interface ButtonGroupProps {
-  /** Figma "Size" axis. Defaults to `sm` (Small, 36px). */
+  /** Accessible name of the group. Leave it out only where the cells' own names say enough (a toolbar's groups). */
+  label?: string;
+  /** The cells. Leave it out to put your own buttons in the default slot. */
+  items?: readonly ButtonGroupItem[];
+  /** Default `bordered`. */
+  look?: ButtonGroupLook;
+  /** Cell height. Default 36. */
   size?: ButtonGroupSize;
-  /** Disables every child item. Equivalent to setting `disabled` on each `ButtonGroupItem`. */
-  disabled?: boolean;
-  /** Visual family. Defaults to `default` (Figma Button Group [1.0]). */
-  variant?: ButtonGroupVariant;
-  /** `v2` only — Figma "Separated": `start` / `end` sit outside the grey track, 12px apart. */
-  separated?: boolean;
-  /** `v2` only — Figma "Fancy": skeuomorphic shadows on active items and enabled actions. */
-  fancy?: boolean;
-  /** `v2` only — Figma "Neutral Grey/Dark" item appearance (dark active item). */
-  neutral?: boolean;
-  /** The selected item's fill slides over from the previously selected item
-   *  (sliding view tabs). Selection still comes from each item's `selected`. */
-  slide?: boolean;
+  /** Colour of a `tray`. Default `grey`. */
+  tone?: ButtonGroupTone;
+  /** Hairlines between the cells. Default on for `bordered`, off for `tray`. */
+  dividers?: boolean;
+  /** Default `rounded`. */
+  corners?: ButtonGroupCorners;
+  selection?: ButtonGroupSelection;
+  /** Colour of the cells that are on. Default `neutral`. */
+  selectedTone?: ButtonGroupSelectedTone;
+  /** `tray` only: the cells sit edge to edge as one strip (no gap, square inner corners) on a rounded tray. */
+  joined?: boolean;
+  /** The value (`single`) or values (`multi`) that are on (`v-model`). */
+  modelValue?: string | readonly string[];
+  /** The `menu` item whose menu is open. */
+  expanded?: string;
+  /** Stretches across its row; the cells share the width. */
+  full?: boolean;
+  /** Every cell is a square icon cell. */
+  iconOnly?: boolean;
+  /** A split button: the main action, then a narrow last cell that opens a menu. */
+  split?: boolean;
+  /**
+   * The slot holds your own Flat Buttons and Icon Buttons: they keep their own look and the
+   * group draws only the tray (and the dividers between them).
+   */
+  ownButtons?: boolean;
 }
 
 const props = withDefaults(defineProps<ButtonGroupProps>(), {
-  size: 'sm',
-  disabled: false,
-  variant: 'default',
-  separated: false,
-  fancy: false,
-  neutral: false,
-  slide: false,
+  label: undefined,
+  items: undefined,
+  look: 'bordered',
+  size: 36,
+  tone: 'grey',
+  dividers: undefined,
+  corners: 'rounded',
+  selection: 'none',
+  selectedTone: 'neutral',
+  joined: false,
+  modelValue: undefined,
+  expanded: undefined,
+  full: false,
+  iconOnly: false,
+  split: false,
+  ownButtons: false,
 });
 
-provide(buttonGroupDisabledKey, computed(() => props.disabled));
-
-const isV2 = computed(() => props.variant === 'v2');
-const isSeparated = computed(() => isV2.value && props.separated);
-
-provide(
-  buttonGroupAppearanceKey,
-  computed(() => ({
-    variant: props.variant,
-    neutral: isV2.value && props.neutral,
-    fancy: isV2.value && props.fancy,
-    slide: props.slide,
-  })),
-);
-
-/* Items update their own `aria-pressed` without re-rendering the group, so the
-   group watches the DOM: when the pressed item changes, its fill slides over. */
-const rootEl = ref<HTMLElement | null>(null);
-let selected: Element | null = null;
-let observer: MutationObserver | null = null;
-onMounted(() => {
-  const root = rootEl.value;
-  if (!props.slide || !root || typeof MutationObserver === 'undefined') return;
-  selected = root.querySelector('[aria-pressed="true"]');
-  observer = new MutationObserver(() => {
-    const current = root.querySelector('[aria-pressed="true"]');
-    const previous = selected;
-    selected = current;
-    if (previous && current && previous !== current && previous.isConnected) {
-      slideTabIndicator(previous, current);
-    }
-  });
-  observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
-});
-onBeforeUnmount(() => observer?.disconnect());
-
-defineSlots<{
-  default?(): unknown;
-  /** Rendered before the items — in `v2`, the Figma "Previous" action
-   *  (`<ButtonGroupItem kind="secondaryAction">`). */
-  start?(): unknown;
-  /** Rendered after the items — in `v2`, the Figma "Next" action
-   *  (`<ButtonGroupItem kind="primaryAction">`). */
-  end?(): unknown;
+const emit = defineEmits<{
+  /** A cell was pressed (every selection mode). */
+  press: [value: string];
+  'update:modelValue': [value: string | string[]];
+  /** The next value (`single`) or values (`multi`). */
+  valueChange: [value: string | string[]];
 }>();
 
-const rootClass = computed(() =>
+defineSlots<{
+  /** Your own cells: plain `<button>`s (styled as cells; add `data-square` for a square one), or with `ownButtons` Flat Buttons and Icon Buttons. */
+  default?(): VNode[];
+  /** Replaces a cell's content. */
+  item?(p: { item: ButtonGroupItem; pressed: boolean }): unknown;
+}>();
+
+const showDividers = computed(() => props.dividers ?? props.look === 'bordered');
+const on = computed<readonly string[]>(() =>
+  props.modelValue === undefined
+    ? []
+    : typeof props.modelValue === 'string'
+      ? [props.modelValue]
+      : props.modelValue,
+);
+
+const cls = computed(() =>
   clsx(
     styles.root,
-    isV2.value && styles.v2,
-    isSeparated.value && styles.separated,
-    props.disabled && styles.disabled,
-    props.slide && styles.slide,
+    styles[`size${props.size}`],
+    props.look === 'tray' ? styles.tray : props.look === 'separated' ? styles.separated : styles.bordered,
+    props.look === 'tray' && props.tone === 'grey' && styles.toneGrey,
+    props.look === 'tray' && props.tone === 'white' && styles.toneWhite,
+    props.look === 'tray' && props.tone === 'dark' && styles.toneDark,
+    props.look === 'tray' && props.tone === 'ink' && styles.toneInk,
+    props.look === 'tray' && props.tone === 'glass' && styles.toneGlass,
+    props.corners === 'round' && styles.round,
+    props.look === 'tray' && props.joined && styles.joined,
+    props.selectedTone === 'brand' && styles.onBrand,
+    props.full && styles.full,
+    !props.ownButtons && styles.cells,
+    showDividers.value && styles.dividers,
+    props.iconOnly && styles.iconOnly,
+    props.split && styles.split,
   ),
 );
+
+function press(it: ButtonGroupItem) {
+  if (it.disabled) return;
+  emit('press', it.value);
+  if (props.selection === 'none') return;
+  const next =
+    props.selection === 'single'
+      ? it.value
+      : on.value.includes(it.value)
+        ? on.value.filter((v) => v !== it.value)
+        : [...on.value, it.value];
+  emit('update:modelValue', next);
+  emit('valueChange', next);
+}
+
+function flatten(nodes: VNode[]): VNode[] {
+  return nodes.flatMap((n) => {
+    if (n.type === Comment) return [];
+    if (n.type === Text && typeof n.children === 'string' && n.children.trim() === '') return [];
+    if (n.type === Fragment && Array.isArray(n.children)) return flatten(n.children as VNode[]);
+    return [n];
+  });
+}
+
+/** The caller's own buttons, with a divider mark between them when `dividers` is on. */
+const Own: FunctionalComponent<{ dividers: boolean }> = (p, { slots: s }) => {
+  const kids = flatten((s.default?.() as VNode[] | undefined) ?? []);
+  if (!p.dividers) return kids;
+  return kids.flatMap((k, i) =>
+    i ? [h('span', { class: styles.divider, 'aria-hidden': 'true' }), k] : [k],
+  );
+};
 </script>
 
 <template>
-  <div
-    ref="rootEl"
-    :class="rootClass"
-    role="group"
-    :data-size="size"
-    :aria-disabled="disabled || undefined"
-  >
-    <slot name="start" />
-    <div v-if="isSeparated" :class="styles.track"><slot /></div>
+  <div role="group" :aria-label="label" :class="cls">
+    <template v-if="items">
+      <button
+        v-for="it in items"
+        :key="it.value"
+        type="button"
+        :aria-pressed="selection === 'none' ? undefined : on.includes(it.value)"
+        :aria-label="it['aria-label']"
+        :aria-description="it.description"
+        :aria-keyshortcuts="it.keyshortcuts"
+        :aria-haspopup="it.menu ? 'menu' : undefined"
+        :aria-expanded="it.menu ? expanded === it.value : undefined"
+        :aria-disabled="it.disabled || undefined"
+        @click="press(it)"
+      >
+        <IconBase
+          v-if="look === 'separated' && selection !== 'none'"
+          :icon="iconCheck01"
+          :size="16"
+          :class="styles.tick"
+        />
+        <slot name="item" :item="it" :pressed="on.includes(it.value)">
+          <IconBase v-if="it.icon" :icon="it.icon" :size="16" />{{ it.label }}
+        </slot>
+        <IconBase v-if="it.menu" :icon="iconChevronDown" :size="16" :class="styles.chev" />
+      </button>
+    </template>
+    <Own v-else-if="ownButtons" :dividers="showDividers"><slot /></Own>
     <slot v-else />
-    <slot name="end" />
   </div>
 </template>

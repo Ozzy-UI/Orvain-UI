@@ -1,0 +1,82 @@
+/* Figma "Message Label Items {1.0]" (7243:2473): Type (6) × Size (MD / SM).
+   The inline pieces a Timeline v3 sentence is built from. */
+.root {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                                /* --xs */
+  vertical-align: middle;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  white-space: nowrap;
+}
+.root > :not(:last-child) { flex-shrink: 0; }
+.root > span:last-child { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.md { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-snug); letter-spacing: -0.24px; }  /* Label/Large Medium 16/22, -1.5% */
+.sm { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); letter-spacing: -0.21px; }  /* Label/Medium Medium 14/20, -1.5% */
+
+.avatar, .icon, .primary { color: var(--orvain-color-content-primary); }   /* neutrals/content/primary */
+.secondary { color: var(--orvain-color-content-secondary); }               /* De-emphasized: neutrals/content/secondary */
+.icon { gap: calc(var(--orvain-global-spacing-1) * 1px); }                                                         /* --xxs */
+.icon svg { flex: none; }
+/* Tag Label: brand mention on a clear 4px-radius chip. */
+.tag {
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);                                                       /* --xs radius */
+  background: var(--orvain-color-surface-light);                            /* neutrals/surface/clear */
+  color: var(--orvain-color-brand-content-default);                         /* brand/content/default #005CF8 */
+}
+
+/* Action Button: Figma "Skeuomorphic Buttons" Clear - Default, 40px, radius 8.
+   Re-tints the shared SkeuomorphicButton (secondary / neutral / sm) through its
+   custom properties; the repeated class outranks the button's own intent rule. */
+.actionButton.actionButton.actionButton {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  --skb-radius: calc(var(--orvain-border-radius-md) * 1px);                                                        /* button/radius/radius-box */
+  --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);                                                    /* button/scale/h-padding */
+  --skb-content-spacing: 4px;                                               /* button/scale/content-spacing */
+  --skb-icon-size: 16px;
+  --skb-text: var(--orvain-color-content-primary);                          /* #2A2A2A */
+  --skb-ring-color: var(--orvain-color-border-subtle);                      /* neutrals/border/subtle #F2F2F2 */
+  --skb-shadow-default:
+    var(--orvain-shadow-raised),
+    0 0 0 var(--skb-ring-width) var(--skb-ring-color),
+    var(--orvain-shadow-lift-soft);                                         /* Skeuomorphic Button Effects/Clear - Default */
+  --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);     /* Label/Small Medium 12 (orvain.dev) */
+  /* Hover lifts the chip 1px onto a deeper shadow with a #E1E1E1 ring; pressed
+     settles it at 96% on a flat shadow. The face stays white throughout. */
+  --skb-shadow-hover:
+    var(--orvain-shadow-raised),
+    0 0 0 var(--skb-ring-width) var(--orvain-color-border-default),
+    var(--orvain-shadow-lift);
+  --skb-bg-hover: var(--skb-bg);
+  --skb-bg-pressed: var(--skb-bg);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
+  letter-spacing: 0;
+  text-transform: none;
+  transition: transform var(--orvain-timeline-motion-duration) var(--orvain-timeline-motion-easing);
+}
+.actionButton.actionButton.actionButton:hover:not(:active) { transform: translateY(-1px); }
+.actionButton.actionButton.actionButton:active {
+  transform: scale(0.96);
+  box-shadow:
+    var(--orvain-shadow-raised),
+    0 0 0 var(--skb-ring-width) var(--skb-ring-color);
+}
+/* The ↗ follows the lift with a 1px nudge towards where it points. */
+.arrow { transition: transform var(--orvain-timeline-motion-duration) var(--orvain-timeline-motion-easing); }
+.actionButton:hover .arrow { transform: translate(1px, -1px); }
+@media (prefers-reduced-motion: reduce) {
+  .actionButton.actionButton.actionButton, .arrow { transition: none; }
+}
+
+/* A memoji inside a sentence is cropped to the face (145% from 22% down). */
+.memoji :global([data-variant='memoji']) > span { overflow: hidden; border-color: var(--orvain-color-border-default); }  /* #E1E1E1 hairline */
+.memoji :global([data-variant='memoji']) img {
+  object-fit: cover;
+  transform: translate(-50%, -50%) scale(1.45);
+  transform-origin: 50% 22%;
+}

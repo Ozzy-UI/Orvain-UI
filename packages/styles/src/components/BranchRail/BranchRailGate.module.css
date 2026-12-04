@@ -1,0 +1,69 @@
+/* BranchRailGate — a gate on a BranchRail run line (code only): the signers'
+   faces above, two posts across the line (the rail node), the label and a
+   short status below. Amber when it waits on you, grey when it waits on
+   someone else, faint ahead; open parts the posts and lets the line through. */
+
+.root {
+  --gate-ease: var(--orvain-motion-easing-standard);
+  --gate-surface: var(--orvain-color-surface-default);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: center;
+  cursor: pointer;
+}
+.root > :not(.plate) { position: relative; z-index: var(--orvain-z-index-raised); }
+.plate { position: absolute; z-index: var(--orvain-z-index-base); inset: -8px 0 -6px; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-subtle); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted); opacity: 0; transition: opacity var(--orvain-motion-duration-slow) var(--gate-ease); pointer-events: none; }
+.root[data-selected] { --gate-surface: var(--orvain-color-surface-subtle); }
+.root[data-selected] .plate { opacity: 1; }
+.root:not([data-selected]):hover .plate { opacity: 0.6; }
+
+.faces { display: flex; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-1) * 1px); block-size: 24px; }
+.face { position: relative; display: inline-flex; border-radius: calc(var(--orvain-border-radius-full) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--gate-surface); /* the Avatar cut-out ring */ animation: gate-in var(--orvain-motion-duration-slow) var(--gate-ease) both; }
+.root[data-status='ahead'] .face, .root[data-status='waiting']:not([data-current]) .face { opacity: 0.6; }
+.face .check { position: absolute; right: -4px; bottom: -4px; inline-size: 16px; block-size: 16px; animation: gate-check var(--orvain-motion-duration-slow) var(--gate-ease) both; } /* the base AvatarStatusBadge, scaled to a 12px disc */
+
+.posts { display: grid; place-items: center; inline-size: 22px; block-size: 32px; margin-top: calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); color: var(--orvain-color-content-disabled); background: var(--orvain-color-surface-default); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-soft); transition: background var(--orvain-motion-duration-slow) var(--gate-ease), box-shadow var(--orvain-motion-duration-slow) var(--gate-ease), color var(--orvain-motion-duration-slow); }
+.posts svg { inline-size: 22px; block-size: 22px; overflow: visible; }
+.posts rect { fill: currentColor; transition: transform var(--orvain-motion-duration-slower) var(--gate-ease), fill var(--orvain-motion-duration-slow); }
+.posts rect[data-post='1'] { transform: translateX(-0.8px); }
+.posts rect[data-post='2'] { transform: translateX(0.8px); }
+.posts path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; transform: scaleX(0); transform-origin: 12px 12px; transition: transform var(--orvain-motion-duration-slower) var(--gate-ease) 0.08s; }
+.root:focus-visible { outline: none; }
+.root:focus-visible .posts { box-shadow: var(--orvain-shadow-focus); }
+
+.label { max-inline-size: 100%; margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio130); color: var(--orvain-color-content-primary); }
+.meta { min-block-size: 15px; margin-top: calc(var(--orvain-global-spacing-px) * 1px); font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-tight); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; white-space: nowrap; max-inline-size: 96px; overflow: hidden; text-overflow: ellipsis; }
+
+.root[data-status='ahead'] .label, .root[data-status='waiting']:not([data-current]) .label { color: var(--orvain-color-content-secondary); }
+.root[data-current][data-status='waiting'] .posts { color: var(--orvain-color-content-secondary); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-disabled); }
+.root[data-status='yours'] .posts { color: var(--orvain-agent-wait-default); background: color-mix(in srgb, var(--orvain-agent-wait-default) 12%, var(--orvain-color-surface-default)); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-agent-wait-default) 45%, transparent); }
+.root[data-status='yours'] .meta { color: var(--orvain-color-warning-content-on-tint); }
+.root[data-status='auto'] .posts { color: var(--orvain-color-content-primary); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary); }
+.root[data-status='auto'] .meta { color: var(--orvain-color-content-primary); }
+.root[data-status='changes'] .posts { color: var(--orvain-agent-sky-default); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-agent-sky-default) 45%, transparent); }
+.root[data-status='changes'] .meta { color: var(--orvain-agent-sky-default); }
+.root[data-status='rejected'] .posts { color: var(--orvain-color-error-content-on-tint); background: color-mix(in srgb, var(--orvain-color-error-content-on-tint) 7%, var(--orvain-color-surface-default)); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-color-error-content-on-tint) 40%, transparent); }
+.root[data-status='rejected'] .meta { color: var(--orvain-color-error-content-on-tint); }
+.root[data-status='stopped'] .posts { color: var(--orvain-color-content-muted); }
+.root[data-status='open'] .posts { color: var(--orvain-color-content-muted); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-soft); }
+.root[data-status='open'] rect[data-post='1'] { transform: translateX(-3.2px); }
+.root[data-status='open'] rect[data-post='2'] { transform: translateX(3.2px); }
+.root[data-status='open'] .posts path { transform: scaleX(1.8); }
+.root[data-status='open'] .label { color: var(--orvain-color-content-secondary); font-weight: var(--orvain-typography-font-weight-medium); }
+
+@keyframes gate-in { from { opacity: 0; transform: translateY(3px) scale(0.9); } }
+@keyframes gate-check { from { opacity: 0; transform: scale(0.4); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .face, .check { animation: none; }
+  .posts, .posts rect, .posts path, .plate { transition: none; }
+}

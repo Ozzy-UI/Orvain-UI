@@ -41,6 +41,39 @@
       "lineHeight":           { "value": "1.4","type": "number", "description": "Label line-height" },
       "letterSpacing":        { "value": "0",  "type": "number", "description": "Label tracking" }
     },
+    "geometry2xs": {
+      "height":               { "value": "20", "type": "number", "description": "Smallest badge: counts in tabs and lists, tight table cells" },
+      "paddingInline":        { "value": "6",  "type": "number", "description": "Side padding, square corners" },
+      "paddingInlinePill":    { "value": "8",  "type": "number", "description": "Side padding, pill" },
+      "fontWeight":           { "value": "600","type": "number", "description": "Label weight, heavier so the 12px label stays legible" },
+      "lineHeight":           { "value": "1",  "type": "number", "description": "Label line-height" },
+      "letterSpacing":        { "value": "0.1","type": "number", "description": "Label tracking" }
+    },
+    "statusDot": {
+      "size":    { "value": "6", "type": "dimension", "description": "Leading status dot" },
+      "black":   { "value": "{color.content.muted}",        "type": "color", "description": "Dot of the black intent" },
+      "neutral": { "value": "{color.content.muted}",        "type": "color", "description": "Dot of the neutral intent" },
+      "brand":   { "value": "{color.brand.surface.base}",   "type": "color", "description": "Dot of the brand intent" },
+      "success": { "value": "{color.success.surface.solid}","type": "color", "description": "Dot of the success intent" },
+      "warning": { "value": "{color.warning.surface.base}", "type": "color", "description": "Dot of the warning intent" },
+      "error":   { "value": "{color.error.surface.solid}",  "type": "color", "description": "Dot of the error intent" },
+      "purple":  { "value": "{color.purple.surface.base}",  "type": "color", "description": "Dot of the purple intent" }
+    },
+    "onPhoto": {
+      "fill":       { "value": "{color.surface.staticDark}",   "type": "color", "description": "Dark base of the see-through pill, mixed to 56% in CSS" },
+      "label":      { "value": "{color.content.onDark}",       "type": "color", "description": "Label, icon and default dot" }
+    },
+    "onDark": {
+      "label":       { "value": "{agent.ink.secondary}", "type": "color", "description": "On dark: label and icon of a badge on an ink / black surface (dark in both themes)" },
+      "labelStrong": { "value": "{agent.ink.content}",   "type": "color", "description": "On dark: label of the warning (waiting) badge, and the dot of the black intent" },
+      "line":        { "value": "{agent.ink.line}",      "type": "color", "description": "On dark: the hairline edge of the pill" },
+      "dotNeutral":  { "value": "{agent.ink.muted}",     "type": "color", "description": "On dark: status dot of the neutral intent" },
+      "dotSuccess":  { "value": "{agent.ink.good}",      "type": "color", "description": "On dark: status dot of the success intent" },
+      "dotWarning":  { "value": "{agent.ink.wait}",      "type": "color", "description": "On dark: status dot of the warning intent" },
+      "dotError":    { "value": "{agent.ink.bad}",       "type": "color", "description": "On dark: status dot of the error intent" },
+      "warningWash": { "value": "{agent.wait.wash}",     "type": "color", "description": "On dark: amber wash of the warning (waiting) badge" },
+      "warningLine": { "value": "{agent.wait.default}",  "type": "color", "description": "On dark: amber edge of the warning (waiting) badge" }
+    },
     "typography": {
       "fontFamily":   { "value": "'Satoshi', system-ui, sans-serif", "type": "fontFamily", "description": "Figma Font Family/Primary" },
       "fontSize":     { "value": "14", "type": "dimension", "description": "Figma 01/Font Size" },
@@ -61,12 +94,12 @@
                      "content": { "value": "{color.content.secondary}", "type": "color", "description": "#6d6d6d, 4.62:1 on #f2f2f2" } },
         "brand":   { "surface": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Soft look: Brand/Surface/Clear (#ebf2ff)" },
                      "content": { "value": "{color.brand.content.default}", "type": "color", "description": "#005cf8, 4.81:1 on #ebf2ff" } },
-        "success": { "surface": { "value": "#e8f8e4", "type": "color", "description": "Soft look: pale green chip (orvain.dev)" },
-                     "content": { "value": "#177a0a", "type": "color", "description": "Dark green, 4.96:1 on #e8f8e4 (success content #229a14 is 3.33:1 there)" } },
-        "warning": { "surface": { "value": "#fdf1e0", "type": "color", "description": "Soft look: pale warm chip (orvain.dev)" },
-                     "content": { "value": "#945900", "type": "color", "description": "Dark amber, 5.11:1 on #fdf1e0 (warning content #be6a00 is 3.59:1 there)" } },
-        "error":   { "surface": { "value": "#fdeaea", "type": "color", "description": "Soft look: pale red chip (orvain.dev)" },
-                     "content": { "value": "#c42020", "type": "color", "description": "orvain.dev red, 5.07:1 on #fdeaea" } },
+        "success": { "surface": { "value": "{color.success.surface.subtle}", "type": "color", "description": "Soft look: the success tint" },
+                     "content": { "value": "{color.success.content.onTint}", "type": "color", "description": "Success text on its tint (4.8:1 light)" } },
+        "warning": { "surface": { "value": "{color.warning.surface.subtle}", "type": "color", "description": "Soft look: the warning tint" },
+                     "content": { "value": "{color.warning.content.onTint}", "type": "color", "description": "Warning text on its tint (5.2:1 light)" } },
+        "error":   { "surface": { "value": "{color.error.surface.subtle}", "type": "color", "description": "Soft look: the error tint" },
+                     "content": { "value": "{color.error.content.onTint}", "type": "color", "description": "Error text on its tint (4.9:1 light)" } },
         "purple":  { "surface": { "value": "{color.purple.surface.clear}", "type": "color", "description": "Soft look: purple lighter surface (#eae7ed)" },
                      "content": { "value": "{color.purple.content.default}", "type": "color", "description": "#801ecc, 5.76:1 on #eae7ed" } }
       },
@@ -94,7 +127,6 @@
           "subtle":         { "value": "{color.brand.primary.250}", "type": "color", "description": "Brand/Surface/Subtle — Tint bg" },
           "clear":          { "value": "{color.brand.surface.clear}", "type": "color", "description": "Brand/Surface/Clear — Lighter bg" },
           "borderSubtle":   { "value": "{color.brand.primary.450}", "type": "color", "description": "Brand/Border/Subtle — Tint+Outline border" },
-          "borderFocused":  { "value": "{color.brand.primary.300}", "type": "color", "description": "Brand/Border/Focused — Lighter+Outline border" },
           "contentDefault": { "value": "{color.brand.primary.600}", "type": "color", "description": "Brand/Content/Default — non-Fill text" },
           "contentOnSolid": { "value": "#ffffff", "type": "color" }
         },

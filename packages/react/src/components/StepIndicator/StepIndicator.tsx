@@ -7,19 +7,42 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { clsx } from 'clsx';
+import { enCommon, enNavigationStepIndicator } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 import { IconBase } from '../Icon/IconBase';
 import { iconAlert, iconCheck, iconTagInputCheck } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
 import styles from '@orvain/styles/components/StepIndicator/StepIndicator.module.css';
+import { StepIndicatorRing } from './StepIndicatorRing';
+import { StepIndicatorRail, type StepRailState } from './StepIndicatorRail';
 
 export interface StepIndicatorStep {
   label: string;
   description?: string;
   icon?: IconSource;
+  /** Stable React key (defaults to the index). */
+  key?: string;
+  /** variant="rail": the step is a link to this URL. */
+  href?: string;
+  /** variant="rail": a line shown instead of `description`, in secondary ink and clamped to two
+   *  lines, such as the answer of a finished step. */
+  summary?: string;
+  /** variant="rail": the step can't be opened yet (`aria-disabled`, presses do nothing). */
+  disabled?: boolean;
 }
 
-/** Visual variant. */
-export type StepIndicatorVariant = 'default' | 'numbered' | 'icon' | 'dot' | 'line';
+/**
+ * Visual variant.
+ * - `ring`: the 28px StepBullet look (a brand ring while current, a brand fill and a check once
+ *   done) with a 14/600 label, a description line and a connector; horizontal or vertical.
+ *   StepProgress is this look. Error steps draw as upcoming.
+ * - `rail`: a vertical navigation rail of 28px ring bullets (the step's `icon`, else its number;
+ *   a check once done). Each step is a button (`onStepClick`) or a link (`href`); the current one
+ *   is `aria-current="step"`. Use `as="nav"` when the rail is the page's step navigation.
+ *   Error steps draw as upcoming.
+ * - `dot`: step dots; documented under Segmented Progress.
+ */
+export type StepIndicatorVariant = 'default' | 'numbered' | 'icon' | 'dot' | 'line' | 'ring' | 'rail';
 export type StepIndicatorShape = 'circle' | 'square';
 export type StepIndicatorOrientation = 'horizontal' | 'vertical';
 export type StepIndicatorStepState = 'default' | 'active' | 'completed' | 'error';
@@ -52,11 +75,20 @@ export interface StepIndicatorProps
   fancy?: boolean;
   /** Figma "Size" — see `StepIndicatorSize`. Ignored by variant="line". */
   size?: StepIndicatorSize;
+  /** variant="dot" only, code only: `ink` draws completed dots in the primary text colour and
+   *  the rest as hollow rings (a "2 of 4 filled" count rather than a stepper). Default `brand`. */
+  dotTone?: 'brand' | 'ink';
   /** Label under (default) or beside the marker — Figma "Vertical/Horizontal".
    *  Horizontal orientation only (vertical steps always put it beside). */
   labelPosition?: StepIndicatorLabelPosition;
   /** Makes every marker a click target — omit to render static (non-interactive) markers. */
   onStepClick?: (index: number) => void;
+  /** The root element. `nav` names the navigation landmark with `aria-label` (the list then
+   *  goes unnamed). Defaults to `div`. */
+  as?: 'div' | 'nav';
+  /** variant="rail": fold into a row of bullets when the surrounding container (the nearest
+   *  `container-type: inline-size` ancestor) is under 700px wide. */
+  fold?: boolean;
 }
 
 function stepState(
@@ -90,6 +122,8 @@ const styleClass: Record<StepIndicatorVariant, string | undefined> = {
   icon: styles['style-icon'],
   dot: styles['style-dot'],
   line: styles['style-line'],
+  ring: undefined,
+  rail: undefined,
 };
 
 const shapeClass: Record<StepIndicatorShape, string> = {
@@ -158,14 +192,19 @@ export const StepIndicator = forwardRef<HTMLDivElement, StepIndicatorProps>(
       orientation = 'horizontal',
       fancy = false,
       size,
+      dotTone = 'brand',
       labelPosition = 'below',
       onStepClick,
-      'aria-label': ariaLabel = 'Progress',
+      as: Root = 'div',
+      fold = false,
+      'aria-label': ariaLabelProp,
       className,
       ...rest
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enNavigationStepIndicator);
+    const ariaLabel = ariaLabelProp ?? t('common.progress');
     const clickable = !!onStepClick;
     const isDot = style === 'dot';
     // Static dots = progress indicator: one sentence for AT, dots hidden.
@@ -199,6 +238,53 @@ export const StepIndicator = forwardRef<HTMLDivElement, StepIndicatorProps>(
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusIndex(null);
     };
 
+    // ── ring / rail: the StepBullet looks ──
+    if (style === 'ring' || style === 'rail') {
+      const states = steps.map((_, i) => {
+        const s = stepState(i, activeStep, completedSteps, errorSteps);
+        return s === 'completed' ? 'done' : s === 'active' ? 'current' : 'upcoming';
+      }) satisfies StepRailState[];
+      const listLabel = Root === 'nav' ? undefined : ariaLabel;
+      return (
+        <Root
+          ref={ref as never}
+          className={clsx(styles.root, className)}
+          data-style={style}
+          data-orientation={style === 'rail' ? 'vertical' : orientation}
+          aria-label={Root === 'nav' ? ariaLabel : undefined}
+          {...rest}
+        >
+          {style === 'ring' ? (
+            <StepIndicatorRing
+              steps={steps}
+              states={states}
+              orientation={orientation}
+              clickable={clickable}
+              onStepClick={onStepClick}
+              aria-label={listLabel}
+              names={steps.map((step, i) =>
+                t(
+                  states[i] === 'done' ? 'navigation.stepIndicator.markerCompleted' : 'navigation.stepIndicator.marker',
+                  { label: step.label, current: i + 1, total: steps.length },
+                ),
+              )}
+            />
+          ) : (
+            <StepIndicatorRail
+              steps={steps}
+              states={states}
+              fold={fold}
+              clickable={clickable}
+              onStepClick={onStepClick}
+              aria-label={listLabel}
+              doneWord={t('navigation.stepIndicator.srCompleted')}
+              currentWord={t('navigation.stepIndicator.srCurrent')}
+            />
+          )}
+        </Root>
+      );
+    }
+
     return (
       <div
         ref={ref}
@@ -216,13 +302,14 @@ export const StepIndicator = forwardRef<HTMLDivElement, StepIndicatorProps>(
         data-shape={effectiveShape}
         data-orientation={orientation}
         data-size={isDot ? dotSize : markerSize}
+        data-dot-tone={isDot && dotTone === 'ink' ? 'ink' : undefined}
         role={dotSummary ? 'group' : undefined}
         aria-label={dotSummary ? ariaLabel : undefined}
         {...rest}
       >
         {dotSummary && (
           <span className={styles.srOnly} aria-live="polite">
-            {`Step ${activeStep + 1} of ${steps.length}`}
+            {t('common.stepOf', { current: activeStep + 1, total: steps.length })}
           </span>
         )}
         <ol
@@ -234,9 +321,14 @@ export const StepIndicator = forwardRef<HTMLDivElement, StepIndicatorProps>(
           {steps.map((step, i) => {
             const state = stepState(i, activeStep, completedSteps, errorSteps);
             const isLast = i === steps.length - 1;
-            const markerLabel =
-              `${step.label}, step ${i + 1} of ${steps.length}` +
-              (state === 'completed' ? ', completed' : state === 'error' ? ', error' : '');
+            const markerLabel = t(
+              state === 'completed'
+                ? 'navigation.stepIndicator.markerCompleted'
+                : state === 'error'
+                  ? 'navigation.stepIndicator.markerError'
+                  : 'navigation.stepIndicator.marker',
+              { label: step.label, current: i + 1, total: steps.length },
+            );
 
             return (
               <li

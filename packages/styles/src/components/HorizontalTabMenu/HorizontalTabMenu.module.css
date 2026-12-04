@@ -52,33 +52,122 @@
 .list {
   display: flex;
   align-items: flex-start;            /* items-start */
-  gap: 12px;                          /* gap-[12px] */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);                          /* gap-[12px] */
   flex: 1 1 auto;
   min-width: 0;
-  padding: 14px 0;                    /* py-[14px] */
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) 0;                    /* py-[14px] */
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
-/* Edge fade (proposed): 32px at the hidden edge(s) while tabs
-   are scrolled out of view. Set from HorizontalTabMenu via data-overflow-*. */
-.list[data-overflow-end="true"] {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-}
-.list[data-overflow-start="true"] {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
-}
-.list[data-overflow-start="true"][data-overflow-end="true"] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-}
+/* Edge fade: the list is a ScrollFade (horizontal, 32px), so the hidden
+   edge(s) fade while tabs are scrolled out of view. */
 
 .list::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Quiet appearances (`underline`, `pill`): no ruled strip, tabs centred, wrapping
+   room under the line for the underline ── */
+.stripQuiet {
+  --tab-menu-horizontal-rule: transparent;
+  background: transparent;
+}
+
+.listUnderline {
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  padding: 0 0 calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+/* compact: 32px tabs flush with their text, 18px between them, and the line 15px under the row
+   (the room for it is padding pulled back by the negative margin, so the strip stays 32px tall) */
+.listCompact {
+  --tab-item-height: 32px;
+  --tab-item-padding-x: 0px;
+  --tab-item-hover-wash: transparent;
+  --tab-item-line-offset: -15px;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  padding: 0 0 calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin-bottom: calc(var(--orvain-global-spacing-4) * -1px);
+}
+
+/* ── ruled (`ruled`, underline only): page tabs on a 1px hairline. 42px tabs flush with their
+   text (2px each side), 22px apart, 7px before the count, letter-spacing -0.1px and the font's
+   own features; no hover wash; the 2px line (radius 2) sits on the tab's bottom edge, over the
+   hairline; the ring is drawn inside the tab, whose top corners are rounded. The row wraps on
+   a narrow screen instead of scrolling. ── */
+.listRuled {
+  --tab-item-height: 42px;
+  --tab-item-padding-x: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --tab-item-hover-wash: transparent;
+  --tab-item-line-offset: 0px;
+  --tab-item-line-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  --tab-item-radius: calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-tag) * 1px) 0 0;
+  --tab-item-letter-spacing: -0.1px;
+  --tab-item-count-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --tab-item-count-size: 12.5px;
+  --tab-item-font-features: normal;
+  /* a 22px line box sits on whole pixels in the 42px tab (a 19.6px one put the clipped label 1px low) */
+  --tab-item-line-height: var(--orvain-typography-line-height-normal);
+  /* the row wraps instead of truncating, so the label is not clipped (its last glyph's ink overhangs) */
+  --tab-item-label-overflow: visible;
+  position: relative;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 calc(var(--orvain-global-spacing-5) * 1px);
+  padding: 0;
+  overflow: visible;
+  box-shadow: inset 0 -1px 0 var(--orvain-color-overlay-soft);
+}
+
+/* each tab is raised over the hairline and the pending line (its text then paints in the same
+   stacking order as the page tabs it replaced) */
+.listRuled > [role='tab'] {
+  z-index: var(--orvain-z-index-raised);
+}
+
+.listRuled > [role='tab']:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+/* ── resting tone (`restingTone="secondary"`, underline and pill): the tabs that are not current
+   in the darker grey of text on a fill (rgb(74,74,78) light), the current tab's count too ── */
+.restSecondary {
+  --tab-item-rest: var(--orvain-color-content-muted-on-fill);
+  --tab-item-count-active: var(--orvain-color-content-muted-on-fill);
+}
+
+/* ── pending line (`pendingLine`, manual activation): a faint line under the tab the arrows
+   moved to, until Enter or Space opens it ── */
+.pending {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 2px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: color-mix(in srgb, var(--orvain-color-content-primary) 36%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-fast);
+}
+
+.pendingOn {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending { transition: none; }
+}
+
+.listPill {
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  padding: 0;
 }
 
 /* ── Leading glyph passed into a HorizontalTabItem (mirrors the item's own
@@ -96,12 +185,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 0 12px;                     /* right-[12px] + gap before the list end */
-  padding: 2px;                       /* p-[2px] */
-  border: 1px solid var(--orvain-color-border-cool);          /* stroke/soft-200 */
-  border-radius: 999px;               /* radius-full */
+  margin: 0 calc(var(--orvain-global-spacing-3) * 1px);                     /* right-[12px] + gap before the list end */
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px);                       /* p-[2px] */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-cool);          /* stroke/soft-200 */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);               /* radius-full */
   background: var(--orvain-color-surface-light);                /* bg/white-0 */
-  box-shadow: 0 1px 2px 0 var(--orvain-color-elevation-drop-slate3); /* compact button drop #0A0D1408 */
+  box-shadow: var(--orvain-shadow-hairline); /* compact button drop #0A0D1408 */
   color: var(--orvain-color-content-cool);                     /* icon/sub-600 (arrow-down-s-line) */
   overflow: clip;
   appearance: none;
@@ -123,18 +212,74 @@
 }
 
 .more:focus-visible {
-  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);         /* neutral button ring */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);         /* neutral button ring */
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
 .more > :global(svg) {
   display: block;
 }
 
+/* ── fold (tabs) — one row: the tabs that fit, then the "More" menu button. A tab that
+   does not fit leaves the flow but stays measurable (and keeps its id for its panel). ── */
+.row {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.list.listFold {
+  position: relative;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+.row .foldGone {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.row .foldMore {
+  flex: none;
+}
+
+/* underline: the list keeps room under its line, so "More" lines up with the tabs, not the row */
+.row .listUnderline + .foldMore {
+  align-self: flex-start;
+}
+
+/* ── track (pill tabs) — the capsule of the tab blocks: a grey track, 40px tabs, the
+   selected one a raised white thumb (a lifted grey in dark). ── */
+.track {
+  --tab-item-pill-height: 40px;
+  --tab-item-padding-x: calc(var(--orvain-global-spacing-4) * 1px);
+  --tab-item-rest: var(--orvain-color-content-muted-on-fill);
+  --tab-item-chevron: currentColor;
+  --tab-item-pill-hover: var(--orvain-color-overlay-light-x2);
+  --tab-item-pill-bg: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-elevation-highlight) 16%);
+  --tab-item-pill-shadow: var(--orvain-shadow-light), 0 0 0 1px var(--orvain-color-surface-subtle), inset 0 1px 0 var(--orvain-color-overlay-white-soft);
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-muted);
+}
+
+.track .list {
+  flex: 0 1 auto;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
 /* ── Tab panel (role=tabpanel) — unstyled content region ── */
 .panel:focus-visible {
-  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);         /* Brand/Border/Focused */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);         /* Brand/Border/Focused */
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
 /* ── "More" menu — lists every tab (proposed overflow surface; reuses the
@@ -143,17 +288,15 @@
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   min-width: 180px;
   max-height: 320px;
   overflow-y: auto;
-  padding: 4px;
+  padding: calc(var(--orvain-global-spacing-1) * 1px);
   background: var(--orvain-color-surface-light);
-  border-radius: 12px;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
   box-shadow:
-    0 0 0 1px var(--orvain-color-border-subtle),
-    0 16px 32px -12px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 10%, transparent),
-    0 1px 2px var(--orvain-color-elevation-drop-slate3);
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
   transform-origin: top right;
   animation: ods-tab-menu-more-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
@@ -168,14 +311,14 @@
 .menu > [role^="menuitem"] {
   flex: none;
   height: 36px;
-  padding: 0 8px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
   border: 0;
-  border-radius: 8px;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
   background: transparent;
   color: var(--orvain-color-content-secondary);
-  font: 500 14px/1.4 Satoshi, sans-serif;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
   letter-spacing: -0.21px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -189,8 +332,8 @@
 }
 
 .menu > [role^="menuitem"]:focus-visible {
-  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);
-  outline-offset: -2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: calc(-1 * var(--orvain-focus-ring-width));
 }
 
 .menu > [aria-checked="true"] {
@@ -224,5 +367,135 @@
   to {
     opacity: 0;
     transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale));
+  }
+}
+
+/* ============================================================
+   appearance="imageCard" — tabs as photo cards (batch 3 proposal 2A, 2B).
+   For choosing between pictures: stays, products, rooms, themes, gallery
+   views. A grid: the selected card is 2.6fr wide, the others 1fr (the
+   columns are set from the component). 64px tall, radius 14, gap 8;
+   imageSize="sm": 48px, radius 12. The photo fills the card (cover): 50%
+   over the static dark surface when not selected, 78% on hover, 100% when
+   selected. The name sits on a frosted dark pill, 6px from the corner,
+   on the selected card only.
+   ============================================================ */
+.imageList {
+  --tabs-card-height: 64px;
+  --tabs-card-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+
+  display: grid;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  /* the selected card widens in place */
+  transition: grid-template-columns var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+
+.imageSm {
+  --tabs-card-height: 48px;
+  --tabs-card-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+.imageTab {
+  position: relative;
+  /* a host can size the cards from outside (a container query): --tab-card-height, --tab-card-radius */
+  block-size: var(--tab-card-height, var(--tabs-card-height));
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--tab-card-radius, var(--tabs-card-radius));
+  overflow: hidden;
+  background: var(--orvain-color-surface-static-dark);
+  cursor: pointer;
+}
+
+.imagePhoto {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  /* the item's `imagePosition` */
+  object-position: var(--tab-card-image-position, 50% 50%);
+  opacity: 0.5;
+  transition: opacity var(--orvain-motion-duration-base);
+}
+
+.imageTab:is(:hover, .stateHover):not(:disabled, [aria-selected='true']) .imagePhoto {
+  opacity: 0.78;
+}
+
+.imageTab[aria-selected='true'] .imagePhoto {
+  opacity: 1;
+}
+
+.imageLabel {
+  position: absolute;
+  inset-inline-start: 6px;
+  inset-block-end: 6px;
+  /* --tab-card-caption: none lets a host hide the names (a narrow container) */
+  display: var(--tab-card-caption, inline-flex);
+  align-items: center;
+  max-inline-size: calc(100% - 12px);
+  block-size: 22px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: color-mix(in srgb, var(--orvain-color-surface-static-dark) 56%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--orvain-color-content-on-dark);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-none);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-base);
+}
+
+.imageTab[aria-selected='true'] .imageLabel {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+
+.imageTab:is(:focus-visible, .stateFocus) {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);   /* #1A6EF8 */
+  outline-offset: var(--orvain-focus-gap-width);
+}
+
+.imageTab:disabled {
+  cursor: not-allowed;
+}
+
+.imageTab:disabled .imagePhoto {
+  opacity: 0.25;
+}
+
+/* ── imageCaption="scrim": the name sits on a dark gradient along the card's foot,
+   12.5/600, left-aligned, 10px in (instead of the frosted pill) ── */
+.imageScrim .imageLabel {
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: var(--tab-card-caption, block);
+  max-inline-size: none;
+  block-size: auto;
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 66%, transparent), transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-tight) var(--orvain-typography-font-family-primary);
+  text-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imageList,
+  .imagePhoto,
+  .imageLabel {
+    transition: none;
   }
 }

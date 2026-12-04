@@ -1,0 +1,65 @@
+/* The loading shimmer shared by Skeleton (a light band over a shape) and
+   AiShimmerText (a glint across text): one timing, one rest, one
+   reduced-motion rule. A pass runs for 60% of
+   --orvain-motion-shimmer-duration, then rests until the next one. */
+
+/* A soft light band sweeps across the element (which must clip: position
+   relative + overflow hidden). It starts off-shape, so the resting look is
+   the plain fill; reduced motion keeps it there. */
+.sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--orvain-color-surface-light) 70%, transparent),
+    transparent
+  );
+  translate: -100% 0;
+  animation: ods-shimmer-sweep var(--orvain-motion-shimmer-duration) var(--orvain-motion-easing-in-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes ods-shimmer-sweep {
+  60%,
+  100% {
+    translate: 100% 0;
+  }
+}
+
+/* A brighter glint crosses muted text, left to right. The text stays
+   selectable and readable; reduced motion leaves plain muted text. */
+.text {
+  --shimmer-ink: var(--orvain-color-content-subtle);      /* Neutrals/Content/Muted */
+  --shimmer-glint: var(--orvain-color-content-primary);   /* Neutrals/Content/Primary */
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--shimmer-ink) 40%,
+      var(--shimmer-glint) 50%,
+      var(--shimmer-ink) 60%
+    )
+    100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  animation: ods-shimmer-text var(--orvain-motion-shimmer-duration) var(--orvain-motion-easing-in-out) infinite;
+}
+
+@keyframes ods-shimmer-text {
+  60%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep::after {
+    display: none;
+  }
+  .text {
+    color: var(--shimmer-ink);
+    background: none;
+    animation: none;
+  }
+}

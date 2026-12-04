@@ -1,0 +1,30 @@
+/* TypingCaret: the blinking bar after text that is still being written (an answer
+   that streams in, a field being filled by a demo). It takes the ink and the size
+   of the text it follows, so it needs no size of its own. */
+.root {
+  display: inline-block;
+  inline-size: calc(var(--orvain-border-width-md) * 1px);
+  block-size: 1.05em;
+  margin-inline-start: calc(var(--orvain-global-spacing-px) * 1px);
+  vertical-align: -0.18em;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: currentColor;
+  animation: typing-caret-blink calc(var(--orvain-motion-duration-slowest) * 2) steps(1) infinite;
+}
+
+/* still: the bar stays lit (a paused stream). */
+.still {
+  animation: none;
+}
+
+@keyframes typing-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+}

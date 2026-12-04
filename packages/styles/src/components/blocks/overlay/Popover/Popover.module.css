@@ -15,13 +15,12 @@
   min-width: 200px;
   box-sizing: border-box;
   background: var(--ods-popover-bg);
-  border: 1px solid var(--ods-popover-stroke);
-  border-radius: 16px;
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--ods-popover-stroke);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
   /* Website: a 1px contact shadow + a softer 12/32/-8 drop (Figma 0 16 32 -12, 10%). */
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 4%, transparent),
-    0 12px 32px -8px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 10%, transparent);
-  padding: 12px;
+    var(--orvain-shadow-lift-soft);
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
   color: var(--orvain-color-content-primary);
   font-family: var(--orvain-typography-font-family-primary);
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
@@ -62,16 +61,30 @@
   height: var(--ods-popover-tail);
   box-sizing: border-box;
   background: var(--ods-popover-bg);
-  border: 1px solid var(--ods-popover-stroke);
-  border-right: none;
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--ods-popover-stroke);
+  border-inline-end: none;
   border-bottom: none;
-  border-top-left-radius: 2px;
+  border-start-start-radius: calc(var(--orvain-border-radius-xs) * 1px);
   transform: rotate(45deg);
 }
 .withArrow.placement-bottom::before { top: calc(-1px - var(--ods-popover-tail) / 2); left: calc(var(--ods-popover-tail-x) - 1px - var(--ods-popover-tail) / 2); }
 .withArrow.placement-top::before    { bottom: calc(-1px - var(--ods-popover-tail) / 2); left: calc(var(--ods-popover-tail-x) - 1px - var(--ods-popover-tail) / 2); transform: rotate(225deg); }
 .withArrow.placement-right::before  { left: calc(-1px - var(--ods-popover-tail) / 2); top: calc(var(--ods-popover-tail-x) - 1px - var(--ods-popover-tail) / 2); transform: rotate(-45deg); }
 .withArrow.placement-left::before   { right: calc(-1px - var(--ods-popover-tail) / 2); top: calc(var(--ods-popover-tail-x) - 1px - var(--ods-popover-tail) / 2); transform: rotate(135deg); }
+
+/* appearance="inverse" (code only): a dark panel and tail with light text, for
+   a follow-up or draft popover. Controls inside take the fixed white ring with
+   a dark gap (FlatButton intent="inverseOnDark" brings its own). */
+.inverse {
+  --ods-popover-bg: var(--orvain-popover-inverse-surface);
+  --ods-popover-stroke: var(--orvain-popover-inverse-border);
+  --orvain-color-content-primary: var(--orvain-popover-inverse-content);
+  --orvain-color-content-secondary: var(--orvain-popover-inverse-content-secondary);
+  --orvain-color-focus-ring: var(--orvain-color-focus-on-color);
+  --orvain-color-focus-gap: var(--orvain-color-focus-on-color-gap);
+  color: var(--orvain-popover-inverse-content);
+  box-shadow: var(--orvain-shadow-light);        /* Normal Shadows/Light */
+}
 
 @media (prefers-reduced-motion: reduce) {
   .popover { animation: none; }
@@ -94,3 +107,74 @@
     transform: translate(var(--ods-popover-enter-x, 0px), var(--ods-popover-enter-y, 0px)) scale(var(--orvain-motion-enter-scale));
   }
 }
+
+/* ─── look="raised" and PopoverPanel ─────────────────────────────────────
+   The blocks' card: hairline, an inset top highlight and a deeper quiet lift
+   (0 1 2 5% + 0 12 32 -12 22%), with a 17px caret (a 12px rotated square,
+   radius 3) that sits at any offset along the edge. Every colour and the lift
+   read a custom property, so a block can tune its card without restyling it:
+     --ods-popover-bg / --ods-popover-stroke    surface and hairline
+     --ods-popover-highlight                    the inset top highlight
+     --ods-popover-lift                         the whole shadow, replaced
+     --ods-popover-caret-x                      caret centre from the start edge (or top, on the sides)
+     --ods-popover-caret-display / -caret-z / -caret-box   caret display, z-index, box-sizing
+     --ods-popover-glide-duration / -glide-ease / -glide-width   the glide between anchors
+   Placement, width and the enter motion stay with the owner (Popover places
+   it from its trigger; a block places a PopoverPanel itself). */
+.raised {
+  background: var(--ods-popover-bg, var(--orvain-color-surface-light));
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--ods-popover-stroke, var(--orvain-color-border-subtle));
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  box-shadow: var(
+    --ods-popover-lift,
+    inset 0 1px 0 var(--ods-popover-highlight, var(--orvain-color-elevation-highlight)),
+    var(--orvain-shadow-lift-raised)
+  );
+}
+.raised > .caret {
+  position: absolute;
+  display: var(--ods-popover-caret-display, block);
+  box-sizing: var(--ods-popover-caret-box, border-box);
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  background: var(--ods-popover-bg, var(--orvain-color-surface-light));
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--ods-popover-stroke, var(--orvain-color-border-subtle));
+  pointer-events: none;
+  z-index: var(--ods-popover-caret-z, var(--orvain-z-index-raised));
+  transform: rotate(45deg);
+}
+.raised[data-side='bottom'] > .caret { top: -6.5px; left: calc(var(--ods-popover-caret-x, 50%) - 6px); border-right: 0; border-bottom: 0; border-top-left-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.raised[data-side='top'] > .caret { bottom: -6.5px; left: calc(var(--ods-popover-caret-x, 50%) - 6px); border-left: 0; border-top: 0; border-bottom-right-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.raised[data-side='right'] > .caret { left: -6.5px; top: calc(var(--ods-popover-caret-x, 50%) - 6px); border-right: 0; border-top: 0; border-bottom-left-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.raised[data-side='left'] > .caret { right: -6.5px; top: calc(var(--ods-popover-caret-x, 50%) - 6px); border-left: 0; border-bottom: 0; border-top-right-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.raised[data-caret='off'] > .caret { display: none; }
+
+/* glide: when the card moves to another anchor it slides there (handoff motion) */
+.raised[data-glide], .popover[data-glide] {
+  transition:
+    left var(--ods-popover-glide-duration, var(--orvain-motion-duration-slow)) var(--ods-popover-glide-ease, var(--orvain-motion-easing-standard)),
+    top var(--ods-popover-glide-duration, var(--orvain-motion-duration-slow)) var(--ods-popover-glide-ease, var(--orvain-motion-easing-standard)),
+    width var(--ods-popover-glide-width, 0s) var(--ods-popover-glide-ease, var(--orvain-motion-easing-standard));
+}
+.raised[data-glide] > .caret {
+  transition: left var(--ods-popover-glide-duration, var(--orvain-motion-duration-slow)) var(--ods-popover-glide-ease, var(--orvain-motion-easing-standard));
+}
+
+/* Popover look="raised": the same card on the trigger-anchored panel. The
+   caret follows the tail position (the tail's 1px border compensation dropped). */
+.popover.raised { --ods-popover-caret-x: calc(var(--ods-popover-tail-x) - 1px); }
+
+/* inline: rendered in the flow of the trigger's wrapper (a mock frame, a
+   pinned demo) instead of the top layer; placed by CSS next to the trigger. */
+.inline { position: absolute; z-index: var(--orvain-z-index-popover); }
+.inline.placement-bottom { top: calc(100% + var(--ods-popover-offset, 8px)); }
+.inline.placement-top    { bottom: calc(100% + var(--ods-popover-offset, 8px)); }
+.inline.placement-right  { left: calc(100% + var(--ods-popover-offset, 8px)); }
+.inline.placement-left   { right: calc(100% + var(--ods-popover-offset, 8px)); }
+.inline.placement-bottom[data-align='start'], .inline.placement-top[data-align='start'] { left: 0; }
+.inline.placement-bottom[data-align='center'], .inline.placement-top[data-align='center'] { left: 50%; translate: -50% 0; }
+.inline.placement-bottom[data-align='end'], .inline.placement-top[data-align='end'] { right: 0; }
+.inline.placement-left[data-align='start'], .inline.placement-right[data-align='start'] { top: 0; }
+.inline.placement-left[data-align='center'], .inline.placement-right[data-align='center'] { top: 50%; translate: 0 -50%; }
+.inline.placement-left[data-align='end'], .inline.placement-right[data-align='end'] { bottom: 0; }

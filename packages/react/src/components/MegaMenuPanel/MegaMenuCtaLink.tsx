@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
 import { iconLink, type IconSource } from '@orvain/icons';
-import { LinkButton } from '../LinkButton';
+import { Link } from '../Link';
 import { IconBase } from '../Icon/IconBase';
 import styles from '@orvain/styles/components/MegaMenuPanel/MegaMenuPanel.module.css';
 
@@ -26,18 +26,19 @@ export interface MegaMenuCtaLinkProps extends HTMLAttributes<HTMLDivElement> {
 export const MegaMenuCtaLink = forwardRef<HTMLDivElement, MegaMenuCtaLinkProps>(({ links, className, ...rest }, ref) => (
   <div ref={ref} className={clsx(styles.cta, className)} {...rest}>
     {links.map((l) => (
-      <LinkButton
+      <Link
+        variant="standalone"
         key={l.label}
         {...(l.href !== undefined && { href: l.href })}
         {...(l.onSelect && { onClick: l.onSelect })}
-        label={l.label}
-        intent="brand"
-        leftIcon={false}
-        rightIcon={false}
+        tone="brand"
         /* Icons/link: 12-unit glyph, 0.8 stroke → 1.07px; registry `link` is 24-unit. */
-        swapLeftIcon={<IconBase icon={l.icon ?? iconLink} size={16} strokeWidth={l.icon ? 1.5 : 1.6} />}
+        leadingIcon={<IconBase icon={l.icon ?? iconLink} size={16} strokeWidth={l.icon ? 1.5 : 1.6} />}
+        trailingIcon="none"
         className={styles.ctaLink}
-      />
+      >
+        {l.label}
+      </Link>
     ))}
   </div>
 ));

@@ -1,0 +1,204 @@
+/* Metric parts — the pieces a metric card is built from (code-only, design-approved
+ * "Metric parts" sheet): card shell, header row, key value, comparison text, meta row,
+ * legend, footer and the loading, empty and error states. One accent per card; no
+ * shadow, gradient or glow. Hover changes the background only.
+ */
+
+.shell {
+  --metric-acc: var(--orvain-chart-canvas-series-blue);
+  --metric-wash: var(--orvain-color-surface-muted);
+  --metric-line: var(--orvain-color-border-subtle);
+  --metric-muted: var(--orvain-color-content-muted-on-fill);
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-5) * 1px);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--metric-line);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+@media (max-width: 600px) {
+  .shell { padding: calc(var(--orvain-global-spacing-4) * 1px); }
+}
+/* The same drop in a narrow block stage. The shell is a container itself, so this
+   asks its nearest ancestor container (the stage); with none, nothing changes. */
+@container (max-width: 600px) {
+  .shell { padding: calc(var(--orvain-global-spacing-4) * 1px); }
+}
+.slim { gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.accentBlue { --metric-acc: var(--orvain-chart-canvas-series-blue); }
+.accentPurple { --metric-acc: var(--orvain-chart-canvas-series-purple); }
+.accentOrange { --metric-acc: var(--orvain-chart-canvas-series-orange); }
+.accentGreen { --metric-acc: var(--orvain-chart-canvas-series-green); }
+.accentRed { --metric-acc: var(--orvain-chart-canvas-series-red); }
+
+/* a quiet inner surface for a stat or a chart */
+.well {
+  min-inline-size: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--metric-wash);
+}
+
+/* header row */
+.header { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); min-block-size: 28px; }
+.headerStart { display: flex; flex: 1 1 140px; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-inline-size: 0; }
+.title { margin: 0; min-inline-size: 0; overflow: hidden; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-ratio140); text-overflow: ellipsis; white-space: nowrap; }
+
+/* the period control hugs its content */
+.period { display: inline-flex; flex: none; inline-size: max-content; max-inline-size: 100%; }
+
+/* key value */
+.value {
+  font-family: var(--orvain-typography-font-family-primary);
+  display: inline-flex;
+  align-items: baseline;
+  max-inline-size: 100%;
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  letter-spacing: calc(var(--orvain-typography-letter-spacing-tighter) * 0.01em);
+  line-height: var(--orvain-typography-line-height-ratio120);
+  white-space: nowrap;
+}
+.sizeS { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); }
+.sizeM { font-size: calc(var(--orvain-typography-font-size-3xl) * 1px); }
+.sizeL { font-size: calc(var(--orvain-typography-font-size-4xl) * 1px); }
+.sizeXl { font-size: calc(var(--orvain-typography-font-size-5xl) * 1px); }
+@container (max-width: 240px) {
+  .sizeL { font-size: calc(var(--orvain-typography-font-size-3xl) * 1px); }
+  .sizeM { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); }
+}
+/* variant="stat": the Key Value Stat figure (Satoshi Bold, −1%, type-scale line heights) */
+.stat { font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em); }
+.stat.sizeS { line-height: var(--orvain-typography-line-height-tight); } /* 24 × 1.25 */
+.stat.sizeM { line-height: var(--orvain-typography-line-height-ratio120); } /* 32 × 1.2 */
+.stat.sizeL { line-height: var(--orvain-typography-line-height-ratio120); } /* 40 × 1.2 */
+@container (max-width: 240px) {
+  .stat.sizeL { line-height: var(--orvain-typography-line-height-ratio120); }
+  .stat.sizeM { line-height: var(--orvain-typography-line-height-ratio140); }
+}
+/* variant="display": the big figure of a marketing section (bold, one line high, tight letters, a small unit) */
+.display { font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: calc(var(--orvain-typography-letter-spacing-tightest) * 0.01em); line-height: var(--orvain-typography-line-height-none); font-variant-numeric: tabular-nums; }
+.unit, .currency { margin: 0 0.22em 0 0.1em; color: var(--metric-muted); font-size: 0.55em; font-weight: var(--orvain-typography-font-weight-medium); letter-spacing: 0; }
+.unit:last-child { margin-inline-end: 0; }
+.display .unit { margin-inline-start: 0.3em; color: var(--metric-unit-color, var(--orvain-color-content-secondary)); font-size: 0.36em; font-weight: var(--orvain-typography-font-weight-semi-bold); letter-spacing: calc(var(--orvain-typography-letter-spacing-tighter) * 0.01em); }
+.currency { align-self: flex-start; margin: 0.36em 0.08em 0 0; }
+.digits { position: relative; display: inline-flex; }
+.digit { display: block; block-size: 1.1em; overflow: hidden; }
+.strip { display: block; transition: transform var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--delay, 0ms); }
+.strip > span { display: block; block-size: 1.1em; }
+
+/* comparison */
+.comparison {
+  font-family: var(--orvain-typography-font-family-primary); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px); min-inline-size: 0; }
+.text { color: var(--metric-muted); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); white-space: nowrap; }
+.text b { color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-medium); }
+
+/* delta chip: a Badge pill (soft, or ringed) with a trend glyph; the glyph says where it went, the colour whether that is good */
+.delta { font-variant-numeric: tabular-nums; }
+/* the trend glyph takes the chip's colour and the Badge icon slot's size */
+.deltaGlyph.deltaGlyph { --icon-tile-color: currentColor; --icon-tile-icon-size: var(--bdg-icon-size); }
+/* appearance="ringed": the Change Summary pill, a ringed Badge with a 16px chevron and bold figures */
+.delta.deltaRinged { --bdg-icon-size: calc(var(--orvain-global-spacing-4) * 1px); font-weight: var(--orvain-typography-font-weight-bold); }
+.deltaChevron { display: block; flex-shrink: 0; }
+/* bare: a plain Badge keeps the meaning's colour */
+.deltaBare.deltaGood { --bdg-text: var(--orvain-color-success-content-on-tint); --bdg-icon: var(--orvain-color-success-content-on-tint); }
+.deltaBare.deltaBad { --bdg-text: var(--orvain-color-error-content-on-tint); --bdg-icon: var(--orvain-color-error-content-on-tint); }
+.deltaBare.deltaFlat { --bdg-text: var(--metric-muted); --bdg-icon: var(--metric-muted); }
+
+/* meta row */
+.metaWrap {
+  font-family: var(--orvain-typography-font-family-primary); min-inline-size: 0; overflow: hidden; }
+.meta { display: flex; flex-wrap: wrap; row-gap: calc(var(--orvain-global-spacing-1) * 1px); margin: 0; margin-inline-start: calc(var(--orvain-global-spacing-4) * -1px); padding: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); list-style: none; }
+.meta > li { position: relative; margin-inline-start: calc(var(--orvain-global-spacing-4) * 1px); white-space: nowrap; }
+.meta > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -10px;
+  inline-size: 3px;
+  block-size: 3px;
+  margin-block-start: calc(var(--orvain-global-spacing-0-5) * -1px);
+  border-radius: 50%;
+  background: var(--orvain-chart-canvas-texture-strong);
+}
+.metaLabel { color: var(--metric-muted); }
+.metaValue { font-weight: var(--orvain-typography-font-weight-medium); }
+
+/* legend: LegendItem rows (size xs, layout row). This lays the list out and gives the rows the card's text colours. */
+.legend {
+  --legend-item-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --legend-label-color: currentColor;
+  --legend-label-weight: var(--orvain-typography-font-weight-regular);
+  --legend-value-color: currentColor;
+  --legend-share-color: var(--metric-muted);
+
+  display: grid;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  margin: 0;
+  padding: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  list-style: none;
+}
+
+/* legend laid out in a row: swatch, label and value side by side */
+.legendInline { --legend-item-gap: calc(var(--orvain-global-spacing-1-5) * 1px); display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.legendInline > li { flex: 1 1 200px; min-inline-size: 0; }
+
+/* a thin en dash in ranges (Jan–Oct), no spaces */
+
+/* footer */
+.footer {
+  font-family: var(--orvain-typography-font-family-primary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  padding-block-start: calc(var(--orvain-global-spacing-3) * 1px);
+  border-block-start: calc(var(--orvain-border-width-sm) * 1px) solid var(--metric-line);
+  color: var(--metric-muted);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+/* states keep the loaded card's height */
+.body {
+  font-family: var(--orvain-typography-font-family-primary); display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); min-block-size: var(--metric-body-height, 200px); }
+/* Loading is the library Skeleton (shared Shimmer sweep, static under reduced motion).
+   The chart keeps its own tone: bars in the faint tick colour, the two value blocks
+   painted with the tick stripes over a clear fill. */
+.skeletonTone { --orvain-skeleton-color-fill: var(--orvain-chart-canvas-texture-faint); }
+.skeleton.skeleton { background: repeating-linear-gradient(90deg, var(--orvain-chart-canvas-texture-faint) 0 2px, transparent 2px 5px); }
+.stateBody { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: calc(var(--orvain-global-spacing-1) * 1px); min-block-size: 0; }
+.stateTicks { display: block; inline-size: 100%; block-size: 28px; margin-block-end: calc(var(--orvain-global-spacing-2) * 1px); }
+.stateIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block-end: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--orvain-chart-canvas-series-red) 14%, transparent);
+  color: var(--orvain-chart-canvas-series-red);
+}
+.stateTitle { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.stateText { margin: 0; color: var(--metric-muted); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+/* The state action is a FlatButton (soft, 3xs); this only places it. */
+.stateAction {
+  align-self: flex-start;
+  margin-block-start: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip { transition: none; }
+}

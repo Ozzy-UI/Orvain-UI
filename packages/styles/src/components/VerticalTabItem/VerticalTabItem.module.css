@@ -12,6 +12,7 @@
      • Active      Off | On  (.active — persistent selection, aria-selected)
      • Fancy Style No | Yes  (.fancy — adds the skeuomorphic drop shadow to hover + active)
      • Appearance  Grey | Light | Brand  (drives hover/active surface + content + raised ring)
+                   + Inverse (code-only: active = inverse surface, the filled page pill)
      • Alignment   Left (fixed 180px, label grows) | Centered (.centered — hug, content centred)
      • Pill        No | Yes  (.pill — 999px radius)
 
@@ -28,7 +29,8 @@
 
 .root {
   /* state-driven custom properties (defaults = Fill, Grey, Left, Default, Off) */
-  --tmv-bg: var(--orvain-color-surface-light);                 /* Neutrals/Surface/Clear */
+  /* Hook: --vertical-tab-item-rest-bg swaps the resting fill (e.g. transparent on a grey rail); hover and active keep theirs. */
+  --tmv-bg: var(--vertical-tab-item-rest-bg, var(--orvain-color-surface-light));                 /* Neutrals/Surface/Clear */
   --tmv-content: var(--orvain-color-content-secondary);            /* Neutrals/Content/Secondary */
   --tmv-rail: var(--orvain-color-border-subtle);               /* Neutrals/Border/Subtle (Outline rail, Off) */
   --tmv-ring: var(--orvain-color-border-subtle);               /* skeuo ring (Clear stack) */
@@ -36,35 +38,34 @@
 
   /* the skeuomorphic raised stack — composed once, switched on via --tmv-shadow */
   --tmv-skeuo:
-    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent), /* INNER_SHADOW #FFFFFF1F */
-    0 0 0 0.8px var(--tmv-ring),               /* ring, spread 0.8 (Effect-Spread) */
-    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),           /* #07070714 */
-    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),             /* #0707070F */
-    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),            /* #0707070A */
-    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);            /* #07070705 */
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--tmv-ring),
+    var(--orvain-shadow-raised),
+    var(--orvain-shadow-lift-soft);
 
   box-sizing: border-box;
   position: relative;                /* anchors the selected surface */
   isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 8px;                          /* gap-[8px] */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                          /* gap-[8px] */
   width: 180px;                      /* w-[180px] — Left alignment */
-  padding: 8px;                      /* p-[8px] — Fill */
+  max-width: 100%;
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px);                      /* p-[8px] — Fill */
   border: 0;
-  border-radius: 8px;                /* --xs-8 — Fill */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                /* --xs-8 — Fill */
   margin: 0;
   background: var(--tmv-bg);
   color: var(--tmv-content);
   box-shadow: var(--tmv-shadow);
 
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
-  font-size: 14px;                   /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;                  /* Label/Medium Medium */
-  line-height: 1.4;                  /* Label/Medium lineHeight */
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                   /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                  /* Label/Medium Medium */
+  line-height: var(--orvain-typography-line-height-ratio140);                  /* Label/Medium lineHeight */
   letter-spacing: -0.21px;           /* -1.5% of 14px */
   text-transform: none;              /* author sets the case — capitalize rewrote user text ("and" → "And") */
-  text-align: left;
+  text-align: start;
   text-decoration: none;             /* `href` items render as <a> */
   -webkit-font-smoothing: antialiased;
 
@@ -83,9 +84,10 @@
 
 /* ── Type = Outline — square box with a 1.5px left accent rail ── */
 .root:where(.outline) {
-  padding: 8px 8px 8px 16px;         /* py 8 / pr 8 / pl 16 */
+  padding-block: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px);         /* py 8 / pr 8 / pl 16 */
+  padding-inline: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
   border-radius: 0;
-  border-left: 0;                    /* rail painted as a 1.5px background layer (inside stroke, no layout space) */
+  border-inline-start: 0;                    /* rail painted as a 1.5px background layer (inside stroke, no layout space) */
   background: linear-gradient(var(--tmv-rail), var(--tmv-rail)) left top / 1.5px 100% no-repeat, var(--tmv-bg);
 }
 
@@ -97,13 +99,13 @@
 
 /* ── Pill — fully rounded ── */
 .root:where(.pill) {
-  border-radius: 999px;              /* --full */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);              /* --full */
 }
 
 /* Centered · Pill (fill) — Figma keeps 12px side padding */
 .root:where(.centered):where(.pill):not(.outline) {
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px);
+  padding-inline-end: calc(var(--orvain-global-spacing-3) * 1px);
 }
 
 /* ── Appearance ring (Brand raised stack uses the brand ring) ── */
@@ -123,11 +125,14 @@
 .root.active:where(.brand) {
   --tmv-content: var(--orvain-color-brand-content-on-solid);            /* Brand/Content/On-solid */
 }
+.root.active:where(.inverse) {
+  --tmv-content: var(--orvain-color-content-inverted);            /* text on the inverse surface */
+}
 
 /* ============================================================
    Background surface
    ============================================================ */
-.root:where(.grey, .light):where(:hover, .stateHover):not(.active) {
+.root:where(.grey, .light, .inverse):where(:hover, .stateHover):not(.active) {
   --tmv-bg: var(--orvain-color-overlay-light-x3);     /* Neutrals/Overlays/Light x3 */
 }
 .root:where(.brand):where(:hover, .stateHover):not(.active) {
@@ -142,6 +147,43 @@
 .root.active:where(.brand) {
   --tmv-bg: var(--orvain-color-brand-surface-base);                 /* Brand/Surface/Base */
 }
+.root.active:where(.inverse) {
+  --tmv-bg: var(--orvain-color-surface-inverse);                    /* Neutrals/Surface/Inverse: black, white in dark */
+}
+
+/* ── labelTone="primary": resting labels in the primary text colour ── */
+.root:where(.labelPrimary):not(.active) {
+  --tmv-content: var(--orvain-color-content-primary);            /* Neutrals/Content/Primary */
+}
+
+/* ── Appearance onDark (code-only) — page pills on a dark band: clear items
+   with a faint light edge and light labels; the active one a white pill. ── */
+.root:where(.onDark) {
+  --tmv-content: var(--orvain-color-content-on-dark);
+  --tmv-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white); /* faint light edge */
+}
+.root:where(.onDark):where(:hover, .stateHover):not(.active) {
+  --tmv-content: var(--orvain-color-content-on-dark);
+  --tmv-bg: var(--orvain-color-overlay-white-soft);
+}
+.root.active:where(.onDark) {
+  --tmv-content: var(--orvain-color-content-primary);            /* Neutrals/Content/Primary */
+  --tmv-bg: var(--orvain-color-surface-light);                   /* Neutrals/Surface/Clear */
+  --tmv-shadow: none;
+}
+.root.onDark:focus-visible {
+  outline-color: var(--orvain-color-focus-on-color);
+}
+
+/* ── Size lg — a 40px item with a 16px label (top page navigation) ── */
+.root.sizeLg {
+  min-height: 40px;
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);                   /* TypeScale/Label-lg */
+  letter-spacing: -0.24px;           /* -1.5% of 16px */
+}
+.root.sizeLg:where(.centered):where(.pill):not(.outline) {
+  padding-inline: calc(var(--orvain-global-spacing-5) * 1px);
+}
 
 /* ============================================================
    Outline left-rail colour
@@ -152,7 +194,7 @@
 .root:where(.outline):where(.brand):where(:hover, .stateHover):not(.active) {
   --tmv-rail: var(--orvain-color-brand-border-soft);               /* Figma Outline · Brand hover rail (hover hint only — not 3:1) */
 }
-.root:where(.outline).active:where(.grey, .light) {
+.root:where(.outline).active:where(.grey, .light, .inverse) {
   --tmv-rail: var(--orvain-color-surface-inverse);               /* border-black */
 }
 .root:where(.outline).active:where(.brand) {
@@ -177,19 +219,15 @@
    #FFF): the More-button edge (border #E1E4EA + xs shadow) so the selected item
    reads on white and on grey. Fancy keeps its skeuo shadow, Outline its rail. */
 .root.active:where(.light):not(.fancy):not(.outline) {
-  --tmv-shadow: 0 0 0 1px var(--orvain-color-border-cool), 0 1px 2px var(--orvain-color-elevation-drop-slate3);
+  --tmv-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-cool), var(--orvain-shadow-hairline);
 }
 
-/* ── Keyboard focus ring (role-implied a11y; no Figma "focused" state) ──
-   Neutral on the Grey and Light looks, like Neutral buttons; brand on Brand. */
+/* ── Keyboard focus ring (role-implied a11y; no Figma "focused" state) ── */
 .root:focus-visible {
-  outline: 2px solid var(--orvain-tab-menu-vertical-item-color-focus-ring, #1a6ef8);  /* tabMenuVerticalItem.color.focusRing */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
 }
 
-.root:is(.grey, .light):focus-visible {
-  outline-color: var(--orvain-tab-menu-vertical-item-color-focus-ring-neutral, #070707); /* tabMenuVerticalItem.color.focusRingNeutral */
-}
 
 /* ── Disabled — native button disabled, or aria-disabled on a link. Figma defines
       no Disabled variant: muted content, no fill / shadow, no hover (like Button
@@ -233,6 +271,7 @@
 .label {
   color: inherit;
   font-feature-settings: 'calt' 0, 'liga' 0;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .root:not(.centered) .label {
@@ -240,26 +279,86 @@
   min-width: 0;
 }
 .root.centered .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ── Count badge (Figma "Badges [1.0]") ── */
-.badge {
+/* ── Count badge (Figma "Badges [1.0]"): the Badge part (error, fill, pill,
+   number only) at the tab's 20px height with 4px side padding. ── */
+.root .badge:not(.badgeMuted) {
+  --bdg-h: 20px;                     /* 01/Height */
+  --bdg-pl: calc(var(--orvain-global-spacing-1) * 1px);                     /* 01/Equal Padding */
+  --bdg-pr: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+/* countTone="muted" — a plain secondary number instead of the red badge. */
+.badge.badgeMuted {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 20px;                   /* 01/Height */
-  height: 20px;                      /* 01/Height */
-  padding: 0 4px;                    /* 01/Equal Padding */
-  border-radius: 256px;              /* Pill */
-  background-color: var(--orvain-color-error-surface-solid);        /* Error/Surface/Base, darkened for the white label */
-  color: var(--orvain-color-brand-content-on-solid);                    /* Error/Content/On-solid */
-  font-size: 14px;                   /* Figma Badges [1.0] — 14px Medium */
-  font-weight: 500;                  /* Font Weight/Medium */
-  line-height: 12px;
+  height: 20px;
+  color: var(--orvain-color-content-secondary);                     /* Neutrals/Content/Secondary */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-none);
   letter-spacing: 0.28px;
   font-feature-settings: 'calt' 0, 'liga' 0;
+  font-variant-numeric: tabular-nums;
+}
+/* On a filled active item the number takes the label colour. */
+.root.active .badge.badgeMuted {
+  color: inherit;
+}
+
+/* ── iconOnly — the icon rail item: a square around the glyph, the label
+   visually hidden (still the accessible name, shown in a tooltip). ── */
+.root:where(.iconOnly) {
+  width: auto;
+  justify-content: center;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.root.iconOnly .label,
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: calc(var(--orvain-global-spacing-px) * -1px);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* The count becomes a dot on the glyph's corner; its number stays readable. */
+.badgeDot {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);              /* --full */
+  background-color: var(--orvain-color-error-surface-solid);        /* same red as the badge */
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-light);          /* separates the dot from the glyph */
+}
+.badgeDot.badgeMuted {
+  background-color: var(--orvain-color-content-subtle);
+}
+.tooltipTrigger {
+  display: flex;
+}
+
+/* ── progress (code-only) — a thin line under the label row, as wide as the
+   item: the row wraps and the line takes the second line. ── */
+.root:where(.hasProgress) {
+  flex-wrap: wrap;
+  row-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.progress {
+  display: block;
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
 /* ── Trailing arrow — fixed Content/Muted glyph on a white circle backing ── */
@@ -270,8 +369,8 @@
   flex-shrink: 0;
   width: 20px;                       /* Arrow box */
   height: 20px;
-  padding: 1px;                      /* p-px */
-  border-radius: 999px;              /* Full */
+  padding: calc(var(--orvain-global-spacing-px) * 1px);                      /* p-px */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);              /* Full */
   background-color: var(--orvain-color-surface-light);         /* Neutrals/Surface/Clear */
   overflow: clip;
   color: var(--orvain-color-content-subtle);                    /* Neutrals/Content/Muted */
@@ -279,6 +378,93 @@
 
 .arrow > :global(svg) {
   display: block;
+}
+
+/* ── row="sidebar" / "sidebarSm" (code-only) — the row of an app sidebar: as wide as
+   the bar, 40px high with a 14px semi-bold label in the primary text colour, an
+   18px glyph and a 12px gap; `sidebarSm` is the 36px medium-weight row of a
+   project or team (a 24px mark, a one-line label). Hooks, read only by these two
+   rows: --vertical-tab-item-min-height, --vertical-tab-item-rest-content. ── */
+.root:where(.rowSidebar, .rowSidebarSm) {
+  width: 100%;
+  min-height: var(--vertical-tab-item-min-height, 40px);
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+.root:where(.rowSidebarSm) {
+  min-height: var(--vertical-tab-item-min-height, 36px);
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+.root:where(.rowSidebar, .rowSidebarSm):not(.active):not(:disabled, [aria-disabled='true']) {
+  --tmv-content: var(--vertical-tab-item-rest-content, var(--orvain-color-content-primary));
+}
+.root:where(.rowSidebar, .rowSidebarSm).active {
+  --tmv-content: var(--orvain-color-content-primary);
+}
+.root:where(.rowSidebar, .rowSidebarSm) > :global(svg) {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.root.rowSidebarSm .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* ── highlight="shared" (code-only) — the item paints no fill of its own, at rest,
+   on hover or when active: its container draws one highlight that slides from
+   row to row (Vertical Tab Menu `highlight="slide"`, the sidebars). ── */
+.root.sharedHighlight,
+.root.sharedHighlight:where(:hover, .stateHover, .active) {
+  --tmv-bg: transparent;
+  --tmv-shadow: none;
+}
+
+/* ── trailing (code-only) — a free slot at the end of the row (a count, a plain
+   chevron); `trailingCollapsed` takes its place while the row is collapsed. ── */
+.trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;                      /* the row's own gap */
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+.trailingCollapsed {
+  display: none;
+}
+
+/* ── collapsed (code-only) — the bar is folded to an icon rail: the label folds
+   away (it stays the accessible name), the trailing slot goes and the row is a
+   square around the glyph. No tooltip of its own (see `iconOnly` for that).
+   Hooks: --vertical-tab-item-collapsed-width, --vertical-tab-item-collapsed-pad. ── */
+.root.collapsed {
+  width: var(--vertical-tab-item-collapsed-width, 44px);
+  align-self: center;
+  justify-content: center;
+  padding: var(--vertical-tab-item-collapsed-pad, calc(var(--orvain-global-spacing-2-5) * 1px));
+}
+.root.collapsed .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: calc(var(--orvain-global-spacing-px) * -1px);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.root.collapsed .trailing {
+  display: none;
+}
+.root.collapsed .trailingCollapsed {
+  display: contents;
 }
 
 /* ── Motion: selecting an item settles a little slower than a hover; the

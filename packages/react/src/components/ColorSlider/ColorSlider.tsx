@@ -44,7 +44,27 @@ export interface ColorSliderProps
   disabled?: boolean;
   /** Fires with the next position(s) on pointer drag or arrow-key move. */
   onValueChange?: (value: ColorSliderValue) => void;
+  /** `panel`: the track of the colour blocks. It fills the width of its
+   *  container, with a 12px track, a hairline edge and a handle that grows
+   *  while it is dragged. @default 'default' */
+  look?: ColorSliderLook;
+  /** Real units. When `max` is set, `value` and `onValueChange` run from `min`
+   *  to `max` (hue 0 to 360, opacity 0 to 100) instead of 0 to 1, the keys move
+   *  by `step` (Shift and the Page keys by `bigStep`) and the handle announces
+   *  the real number. */
+  max?: number;
+  /** Real units: the low end. @default 0 */
+  min?: number;
+  /** Real units: one arrow-key press, and the grid a drag snaps to. @default 1 */
+  step?: number;
+  /** Real units: Shift + arrow and the Page keys. @default 10 */
+  bigStep?: number;
+  /** Fires when a pointer drag ends (released or cancelled). */
+  onDragEnd?: () => void;
 }
+
+/** Look of the track. */
+export type ColorSliderLook = 'default' | 'panel';
 
 /** Figma default positions: hue thumb ≈ 77.2%, opacity thumb at the right end,
  *  gradient stops flush left+right. */
@@ -102,6 +122,12 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
       onRemoveStop,
       disabled = false,
       onValueChange,
+      look = 'default',
+      max,
+      min = 0,
+      step: unitStep = 1,
+      bigStep: unitBigStep = 10,
+      onDragEnd,
       className,
       style,
       'aria-label': ariaLabel,
@@ -119,7 +145,14 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
       onChange: onValueChange,
       name: 'ColorSlider value',
     });
-    const stops = toStops(current);
+    /* Real units (`max` set): the value runs min..max; the track still works in fractions. */
+    const units = max !== undefined;
+    const span = units ? (max as number) - min : 1;
+    const toFraction = (v: number): number => (units ? clamp(span === 0 ? 0 : (v - min) / span, 0, 1) : v);
+    const fromFraction = (f: number): number =>
+      units ? clamp(Math.round((min + f * span) / unitStep) * unitStep, min, max as number) : f;
+    const stops = toStops(current).map(toFraction);
+    const [dragging, setDragging] = useState(false);
 
     const [active, setActive] = useState<number>(activeStop);
     useEffect(() => setActive(activeStop), [activeStop]);
@@ -145,9 +178,9 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
     };
 
     const commit = (index: number, fraction: number): void => {
-      const f = clamp(fraction, 0, 1);
+      const f = fromFraction(clamp(fraction, 0, 1));
       const next: ColorSliderValue = isGradient
-        ? stops.map((p, i) => (i === index ? f : p))
+        ? toStops(current).map((p, i) => (i === index ? f : p))
         : f;
       setCurrent(next);
     };
@@ -179,9 +212,20 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
       const index = nearestIndex(fraction);
       dragIndex.current = index;
       activate(index);
-      rootRef.current.setPointerCapture(event.pointerId);
-      thumbRefs.current[index]?.focus();
+      try {
+        rootRef.current.setPointerCapture(event.pointerId);
+      } catch {
+        /* the pointer is already gone */
+      }
+      setDragging(true);
+      thumbRefs.current[index]?.focus({ preventScroll: true });
       commit(index, fraction);
+    };
+
+    const onPointerEnd = (): void => {
+      if (!dragging) return;
+      setDragging(false);
+      onDragEnd?.();
     };
 
     const onPointerMove = (event: PointerEvent<HTMLDivElement>): void => {
@@ -194,7 +238,8 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
     ): void => {
       if (disabled) return;
       let next = stops[index] ?? 0;
-      const step = event.shiftKey ? BIG_STEP : STEP;
+      const big = units ? unitBigStep / (span || 1) : BIG_STEP;
+      const step = event.shiftKey ? big : units ? unitStep / (span || 1) : STEP;
       switch (event.key) {
         case 'ArrowLeft':
         case 'ArrowDown':
@@ -205,10 +250,10 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
           next += step;
           break;
         case 'PageDown':
-          next -= BIG_STEP;
+          next -= big;
           break;
         case 'PageUp':
-          next += BIG_STEP;
+          next += big;
           break;
         case 'Home':
           next = 0;
@@ -256,12 +301,16 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
           styles.root,
           type === 'opacity' && styles.typeOpacity,
           isGradient && styles.typeGradient,
+          look === 'panel' && styles.panel,
+          dragging && styles.dragging,
           disabled && styles.disabled,
           className,
         )}
         style={rootStyle}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
         {...rest}
       >
         <div className={styles.track} aria-hidden="true" />
@@ -283,9 +332,9 @@ export const ColorSlider = forwardRef<HTMLDivElement, ColorSliderProps>(
             }}
             role="slider"
             aria-label={isGradient ? `${baseLabel} ${stopName(index, stops.length)}` : baseLabel}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(stop * 100)}
+            aria-valuemin={units ? min : 0}
+            aria-valuemax={units ? max : 100}
+            aria-valuenow={units ? Math.round(fromFraction(stop)) : Math.round(stop * 100)}
             aria-valuetext={ariaValueText ?? defaultValueText(type, stop)}
             aria-disabled={disabled || undefined}
             tabIndex={disabled ? -1 : 0}

@@ -2,19 +2,26 @@
 import { computed, ref, useId, useSlots } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
-import { iconUploadArc } from '@orvain/icons';
+import { iconPlus, iconUploadCloud } from '@orvain/icons';
 import type { IconProps } from '../Icon/Icon.vue';
 import styles from '@orvain/styles/components/FileDropZone/FileDropZone.module.css';
 
 /**
- * Figma "Style" axis on Upload Action Items [1.0] / Type=Single Container
- * (parent frame 5436:46815) — same look as `UploadDropzoneButtons`.
+ * Shape of the zone (code only). `stack`: icon over the text (the Figma zone).
+ * `row`: a compact zone, icon beside the text. `tile`: one dashed line the size
+ * of a File Tile ("Add files"). `slot`: a dashed square with a plus ("Add photo").
  */
-export type FileDropZoneStyle = 'flat' | 'fancy';
+export type FileDropZoneLayout = 'stack' | 'row' | 'tile' | 'slot';
 
 export interface FileDropZoneProps {
-  /** Figma "Style" axis. */
-  styleVariant?: FileDropZoneStyle;
+  /** Shape of the zone. One look (soft): grey fill and a round icon plate; `tile` and `slot` are quiet dashed outlines. */
+  layout?: FileDropZoneLayout;
+  /** `slot` only: marks the next slot to fill (grey fill, stronger edge). */
+  next?: boolean;
+  /** Holds the drag-over look, for a zone inside a wider box that takes the drop. */
+  dragOver?: boolean;
+  /** `false`: the zone only opens the picker and leaves dropped files to the box around it. */
+  dropTarget?: boolean;
   /** Override the label text. Defaults to `Click to <accent>upload</accent> from device`. */
   label?: string;
   /** Secondary caption, announced as the input's description. */
@@ -28,7 +35,7 @@ export interface FileDropZoneProps {
   /** `id` for the native `<input type="file">`, so an external `<label for>` can name it. */
   inputId?: string;
   /** Extra ids (hint, footer) appended to the input's `aria-describedby`. */
-  describedBy?: string;
+  describedBy?: string | undefined;
   /** Marks the input `aria-invalid`. */
   invalid?: boolean;
   /** Form field name for the native `<input type="file">`. */
@@ -38,7 +45,10 @@ export interface FileDropZoneProps {
 }
 
 const props = withDefaults(defineProps<FileDropZoneProps>(), {
-  styleVariant: 'flat',
+  layout:       'stack',
+  next:         false,
+  dragOver:     undefined,
+  dropTarget:   true,
   multiple:     false,
   disabled:     false,
 });
@@ -60,12 +70,14 @@ type ZoneDragEvent = MouseEvent & {
   readonly dataTransfer: { readonly files: ArrayLike<File>; dropEffect: string } | null;
 };
 
-const STYLE_CLASS: Record<FileDropZoneStyle, string | undefined> = {
-  flat:  undefined,
-  fancy: styles.styleFancy,
+const LAYOUT_CLASS: Record<FileDropZoneLayout, string | undefined> = {
+  stack: undefined,
+  row:   styles.layoutRow,
+  tile:  styles.layoutTile,
+  slot:  styles.layoutSlot,
 };
 
-const dragOver = ref(false);
+const dragging = ref(false);
 const captionId = useId();
 const slots = useSlots();
 const hasCaption = computed(() => Boolean(slots.caption) || Boolean(props.caption));
@@ -74,7 +86,7 @@ const describedByIds = computed(
   () => [props.describedBy, hasCaption.value ? captionId : undefined].filter(Boolean).join(' ') || undefined,
 );
 
-const rootClass = computed(() => clsx(styles.root, STYLE_CLASS[props.styleVariant]));
+const rootClass = computed(() => clsx(styles.root, styles.styleSoft, LAYOUT_CLASS[props.layout]));
 
 function handleChange(e: Event) {
   const input = e.target as HTMLInputElement;
@@ -85,22 +97,22 @@ function handleChange(e: Event) {
 }
 
 function handleDragOver(e: ZoneDragEvent) {
-  if (props.disabled) return;
+  if (props.disabled || !props.dropTarget) return;
   /* preventDefault marks the zone as a valid drop target. */
   e.preventDefault();
   if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-  dragOver.value = true;
+  dragging.value = true;
 }
 
 function handleDragLeave(e: ZoneDragEvent) {
   /* Ignore leave events fired while moving between the zone's children. */
   if ((e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) return;
-  dragOver.value = false;
+  dragging.value = false;
 }
 
 function handleDrop(e: ZoneDragEvent) {
-  dragOver.value = false;
-  if (props.disabled) return;
+  dragging.value = false;
+  if (props.disabled || !props.dropTarget) return;
   e.preventDefault();
   const dropped = Array.from(e.dataTransfer?.files ?? []);
   const files = props.multiple ? dropped : dropped.slice(0, 1);
@@ -114,8 +126,9 @@ function handleDrop(e: ZoneDragEvent) {
 <template>
   <label
     :class="rootClass"
-    :data-style="styleVariant"
-    :data-dragover="dragOver || undefined"
+    :data-next="(layout === 'slot' && next) || undefined"
+    :data-layout="layout"
+    :data-dragover="(props.dragOver ?? dragging) || undefined"
     :data-disabled="disabled || undefined"
     @dragenter="handleDragOver"
     @dragover="handleDragOver"
@@ -137,7 +150,8 @@ function handleDrop(e: ZoneDragEvent) {
 
     <span :class="styles.iconSlot" aria-hidden="true">
       <slot name="icon">
-        <IconBase :icon="iconUploadArc" :size="28" :stroke-width="0.8" v-bind="iconProps ?? {}" />
+        <IconBase v-if="layout === 'tile' || layout === 'slot'" :icon="iconPlus" :size="18" v-bind="iconProps ?? {}" />
+        <IconBase v-else :icon="iconUploadCloud" :size="layout === 'row' ? 20 : 22" v-bind="iconProps ?? {}" />
       </slot>
     </span>
 

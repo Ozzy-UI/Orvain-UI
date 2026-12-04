@@ -1,0 +1,464 @@
+/* SegmentedProgress — a bar split into one segment per step, task or agent
+   (code only). Each segment says its state: done, running (the warm accent),
+   waiting (amber), failed (red), paused, skipped or still to come.
+   plain: equal segments. sized: each segment as wide as its weight (the time
+   a step took, the money an agent spent), easing as weights change.
+   marks: pins on the bar where something happened (a finding).
+   groups: segments grouped (by lead agent) with a label under each group.
+   tone ink: on the ink header.
+   A block on its own surface sets the plain bar through hooks read with
+   fallbacks (so its value never races this file's defaults):
+     --sp-seg-height      a segment's height (default 4px)
+     --sp-seg-track       a segment still to come (default the agent line)
+     --sp-seg-done        a done segment (default the agent ink)
+     --sp-seg-transition  a segment's whole transition
+     --sp-seg-radius      a segment's corners (default radius-full)
+     --sp-seg-gap         between segments (default 2px)
+   pills and dots have their own hooks, in their blocks below; so does fill. */
+
+.root {
+  --sp-h: var(--sp-seg-height, 4px);
+  --sp-gap: var(--sp-seg-gap, calc(var(--orvain-global-spacing-0-5) * 1px));
+  --sp-done: var(--sp-seg-done, var(--orvain-color-content-primary));
+  --sp-track: var(--sp-seg-track, var(--orvain-color-border-soft));
+  --sp-paused: var(--orvain-color-content-disabled);
+  --sp-skipped: var(--orvain-color-content-disabled);
+  --sp-label: var(--orvain-color-content-muted);
+  --sp-label-on: var(--orvain-color-content-primary);
+  --sp-mark-ring: var(--orvain-color-surface-default);
+  position: relative;
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  width: 100%;
+  min-width: 0;
+}
+.ink {
+  --sp-done: var(--sp-seg-done, var(--orvain-agent-ink-content));
+  --sp-track: var(--sp-seg-track, var(--orvain-agent-ink-track));
+  --sp-paused: var(--orvain-agent-ink-muted);
+  --sp-skipped: var(--orvain-agent-ink-muted);
+  --sp-label: var(--orvain-agent-ink-muted);
+  --sp-label-on: var(--orvain-agent-ink-content);
+  --sp-mark-ring: var(--orvain-agent-ink-surface);
+}
+
+/* size: segment thickness (xs is the 4px default); the --sp-seg-height hook still wins. */
+.sizeSm { --sp-h: var(--sp-seg-height, 6px); }
+.sizeMd { --sp-h: var(--sp-seg-height, 10px); }
+/* intent: the lit segments' colour by meaning (ink is the default); the --sp-seg-done hook still wins. */
+.intentBrand   { --sp-done: var(--sp-seg-done, var(--orvain-color-brand-surface-base)); }
+.intentSuccess { --sp-done: var(--sp-seg-done, var(--orvain-color-success-surface-meter)); }
+.intentWarning { --sp-done: var(--sp-seg-done, var(--orvain-color-warning-surface-meter)); }
+.intentError   { --sp-done: var(--sp-seg-done, var(--orvain-color-error-surface-meter)); }
+.intentNeutral { --sp-done: var(--sp-seg-done, var(--orvain-color-content-secondary)); }
+
+.group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.row {
+  position: relative;
+  display: flex;
+  gap: var(--sp-gap);
+  min-width: 0;
+}
+
+.seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 4px;                                 /* many segments on a phone still fit */
+  height: var(--sp-h);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--sp-seg-radius, calc(var(--orvain-border-radius-full) * 1px)); /* radius-full */
+  background: var(--sp-track);
+  font: inherit;
+  transition: var(
+    --sp-seg-transition,
+    flex-grow 0.45s var(--orvain-motion-easing-standard),
+    background-color 0.35s var(--orvain-motion-easing-standard),
+    opacity 0.35s var(--orvain-motion-easing-standard)
+  );
+}
+/* a taller hit area for pointer and focus */
+.seg::before { content: ''; position: absolute; inset: -8px 0; }
+button.seg { cursor: pointer; }
+button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: 3px; }
+
+.seg[data-status='done'] { background: var(--sp-done); }
+.seg[data-status='running'] { background: var(--orvain-agent-accent-default); }
+.seg[data-status='waiting'] { background: var(--orvain-agent-wait-default); }
+.ink .seg[data-status='waiting'] { background: var(--orvain-agent-ink-wait); }
+.seg[data-status='failed'] { background: var(--orvain-color-error-content-on-tint); }
+.ink .seg[data-status='failed'] { background: var(--orvain-agent-ink-bad); }
+.seg[data-status='paused'] { background: var(--sp-paused); }
+.seg[data-status='skipped'] { background: var(--sp-skipped); opacity: 0.6; }
+/* a segment's own colour (`color` or `intent`): once it is lit, whatever its state */
+.seg[data-own]:not([data-status='pending']) { background: var(--sp-color); }
+
+.sized .seg { flex-basis: 0; }
+/* a narrow group keeps its whole label; groups wrap on a narrow screen */
+.sized { flex-wrap: wrap; row-gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.sized .group { min-width: max-content; }
+.row[data-highlight] .seg:not([data-on]) { opacity: 0.3; }
+
+/* marks: 8px pins with a ring in the surface colour */
+.mark {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: calc(var(--orvain-global-spacing-1) * -1px) 0 0 calc(var(--orvain-global-spacing-1) * -1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                          /* radius-full */
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--sp-mark-ring);
+  background: var(--sp-label);
+  pointer-events: none;
+  animation: sp-pin var(--orvain-motion-duration-slower) var(--orvain-motion-easing-spring) both;
+}
+.mark[data-tone='critical'] { background: var(--orvain-color-error-content-on-tint); }
+.ink .mark[data-tone='critical'] { background: var(--orvain-agent-ink-bad); }
+.mark[data-tone='warning'] { background: var(--orvain-agent-wait-default); }
+.ink .mark[data-tone='warning'] { background: var(--orvain-agent-ink-wait); }
+.mark[data-tone='fixed'] { background: var(--orvain-color-success-content-on-tint); }
+.ink .mark[data-tone='fixed'] { background: var(--orvain-agent-ink-good); }
+
+.label {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--sp-label);
+  font-family: inherit;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: 16px;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+button.label { cursor: pointer; }
+button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: 2px; border-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.group[data-active] .label { color: var(--sp-label-on); }
+.labelValue { font-family: var(--orvain-typography-font-family-mono); color: var(--sp-label-on); margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); }
+
+@keyframes sp-pin { from { transform: scale(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg { transition: none; }
+  .mark { animation: none; }
+}
+
+/* ticks: a ruler of fine ticks (a context window, 2k a tick). Filled ticks
+   stand full height in their group's tone; the free room is a row of dots on
+   the baseline. Groups sit apart by a gap, items in a group by a hair. Ticks
+   never travel: each changes its own height and tone in place. */
+.ticks {
+  --sp-tick-h: 28px;
+  --sp-tick-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --sp-muted: var(--orvain-color-content-disabled);
+  --sp-strong: var(--orvain-color-content-primary);
+  --sp-sky: var(--orvain-agent-sky-default);
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.ruler {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  /* on a phone a hundred ticks give up part of their gap instead of running past the card */
+  gap: min(var(--sp-tick-gap), 0.5%);
+  block-size: var(--sp-tick-h);
+}
+.tick {
+  flex: 1 1 0;
+  min-inline-size: 1px;
+  block-size: 2px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--sp-track);
+  transition:
+    block-size var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    margin var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.tick[data-filled] { block-size: 100%; background: var(--sp-strong); }
+.tick[data-group-tone='muted'] { background: var(--sp-muted); }
+.tick[data-group-tone='sky'] { background: var(--sp-sky); }
+.tick[data-gs] { margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); }
+.tick[data-cs] { margin-inline-start: calc(var(--orvain-global-spacing-px) * 1px); }
+/* running: the tick being written, a shade lighter */
+.tick[data-status='running'] { opacity: 0.55; }
+/* paused: dimmed in place (being summarised) */
+.tick[data-status='paused'] { opacity: 0.32; }
+.tick[data-status='waiting'] { background: var(--orvain-agent-wait-default); }
+.tick[data-status='failed'] { background: var(--orvain-color-error-content-on-tint); }
+/* pending or skipped: back to a dot (a file on its way out) */
+.tick[data-status='pending'],
+.tick[data-status='skipped'] { block-size: 2px; background: var(--sp-track); }
+.ruler[data-focus] .tick:not([data-on]) { opacity: 0.22; }
+.threshold {
+  position: absolute;
+  inset-block: -4px 0;
+  inline-size: 1px;
+  margin-inline-start: calc(var(--orvain-global-spacing-px) * -1px);
+  background: var(--orvain-color-content-disabled);
+  transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.threshold[data-warm] { background: var(--orvain-agent-accent-default); }
+.caps { position: relative; block-size: 16px; }
+.cap {
+  position: absolute;
+  inset-block-start: 0;
+  color: var(--sp-label);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: 16px;
+  white-space: nowrap;
+  transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.cap[data-on] { color: var(--sp-label-on); font-weight: var(--orvain-typography-font-weight-medium); }
+.capFree { inset-inline-end: 0; }
+/* On a phone the ruler is ~300px, so a group a few ticks wide had its caption
+   run into the next one ("Set-upFiles", "Q3 support report 21.4k" over
+   "Conversation"). There a caption keeps to its group's room, and one whose
+   group is too narrow to hold a word steps aside unless it is pointed at, when it has the row to itself */
+@container (max-width: 420px) {
+  .cap:not(.capFree) { max-inline-size: calc(var(--sp-cap-room, 100%) - 6px); overflow: hidden; text-overflow: ellipsis; }
+  .cap[data-tight]:not([data-on]) { display: none; }
+  .cap[data-on] { max-inline-size: none; }
+  .caps:has(.cap[data-on]) .cap:not([data-on]) { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick, .threshold, .cap { transition: none; }
+}
+
+/* ══ pills (code only): the step pips of a tour ══════════════════════════
+   Short 4px pills side by side, as wide as they need and no wider: the steps
+   done in ink, the ones to come in the soft track, the current one longer
+   and filling from its start as you arrive. A block sets the colours of the
+   surface it sits on through --sp-pill-on and --sp-pill-off (read with
+   fallbacks here, so a block's value never races this file's defaults);
+   --sp-seg-gap sets the space between pills (default 4px). */
+.pills {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--sp-seg-gap, calc(var(--orvain-global-spacing-1) * 1px));
+  width: auto;
+}
+.pills .group,
+.pills .row { display: contents; }
+.pills .seg {
+  flex: none;
+  width: 14px;
+  min-width: 0;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--sp-pill-off, var(--sp-track));
+  overflow: hidden;
+  transition: width var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.pills .seg::before { content: none; }
+.pills .seg[data-status='done'] { background: var(--sp-pill-on, var(--sp-done)); }
+.pills .seg[data-status='running'] { width: 26px; background: var(--sp-pill-off, var(--sp-track)); }
+.pills .seg[data-status='running']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sp-pill-on, var(--sp-done));
+  transform-origin: left;
+  animation: sp-pill-fill var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) both var(--orvain-motion-duration-instant);
+}
+[dir='rtl'] .pills .seg[data-status='running']::after { transform-origin: right; }
+@keyframes sp-pill-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pills .seg { transition: none; }
+  /* lands filled at once (a finished animation, so the pip paints as it did) */
+  .pills .seg[data-status='running']::after { animation-duration: 0.01ms; animation-delay: 0s; }
+}
+
+/* ══ dots (code only): the step dots of a carousel or a card ══════════════
+   Round dots side by side, as wide as they need: the `running` one (where
+   you are) stretches into a pill in ink, the others stay in the track (done
+   ones too, unless the block colours them). A block sets them through hooks
+   read with fallbacks:
+     --sp-dot-size        a dot's side (default 6px)
+     --sp-dot-wide        the running dot's width (default 16px)
+     --sp-dot-gap         between dots (default 5px)
+     --sp-dot-on          the running dot (default the bar's done ink)
+     --sp-dot-off         the other dots (default the bar's track)
+     --sp-dot-done        done dots (default as --sp-dot-off)
+     --sp-dot-transition  a dot's whole transition (default its width and
+                          colour over motion.duration.slow) */
+.dots {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--sp-dot-gap, calc(var(--orvain-global-spacing-1) * 1px));
+  width: auto;
+}
+.dots .group,
+.dots .row { display: contents; }
+.dots .seg {
+  flex: none;
+  width: var(--sp-dot-size, 6px);
+  min-width: 0;
+  height: var(--sp-dot-size, 6px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                          /* radius-full */
+  background: var(--sp-dot-off, var(--sp-track));
+  transition: var(
+    --sp-dot-transition,
+    width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-slow)
+  );
+}
+.dots .seg::before { content: none; }
+.dots .seg[data-status='done'] { background: var(--sp-dot-done, var(--sp-dot-off, var(--sp-track))); }
+.dots .seg[data-status='running'] { width: var(--sp-dot-wide, 16px); background: var(--sp-dot-on, var(--sp-done)); }
+@media (prefers-reduced-motion: reduce) {
+  .dots .seg { transition: none; }
+}
+
+/* ══ fill (code only): a segment that fills from its start ═══════════════
+   A segment given a `fill` (0 to 1) keeps the track behind it, whatever its
+   state, and fills from its start as its own work runs (an import, file by
+   file, each segment as wide as its file with `sized`). A block sets it
+   through hooks read with fallbacks:
+     --sp-seg-fill             the fill (default the bar's done ink)
+     --sp-seg-fill-transition  the fill's whole transition (default its
+                               transform over motion.duration.slow on the standard easing) */
+.row .seg[data-fill] { overflow: hidden; background: var(--sp-track); }
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sp-seg-fill, var(--sp-done));
+  transform-origin: left;
+  transition: var(--sp-seg-fill-transition, transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard));
+}
+[dir='rtl'] .fill { transform-origin: right; }
+.seg[data-own] .fill { background: var(--sp-seg-fill, var(--sp-color)); }
+/* fillVar: the fill follows a CSS custom property, moved every frame by the block's own clock */
+.fill[data-driven] { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: none; }
+}
+
+/* ══ outlined (code only): a segment that was missed ═════════════════════
+   A tinted box with an outline in the segment's colour (its own `color` or
+   `intent`, red when `failed`, else the bar's done ink); its `fill` is paler.
+   The part of an upload that failed. A block sets it through hooks read with
+   fallbacks:
+     --sp-seg-outline       the outline and the fill (default the colour above)
+     --sp-seg-outline-tint  the box (default 12% of the outline) */
+.row .seg[data-outlined] {
+  --sp-out: var(--sp-seg-outline, var(--sp-color, var(--sp-done)));
+  background: var(--sp-seg-outline-tint, color-mix(in srgb, var(--sp-out) 12%, transparent));
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--sp-out);
+}
+.row .seg[data-outlined][data-status='failed'] {
+  --sp-out: var(--sp-seg-outline, var(--orvain-color-error-surface-solid));
+  background: var(--sp-seg-outline-tint, var(--orvain-color-error-surface-tint));
+}
+.seg[data-outlined] .fill { background: var(--sp-out); opacity: 0.45; }
+
+/* ══ pages (code only): the page bars of a pager ═════════════════════════
+   One short bar per page, each a button with a taller hit area. Pages behind
+   you (done) are grey, the current one (running) is taller and in ink, the
+   rest stay in the track; a bar under the pointer turns grey. The bar is one
+   Tab stop and the arrows move between the bars. A block sets it through
+   hooks read with fallbacks:
+     --sp-page-hit      the height of the hit area (default 36px)
+     --sp-page-current  the current page's bar (default the dark surface) */
+.pages {
+  --sp-h: var(--sp-seg-height, 6px);
+  --sp-done: var(--sp-seg-done, var(--orvain-color-content-faint));
+  --sp-track: var(--sp-seg-track, var(--orvain-color-border-default));
+}
+.pages .row { align-items: center; min-height: var(--sp-page-hit, 36px); }
+.pages .seg {
+  min-width: 0;
+  cursor: pointer;
+  transition: var(
+    --sp-seg-transition,
+    height var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard)
+  );
+}
+.pages .seg::before { inset: calc(50% - var(--sp-page-hit, 36px) / 2) 0; }
+.pages .seg:hover { background: var(--sp-done); }
+.pages .seg[data-status='running'] {
+  height: calc(var(--sp-h) * 2);
+  border-radius: var(--sp-seg-radius, calc(var(--orvain-border-radius-sm) * 1px));
+  background: var(--sp-page-current, var(--orvain-color-surface-dark));
+}
+@media (prefers-reduced-motion: reduce) {
+  .pages .seg { transition: none; }
+}
+
+/* ══ labelled (code only): a board's columns as proportional bars ════════
+   Each segment is a column as wide as its weight: a bar and, under it, its
+   caption (status icon, name, count / limit). With onSegmentClick the bar
+   and caption are one button. The bar is --sp-color (the segment's own
+   `color`) or its state. A block sets the rest through hooks read with
+   fallbacks:
+     --sp-seg-height      the bar's height (default 4px)
+     --sp-col-gap         between columns (default 4px)
+     --sp-col-min         a column's least width (default 0)
+     --sp-col-pad         a column's padding (default 0)
+     --sp-col-radius      a column's corners (default radius-lg)
+     --sp-col-hover       a column button's hover fill (default none)
+     --sp-col-on-bg       the pressed column's fill (default none)
+     --sp-col-on-ring     the pressed column's ring, a box-shadow (default none) */
+.labelled { gap: var(--sp-col-gap, calc(var(--orvain-global-spacing-1) * 1px)); font-family: var(--orvain-typography-font-family-primary); }
+.col {
+  position: relative;
+  flex: 1 1 0;
+  min-width: var(--sp-col-min, 0);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding: var(--sp-col-pad, 0);
+  margin: 0;
+  border: 0;
+  border-radius: var(--sp-col-radius, calc(var(--orvain-border-radius-lg) * 1px));
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  transition:
+    flex-grow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+button.col { cursor: pointer; }
+button.col:hover { background: var(--sp-col-hover, none); }
+button.col:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.col[data-on] { background: var(--sp-col-on-bg, none); box-shadow: var(--sp-col-on-ring, none); }
+.colBar {
+  display: block;
+  height: var(--sp-h);
+  border-radius: var(--sp-seg-radius, calc(var(--orvain-border-radius-full) * 1px));
+  background: var(--sp-color, var(--sp-track));
+  transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.col[data-status='done'] .colBar { background: var(--sp-color, var(--sp-done)); }
+.col[data-status='running'] .colBar { background: var(--sp-color, var(--orvain-agent-accent-default)); }
+.colCap {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--sp-label-on);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .col, .colBar { transition: none; }
+}

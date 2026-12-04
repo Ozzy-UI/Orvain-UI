@@ -1,0 +1,343 @@
+/* ============================================================
+   InputGroup — text fields, field triggers and segments welded into one
+   box: a country code and a number, a currency and an amount, a sign-in's
+   segments. Each field keeps its own look; inside the group they overlap
+   by their 1px border, the inner corners go square (r0) and the focused or
+   invalid one is drawn on top so its border and ring show whole.
+
+   Parts of the row:
+   - a field box, found by `data-field-box` (Input, SearchField, TextArea,
+     FieldTrigger set it). A field root whose box is its direct child
+     (Input, SearchField) lays out as its parts (display: contents): its
+     box joins the row and its hint line goes under the WHOLE group;
+   - a segment: any other child (no field box inside) whose trigger is a
+     button, e.g. CompactFieldDropdown. It is drawn as a field box of the
+     field's size (the Input's `size`): same height, border, radius and
+     insets, welded to its neighbours.
+   - an action segment: a button that is itself a child (a FlatButton with
+     `copy`), drawn on the group's border with no face of its own.
+   Triggers and segments keep their content width; fields share the rest.
+   ============================================================ */
+
+.root {
+  /* Segment metrics follow the field's size (default 44, as Input). */
+  --ig-h:  var(--orvain-text-field-size-44-height);
+  --ig-r:  var(--orvain-text-field-size-44-radius);
+  --ig-ps: var(--orvain-text-field-size-44-inset-start);
+  --ig-pe: var(--orvain-text-field-size-44-inset-end);
+  --ig-pp: var(--orvain-text-field-size-44-inset-pill);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ── Sizes — read from the field in the group ─────────────── */
+
+.root:has(> [data-size='32']) {
+  --ig-h:  var(--orvain-text-field-size-32-height);
+  --ig-r:  var(--orvain-text-field-size-32-radius);
+  --ig-ps: var(--orvain-text-field-size-32-inset-start);
+  --ig-pe: var(--orvain-text-field-size-32-inset-end);
+  --ig-pp: var(--orvain-text-field-size-32-inset-pill);
+}
+.root:has(> [data-size='36']) {
+  --ig-h:  var(--orvain-text-field-size-36-height);
+  --ig-r:  var(--orvain-text-field-size-36-radius);
+  --ig-ps: var(--orvain-text-field-size-36-inset-start);
+  --ig-pe: var(--orvain-text-field-size-36-inset-end);
+  --ig-pp: var(--orvain-text-field-size-36-inset-pill);
+}
+.root:has(> [data-size='40']) {
+  --ig-h:  var(--orvain-text-field-size-40-height);
+  --ig-r:  var(--orvain-text-field-size-40-radius);
+  --ig-ps: var(--orvain-text-field-size-40-inset-start);
+  --ig-pe: var(--orvain-text-field-size-40-inset-end);
+  --ig-pp: var(--orvain-text-field-size-40-inset-pill);
+}
+.root:has(> [data-size='44']) {
+  --ig-h:  var(--orvain-text-field-size-44-height);
+  --ig-r:  var(--orvain-text-field-size-44-radius);
+  --ig-ps: var(--orvain-text-field-size-44-inset-start);
+  --ig-pe: var(--orvain-text-field-size-44-inset-end);
+  --ig-pp: var(--orvain-text-field-size-44-inset-pill);
+}
+.root:has(> [data-size='48']) {
+  --ig-h:  var(--orvain-text-field-size-48-height);
+  --ig-r:  var(--orvain-text-field-size-48-radius);
+  --ig-ps: var(--orvain-text-field-size-48-inset-start);
+  --ig-pe: var(--orvain-text-field-size-48-inset-end);
+  --ig-pp: var(--orvain-text-field-size-48-inset-pill);
+}
+.root:has(> [data-size='60']) {
+  --ig-h:  var(--orvain-text-field-size-60-height);
+  --ig-r:  var(--orvain-text-field-size-60-radius);
+  --ig-ps: var(--orvain-text-field-size-60-inset-start);
+  --ig-pe: var(--orvain-text-field-size-60-inset-end);
+  --ig-pp: var(--orvain-text-field-size-60-inset-pill);
+}
+
+/* ── Layout ──────────────────────────────────────────────── */
+
+.root > * {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A field root (its box is a direct child) lays out as its parts. */
+.root > :not([data-field-box]):has(> [data-field-box]) {
+  display: contents;
+}
+
+.root > :has(> [data-field-box]) > [data-field-box] {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A trigger (a button field box) or a segment is as wide as its content. */
+.root > button[data-field-box],
+.root > :not([data-field-box]):not(:has([data-field-box])) {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* A field's label goes above the row, its hint line under the whole group. */
+.root > :has(> [data-field-box]) > :not([data-field-box]) {
+  flex: 0 0 100%;
+  order: -1;
+}
+.root > :has(> [data-field-box]) > [data-field-box] ~ * {
+  order: 1;
+  margin-top: var(--orvain-text-field-space-stack);
+}
+.root > :has(> [data-field-box]) > [data-field-box] ~ :empty {
+  margin-top: 0; /* an empty hint (still a live region) takes no room */
+}
+
+/* ── Welding — borders overlap, inner corners go square ─────── */
+
+.root > :not(:first-child):not(:has(> [data-field-box])),
+.root > :not(:first-child):has(> [data-field-box]) > [data-field-box] {
+  margin-inline-start: calc(var(--orvain-text-field-space-border) * -1); /* the borders overlap */
+}
+
+.root > [data-field-box]:not(:first-child),
+.root > :not(:first-child) [data-field-box],
+.root > :not([data-field-box]):not(:has([data-field-box])):not(:first-child) > button {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.root > [data-field-box]:not(:last-child),
+.root > :not(:last-child) [data-field-box],
+.root > :not([data-field-box]):not(:has([data-field-box])):not(:last-child) > button {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* ── Segment — drawn as a field box of the field's size ─────── */
+
+.root > :not([data-field-box]):not(:has([data-field-box])) > button {
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--ig-h);
+  padding-inline: var(--ig-ps) var(--ig-pe);
+  border: var(--orvain-text-field-space-border) solid var(--orvain-text-field-color-border);
+  border-radius: var(--ig-r);
+  background: var(--orvain-color-surface-light);
+  transition:
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root:has(> [data-pill]) > :not([data-field-box]):not(:has([data-field-box])) > button {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+.root:has(> [data-pill]) > :not([data-field-box]):not(:has([data-field-box])):first-child > button {
+  padding-inline-start: var(--ig-pp);
+}
+
+/* Welded corners, restated after the radius above so they win. */
+.root > :not([data-field-box]):not(:has([data-field-box])):not(:first-child) > button,
+.root:has(> [data-pill]) > :not([data-field-box]):not(:has([data-field-box])):not(:first-child) > button {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.root > :not([data-field-box]):not(:has([data-field-box])):not(:last-child) > button,
+.root:has(> [data-pill]) > :not([data-field-box]):not(:has([data-field-box])):not(:last-child) > button {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.root > :not([data-field-box]):not(:has([data-field-box])) > button[aria-haspopup]:hover {
+  border-color: var(--orvain-text-field-color-border-hover);
+}
+
+.root > :not([data-field-box]):not(:has([data-field-box])) > button:focus-visible,
+.root > :not([data-field-box]):not(:has([data-field-box])) > button[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--orvain-text-field-color-border-focused);
+  box-shadow: var(--orvain-text-field-shadow-focus);
+}
+
+.root:has(> [data-state='error']) > :not([data-field-box]):not(:has([data-field-box])) > button {
+  border-color: var(--orvain-color-error-border-focused);
+}
+
+.root > :not([data-field-box]):not(:has([data-field-box])) > button:not([aria-haspopup]):not(:disabled) {
+  background: var(--orvain-text-field-color-surface-readonly);
+}
+
+.root > :not([data-field-box]):not(:has([data-field-box])) > button:disabled {
+  background: var(--orvain-color-surface-disabled);
+  border-color: transparent;
+}
+
+/* ── Action segment — a button that is itself a child (a FlatButton
+   with `copy`): drawn as a segment of the field's height on the group's
+   border, no face of its own, the label at the segment weight. The
+   shared border between it and the field is the divider. ─────────── */
+
+.root > button:not([data-field-box]) {
+  box-sizing: border-box;
+  height: var(--ig-h);
+  padding-inline: calc(var(--orvain-global-spacing-3) * 1px);
+  border: var(--orvain-text-field-space-border) solid var(--orvain-text-field-color-border);
+  border-radius: var(--ig-r);
+  background: transparent;
+  box-shadow: none;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root:has(> [data-pill]) > button:not([data-field-box]) {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.root > button:not([data-field-box]):not(:first-child),
+.root:has(> [data-pill]) > button:not([data-field-box]):not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.root > button:not([data-field-box]):not(:last-child),
+.root:has(> [data-pill]) > button:not([data-field-box]):not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.root > button:not([data-field-box]):hover:not(:disabled) {
+  background: var(--orvain-field-edge-button-color-segment-hover-bg);
+  border-color: var(--orvain-text-field-color-border);
+}
+.root > button:not([data-field-box]):active:not(:disabled) {
+  background: var(--orvain-field-edge-button-color-segment-pressed-bg);
+  border-color: var(--orvain-text-field-color-border);
+}
+
+.root > button:not([data-field-box]):focus-visible {
+  outline: none;
+  border-color: var(--orvain-text-field-color-border-focused);
+  box-shadow: var(--orvain-text-field-shadow-focus);
+}
+
+.root > button:not([data-field-box]):disabled {
+  background: var(--orvain-color-surface-disabled);
+  border-color: transparent;
+}
+
+/* ── Stacking — the focused, open or invalid part is drawn on top ── */
+
+.root > :focus-within,
+.root > [aria-expanded='true'],
+.root > :has(> [aria-expanded='true']),
+.root > [data-state='error'],
+.root > [data-state='error'] > [data-field-box] {
+  z-index: var(--orvain-z-index-raised);
+}
+
+.root > :focus-within,
+.root > :has(> [data-field-box]) > [data-field-box]:focus-within {
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+/* ── One focus ring for a group with a picker (country + number, currency + amount) ──
+   The focused part's own ring would follow that part's corners (square on the welded
+   side). Instead it is dropped and ONE ring is drawn on the whole group, following the
+   group's outer corners (the field radius, or a pill). A "picker group" holds a button
+   that opens a popup (CompactFieldDropdown, FieldTrigger) and a text input.
+   Flat selectors on purpose: :has() cannot be nested. ── */
+.root:has(button[aria-haspopup]):has(input):is(:has(:focus-visible), :has([aria-expanded='true'])) {
+  border-radius: var(--ig-r);
+  box-shadow: var(--orvain-text-field-shadow-focus);
+}
+.root:has([data-pill]):has(button[aria-haspopup]):has(input):is(:has(:focus-visible), :has([aria-expanded='true'])) {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+.root:has(button[aria-haspopup]):has(input):is(:has(:focus-visible), :has([aria-expanded='true'])) [data-field-box] {
+  --ti-field-shadow: none;
+}
+.root:has(button[aria-haspopup]):has(input):is(:has(:focus-visible), :has([aria-expanded='true'])) button[aria-haspopup] {
+  box-shadow: none;
+}
+
+/* A welded action segment next to a read-only field shares the field's
+   read-only fill, so the group reads as one surface (e.g. a share link + Copy). */
+.root:has(input[readonly]) > button:not([data-field-box]):not(:disabled) {
+  background: var(--orvain-text-field-color-surface-readonly);
+}
+
+/* A trigger field (e.g. a country or currency picker) inside its own root is
+   as wide as its content; only the text field takes the remaining width. */
+.root > :has(> button[data-field-box]) > button[data-field-box] {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* ── Pill look (`look="pill"`): one 56px pill holding a bare field and its
+   button inside (an email box with Subscribe). The welded rules above do not
+   apply: the pill is its own root. 6px around a 44px button makes the 56. ── */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  background: var(--orvain-color-surface-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted);
+  transition:
+    box-shadow var(--orvain-motion-duration-base),
+    background-color var(--orvain-motion-duration-base);
+}
+.pill:focus-within {
+  background: var(--orvain-color-surface-light);
+  box-shadow:
+    var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-primary);
+}
+.pill > :first-child { flex: 1 1 auto; min-width: 0; }
+.pill > :last-child:not(:first-child) { flex-shrink: 0; }
+/* on a dark band: a light glass pill */
+.pillOnDark {
+  color: var(--orvain-color-content-on-dark);
+  background: var(--orvain-color-overlay-white-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-medium);
+}
+.pillOnDark:focus-within {
+  background: var(--orvain-color-overlay-white-soft);
+  box-shadow:
+    var(--orvain-shadow-focus-on-color), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-color-surface-on-dark) 50%, transparent);
+}

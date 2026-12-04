@@ -24,17 +24,22 @@ import {
   startOfMonth,
   weekdayLabels as buildWeekdayLabels,
   type MonthGridCell,
+  type OrvainTranslate,
+  enCommon,
+  enDatesDatePicker,
+  enDatesShared,
 } from '@orvain/utils';
 import { MonthSwitcher, type MonthSwitcherProps } from '../MonthSwitcher';
 import { DayCell } from '../DayCell';
 import type { DayCellProps, DayCellState, DayCellType } from '../DayCell';
 import { FlatButton } from '../FlatButton';
 import { QuickRangeOption } from '../QuickRangeOption';
-import { SkeuomorphicButton } from '../SkeuomorphicButton';
 import { useControllableState } from '../../internal/useControllableState';
 import { useNow } from '../../internal/useNow';
+import Text from '../Text/Text.vue';
 import styles from '@orvain/styles/components/DatePicker/DatePicker.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
+import { useMessages } from '../../internal/useMessages';
 
 export type DatePickerWeekdayStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -73,6 +78,8 @@ export interface DatePickerProps {
   minDate?: Date;
   /** Latest selectable date (inclusive). Cells after this render disabled. */
   maxDate?: Date;
+  /** Return `true` to disable a day: it renders disabled, can't be picked, and keyboard navigation skips it. */
+  isDateDisabled?: (date: Date) => boolean;
   /** Dates that should display a top-marker dot (Figma "marked" Day Cell type). */
   markedDates?: readonly Date[];
   /** Where the marked-day dot sits: `top` (Figma) or `bottom` (website, under the number). Default `top`. */
@@ -114,15 +121,15 @@ export interface DatePickerProps {
   pill?: boolean;
   /** Figma "Shadow" axis — skeuomorphic nav buttons + Save button. */
   shadow?: boolean;
-  /** Reset button label. */
+  /** Reset button label. Default `common.reset` ("Reset"). */
   resetLabel?: string;
-  /** Cancel button label. */
+  /** Cancel button label. Default `common.cancel` ("Cancel"). */
   cancelLabel?: string;
-  /** Save button label. */
+  /** Save button label. Default `common.save` ("Save"). */
   saveLabel?: string;
-  /** Accessible label for the previous-month nav button. */
+  /** Accessible label for the previous-month nav button. Default `dates.shared.previousMonth` ("Previous month"). */
   previousMonthLabel?: string;
-  /** Accessible label for the next-month nav button. */
+  /** Accessible label for the next-month nav button. Default `dates.shared.nextMonth` ("Next month"). */
   nextMonthLabel?: string;
   /**
    * Number of months rendered side by side. Default: `2` when `mode='range'`
@@ -141,7 +148,7 @@ export interface DatePickerProps {
   /** Overrides forwarded to the inner `<MonthSwitcher>`.
    *  @example <DatePicker :date-selector-props="{ pill: true, shadow: true }" /> */
   dateSelectorProps?: Partial<MonthSwitcherProps>;
-  /** Range mode — leading label of the footer range summary. Default `"Range:"`. */
+  /** Range mode — leading label of the footer range summary. Default `dates.shared.range` ("Range:"). */
   rangeLabel?: string;
 }
 
@@ -157,7 +164,7 @@ export interface DatePickerPreset {
 const props = withDefaults(defineProps<DatePickerProps>(), {
   markPlacement: 'top',
   mode: 'single',
-  rangeLabel: 'Range:',
+  rangeLabel: undefined,
   modelValue: undefined,
   defaultValue: null,
   range: undefined,
@@ -169,13 +176,20 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   showTertiaryAction: true,
   pill: false,
   shadow: false,
-  resetLabel: 'Reset',
-  cancelLabel: 'Cancel',
-  saveLabel: 'Save',
-  previousMonthLabel: 'Previous month',
-  nextMonthLabel: 'Next month',
+  resetLabel: undefined,
+  cancelLabel: undefined,
+  saveLabel: undefined,
+  previousMonthLabel: undefined,
+  nextMonthLabel: undefined,
 });
-const { ariaLabel } = useAriaLabel(() => 'Date picker');
+const t = useMessages(enCommon, enDatesDatePicker, enDatesShared);
+const { ariaLabel } = useAriaLabel(() => t('dates.datePicker.label'));
+const resetText = computed(() => props.resetLabel ?? t('common.reset'));
+const cancelText = computed(() => props.cancelLabel ?? t('common.cancel'));
+const saveText = computed(() => props.saveLabel ?? t('common.save'));
+const previousMonthText = computed(() => props.previousMonthLabel ?? t('dates.shared.previousMonth'));
+const nextMonthText = computed(() => props.nextMonthLabel ?? t('dates.shared.nextMonth'));
+const rangeText = computed(() => props.rangeLabel ?? t('dates.shared.range'));
 
 const emit = defineEmits<{
   previousMonth: [newMonth: Date];
@@ -204,15 +218,15 @@ defineSlots<{
 
 type DayCellEntry = MonthGridCell;
 
-const DEFAULT_PRESETS: readonly DatePickerPreset[] = [
-  { id: 'today', label: 'Today', getRange: (t) => [t, t] },
-  { id: 'last-7-days', label: 'Last 7 days', getRange: (t) => [addDays(t, -6), t] },
-  { id: 'last-30-days', label: 'Last 30 days', getRange: (t) => [addDays(t, -29), t] },
-  { id: 'last-3-months', label: 'Last 3 months', getRange: (t) => [addMonthsClamped(t, -3), t] },
-  { id: 'last-12-months', label: 'Last 12 months', getRange: (t) => [addMonthsClamped(t, -12), t] },
-  { id: 'month-to-date', label: 'Month to date', getRange: (t) => [startOfMonth(t), t] },
-  { id: 'year-to-date', label: 'Year to date', getRange: (t) => [new Date(t.getFullYear(), 0, 1), t] },
-  { id: 'all-time', label: 'All time', getRange: (t) => [new Date(2000, 0, 1), t] },
+const defaultPresets = (translate: OrvainTranslate): readonly DatePickerPreset[] => [
+  { id: 'today', label: translate('common.today'), getRange: (day) => [day, day] },
+  { id: 'last-7-days', label: translate('dates.shared.last7Days'), getRange: (day) => [addDays(day, -6), day] },
+  { id: 'last-30-days', label: translate('dates.shared.last30Days'), getRange: (day) => [addDays(day, -29), day] },
+  { id: 'last-3-months', label: translate('dates.shared.last3Months'), getRange: (day) => [addMonthsClamped(day, -3), day] },
+  { id: 'last-12-months', label: translate('dates.shared.last12Months'), getRange: (day) => [addMonthsClamped(day, -12), day] },
+  { id: 'month-to-date', label: translate('dates.shared.monthToDate'), getRange: (day) => [startOfMonth(day), day] },
+  { id: 'year-to-date', label: translate('dates.shared.yearToDate'), getRange: (day) => [new Date(day.getFullYear(), 0, 1), day] },
+  { id: 'all-time', label: translate('dates.shared.allTime'), getRange: (day) => [new Date(2000, 0, 1), day] },
 ];
 
 const monthId = `orvain-datepicker-${useId()}-month`;
@@ -270,7 +284,7 @@ const monthCount = computed<number>(
   () => props.months ?? (props.mode === 'range' ? 2 : 1),
 );
 const resolvedPresets = computed<readonly DatePickerPreset[]>(() =>
-  props.mode === 'range' ? props.presets ?? DEFAULT_PRESETS : [],
+  props.mode === 'range' ? props.presets ?? defaultPresets(t) : [],
 );
 // Figma Range Picker layout: preset rail + side-by-side months + "Range:" footer.
 const rangeLayout = computed(
@@ -305,10 +319,14 @@ const rangeSummary = computed(() => {
   return '—';
 });
 
+// One size and the pill shape for the three footer buttons. `44` is the
+// touch-target step; the raised (shadow) face only exists up to `sm`.
+const footerSize = computed(() => (props.shadow ? 'sm' : '44') as 'sm' | '44');
+
 const resolvedWeekdayLabels = computed<string[]>(() =>
   props.weekdayLabels && props.weekdayLabels.length === 7
     ? [...props.weekdayLabels]
-    : buildWeekdayLabels(props.weekStartsOn, props.locale).map((l) => l.toLocaleUpperCase(props.locale)),
+    : buildWeekdayLabels(props.weekStartsOn, props.locale).map((l) => l.charAt(0).toLocaleUpperCase(props.locale) + l.slice(1)),
 );
 
 const weekdayFullNames = computed<string[]>(() =>
@@ -332,10 +350,15 @@ const markedKeys = computed<Set<string>>(() => {
   return s;
 });
 
+// Out of [minDate, maxDate] or vetoed by the caller's `isDateDisabled`.
+function isDayDisabled(d: Date): boolean {
+  return isDayOutOfRange(d, props.minDate, props.maxDate) || (props.isDateDisabled?.(d) ?? false);
+}
+
 function isSelectable(d: Date): boolean {
   return (
     visibleMonths.value.some((m) => isSameMonth(m, d)) &&
-    !isDayOutOfRange(d, props.minDate, props.maxDate)
+    !isDayDisabled(d)
   );
 }
 
@@ -371,7 +394,7 @@ function cellType(cell: DayCellEntry): DayCellType {
 }
 
 function isOutOfBoundsCell(cell: DayCellEntry): boolean {
-  return cell.inMonth && isDayOutOfRange(cell.date, props.minDate, props.maxDate);
+  return cell.inMonth && isDayDisabled(cell.date);
 }
 
 function isRangeStartCell(cell: DayCellEntry): boolean {
@@ -525,6 +548,7 @@ function handleSelect(cell: DayCellEntry) {
 }
 
 function handleRangeSelect(date: Date) {
+  if (isDayDisabled(date)) return;
   activePresetId.value = null;
   let nextStart: Date;
   let nextEnd: Date | null;
@@ -666,6 +690,17 @@ async function handleGridKeydown(event: KeyboardEvent) {
   }
   event.preventDefault();
   next = clampDay(next, props.minDate, props.maxDate);
+  if (props.isDateDisabled) {
+    // Skip caller-disabled days: keep stepping in the travel direction
+    // (bounded by one year), else stay put.
+    const dir = isBeforeDay(next, current) ? -1 : 1;
+    const step = event.key === 'ArrowUp' || event.key === 'ArrowDown' ? 7 : 1;
+    let probe = next;
+    let guard = 0;
+    while (isDayDisabled(probe) && guard++ < 400) probe = addDays(probe, dir * step);
+    if (isDayDisabled(probe)) return;
+    next = probe;
+  }
   focusedDate.value = next;
   revealDate(next);
   await nextTick();
@@ -701,8 +736,8 @@ async function handleGridKeydown(event: KeyboardEvent) {
     <div :class="rangeLayout ? styles.rangeContent : styles.plainContent">
       <div
         :class="rangeLayout
-          ? clsx(styles.months, !footer && styles.monthsLast)
-          : clsx(styles.headerSection, !footer && styles.headerSectionLast)"
+          ? styles.months
+          : styles.headerSection"
       >
         <div
           v-for="(monthDate, monthIdx) in visibleMonths"
@@ -715,8 +750,8 @@ async function handleGridKeydown(event: KeyboardEvent) {
             :right-icon="true"
             :pill="!!pill"
             :shadow="!!shadow"
-            :previous-label="previousMonthLabel"
-            :next-label="nextMonthLabel"
+            :previous-label="previousMonthText"
+            :next-label="nextMonthText"
             v-bind="dateSelectorProps ?? {}"
             @previous="handlePrevious"
             @next="handleNext"
@@ -735,15 +770,19 @@ async function handleGridKeydown(event: KeyboardEvent) {
             @pointerleave="hoverDate = null"
           >
             <div :class="styles.weekdayRow" role="row">
-              <span
+              <Text
                 v-for="(label, i) in resolvedWeekdayLabels"
                 :key="i"
                 role="columnheader"
                 :aria-label="weekdayFullNames[i]"
+                as="span"
+                :size="12"
+                tone="secondary"
+                align="center"
                 :class="styles.weekdayCell"
               >
                 {{ label }}
-              </span>
+              </Text>
             </div>
 
             <div
@@ -800,58 +839,47 @@ async function handleGridKeydown(event: KeyboardEvent) {
 
       <div v-if="footer" :class="clsx(styles.footer, rangeLayout && styles.footerRange)">
         <div v-if="rangeLayout" :class="styles.footerRangeInfo">
-          <span><slot name="rangeLabel">{{ rangeLabel }}</slot></span>{{ ' ' }}<span :class="styles.footerRangeValue">{{ rangeSummary }}</span>
+          <span><slot name="rangeLabel">{{ rangeText }}</slot></span>{{ ' ' }}<span :class="styles.footerRangeValue">{{ rangeSummary }}</span>
         </div>
         <div :class="rangeLayout ? styles.footerActions : styles.plainContent">
           <FlatButton
             v-if="showTertiaryAction"
             variant="tertiary"
             intent="neutral"
-            size="sm"
+            :size="footerSize"
+            pill
             :left-icon="false"
             :right-icon="false"
             :class="styles.footerReset"
             @click="handleReset"
           >
-            <slot name="resetLabel">{{ resetLabel }}</slot>
+            <slot name="resetLabel">{{ resetText }}</slot>
           </FlatButton>
-          <SkeuomorphicButton
+          <FlatButton
+            v-bind="shadow ? { depth: 'raised' } : {}"
             variant="secondary"
             intent="neutral"
-            size="sm"
-            :pill="pill"
+            :size="footerSize"
+            pill
             :left-icon="false"
             :right-icon="false"
             :class="styles.footerCancel"
             @click="handleCancel"
           >
-            <slot name="cancelLabel">{{ cancelLabel }}</slot>
-          </SkeuomorphicButton>
-          <SkeuomorphicButton
-            v-if="shadow"
-            variant="primary"
-            intent="brand"
-            size="sm"
-            :pill="pill"
-            :left-icon="false"
-            :right-icon="false"
-            :class="styles.footerSave"
-            @click="handleSave"
-          >
-            <slot name="saveLabel">{{ saveLabel }}</slot>
-          </SkeuomorphicButton>
+            <slot name="cancelLabel">{{ cancelText }}</slot>
+          </FlatButton>
           <FlatButton
-            v-else
+            v-bind="shadow ? { depth: 'raised' } : {}"
             variant="primary"
             intent="brand"
-            size="sm"
-            :pill="pill"
+            :size="footerSize"
+            pill
             :left-icon="false"
             :right-icon="false"
             :class="styles.footerSave"
             @click="handleSave"
           >
-            <slot name="saveLabel">{{ saveLabel }}</slot>
+            <slot name="saveLabel">{{ saveText }}</slot>
           </FlatButton>
         </div>
       </div>

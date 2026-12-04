@@ -1,0 +1,111 @@
+/* RollText — a short figure or label that rolls up into place when its value
+   changes (never on mount). One shared item for every block that swaps a
+   count or a word in place. */
+.play {
+  display: inline-block;
+  animation: orvain-roll-text var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+@keyframes orvain-roll-text {
+  from { transform: translateY(55%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play { animation-duration: 0s; }
+}
+
+/* ── settle (begin) ───────────────────────────────────────────
+   settle: the words settle in from 6px below and fade in, when they first
+   show and on every change. For prices, labels and lines that swap in place
+   (the billing blocks). */
+.settle {
+  display: inline-block;
+  animation: orvain-roll-text-settle var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
+}
+@keyframes orvain-roll-text-settle {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settle { animation: none; }
+}
+/* ── settle (end) ── */
+
+/* ── shared tuning (begin) ────────────────────────────────────
+   Blocks keep their own feel by setting these on the className they pass:
+   --orvain-roll-text-height    one digit's window (digits look)
+   --orvain-roll-text-duration  how long a roll takes
+   --orvain-roll-text-easing    its curve
+   --orvain-roll-text-rise      how far a changed character travels (chars look)
+   --orvain-roll-text-fade      the opacity it starts from (chars look)
+   --orvain-roll-text-align     vertical-align of the figure in its line */
+/* ── shared tuning (end) ── */
+
+/* ── direction (begin) ────────────────────────────────────────
+   roll look, direction down: the value drops in from above. */
+.play.down { animation-name: orvain-roll-text-down; }
+@keyframes orvain-roll-text-down {
+  from { transform: translateY(-55%); opacity: 0; }
+}
+/* ── direction (end) ── */
+
+/* ── digits (begin) ───────────────────────────────────────────
+   digits: an odometer. Each digit is a 0 to 9 strip that slides to its value
+   and only the places that changed move; a figure of a new length rolls up
+   from zero. Screen readers get the plain text once. */
+.digits {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  vertical-align: var(--orvain-roll-text-align, baseline);
+}
+.track { display: inline-flex; }
+.dg,
+.ch {
+  display: inline-block;
+  height: var(--orvain-roll-text-height, 1.2em);
+  line-height: var(--orvain-roll-text-height, 1.2em);
+}
+.dg { overflow: hidden; }
+.strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--orvain-roll-text-duration, var(--orvain-motion-duration-slower)) var(--orvain-roll-text-easing, var(--orvain-motion-easing-standard));
+}
+.strip > span {
+  display: block;
+  height: var(--orvain-roll-text-height, 1.2em);
+  line-height: var(--orvain-roll-text-height, 1.2em);
+  text-align: center;
+}
+.quick .strip { transition-duration: var(--orvain-motion-duration-base); }
+.instant .strip { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .strip { transition: none; }
+}
+/* ── digits (end) ── */
+
+/* ── chars (begin) ────────────────────────────────────────────
+   chars: only the characters that changed roll in, from below when the value
+   went up and from above when it went down. Never on the first show. */
+.chars {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: var(--orvain-roll-text-align, bottom);
+  font-variant-numeric: tabular-nums;
+}
+.chars > span { display: inline-block; white-space: pre; }
+.chars > .up {
+  animation: orvain-roll-text-char-up var(--orvain-roll-text-duration, var(--orvain-motion-duration-slower)) var(--orvain-roll-text-easing, var(--orvain-motion-easing-standard)) both;
+}
+.chars > .dn {
+  animation: orvain-roll-text-char-down var(--orvain-roll-text-duration, var(--orvain-motion-duration-slower)) var(--orvain-roll-text-easing, var(--orvain-motion-easing-standard)) both;
+}
+@keyframes orvain-roll-text-char-up {
+  from { transform: translateY(var(--orvain-roll-text-rise, 100%)); opacity: var(--orvain-roll-text-fade, 0.2); }
+}
+@keyframes orvain-roll-text-char-down {
+  from { transform: translateY(calc(-1 * var(--orvain-roll-text-rise, 100%))); opacity: var(--orvain-roll-text-fade, 0.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chars > .up,
+  .chars > .dn { animation: none; }
+}
+/* ── chars (end) ── */

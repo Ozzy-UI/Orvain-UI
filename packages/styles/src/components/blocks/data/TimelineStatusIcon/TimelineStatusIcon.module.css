@@ -1,0 +1,80 @@
+/* Figma "Timeline Progress Icons" (7235:16164):
+   Type (Consistent Icon / State Change Icons) × State (7) × Style (Border / Solid / Tint).
+   32px circle (sizing/32), 16px glyph centred. Colours live in --tpi-* so a
+   parent can tint the tile (Timeline v3 sets --tpi-bg-override / --tpi-fg-override,
+   Timeline v2 --tpi-border-override on resting nodes,
+   Combined Timeline Icon sets --tpi-size: 35px). */
+.root {
+  --tpi-bg: var(--orvain-color-surface-light);        /* neutrals/surface/clear */
+  --tpi-border: transparent;
+  --tpi-fg: var(--orvain-color-content-muted);        /* neutrals/content/muted (Figma #8F8F8F) */
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--tpi-size, 32px);
+  height: var(--tpi-size, 32px);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--tpi-border-override, var(--tpi-border));
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                               /* radius/999 */
+  background: var(--tpi-bg-override, var(--tpi-bg));
+  color: var(--tpi-fg-override, var(--tpi-fg));
+  /* A step changing state (done, in progress, failed) re-tints in place. */
+  transition:
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.root svg { display: block; flex: none; }
+
+/* ── Style=Border: white disc, 1px coloured ring ── */
+.border.empty, .border.default { --tpi-border: var(--orvain-color-border-subtle); }    /* neutrals/border/subtle #F2F2F2 */
+.border.active     { --tpi-border: var(--orvain-color-border-strong); --tpi-fg: var(--orvain-color-content-inverse); }  /* #070707 */
+.border.inProgress { --tpi-border: var(--orvain-color-warning-surface-base); --tpi-fg: var(--orvain-color-warning-surface-base); }  /* warning/border/default #FF9000 */
+.border.inProgress.stateChange { --tpi-fg: var(--orvain-color-warning-border-focused); }  /* hourglass #BE6A00 */
+.border.error      { --tpi-border: var(--orvain-color-error-surface-base); --tpi-fg: var(--orvain-color-error-surface-base); }  /* error/border/default #EC0D33 */
+.border.success    { --tpi-border: var(--orvain-color-success-border-focused); --tpi-fg: var(--orvain-color-success-border-focused); }  /* success/border/default #229A14 */
+.border.cancelled  { --tpi-bg: transparent; --tpi-border: var(--orvain-color-border-disabled); --tpi-fg: var(--orvain-color-content-disabled); }  /* #F2F2F2 ring, #CBCBCB glyph */
+
+/* ── Style=Solid: filled disc, white glyph on the coloured states ── */
+.solid.empty       { --tpi-bg: var(--orvain-color-surface-default); }            /* neutrals/surface/default #FCFCFC */
+.solid.default     { --tpi-bg: var(--orvain-color-surface-softer); }           /* neutrals/overlays/light-x2 */
+.solid.active      { --tpi-bg: var(--orvain-color-surface-inverse); --tpi-fg: var(--orvain-color-content-on-solid); }
+.solid.inProgress  { --tpi-bg: var(--orvain-color-warning-surface-base); --tpi-fg: var(--orvain-color-content-on-solid); }
+.solid.error       { --tpi-bg: var(--orvain-color-error-surface-base); --tpi-fg: var(--orvain-color-content-on-solid); }
+.solid.success     { --tpi-bg: var(--orvain-color-success-surface-base); --tpi-fg: var(--orvain-color-content-on-solid); }
+.solid.cancelled   { --tpi-bg: var(--orvain-color-surface-disabled); --tpi-fg: var(--orvain-color-content-disabled); }
+
+/* ── Style=Tint: clear status surface, status-coloured glyph ── */
+.tint.empty        { --tpi-bg: var(--orvain-color-surface-default); }
+.tint.default      { --tpi-bg: var(--orvain-color-surface-softer); }
+.tint.active       { --tpi-bg: var(--orvain-color-overlay-light); --tpi-fg: var(--orvain-color-content-primary); }   /* overlays/light, #2A2A2A */
+.tint.inProgress   { --tpi-bg: var(--orvain-color-warning-surface-clear); --tpi-fg: var(--orvain-color-warning-border-focused); }  /* #FFFAF5 / #BE6A00 */
+.tint.error        { --tpi-bg: var(--orvain-color-error-surface-clear); --tpi-fg: var(--orvain-color-error-surface-base); }       /* #FEF4F6 / #EC0D33 */
+.tint.success      { --tpi-bg: var(--orvain-color-success-surface-clear); --tpi-fg: var(--orvain-color-success-border-focused); } /* #F4FEF2 / #229A14 */
+.tint.cancelled    { --tpi-bg: var(--orvain-color-surface-disabled); --tpi-fg: var(--orvain-color-content-disabled); }
+
+/* ── node options (the Timeline family's node) ──
+   shape="square": a rounded square (--tpi-radius, border.radius.md 8px), as Timeline Events.
+   size="sm": 24px with a 14px glyph (the Figma node stays 32 / 16).
+   A node given children (an avatar, a logo tile, a small dot) draws them in
+   place of the glyph. */
+.square { border-radius: calc(var(--tpi-radius, calc(var(--orvain-border-radius-md) * 1px)) * var(--orvain-corner-scale, 1)); }
+.sm { --tpi-size: 24px; }
+.sm > svg { width: 14px; height: 14px; }
+.slot { overflow: visible; }
+/* dot: a small dot drawn in place of the glyph (a free node) */
+.dot {
+  display: block;
+  width: calc(var(--orvain-global-spacing-2) * 1px);
+  height: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-brand-surface-base);
+}
+.dotInk { background: var(--orvain-color-content-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+}

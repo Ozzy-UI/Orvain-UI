@@ -21,7 +21,7 @@
       "openBg":        { "value": "rgba(7,7,7,0.02)",   "type": "color", "description": "Neutrals/Overlays/Light x3 (#07070705) — open/active field wash" },
       "openBorder":    { "value": "#070707",            "type": "color", "description": "Neutrals/Border/Strong — open/active field border" },
       "shadowXs":      { "value": "0 1px 2px rgba(0,0,0,0.04)", "type": "shadow", "description": "TextField Effects/xs — field drop shadow when Shadow=Yes" },
-      "focusRing":     { "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}", "type": "shadow", "description": "Keyboard focus halo (role-implied): 2px white gap + 2px system focus blue (designer rule: all tag inputs use the brand ring)" },
+      "focusRing":     { "value": "{shadow.focus}", "type": "shadow", "description": "Keyboard focus halo (role-implied): 2px white gap + 2px system focus blue (designer rule: all tag inputs use the brand ring)" },
       "placeholder":   { "value": "#8f8f8f",            "type": "color", "description": "Neutrals/Content/Muted — 'Select' placeholder ink" },
       "chevron":       { "value": "#2a2a2a",            "type": "color", "description": "Neutrals/Content/Primary — trailing chevron stroke" },
       "disabledBg":    { "value": "#f2f2f2",            "type": "color", "description": "Neutrals/Surface/Disabled — disabled field surface" },

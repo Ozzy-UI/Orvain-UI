@@ -1,0 +1,1347 @@
+/* ============================================================
+   DropdownBlocks: one stylesheet for the dropdown blocks (Dropdown field,
+   Pop-up list, Take action, Action menu filter, Command menu, and the three
+   Model pickers). One menu system: the Menu card (pad 8, radius 24, hairline,
+   lift-soft shadow) around rows of pad 12 / gap 12 / radius 16, one surface-softer
+   highlight that slides between them, no separator lines (groups are 8px apart),
+   a real footer with a full-bleed hairline. The block is a size container (`dd`):
+   under 560px the panel is a bottom sheet over a scrim inside the block (never
+   position: fixed, so a narrowed stage narrows it too); wider, the panel is placed
+   by useFloating (top layer, flip, shift). Colour only through semantic tokens,
+   so dark mode follows.
+   ============================================================ */
+
+/* The colours and motion of the blocks, aliased from the semantic tokens. */
+.root {
+  --dd-font: var(--orvain-typography-font-family-primary);
+  --dd-ease: var(--orvain-motion-easing-standard);
+  /* kept as a name for the blocks that still read it; no spring anywhere in the system */
+  --dd-spring: var(--orvain-motion-easing-standard);
+  --dd-card: var(--orvain-color-surface-light);
+  /* the Menu card: 1px hairline (inset) + the one floating shadow */
+  --dd-card-sh:
+    inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
+  --dd-pnl-sh: var(--dd-card-sh);
+  --dd-t-ink: var(--orvain-color-content-primary);
+  --dd-t-ink2: var(--orvain-color-content-secondary);
+  --dd-t-muted: var(--orvain-color-content-muted-on-fill);
+  --dd-t-faint: var(--orvain-color-content-outside-month);
+  --dd-wash: var(--orvain-color-surface-softer);
+  --dd-wash-2: var(--orvain-color-surface-softer);
+  --dd-wash-3: var(--orvain-color-surface-softer);
+  --dd-line: var(--orvain-color-border-subtle);
+  --dd-line-2: var(--orvain-color-border-soft);
+  --dd-line-3: var(--orvain-color-border-subtle);
+  --dd-chip: var(--orvain-color-surface-subtle);
+  --dd-tok: var(--orvain-color-surface-subtle);
+  --dd-btn: var(--orvain-color-surface-inverse);
+  --dd-btn-h: var(--orvain-color-surface-dark);
+  --dd-btn-ink: var(--orvain-color-content-inverted);
+  --dd-acc: var(--orvain-color-brand-surface-base);
+  --dd-acc-wash: var(--orvain-color-brand-surface-clear);
+  --dd-acc-ink: var(--orvain-color-brand-content-on-tint);
+  --dd-ok: var(--orvain-color-success-surface-solid);
+  --dd-ok-wash: var(--orvain-color-success-surface-notice);
+  --dd-ok-ink: var(--orvain-color-success-content-on-tint);
+  --dd-err: var(--orvain-color-error-surface-solid);
+  --dd-err-ink: var(--orvain-color-error-content-on-tint);
+  --dd-on-solid: var(--orvain-color-content-on-dark);
+  --dd-sq-blue: var(--orvain-color-brand-surface-base);
+  --dd-sq-violet: var(--orvain-color-surface-purple);
+  --dd-sq-green: var(--orvain-color-success-surface-solid);
+  /* the warning amber that passes: the 3:1 focus-border step */
+  --dd-sq-orange: var(--orvain-color-warning-border-focused);
+  --dd-sq-ink: var(--orvain-color-surface-static-dark);
+  --dd-or-ink: var(--orvain-color-warning-content-on-tint);
+  --dd-lane: var(--orvain-color-surface-softer);
+  /* one max height for every scrolling list in a panel */
+  --dd-mxh: calc(var(--orvain-global-spacing-10) * 12px); /* 480 */
+  --dd-stage: 480px;
+  container: dd / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--dd-stage);
+  margin: 0 auto;
+  color: var(--dd-t-ink);
+  font-family: var(--dd-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.root svg {
+  display: block;
+}
+
+.root [hidden] {
+  display: none !important;
+}
+
+.root :focus-visible {
+  outline: none;
+}
+
+.root button,
+.root input {
+  font-family: var(--dd-font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* a centred column: the field, the chip or the button, and what answers under it */
+.col {
+  width: 100%;
+  max-width: var(--dd-cw, 376px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  position: relative;
+}
+
+.ic {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  flex-shrink: 0;
+}
+
+.tn {
+  font-variant-numeric: tabular-nums;
+}
+
+/* the plain tag the group fields still use beside a label (forms/groups) */
+.dt {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--dd-chip);
+  color: var(--dd-t-ink2);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* a group label: normal case, label-sm, muted, its text on the rows' 12px text edge */
+.ovl {
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  text-transform: none;
+  color: var(--dd-t-muted);
+}
+
+/* focus rings */
+.nf:focus-visible {
+  box-shadow: var(--orvain-shadow-focus) !important;
+}
+
+.bf:focus-visible {
+  box-shadow: var(--orvain-shadow-focus) !important;
+}
+
+/* ── keycaps ───────────────────────────────────────────────── */
+/* The caps themselves are KbdKey (xs in a row, 2xs in the footer, quiet). */
+
+.kc {
+  display: inline-flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  flex-shrink: 0;
+}
+
+/* ── the model tiles are the shared ModelTile; .mt is the blocks' hook for the stack, the dimmed row and the flying copy ── */
+
+.mt {
+  flex-shrink: 0;
+}
+
+/* ── rolling digits ────────────────────────────────────────── */
+
+/* the menu's rolling counts are RollText (chars look) on the menu's curve */
+.rollText {
+  --orvain-roll-text-easing: var(--dd-ease);
+}
+
+/* ── the panel: one white card; a bottom sheet under 560px ── */
+
+.anchor {
+  position: relative;
+  min-width: 0;
+}
+
+.anchorFit {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* The panel is the Menu card. On a wide block `useFloating` places it (top layer, flip, shift) and its
+   `floatingClass` carries `position: fixed`; `.panelAbs` is the in-flow placement of a host that
+   positions the card itself. */
+.panel {
+  z-index: var(--orvain-z-index-raised, 40);
+  width: var(--dd-w, var(--ods-anchor-width, 100%));
+  max-width: 100cqw;
+  color: var(--dd-t-ink);
+  font-family: var(--dd-font);
+  animation: pIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
+  min-width: 0;
+}
+
+.panelAbs {
+  position: absolute;
+  top: calc(100% + calc(var(--orvain-global-spacing-2) * 1px));
+  left: 0;
+}
+
+/* One card for every panel: pad 8, radius 24, hairline, lift-soft. */
+.panelCard,
+.panel.panelMenu {
+  --menu-bg: var(--dd-card);
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--dd-card);
+  box-shadow: var(--dd-card-sh);
+}
+
+.panelOut {
+  animation: pOut var(--orvain-motion-duration-fast) var(--dd-ease) both;
+  pointer-events: none;
+}
+
+/* open: fade and rise 4px; close: fade only */
+@keyframes pIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--orvain-global-spacing-1) * 1px));
+  }
+}
+
+@keyframes pOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.grab {
+  display: none;
+  width: 36px;
+  height: calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--dd-line-2);
+  margin: 0 auto calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.sheetTitle {
+  display: none;
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  overflow-wrap: anywhere;
+}
+
+/* the Scrim under the sheet (shown in a narrow block only) */
+.scrim {
+  display: none;
+  z-index: calc(var(--orvain-z-index-raised, 40) - 1);
+}
+
+@container dd (max-width: 560px) {
+  .anchor,
+  .root .anchor,
+  .root .anch,
+  .root .wrapf,
+  .root .col {
+    position: static;
+  }
+
+  .root .panel,
+  .root .anch .panel,
+  .root .wrapf .panel {
+    position: absolute;
+    top: auto;
+    bottom: calc(var(--orvain-global-spacing-2) * 1px);
+    left: calc(var(--orvain-global-spacing-2) * 1px);
+    right: calc(var(--orvain-global-spacing-2) * 1px);
+    width: auto;
+    max-height: calc(var(--dd-stage) - calc(var(--orvain-global-spacing-4) * 1px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    animation: sheetIn var(--orvain-motion-duration-base) var(--dd-ease) both;
+  }
+
+  .panelOut {
+    animation: sheetOut var(--orvain-motion-duration-exit) var(--dd-ease) both;
+  }
+
+  /* the list scrolls inside the sheet; the header, footer and actions stay in view */
+  .root .panel > * {
+    flex: 0 0 auto;
+  }
+
+  .root .panel > .lst,
+  .root .panel > .scr {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .grab {
+    display: block;
+  }
+
+  .sheetTitle {
+    display: block;
+  }
+
+  .scrim {
+    display: block;
+  }
+
+  .scr {
+    --dd-mxh: calc(var(--dd-stage) * 0.55);
+  }
+
+  /* doubled: the footer's own rule comes later in the file and would otherwise show the keycaps in a sheet */
+  .hintKeys.hintKeys {
+    display: none;
+  }
+
+  .kcRow {
+    display: none;
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes sheetOut {
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* a scrolling list: thin visible scrollbar; it is a ScrollFade (36px end fade while more is below) */
+.scr {
+  max-height: min(var(--dd-mxh), 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--orvain-scrollbar-color-thumb) var(--orvain-scrollbar-color-track);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+}
+
+/* A real footer: a full-bleed hairline (past the card's 8px padding to its edges), 12 / 16 padding, centred. */
+.foot,
+.mfoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * -1px) calc(var(--orvain-global-spacing-2) * -1px);
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+}
+
+.foot .k {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  white-space: nowrap;
+}
+
+.foot .sp {
+  flex: 1 1 0;
+}
+
+.foot .msg {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  color: var(--dd-t-ink);
+  min-width: 0;
+}
+
+.foot .tnNum {
+  color: var(--dd-t-ink);
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+
+/* ── list with a sliding highlight ─────────────────────────── */
+
+.gh {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.gh > :not(.gl) {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.gl {
+  position: absolute;
+  z-index: var(--orvain-z-index-base);
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-softer);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--orvain-motion-duration-fast) var(--dd-ease),
+    width var(--orvain-motion-duration-fast) var(--dd-ease),
+    height var(--orvain-motion-duration-fast) var(--dd-ease),
+    opacity var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.glOn {
+  opacity: 1;
+}
+
+/* the card already pads 8: the list adds none, so rows sit on the card's 8px inset */
+.lst {
+  padding: 0;
+}
+
+/* 0-2-0 so the label keeps the dropdown's type over the CommandMenuGroup label (0-1-0) in any load order. */
+.lst .ovl {
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+}
+
+/* groups are 8px apart, never a line */
+.lst .ovl:not(:first-child),
+.lst [role='group'] + [role='group'] {
+  margin-top: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* ── option rows (Dropdown field, Pop-up list, action rows) ── */
+
+.opt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  width: 100%;
+  min-height: 44px;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: none;
+  color: var(--dd-t-ink);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* the chosen option rests on the hover surface (its check is on the right) */
+.opt[aria-selected='true'] {
+  background: var(--orvain-color-surface-softer);
+}
+
+.opt[aria-disabled='true'] {
+  background: none;
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.optTop {
+  align-items: start;
+}
+
+/* the leading slot is 32px: the 16px glyph centred in it */
+.oi {
+  box-sizing: content-box;
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  color: var(--dd-t-muted);
+  transition: color var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.tx {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+}
+
+.tx > b {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.tx > b > .t {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.desc {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+.ck {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--dd-t-ink);
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.opt[aria-selected='true'] .ck {
+  opacity: 1;
+}
+
+.optKb,
+.opt:focus-visible,
+.mrow:focus-visible,
+.opt[role='menuitem']:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+.end {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  color: var(--dd-t-faint);
+}
+
+.end svg {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  transition: transform var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+/* the option number: a KbdKey (xs) on the card with the family's hairline */
+.end kbd {
+  --kbd-bg: var(--dd-card);
+  --kbd-border: var(--dd-line);
+  --kbd-ink: var(--dd-t-muted);
+}
+
+/* ── the field (Dropdown field): 44px, neutral ring, chevron after the value ── */
+
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+}
+
+.fTop {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  position: relative;
+}
+
+.fLab {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
+  color: var(--dd-t-ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.req {
+  color: var(--dd-err-ink);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  margin-left: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.fHint {
+  margin: calc(var(--orvain-global-spacing-0-5) * -1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+/* the select-only trigger: the library FieldTrigger as it is (stroke, radius, type), 44px and growing with a long value */
+.fld .box {
+  --field-trigger-height: auto;
+  min-height: 44px;
+  padding-block: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+}
+
+.boxV {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.boxV .ic {
+  color: var(--dd-t-ink2);
+}
+
+.vt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ph {
+  color: var(--dd-t-muted);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+
+.chev {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--dd-t-muted);
+  flex-shrink: 0;
+  transition: transform var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.box[aria-expanded='true'] .chev,
+.rot[aria-expanded='true'] .chev,
+.pill[aria-expanded='true'] .chev,
+.chip[aria-expanded='true'] .chev,
+.chipt[aria-expanded='true'] .chev {
+  transform: rotate(180deg);
+}
+
+/* the chevron of a library button that opens a panel takes the label colour */
+.rot .chev {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.box[aria-expanded='true'] .chev {
+  color: var(--dd-t-ink);
+}
+
+.fFoot {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  flex-wrap: wrap;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  min-height: 17px;
+}
+
+.fFootOpen {
+  visibility: hidden;
+}
+
+.fm {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+
+.fm svg {
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+  flex-shrink: 0;
+}
+
+.fn {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.fldErr .fFoot {
+  color: var(--dd-err-ink);
+}
+
+/* ── buttons ───────────────────────────────────────────────── */
+
+/* the Pop-up list's chip: a white card pill */
+/* the Pop-up list's chip: the library FieldTrigger as a white card pill */
+.anchor .chip {
+  --field-trigger-pad-start: calc(var(--orvain-global-spacing-3) * 1px);
+  --field-trigger-pad-end: calc(var(--orvain-global-spacing-3) * 1px);
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip .chev {
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+
+/* what ran, under the button */
+.tslot {
+  min-height: calc(var(--orvain-global-spacing-10) * 1px);
+  display: flex;
+  align-items: center;
+}
+
+/* ── Pop-up list · Expand: the row you are on opens its explanation ── */
+
+.expand .opt {
+  transition: background-color var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows var(--orvain-motion-duration-slow) var(--dd-ease),
+    opacity var(--orvain-motion-duration-base);
+  opacity: 0;
+}
+
+.more > span {
+  min-height: 0;
+  overflow: hidden;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+.optOn .more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.expand .optOn {
+  background: var(--orvain-color-surface-softer);
+}
+
+.expand .tx {
+  gap: 0;
+}
+
+.expand .optOn .tx {
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.expand .optOn .oi {
+  color: var(--dd-t-ink);
+}
+
+/* ── Take action ───────────────────────────────────────────── */
+
+/* no line between groups: the next group starts 8px lower */
+.grp + .grp {
+  margin-top: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.grp > .ovl {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--orvain-z-index-raised) + 2) !important;
+  background: var(--dd-card);
+}
+
+/* Rows that are DropdownMenuItem (Take action, Action menu filter, Dropdown field; rowSize 44, `bare`: the sliding highlight is the
+   hover): a 32px leading slot, radius 16, the chosen option resting on surface-softer, and the keyboard ring of the active option. */
+.act {
+  --cmp-leading-size: 32px;
+  --cmp-radius: calc(var(--orvain-border-radius-xl) * 1px);
+}
+
+.act[aria-selected='true'] {
+  background: var(--orvain-color-surface-softer);
+}
+
+.act.actKb {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+.ta .go {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--dd-t-faint);
+  opacity: 0;
+  transition:
+    opacity var(--orvain-motion-duration-fast) var(--dd-ease),
+    transform var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.act:hover .go,
+.act:focus-visible .go {
+  opacity: 1;
+  transform: translateX(2px);
+  color: var(--dd-t-ink2);
+}
+
+/* Action menu, filter: the search field */
+/* the action filter is the library Input with the result count at its end; this only spaces it */
+.srch {
+  margin: 0 0 calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.srch .cnt {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  white-space: nowrap;
+  display: inline-flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.empty {
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  align-items: flex-start;
+}
+
+.emptyC {
+  align-items: center;
+  text-align: center;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+.empty b {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  color: var(--dd-t-ink);
+  overflow-wrap: anywhere;
+}
+
+.empty span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+}
+
+/* ── Command menu ──────────────────────────────────────────── */
+
+.wrapf {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin-top: calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+/* the command and model searches are the library Input (44); open keeps the
+   hover line, and a narrow card drops the shortcut */
+.sfieldOpen [data-field-box] {
+  --ti-field-border-color: var(--orvain-text-field-color-border-hover);
+}
+
+@container dd (max-width: 420px) {
+  .sfield .kc {
+    display: none;
+  }
+}
+
+.sheadW {
+  display: none;
+  padding: 0 0 calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+@container dd (max-width: 560px) {
+  .sheadW {
+    display: block;
+  }
+}
+
+/* The command dropdown's rows are the CommandMenu option row (CommandMenuItem), given the menu rows' geometry:
+   pad 12, gap 12, radius 16, 44 tall, the sliding highlight as hover, focus-inside for the keyboard. */
+.lst .mi.mi {
+  --cmp-main-gap: calc(var(--orvain-global-spacing-3) * 1px);
+
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-height: 44px;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+}
+
+/* ── Model pickers ─────────────────────────────────────────── */
+
+.mp {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.anch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: var(--dd-aw, 420px);
+}
+
+@container dd (max-width: 560px) {
+  .anch {
+    position: static;
+  }
+}
+
+/* the Model picker's chip: the library FieldTrigger around stacked marks and the names */
+.anch .chipt {
+  --field-trigger-pad-start: calc(var(--orvain-global-spacing-1) * 1px);
+  --field-trigger-pad-end: calc(var(--orvain-global-spacing-2) * 1px);
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.lbl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipt .chev {
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin-left: calc(var(--orvain-global-spacing-0-5) * -1px);
+}
+
+.chipt .lead {
+  color: var(--dd-t-muted);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+
+.marks {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.marks .mt {
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--dd-card);
+  transition:
+    margin var(--orvain-motion-duration-fast) var(--dd-ease),
+    opacity var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.marks .mt + .mt {
+  margin-left: calc(var(--orvain-global-spacing-2) * -1px);
+}
+
+/* a mark appears by fading in place */
+.marks .sqIn {
+  animation: mkIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
+}
+
+@keyframes mkIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.mrow {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  width: 100%;
+  min-height: 44px;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: none;
+  color: var(--dd-t-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mrow .tx > b > span:first-child {
+  min-width: 0;
+}
+
+.mrow .m {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+.mrow .m .tn {
+  color: var(--dd-t-ink2);
+}
+
+/* disabled: no fill, the disabled content colour, not-allowed, no hover (the glider skips it) */
+.mrow[aria-disabled='true'] {
+  background: none;
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+.mrow[aria-disabled='true'] .m,
+.mrow[aria-disabled='true'] .m .tn {
+  color: var(--orvain-color-content-disabled);
+}
+
+.mrow .tx > b b {
+  font-weight: var(--orvain-typography-font-weight-extra-bold);
+  display: inline;
+}
+
+.mhead {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  flex-wrap: wrap;
+}
+
+.mhead .tx {
+  flex: 1 1 160px;
+  min-width: 0;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.mhead b {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  overflow-wrap: anywhere;
+}
+
+.mhead .tx > span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+/* the multi-select mark is <Checkbox decorative size={18} brand> */
+.cbx {
+  flex-shrink: 0;
+}
+
+.shake {
+  animation: shake var(--orvain-motion-duration-slow) var(--dd-ease);
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+
+.mfoot .cost {
+  flex: 1 1 150px;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+.mfoot .cost b {
+  color: var(--dd-t-ink);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+/* Model picker, compare: the mode capsule and the reply layout */
+.segW {
+  padding: 0 0 calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* the Auto row and the reply layout fold in shared Folds (fade) */
+.rowW {
+  display: contents;
+}
+
+.gh .rowW > * {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+}
+
+.lanes {
+  margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--dd-lane);
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-height: 92px;
+}
+
+.lane {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--dd-card);
+  box-shadow: var(--orvain-shadow-hairline);
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  animation: laneIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
+  transition: flex var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+@keyframes laneIn {
+  from {
+    opacity: 0;
+    flex-grow: 0.001;
+  }
+}
+
+.laneOut {
+  animation: laneOut var(--orvain-motion-duration-fast) var(--dd-ease) both;
+}
+
+@keyframes laneOut {
+  to {
+    opacity: 0;
+    flex-grow: 0.001;
+    padding-inline: 0;
+  }
+}
+
+.lane .lh {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-ink2);
+  min-width: 0;
+}
+
+.lane .lh > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.lane s {
+  display: block;
+  height: 5px;
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: var(--dd-line-2);
+  text-decoration: none;
+  opacity: 0.7;
+  transform-origin: 0 50%;
+  animation: type calc(var(--orvain-motion-duration-slowest) * 4) var(--d, 0s) infinite var(--dd-ease);
+}
+
+.lane s:nth-of-type(2) {
+  width: 82%;
+}
+
+.lane s:nth-of-type(3) {
+  width: 64%;
+}
+
+@keyframes type {
+  0% {
+    transform: scaleX(0);
+  }
+  40%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.lanes .cap {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  align-self: center;
+  text-align: center;
+  width: 100%;
+}
+
+.count {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-ink2);
+  white-space: nowrap;
+  display: inline-flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.countFull {
+  color: var(--dd-acc-ink);
+}
+
+/* Model picker, search: a field that holds its picks as tokens */
+.flab {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  color: var(--dd-t-ink);
+  margin: 0 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.flab span {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--dd-t-muted);
+}
+
+/* a model token: the library soft Tag with the model mark as its leading glyph */
+.tok {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.tokHot {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--dd-t-ink2);
+}
+
+/* chips appear and leave by fading in place */
+.tokIn {
+  animation: tokIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
+}
+
+@keyframes tokIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.tokOut {
+  animation: tokOut var(--orvain-motion-duration-fast) var(--dd-ease) both;
+}
+
+@keyframes tokOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.moreTok {
+  font-variant-numeric: tabular-nums;
+}
+
+.sfieldOpen .chev {
+  transform: rotate(180deg);
+  color: var(--dd-t-ink);
+}
+
+.fly {
+  position: fixed;
+  z-index: var(--orvain-z-index-popover);
+  pointer-events: none;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  transition:
+    transform var(--orvain-motion-duration-slower) var(--dd-ease),
+    opacity var(--orvain-motion-duration-slower) var(--dd-ease);
+}
+
+.search .lst {
+  max-height: min(var(--dd-mxh), 60vh);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.search .mrow .ckS {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--dd-t-ink);
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-fast) var(--dd-ease);
+}
+
+.search .mrow[aria-selected='true'] .ckS {
+  opacity: 1;
+}
+
+.search .anch {
+  --dd-aw: 460px;
+}
+
+/* the active row has the wash; a keyboard-active row also has the ring */
+.rowOn {
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .lane s {
+    animation: none;
+  }
+}
+
+.pill {
+  height: calc(var(--orvain-global-spacing-10) * 1px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-4) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--dd-btn);
+  color: var(--dd-btn-ink);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  cursor: pointer;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--dd-ease),
+    color var(--orvain-motion-duration-fast) var(--dd-ease);
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.pill svg {
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  flex-shrink: 0;
+}
+
+.pill .chev {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.pill:hover:not(:disabled) {
+  background: var(--dd-btn-h);
+}
+
+.pill:disabled {
+  background: var(--orvain-color-surface-disabled);
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
