@@ -1,3 +1,4 @@
+import { titleWhenCut } from '@orvain/utils';
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
@@ -36,7 +37,7 @@ export const PopoverDataRow = forwardRef<HTMLDivElement, PopoverDataRowProps>(
       ) : (
         <span className={styles.dot} aria-hidden="true" />
       )}
-      <span className={styles.label}>{label}</span>
+      <span className={styles.label} onPointerEnter={titleWhenCut}>{label}</span>
       <span className={styles.value}>{value}</span>
     </div>
   ),

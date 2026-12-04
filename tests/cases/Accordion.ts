@@ -1,0 +1,22 @@
+/** Shared test-case titles for packages/{react,vue}/src/__tests__/Accordion.test.* */
+export const accordion = {
+  name: 'Accordion',
+  semantics: 'each header is an h3 holding a button with aria-expanded, controlling a region labelled by it',
+  defaults: 'starts shut, uses the chevron mark and lets several items stay open',
+  toggle: 'a click opens an item and a second click shuts it',
+  single: 'type single closes the other items',
+  defaultOpen: 'defaultOpen opens those items at the start',
+  controlled: 'open is controlled: the item follows it and onChange reports the next ids',
+  disabled: 'a disabled item stays shut, shows its note and keeps its tab stop',
+  keyboard: 'Arrow Down, Arrow Up, Home and End move focus between the headers',
+  plusMark: 'mark plus draws the round plus/minus instead of the chevron',
+  paragraphs: 'a body array renders one paragraph each',
+  sections: 'AccordionSection parts inside an Accordion follow its open state through value',
+  slots: 'a section shows its lead, meta line and trailing content in the header and any content as the answer',
+  marks: 'mark plusMinus draws the plain plus, markFace soft adds the disc, mark none draws no mark and markIcon a still icon',
+  markStart: 'markPosition start puts the mark in the place of the lead',
+  rail: 'rail puts the lead in a bullet, top-aligns the header and draws the thread',
+  standalone: 'a section on its own keeps its own state, or follows open and reports the next state',
+  elements: 'as and headingLevel choose the elements, and headerProps reach the header button',
+  customHeader: 'a custom header replaces the button and the region stays labelled by headerId',
+} as const;

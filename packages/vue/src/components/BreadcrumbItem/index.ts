@@ -8,6 +8,7 @@ export type {
   BreadcrumbItemV1Props,
   BreadcrumbItemV1State,
 } from './variants/BreadcrumbItemV1.vue';
+export type { BreadcrumbItemTrailProps } from './variants/BreadcrumbItemTrail.vue';
 export type {
   BreadcrumbItemV2Props,
   BreadcrumbItemV2State,

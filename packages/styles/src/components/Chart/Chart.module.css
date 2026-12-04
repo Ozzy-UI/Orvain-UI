@@ -1,0 +1,228 @@
+/* Chart — the chart library's graph primitives (code-only, design-approved
+ * "v2 chart language": tick, dot, hatch and solid textures on neutrals with one
+ * accent, drop lines and a value label on the latest or focused mark, minimal
+ * dotted chrome). The primitives only draw data; metric cards add the big
+ * number and the delta.
+ *
+ * No gradients, no shadows, no glow: the halo is a filled ring at the accent's
+ * halo opacity. Colour comes from the --orvain-chart-canvas-* tokens, which
+ * carry their own dark values.
+ */
+
+.root {
+  --chart-acc: var(--orvain-chart-canvas-series-blue);
+  --chart-ink: var(--orvain-chart-canvas-texture-ink);
+  --chart-t1: var(--orvain-chart-canvas-texture-faint);
+  --chart-t2: var(--orvain-chart-canvas-texture-soft);
+  --chart-t3: var(--orvain-chart-canvas-texture-strong);
+  --chart-card: var(--orvain-color-surface-light);
+  --chart-text: var(--orvain-color-content-primary);
+  --chart-muted: var(--orvain-chart-text-muted);
+
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  min-inline-size: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  font-variant-numeric: tabular-nums;
+  color: var(--chart-text);
+}
+
+.accentBlue { --chart-acc: var(--orvain-chart-canvas-series-blue); }
+.accentPurple { --chart-acc: var(--orvain-chart-canvas-series-purple); }
+.accentOrange { --chart-acc: var(--orvain-chart-canvas-series-orange); }
+.accentGreen { --chart-acc: var(--orvain-chart-canvas-series-green); }
+.accentRed { --chart-acc: var(--orvain-chart-canvas-series-red); }
+
+.plot {
+  position: relative;
+  inline-size: 100%;
+  box-sizing: border-box;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+}
+.plot:focus { outline: none; }
+.plot:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
+}
+
+.svg { display: block; overflow: visible; }
+.svg text { font-family: var(--orvain-typography-font-family-primary); }
+
+/* texts */
+.tick { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); fill: var(--chart-muted); }
+.cat { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); fill: var(--chart-text); }
+.ttl { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); fill: var(--chart-text); }
+.vl { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.vlab { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); fill: var(--chart-text); }
+.big { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); fill: var(--chart-text); }
+.tx { fill: var(--chart-text); }
+.b6 { font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.suffix { font-weight: var(--orvain-typography-font-weight-regular); fill: var(--chart-muted); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+
+/* fills and strokes by tone */
+.fAcc { fill: var(--chart-acc); }
+.fT1 { fill: var(--chart-t1); }
+.fT2 { fill: var(--chart-t2); }
+.fT3 { fill: var(--chart-t3); }
+.fInk { fill: var(--chart-ink); }
+.fCard { fill: var(--chart-card); }
+.fText { fill: var(--chart-text); }
+.fPurple { fill: var(--orvain-chart-canvas-series-purple); }
+.fOrange { fill: var(--orvain-chart-canvas-series-orange); }
+.fGreen { fill: var(--orvain-chart-canvas-series-green); }
+.fRed { fill: var(--orvain-chart-canvas-series-red); }
+.fOnAcc { fill: var(--orvain-chart-canvas-on-accent); }
+.fOnPurple { fill: var(--orvain-chart-canvas-on-purple); }
+.fS1 { fill: var(--orvain-chart-canvas-sequential-1); }
+.fS2 { fill: var(--orvain-chart-canvas-sequential-2); }
+.fS3 { fill: var(--orvain-chart-canvas-sequential-3); }
+.fS4 { fill: var(--orvain-chart-canvas-sequential-4); }
+.fS5 { fill: var(--orvain-chart-canvas-sequential-5); }
+.fS6 { fill: var(--orvain-chart-canvas-sequential-6); }
+.fO1 { fill: var(--orvain-chart-canvas-sequential-on-1); }
+.fO2 { fill: var(--orvain-chart-canvas-sequential-on-2); }
+.fO3 { fill: var(--orvain-chart-canvas-sequential-on-3); }
+.fO4 { fill: var(--orvain-chart-canvas-sequential-on-4); }
+.fO5 { fill: var(--orvain-chart-canvas-sequential-on-5); }
+.fO6 { fill: var(--orvain-chart-canvas-sequential-on-6); }
+.fGrey { fill: var(--orvain-chart-canvas-series-grey); }
+.fBlue2 { fill: var(--orvain-chart-canvas-series-blue-light); }
+.fN1 { fill: var(--orvain-chart-canvas-neutral-1); }
+.fN2 { fill: var(--orvain-chart-canvas-neutral-2); }
+.fN3 { fill: var(--orvain-chart-canvas-neutral-3); }
+.fN4 { fill: var(--orvain-chart-canvas-neutral-4); }
+.fAcct { fill: var(--orvain-chart-canvas-accent-tint); }
+.fAccd { fill: var(--orvain-chart-canvas-accent-deep); }
+.fOnN1 { fill: var(--orvain-chart-canvas-on-neutral-1); }
+.fNone { fill: none; }
+.fHalo { fill: var(--chart-acc); fill-opacity: var(--orvain-chart-canvas-texture-halo); }
+.sAcc { stroke: var(--chart-acc); }
+.sT1 { stroke: var(--chart-t1); }
+.sT2 { stroke: var(--chart-t2); }
+.sT3 { stroke: var(--chart-t3); }
+.sInk { stroke: var(--chart-ink); }
+.sCard { stroke: var(--chart-card); }
+.sText { stroke: var(--chart-text); }
+.sPurple { stroke: var(--orvain-chart-canvas-series-purple); }
+.sOrange { stroke: var(--orvain-chart-canvas-series-orange); }
+.sGreen { stroke: var(--orvain-chart-canvas-series-green); }
+.sRed { stroke: var(--orvain-chart-canvas-series-red); }
+.sNone { stroke: transparent; }
+.sS1 { stroke: var(--orvain-chart-canvas-sequential-1); }
+.sS2 { stroke: var(--orvain-chart-canvas-sequential-2); }
+.sS3 { stroke: var(--orvain-chart-canvas-sequential-3); }
+.sS4 { stroke: var(--orvain-chart-canvas-sequential-4); }
+.sS5 { stroke: var(--orvain-chart-canvas-sequential-5); }
+.sS6 { stroke: var(--orvain-chart-canvas-sequential-6); }
+.sGrey { stroke: var(--orvain-chart-canvas-series-grey); }
+.sBlue2 { stroke: var(--orvain-chart-canvas-series-blue-light); }
+.sN1 { stroke: var(--orvain-chart-canvas-neutral-1); }
+.sN2 { stroke: var(--orvain-chart-canvas-neutral-2); }
+.sN3 { stroke: var(--orvain-chart-canvas-neutral-3); }
+.sN4 { stroke: var(--orvain-chart-canvas-neutral-4); }
+.sAcct { stroke: var(--orvain-chart-canvas-accent-tint); }
+.sAccd { stroke: var(--orvain-chart-canvas-accent-deep); }
+
+/* lines */
+.gl { stroke: var(--chart-t2); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
+.bl { stroke: var(--orvain-chart-canvas-line); stroke-width: 1; shape-rendering: crispEdges; }
+.cn { stroke: var(--orvain-chart-canvas-connector); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.ref { stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; fill: none; }
+.drop { stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
+.dropAcc { stroke: var(--chart-acc); stroke-width: 1.25; stroke-dasharray: 1 3; stroke-linecap: round; }
+.trk { stroke: var(--chart-t2); stroke-width: 1.5; stroke-dasharray: 0 5; stroke-linecap: round; fill: none; }
+.dot { stroke: var(--chart-card); stroke-width: 2; }
+.ringStroke { stroke: var(--chart-card); stroke-width: 2; paint-order: stroke; }
+
+/* marks */
+.hit { fill: transparent; }
+.mk { transition: opacity var(--orvain-motion-duration-base) ease; cursor: default; }
+.fold { cursor: pointer; }
+.hov .mk:not(.on) { opacity: 0.35; }
+.hov .mk.hold { opacity: 1; }
+.off { opacity: 0.25; }
+.dim { opacity: 0.35; }
+.cross { stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; pointer-events: none; }
+.crossDot { stroke: var(--chart-card); stroke-width: 2; pointer-events: none; }
+.halo { stroke: var(--chart-card); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+.mk, .off, .dim { transition: opacity var(--orvain-motion-duration-base) ease; }
+
+/* draw-in: marks grow from the baseline, lines draw, labels fade */
+.gy, .gyNeg, .gx, .gxNeg, .gs { transform-box: fill-box; }
+.gy { transform-origin: 50% 100%; }
+.gyNeg { transform-origin: 50% 0; }
+.gx { transform-origin: 0 50%; }
+.gxNeg { transform-origin: 100% 50%; }
+.gs { transform-origin: 50% 50%; }
+.dr { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.pre .gy, .pre .gyNeg { transform: scaleY(0); }
+.pre .gx, .pre .gxNeg { transform: scaleX(0); }
+.pre .gs { transform: scale(0); }
+.pre .fd { opacity: 0; }
+.pre .dr { stroke-dashoffset: 1; }
+.anim .gy, .anim .gyNeg, .anim .gx, .anim .gxNeg, .anim .gs {
+  transition: transform var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--dl, 0ms);
+}
+.anim .fd { transition: opacity var(--orvain-motion-duration-slower) ease var(--dl, 0ms); }
+.anim .dr { transition: stroke-dashoffset var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-in-out) var(--dl, 0ms); }
+
+/* guides and brushing (distribution charts) */
+.guide { fill: none; stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; pointer-events: none; }
+.axHit { fill: transparent; cursor: crosshair; touch-action: none; }
+.filterBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--chart-muted); }
+.legendArt { flex: none; display: block; overflow: visible; }
+.legendArt text { font-family: var(--orvain-typography-font-family-primary); }
+
+/* a chart wider than its container scrolls inside it */
+.plotWide { overflow-x: auto; scrollbar-width: thin; padding-block-end: calc(var(--orvain-global-spacing-1-5) * 1px); }
+
+/* legend: a row of LegendItem keys (size xs). This places them and gives them the chart's text colours. */
+.legend {
+  --legend-label-color: var(--chart-text);
+  --legend-label-weight: var(--orvain-typography-font-weight-regular);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin: calc(var(--orvain-global-spacing-3) * 1px) 0 0;
+  padding: 0;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  list-style: none;
+}
+.legend > li { display: flex; align-items: flex-start; padding: calc(var(--orvain-global-spacing-0-5) * 1px); }
+/* a key that toggles nothing reads as a note */
+.legendNote { --legend-label-color: var(--chart-muted); }
+.swatch { flex: none; display: block; overflow: visible; }
+
+/* value card: a ChartTooltip variant="compact" (its look), placed and faded here */
+.tip {
+  position: absolute;
+  z-index: var(--orvain-z-index-raised);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-fast) ease;
+}
+.tipShow { opacity: 1; }
+/* hidden: parked in the plot's corner, no wider than the plot, so it never widens the scroll area */
+.tip:not(.tipShow) { inset-block-start: 0; inset-inline-start: 0; min-inline-size: min(150px, 100%); visibility: hidden; }
+
+/* brush and zoom: the readout and the overview's slider */
+.caption { margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--chart-muted); }
+.brushBar {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  touch-action: none;
+  cursor: crosshair;
+}
+.brushBar:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: var(--orvain-focus-gap-width); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk, .off, .dim, .tip { transition: none; }
+  .pre .gy, .pre .gyNeg, .pre .gx, .pre .gxNeg, .pre .gs { transform: none; }
+  .pre .fd { opacity: 1; }
+  .pre .dr { stroke-dashoffset: 0; }
+}

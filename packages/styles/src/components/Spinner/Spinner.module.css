@@ -1,0 +1,161 @@
+/* ============================================================
+   Spinner — CSS Module (the column layouts only)
+   Sourced from Figma "Spinner/Loading State Components [1.0]"
+   (node 7123:3518).
+
+   The five shapes (line / dots / ring / arc / stopwatch) live in
+   SpinnerInline.module.css. This module lays out what is left:
+     - the legacy big aliases (spinnerV1/V2/V3, animatedIcon): a
+       shape over a footnote, in a column;
+     - textLoader (an eyebrow over a big hint, pulsing);
+     - the deprecated progress types (progressBar renders ProgressBar,
+       progressCircle / progressHybridCircle render ProgressRing) and
+       percentageIndicator's odometer.
+   Geometry with no token: the bar width (156px), the 48px ring, the
+   odometer box (120 × 54px window, 29.4px digit pitch, 88.2px window,
+   −17.1px bleed, the mask stops) and the pulse (1.6s, opacity 0.5).
+   All animation respects `prefers-reduced-motion`.
+   ============================================================ */
+
+.root {
+  --loader-gap: calc(var(--orvain-global-spacing-2) * 1px);               /* loader.geometry.gap — xs */
+  --loader-active: var(--orvain-color-brand-surface-base);                 /* loader.color.active — Brand/Content/Default */
+  --loader-ring-track: var(--orvain-color-overlay-soft);                   /* loader.color.ringTrack — Neutrals/Overlays/Soft */
+  --loader-text: var(--orvain-color-content-primary);                      /* loader.color.text — Neutrals/Content/Primary */
+  --loader-eyebrow: var(--orvain-loader-color-eyebrow);                    /* loader.color.eyebrow — Brand/Content/Subtle, darkened for 4.5:1 */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--loader-gap);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ── Type axis — overrides only ───────────────────────────── */
+.type-percentageIndicator {
+  --loader-gap: calc(var(--orvain-global-spacing-5) * 1px);               /* loader.geometry.gapPercentage — md-20 */
+}
+.type-progressBar {
+  width: 156px;                            /* loader.geometry.barWidth */
+}
+
+/* ── Footnote label (Label/Medium Medium) ─────────────────── */
+.footnote {
+  margin: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-weight: var(--orvain-type-scale-mobile-label-md-medium-font-weight);
+  font-size: var(--orvain-type-scale-mobile-label-md-medium-font-size);
+  line-height: var(--orvain-type-scale-mobile-label-md-medium-line-height);
+  letter-spacing: calc(var(--orvain-type-scale-mobile-label-md-medium-letter-spacing) * 0.01em);
+  color: var(--loader-text);
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Text Loader eyebrow (Label/Medium Medium, brand subtle) ─ */
+.eyebrow {
+  margin: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-weight: var(--orvain-type-scale-mobile-label-md-medium-font-weight);
+  font-size: var(--orvain-type-scale-mobile-label-md-medium-font-size);
+  line-height: var(--orvain-type-scale-mobile-label-md-medium-line-height);
+  letter-spacing: calc(var(--orvain-type-scale-mobile-label-md-medium-letter-spacing) * 0.01em);
+  color: var(--loader-eyebrow);            /* Brand/Content/Subtle */
+  text-align: center;
+  white-space: nowrap;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Heading (H3 Title) — Text Loader big hint & Percentage number ─ */
+.heading {
+  margin: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-weight: var(--orvain-type-scale-mobile-h3-font-weight);
+  font-size: var(--orvain-type-scale-mobile-h3-font-size);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  letter-spacing: calc(var(--orvain-type-scale-mobile-h3-letter-spacing) * 0.01em);
+  color: var(--loader-active);             /* Brand/Content/Default */
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Deprecated progress types ──────────────────────────────
+   progressCircle / progressHybridCircle render ProgressRing; this hook
+   keeps the loader's 48px ring, its flat ends and its brand fill (no
+   green at 100%). */
+.ring {
+  --progress-ring-track: var(--loader-ring-track);
+  --progress-ring-value: var(--loader-active);
+  --progress-ring-complete: var(--loader-active);
+  display: block;
+  flex-shrink: 0;
+  width: 48px;                             /* loader.geometry.ringViewBox */
+  height: 48px;
+  transform: rotate(-90deg);               /* the arc starts at 12 o'clock */
+}
+.ring circle {
+  stroke-linecap: butt;                    /* Figma arc has flat radial ends */
+}
+
+/* ── Percentage Indicator odometer (Figma "Countdown" 7123:3380) ─
+   Static prefix digit + a vertical rolling ones-digit column showing the
+   previous digit above and next below, faded by a transparency mask so
+   neighbours fade out, background-agnostic (only the mask's alpha counts).
+   Digit pitch 29.4px (36.4px H3 line, mb −7px); the window is 3 digits tall
+   (88.2px) and bleeds ±17.1px past its 54px layout box (negative margins). */
+.numberRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  width: 120px;                            /* Figma — number block width */
+  height: 54px;                            /* Figma — number block height */
+  overflow: visible;                       /* let neighbour digits bleed out */
+}
+.odoWindow {
+  display: inline-block;
+  height: 88.2px;                          /* 3 × digit pitch (prev / current / next) */
+  margin-block: -17.1px;                   /* net 54px layout; paints ±17.1px bleed */
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent 22%, var(--loader-text) 44%, var(--loader-text) 63%, transparent 85%);
+  mask-image: linear-gradient(transparent 22%, var(--loader-text) 44%, var(--loader-text) 63%, transparent 85%);
+}
+.odoStrip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.odoDigit {
+  height: 29.4px;                          /* digit pitch: H3 line 36.4px − 7px overlap */
+  line-height: 29.4px;
+  text-align: center;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-weight: var(--orvain-type-scale-mobile-h3-font-weight);
+  font-size: var(--orvain-type-scale-mobile-h3-font-size);
+  letter-spacing: calc(var(--orvain-type-scale-mobile-h3-letter-spacing) * 0.01em);
+  color: var(--loader-active);             /* Brand/Content/Default */
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Text Loader pulse ────────────────────────────────────── */
+.pulse {
+  animation: loader-pulse var(--orvain-motion-shimmer-duration) var(--orvain-motion-easing-in-out) infinite; /* loader.motion.pulseDuration */
+}
+
+@keyframes loader-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+    transition: none;
+  }
+}

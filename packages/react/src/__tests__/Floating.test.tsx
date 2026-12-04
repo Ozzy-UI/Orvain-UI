@@ -1,0 +1,252 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { cwd } from 'node:process';
+import { useRef, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { computeFloatingLayout, isInTopLayer, type FloatingRect } from '@orvain/utils';
+import { DropdownMenuButton } from '../components/blocks/overlay/DropdownMenuButton';
+import { Popover } from '../components/blocks/overlay/Popover';
+import { useFloating } from '../internal/useFloating';
+import { engine as en, overlay as ov } from '../../../../tests/cases/Floating';
+import { stylesSrc } from '../../../../tests/setup/styles-src';
+
+const VIEW: FloatingRect = { left: 0, top: 0, width: 1000, height: 800 };
+const rect = (left: number, top: number, width: number, height: number): FloatingRect => ({ left, top, width, height });
+
+describe(en.name, () => {
+  it(en.place, () => {
+    const l = computeFloatingLayout(rect(100, 100, 80, 40), { width: 200, height: 100 }, VIEW, { offset: 8 });
+    expect(l).toMatchObject({ x: 100, y: 148, side: 'bottom', align: 'start', flipped: false });
+    const end = computeFloatingLayout(rect(300, 100, 80, 40), { width: 200, height: 100 }, VIEW, {
+      side: 'top',
+      align: 'end',
+      offset: 4,
+    });
+    expect(end).toMatchObject({ x: 180, y: 144, side: 'bottom', flipped: true });
+    const right = computeFloatingLayout(rect(100, 300, 80, 40), { width: 200, height: 100 }, VIEW, {
+      side: 'right',
+      align: 'center',
+      offset: 8,
+    });
+    expect(right).toMatchObject({ x: 188, y: 270, side: 'right' });
+  });
+
+  it(en.flip, () => {
+    const nearBottom = rect(100, 700, 80, 40);
+    expect(computeFloatingLayout(nearBottom, { width: 200, height: 200 }, VIEW, { offset: 8 })).toMatchObject({
+      side: 'top',
+      y: 492,
+      flipped: true,
+    });
+    expect(computeFloatingLayout(nearBottom, { width: 200, height: 200 }, VIEW, { offset: 8, flip: false }).side).toBe(
+      'bottom',
+    );
+    // Neither side fits: the one with more room wins.
+    const tall = computeFloatingLayout(rect(100, 300, 80, 40), { width: 200, height: 700 }, VIEW, { offset: 8 });
+    expect(tall.side).toBe('bottom');
+  });
+
+  it(en.shift, () => {
+    const l = computeFloatingLayout(rect(900, 100, 80, 40), { width: 300, height: 100 }, VIEW, { offset: 8 });
+    expect(l).toMatchObject({ x: 692, shifted: true });
+    const both = computeFloatingLayout(rect(100, 760, 0, 0), { width: 100, height: 300 }, VIEW, {
+      shift: 'both',
+      flip: false,
+    });
+    expect(both.y).toBe(492);
+    const none = computeFloatingLayout(rect(900, 100, 80, 40), { width: 300, height: 100 }, VIEW, { shift: false });
+    expect(none.x).toBe(900);
+  });
+
+  it(en.rtl, () => {
+    const anchor = rect(400, 100, 100, 40);
+    expect(computeFloatingLayout(anchor, { width: 200, height: 50 }, VIEW, { rtl: true }).x).toBe(300);
+    expect(computeFloatingLayout(anchor, { width: 200, height: 50 }, VIEW, { rtl: true, align: 'end' }).x).toBe(400);
+  });
+
+  it(en.arrow, () => {
+    const centred = computeFloatingLayout(rect(400, 100, 40, 40), { width: 200, height: 50 }, VIEW, {
+      arrowInset: 24,
+    });
+    expect(centred.arrow).toBe(24);
+    const shifted = computeFloatingLayout(rect(960, 100, 30, 40), { width: 200, height: 50 }, VIEW, {
+      arrowInset: 24,
+    });
+    expect(shifted).toMatchObject({ x: 792, shifted: true, arrow: 176 });
+  });
+
+  it(en.anchorPoint, () => {
+    const l = computeFloatingLayout(rect(400, 100, 40, 40), { width: 120, height: 30 }, VIEW, {
+      anchorPoint: 12,
+      offset: 4,
+    });
+    expect(l.x).toBe(408);
+    const end = computeFloatingLayout(rect(400, 100, 40, 40), { width: 120, height: 30 }, VIEW, {
+      anchorPoint: 12,
+      align: 'end',
+    });
+    expect(end.x).toBe(312);
+  });
+});
+
+/** Gives the matched elements a layout: jsdom has none. */
+function fakeLayout(sizeOf: (el: Element) => { rect?: FloatingRect; width?: number; height?: number } | null) {
+  const zero = { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) };
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const r = sizeOf(this)?.rect;
+    if (!r) return zero as DOMRect;
+    return { ...zero, x: r.left, y: r.top, ...r, right: r.left + r.width, bottom: r.top + r.height } as DOMRect;
+  });
+  const define = (prop: 'offsetWidth' | 'offsetHeight', key: 'width' | 'height') =>
+    vi.spyOn(HTMLElement.prototype, prop, 'get').mockImplementation(function (this: HTMLElement) {
+      return sizeOf(this)?.[key] ?? 0;
+    });
+  define('offsetWidth', 'width');
+  define('offsetHeight', 'height');
+}
+
+const items = [
+  { key: 'edit', label: 'Edit' },
+  { key: 'delete', label: 'Delete' },
+];
+
+const clipped = (child: JSX.Element) => <div style={{ overflow: 'hidden', height: 40 }}>{child}</div>;
+
+describe(ov.name, () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it(ov.topLayer, async () => {
+    render(clipped(<DropdownMenuButton trigger={<button type="button">Actions</button>} items={items} />));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const panel = screen.getByRole('menu').parentElement!;
+    expect(panel).toHaveClass('floating');
+    expect(panel.getAttribute('popover')).toBe('manual');
+    expect(isInTopLayer(panel)).toBe(true);
+    expect(panel.style.left).toMatch(/px$/);
+    expect(panel.style.top).toMatch(/px$/);
+  });
+
+  it(ov.closed, () => {
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      const anchor = useRef<HTMLButtonElement>(null);
+      const panel = useRef<HTMLDivElement>(null);
+      useFloating({ open, anchor, floating: panel, offset: 4 });
+      return (
+        <>
+          <button ref={anchor} type="button" onClick={() => setOpen(false)}>
+            Anchor
+          </button>
+          <div ref={panel} data-testid="panel" />
+        </>
+      );
+    }
+    render(<Harness />);
+    const panel = screen.getByTestId('panel');
+    expect(isInTopLayer(panel)).toBe(true);
+    expect(panel.style.getPropertyValue('--ods-anchor-width')).toBe('0px');
+    fireEvent.click(screen.getByRole('button', { name: 'Anchor' }));
+    expect(isInTopLayer(panel)).toBe(false);
+    expect(panel.hasAttribute('popover')).toBe(false);
+  });
+
+  it(ov.flip, async () => {
+    render(<DropdownMenuButton trigger={<button type="button">Actions</button>} items={items} />);
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    const wrapper = trigger.closest('span')!.parentElement!.closest('div')!;
+    fakeLayout((el) => {
+      if (el === wrapper) return { rect: rect(100, 700, 80, 40) };
+      if (el instanceof HTMLElement && el.id.startsWith('ods-popover')) return { width: 220, height: 200 };
+      return null;
+    });
+    await userEvent.click(trigger);
+    const panel = screen.getByRole('menu').parentElement!;
+    expect(panel.dataset.side).toBe('top');
+    expect(panel.style.top).toBe('492px');
+    expect(panel).toHaveClass('placement-top');
+  });
+
+  it(ov.zIndex, () => {
+    const src = join(cwd(), 'src');
+    const read = (file: string) => readFileSync(join(stylesSrc, file), 'utf8');
+    expect(read('internal/Floating.module.css')).toMatch(/z-index: var\(--orvain-z-index-dropdown\)/);
+    expect(read('components/Tooltip/Tooltip.module.css')).toMatch(/z-index: var\(--orvain-z-index-tooltip\)/);
+    expect(read('components/blocks/overlay/Popover/Popover.module.css')).toMatch(/z-index: var\(--orvain-z-index-popover\)/);
+    expect(read('components/blocks/overlay/Toast/Toast.module.css')).toMatch(/z-index: var\(--orvain-z-index-toast\)/);
+    const literals: string[] = [];
+    const walk = (dir: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (p.endsWith('.css'))
+          for (const m of readFileSync(p, 'utf8').matchAll(/(?<![\w-])z-index\s*:\s*([^;}]+)/g))
+            // -1 is a layer behind its own host's content, not a page layer.
+            if (m[1]!.trim() !== '-1' && !m[1]!.includes('var(--orvain-z-index-')) literals.push(`${p}: ${m[1]}`);
+      }
+    };
+    walk(src);
+    walk(stylesSrc);
+    expect(literals).toEqual([]);
+  });
+
+  it(ov.dismiss, async () => {
+    render(
+      <>
+        <p>Outside</p>
+        {clipped(<DropdownMenuButton trigger={<button type="button">Actions</button>} items={items} />)}
+      </>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    await userEvent.click(trigger);
+    fireEvent.pointerDown(screen.getByRole('menuitem', { name: 'Edit' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByText('Outside'));
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await userEvent.click(trigger);
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Edit' }), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  });
+
+  it(ov.focus, async () => {
+    render(clipped(<DropdownMenuButton trigger={<button type="button">Actions</button>} items={items} />));
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const first = screen.getByRole('menuitem', { name: 'Edit' });
+    expect(document.activeElement).toBe(first);
+    const panel = screen.getByRole('menu').parentElement!;
+    // Same DOM position as before: right after the trigger inside the component.
+    expect(trigger.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(panel.previousElementSibling?.contains(trigger)).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it(ov.popover, () => {
+    let atEdge = false;
+    fakeLayout((el) => {
+      if (el.classList.contains('wrapper')) return { rect: rect(atEdge ? 1000 : 300, 100, 20, 20) };
+      if (el instanceof HTMLElement && el.id === 'pop') return { width: 300, height: 120 };
+      return null;
+    });
+    render(
+      <Popover id="pop" open onOpenChange={() => {}} trigger={<button type="button">Info</button>} aria-label="Info">
+        Details
+      </Popover>,
+    );
+    const panel = screen.getByRole('dialog', { name: 'Info' });
+    expect(isInTopLayer(panel)).toBe(true);
+    expect(panel.style.getPropertyValue('--ods-popover-tail-x')).toBe('');
+    // With the trigger at the right edge the panel shifts left, the tail follows.
+    atEdge = true;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(panel.style.left).toBe('716px');
+    expect(panel.style.getPropertyValue('--ods-popover-tail-x')).toBe('276px');
+  });
+
+});

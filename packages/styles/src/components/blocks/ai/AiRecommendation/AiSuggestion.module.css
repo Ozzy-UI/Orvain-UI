@@ -1,0 +1,82 @@
+/* AiSuggestion (code only) — a proactive suggestion in one light card: a
+   header (Rising star, "Suggestion", the app tile and name, the "1 of 3"
+   stepper, ×), a title that names the action, one sentence of why, the
+   evidence and its basis, then Not now, a secondary action and the ink
+   action. Answered, the body folds to a flat receipt row. */
+
+.root {
+  --sg-ease: var(--orvain-motion-easing-standard);
+  --sg-hair: var(--orvain-color-border-muted);
+  --sg-ink: var(--orvain-color-content-primary);
+  --sg-ink-2: var(--orvain-color-content-secondary);
+  --sg-muted: var(--orvain-color-content-muted);
+  --sg-faint: var(--orvain-color-content-disabled);
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 520px;
+  box-sizing: border-box;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--sg-hair), var(--orvain-shadow-hairline);
+  color: var(--sg-ink);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+/* header */
+.head { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-block-size: 28px; margin-inline-end: calc(var(--orvain-global-spacing-1-5) * -1px); }
+.head > :first-child { flex-shrink: 0; }
+.kicker { white-space: nowrap; }
+.source { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; color: var(--sg-muted); white-space: nowrap; }
+.source::before { content: ""; inline-size: 3px; block-size: 3px; margin: 0 calc(var(--orvain-global-spacing-px) * 1px) 0 calc(var(--orvain-global-spacing-px) * -1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--sg-faint); }
+.headEnd { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); margin-inline-start: auto; }
+.stepper { display: inline-flex; align-items: center; color: var(--sg-muted); }
+.count { min-inline-size: 38px; text-align: center; white-space: nowrap; }
+
+/* body */
+.title { margin: calc(var(--orvain-global-spacing-3) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-xl) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-ratio130); letter-spacing: -0.45px; text-wrap: balance; }
+.word { display: inline; animation: sg-word var(--orvain-motion-duration-slower) var(--sg-ease) both; }
+@keyframes sg-word { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: none; } }
+.reason { margin: calc(var(--orvain-global-spacing-1-5) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--sg-ink-2); text-wrap: pretty; }
+.reason b, .reason strong { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--sg-ink); }
+.basis { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin-top: calc(var(--orvain-global-spacing-2-5) * 1px); padding-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--sg-muted); }
+.basis b, .basis strong { font-weight: var(--orvain-typography-font-weight-medium); color: var(--sg-ink-2); }
+
+/* actions */
+.foot { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3-5) * 1px); padding-top: calc(var(--orvain-global-spacing-3) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--sg-hair); }
+.quiet[aria-expanded='true'] { background: var(--orvain-color-surface-softer); }
+.go { min-inline-size: 96px; justify-content: center; margin-inline-start: auto; }
+
+/* receipt: the flat receipt row */
+.receipt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-3-5) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px); animation: sg-enter var(--orvain-motion-duration-slower) var(--sg-ease) both; }
+.receiptTile { position: relative; align-self: start; margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); line-height: 0; }
+.pip { position: absolute; inset-inline-end: -4px; inset-block-end: -4px; }
+.root[data-answered='on'] .pip { color: var(--orvain-color-success-content-on-tint); }
+.receiptMain { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; }
+.receiptKicker { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--sg-muted); }
+.receiptTitle { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); white-space: nowrap; }
+.receiptTitle b { overflow: hidden; text-overflow: ellipsis; font-weight: var(--orvain-typography-font-weight-medium); }
+.tag { flex-shrink: 0; }
+.receiptDetail { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; margin-top: calc(var(--orvain-global-spacing-px) * 1px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--sg-muted); }
+.receiptDetail b, .receiptDetail strong { font-weight: var(--orvain-typography-font-weight-medium); color: var(--sg-ink); font-variant-numeric: tabular-nums; }
+.receiptActs { display: flex; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+
+@keyframes sg-enter { from { opacity: 0; transform: translateY(4px); } }
+
+@container (max-width: 440px) {
+  .title { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-ratio140); letter-spacing: -0.35px; }
+  .reason { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); }
+  .foot { flex-wrap: wrap; }
+  .go { flex: 1 1 100%; order: -1; margin: 0 0 calc(var(--orvain-global-spacing-1) * 1px); }
+  .receipt { grid-template-columns: auto minmax(0, 1fr); }
+  .receiptActs { grid-column: 1 / -1; justify-content: flex-end; }
+}
+/* was 480px, a breakpoint docs/responsive.md does not allow */
+@media (max-width: 767px) /* breakpoint.mobile.max */ { .root { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); } }
+@container (max-width: 767px) /* breakpoint.mobile.max */ { .root { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .word, .receipt { animation: none; }
+}

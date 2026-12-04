@@ -1,0 +1,110 @@
+/* Alert, `insight` look: the raised insight card of the insight banner blocks. A white card (radius 20,
+   hairline ring, soft shadow), a 40px solid status square with a 20px glyph, a title over one muted line,
+   then the actions and a round dismiss. On a narrow container the actions wrap under the text. */
+
+.root {
+  --alert-font: var(--orvain-typography-font-family-primary);
+  --alert-ease: var(--orvain-motion-easing-standard);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-soft),
+    var(--orvain-shadow-lift);
+  transition:
+    opacity var(--orvain-motion-duration-base),
+    transform var(--orvain-motion-duration-slow) var(--alert-ease);
+}
+.root[hidden] {
+  display: none;
+}
+
+/* the status square is an Icon Tile (tone look, 40px): 12px corners, 20px glyph, the status colour */
+.sq {
+  --icon-tile-tone-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --icon-tile-tone-glyph: calc(var(--orvain-global-spacing-5) * 1px);
+  transition: background var(--orvain-motion-duration-slow);
+}
+.st-info .sq {
+  --icon-tile-tone-bg: var(--orvain-color-brand-surface-base);
+}
+.st-success .sq {
+  --icon-tile-tone-bg: var(--orvain-color-success-surface-solid);
+}
+.st-warning .sq {
+  --icon-tile-tone-bg: var(--orvain-color-warning-border-focused);
+}
+.st-error .sq {
+  --icon-tile-tone-bg: var(--orvain-color-error-surface-solid);
+}
+
+.txt {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ttl {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--alert-font);
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+.bd {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--alert-font);
+  color: var(--orvain-color-content-muted-on-fill);
+  overflow-wrap: anywhere;
+}
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  flex-shrink: 0;
+}
+
+.x {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--orvain-color-content-muted-on-fill);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast);
+  position: relative;
+}
+.x svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.x:hover {
+  background: var(--orvain-color-overlay-soft);
+  color: var(--orvain-color-content-primary);
+}
+.x:active {
+  background: var(--orvain-color-overlay-soft);
+}
+
+@container (max-width: 560px) {
+  .root {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .txt {
+    flex: 1 1 calc(100% - 110px);
+  }
+}

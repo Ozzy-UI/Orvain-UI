@@ -1,41 +1,31 @@
-import { forwardRef, type Ref } from 'react';
+import { forwardRef } from 'react';
 import { TagV1, type TagV1Props } from './variants/TagV1';
-import { TagV2, type TagV2Props } from './variants/TagV2';
-import { SkeuomorphicTag, type SkeuomorphicTagProps } from '../SkeuomorphicTag';
+import { TagSoft, type TagSoftProps } from './variants/TagSoft';
 
-export type TagVariant = 'v1' | 'v2' | 'skeuomorphic';
+/** `soft` (default) is the main Tag. `v1` is the old Box look (Figma Tag 1.0), @deprecated: use `soft`.
+ *  It stays only so existing code keeps working; the library itself no longer uses it. */
+export type TagVariant = 'soft' | 'v1';
 
 /**
- * Props for {@link Tag}. Discriminated by `variant`; defaults to `'v2'`.
+ * Props for {@link Tag}. Discriminated by `variant`; defaults to `'soft'`.
  *
- * V1 has `appearance` (stroke/gray) and `leadingType` (icon/avatar/country/logo).
- * V2 has `onlyIcon` (square mode) and a richer `state` set (`focused`/`readOnly`).
- * V1 and V2 become a toggle (`<button aria-pressed>`) when `selected` is set.
- * `skeuomorphic` renders the SkeuomorphicTag — distinct visual treatment
- * (shadowed cake-glyph + cancel icon) with its own `state` axis
- * (`activeGrey`/`activeBrand` etc.).
+ * `soft` is the main Tag: the pill chip (sizes 24 / 28 / 30 / 32, grey that turns brand-tinted
+ * when selected, tones, leading dot / icon / avatar / tick, trailing count / × / menu chevron).
+ * `v1` is the Box look (Figma "Tag [1.0]"): `appearance` (stroke/gray) and `leadingType`
+ * (icon/avatar/country/logo); it becomes a toggle (`<button aria-pressed>`) when `selected` is set.
  */
 export type TagProps =
-  | ({ variant: 'v1' } & TagV1Props)
-  | ({ variant?: 'v2' } & TagV2Props)
-  | ({ variant: 'skeuomorphic' } & SkeuomorphicTagProps);
+  | ({ variant?: 'soft' } & TagSoftProps)
+  | ({ variant: 'v1' } & TagV1Props);
 
-/** The root is a `<span>`, or a `<button>` for a selectable tag without ×. */
+/** The root is a `<span>`, or a `<button>` for a selectable or action tag without ×. */
 export const Tag = forwardRef<HTMLElement, TagProps>(
-  ({ variant = 'v2', ...props }, ref) => {
+  ({ variant = 'soft', ...props }, ref) => {
     // `variant` is consumed here so it never reaches the DOM.
     if (variant === 'v1') {
       return <TagV1 ref={ref} {...(props as TagV1Props)} />;
     }
-    if (variant === 'skeuomorphic') {
-      return (
-        <SkeuomorphicTag
-          ref={ref as Ref<HTMLSpanElement>}
-          {...(props as SkeuomorphicTagProps)}
-        />
-      );
-    }
-    return <TagV2 ref={ref} {...(props as TagV2Props)} />;
+    return <TagSoft ref={ref} {...(props as TagSoftProps)} />;
   },
 );
 

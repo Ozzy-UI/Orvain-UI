@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId, watch } from 'vue';
-import { clsx } from 'clsx';
+import { computed, ref, useAttrs, watch } from 'vue';
 import IconBase from '../Icon/IconBase.vue';
 import { iconClose, iconFilter, iconSearch } from '@orvain/icons';
+import { shortcutAria, shortcutLabel, type FieldHeight } from '@orvain/utils';
+import KbdKey from '../KbdKey/KbdKey.vue';
+import { useShortcut } from '../../internal/useShortcut';
 import type { IconProps } from '../Icon/Icon.vue';
-import FieldHintText from '../FieldHintText/FieldHintText.vue';
-import FieldHeader from '../../internal/FieldHeader.vue';
-import { useFieldInteraction } from '../../internal/useFieldInteraction';
+import Input from '../Input/Input.vue';
 import FieldEdgeButton from '../../internal/FieldEdgeButton.vue';
+import { enCommon, enFormsSearchField } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/SearchField/SearchField.module.css';
 
 export type SearchFieldState = 'default' | 'error';
-/** `md` = Figma's 60px field; `sm` = the 40px field of filter rows and toolbars. */
+/**
+ * @deprecated Use a pixel height ({@link FieldHeight}): `md` = `60`, `sm` = `40`.
+ */
 export type SearchFieldSize = 'sm' | 'md';
 
 export interface SearchFieldProps {
@@ -19,11 +23,12 @@ export interface SearchFieldProps {
   state?: SearchFieldState;
   /** Figma "Pill" axis — full-radius field when true. */
   pill?: boolean;
-  /** Field height: `md` (60px, default) or `sm` (40px, for filter rows and
-   *  toolbars whose other tools are 40px); the filter box scales to 32px. */
-  size?: SearchFieldSize;
-  /** Figma "Shadow" axis — adds xs drop shadow on the field and switches the
-   *  trailing action button to its skeuomorphic style. */
+  /** @deprecated Use `size` (`36`, `40`, `44`, `48`), which draws the same field. */
+  fieldSize?: 36 | 40 | 44 | 48;
+  /** Field height in px: `32`, `36`, `40`, `44` (default), `48` or `60`, as Input.
+   *  The names `sm` (40) and `md` (60) still work but are deprecated. */
+  size?: FieldHeight | SearchFieldSize;
+  /** Figma "Shadow" axis — adds the xs drop shadow on the field (as Input). */
   shadow?: boolean;
   /** Header title text. Header is shown when `label` is set. */
   label?: string;
@@ -35,18 +40,19 @@ export interface SearchFieldProps {
   showLabelInfo?: boolean;
   /** Figma "Field Header Label [1.0]" Fancy Button = Yes: the info-circle is drawn in Neutrals/Content/Primary instead of the faint default. Default `false`. */
   labelInfoFancy?: boolean;
-  /** Header hint line below the title. */
+  /** @deprecated Use `message`. The hint is drawn under the box (one field anatomy);
+   *  `hint` shows there when `message` is not set. */
   hint?: string;
-  /** Footer message. */
+  /** Hint line under the box (an error message when `state="error"`), left of the info note. */
   message?: string;
-  /** Footer info note (right-aligned). */
+  /** Trailing note at the end of the hint line under the box (right-aligned). */
   infoNote?: string;
-  /** Accessible label for the trailing action button. */
+  /** Accessible label for the trailing action button. Default `common.filter` ("Filter"). */
   actionLabel?: string;
   /** Show a clear (×) button while the field holds text (website "Search
    *  people"). Clearing empties the field and returns focus to it. Default false. */
   clearable?: boolean;
-  /** Accessible label for the clear button. */
+  /** Accessible label for the clear button. Default `common.clearSearch` ("Clear search"). */
   clearLabel?: string;
   /** Hide the trailing action button. */
   hideActionButton?: boolean;
@@ -59,10 +65,19 @@ export interface SearchFieldProps {
   readOnly?: boolean;
   /** Native input value (v-model). */
   modelValue?: string;
-  /** Native input placeholder. */
+  /** Native input placeholder. Default `forms.searchField.placeholder` ("Type or search for anything..."). */
   placeholder?: string;
   /** Native input id. */
   id?: string;
+  /** Page-wide keyboard shortcut, written the `aria-keyshortcuts` way
+   *  (`"Mod+K"`, `"/"`; `Mod` is ⌘ or Ctrl). Shows as a keycap at the end of
+   *  the field, is announced through `aria-keyshortcuts`, and focuses the
+   *  field (or presses the `trigger`). */
+  shortcut?: string;
+  /** Launcher face: the field is drawn as a `<button>` showing the
+   *  placeholder, which opens something (a command palette) through
+   *  `@click` (it bubbles from the button to the field) instead of taking text. The clear and action buttons are left out. */
+  trigger?: boolean;
   /** Overrides forwarded to every `<Icon>` rendered by this component (4 instances).
    *  @example <SearchField :icon-props="{ size: 32, strokeWidth: 2 }" /> */
   iconProps?: Partial<IconProps>;
@@ -70,51 +85,38 @@ export interface SearchFieldProps {
 
 defineOptions({ inheritAttrs: false });
 
-// Accessible-name attributes belong on the <input> (React forwards them via
-// `...rest`); everything else (class, style, data-*) stays on the root.
+// Accessible-name attributes belong on the <input> (Input routes aria-* there);
+// everything else (class, style, data-*, listeners) stays on the root.
 const attrs = useAttrs();
-const INPUT_ATTRS = [
-  'aria-label',
-  'aria-labelledby',
-  // Combobox wiring (e.g. SearchWithSuggestions) also belongs on the input.
-  'role',
-  'aria-expanded',
-  'aria-controls',
-  'aria-autocomplete',
-  'aria-activedescendant',
-  'autocomplete',
-  'spellcheck',
-];
-const inputAttrs = computed(() =>
-  Object.fromEntries(Object.entries(attrs).filter(([k]) => INPUT_ATTRS.includes(k))),
-);
-const rootAttrs = computed(() =>
-  Object.fromEntries(Object.entries(attrs).filter(([k]) => !INPUT_ATTRS.includes(k))),
-);
 
 const props = withDefaults(defineProps<SearchFieldProps>(), {
   state: 'default',
   pill: false,
-  size: 'md',
+  size: undefined,
   shadow: false,
   required: false,
   optional: true,
   showLabelInfo: true,
   labelInfoFancy: false,
-  actionLabel: 'Filter',
+  actionLabel: undefined,
   hideActionButton: false,
   clearable: false,
-  clearLabel: 'Clear search',
+  clearLabel: undefined,
   disabled: false,
   readOnly: false,
+  trigger: false,
   modelValue: '',
-  placeholder: 'Type or search for anything...',
+  placeholder: undefined,
 });
+const t = useMessages(enCommon, enFormsSearchField);
+const actionText = computed(() => props.actionLabel ?? t('common.filter'));
+const clearText = computed(() => props.clearLabel ?? t('common.clearSearch'));
+const placeholderText = computed(() => props.placeholder ?? t('forms.searchField.placeholder'));
 
-defineSlots<{
+const slots = defineSlots<{
   /** Overrides the search glyph. */
   leftIcon?(): unknown;
-  /** Content between the search glyph and the text, e.g. a filter chip. */
+  /** Content between the search glyph and the text, e.g. a filter chip (Input's chips row). */
   leading?(): unknown;
   /** Overrides the action button's glyph. */
   actionIcon?(): unknown;
@@ -140,59 +142,38 @@ watch(
   },
 );
 
-const generated = useId();
-const inputId = computed(() => props.id ?? `${generated}-sf`);
-const messageId = computed(() => `${inputId.value}-msg`);
-const hintId = computed(() => `${inputId.value}-hint`);
-
-const inputRef = ref<HTMLInputElement | null>(null);
-defineExpose({ focus: () => inputRef.value?.focus(), input: inputRef });
-const { interaction, onFieldPointerDown, onInputFocus, onInputBlur } = useFieldInteraction(
-  inputRef,
-  () => props.disabled,
+const fieldRef = ref<{ focus: () => void; input: HTMLInputElement | null } | null>(null);
+const inputEl = () => (fieldRef.value?.input as unknown as { value?: HTMLInputElement } | HTMLInputElement | null) ?? null;
+const nativeInput = (): HTMLInputElement | null => {
+  const el = inputEl();
+  if (!el) return null;
+  return el instanceof HTMLElement ? (el as HTMLInputElement) : (el.value ?? null);
+};
+const inputRef = computed(() => nativeInput());
+defineExpose({ focus: () => nativeInput()?.focus(), input: inputRef });
+useShortcut(
+  () => (props.disabled ? undefined : props.shortcut),
+  () => {
+    if (props.trigger) nativeInput()?.click();
+    else nativeInput()?.focus();
+  },
 );
+const keys = computed(() => (props.shortcut ? shortcutAria(props.shortcut) : undefined));
+const footer = computed(() => props.message ?? props.hint);
+const interactive = computed(() => !props.trigger && !props.disabled && !props.readOnly);
 
-const isError = computed(() => props.state === 'error');
-const showHeader = computed(() => !!props.label);
-
-const describedBy = computed(() => {
-  const ids: string[] = [];
-  if (showHeader.value && props.hint) ids.push(hintId.value);
-  if (props.message) ids.push(messageId.value);
-  return ids.length ? ids.join(' ') : undefined;
-});
-
-const rootClass = computed(() =>
-  clsx(
-    styles.root,
-    isError.value && styles.error,
-    props.pill && styles.pill,
-    props.size === 'sm' && styles.sizeSm,
-    props.shadow && styles.shadow,
-    props.disabled && styles.disabled,
-    props.readOnly && !props.disabled && styles.readonly,
-  ),
-);
-
-const fieldClass = computed(() =>
-  clsx(
-    styles.field,
-    interaction.value === 'active' && styles.active,
-    interaction.value === 'focused' && styles.focusedRing,
-  ),
-);
-
-function onInput(event: Event) {
-  localValue.value = (event.target as HTMLInputElement).value;
-  emit('update:modelValue', localValue.value);
-  emit('valueChange', localValue.value);
+function onValue(v: string) {
+  if (props.trigger) return;
+  localValue.value = v;
+  emit('update:modelValue', v);
+  emit('valueChange', v);
 }
 
 function clear() {
   localValue.value = '';
   emit('update:modelValue', '');
   emit('valueChange', '');
-  inputRef.value?.focus();
+  nativeInput()?.focus();
   emit('clear');
 }
 
@@ -202,104 +183,66 @@ function onActionClick(event: MouseEvent) {
 </script>
 
 <template>
-  <div
-    v-bind="rootAttrs"
-    :class="rootClass"
-    :aria-disabled="disabled || undefined"
-    :data-state="state"
-    :data-pill="pill || undefined"
-    :data-size="size"
-    :data-shadow="shadow || undefined"
-    :data-readonly="readOnly || undefined"
-    :data-interaction="interaction"
+  <Input
+    :id="id"
+    ref="fieldRef"
+    v-bind="attrs"
+    :class="[styles.root, trigger && styles.triggerMode]"
+    :type="trigger ? 'button' : 'search'"
+    :model-value="trigger ? placeholderText : localValue"
+    :placeholder="trigger ? undefined : placeholderText"
+    :aria-haspopup="trigger ? 'dialog' : undefined"
+    :aria-keyshortcuts="keys"
+    :data-trigger="trigger || undefined"
+    :state="state"
+    :pill="pill"
+    :field-size="fieldSize"
+    :size="size"
+    :shadow="shadow"
+    :label="label"
+    :required="required"
+    :optional="optional"
+    :show-label-info="showLabelInfo"
+    :label-info-fancy="labelInfoFancy"
+    :helper-text="footer"
+    :error-text="footer"
+    :info-note="infoNote"
+    :disabled="disabled"
+    :read-only="trigger ? false : readOnly"
+    :icon-props="iconProps"
+    @update:model-value="onValue"
   >
-    <FieldHeader
-      v-if="showHeader"
-      :label="label!"
-      :html-for="inputId"
-      :required="required"
-      :optional="optional"
-      :show-label-info="showLabelInfo"
-      :label-info-fancy="labelInfoFancy"
-      :hint="hint"
-      :hint-id="hintId"
-      :icon-props="iconProps"
-    />
-
-    <div :class="fieldClass" @pointerdown="onFieldPointerDown">
-      <span :class="styles.leftIcon" aria-hidden="true">
-        <slot name="leftIcon">
-          <!-- sm: Figma Icons/search 16px, 1px stroke = 1.5 on the 24-unit glyph. -->
-          <IconBase
-            v-if="size === 'sm'"
-            :icon="iconSearch"
-            :size="16"
-            :stroke-width="1.5"
-            v-bind="iconProps ?? {}"
-          />
-          <IconBase v-else :icon="iconSearch" :size="20" v-bind="iconProps ?? {}" />
-        </slot>
-      </span>
-
-      <!-- Content between the search icon and the text, e.g. a filter chip. -->
+    <template #leadingIcon>
+      <slot name="leftIcon">
+        <IconBase :icon="iconSearch" :size="20" :stroke-width="1.5" v-bind="iconProps ?? {}" />
+      </slot>
+    </template>
+    <template v-if="slots.leading" #chips>
       <slot name="leading" />
-
-      <input
-        :id="inputId"
-        ref="inputRef"
-        type="search"
-        :class="styles.input"
-        :placeholder="placeholder"
-        :value="localValue"
-        :disabled="disabled"
-        :readonly="readOnly"
-        :aria-invalid="isError || undefined"
-        :aria-required="required || undefined"
-        :aria-describedby="describedBy"
-        v-bind="inputAttrs"
-        @input="onInput"
-        @focus="onInputFocus"
-        @blur="onInputBlur"
-      />
-
+    </template>
+    <template #endAdornment>
       <FieldEdgeButton
-        v-if="clearable && localValue !== '' && !disabled && !readOnly"
+        v-if="clearable && localValue !== '' && interactive"
         variant="inline"
         :class="styles.clearButton"
-        :aria-label="clearLabel"
+        :aria-label="clearText"
         @click="clear"
       >
         <IconBase :icon="iconClose" :size="16" v-bind="iconProps ?? {}" />
       </FieldEdgeButton>
-
       <FieldEdgeButton
-        v-if="!hideActionButton && !disabled && !readOnly"
+        v-if="!hideActionButton && interactive"
         variant="inline"
         :class="styles.actionButton"
-        :aria-label="actionLabel"
+        :aria-label="actionText"
         @click="onActionClick"
       >
-        <span :class="styles.actionBox" data-edge-box="">
-          <slot name="actionIcon">
-            <!-- Figma Icons/filter 12px, 0.8px stroke (1.6 on the 24-unit glyph). -->
-            <IconBase :icon="iconFilter" :size="16" :stroke-width="1.6" v-bind="iconProps ?? {}" />
-          </slot>
-        </span>
+        <slot name="actionIcon">
+          <IconBase :icon="iconFilter" :size="16" :stroke-width="1.6" v-bind="iconProps ?? {}" />
+        </slot>
       </FieldEdgeButton>
-
-      <!-- Content at the end of the field, e.g. a shortcut hint or a menu button. -->
+      <KbdKey v-if="shortcut" :class="styles.shortcut" :label="shortcutLabel(shortcut)" aria-hidden="true" />
       <slot name="trailing" />
-    </div>
-
-    <!-- Figma "Footer Hint Text" — always rendered so it acts as a polite
-         live region: a message that appears later is announced. -->
-    <FieldHintText
-      :id="messageId"
-      :class="styles.footer"
-      :state="disabled ? 'disabled' : state"
-      :hint="message"
-      :info="infoNote"
-      :icon-props="iconProps"
-    />
-  </div>
+    </template>
+  </Input>
 </template>

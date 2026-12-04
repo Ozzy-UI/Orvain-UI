@@ -1,0 +1,1197 @@
+/* ============================================================
+   CommandMenus: one stylesheet for the command menu blocks (Apps, Recent activity,
+   Suggested, three directions each). Orvain "Command menus" direction (Nov 2026):
+   the family of the approved Command menu. A modal palette opens over the app under a
+   40% scrim with a 5px blur; the field is a real combobox, rows filter as you type and
+   run, matched text is bold, groups sit under small uppercase labels, keycaps live only
+   in the footer strip, and a run confirms in a chip with Undo. Apps sit on app-icon tiles
+   (IconTile app), people on soft faces (Avatar soft), files on the file icons, actions on
+   flat icon squares (IconTile flat). Under 560px
+   the palette is a bottom sheet inside the block.
+   The block root also carries the dropdown blocks' root class, so the colour aliases
+   (--dd-*), keycaps, footer strip, sliding highlight and toast come from there;
+   this file adds the palette itself. Hover only tints. Colour only through semantic tokens.
+   ============================================================ */
+
+.root {
+  --cm-fill: color-mix(
+    in srgb,
+    var(--orvain-color-surface-light),
+    var(--orvain-color-content-primary) 4%
+  );
+  --cm-fill-h: color-mix(
+    in srgb,
+    var(--orvain-color-surface-light),
+    var(--orvain-color-content-primary) 8%
+  );
+  --cm-sel: var(--dd-acc-wash);
+  --cm-sel-h: color-mix(in srgb, var(--dd-acc) 15%, transparent);
+  --cm-ghost: var(--orvain-color-overlay-light-x2);
+  /* faces and their presence dots are cut out of the palette's card */
+  --avatar-cutout: var(--dd-card);
+  --cm-ah: 520px;
+  --dd-stage: var(--cm-ah);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.host {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── the app the palette opens over ────────────────────────── */
+
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  min-height: var(--cm-ah);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--dd-card);
+  box-shadow: var(--dd-card-sh);
+  overflow: hidden;
+  transition: min-height var(--orvain-motion-duration-slow) var(--dd-ease);
+}
+
+.tb {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  flex-wrap: wrap;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+
+.ttl {
+  flex: 1 1 140px;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.ttl small {
+  display: block;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  color: var(--dd-t-muted);
+  letter-spacing: 0;
+}
+
+/* the trigger is a FlatButton: this only lets its label shrink */
+.kbtn {
+  min-width: 0;
+}
+
+.kl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kh {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  letter-spacing: 0.4px;
+  color: var(--dd-t-faint);
+  margin-left: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+@container dd (max-width: 420px) {
+  .kh {
+    display: none;
+  }
+}
+
+.ghostc {
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+.ghostc i {
+  height: 92px;
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--cm-ghost);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--dd-line);
+}
+
+.ghostc i:nth-child(4) {
+  grid-column: span 2;
+  height: 150px;
+}
+
+.ghostc i:nth-child(5) {
+  height: 150px;
+}
+
+@container dd (max-width: 560px) {
+  .ghostc {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ghostc i:nth-child(4) {
+    grid-column: span 2;
+  }
+
+  .ghostc i:nth-child(n + 4) {
+    display: none;
+  }
+
+  .app {
+    min-height: 300px;
+  }
+}
+
+/* the Scrim the palette opens over (the component draws the dim and fades it out while closing) */
+.veil {
+  z-index: var(--orvain-z-index-base);
+}
+
+/* ── the palette ───────────────────────────────────────────── */
+
+.pal {
+  position: absolute;
+  z-index: var(--orvain-z-index-raised);
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: palIn var(--orvain-motion-duration-base) var(--dd-ease) both;
+}
+
+/* The palette is the CommandMenu card (580px, radius 16); in the frame it keeps a 12px side gutter. */
+.root .pal {
+  width: min(580px, calc(100% - 24px));
+}
+
+.root .palWide {
+  width: min(760px, calc(100% - 24px));
+}
+
+.palOut {
+  animation: palOut var(--orvain-motion-duration-fast) var(--dd-ease) both;
+  pointer-events: none;
+}
+
+@keyframes palIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.97);
+  }
+}
+
+@keyframes palOut {
+  to {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.97);
+  }
+}
+
+.sheetScrim {
+  z-index: var(--orvain-z-index-base);
+}
+
+.sheet {
+  top: auto;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-height: 84%;
+  transform: none;
+  overscroll-behavior: contain;
+  animation: sheetIn var(--orvain-motion-duration-base) var(--dd-ease) both;
+}
+
+.root .sheet {
+  width: auto;
+  overflow: auto;
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+}
+
+.sheet.palOut {
+  animation: sheetOut var(--orvain-motion-duration-exit) var(--dd-ease) both;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes sheetOut {
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.grab {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--dd-line-2);
+  margin: calc(var(--orvain-global-spacing-2) * 1px) auto calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+/* Cancel is a FlatButton; it only shows in the narrow sheet */
+.cx.cx {
+  display: none;
+  flex-shrink: 0;
+}
+
+.sheet .cx.cx {
+  display: inline-flex;
+}
+
+.body {
+  position: relative;
+  overflow: hidden;
+}
+
+.page {
+  position: relative;
+}
+
+.pageIn {
+  animation: pageIn var(--orvain-motion-duration-slow) var(--dd-ease) both;
+}
+
+.pageIn[data-dir='1'] {
+  --cm-from: 16px;
+}
+
+.pageIn[data-dir='-1'] {
+  --cm-from: -16px;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--cm-from, 0));
+  }
+}
+
+/* When a list opens or its page swaps, the rows step in one after another: --cm-i is the row's index. */
+.page .mi:not(.leave) {
+  animation: rowIn var(--orvain-motion-duration-base) var(--dd-ease) both;
+  animation-delay: calc(var(--cm-i, 0) * 18ms);
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.lst {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-px) * 1px);
+  max-height: 460px;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.sheet .lst,
+.sheet [role='listbox'] {
+  max-height: none;
+}
+
+/* ── rows ──────────────────────────────────────────────────
+   A row is the CommandMenu option (CommandMenuItem: radius 10, padding 6/8/6/10,
+   14/500, 44px); `.mi` only marks it for the stagger, the rail and the row actions. */
+
+.root .mi.two {
+  min-height: 52px;
+}
+
+/* the resume card and the sentence row are surfaces of their own (not command rows) */
+.hero,
+.hitrow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  width: 100%;
+  border: 0;
+  color: var(--dd-t-ink);
+  text-align: left;
+  cursor: pointer;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--dd-font);
+  letter-spacing: -0.1px;
+}
+
+.hero:focus-visible,
+.hitrow:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+.t {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  overflow-wrap: anywhere;
+}
+
+.t :is(b, mark) {
+  font-weight: var(--orvain-typography-font-weight-bold);
+  color: var(--dd-t-ink);
+}
+
+.nm {
+  display: block;
+}
+
+.m {
+  display: block;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--orvain-color-content-muted-on-strong-fill); /* the selected row fill (#eeeeee) */
+  overflow-wrap: anywhere;
+}
+
+.tm {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--dd-t-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -0.1px;
+}
+
+@container dd (max-width: 500px) {
+  .tmOpt {
+    display: none;
+  }
+}
+
+.go {
+  width: 16px;
+  height: 16px;
+  --cm-gl: var(--dd-t-faint);
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-fast);
+  flex-shrink: 0;
+}
+
+.act .go {
+  opacity: 1;
+}
+
+.fiw {
+  display: flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.leave {
+  animation: leave var(--orvain-motion-duration-base) var(--dd-ease) both;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* ── footer ────────────────────────────────────────────────── */
+
+.ic {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.msgf {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin: 0 calc(var(--orvain-global-spacing-3) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
+  color: var(--dd-t-muted);
+}
+
+.msgf {
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.msgf:empty {
+  display: none;
+}
+
+.sp {
+  flex: 1 1 0;
+}
+
+.msg {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  color: var(--dd-t-ink);
+}
+
+.msg b {
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msgTick {
+  display: inline-flex;
+  color: var(--dd-ok);
+}
+
+.sheet .kf {
+  display: none;
+}
+
+.ran {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  margin-top: calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+/* ── filter chips: quiet grey fill, hover a step darker, selected flat brand tint ─── */
+
+.fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.fchipsHead {
+  padding-bottom: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.fchipsTight {
+  padding-top: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding-bottom: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+/* ── Scoped: the app token, "Search in", the flying tile ──── */
+
+.scope {
+  max-width: min(240px, 100%);
+  flex-shrink: 1;
+  animation: tokIn var(--orvain-motion-duration-slow) var(--dd-spring) both;
+}
+
+.x {
+  width: 12px;
+  height: 12px;
+  --cm-gl: var(--dd-t-muted);
+}
+
+@keyframes tokIn {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.inbtn {
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-fast);
+}
+
+.act .inbtn,
+.mi:hover .inbtn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .inbtn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.src {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fly {
+  position: fixed;
+  z-index: var(--orvain-z-index-tooltip);
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition:
+    transform var(--orvain-motion-duration-slower) var(--dd-ease),
+    opacity var(--orvain-motion-duration-slower) var(--dd-ease);
+}
+
+/* ── Launcher: a grid of tiles that connects in place ─────── */
+
+.root .lgrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cm-cols, 4), minmax(0, 1fr));
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.lgrid > [role='group'] {
+  display: contents;
+}
+
+.lgrid .ovl {
+  grid-column: 1 / -1;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--orvain-motion-duration-slow) var(--dd-ease),
+    opacity var(--orvain-motion-duration-base);
+}
+
+.cell .nm {
+  max-width: 100%;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  letter-spacing: -0.1px;
+  color: var(--dd-t-ink);
+  overflow-wrap: anywhere;
+}
+
+.cell .nm :is(b, mark) {
+  font-weight: var(--orvain-typography-font-weight-extra-bold);
+}
+
+.cell .st {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-tight) var(--dd-font);
+  color: var(--dd-t-muted);
+}
+
+.tw {
+  position: relative;
+}
+
+.ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  fill: none;
+  stroke: var(--dd-acc);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  opacity: 0;
+}
+
+.busy .ring {
+  opacity: 1;
+}
+
+.busy .ring circle {
+  animation: ringgo calc(var(--orvain-motion-duration-slowest) * 1.83) var(--dd-ease) forwards;
+}
+
+@keyframes ringgo {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.okdot {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--dd-ok);
+  color: var(--dd-on-solid);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--dd-card);
+  transform: scale(0);
+  transition: transform var(--orvain-motion-duration-slow) var(--dd-spring);
+}
+
+.okdot svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+}
+
+.just .okdot {
+  transform: scale(1);
+}
+
+.off .appTile {
+  filter: saturate(0.2);
+  opacity: 0.7;
+}
+
+.off.act .appTile,
+.off:hover .appTile {
+  filter: none;
+  opacity: 1;
+}
+
+.lgrid > span[aria-hidden='true'] {
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+.cell:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+/* ── Recent: remove, the timeline rail, the preview pane ──── */
+
+/* the remove x is drawn as an IconButton: this only hides it until the row is active */
+.rmv {
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-fast);
+}
+
+.act .rmv,
+.mi:hover .rmv {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .rmv {
+    opacity: 1;
+  }
+}
+
+.segrow {
+  display: flex;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.timeline .act:not(.hero) {
+  background: var(--orvain-color-surface-softer);
+}
+
+.resume {
+  margin: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.hero {
+  min-height: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--cm-fill);
+}
+
+.hero.act {
+  background: var(--cm-fill-h);
+}
+
+.hero .t > .nm {
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  letter-spacing: -0.2px;
+}
+
+/* the read bar: ProgressBar (size xs, intent ink, track soft = the block's --dd-line / --dd-t-ink); the hooks keep the radius and no motion */
+.bar {
+  margin-top: calc(var(--orvain-global-spacing-2) * 1px);
+  --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  --progress-bar-transition: none;
+}
+
+.resumePill {
+  height: 30px;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
+  pointer-events: none;
+}
+
+.rail {
+  position: relative;
+}
+
+.rail .mi.mi {
+  position: relative;
+  padding-left: calc(var(--orvain-global-spacing-8) * 1px);
+}
+
+.rail .mi::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--dd-line);
+}
+
+.rail .mi:first-of-type::before {
+  top: 50%;
+}
+
+.rail .mi:last-of-type::before {
+  bottom: 50%;
+}
+
+.rail .mi:only-of-type::before {
+  display: none;
+}
+
+.rail .mi::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: calc(50% - 4.5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dd-card);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--dd-line-2);
+  transition:
+    box-shadow var(--orvain-motion-duration-base),
+    background-color var(--orvain-motion-duration-base);
+}
+
+.rail .mi.act::after {
+  background: var(--dd-t-ink);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--dd-card);
+}
+
+/* the clock and the lead share the row's lead slot, 12px apart as the row's own gap */
+.clkLead {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+.clk {
+  width: 44px;
+  flex-shrink: 0;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.1px;
+  color: var(--dd-t-muted);
+}
+
+@container dd (max-width: 460px) {
+  .clk {
+    display: none;
+  }
+}
+
+.sheet .clk {
+  display: none;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+}
+
+.lstw {
+  min-width: 0;
+}
+
+.prev {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  align-self: stretch;
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  border-left: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
+}
+
+.pv {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  animation: pvIn var(--orvain-motion-duration-base) var(--dd-ease) both;
+}
+
+@keyframes pvIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.pvh {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+}
+
+.pvh .tx {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  color: var(--dd-t-muted); /* the preview's title takes the muted tone of its own line */
+}
+
+.pvh b {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.pvh .tx > span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
+  color: var(--dd-t-muted);
+  overflow-wrap: anywhere;
+}
+
+.doc {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--cm-fill);
+}
+
+.doc p {
+  margin: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-relaxed) var(--dd-font);
+  color: var(--dd-t-ink2);
+}
+
+.doc p.h {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
+  color: var(--dd-t-ink);
+}
+
+.doc .ln {
+  display: block;
+  height: 6px;
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: var(--dd-line-2);
+  opacity: 0.45;
+}
+
+/* the preview facts: a table KeyValueList (labels in one column); its type through the --key-value-* hooks */
+.facts {
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  --key-value-font-family: var(--dd-font);
+  --key-value-label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --key-value-label-line-height: var(--orvain-typography-line-height-ratio140);
+  --key-value-label-weight: var(--orvain-typography-font-weight-medium);
+  --key-value-label-color: var(--dd-t-muted);
+  --key-value-value-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --key-value-value-line-height: var(--orvain-typography-line-height-ratio140);
+  --key-value-value-weight: var(--orvain-typography-font-weight-medium);
+  --key-value-value-color: var(--dd-t-ink);
+  --key-value-value-numeric: tabular-nums;
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin-top: auto;
+}
+
+.acts button {
+  height: 32px;
+  padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+.person {
+  align-items: center;
+  text-align: center;
+}
+
+.person .pvh {
+  flex-direction: column;
+}
+
+@container dd (max-width: 620px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prev {
+    display: none;
+  }
+}
+
+.sheet .split {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sheet .prev {
+  display: none;
+}
+
+/* ── Suggested: try typing, the sentence row, row actions ─── */
+
+.tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.tries .ovl {
+  width: 100%;
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.tries .tryChip i {
+  font-style: normal;
+  color: var(--dd-t-muted);
+}
+
+.hitrow {
+  min-height: 60px;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--cm-fill);
+}
+
+.hitrow.act {
+  background: var(--cm-fill-h);
+}
+
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-relaxed) var(--dd-font);
+  color: var(--dd-t-ink2);
+}
+
+.say > b {
+  font-weight: var(--orvain-typography-font-weight-bold);
+  color: var(--dd-t-ink);
+}
+
+.tk {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  height: 24px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--dd-card);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--dd-line);
+  color: var(--dd-t-ink);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  animation: tokIn var(--orvain-motion-duration-base) var(--dd-spring) both;
+}
+
+.tkNp {
+  padding-left: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.tk > span:not([aria-hidden='true']) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk .ic {
+  width: 14px;
+  height: 14px;
+  margin-left: calc(var(--orvain-global-spacing-1) * 1px);
+  --cm-gl: var(--dd-t-muted);
+}
+
+/* The hit row's lead square keeps the 32px tile and only enlarges its glyph:
+   the old 36px size here lost to the square's own rule, so 32px is what ships. */
+.mi .lead {
+  --icon-tile-icon-size: 18px;
+}
+
+.mi .lead svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ret {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: 28px;
+  padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--dd-btn);
+  color: var(--dd-btn-ink);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ret .ic {
+  width: 14px;
+  height: 14px;
+}
+
+.rg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+}
+
+/* .racts: a row's actions open in the shared Fold */
+.racts > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-12) * 1px);
+  overflow: hidden;
+}
+
+.rgOpen .racts > div > div {
+  padding-bottom: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+@container dd (max-width: 460px) {
+  .racts > div > div {
+    padding-left: calc(var(--orvain-global-spacing-2-5) * 1px);
+  }
+}
+
+.sheet .racts > div > div {
+  padding-left: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.ab {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: 30px;
+  padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--dd-card);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--dd-line);
+  color: var(--dd-t-ink2);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast),
+    box-shadow var(--orvain-motion-duration-fast);
+}
+
+.ab .ic {
+  width: 14px;
+  height: 14px;
+  --cm-gl: var(--dd-t-muted);
+}
+
+.ab:hover {
+  color: var(--dd-t-ink);
+  background: var(--cm-fill);
+}
+
+.abAct {
+  background: var(--dd-t-ink);
+  color: var(--dd-card);
+  box-shadow: none;
+}
+
+.abAct .ic {
+  --cm-gl: var(--dd-card);
+}
+
+.abAct:hover {
+  background: var(--dd-t-ink);
+  color: var(--dd-card);
+}
+
+.rchev {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  --cm-gl: var(--dd-t-faint);
+  transition:
+    transform var(--orvain-motion-duration-base) var(--dd-ease),
+    color var(--orvain-motion-duration-fast);
+}
+
+.rgOpen .rchev {
+  transform: rotate(90deg);
+  --cm-gl: var(--dd-t-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .veil,
+  .pal,
+  .sheet,
+  .sheetScrim,
+  .pageIn,
+  .pv,
+  .scope,
+  .tk,
+  .leave,
+  .cell,
+  .okdot {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* No motion at all: the rows are simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .page .mi:not(.leave) {
+    animation: none;
+  }
+}
+
+.ovl {
+  margin: 0;
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--dd-t-muted);
+}

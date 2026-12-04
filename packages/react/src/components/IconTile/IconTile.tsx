@@ -6,50 +6,81 @@ import { iconProfile } from '@orvain/icons';
 import styles from '@orvain/styles/components/IconTile/IconTile.module.css';
 
 /**
- * Figma "Style" / "Visual". Key Icons [1.0] (5270:926): `stroke`, `lighter`.
- * `bare`: no surface, border or shadow, and the box shrinks to the glyph slot
- * (Chart Stat Progress Icon [1.0], 7432:62725; Mega Menu Style=Default).
- * Context Menu Icon Container (7315:30620) Visual: `icon-only`, `outline`,
- * `ghost`, `ghost-outline`, `solid`, `solid-outline`, `fancy`.
- * Mega Menu Icon Container (7322:61157) Style: Default → `bare`, Border →
- * `outline`, Border + White Fill → `outline-white`, Ghost → `ghost`, Solid →
- * `solid`, White Fill + Shadow → `white-shadow`, Solid + Shadow → `fancy`.
+ * Four main looks (`outline`, `soft`, `solid`, `bare`) plus four supported
+ * special looks for specific squares, each with its own per-intent faces:
+ * `flat` (menu, dropdown and command-menu squares), `app` (command-menu app
+ * marks), `lit` (settings-panel squares) and `tone` (calendar category squares).
+ * The other names are deprecated aliases of a main look.
  */
 export type IconTileAppearance =
+  | 'outline' | 'soft' | 'solid' | 'bare'
+  /**
+   * Special look: the menus' solid icon squares (dropdowns, command menus,
+   * navbar panels). 8px corners, a flat fill per intent (black ink with an
+   * inner highlight, brand, green, orange, purple; neutral is a grey wash with
+   * a secondary-ink glyph) and a white glyph passed as content at `iconSize`.
+   */
+  | 'flat'
+  /**
+   * Special look: an app icon (command menus). A dark tile or a gradient in
+   * `--icon-tile-app-bg` (glyph colour `--icon-tile-app-fg`) under a soft top
+   * light and a hairline; intent `light` is a white tile with a 1px ring and
+   * the page ink. The mark is the content at 54% of the box.
+   */
+  | 'app'
+  /**
+   * Special look: the settings panels' squares. A hard fill per intent (ink,
+   * brand, purple, success, warning) under a 20% top light and a hairline;
+   * intent `light` is a white square with a quiet ring and the page ink. The
+   * glyph is passed as content; sizes 36 / 32 / 28 / 22. `--icon-tile-lit-bg`
+   * swaps the fill.
+   */
+  | 'lit'
+  /**
+   * Special look: the calendar's category square. A solid fill and a white
+   * glyph, no border; sizes 16 / 22 / 28 with corners 4 / 6 / 8.
+   * `--icon-tile-tone-bg` / `--icon-tile-tone-fg` take a block's own hue.
+   */
+  | 'tone'
+  /** @deprecated Use `outline`; `stroke` renders the same surface. */
   | 'stroke'
+  /** @deprecated Use `soft`; `lighter` renders the same surface. */
   | 'lighter'
-  | 'bare'
+  /** @deprecated Use `bare`; `icon-only` renders the same surface. */
   | 'icon-only'
-  | 'outline'
+  /** @deprecated Use `outline`; `outline-white` renders the same surface. */
   | 'outline-white'
+  /** @deprecated Use `outline`; `white-shadow` renders the same surface. */
   | 'white-shadow'
+  /** @deprecated Use `soft`; `ghost` renders the same surface. */
   | 'ghost'
+  /** @deprecated Use `outline`; `ghost-outline` renders the same surface. */
   | 'ghost-outline'
-  | 'solid'
+  /** @deprecated Use `solid`; `solid-outline` renders the same surface. */
   | 'solid-outline'
+  /** @deprecated Use `solid`; `fancy` renders the same surface. */
   | 'fancy';
 
 /**
- * Figma "Intent" (Key Icons): gray, brand, orange, red, green, yellow.
- * Context Menu "Type": Grey/Black → `black`, Grey/Light → `light`, Brand →
- * `brand`, Success → `success`, Warning → `warning`, Error → `error`.
- * Mega Menu "Colors": Grey/Neutrals → `neutral`, Brand → `brand`.
+ * Meaning-based palette; orange uses the warning palette on the main looks.
+ * The special looks (`flat`, `app`, `lit`, `tone`) keep a face per intent name,
+ * old names included (e.g. `light` is the white square, `black` the ink one);
+ * their default intent is `gray`.
  */
 export type IconTileIntent =
+  | 'neutral' | 'brand' | 'success' | 'warning' | 'error' | 'purple' | 'orange'
+  /** @deprecated Use `neutral`; `gray` maps to the neutral palette on the main looks; the special looks keep its own face. */
   | 'gray'
-  | 'brand'
-  | 'orange'
+  /** @deprecated Use `error`; `red` maps to the error palette on the main looks; the special looks keep its own face. */
   | 'red'
+  /** @deprecated Use `success`; `green` maps to the success palette on the main looks; the special looks keep its own face. */
   | 'green'
+  /** @deprecated Use `warning`; `yellow` maps to the warning palette on the main looks; the special looks keep its own face. */
   | 'yellow'
+  /** @deprecated Use `neutral`; `black` maps to the neutral palette on the main looks; the special looks keep its own face. */
   | 'black'
-  | 'light'
-  | 'success'
-  | 'warning'
-  | 'error'
-  | 'neutral'
-  /** Calendar "Application" 🟣 Brand (Calendar Component Icon Container v1/v2). */
-  | 'purple';
+  /** @deprecated Use `neutral`; `light` maps to the neutral palette on the main looks; the special looks keep its own face. */
+  | 'light';
 
 /**
  * Named sizes (Key Icons): 2X-Large (64) → 62px box, X-Large 56, Large 48,
@@ -65,10 +96,18 @@ export type IconTileSize =
   | 40
   /** Calendar Component Icon Container v2: 38px box, 20px glyph. */
   | 38
+  /** The large square of the `lit` look (settings panels). */
+  | 36
   | 32
+  /** A small app tile in a dense row (command menus); the large square of the `tone` look (8px corners, 15px glyph). */
+  | 28
   | 24
+  /** The small square of the `lit` look (a dense row); the middle square of the `tone` look (6px corners, 12px glyph). */
+  | 22
   /** Calendar Component Icon Container v1: 20px box, 12px glyph, 6px corners. */
-  | 20;
+  | 20
+  /** The small square of the `tone` look (calendar event rows): 16px box, 10px glyph, 4px corners. */
+  | 16;
 
 /** Figma "Pill": `circle` (Key Icons, Pill=Yes) or `rounded` square (Pill=No, Context Menu). */
 export type IconTileShape = 'circle' | 'rounded';
@@ -79,9 +118,9 @@ export type IconTileIconSize = 28 | 24 | 20 | 16;
 export interface IconTileProps extends HTMLAttributes<HTMLSpanElement> {
   /** Registry glyph rendered through `<Icon>` (default: Figma's `Icons/profile`). */
   icon?: IconSource;
-  /** Figma "Style" / "Visual" (default `stroke`). */
+  /** Figma "Style" / "Visual" (default `outline`). */
   appearance?: IconTileAppearance;
-  /** Figma "Intent" / "Type" / "Colors" (default `gray`). */
+  /** Figma "Intent" / "Type" / "Colors" (default `neutral`; `gray` on the special looks). */
   intent?: IconTileIntent;
   /** Figma "Size" (default `2xl`, the Key Icons default variant). */
   size?: IconTileSize;
@@ -96,34 +135,58 @@ export interface IconTileProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const APPEARANCE_CLASS: Record<IconTileAppearance, string> = {
-  stroke: styles.appearanceStroke!,
-  lighter: styles.appearanceLighter!,
-  bare: styles.appearanceBare!,
-  'icon-only': styles.appearanceIconOnly!,
-  outline: styles.appearanceOutline!,
-  'outline-white': styles.appearanceOutlineWhite!,
-  'white-shadow': styles.appearanceWhiteShadow!,
-  ghost: styles.appearanceGhost!,
-  'ghost-outline': styles.appearanceGhostOutline!,
-  solid: styles.appearanceSolid!,
-  'solid-outline': styles.appearanceSolidOutline!,
-  fancy: styles.appearanceFancy!,
+  'outline': styles.appearanceOutline!,
+  'soft': styles.appearanceSoft!,
+  'solid': styles.appearanceSolid!,
+  'bare': styles.appearanceBare!,
+  'app': styles.appearanceApp!,
+  'lit': styles.appearanceLit!,
+  'tone': styles.appearanceTone!,
+  'flat': styles.appearanceFlat!,
+  'stroke': styles.appearanceOutline!,
+  'lighter': styles.appearanceSoft!,
+  'icon-only': styles.appearanceBare!,
+  'outline-white': styles.appearanceOutline!,
+  'white-shadow': styles.appearanceOutline!,
+  'ghost': styles.appearanceSoft!,
+  'ghost-outline': styles.appearanceOutline!,
+  'solid-outline': styles.appearanceSolid!,
+  'fancy': styles.appearanceSolid!,
 };
 
 const INTENT_CLASS: Record<IconTileIntent, string> = {
-  gray: styles.intentGray!,
-  brand: styles.intentBrand!,
-  orange: styles.intentOrange!,
-  red: styles.intentRed!,
-  green: styles.intentGreen!,
-  yellow: styles.intentYellow!,
-  black: styles.intentBlack!,
-  light: styles.intentLight!,
-  success: styles.intentSuccess!,
-  warning: styles.intentWarning!,
-  error: styles.intentError!,
-  neutral: styles.intentNeutral!,
-  purple: styles.intentPurple!,
+  'neutral': styles.intentNeutral!,
+  'brand': styles.intentBrand!,
+  'success': styles.intentSuccess!,
+  'warning': styles.intentWarning!,
+  'error': styles.intentError!,
+  'purple': styles.intentPurple!,
+  'orange': styles.intentOrange!,
+  'gray': styles.intentNeutral!,
+  'red': styles.intentError!,
+  'green': styles.intentSuccess!,
+  'yellow': styles.intentWarning!,
+  'black': styles.intentNeutral!,
+  'light': styles.intentNeutral!,
+};
+
+/** Special looks keep one face per intent name (old names included). */
+const SPECIAL_LOOKS = new Set<IconTileAppearance>(['flat', 'app', 'lit', 'tone']);
+
+const LOOK_INTENT_CLASS: Record<IconTileIntent, string> = {
+  'neutral': styles.lookNeutral!,
+  'brand': styles.lookBrand!,
+  'success': styles.lookSuccess!,
+  'warning': styles.lookWarning!,
+  'error': styles.lookError!,
+  'purple': styles.lookPurple!,
+  'orange': styles.lookOrange!,
+  'gray': styles.lookGray!,
+  'red': styles.lookRed!,
+  'green': styles.lookGreen!,
+  'yellow': styles.lookYellow!,
+  'black': styles.lookBlack!,
+  'light': styles.lookLight!,
 };
 
 const SIZE_CLASS: Record<IconTileSize, string> = {
@@ -137,9 +200,13 @@ const SIZE_CLASS: Record<IconTileSize, string> = {
   48: styles.size48!,
   40: styles.size40!,
   32: styles.size32!,
+  28: styles.size28!,
   38: styles.size38!,
   24: styles.size24!,
   20: styles.size20!,
+  36: styles.size36!,
+  22: styles.size22!,
+  16: styles.size16!,
 };
 
 const ICON_SIZE_CLASS: Record<IconTileIconSize, string> = {
@@ -161,17 +228,21 @@ const ICON_SIZE: Record<IconTileSize, number> = {
   48: 24,
   40: 24,
   32: 24,
+  28: 16,
   38: 20,
   24: 24,
   20: 12,
+  36: 20,
+  22: 12,
+  16: 10,
 };
 
 export const IconTile = forwardRef<HTMLSpanElement, IconTileProps>(
   (
     {
       icon = iconProfile,
-      appearance = 'stroke',
-      intent = 'gray',
+      appearance = 'outline',
+      intent,
       size = '2xl',
       shape = 'circle',
       iconSize,
@@ -183,6 +254,8 @@ export const IconTile = forwardRef<HTMLSpanElement, IconTileProps>(
     ref,
   ) => {
     const named = Boolean(label);
+    const special = SPECIAL_LOOKS.has(appearance);
+    const resolved = intent ?? (special ? 'gray' : 'neutral');
     return (
       <span
         ref={ref}
@@ -192,7 +265,8 @@ export const IconTile = forwardRef<HTMLSpanElement, IconTileProps>(
         className={clsx(
           styles.root,
           APPEARANCE_CLASS[appearance],
-          INTENT_CLASS[intent],
+          INTENT_CLASS[resolved],
+          special && LOOK_INTENT_CLASS[resolved],
           SIZE_CLASS[size],
           shape === 'rounded' && styles.shapeRounded,
           iconSize != null && ICON_SIZE_CLASS[iconSize],

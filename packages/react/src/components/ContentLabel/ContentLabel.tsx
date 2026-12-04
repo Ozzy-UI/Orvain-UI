@@ -1,21 +1,23 @@
+import { titleWhenCut } from '@orvain/utils';
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { useControllableState } from '../../internal/useControllableState';
 import type { IconSource } from '@orvain/icons';
-import { IconBase } from '../Icon/IconBase';
-import { iconProfile } from '@orvain/icons';
+import { IconTile } from '../IconTile';
+import { Text } from '../Text';
+import { Logo } from '../Asset/Logo';
+import type { LogoName } from '@orvain/assets';
+import { Badge } from '../Badge';
+import { IconButton } from '../IconButton';
+import { iconClose } from '@orvain/icons';
 import { Avatar, type AvatarProps } from '../Avatar';
 import { Switch } from '../Switch';
 import styles from '@orvain/styles/components/ContentLabel/ContentLabel.module.css';
+import { enCommon, enGeneralContentLabel } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 
-/**
- * Figma "🧩 Type" axis on Content Label [1.0] (node 5270:712) — drives the
- * leading visual. `basic` has none; `leftIcon` wraps a glyph in a
- * bordered/shadowed circular chip; `avatar` renders an `<Avatar>`; `brand`
- * and `company` are plain (unwrapped) swap slots, sized the same as the
- * other leading visuals. `cardProvider` is the Content Card [1.0]
- * (node 5270:801) "Card Provider" type — a 37.33×28 payment-brand slot
- * (Figma default: Apple Pay).
+/** Leading visual: no visual, IconTile, Avatar, or a library Logo.
+ * Brand/company/cardProvider accept a logoName and a custom leadingVisual override.
  */
 export type ContentLabelType =
   | 'basic'
@@ -74,8 +76,10 @@ export interface ContentLabelProps
   avatarProps?: Partial<AvatarProps>;
   /** Leading visual for `type="brand"` / `type="company"` /
    *  `type="cardProvider"` — Figma ships these as designer-swappable slots
-   *  (Music, Major Brand Logos, Card Providers); no default asset is bundled. */
+   *  (Music, Major Brand Logos, Card Providers); overrides logoName. */
   leadingVisual?: ReactNode;
+  /** Library logo used for brand, company and cardProvider; leadingVisual overrides it. */
+  logoName?: LogoName;
   /** Show the trailing switch (only rendered when `card` is `false`). Off by default. */
   showToggle?: boolean;
   /** Controlled toggle state. Use with `onToggleChange`. */
@@ -118,23 +122,6 @@ const SIZE_CLASS: Record<ContentLabelSize, string | undefined> = {
   lg: styles.sizeLarge,
 };
 
-/**
- * `Switch` sizes itself off `--swt-w`/`--swt-h`/`--swt-pad`/`--swt-thumb`,
- * which its `size` prop sets together (default md = pad 3 + thumb 18 when on).
- * Pinning only `--swt-w`/`--swt-h` here (to match Figma's 32×20 "Toggle [1.0]"
- * asset) would leave pad/thumb at the md values — 24px, taller than the
- * pinned 20px track, so the thumb would overflow and get clipped by this
- * component's `overflow: hidden`. All four vars must be pinned together;
- * these reuse size="sm"'s pad/thumb (2 + 16 + 2 = 20, consistent with a
- * 20px-tall track) at the custom 32px width.
- */
-const TOGGLE_STYLE = {
-  ['--swt-w' as string]: '32px',
-  ['--swt-h' as string]: '20px',
-  ['--swt-pad' as string]: '2px',
-  ['--swt-thumb' as string]: '16px',
-};
-
 export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
   (
     {
@@ -149,6 +136,7 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
       icon,
       avatarProps,
       leadingVisual,
+      logoName,
       showToggle = false,
       toggleChecked,
       defaultToggleChecked = false,
@@ -156,7 +144,7 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
       toggleLabel,
       showClose = card,
       onClose,
-      closeLabel = 'Close',
+      closeLabel: closeLabelProp,
       'aria-label': ariaLabel,
       interactive = false,
       hovered = false,
@@ -169,6 +157,8 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enGeneralContentLabel);
+    const closeLabel = closeLabelProp ?? t('common.close');
     const [isToggleChecked, setToggleChecked] = useControllableState({
       value: toggleChecked,
       defaultValue: defaultToggleChecked,
@@ -179,7 +169,7 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
     const badgeNode = showBadge
       ? badge !== undefined
         ? badge
-        : <span className={styles.badge}>Badge</span>
+        : <Badge intent="brand" appearance="soft" pill size={size === 'lg' ? 'xs' : '2xs'}>Badge</Badge> // sample-text
       : null;
 
     return (
@@ -203,37 +193,16 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
         {...rest}
       >
         {type === 'leftIcon' && (
-          <span className={styles.iconChip} aria-hidden="true">
-            {icon ?? (
-              <IconBase
-                icon={iconProfile}
-                className={styles.defaultIcon}
-                size={size === 'lg' ? 24 : 20}
-                strokeWidth={1.5}
-              />
-            )}
-          </span>
+          <IconTile appearance="outline" intent="neutral" size={size} shape={interactive ? 'rounded' : 'circle'}>
+            {icon}
+          </IconTile>
         )}
 
-        {type === 'avatar' && (
-          // Figma keeps the avatar at 40px in both sizes (Large only grows the
-          // text), unlike the chip / brand / company visuals (40 / 48).
-          <Avatar
-            variant="image"
-            size={40}
-            {...avatarProps}
-          />
-        )}
+        {type === 'avatar' && <Avatar variant="image" size={size === 'lg' ? 48 : 40} {...avatarProps} />}
 
-        {(type === 'brand' || type === 'company') && (
+        {(type === 'brand' || type === 'company' || type === 'cardProvider') && (
           <span className={styles.plainVisual} aria-hidden="true">
-            {leadingVisual}
-          </span>
-        )}
-
-        {type === 'cardProvider' && (
-          <span className={styles.providerVisual} aria-hidden="true">
-            {leadingVisual}
+            {leadingVisual ?? (logoName ? <Logo name={logoName} size={size === 'lg' ? 48 : 40} /> : null)}
           </span>
         )}
 
@@ -241,11 +210,11 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
           <div className={styles.text}>
             <div className={styles.title}>
               {/* `title` keeps truncated (ellipsis) text readable on hover. */}
-              <p className={styles.label} title={label}>{label}</p>
-              {subLabel && <p className={styles.subLabel} title={subLabel}>{subLabel}</p>}
+              <Text size={size === 'lg' ? 16 : 14} weight="medium" truncate className={styles.label} onPointerEnter={titleWhenCut}>{label}</Text>
+              {subLabel && <Text size={size === 'lg' ? 14 : 12} tone={card ? 'secondary' : 'mutedOnFill'} truncate className={styles.subLabel} onPointerEnter={titleWhenCut}>{subLabel}</Text>}
               {card && badgeNode}
             </div>
-            {(!interactive || description) && <p className={styles.description}>{description}</p>}
+            {(!interactive || description) && <Text size={size === 'lg' ? 16 : 14} tone="secondary" className={styles.description}>{description}</Text>}
           </div>
         </div>
 
@@ -254,51 +223,32 @@ export const ContentLabel = forwardRef<HTMLDivElement, ContentLabelProps>(
         {actions && actions.length > 0 && (
           <div className={styles.actions}>
             {actions.map((action) => (
-              <button
+              <IconButton
+                icon={action.icon}
+                size={40}
+                shape="round"
+                look="secondary"
                 key={action.id}
                 type="button"
                 className={styles.action}
                 aria-label={action.label}
                 data-action={action.id}
                 onClick={() => onAction?.(action.id)}
-              >
-                <IconBase icon={action.icon} size={16} />
-              </button>
+              />
             ))}
           </div>
         )}
 
         {card
           ? showClose && (
-              <button
-                type="button"
-                className={styles.close}
-                aria-label={closeLabel}
-                onClick={onClose}
-              >
-                {/* Figma close glyph: X spans 10.5px of the 16px box, 1px stroke
-                    (the registry "close" X is 8px wide). */}
-                <svg
-                  width={16}
-                  height={16}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M4.125 4.125L19.875 19.875M19.875 4.125L4.125 19.875" />
-                </svg>
-              </button>
+              <IconButton icon={iconClose} size={24} look="tertiary" aria-label={closeLabel} onClick={onClose} />
             )
           : showToggle && (
               <Switch
                 checked={isToggleChecked}
                 onCheckedChange={setToggleChecked}
-                aria-label={toggleLabel ?? `Toggle ${label}`}
-                style={TOGGLE_STYLE}
+                aria-label={toggleLabel ?? t('general.contentLabel.toggle', { label })}
+                size="sm"
               />
             )}
       </div>

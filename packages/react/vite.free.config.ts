@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import { libCss, libFileNames } from '../../scripts/vite-lib-css.mjs';
+import { cssModules, libCss, libFileNames } from '../../scripts/vite-lib-css.mjs';
 import { useClientDirective } from '../../scripts/vite-use-client.mjs';
 import pkg from './package.json';
 
@@ -18,6 +18,7 @@ const { entryFileNames, assetFileNames } = libFileNames(__dirname);
 
 export default defineConfig({
   plugins: [react(), ...libCss(), useClientDirective()],
+  css: { modules: cssModules() },
   build: {
     outDir: 'dist-free',
     lib: {

@@ -22,3 +22,24 @@ function rendersSomething(nodes: unknown): boolean {
 export function slotHasContent<P>(slot: ((props: P) => unknown) | undefined, props: P): boolean {
   return !!slot && rendersSomething(slot(props));
 }
+
+/**
+ * The plain text a slot renders, or `undefined` when it renders anything but text.
+ * Text passed through another component's slot (`<slot name="x">{{ fallback }}</slot>`)
+ * arrives wrapped in fragments, which are read through; comments (an empty `v-if`)
+ * are skipped.
+ */
+export function slotText(nodes: VNode[] | undefined): string | undefined {
+  if (!nodes) return undefined;
+  let text = '';
+  for (const node of nodes) {
+    if (node.type === Comment) continue;
+    if (node.type === Text && typeof node.children === 'string') text += node.children;
+    else if (node.type === Fragment && Array.isArray(node.children)) {
+      const inner = slotText(node.children as VNode[]);
+      if (inner === undefined) return undefined;
+      text += inner;
+    } else return undefined;
+  }
+  return text;
+}

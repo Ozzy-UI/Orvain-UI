@@ -1,0 +1,35 @@
+/* ============================================================
+   ColorSwatchGroup — CSS Module
+   The row or grid a set of Color Swatch radios sits in. Layout only: the
+   swatches draw themselves.
+
+   - .root  → one row that wraps, 8px between swatches.
+   - .grid  → `--cmp-columns` equal columns, each swatch centred in its cell.
+   - .gapXs / .gapSm / .gapLg → 4 / 6 / 10px between swatches.
+   ============================================================ */
+
+.root {
+  --cmp-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cmp-gap);
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cmp-columns, 1), minmax(0, 1fr));
+  justify-items: center;
+}
+
+.gapXs {
+  --cmp-gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.gapSm {
+  --cmp-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.gapLg {
+  --cmp-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}

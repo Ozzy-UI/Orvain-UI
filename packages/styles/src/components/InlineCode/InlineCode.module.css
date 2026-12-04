@@ -1,0 +1,38 @@
+/* ============================================================
+   InlineCode — a small code chip inside a sentence ("run `pnpm dev`").
+   Monospace on a grey wash, 1px 5px padding, 4px corners. Code only.
+
+   Sizes: unset follows the sentence at 0.875em; `xs` is the
+   12px chip of feeds and receipts (1px 6px padding); `sm` 12px; `md` 14px.
+
+   Hooks (set them on `className`; block CSS loads after this file):
+   --inline-code-bg, --inline-code-ink, --inline-code-font, --inline-code-size,
+   --inline-code-weight, --inline-code-padding, --inline-code-radius.
+   ============================================================ */
+
+.root {
+  padding: var(--inline-code-padding, calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-1) * 1px));
+  border-radius: var(--inline-code-radius, calc(var(--orvain-border-radius-sm) * 1px));
+  background: var(--inline-code-bg, var(--orvain-color-surface-softer));
+  color: var(--inline-code-ink, var(--orvain-color-content-primary));
+  font-family: var(--inline-code-font, var(--orvain-typography-font-family-mono));
+  font-size: var(--inline-code-size, 0.875em);
+  font-weight: var(--inline-code-weight, 500);
+}
+
+.sizeXs { --inline-code-size: calc(var(--orvain-typography-font-size-xs) * 1px); --inline-code-padding: calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+.sizeSm { --inline-code-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.sizeMd { --inline-code-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+
+/* Rich text (an editor's content, a comment, a note): the text is typed, not
+   built from components, so the container composes `.prose` and every <code>
+   inside it gets the chip. Same look and hooks; the `font` shorthand resets the
+   line height to normal, as a code mark in typed text does.
+   `.content { composes: prose from '…/InlineCode/InlineCode.module.css'; }` */
+.prose code {
+  padding: var(--inline-code-padding, calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-1) * 1px));
+  border-radius: var(--inline-code-radius, calc(var(--orvain-border-radius-sm) * 1px));
+  background: var(--inline-code-bg, var(--orvain-color-surface-softer));
+  color: var(--inline-code-ink, var(--orvain-color-content-primary));
+  font: var(--inline-code-weight, 500) var(--inline-code-size, 0.875em) var(--inline-code-font, var(--orvain-typography-font-family-mono));
+}

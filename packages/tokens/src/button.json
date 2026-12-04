@@ -55,7 +55,7 @@
         "default":          { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/primary/default" },
         "hover":            { "value": "{color.brand.primary.700}", "type": "color", "description": "Figma brand/primary/hover" },
         "pressed":          { "value": "{color.brand.primary.900}", "type": "color", "description": "Figma brand/primary/pressed" },
-        "focused":          { "value": "{color.brand.border.focused}", "type": "color", "description": "Focus ring — system colour (WCAG-darkened Brand/Border/Focused; Figma #87b3ff fails 3:1)" },
+        "focused":          { "value": "{color.focus.ring}", "type": "color", "description": "Focus ring — system colour (WCAG-darkened Brand/Border/Focused; Figma #87b3ff fails 3:1)" },
         "secondaryHoverBg":   { "value": "#f0f4ff", "type": "color", "description": "Figma brand/surface/hover — secondary bg on hover" },
         "secondaryPressedBg": { "value": "#e0e9ff", "type": "color", "description": "Figma brand/surface/pressed — secondary bg on pressed" }
       },
@@ -63,7 +63,7 @@
         "default": { "value": "{color.neutral.800}", "type": "color" },
         "hover":   { "value": "{color.neutral.900}", "type": "color" },
         "pressed": { "value": "{color.neutral.1000}", "type": "color" },
-        "focused": { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Same neutral ring as every button (Figma Neutrals/Border/Focused fails 3:1)" }
+        "focused": { "value": "{color.focus.ring}", "type": "color", "description": "Same neutral ring as every button (Figma Neutrals/Border/Focused fails 3:1)" }
       },
       "inverseOnDark": {
         "focused":  { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Same white ring as every Inverse On Dark button" },
@@ -89,7 +89,8 @@
           "content": { "value": "{color.content.onSolid}", "type": "color" }
         }
       },
-      "onSolid": { "value": "{color.content.onSolid}", "type": "color" }
+      "onSolid": { "value": "{color.content.onSolid}", "type": "color" },
+      "paintText": { "value": "{color.content.primary}", "type": "color", "description": "FlatButton paint: the label on a style's own (light) fill. The fill does not change in dark, so neither does the label." }
     },
     "skeuomorphic": {
       "shelf": {
@@ -185,7 +186,7 @@
           "default":     { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted — neutral default text + icon + line" },
           "engaged":     { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Content/Primary — neutral hover/active/active-tint text + icon + line" },
           "tintBg":      { "value": "#0707070a", "type": "color", "description": "Figma Neutrals/Overlays/Light x2 — tinted bg on hover and active-tint" },
-          "focusRing":   { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Same neutral ring as every button (Figma Neutrals/Border/Focused fails 3:1)" }
+          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Same neutral ring as every button (Figma Neutrals/Border/Focused fails 3:1)" }
         },
         "inverseOnDark": {
           "default":     { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Content/On-solid — inverse text + icon + line" },
@@ -197,25 +198,25 @@
           "default":     { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma Brand/Tertiary/Content" },
           "engaged":     { "value": "{color.brand.primary.600}", "type": "color" },
           "tintBg":      { "value": "#cedfff", "type": "color", "description": "Figma Brand/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.brand.border.focused}", "type": "color", "description": "Figma Brand/Tertiary/Focused" }
+          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Brand/Tertiary/Focused" }
         },
         "success": {
           "default":     { "value": "#229a14", "type": "color", "description": "Figma Success/Tertiary/Content" },
           "engaged":     { "value": "#229a14", "type": "color" },
           "tintBg":      { "value": "#f4fef2", "type": "color", "description": "Figma Success/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
+          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
         },
         "warning": {
           "default":     { "value": "#be6a00", "type": "color", "description": "Figma Warning/Tertiary/Content" },
           "engaged":     { "value": "#be6a00", "type": "color" },
           "tintBg":      { "value": "#fffaf5", "type": "color", "description": "Figma Warning/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.warning.border.focused}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
+          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
         },
         "error": {
           "default":     { "value": "#ec0d33", "type": "color", "description": "Figma Error/Tertiary/Content" },
           "engaged":     { "value": "#ec0d33", "type": "color" },
           "tintBg":      { "value": "#fef4f6", "type": "color", "description": "Figma Error/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.error.border.focused}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
+          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
         },
         "disabled":      { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — flat solid disabled text + icon" }
       }
@@ -233,7 +234,7 @@
           "default":  { "value": "{color.content.secondary}", "type": "color", "description": "Figma Neutrals/Content/Secondary" },
           "hover":    { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary" },
           "pressed":  { "value": "{color.content.inverse}", "type": "color", "description": "Figma Neutrals/Content/Inverse" },
-          "focusRing":{ "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Same neutral ring as the skeuomorphic button (Figma Neutrals/Border/Focused fails 3:1)" }
+          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Same neutral ring as the skeuomorphic button (Figma Neutrals/Border/Focused fails 3:1)" }
         },
         "inverseOnDark": {
           "default":  { "value": "{color.content.onDark}", "type": "color", "description": "Figma Neutrals/Content/On-solid" },
@@ -245,25 +246,25 @@
           "default":  { "value": "{color.brand.content.default}", "type": "color", "description": "Figma Brand/Tertiary/Content" },
           "hover":    { "value": "{color.brand.content.default}", "type": "color" },
           "pressed":  { "value": "{color.brand.content.pressed}", "type": "color", "description": "Figma Brand/Content/Inverse" },
-          "focusRing":{ "value": "{color.brand.border.focused}", "type": "color", "description": "Figma Brand/Tertiary/Focused" }
+          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Brand/Tertiary/Focused" }
         },
         "success": {
           "default":  { "value": "{color.success.content.default}", "type": "color", "description": "Figma Success/Tertiary/Content, darkened for 4.5:1" },
           "hover":    { "value": "{color.success.content.default}", "type": "color" },
           "pressed":  { "value": "{color.success.content.pressed}", "type": "color", "description": "Figma Success/Content/Inverse" },
-          "focusRing":{ "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
+          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
         },
         "warning": {
           "default":  { "value": "{color.warning.content.default}", "type": "color", "description": "Figma Warning/Tertiary/Content, darkened for 4.5:1" },
           "hover":    { "value": "{color.warning.content.default}", "type": "color" },
           "pressed":  { "value": "{color.warning.content.pressed}", "type": "color", "description": "Figma Warning/Content/Inverse" },
-          "focusRing":{ "value": "{color.warning.border.focused}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
+          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
         },
         "error": {
           "default":  { "value": "{color.error.content.default}", "type": "color", "description": "Figma Error/Tertiary/Content, darkened for 4.5:1" },
           "hover":    { "value": "{color.error.content.default}", "type": "color" },
           "pressed":  { "value": "{color.error.content.pressed}", "type": "color", "description": "Figma Error/Content/Inverse" },
-          "focusRing":{ "value": "{color.error.border.focused}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
+          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
         },
         "placeholder": {
           "default":  { "value": "{color.content.onDark}", "type": "color", "description": "Figma Neutrals/Content/On-solid — Place-Holder default" },
@@ -291,7 +292,7 @@
         "inactiveText":    { "value": "#6d6d6d",          "type": "color", "description": "Figma Neutrals/Content/Secondary — inactive tab text" },
         "inactiveTextHover": { "value": "#2a2a2a",        "type": "color", "description": "Figma Neutrals/Content/Primary — inactive text on hover" },
         "disabledText":    { "value": "#cbcbcb",          "type": "color", "description": "Figma Neutrals/Content/Disabled" },
-        "focusRing":       { "value": "rgba(7,7,7,0.2)",  "type": "color", "description": "Figma Neutrals/Border/Focused — focus ring on inactive items / outer ring of active focus stack" },
+        "focusRing":       { "value": "{color.focus.ring}",  "type": "color", "description": "Figma Neutrals/Border/Focused — focus ring on inactive items / outer ring of active focus stack" },
         "activeShadow":    { "value": "inset 0 1px 2px rgba(255,255,255,0.122), 0 0 0 var(--gtb-face-spread,1.5px) #f2f2f2, 0 1.5px 3px rgba(7,7,7,0.078), 0 4px 4px rgba(7,7,7,0.059), 0 12px 6px rgba(7,7,7,0.039), 0 16px 8px rgba(7,7,7,0.020)", "type": "boxShadow", "description": "Figma Skeuomorphic Button Effects/Clear - Default — applied to active tab when shadow=true" }
       }
     }

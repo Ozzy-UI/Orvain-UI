@@ -1,0 +1,398 @@
+/* ============================================================
+   EditorIconButton — CSS Module
+   Sourced from Figma "Editor Icon Interaction [1.0]" (node 4931:30036).
+
+   Variant axes:
+     • variant: basic | border | fancy   (Figma "✨ Style")
+     • pill:    false | true              (Figma "💊 Pill")
+     • state:   default | hover | focused | pressed   (Figma "🖱️ State",
+                forced via `.state*`; natural :hover/:focus-visible/:active too)
+     • active:  toggle on-state (Figma "Active")
+     • disabled
+
+   CSS architecture:
+     - All defaults pinned on `.root` via custom properties (geometry +
+       colours + shadow). Defaults = Basic, Default, no-pill (Figma default).
+     - Variant selectors override only the props they change.
+     - State selectors set the same custom properties; basic/border and fancy
+       diverge structurally (fancy styles the tray root too) so their state
+       blocks are written separately. Each is guarded with
+       `:not(:disabled):not(.disabled)` so the flat disabled surface always wins
+       without `!important`.
+     - The focus ring is a 1px border that only gains colour (the neutral
+       button ring) on focus, so it layers on top of the toggle/active fill
+       rather than replacing it.
+   ============================================================ */
+
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+}
+
+.root {
+  /* ── Geometry defaults (Basic, no-pill) ─────────────────── */
+  --eii-root-w:            calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);  /* editorIconButton.geometry.basic.width */
+  --eii-root-minw:         calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);  /* editorIconButton.geometry.basic.minWidth */
+  --eii-root-h:            calc(var(--orvain-global-spacing-8) * 1px);  /* editorIconButton.geometry.basic.height */
+  --eii-root-minh:         auto;
+  --eii-root-pad:          0;   /* editorIconButton.geometry.basic.padding */
+  --eii-root-radius:       calc(var(--orvain-border-radius-md) * 1px);   /* editorIconButton.geometry.basic.radius */
+  --eii-box-radius:        calc(var(--orvain-border-radius-md) * 1px);   /* editorIconButton.geometry.iconBox.radiusBasic */
+  --eii-box-pad-inline:    calc(var(--orvain-global-spacing-2) * 1px);   /* editorIconButton.geometry.iconBox.paddingInline */
+  --eii-box-pad-block:     calc(var(--orvain-global-spacing-1) * 1px);   /* editorIconButton.geometry.iconBox.paddingBlock */
+
+  /* ── Colour / effect defaults (Basic Default) ───────────── */
+  --eii-root-bg:           transparent;
+  --eii-root-border-width: 0;
+  --eii-root-border-color: transparent;
+  --eii-box-bg:            transparent;
+  --eii-box-shadow:        none;
+  --eii-icon: var(--orvain-color-content-secondary);  /* editorIconButton.color.iconDefault */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);  /* editorIconButton.geometry.gap (Figma 10; only one child is ever shown) */
+  box-sizing: border-box;
+  width: var(--eii-root-w);
+  min-width: var(--eii-root-minw);
+  height: var(--eii-root-h);
+  min-height: var(--eii-root-minh);
+  padding: var(--eii-root-pad);
+  border: var(--eii-root-border-width) solid var(--eii-root-border-color);
+  border-radius: var(--eii-root-radius);
+  background-color: var(--eii-root-bg);
+  /* button reset */
+  margin: 0;
+  font: inherit;
+  font-family: var(--orvain-typography-font-family-primary); /* text buttons never fall back to the page's serif */
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition:
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ── Icon container (the "Icon" node) ───────────────────────── */
+.iconBox {
+  display: flex;
+  flex: 1 0 0;
+  min-width: calc(var(--orvain-border-width-sm) * 1px);
+  height: 100%;
+  box-sizing: border-box;           /* keep padding inside button bounds so hover bg matches the 36×32 hit area */
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px); /* breathing room between glyph and dropdown chevron (colour / align pickers) */
+  overflow: hidden;                 /* Figma overflow-clip */
+  padding: var(--eii-box-pad-block) var(--eii-box-pad-inline);
+  border-radius: var(--eii-box-radius);
+  background-color: var(--eii-box-bg);
+  box-shadow: var(--eii-box-shadow);
+  color: var(--eii-icon);           /* drives the glyph's currentColor */
+  transition:
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.glyph,
+.dropdown {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.glyph    { width: var(--eii-glyph, calc(var(--orvain-global-spacing-4) * 1px)); height: var(--eii-glyph, calc(var(--orvain-global-spacing-4) * 1px)); margin-inline: var(--eii-glyph-bleed, 0px); }  /* editorIconButton.geometry.iconSize; EditorToolbar (website) sets 24 */
+.glyph > svg { width: 100%; height: 100%; } /* the glyph slot sets the drawn size */
+.dropdown {
+  width: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-global-spacing-3) * 1px); /* editorIconButton.geometry.dropdownSize */
+  color: var(--orvain-color-content-secondary);                         /* Neutrals/Content/Secondary — Figma keeps the chevron secondary in every state */
+}
+
+/* ── Tooltip (Tooltip, appearance solid / flat) — shown on hover/focus, above the button ── */
+.tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--eii-tip-gap));
+  transform: translateX(calc(-50% + var(--eii-tip-shift, 0px))); /* shift: set while shown at a clipping edge */
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  pointer-events: none;
+  /* Out of layout while hidden, so a bubble hanging past a scroller's edge never widens its
+     scroll area; aria-describedby still reads the label. */
+  display: none;
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.root:hover ~ .tooltip,
+.root:focus-visible ~ .tooltip,
+.root.stateHover ~ .tooltip,
+.root.stateFocused ~ .tooltip {
+  display: block;
+  opacity: 1;
+}
+/* The fade-in starts from transparent on the frame the bubble is shown. */
+@starting-style {
+  .root:hover ~ .tooltip,
+  .root:focus-visible ~ .tooltip,
+  .root.stateHover ~ .tooltip,
+  .root.stateFocused ~ .tooltip {
+    opacity: 0;
+  }
+}
+/* Escape hides the tooltip until the pointer leaves / focus moves (WAI-ARIA APG tooltip, WCAG 1.4.13). */
+.wrapper.tipDismissed .tooltip {
+  display: none;
+}
+
+/* ============================================================
+   Variant geometry
+   ============================================================ */
+.variantFancy {
+  --eii-root-w:       calc(var(--orvain-global-spacing-12) * 1px);  /* editorIconButton.geometry.fancy.width */
+  --eii-root-minw:    calc(var(--orvain-global-spacing-12) * 1px);  /* editorIconButton.geometry.fancy.minWidth */
+  --eii-root-h:       calc(var(--orvain-global-spacing-12) * 1px);  /* editorIconButton.geometry.fancy.height */
+  --eii-root-minh:    calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);  /* editorIconButton.geometry.fancy.minHeight */
+  --eii-root-pad:     calc(var(--orvain-global-spacing-2) * 1px);   /* editorIconButton.geometry.fancy.padding */
+  --eii-root-radius:  calc(var(--orvain-border-radius-lg) * 1px);  /* editorIconButton.geometry.fancy.radius */
+  --eii-box-radius:   calc(var(--orvain-border-radius-sm) * 1px);   /* editorIconButton.geometry.iconBox.radiusFancy */
+  --eii-root-bg: var(--orvain-color-surface-subtle); /* Fancy tray — Neutrals/Surface/Disabled */
+}
+
+/* Pill: fully-rounded icon container for all variants; full-radius focus ring
+   on Basic/Border roots; 256 tray radius on Fancy. Placed after variant blocks
+   so it wins for the shared props by source order. */
+.pill {
+  --eii-box-radius:  calc(var(--orvain-border-radius-full) * 1px); /* editorIconButton.geometry.radiusPill */
+  --eii-root-radius: calc(var(--orvain-border-radius-full) * 1px); /* editorIconButton.geometry.rootRadiusPill */
+}
+.variantFancy.pill {
+  --eii-root-radius: calc(var(--orvain-border-radius-full) * 1px); /* editorIconButton.geometry.radiusPill — Fancy tray */
+}
+
+/* ============================================================
+   Icon colour — resting glyph is Secondary; every interactive,
+   toggle and disabled state darkens to Primary. (All variants.)
+   ============================================================ */
+.root:hover,
+.root:focus-visible,
+.root:active,
+.root.stateHover,
+.root.stateFocused,
+.root.statePressed,
+.root.active,
+.root:disabled,
+.root.disabled {
+  --eii-icon: var(--orvain-color-content-primary);  /* editorIconButton.color.iconActive */
+}
+
+/* ============================================================
+   Basic + Border states (icon-box fill + focus ring)
+   ============================================================ */
+:is(.variantBasic, .variantBorder).active:not(:disabled):not(.disabled) {
+  --eii-box-bg: var(--orvain-color-surface-subtle);            /* Active — Neutrals/Surface/Disabled */
+}
+.variantBorder.active:not(:disabled):not(.disabled) {
+  --eii-box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-default), 0 calc(var(--orvain-border-width-sm) * 1px) calc(var(--orvain-border-width-md) * 1px) 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent); /* editorIconButton.shadow.borderActive */
+}
+:is(.variantBasic, .variantBorder):hover:not(:disabled):not(.disabled),
+:is(.variantBasic, .variantBorder).stateHover:not(:disabled):not(.disabled) {
+  --eii-box-bg: var(--orvain-color-overlay-light-x2); /* Hover — Neutrals/Overlays/Light x2 */
+}
+:is(.variantBasic, .variantBorder):active:not(:disabled):not(.disabled),
+:is(.variantBasic, .variantBorder).statePressed:not(:disabled):not(.disabled) {
+  --eii-box-bg: var(--orvain-color-overlay-soft); /* Pressed — Neutrals/Overlays/Soft */
+}
+:is(.variantBasic, .variantBorder):focus-visible:not(:disabled):not(.disabled),
+:is(.variantBasic, .variantBorder).stateFocused:not(:disabled):not(.disabled) {
+  --eii-root-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --eii-root-border-color: var(--orvain-button-skeuomorphic-focus-ring-neutral); /* neutral button ring */
+}
+
+/* ============================================================
+   Fancy states (tray root + raised key icon-box)
+   ============================================================ */
+.variantFancy.active:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-surface-subtle);          /* Active tray — Neutrals/Surface/Disabled */
+  --eii-box-bg: var(--orvain-color-surface-light);          /* Active key — Neutrals/Surface/Clear */
+  --eii-box-shadow: var(--orvain-shadow-soft); /* editorIconButton.shadow.fancyActive */
+}
+.variantFancy.active:not(.pill):not(:disabled):not(.disabled) {
+  --eii-box-radius: calc(var(--orvain-border-radius-md) * 1px);            /* Active key — --xs-8 (the other Fancy states use --xs 4) */
+}
+.variantFancy:hover:not(:disabled):not(.disabled),
+.variantFancy.stateHover:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-overlay-light-x2); /* Hover tray — Neutrals/Overlays/Light x2 */
+  --eii-root-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --eii-root-border-color: var(--orvain-color-border-default);             /* Neutrals/Border/Default */
+  --eii-box-bg: var(--orvain-color-surface-default);             /* Hover key — Neutrals/Surface/Default */
+}
+.variantFancy.pill:hover:not(:disabled):not(.disabled),
+.variantFancy.pill.stateHover:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-overlay-light); /* Hover tray (pill) — Overlays/Light */
+  --eii-root-border-width: 0;
+  --eii-root-border-color: transparent;
+  --eii-box-bg: var(--orvain-color-surface-light);             /* Hover key (pill) — Surface/Clear */
+}
+.variantFancy:focus-visible:not(:disabled):not(.disabled),
+.variantFancy.stateFocused:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-surface-light);             /* Focus tray — Neutrals/Surface/Clear */
+  --eii-root-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --eii-root-border-color: var(--orvain-button-skeuomorphic-focus-ring-neutral); /* neutral button ring */
+  --eii-box-bg: var(--orvain-color-surface-subtle);             /* Focus key — Neutrals/Surface/Disabled */
+}
+.variantFancy:active:not(:disabled):not(.disabled),
+.variantFancy.statePressed:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-overlay-soft); /* Pressed tray — Overlays/Soft */
+  --eii-root-border-width: calc(var(--orvain-border-width-sm) * 1px);
+  --eii-root-border-color: var(--orvain-color-border-subtle);             /* Neutrals/Border/Subtle */
+  --eii-box-bg:            transparent;
+}
+
+/* ============================================================
+   Disabled — flat surface, no interaction. The guards above stop
+   state styling from applying, so the variant base appearance shows
+   through; only the cursor changes.
+   ============================================================ */
+.root:disabled,
+.root.disabled {
+  cursor: not-allowed;
+}
+
+/* Tooltip gap: the tail tip (or the bubble edge) sits 4px from the button in every style
+   (TooltipTrigger's default); the toolbar's tail-less ink bubble sits 8px away. */
+.tooltip { --eii-tip-gap: calc(var(--orvain-global-spacing-1) * 1px); }
+
+/* ============================================================
+   Toolbar variant (code only): the rich editors' button. 36px square (sizes step down through
+   --editor-btn-h / -min / -pad), a muted glyph that inks on hover, a grey fill on hover, a darker
+   grey chip while pressed or while its menu is open, the neutral button ring on focus.
+   ============================================================ */
+.variantToolbar {
+  --eii-root-w:         auto;
+  --eii-root-minw:      var(--editor-btn-min, calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px));
+  --eii-root-h:         var(--editor-btn-h, calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px));
+  --eii-root-pad:       0 var(--editor-btn-pad, calc(var(--orvain-global-spacing-2) * 1px));
+  --eii-root-radius:    calc(var(--orvain-border-radius-md) * 1px);
+  --eii-box-radius:     0;
+  --eii-box-pad-inline: 0;
+  --eii-box-pad-block:  0;
+  /* The glyph and text take the button's own colour, so a block can set it with a class. */
+  --eii-icon: currentColor;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+/* Resting colour at zero specificity: a block's class (an ink panel, a pill) sets its own. */
+:where(.variantToolbar) {
+  color: var(--orvain-color-content-secondary);
+}
+/* The face is the button itself (a block's class can fill or pad it); the box only lays the content out. */
+.root.variantToolbar .iconBox {
+  flex: 1 1 auto;
+  overflow: visible;
+  justify-content: inherit;
+}
+.variantToolbar .label {
+  font: inherit;
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: inherit;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.variantToolbar:hover:not(:disabled):not(.disabled),
+.variantToolbar.stateHover:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-surface-subtle);
+  color: var(--orvain-color-content-primary);
+}
+.variantToolbar.active:not(:disabled):not(.disabled),
+.variantToolbar[aria-expanded='true']:not(:disabled):not(.disabled),
+.variantToolbar:active:not(:disabled):not(.disabled),
+.variantToolbar.statePressed:not(:disabled):not(.disabled) {
+  --eii-root-bg: var(--orvain-color-surface-muted-strong);
+  color: var(--orvain-color-content-primary);
+}
+.variantToolbar:focus-visible:not(:disabled):not(.disabled),
+.variantToolbar.stateFocused:not(:disabled):not(.disabled) {
+  box-shadow: var(--orvain-shadow-focus);
+}
+.variantToolbar:disabled,
+.variantToolbar.disabled {
+  color: var(--orvain-color-content-disabled);
+}
+
+/* An open menu (aria-expanded) inks the glyph like a pressed toggle, and hides the tooltip over it. */
+.root[aria-expanded='true'] {
+  --eii-icon: var(--orvain-color-content-primary);
+}
+.root[aria-expanded='true'] ~ .tooltip {
+  display: none;
+}
+
+/* ── Text button: a visible label after (or instead of) the glyph; the button grows to it. ── */
+.text {
+  --eii-root-w: auto;
+}
+.text .iconBox {
+  flex: 0 0 auto;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.label {
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-tight);
+  white-space: nowrap;
+}
+
+/* ── Tooltip side and keycap ── */
+.tipBottom .tooltip {
+  bottom: auto;
+  top: calc(100% + var(--eii-tip-gap));
+}
+.variantToolbar ~ .tooltip { --eii-tip-gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* The keycap after the name: a KbdKey size="2xs" (ink on the dark tooltips). */
+.tipKey {
+  margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* The toolbar's tooltip (a tail-less Tooltip) is the inverse surface (dark on light, light on
+   dark), no gradient, border or shadow. */
+.tooltip .tipInk.tipInk { /* doubled: outranks Tooltip's appearance blocks whatever the CSS order */
+  --tt-bg:             var(--orvain-color-surface-inverse);
+  --tt-surface-image:  none;
+  --tt-border:         transparent;
+  --tt-title:          var(--orvain-color-content-inverted);
+  --tt-shadow:         none;
+  --tt-radius:         calc(var(--orvain-border-radius-md) * 1px);
+  --tt-padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  --tt-padding-block:  calc(var(--orvain-global-spacing-1) * 1px);
+  --tt-font-weight:    var(--orvain-typography-font-weight-semi-bold);
+}
+
+/* onInk: a toolbar button on an ink panel (surface-inverse). Glyph and text take the inverse content tokens. */
+.variantToolbar.onInk {
+  --eii-icon: currentColor;
+}
+:where(.variantToolbar.onInk) {
+  color: color-mix(in srgb, var(--orvain-color-content-inverted) 78%, transparent);
+}
+.variantToolbar.onInk:hover:not(:disabled):not(.disabled),
+.variantToolbar.onInk.active:not(:disabled):not(.disabled),
+.variantToolbar.onInk[aria-expanded='true']:not(:disabled):not(.disabled),
+.variantToolbar.onInk:active:not(:disabled):not(.disabled) {
+  --eii-root-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 14%, transparent);
+  color: var(--orvain-color-content-inverted);
+}
+.variantToolbar.onInk:focus-visible:not(:disabled):not(.disabled) {
+  box-shadow: var(--orvain-shadow-focus-on-color);
+}
+.variantToolbar.onInk:disabled,
+.variantToolbar.onInk.disabled {
+  color: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+}

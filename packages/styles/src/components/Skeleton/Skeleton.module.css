@@ -1,0 +1,255 @@
+/* ============================================================
+   Skeleton — CSS Module
+   Sourced from Figma "Skeleton" (node 7034:13297).
+
+   Variant axes:
+     • intent: text | doubleText | avatar | card
+     • size (bar height / avatar Ø / gaps): optional `size` prop =
+       Figma's Size axis (lg / md / sm). When unset, it follows the
+       nearest container (`container-type: inline-size`): lg by default
+       (and when there is no container, so desktop pages look as
+       before), md under 1024px, sm under 768px.
+     • shape (code only): text | circle | rect — one bare placeholder
+       shape in place of the intent layout, sized by `width` /
+       `height` / `lines` / `radius` (inline custom properties
+       --skl-width / --skl-h / --skl-radius).
+
+   Fill + shimmer are shared: the fill is the token
+   --orvain-skeleton-color-fill (Neutrals/Surface/Subtle, follows dark
+   mode) and the motion is the `sweep` class of internal/Shimmer.module.css.
+   Other placeholders (Image) reuse both. A block may set
+   --orvain-skeleton-color-fill on a wrapper to tint its skeletons.
+
+   CSS architecture:
+     - All intents share the same fill (`--skl-fill`) and bar
+       border-radius (`--skl-bar-radius`). Sizes only re-map a
+       handful of geometry custom properties.
+     - Default custom-property values live on `.root` (0-1-0);
+       intent selectors are plain `.intent-X` (also 0-1-0) so source
+       order alone decides the winner — NO `:where()` here, or the
+       defaults would beat the overrides (custom-property "cascade
+       trap").
+     - The "trailing bar" wrapper carries an intent-specific
+       padding-right so the second bar is shorter than the first
+       (matches Figma's xxxl/xxl spacing tokens).
+   ============================================================ */
+
+.root {
+  --skl-width:           256px;       /* skeleton.geometry.width */
+  --skl-fill: var(--orvain-skeleton-color-fill);     /* skeleton.color.fill — Neutrals/Surface/Subtle */
+  --skl-bar-radius:      calc(var(--orvain-border-radius-md) * 1px);         /* skeleton.geometry.barRadius — radius/rounded-md */
+  --skl-circle-radius:   calc(var(--orvain-border-radius-full) * 1px);      /* skeleton.geometry.circleRadius — radius/rounded-full */
+
+  /* Base = "lg" (desktop). Steps down with the container queries
+     below when no `size` is given. */
+  --skl-bar-h:           16px;        /* skeleton.geometry.barHeight.lg */
+  --skl-circle:          48px;        /* skeleton.geometry.avatarSize.lg */
+  --skl-bars-gap:        calc(var(--orvain-global-spacing-2) * 1px);         /* skeleton.geometry.barsGap.lg */
+  --skl-row-gap:         calc(var(--orvain-global-spacing-2) * 1px);         /* skeleton.geometry.rowGap (constant) */
+  --skl-outer-gap:       calc(var(--orvain-global-spacing-2) * 1px);         /* doubleText / avatar default; card overrides */
+  /* Set inline by the width / height / radius props; `initial` makes the
+     var() fallbacks below apply when a prop is not given. */
+  --skl-h:               initial;
+  --skl-radius:          initial;
+
+  position: relative;
+  width: var(--skl-width);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--skl-outer-gap);
+  box-sizing: border-box;
+}
+
+/* ── Size — container-driven when `size` is unset ────────────
+   lg (base) → md (container <1024) → sm (container <768), Figma
+   breakpoints. Queries the nearest `container-type: inline-size`
+   ancestor; with none, the base (lg) stays. */
+@container (max-width: 1023px) /* breakpoint.tablet.max */ {
+  .root {
+    --skl-bar-h:    12px;             /* skeleton.geometry.barHeight.md */
+    --skl-circle:   40px;             /* skeleton.geometry.avatarSize.md */
+    --skl-bars-gap: calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.barsGap.md */
+  }
+}
+@container (max-width: 767px) /* breakpoint.mobile.max */ {
+  .root {
+    --skl-bar-h:    8px;              /* skeleton.geometry.barHeight.sm */
+    --skl-circle:   24px;             /* skeleton.geometry.avatarSize.sm */
+    --skl-bars-gap: calc(var(--orvain-global-spacing-1) * 1px);              /* skeleton.geometry.barsGap.sm */
+  }
+}
+
+/* ── Size (explicit `size` prop) — Figma Size axis ───────────
+   After the container queries, same specificity (0-1-0) → an explicit
+   size wins at every container width. */
+.size-lg {
+  --skl-bar-h:    16px;               /* skeleton.geometry.barHeight.lg */
+  --skl-circle:   48px;               /* skeleton.geometry.avatarSize.lg */
+  --skl-bars-gap: calc(var(--orvain-global-spacing-2) * 1px);                /* skeleton.geometry.barsGap.lg */
+}
+.size-md {
+  --skl-bar-h:    12px;               /* skeleton.geometry.barHeight.md */
+  --skl-circle:   40px;               /* skeleton.geometry.avatarSize.md */
+  --skl-bars-gap: calc(var(--orvain-global-spacing-2) * 1px);                /* skeleton.geometry.barsGap.md */
+}
+.size-sm {
+  --skl-bar-h:    8px;                /* skeleton.geometry.barHeight.sm */
+  --skl-circle:   24px;               /* skeleton.geometry.avatarSize.sm */
+  --skl-bars-gap: calc(var(--orvain-global-spacing-1) * 1px);                /* skeleton.geometry.barsGap.sm */
+}
+
+/* ── Intent axis — layout. ─────────────────────────────────── */
+
+/* Text: one bar, or `lines` stacked bars (bars-gap apart). */
+.intent-text {
+  gap: var(--skl-bars-gap);
+}
+
+/* Double Text: two stacked bars; outer gap = bars-gap. */
+.intent-doubleText {
+  --skl-outer-gap: var(--skl-bars-gap);
+}
+
+/* Avatar: row layout. Circle + text col centred vertically. */
+.intent-avatar {
+  flex-direction: row;
+  align-items: center;
+  --skl-outer-gap: var(--skl-row-gap);
+}
+/* Avatar fixed total height per size (matches the circle Ø),
+   container-driven (lg → md → sm). */
+.intent-avatar { height: 48px; } /* skeleton.geometry.avatarSize.lg */
+@container (max-width: 1023px) /* breakpoint.tablet.max */ { .intent-avatar { height: 40px; } } /* skeleton.geometry.avatarSize.md */
+@container (max-width: 767px) /* breakpoint.mobile.max */ { .intent-avatar { height: 24px; } } /* skeleton.geometry.avatarSize.sm */
+/* Explicit size: compound (0-2-0) beats the container rules above. */
+.intent-avatar.size-lg { height: 48px; } /* skeleton.geometry.avatarSize.lg */
+.intent-avatar.size-md { height: 40px; } /* skeleton.geometry.avatarSize.md */
+.intent-avatar.size-sm { height: 24px; } /* skeleton.geometry.avatarSize.sm */
+
+/* Card: column with fixed total height; image area is flex-1.
+   Container-driven (lg → md → sm). */
+.intent-card {
+  --skl-outer-gap: calc(var(--orvain-global-spacing-3) * 1px);               /* skeleton.geometry.cardOuterGap.lg */
+  height: 177px;                       /* skeleton.geometry.cardHeight.lg */
+}
+@container (max-width: 1023px) /* breakpoint.tablet.max */ {
+  .intent-card {
+    --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.cardOuterGap.md */
+    height: 131px;                     /* skeleton.geometry.cardHeight.md */
+  }
+}
+@container (max-width: 767px) /* breakpoint.mobile.max */ {
+  .intent-card {
+    --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.cardOuterGap.sm */
+    height: 100px;                     /* skeleton.geometry.cardHeight.sm */
+  }
+}
+/* Explicit size: compound (0-2-0) beats the container rules above. */
+.intent-card.size-lg { --skl-outer-gap: calc(var(--orvain-global-spacing-3) * 1px); height: 177px; } /* skeleton.geometry.cardOuterGap.lg / cardHeight.lg */
+.intent-card.size-md { --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);  height: 131px; } /* skeleton.geometry.cardOuterGap.md / cardHeight.md */
+.intent-card.size-sm { --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);  height: 100px; } /* skeleton.geometry.cardOuterGap.sm / cardHeight.sm */
+
+/* ── Inner elements ────────────────────────────────────────── */
+
+.bar {
+  width: 100%;
+  height: var(--skl-h, var(--skl-bar-h));
+  flex-shrink: 0;
+  background-color: var(--skl-fill);
+  border-radius: var(--skl-radius, var(--skl-bar-radius));
+}
+
+/* The last of several `lines` is shorter, like the end of a paragraph. */
+.lastLine {
+  width: 60%;
+}
+
+.circle {
+  width: var(--skl-circle);
+  height: var(--skl-circle);
+  flex-shrink: 0;
+  background-color: var(--skl-fill);
+  border-radius: var(--skl-radius, var(--skl-circle-radius));
+}
+
+/* Image-area block in intent=card — fills remaining vertical space. */
+.block {
+  width: 100%;
+  flex: 1 0 0;
+  min-height: 0;
+  background-color: var(--skl-fill);
+  border-radius: var(--skl-radius, var(--skl-bar-radius));
+}
+
+/* Text column inside avatar / card variants. */
+.textCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--skl-bars-gap);
+  width: 100%;
+}
+.intent-avatar .textCol {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.intent-card .textCol {
+  flex-shrink: 0;
+}
+
+/* Trailing-bar wrapper — applies an intent-specific right padding so
+   the wrapped bar (still w-full) renders shorter than the first bar.
+   `box-sizing: border-box` is critical: with the default content-box,
+   the padding-right would push the wrapper wider than the row instead
+   of shrinking the bar inside it. */
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.intent-doubleText .bottom { padding-inline-end: calc(var(--orvain-global-spacing-16) * 1px); } /* skeleton.geometry.secondBarPaddingRight.doubleText — xxxl */
+.intent-avatar .bottom     { padding-inline-end: calc(var(--orvain-global-spacing-12) * 1px); } /* skeleton.geometry.secondBarPaddingRight.avatar — xxl */
+.intent-card .bottom       { padding-inline-end: calc(var(--orvain-global-spacing-16) * 1px); } /* skeleton.geometry.secondBarPaddingRight.card — xxxl */
+
+/* ── Shape option (code only) — one bare placeholder ──────────
+   text: `lines` bars, full width by default. rect: the root is the
+   fill (100% × height). circle: the root is a disc, Ø = width (default
+   the size's avatar Ø). Declared after .root, same specificity, so these
+   defaults win and the inline width / height / radius props win over them. */
+.shape-text,
+.shape-rect {
+  --skl-width: 100%;
+}
+.shape-text {
+  gap: var(--skl-bars-gap);
+}
+.shape-rect,
+.shape-circle {
+  overflow: hidden;
+  background-color: var(--skl-fill);
+}
+.shape-rect {
+  height: var(--skl-h, 100%);
+  border-radius: var(--skl-radius, var(--skl-bar-radius));
+}
+.shape-circle {
+  --skl-width: var(--skl-circle);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: var(--skl-radius, var(--skl-circle-radius));
+}
+
+/* ── Loading shimmer — a soft light band sweeps across each shape, then rests
+   before the next pass (the `sweep` class of the shared internal
+   Shimmer.module.css, also used by AiShimmerText). The shapes clip it. ── */
+.bar,
+.circle,
+.block {
+  position: relative;
+  overflow: hidden;
+}

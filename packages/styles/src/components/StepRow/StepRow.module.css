@@ -1,0 +1,208 @@
+/* StepRow — one step an agent took (code only): its app tile with a StatusIcon
+   outline on a BranchRail, the label (present tense while it works, past tense
+   once done), what it touched underneath, and its time on the right. A slot
+   below opens in place (an ApprovalPanel, a failure, the step's details).
+   Grid: tile 30 · gap 13 · text · time; padding 10 10 10 8; radius 14. */
+
+.root {
+  --sr-text: var(--orvain-color-content-primary);
+  --sr-text-2: var(--orvain-color-content-secondary);
+  --sr-muted: var(--orvain-color-content-muted);
+  position: relative;
+  display: grid;
+  /* the end column takes what it needs, up to just over half the row */
+  grid-template-columns: 30px minmax(0, 1fr) fit-content(55%);
+  column-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  align-items: start;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  list-style: none;
+  color: var(--sr-text);
+  font-family: var(--orvain-typography-font-family-primary);
+  transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.root[data-lit],
+.root[data-clickable]:hover:not([data-open]) { background: var(--orvain-color-surface-subtle); }
+.root[data-open] {
+  background: var(--orvain-color-surface-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted);
+}
+
+.node {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  width: 30px;
+  height: 30px;
+  margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+  line-height: 0;
+}
+.root:is([data-status='pending'], [data-status='paused']) .node :global(svg) { transition: filter var(--orvain-motion-duration-slower), opacity var(--orvain-motion-duration-slower); }
+.root[data-status='pending']:not([data-kind='note']) .node > * > *:not(svg),
+.root[data-status='paused']:not([data-kind='note']) .node > * > *:not(svg) { filter: grayscale(1); opacity: 0.5; }
+
+.main {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.main { cursor: pointer; }
+.main:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: var(--orvain-focus-gap-width); }
+
+.title {
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  letter-spacing: -0.15px;
+  line-height: var(--orvain-typography-line-height-ratio140);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.root:is([data-status='done'], [data-status='skipped']) .title { font-weight: var(--orvain-typography-font-weight-medium); color: var(--sr-text-2); }
+.typing::after {
+  content: '';
+  display: inline-block;
+  width: calc(var(--orvain-border-width-md) * 1px);
+  height: 14px;
+  margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px);
+  vertical-align: -2px;
+  background: var(--orvain-agent-accent-default);
+}
+.meta {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  color: var(--sr-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.root[data-status='waiting'] .meta { color: var(--orvain-color-warning-content-on-tint); }
+.root[data-status='failed'] .meta { color: var(--orvain-color-error-content-on-tint); }
+
+.end {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-width: 0;
+  min-height: 20px;
+}
+.endSlot { display: grid; justify-items: end; align-items: center; min-width: 34px; }
+.endSlot > * { grid-area: 1 / 1; min-width: 0; max-width: 100%; transition: opacity var(--orvain-motion-duration-base); }
+.action { opacity: 0; pointer-events: none; }
+.root:is(:hover, :focus-within):not([data-open]) .action { opacity: 1; pointer-events: auto; }
+.root:is(:hover, :focus-within):not([data-open]):has(.action) .time { opacity: 0; }
+@media (hover: none) {
+  .root:not([data-open]) .action { opacity: 1; pointer-events: auto; }
+  .root:not([data-open]):has(.action) .time { opacity: 0; }
+}
+.time {
+  font-family: var(--orvain-typography-font-family-mono);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-relaxed);
+  color: var(--sr-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.root[data-status='running'] .time { color: var(--sr-text); }
+.root[data-status='waiting'] .time { color: var(--orvain-color-warning-content-on-tint); }
+
+/* compact: one line, centred (a checkpoint) */
+.root[data-density='compact'] { align-items: center; padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px); }
+.root[data-density='compact'] .node { margin-top: 0; }
+.root[data-density='compact'] .title { line-height: var(--orvain-typography-line-height-relaxed); }
+/* the checkpoint you are on: a ring concentric with the tile */
+.root[data-current] .node { border-radius: calc(var(--orvain-border-radius-md) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-default), 0 0 0 3.5px var(--sr-text); }
+/* after a rewind point: the steps that would be folded away */
+.root[data-dimmed] :is(.node, .main, .end) { opacity: 0.4; transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+
+/* the slot opens in place: height first, then the content settles */
+.extra {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.root[data-open] .extra { grid-template-rows: 1fr; }
+.extraInner { min-height: 0; overflow: hidden; padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px); margin: 0 calc(var(--orvain-global-spacing-1) * -1px); }
+.panel {
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.root[data-open] .panel { opacity: 1; transform: none; transition-delay: 0.08s; }
+.root:not([data-open]) .panel { visibility: hidden; transition: opacity var(--orvain-motion-duration-slow), transform var(--orvain-motion-duration-slower), visibility 0s 0.45s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root, .extra, .panel { transition: none; }
+}
+
+/* tileSize="sm": a 24px tile, a compact trail */
+.root[data-tile='sm'] { grid-template-columns: 24px minmax(0, 1fr) fit-content(55%); column-gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.root[data-tile='sm'] .node { width: 24px; height: 24px; }
+.root[data-tile='sm'] .title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.root[data-tile='sm'] .meta { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); }
+.root[data-tile='sm'] .time { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+
+/* size="sm": a sub-step on the branch of the step at work; the StatusIcon is
+   the node, one 13px line, its receipt on the right */
+.root[data-size='sm'] { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: calc(var(--orvain-global-spacing-2-5) * 1px); align-items: center; min-height: 28px; padding: calc(var(--orvain-global-spacing-0-5) * 1px) 0; border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.root[data-size='sm'] .node { width: 16px; height: 16px; margin-top: 0; }
+.root[data-size='sm'] .title { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-normal); color: var(--sr-text-2); }
+.root[data-size='sm']:is([data-status='running'], [data-status='waiting']) .title { font-weight: var(--orvain-typography-font-weight-medium); color: var(--sr-text); }
+.root[data-size='sm'][data-status='pending'] .title { color: var(--sr-muted); }
+.root[data-size='sm'][data-status='failed'] .title { color: var(--orvain-color-error-content-on-tint); }
+.root[data-size='sm'] .meta { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); }
+.root[data-size='sm'] .time { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); }
+.root[data-size='sm'] .end { min-height: 18px; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* kind="note": a person's note on the rail. Their Avatar is the node; the
+   words sit in the soft chat bubble (dashed while it waits); the status line
+   under it. */
+.root[data-kind='note'] { align-items: start; }
+.root[data-kind='note'] .node { border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.root[data-kind='note'] .main { align-items: flex-start; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.root[data-kind='note'] .title {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: calc(var(--orvain-global-spacing-1) * -1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) transparent;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
+  color: var(--sr-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: background-color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.root[data-kind='note'][data-status='pending'] .title {
+  background: transparent;
+  box-shadow: none;
+  outline: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-color-content-disabled);
+  outline-offset: -1px;
+}
+.root[data-kind='note'] .meta { width: 100%; white-space: normal; }
+.root[data-kind='note'][data-open] { background: none; box-shadow: none; }
+.root[data-kind='note'] .panel { padding-top: calc(var(--orvain-global-spacing-1-5) * 1px); }

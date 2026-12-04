@@ -1,0 +1,126 @@
+/* ============================================================
+   TourSpotlightParts: the page, the tour layer and the three cards shared by the
+   Tour Spotlight blocks (refined image card, glide carousel, hands-on).
+   Sits on the CheckboxParts root for the shared --cb-* aliases (colour, ring, panel
+   lift). The layer is the shared Spotlight, a cut-out that takes the target's own
+   shape (the dim and a 5px blur around it, no halo), and the card the shared
+   TourCard, the approved popover (r16, hairline, quiet lift; in dark, hairline and
+   top highlight) with its tail computed from the target's centre; the block sets
+   their --spotlight-* and --tour-card-* hooks on .root. Hover only tints; the ring is neutral on neutral buttons and blue
+   on moving parts. Nested radius = outer - inset.
+   ============================================================ */
+
+.root {
+  --ts-line: var(--cb-line);
+  --ts-seg-off: var(--orvain-color-overlay-medium);
+  --ts-pop: var(--cb-surface);
+  --ts-pop-sh: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ts-line), inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 90%, transparent), var(--orvain-shadow-lift-raised);
+  --ts-dim: var(--orvain-color-overlay-heavy); /* color-mix(in srgb, var(--orvain-color-elevation-shadow) 40%, transparent), the modal overlay */
+  --ts-cream: color-mix(in srgb, var(--orvain-color-warning-surface-base) 14%, var(--orvain-color-surface-light));
+  --ts-blue: var(--cb-acc-wash);
+  --ts-blue-ink: var(--cb-acc-ink);
+  --ts-green: var(--cb-ok-wash);
+  --ts-green-ink: var(--cb-ok-ink);
+  --ts-ease: var(--cb-ease);
+  --ts-spring: var(--cb-spring);
+  --spotlight-z: var(--orvain-z-index-overlay);
+  --spotlight-dim: var(--ts-dim);
+  --spotlight-ease: var(--ts-ease);
+  --spotlight-pulse: var(--orvain-color-surface-light);
+  --tour-card-bg: var(--ts-pop);
+  --tour-card-ink: var(--cb-ink);
+  --tour-card-muted: var(--cb-muted);
+  --tour-card-line: var(--ts-line);
+  --tour-card-shadow: var(--ts-pop-sh);
+  --tour-card-highlight: inset 0 1px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 90%, transparent);
+  --tour-card-track: var(--ts-seg-off);
+  --tour-card-ease: var(--ts-ease);
+  --tour-card-spring: var(--ts-spring);
+  --tour-card-task: var(--cb-wash2);
+  --tour-card-ok: var(--cb-ok);
+  --tour-card-ok-wash: var(--cb-ok-wash);
+  --tour-card-ok-ink: var(--cb-ok-ink);
+  --tour-card-on-ok: var(--cb-on-acc);
+}
+.mock { container-type: inline-size; width: 100%; max-width: 680px; min-width: 0; }
+
+/* ─── the page the tour walks over ─── */
+.app { container: tsapp / inline-size; position: relative; overflow: hidden; border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); background: var(--cb-surface); box-shadow: var(--cb-sh); color: var(--cb-ink); }
+.app :focus-visible { outline: none; }
+.app button:not([data-size]):focus-visible, .app [tabindex]:focus-visible, .app a:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: var(--orvain-focus-gap-width); }
+.app button { -webkit-tap-highlight-color: transparent; }
+.i { width: 16px; height: 16px; }
+.bar { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); }
+.bm { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--cb-acc); color: var(--cb-on-acc); }
+.bm svg { width: 16px; height: 16px; }
+.crumbs { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); flex: 1 1 0; min-width: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.crumbs > span { color: var(--cb-muted); white-space: nowrap; }
+.crumbs > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--orvain-typography-font-weight-bold); }
+.wn { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.wnDot { width: 7px; height: 7px; border-radius: 50%; background: var(--cb-acc); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) 0; }
+.sp { flex: 1 1 0; }
+.gbtn { flex-shrink: 0; }
+.pbtn { width: 100%; }
+@container tsapp (max-width: 460px) { .gbtn .lb { display: none; } .crumbs > span { display: none; } }
+.pv { display: flex; justify-content: center; align-items: flex-start; min-height: 420px; margin: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--cb-fill); }
+.pvf { display: flex; justify-content: center; width: 100%; max-width: 100%; transition: width var(--orvain-motion-duration-slower) var(--ts-ease); }
+.pvfTablet { width: 74%; }
+.pvfPhone { width: 48%; min-width: 220px; }
+.price { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); width: 100%; max-width: 300px; min-width: 0; padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--cb-surface); }
+.ovl { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio120); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: 0.8px; text-transform: uppercase; color: var(--cb-muted); }
+.amt { font-size: calc(var(--orvain-typography-font-size-3xl) * 1px); line-height: var(--orvain-typography-line-height-none); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: -1px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.amt small { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); letter-spacing: 0; color: var(--cb-muted); }
+.feats { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); margin: 0; padding: 0; list-style: none; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-ink2); }
+.feats li { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.feats svg { width: 16px; height: 16px; margin-top: calc(var(--orvain-global-spacing-px) * 1px); color: var(--cb-ok); }
+
+/* ─── the tour layer: the shared Spotlight and TourCard; under the target the tail takes the picture's tint ─── */
+.card[data-side='bottom'][data-tone='photo'] { --tour-card-tail: var(--ts-cream); }
+.card[data-side='bottom'][data-tone='blue'] { --tour-card-tail: var(--ts-blue); }
+.card[data-side='bottom'][data-tone='green'] { --tour-card-tail: var(--ts-green); }
+
+/* ─── refined card ─── */
+/* "2 of 3" keeps the line height it inherits (the shared label sets 17px). */
+.prog > :last-child { line-height: inherit; }
+.card .rcSpot { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.hero { position: relative; height: 168px; overflow: hidden; background: var(--ts-cream); }
+.heroSm { height: 116px; }
+.hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 64%; }
+.lm { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-tag) * 1px); color: var(--cb-ink); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); text-decoration: none; }
+.lm svg { width: 15px; height: 15px; }
+.lm:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ─── drawn pictures: the devices and a code snippet on a category tint ─── */
+.dh { position: absolute; inset: 0; display: grid; place-items: center; }
+.dhDev { background: var(--ts-blue); color: var(--ts-blue-ink); }
+.devs { display: flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.dev { display: grid; place-items: center; border: calc(var(--orvain-border-width-md) * 1px) solid currentColor; border-radius: calc(var(--orvain-border-radius-md) * 1px); opacity: 0.45; }
+.devOn { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+.d1 { width: 120px; height: 78px; } .d2 { width: 62px; height: 84px; } .d3 { width: 38px; height: 70px; border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.dev i { display: block; width: 50%; height: 4px; border-radius: calc(var(--orvain-border-radius-md) * 1px); background: currentColor; opacity: 0.5; }
+.dhCode { background: var(--ts-green); color: var(--ts-green-ink); }
+.snip { position: relative; width: min(250px, 80%); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--cb-surface); color: var(--cb-ink2); font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-relaxed) ui-monospace, SFMono-Regular, Menlo, monospace; }
+.snip em { font-style: normal; color: var(--ts-green-ink); }
+.cp { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); height: 22px; padding: 0 calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--cb-ok-wash); color: var(--cb-ok-ink); font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary); }
+.cp svg { width: 12px; height: 12px; }
+
+/* ─── glide card ─── */
+.media { position: relative; height: 150px; margin: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) 0; overflow: hidden; border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.strip { position: absolute; inset: 0; display: flex; transition: transform var(--orvain-motion-duration-slowest) var(--ts-ease); }
+.strip > div { position: relative; flex: 0 0 100%; height: 100%; }
+.strip img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 64%; }
+
+/* ─── hands-on card, dock and checklist ─── */
+.dock { position: absolute; z-index: var(--orvain-z-index-raised); right: 12px; bottom: 12px; }
+/* the checklist menu (TourParts): this family's layer, fill and shadow */
+.clist { z-index: var(--orvain-z-index-popover); background: var(--ts-pop); box-shadow: var(--ts-pop-sh); }
+.miSq { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--cb-btn); color: var(--cb-btn-ink); }
+.miSq svg { width: 15px; height: 15px; }
+@container tsapp (max-width: 460px) { .dock { padding: 0 calc(var(--orvain-global-spacing-3) * 1px) 0 calc(var(--orvain-global-spacing-2) * 1px); } }
+
+/* the hover tip and the checklist divider live in TourParts (shared by the three tour families) */
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

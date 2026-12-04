@@ -1,0 +1,477 @@
+/* ============================================================
+   TextAreaBlocks: the Text areas page blocks of orvain.dev.
+   Tagging composer (Refined, audience, thread), Prompt field (Refined,
+   ink, context) and Tabbed editor (Refined, template), React and Vue.
+
+   One stylesheet for one internal kit. The shell, strip, white box
+   (r20, hairline that darkens on focus), pill tools, ink send, tile
+   family and cards are the AI chat composer's; nested radius = outer
+   minus inset everywhere (box r20 -> controls r12, tile r14 -> thumb r6).
+   Hover never adds a shadow. Focus: the box takes a darker hairline;
+   pills, buttons, rows and tabs take the neutral ring.
+   ============================================================ */
+
+.root {
+  --ta-surf: var(--orvain-color-surface-light);
+  --ta-shell: var(--orvain-color-surface-softer);
+  --ta-tray: var(--orvain-color-surface-muted);
+  --ta-bd: var(--orvain-color-border-muted);
+  --ta-bds: var(--orvain-color-border-subtle);
+  --ta-faint: var(--orvain-color-border-soft);
+  --ta-sub: var(--orvain-color-surface-subtle);
+  --ta-chip: var(--orvain-color-surface-softer);
+  --ta-ink: var(--orvain-color-content-primary);
+  --ta-ink2: var(--orvain-color-content-secondary);
+  --ta-mut: var(--orvain-color-content-muted-on-fill);
+  --ta-ring: var(--orvain-shadow-focus);
+  --ta-inv: var(--orvain-color-surface-dark);
+  --ta-inv2: color-mix(in srgb, var(--orvain-color-surface-inverse) 78%, var(--orvain-color-content-inverted));
+  --ta-invink: var(--orvain-color-content-inverted);
+  --ta-invmut: color-mix(in srgb, var(--orvain-color-content-inverted) 62%, var(--ta-inv));
+  --ta-invline: color-mix(in srgb, var(--orvain-color-content-inverted) 16%, transparent);
+  --ta-tint: var(--orvain-color-surface-softer);
+  --ta-tint2: var(--orvain-color-surface-softer);
+  --ta-tintl: var(--orvain-color-surface-softer);
+  --ta-mn: var(--orvain-color-brand-surface-tint);
+  --ta-mn-ink: var(--orvain-color-brand-content-on-tint);
+  --ta-ok: var(--orvain-color-success-content-default);
+  --ta-warn: var(--orvain-color-warning-content-default);
+  --ta-err: var(--orvain-color-error-content-default);
+  --ta-pop: var(--orvain-shadow-lift-raised);
+  --ta-rest: var(--orvain-shadow-lift);
+  --ta-ease: var(--orvain-motion-ui-easing);
+  --ta-spring: var(--orvain-motion-easing-standard);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  container-type: inline-size;
+  container-name: ta;
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--ta-ink);
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+.root :where(button) { font-family: inherit; }
+.overline { margin: 0; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--orvain-typography-font-family-primary); color: var(--ta-mut); } 
+
+@keyframes ta-in { from { opacity: 0; transform: scale(0.8); } }
+@keyframes ta-breathe { 0%, 100% { transform: scale(0.82); opacity: 0.55; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes ta-rise { from { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-2) * 1px)); } }
+@keyframes ta-fade { from { opacity: 0; } }
+@keyframes ta-land { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } }
+@keyframes ta-pop-in { from { opacity: 0; transform: scale(0.98) translateY(calc(var(--orvain-global-spacing-0-5) * -1px)); } }
+@keyframes ta-pop-out { to { opacity: 0; transform: scale(0.98) translateY(calc(var(--orvain-global-spacing-0-5) * -1px)); } }
+
+/* ── focus ──────────────────────────────────────────────── */
+.pill:focus-visible,
+.ib0:focus-visible,
+.gopill:focus-visible,
+.stk:focus-visible,
+.tile:focus-visible,
+.bw:focus-visible > .bub {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus);
+}
+.recBtn:focus-visible, .recWave:focus-visible, .ti:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus-on-color); }
+
+/* ── faces: always circles ─────────────────────────────── */
+/* A face is the soft Avatar (Face): its dot is cut out of the field, and the 20px
+   face keeps a small dot (Avatar draws none at 20). */
+.face { --avatar-cutout: var(--ta-surf); --avatar-presence-online: var(--ta-ok); }
+.face[data-size='20'] { --avatar-presence-display: block; --avatar-presence-size: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.land { animation: ta-land var(--orvain-motion-duration-slower) var(--ta-spring); }
+
+/* ── field: BareTextArea (its backdrop tints the tagged people and commands); the mirror measures the caret ─ */
+.taw { position: relative; min-width: 0; color: var(--ta-ink); --bta-placeholder: var(--ta-mut); --bta-lh: calc(var(--orvain-typography-font-size-md) * var(--orvain-typography-line-height-normal) * 1px); }
+.taw, .mirror {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-md) * 1px)/var(--orvain-typography-line-height-normal) var(--orvain-typography-font-family-primary);
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
+}
+.taw textarea { scrollbar-width: thin; scrollbar-color: var(--orvain-scrollbar-color-thumb) var(--orvain-scrollbar-color-track); }
+.taw textarea::selection { background: var(--ta-tintl); }
+.mirror { position: absolute; visibility: hidden; top: 0; left: 0; margin: 0; padding: 0; border: 0; pointer-events: none; }
+/* the counter is the base Field Hint Text (counter option); the pill composer only pads it */
+.pillCtr { padding: 0 calc(var(--orvain-global-spacing-1) * 1px); }
+/* rolling numbers in these blocks: RollText (chars look), a shorter, softer rise */
+
+/* rolling numbers (the contact form blocks reuse it) */
+.rollText { --orvain-roll-text-rise: 70%; --orvain-roll-text-fade: 0; --orvain-roll-text-duration: var(--orvain-motion-duration-slow); --orvain-roll-text-easing: var(--ta-ease); }
+
+/* ── shell, strip, box ─────────────────────────────────── */
+.lay { position: relative; background: var(--ta-shell); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+.strip { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px); min-height: var(--orvain-text-area-blocks-control-md); padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); min-width: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-snug); font-weight: var(--orvain-typography-font-weight-medium); color: var(--ta-mut); }
+.strip > :where(svg) { color: var(--ta-ink2); }
+.strip :where(b) { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--ta-ink2); }
+.stripText { flex: 1 1 calc(var(--orvain-global-spacing-20) * 2px); min-width: 0; overflow-wrap: anywhere; }
+.stripEnd { margin-inline-start: auto; display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); flex-shrink: 0; }
+.metaC { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--orvain-typography-font-family-primary); color: var(--ta-mut); white-space: nowrap; font-variant-numeric: tabular-nums; } /* overline */
+.metaC b { color: var(--ta-ink2); }
+.metaReady { color: var(--ta-ink); }
+.box { position: relative; margin: 0 calc(var(--orvain-border-width-sm) * -1px) calc(var(--orvain-border-width-sm) * -1px); background: var(--ta-surf); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bds); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); box-shadow: var(--orvain-shadow-hairline); transition: border-color var(--orvain-motion-duration-fast); }
+.dropping { border-style: dashed; border-color: var(--ta-ink); }
+.boxSolo { margin: 0; }
+.field { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-1) * 1px); }
+.atts:not(:empty) + .field { padding-top: calc(var(--orvain-global-spacing-4) * 1px); }
+.tools { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+.tools[hidden] { display: none; }
+.end { margin-inline-start: auto; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.anch { position: relative; display: inline-flex; min-width: 0; }
+
+/* ── pills and buttons ─────────────────────────────────── */
+.pill[type] {
+  display: inline-flex; align-items: center; padding: 0 calc(var(--orvain-global-spacing-3) * 1px); cursor: pointer;
+  --editor-btn-h: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-min: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-pad: calc(var(--orvain-global-spacing-3) * 1px);
+  height: calc(var(--orvain-global-spacing-8) * 1px); gap: calc(var(--orvain-global-spacing-1-5) * 1px); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bds); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--ta-surf);
+  color: var(--ta-ink); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); white-space: nowrap; flex-shrink: 0;
+}
+.pill[type]:hover { background: var(--orvain-color-surface-softer); color: var(--ta-ink); }
+.pill[aria-pressed='true'] { border-color: var(--ta-tintl); background: var(--ta-tint); color: var(--ta-ink); }
+.pill[aria-pressed='true']:hover { background: var(--ta-tint2); }
+.pill[aria-expanded='true'] { background: var(--orvain-color-surface-softer); color: var(--ta-ink); }
+.pillRound[type] { --editor-btn-pad: 0; width: calc(var(--orvain-global-spacing-8) * 1px); padding: 0; justify-content: center; }
+.pillLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: var(--orvain-text-area-blocks-layout-pill-label); }
+.chev { color: var(--ta-mut); margin: 0 calc(var(--orvain-global-spacing-1) * -1px) 0 calc(var(--orvain-global-spacing-0-5) * -1px); transition: transform var(--orvain-motion-duration-base) var(--ta-ease); }
+.pill[aria-expanded='true'] .chev, .ti[aria-expanded='true'] .chev { transform: rotate(180deg); }
+.pillModel[type] { padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); }
+.ib0[type] { --editor-btn-h: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-min: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-pad: 0; width: calc(var(--orvain-global-spacing-8) * 1px); height: calc(var(--orvain-global-spacing-8) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); padding: 0; background: none; color: var(--ta-ink2); }
+.ib0[type]:hover, .ib0[aria-expanded='true'] { background: var(--ta-chip); color: var(--ta-ink); }
+.ib0[aria-pressed='true'] { background: var(--ta-chip); color: var(--ta-ink); }
+.vsep { width: calc(var(--orvain-border-width-sm) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); background: var(--ta-bds); margin: 0 calc(var(--orvain-global-spacing-1) * 1px); flex-shrink: 0; }
+.gopill[type] {
+  --editor-btn-h: var(--orvain-text-area-blocks-control-md); --editor-btn-pad: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: var(--orvain-text-area-blocks-control-md); gap: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--ta-inv); color: var(--ta-invink); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); letter-spacing: normal; white-space: nowrap; flex-shrink: 0;
+  box-shadow: inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--ta-invink) 12%, transparent);
+}
+.gopill[type]:hover { background: var(--ta-inv2); color: var(--ta-invink); }
+.gopill[type]:disabled { background: var(--orvain-color-surface-disabled); color: var(--orvain-color-content-disabled); }
+.okk { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); color: var(--ta-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.okk :where(svg) { color: var(--ta-ok); }
+
+/* the labelled web pill folds to its icon in a narrow block */
+@container ta (max-width: 600px) {
+  .pillWeb .pillLabel { display: none; }
+  .pillWeb[type] { width: calc(var(--orvain-global-spacing-8) * 1px); padding: 0; justify-content: center; }
+}
+
+
+/* ── chips (the prompt-chip language: white, hairline, round x) ── */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; padding: 0 0 calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-16) * 1px); }
+.chip { max-width: 100%; min-width: 0; animation: ta-in var(--orvain-motion-duration-slow) var(--ta-spring) both; }
+.chipMark { box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--ta-ink); }
+
+/* ── the tile family: image, file, link, voice ──────────── */
+.atts { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.atts:empty { display: none; }
+.box .atts { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) 0; }
+.airAtts { padding: 0 0 calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-16) * 1px); }
+.tile { position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); box-sizing: border-box; height: var(--orvain-text-area-blocks-control-lg); width: var(--orvain-text-area-blocks-card-tile); max-width: 100%; padding: calc(var(--orvain-global-spacing-2) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--ta-sub); color: var(--ta-ink); outline: none; animation: ta-in var(--orvain-motion-duration-slow) var(--ta-spring) both; transition: background var(--orvain-motion-duration-fast); }
+.tile:hover { background: var(--ta-chip); }
+.airAtts .tile { background: var(--ta-surf); }
+.airAtts .tile:hover { background: var(--ta-sub); }
+.thumb { position: relative; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb_lg { width: calc((var(--orvain-global-spacing-10) - var(--orvain-border-width-md)) * 1px); height: calc((var(--orvain-global-spacing-10) - var(--orvain-border-width-md)) * 1px); border-radius: calc(var(--orvain-border-radius-tag) * 1px); }
+.thumb_sm { width: calc((var(--orvain-global-spacing-6) + var(--orvain-border-width-lg)) * 1px); height: calc((var(--orvain-global-spacing-6) + var(--orvain-border-width-lg)) * 1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.thumb_xs { width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-tag) * 1px); }
+.thumb[data-kind='web'] { background: var(--ta-chip); color: var(--ta-ink2); }
+.tileText { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); line-height: var(--orvain-typography-line-height-ratio130); }
+.tileText b { padding-right: calc(var(--orvain-global-spacing-6) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tileText small { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--ta-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.tileX { position: absolute; top: calc(var(--orvain-global-spacing-2) * 1px); right: calc(var(--orvain-global-spacing-2) * 1px); margin: 0; opacity: 0; transform: scale(0.85); transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-exit) var(--ta-ease); }
+.tileX::before { content: ''; position: absolute; inset: calc(var(--orvain-global-spacing-1) * -1px); border-radius: 50%; }
+.tile:hover .tileX, .tile:focus-within .tileX, .tile:focus .tileX { opacity: 1; transform: none; }
+@media (hover: none) { .tileX { opacity: 1; transform: none; } }
+.tileUp .thumb::before { content: ''; position: absolute; inset: 0; border-radius: calc(var(--orvain-border-radius-tag) * 1px); background: color-mix(in srgb, var(--orvain-color-overlay-ink) 42%, transparent); }
+.thumbSpin { position: absolute; inset: 0; margin: auto; color: var(--orvain-color-elevation-highlight); --spinner-track: color-mix(in srgb, var(--orvain-color-elevation-highlight) 35%, transparent); }
+/* the voice note tile is the base Voice Note (attachment look); the block gives it the tile's size, fill and entry */
+.atts .tileVoice { width: var(--orvain-text-area-blocks-card-tile); max-width: 100%; height: var(--orvain-text-area-blocks-control-lg); --voice-note-surface: var(--ta-sub); animation: ta-in var(--orvain-motion-duration-slow) var(--ta-spring) both; }
+.atts .tileVoice:hover { --voice-note-surface: var(--ta-chip); }
+.airAtts .tileVoice { --voice-note-surface: var(--ta-surf); }
+.airAtts .tileVoice:hover { --voice-note-surface: var(--ta-sub); }
+
+/* ── popover card: r18, hairline, soft lift; rows r12; the highlight glides ── */
+.pop {
+  position: absolute; z-index: var(--orvain-z-index-dropdown); width: var(--orvain-text-area-blocks-card-pop); max-width: 100%; box-sizing: border-box;
+  white-space: normal; animation: ta-pop-in var(--orvain-motion-duration-fast) var(--ta-ease) both; transform-origin: 10% 0;
+}
+.popAbove { bottom: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); left: 0; transform-origin: 10% 100%; }
+.popBelow { top: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); left: 0; }
+.popEnd { left: auto; right: 0; transform-origin: 90% 100%; }
+.popBelow.popEnd { transform-origin: 90% 0; }
+.popDock { position: absolute; left: 0; right: 0; width: auto; }
+.root.narrow .anch { position: static; }
+.root.narrow .popAbove.popDock, .root.narrow .popBelow.popDock { left: 0; right: 0; }
+.popOut { animation: ta-pop-out var(--orvain-motion-duration-fast) var(--ta-ease) both; pointer-events: none; }
+.menuCard { width: var(--orvain-text-area-blocks-card-menu); }
+.modelCard { width: var(--orvain-text-area-blocks-card-wide); }
+.radioCard { width: var(--orvain-text-area-blocks-card-radio); }
+.audCard { width: var(--orvain-text-area-blocks-card-wide); }
+/* The card hangs off the small avatar stack: it keeps its own width instead of the anchor's (docked on narrow it spans the block). */
+.audCard:not(.popDock) { max-width: none; }
+.lst { position: relative; padding: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.lstRow { display: flex; flex-direction: row; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.glide { position: absolute; left: 0; top: 0; border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-softer); opacity: 0; pointer-events: none; transition: transform var(--orvain-motion-duration-base) var(--ta-ease), width var(--orvain-motion-duration-base) var(--ta-ease), height var(--orvain-motion-duration-base) var(--ta-ease), opacity var(--orvain-motion-duration-fast); }
+.glideOn { opacity: 1; }
+.glideStill { transition: opacity var(--orvain-motion-duration-fast); }
+:global([data-theme='dark']) .glide, :global([data-theme='system']) .glide { background: var(--ta-chip); }
+
+
+.miText { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; gap: calc(var(--orvain-global-spacing-px) * 1px); }
+.miText b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-snug); letter-spacing: normal; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); overflow-wrap: anywhere; }
+.miText small { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-snug); color: var(--ta-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.menuCard > .overline, .pop > .overline { padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px); }
+.cardHead { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-bottom: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); }
+.cardHead b { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: var(--orvain-text-area-blocks-tracking-title); }
+.cardHead span { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-snug); color: var(--ta-mut); }
+.cardFoot { padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--ta-mut); font-variant-numeric: tabular-nums; }
+/* caret popover (mentions, slash) */
+.caretPop { width: var(--orvain-text-area-blocks-card-caret); z-index: var(--orvain-z-index-popover); }
+.caretPop .lst { max-height: var(--orvain-text-area-blocks-card-caret-list); overflow-y: auto; scrollbar-width: thin; }
+.none { margin: 0; padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.popFoot { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px); margin: 0 calc(var(--orvain-global-spacing-2-5) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--ta-mut); }
+.popFoot span { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); white-space: nowrap; }
+/* KbdKey size="2xs" draws the foot's keys; this keeps their clear fill, hairline, ink, 5px radius and the footer's tracking. */
+@container ta (max-width: 520px) { .popFoot { display: none; } }
+.arow { position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+.arow:hover { background: var(--orvain-color-surface-softer); }
+.arowBtn { flex-shrink: 0; }
+
+/* ── the ran confirmation: the Toast Island pill (IslandView), in the flow under the block ── */
+.ran { min-height: 0; display: flex; justify-content: center; }
+.ran > div > div { position: relative; inset: auto; z-index: var(--orvain-z-index-base); margin-top: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.ran > div > div:not(:has([data-k])) { display: none; }
+
+/* ── Tagging composer · Refined: the Air pill input ─────── */
+.tagging { max-width: var(--orvain-text-area-blocks-layout-tagging); margin-inline: auto; }
+.airc { display: flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.plus[aria-expanded='true'] .plusGl { transform: rotate(45deg); }
+.plusGl { display: grid; place-items: center; transition: transform var(--orvain-motion-duration-base) var(--ta-ease); }
+.pillbox { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-2) * 1px); min-height: var(--orvain-text-area-blocks-control-lg); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--ta-surf); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bds); transition: border-color var(--orvain-motion-duration-fast); }
+.pillbox .taw { flex: 1 1 auto; padding: calc(var(--orvain-global-spacing-1-5) * 1px) 0; }
+.pillbox :is(.taw, .mirror) { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-normal); }
+.pillbox .pillCtr { align-self: center; }
+.narrow.tagging .chips, .narrow.tagging .airAtts { padding-left: 0; }
+.narrow.tagging .pillbox { min-height: calc(var(--orvain-global-spacing-12) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-2xl) * 1px); }
+.narrow.tagging .airc { gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* ── Tagging composer · Audience ───────────────────────── */
+.audience { max-width: var(--orvain-text-area-blocks-layout-thread); margin-inline: auto; }
+.stkAnchor { min-width: 0; }
+.stk { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); height: calc(var(--orvain-global-spacing-8) * 1px); margin-left: calc(var(--orvain-global-spacing-2-5) * -1px); padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-md) * 1px); background: none; color: var(--ta-mut); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); cursor: pointer; min-width: 0; transition: background-color var(--orvain-motion-duration-fast); }
+.stk:hover, .stk[aria-expanded='true'] { background: var(--ta-tint); color: var(--ta-ink); }
+.avs { --avatar-cutout: var(--ta-shell); } /* AvatarGroup (tight, 24, 6px overlap): cut out of the strip */
+.noneFace { display: inline-grid; place-items: center; width: calc(var(--orvain-global-spacing-6) * 1px); height: calc(var(--orvain-global-spacing-6) * 1px); border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ta-faint); color: var(--ta-mut); }
+.stkLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stkLabel b { color: var(--ta-ink2); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.audience .tools :where(.pill) { border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+
+/* ── Tagging composer · Thread ─────────────────────────── */
+.threadBlock { max-width: var(--orvain-text-area-blocks-layout-thread); margin-inline: auto; }
+.thr { border-radius: calc(var(--orvain-border-radius-2xl) * 1px); background: var(--ta-shell); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); box-shadow: var(--ta-rest); padding: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.thrHead { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); }
+/* the channel tile of the activity-feed threads (they reuse it) */
+.hashTile { display: grid; place-items: center; width: calc(var(--orvain-global-spacing-8) * 1px); height: calc(var(--orvain-global-spacing-8) * 1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--ta-inv); color: var(--ta-invink); flex-shrink: 0; }
+/* the channel's ContentLabel: the title row's sizes */
+.thrLabel { flex: 1 1 auto; min-width: 0; --cl-gap: calc(var(--orvain-global-spacing-3) * 1px); --cl-leading-size: calc(var(--orvain-global-spacing-8) * 1px); --cl-text-gap: 0; --cl-title-gap: 0; --cl-label-font-size: calc(var(--orvain-typography-font-size-md) * 1px); --cl-label-tracking: var(--orvain-text-area-blocks-tracking-title); --cl-desc-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --cl-desc-line-height: var(--orvain-typography-line-height-snug); --cl-desc-tracking: normal; }
+.thrLabel > div > div > div > p { font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio130); }
+.thrLabel > div > div > p { color: var(--ta-mut); }
+.thrTitle { display: flex; flex-direction: column; min-width: 0; }
+.thrTitle b { font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: var(--orvain-text-area-blocks-tracking-title); }
+.thrTitle span { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-snug); color: var(--ta-mut); }
+.msgs { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); height: var(--orvain-text-area-blocks-field-thread); overflow-y: auto; scrollbar-width: thin; padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); margin-bottom: calc(var(--orvain-global-spacing-1-5) * 1px); background: var(--ta-surf); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+.mg { display: grid; grid-template-columns: calc(var(--orvain-global-spacing-6) * 1px) minmax(0, 1fr); column-gap: calc(var(--orvain-global-spacing-2-5) * 1px); align-items: start; }
+.mgFace { margin-top: calc(var(--orvain-global-spacing-5) * 1px); }
+.mgMe { grid-template-columns: minmax(0, 1fr); justify-items: end; }
+.mgIn { animation: ta-rise var(--orvain-motion-duration-slow) var(--ta-ease) both; }
+.mcol { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; max-width: min(var(--orvain-text-area-blocks-layout-bubble), 100%); }
+.mgMe .mcol { align-items: flex-end; }
+.mhd { display: flex; align-items: baseline; gap: calc(var(--orvain-global-spacing-1) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); margin-bottom: calc(var(--orvain-global-spacing-px) * 1px); min-width: 0; max-width: 100%; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-snug); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--ta-ink); white-space: nowrap; }
+.mhd b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tm { font-weight: var(--orvain-typography-font-weight-medium); color: var(--ta-mut); font-variant-numeric: tabular-nums; }
+.mbs { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; max-width: 100%; }
+.mgMe .mbs { align-items: flex-end; }
+.bw { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; outline: none; border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+.mgMe .bw { align-items: flex-end; }
+.bwIn { animation: ta-rise var(--orvain-motion-duration-slow) var(--ta-ease) both; }
+.bub { padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); background: var(--ta-sub); color: var(--ta-ink); border-radius: calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-tag) * 1px); max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.mg:not(.mgMe) .bw:last-child .bub { border-bottom-left-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+.mgMe .bub { background: var(--ta-inv); color: var(--ta-invink); border-radius: calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-xl) * 1px); }
+.mgMe .bw:last-child .bub { border-bottom-right-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+.mn { display: inline; padding: calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--ta-mn); color: var(--ta-mn-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); box-decoration-break: clone; }
+.mgMe .bub .mn { background: var(--ta-invline); color: inherit; }
+/* the thread block's messages are ChatMessages: a group stacks one author's messages */
+.cmGroup { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.cmGroupMe .mn { background: var(--ta-invline); color: inherit; }
+.acts { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: calc(var(--orvain-global-spacing-0-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--ta-surf); box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ta-bd), var(--ta-rest); }
+.acts .ib0[type] { width: var(--orvain-text-area-blocks-control-sm); height: var(--orvain-text-area-blocks-control-sm); border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.rxs { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1) * 1px); margin-top: calc(var(--orvain-global-spacing-1) * 1px); }
+.rxs:empty { display: none; }
+
+.rxPick { width: max-content; min-width: 0; border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.rxPick .lst { padding: calc(var(--orvain-global-spacing-1) * 1px); }
+.seen { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--ta-mut); }
+.dotsb { display: inline-flex; align-items: center; height: calc(var(--orvain-global-spacing-10) * 1px); padding-block: 0; color: var(--ta-mut); }
+.sav { --avatar-cutout: var(--ta-surf); } /* AvatarGroup (20, ring, 4px overlap) */
+.dock { padding: 0; }
+.trc { position: relative; background: var(--ta-tray); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bd); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+.top { margin: calc(var(--orvain-border-width-sm) * -1px) calc(var(--orvain-border-width-sm) * -1px) 0; background: var(--ta-surf); border: calc(var(--orvain-border-width-sm) * 1px) solid var(--ta-bds); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); transition: border-color var(--orvain-motion-duration-fast); }
+.top .field { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.trayr { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1) * 1px); min-height: calc(var(--orvain-global-spacing-12) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.st { flex: 1 1 calc(var(--orvain-global-spacing-16) * 1px); min-width: 0; padding-left: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--ta-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st b { color: var(--ta-ink2); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+@container ta (max-width: 520px) { .msgs { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); } .mcol { max-width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .bwIn, .mgIn { animation: ta-fade var(--orvain-motion-duration-base) linear both; } }
+
+/* ── Prompt field family ───────────────────────────────── */
+.prompt_refined, .prompt_ink, .prompt_context { max-width: var(--orvain-text-area-blocks-layout-prompt); margin-inline: auto; }
+.prompt_context .field { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+.prompt_context :is(.taw, .mirror) { --bta-lh: calc(var(--orvain-typography-font-size-lg) * var(--orvain-typography-line-height-normal) * 1px); font-size: calc(var(--orvain-typography-font-size-lg) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-regular); letter-spacing: var(--orvain-text-area-blocks-tracking-display); }
+@container ta (max-width: 520px) { .prompt_context :is(.taw, .mirror) { --bta-lh: calc(var(--orvain-typography-font-size-md) * var(--orvain-typography-line-height-normal) * 1px); font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-normal); } }
+.box .pill[type], .box .gopill[type] { border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+.stripCtx { padding-block: calc(var(--orvain-global-spacing-1) * 1px); }
+
+.ringWrap { gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.ringCap { white-space: nowrap; }
+.root .vsep { align-self: center; height: calc(var(--orvain-global-spacing-4) * 1px); margin-inline: calc(var(--orvain-global-spacing-1) * 1px); --divider-color: var(--ta-bds); }
+.root .dv { --divider-color: var(--ta-invline); }
+.recrow { display: flex; align-items: center; }
+
+/* the ink pill that becomes the recorder */
+/* the ink tray shell (fill, corner, padding) is ButtonGroup look="tray" tone="dark"; the block keeps the morph and the rounded-square corner its cells need */
+.itray { --button-group-radius: calc(var(--orvain-border-radius-lg) * 1px); --button-group-pad: 0 calc(var(--orvain-global-spacing-0-5) * 1px); --button-group-gap: 0px; position: relative; align-items: center; height: var(--orvain-text-area-blocks-control-md); color: var(--ta-invink); max-width: 100%; overflow: hidden; transition: width var(--orvain-motion-duration-slower) var(--ta-ease); }
+.itray:has(.pop) { overflow: visible; }
+.itrayFace { display: flex; align-items: center; min-width: 0; white-space: nowrap; transition: opacity var(--orvain-motion-duration-base); }
+.itrayRecFace { position: absolute; inset: 0 calc(var(--orvain-global-spacing-0-5) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px); opacity: 0; pointer-events: none; }
+.itrayRec .itrayFace:not(.itrayRecFace) { opacity: 0; pointer-events: none; }
+.itrayRec .itrayRecFace { opacity: 1; pointer-events: auto; }
+.ti[type] { --editor-btn-h: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-min: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-pad: calc(var(--orvain-global-spacing-2) * 1px); height: calc(var(--orvain-global-spacing-8) * 1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: none; color: var(--ta-invmut); gap: calc(var(--orvain-global-spacing-1-5) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.tiSq[type] { --editor-btn-pad: 0; width: calc(var(--orvain-global-spacing-8) * 1px); padding: 0; justify-content: center; }
+.ti[type]:hover, .ti[aria-expanded='true'], .ti[aria-pressed='true'] { background: var(--ta-invline); color: var(--ta-invink); }
+.ti .chev { color: var(--ta-invmut); }
+.dv { width: calc(var(--orvain-border-width-sm) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); background: var(--ta-invline); margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px); flex-shrink: 0; }
+.itray :global(.x) { display: none; }
+.itray .pop { color: var(--ta-ink); }
+
+/* the recorder bar */
+.rec { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); flex: 1 1 auto; min-width: 0; height: var(--orvain-text-area-blocks-control-md); padding: 0 calc(var(--orvain-global-spacing-1) * 1px) 0 calc(var(--orvain-global-spacing-3-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--ta-inv); color: var(--ta-invink); box-shadow: inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--ta-invink) 12%, transparent); }
+.itray .rec { padding: 0 calc(var(--orvain-global-spacing-px) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); background: none; box-shadow: none; }
+.recReview, .itray .recReview { padding-left: calc(var(--orvain-global-spacing-1) * 1px); }
+.recDot { width: calc(var(--orvain-global-spacing-2) * 1px); height: calc(var(--orvain-global-spacing-2) * 1px); border-radius: 50%; background: currentColor; flex-shrink: 0; animation: ta-breathe var(--orvain-motion-shimmer-duration) ease-in-out infinite; }
+.recLive { flex: 1 1 auto; min-width: calc(var(--orvain-global-spacing-12) * 1px); height: var(--orvain-text-area-blocks-control-sm); display: block; }
+.recWave { display: block; width: 100%; height: var(--orvain-text-area-blocks-control-sm); color: currentColor; }
+/* the live Waveform takes the recorder's ink and its height */
+.rec .recLive .recWave { --md-ink: currentColor; block-size: 100%; }
+.recReview .recWave { cursor: pointer; touch-action: none; border-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.recTime { min-width: 4ch; text-align: end; font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/1 var(--orvain-typography-font-family-primary); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.recBtn[type] { --editor-btn-h: var(--orvain-text-area-blocks-control-sm); --editor-btn-min: var(--orvain-text-area-blocks-control-sm); --editor-btn-pad: 0; width: var(--orvain-text-area-blocks-control-sm); height: var(--orvain-text-area-blocks-control-sm); flex-shrink: 0; padding: 0; border: 0; border-radius: calc(var(--orvain-border-radius-md) * 1px); display: grid; place-items: center; background: none; color: var(--ta-invmut); cursor: pointer; }
+.recBtn:hover { background: var(--ta-invline); color: var(--ta-invink); }
+.recKeep[type] { background: var(--ta-invink); color: var(--ta-inv); }
+.recKeep[type]:hover { background: var(--ta-invink); color: var(--ta-inv); opacity: 0.88; }
+.recSquare { width: calc(var(--orvain-global-spacing-2-5) * 1px); height: calc(var(--orvain-global-spacing-2-5) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--ta-inv); }
+@media (prefers-reduced-motion: reduce) { .recDot { animation: none; opacity: 1; } .itray { transition: none; } }
+
+/* ── Tabbed editor ─────────────────────────────────────── */
+.tabbed, .template { max-width: var(--orvain-text-area-blocks-layout-tabbed); margin-inline: auto; }
+.ehd { padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) 0 calc(var(--orvain-global-spacing-1-5) * 1px); }
+/* When the section tabs outgrow a narrow card the list scrolls; a thin visible bar says so
+   (only drawn while there is something to scroll, so a wide card looks the same). */
+.ehd [role='tablist'] { scrollbar-width: thin; scrollbar-color: var(--orvain-scrollbar-color-thumb) var(--orvain-scrollbar-color-track); }
+.ehd [role='tablist']::-webkit-scrollbar { display: block; height: calc(var(--orvain-global-spacing-1) * 1px); }
+.ehd [role='tablist']::-webkit-scrollbar-thumb { border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--orvain-scrollbar-color-thumb); }
+
+.edw { position: relative; }
+.re [role='textbox'] { min-height: var(--orvain-text-area-blocks-field-editor-min); max-height: var(--orvain-text-area-blocks-field-editor-max); overflow-y: auto; scrollbar-width: thin; padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); letter-spacing: normal; color: var(--ta-ink); outline: none; overflow-wrap: anywhere; }
+.re [role='textbox'] :where(p) { margin: 0 0 calc(var(--orvain-global-spacing-2) * 1px); }
+.re [role='textbox'] :where(p:last-child) { margin-bottom: 0; }
+.re [role='textbox'] :where(ul, ol) { margin: 0 0 calc(var(--orvain-global-spacing-2) * 1px); padding-inline-start: calc(var(--orvain-global-spacing-5) * 1px); }
+.re [role='textbox'] :where(h1, h2, h3) { margin: 0 0 calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: var(--orvain-text-area-blocks-tracking-title); }
+.re [role='textbox'] :where(blockquote) { margin: 0 0 calc(var(--orvain-global-spacing-2) * 1px); padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px); border-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px) solid var(--ta-ink); color: var(--ta-ink2); }
+.re [role='textbox'] :where(pre) { margin: 0 0 calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--ta-sub); font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); white-space: pre-wrap; } /* code itself stays monospace */
+.re [role='textbox'] :where(a) { color: var(--ta-ink); text-decoration: underline; text-underline-offset: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.re [role='textbox'] :where(b, strong) { font-weight: var(--orvain-typography-font-weight-bold); }
+/* The tabbed blocks' RichEditor (variant plain): the block's box draws the field. */
+.re { --re-muted: var(--ta-mut); }
+.re [role='textbox']::selection, .re [role='textbox'] *::selection { background: var(--ta-tintl); }
+.tabbed .re [role='toolbar'] { --editor-btn-h: calc(var(--orvain-global-spacing-8) * 1px); --editor-btn-min: calc(var(--orvain-global-spacing-8) * 1px); gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.wordCount { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--ta-mut); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 calc(var(--orvain-global-spacing-1) * 1px); }
+
+/* ── Tabbed editor · template ──────────────────────────── */
+.dots { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+/* the filled count: 6px ink dots, 3px apart (StepIndicator dotTone="ink") */
+.strip .dots.dots { --si-dot-size: calc(var(--orvain-global-spacing-1-5) * 1px); --si-dot-gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.seghd { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) 0; }
+
+/* a tab's fill: the shared ProgressRing; once full the track inks too */
+.pg { flex-shrink: 0; transform: rotate(-90deg); --progress-ring-track: var(--ta-faint); --progress-ring-value: var(--ta-ink); --progress-ring-complete: var(--progress-ring-value); --progress-ring-transition: stroke-dashoffset var(--orvain-motion-duration-slower) var(--ta-ease); }
+.pgFull { --progress-ring-track: var(--ta-ink); }
+.template .re [role='textbox'] { min-height: var(--orvain-text-area-blocks-field-template-min); max-height: var(--orvain-text-area-blocks-field-template-max); font-size: calc(var(--orvain-typography-font-size-md) * 1px); line-height: var(--orvain-typography-line-height-normal); }
+
+/* ── states: as the text inputs (Input), on the text-field tokens ── */
+/* A fieldset turns a whole group of controls off at once; it draws nothing itself. */
+:where(.fs) { min-width: 0; margin: 0; padding: 0; border: 0; }
+.box, .pillbox, .top { border-color: var(--orvain-text-field-color-border); transition: border-color var(--orvain-motion-duration-fast) var(--ta-ease), box-shadow var(--orvain-motion-duration-fast) var(--ta-ease); }
+.root:not(.isDisabled, .isReadOnly) :is(.box, .pillbox, .top):hover { border-color: var(--orvain-text-field-color-border-hover); }
+.root:not(.isDisabled) :is(.box, .pillbox, .top):focus-within { border-color: var(--orvain-text-field-color-border-focused); box-shadow: var(--orvain-text-field-shadow-focus); }
+.isError :is(.box, .pillbox, .top), .isError:not(.isDisabled) :is(.box, .pillbox, .top):is(:hover, :focus-within) { border-color: var(--orvain-color-error-border-focused); }
+.isError .taw textarea { caret-color: var(--orvain-color-error-border-focused); }
+.isReadOnly :is(.box, .pillbox, .top) { background: var(--orvain-text-field-color-surface-readonly); }
+.isReadOnly :is(.taw, .re [role='textbox']) { color: var(--orvain-text-field-color-content-readonly); }
+.isReadOnly :is(.taw textarea, .re [role='textbox']) { cursor: default; }
+.isDisabled { cursor: not-allowed; }
+.isDisabled :is(.box, .pillbox, .top) { background: var(--orvain-color-surface-disabled); border-color: transparent; box-shadow: none; }
+.isDisabled :is(.taw, .re [role='textbox'], .strip) { color: var(--orvain-color-content-disabled); }
+.isDisabled .taw { --bta-placeholder: var(--orvain-color-content-disabled); }
+.isDisabled .re { --re-muted: var(--orvain-color-content-disabled); }
+.isDisabled :is(.taw textarea, .re [role='textbox']) { cursor: not-allowed; }
+.errHint { margin-top: var(--orvain-text-field-space-stack); }
+.errHint:empty { display: none; }
+
+/* Prompt field options: the hint in the strip, your previews, the steer and run controls, outside dictation. */
+.hintIcon { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--ta-ink2); }
+.uploads { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px) 0; }
+.uploads:empty { display: none; }
+.when { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
+.whenHint { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); min-width: 0; color: var(--ta-mut); white-space: nowrap; animation: ta-fade var(--orvain-motion-duration-base) var(--ta-ease) both; }
+.whenText { min-width: 0; margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); overflow: hidden; text-overflow: ellipsis; }
+.root[data-when='now'] .when [aria-checked='true'] { color: var(--orvain-agent-accent-default); }
+.root[data-when='now'] .end [data-state='idle']:not(:disabled) { background: var(--orvain-agent-accent-default); color: var(--ta-invink); }
+.runCtl { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.listen { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); flex: 1 1 auto; min-width: 0; }
+.interim { margin: 0; padding-inline: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-snug); color: var(--ta-ink2); }
+.recBars { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .whenHint { animation: none; } }
+.runKey { margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px); }
+/* compact: the small type size, for a composer inside another block. */
+.root[data-compact] .taw, .root[data-compact] .mirror { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --bta-lh: calc(var(--orvain-typography-font-size-sm) * var(--orvain-typography-line-height-normal) * 1px); }
+/* Disabled and read-only: every tool takes its own disabled look (ink, border and chevron in the disabled tokens). */
+.root:is(.isDisabled, .isReadOnly) :is(button, [role='button'], a[href]):not([data-state]):disabled,
+.root:is(.isDisabled, .isReadOnly) :is(button, [role='button'], a[href]):not([data-state])[aria-disabled='true'] { color: var(--orvain-color-content-disabled); border-color: var(--orvain-color-border-disabled); cursor: default; --eii-icon: var(--orvain-color-content-disabled); }
+.root:is(.isDisabled, .isReadOnly) :is(button, [role='button']):not([data-state]):disabled :is(.chev, .pillLabel, svg) { color: var(--orvain-color-content-disabled); }
+.root:is(.isDisabled, .isReadOnly) .pill[type]:disabled { background: var(--orvain-color-surface-disabled); }
+.root:is(.isDisabled, .isReadOnly) .ti[type]:disabled { color: var(--ta-invmut); }
+.root[data-compact] .end .pill[type]:not(:disabled) { border-color: transparent; background: transparent; }
+/* textLook plain: the Bare Text Area type, 16px over the text and 8px under, the tool row 8px from the edges (assistant chat) */
+.root[data-text='plain'] .taw { --bta-placeholder: var(--orvain-color-content-muted); }
+.root[data-text='plain'] :is(.taw, .mirror) { --bta-lh: var(--orvain-text-field-bare-line-height); font-size: var(--orvain-text-field-bare-font-size); line-height: var(--orvain-text-field-bare-line-height); letter-spacing: var(--orvain-text-field-bare-letter-spacing); }
+.root[data-text='plain'] .field { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.root[data-text='plain'] .tools { padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+/* sendLook plain: the AI Send Button's own look (round, its own grey when it cannot send) */
+/* toolsLayout tray: the tool row in a grey tray under the white box, a short status before send */
+.root[data-tools='tray'] .lay { background: var(--ta-tray); }
+.root[data-tools='tray'] .box { margin: calc(var(--orvain-border-width-sm) * -1px) calc(var(--orvain-border-width-sm) * -1px) 0; box-shadow: none; }
+.root[data-tools='tray'] .tools { gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-height: calc(var(--orvain-global-spacing-12) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+.root[data-tools='tray'] .end { gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.root[data-text='plain'][data-tools='tray'] .field { padding-bottom: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.trayStatus { white-space: nowrap; }
+@container ta (max-width: 600px) { .trayStatus { display: none; } }
+/* afterText: your own content under the text, inside the box */
+.afterText { padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+.afterText:empty { display: none; }
+@container ta (max-width: 420px) { .afterText { padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); } }
+/* rewriting: the text dims and blurs while something rewrites it */
+.root[data-rewriting] .field .taw { opacity: 0.35; filter: blur(1.5px); }
+/* stripContent: your own strip content, one row at least 36px tall */
+.stripOwn { display: flex; flex: 1; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; min-height: var(--orvain-text-area-blocks-control-md); }
+/* textLook plain: the strip is quieter, 12px text */
+.root[data-text='plain'] .strip { flex-wrap: nowrap; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-regular); }
+.stripOwn > :where(svg) { flex-shrink: 0; color: var(--ta-ink2); }

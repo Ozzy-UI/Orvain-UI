@@ -1,0 +1,129 @@
+/* DialogFooter: the one footer of Modal and Drawer (internal).
+   Figma Modal Footer [1.0] / Drawer Footer [1.0]: white, 20px sides, gap 12.
+   Basic Fit / Stretch 72px; typed footers (start content: checkbox, note,
+   toggle, stepper, link) 68px. Modal draws a 1px Neutrals/Border/Subtle top
+   rule (`rule`, an inset shadow so it takes no layout space, like Figma's
+   inside stroke); Drawer has none. */
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 0 calc(var(--orvain-global-spacing-5) * 1px);
+  border-top: 0;
+  background: var(--orvain-color-surface-light);
+}
+.rule { box-shadow: inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-border-subtle); }
+.typed { min-height: 68px; }
+
+/* Start slot: Checkbox / Toggle / Stepper / Link Button / Information, pinned left of the actions. */
+.start {
+  margin-inline-end: auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+}
+.start > * { width: auto; max-width: 100%; }
+
+/* Type=Information: 16px info-circle (Neutrals/Content/Disabled) + Label/Medium Medium. */
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.21px;
+  color: var(--orvain-color-content-primary);
+}
+.noteIcon { flex: none; color: var(--orvain-modal-color-footer-info-icon); }
+
+/* The actions take no box of their own in the default look: the buttons are
+   the footer's flex items. */
+.actions { display: contents; }
+
+/* Never let a long start (checkbox label) squeeze the action buttons. */
+.actions > button { flex-shrink: 0; }
+
+/* Basic Stretch: the actions share the footer width. */
+.stretch .actions > button,
+.stretch .actions > a { flex: 1 1 0; min-width: 0; }
+
+/* Figma Footer buttons: 40px tall, 12px padding, 12px text, radius 8. */
+:where(.root:not(.status)) > .actions > button[data-size] {
+  --btn-height: 40px;
+  --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --btn-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --btn-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --btn-stroke: 1px;            /* Effect-Spread 1 (button.scale.effectSpread.sm) */
+}
+
+/* Fancy=Yes footers compose SkeuomorphicButton: same 40px / 12px geometry and
+   Figma's 1px effect-spread ring (Modal Footer 5259:782, decision G3). */
+:where(.root:not(.status)) > .actions > button:not([data-size]) {
+  --skb-height: 40px;
+  --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --skb-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --skb-content-spacing: 4px;
+  --skb-ring-width: 1px;        /* button.scale.effectSpread.sm */
+}
+
+/* `stack` (Modal): on a phone a footer with start content puts it on its own
+   row above the right-aligned actions; a contained Modal reads its container. */
+@media (max-width: 479px) {
+  .stack:has(> .start) {
+    flex-wrap: wrap;
+    gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+    padding-block: calc(var(--orvain-global-spacing-4) * 1px);
+  }
+  .stack > .start { flex: 1 0 100%; }
+}
+@container ods-modal (max-width: 479px) {
+  .stack:has(> .start) {
+    flex-wrap: wrap;
+    gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+    padding-block: calc(var(--orvain-global-spacing-4) * 1px);
+  }
+  .stack > .start { flex: 1 0 100%; }
+}
+
+/* look="status" (Modal): auto height, 12/24/16 padding, a 1px overlay-light
+   top border, the start then the actions as one group pushed to the end; the
+   buttons are left as passed (pill ink actions). */
+.status {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  min-height: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-overlay-light);
+  box-shadow: none;
+  background: transparent;
+}
+.status > .start { flex: 0 1 auto; margin-inline-end: 0; gap: 0; }
+.status > .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  margin-inline-start: auto;
+}
+
+/* A status footer in a Modal sheet (container 520px or under). */
+@container ods-modal (max-width: 520px) {
+  .status[data-sheet] { padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .status[data-sheet] > .actions {
+    width: 100%;
+    flex-wrap: wrap-reverse;
+  }
+  .status[data-sheet] > .actions > * {
+    flex: 1 1 140px;
+    min-height: 44px;
+  }
+}

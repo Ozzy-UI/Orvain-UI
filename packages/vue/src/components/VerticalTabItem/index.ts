@@ -5,4 +5,7 @@ export type {
   VerticalTabItemAppearance,
   VerticalTabItemAlignment,
   VerticalTabItemState,
+  VerticalTabItemCountTone,
+  VerticalTabItemSize,
+  VerticalTabItemLabelTone,
 } from './VerticalTabItem.vue';

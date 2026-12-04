@@ -1,0 +1,837 @@
+/* ============================================================
+   StatusModalBlock: one stylesheet for the three status modal blocks
+   (refined, morph, stakes). A small app screen with the button that opens
+   the notice, the notice itself on a scrim inside the screen, and the
+   toast that confirms the action. Orvain "Status modals" direction
+   (Nov 2026): no outer stroke, a soft inner top highlight and a quiet lift,
+   status colour only through the semantic status tokens, hover never adds
+   a shadow. The notice is the library Modal shown in the screen; under 520px
+   it becomes a floating bottom sheet.
+   ============================================================ */
+
+.root {
+  container: smod / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  width: 100%;
+  min-width: 0;
+  max-width: 880px;
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+  color: var(--orvain-color-content-primary);
+  --smod-ease: var(--orvain-motion-easing-standard);
+  --smod-spring: var(--orvain-motion-easing-spring);
+  --smod-lift:
+    inset 0 1px 0 var(--orvain-color-overlay-white-soft),
+    var(--orvain-shadow-lift);
+  --smod-dlg-lift:
+    inset 0 1px 0 var(--orvain-color-overlay-white-soft),
+    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 24px 56px -16px color-mix(in srgb, var(--orvain-color-elevation-shadow) 32%, transparent);
+}
+
+.root button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The status the block (and each thing that carries a data-status) is about. */
+[data-status='error'] {
+  --st-surface: var(--orvain-color-error-surface-notice);
+  --st-content: var(--orvain-color-error-content-on-tint);
+  --st-solid: var(--orvain-color-error-surface-solid);
+  --st-focus: var(--orvain-color-error-border-focused);
+}
+
+/* The warning amber that passes: the 3:1 focus-border step (#be6a00) for the solid
+   square and dots (white glyph 4:1), the on-tint content step for text. */
+[data-status='warning'] {
+  --st-surface: var(--orvain-color-warning-surface-notice);
+  --st-content: var(--orvain-color-warning-content-on-tint);
+  --st-solid: var(--orvain-color-warning-border-focused);
+  --st-focus: var(--orvain-color-warning-border-focused);
+}
+
+[data-status='success'] {
+  --st-surface: var(--orvain-color-success-surface-notice);
+  --st-content: var(--orvain-color-success-content-on-tint);
+  --st-solid: var(--orvain-color-success-surface-solid);
+  --st-focus: var(--orvain-color-success-border-focused);
+}
+
+[data-status='info'] {
+  --st-surface: var(--orvain-color-brand-surface-clear);
+  --st-content: var(--orvain-color-brand-content-on-tint);
+  --st-solid: var(--orvain-color-brand-surface-base);
+  --st-focus: var(--orvain-color-brand-border-focused);
+}
+
+[data-status='neutral'] {
+  --st-solid: var(--orvain-color-content-muted);
+  --st-focus: var(--orvain-color-content-muted);
+}
+
+/* ─── Status switch: a capsule with a sliding thumb ─── */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+.hint {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-muted);
+}
+
+@container smod (max-width: 520px) {
+
+  .hint {
+    display: none;
+  }
+}
+
+/* ─── The screen the notice opens over ─── */
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-muted);
+  box-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft), 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-light);
+}
+
+.page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.appbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  flex-shrink: 0;
+  min-width: 0;
+  height: 52px;
+  padding: 0 calc(var(--orvain-global-spacing-4) * 1px);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-overlay-light);
+}
+
+.brandsq {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  background: var(--orvain-color-surface-dark);
+  color: var(--orvain-color-content-on-solid);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+}
+
+.crumbs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumbSep {
+  flex-shrink: 0;
+  color: var(--orvain-color-content-muted);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+
+.crumbCur {
+  color: var(--orvain-color-content-muted-on-fill);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--orvain-color-surface-muted-strong);
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary-on-fill);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(var(--orvain-global-spacing-8) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-20) * 1px);
+}
+
+@container smod (max-width: 520px) {
+  .screen {
+    min-height: 600px;
+  }
+  .body {
+    padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-20) * 1px);
+  }
+  .crumbCur,
+  .crumbSep {
+    display: none;
+  }
+}
+
+.sc {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  width: 100%;
+  max-width: 540px;
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  box-sizing: border-box;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: var(--smod-lift);
+  animation: smod-sc-in var(--orvain-motion-duration-slow) var(--smod-ease);
+}
+
+@keyframes smod-sc-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.scTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+
+.scId {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+}
+
+.isq {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--orvain-color-surface-muted);
+  color: var(--orvain-color-content-secondary);
+}
+
+
+.scTitle {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.scTitle s {
+  text-decoration-thickness: 1.5px;
+  color: var(--orvain-color-content-muted);
+}
+
+.scMeta {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.trigWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin-inline-start: auto;
+}
+
+@container smod (max-width: 520px) {
+  .trigWrap {
+    width: 100%;
+    align-items: stretch;
+  }
+}
+
+.mutedNote {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-muted);
+}
+
+.root .linkbtn.linkbtn {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  margin-block: calc(var(--orvain-global-spacing-0-5) * -1px);
+}
+
+.overline {
+  margin-bottom: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  letter-spacing: 0.7px;
+  text-transform: uppercase; /* overline label: uppercase in Figma and on orvain.dev */
+  color: var(--orvain-color-content-muted);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-overlay-light);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-width: 0;
+  min-height: 40px;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-overlay-light);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.rowName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ini {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--orvain-color-surface-muted);
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary);
+}
+
+.rowDot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: 50%;
+  background: var(--orvain-color-content-muted);
+}
+
+.rowDotGood {
+  background: var(--orvain-color-success-surface-solid);
+}
+
+/* ─── Buttons: the library FlatButton, wrapping and a soft grey Cancel ─── */
+
+.root .btn.btn {
+  height: auto;
+  min-height: var(--btn-height);
+  padding-block: calc(var(--orvain-global-spacing-1-5) * 1px);
+  white-space: normal;
+}
+
+.root .btnSoft.btnSoft {
+  --btn-bg: var(--orvain-color-surface-muted);
+  --btn-bg-hover: var(--orvain-color-surface-muted-strong);
+  --btn-bg-pressed: var(--orvain-color-surface-muted-strong);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-border-pressed: transparent;
+  --btn-border-width: 0px;
+  --btn-text: var(--orvain-color-content-primary);
+}
+
+.lbl {
+  display: grid;
+  justify-items: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.lbl > * {
+  grid-area: 1 / 1;
+}
+
+.idle,
+.busy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.busy {
+  visibility: hidden;
+}
+
+.isBusy .idle {
+  visibility: hidden;
+}
+
+.isBusy .busy {
+  visibility: visible;
+}
+
+/* The fill that runs across a primary while the action works (morph, stakes). */
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--btn-text) 24%, transparent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.go .fill {
+  transform: scaleX(1);
+  transition: transform var(--orvain-motion-duration-slowest) cubic-bezier(0.4, 0, 0.2, 1); /* motion.easing.in-out, a touch slower */
+}
+
+.hold .fill {
+  background: color-mix(in srgb, var(--btn-text) 28%, transparent);
+  transition: transform var(--orvain-motion-duration-base) var(--smod-ease);
+}
+
+.hold[data-holding] .fill {
+  transform: scaleX(1);
+  transition: transform calc(var(--orvain-motion-duration-slowest) * 1.5) linear;
+}
+
+.root [data-ghost] {
+  visibility: hidden;
+}
+
+/* ─── The notice: the library Modal (contained, look="status", sheet) ───
+   Modal draws the Scrim, the card, the header and the footer, and turns the
+   card into the floating bottom sheet under 520px. Only what each look does
+   on purpose differently is set here, on the card's [data-part]s. `.dlg` is
+   the Modal root; `.root .dlg.<look>` outranks the sheet's own rules. */
+
+/* The status tile pops in (refined). */
+.root .dlg [data-part='icon'] {
+  animation: smod-pop var(--orvain-motion-duration-slower) var(--smod-spring) var(--orvain-motion-duration-instant) both;
+}
+
+@keyframes smod-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* "Don't show this again" keeps its own width in the footer. */
+.root .check.check {
+  --cmp-width: auto;
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
+/* The sheet's 44px phone actions: the block's own button sizing (.btn) would undo them. */
+@container smod (max-width: 520px) {
+  .root .dlg [data-part='footer-actions'] > .btn.btn {
+    min-height: 44px;
+  }
+}
+
+/* The solid status square: the evidence panel's tile (stakes). */
+.sq {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--st-solid);
+  color: var(--orvain-color-brand-content-on-solid);
+}
+
+/* ─── Morph: the notice grows out of its button (Modal size="sm", 400) ───
+   The card's motion is the shared-element one (morphIn / morphOut), so the
+   card plays no CSS entrance or exit. The icon sits above the text as a solid
+   40px square, the title is 20px, the checkbox has its own row and the two
+   buttons share a borderless footer. */
+
+.root .dlg.morph [data-part='surface'] {
+  animation: none;
+}
+
+.root .dlg.morph [data-part='header'] {
+  flex-direction: column;
+  padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.root .dlg.morph.ctr [data-part='header'] {
+  padding-top: calc(var(--orvain-global-spacing-8) * 1px);
+}
+
+.root .dlg.morph [data-part='icon'] {
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--st-solid);
+  color: var(--orvain-color-brand-content-on-solid);
+  animation: none;
+}
+
+.root .dlg.morph [data-part='icon'] svg {
+  width: 20px;
+  height: 20px;
+}
+
+.root .dlg.morph [data-part='title'] {
+  font-size: calc(var(--orvain-typography-font-size-xl) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  letter-spacing: -0.5px;
+}
+
+.root .dlg.morph [data-part='footer'] {
+  display: block;
+  padding: 0;
+  border-top: 0;
+}
+
+.root .dlg.morph [data-part='footer-start'] {
+  display: block;
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-6) * 1px) 0;
+}
+
+.root .dlg.morph.ctr [data-part='footer-start'] {
+  display: flex;
+  justify-content: center;
+}
+
+.root .dlg.morph [data-part='footer-actions'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  width: auto;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+.root .dlg.morph [data-part='footer-actions'] > .btn.btn {
+  min-height: 44px;
+}
+
+@container smod (max-width: 400px) {
+  .root .dlg.morph [data-part='footer-actions'] {
+    grid-template-columns: 1fr;
+  }
+  .root .dlg.morph [data-part='footer-actions'] > .btnSoft {
+    order: 2;
+  }
+}
+
+/* ─── Stakes: the fact the sentence is about (Modal lead), drawn above it ───
+   No status tile, tighter header and a borderless footer. */
+
+.root .dlg.stakes [data-part='header'] {
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.root .dlg.stakes [data-part='footer'] {
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: 0;
+}
+
+@container smod (max-width: 520px) {
+  .root .dlg.stakes [data-part='header'] {
+    padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  }
+  .root .dlg.stakes [data-part='footer'] {
+    padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  }
+}
+
+.ev {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  margin: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) 0;
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--st-surface);
+}
+
+.evTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.evTop .sq {
+  width: 32px;
+  height: 32px;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+}
+
+.evK {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  letter-spacing: 0.7px;
+  text-transform: uppercase; /* overline label: uppercase in Figma and on orvain.dev */
+  color: var(--st-content);
+}
+
+.big {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin-inline-start: auto;
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--st-content);
+}
+
+.big small {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--orvain-typography-font-family-primary);
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+
+/* The usage bars are SegmentedProgress (one segment per seat, the ones over the limit failed); the block keeps their height and corners. */
+.meter {
+  --sp-seg-height: calc(var(--orvain-global-spacing-4) * 1px);
+  --sp-seg-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  --sp-seg-done: var(--orvain-color-content-muted);
+}
+
+.mlbl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mlbl .mOver {
+  color: var(--st-content);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-height: 26px;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-default);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary);
+  overflow-wrap: anywhere;
+}
+
+.chip i {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--st-solid);
+}
+
+.chipMore {
+  color: var(--orvain-color-content-muted);
+}
+
+.roll {
+  display: inline-block;
+  height: 26px;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.roll > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--orvain-motion-duration-slowest) var(--smod-ease) var(--orvain-motion-duration-base);
+}
+
+.roll > span > b {
+  height: 26px;
+  font: inherit;
+}
+
+.rollGo > span {
+  transform: translateY(-26px);
+}
+
+.tbar {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--orvain-color-surface-default);
+}
+
+.win {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 6px;
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: var(--orvain-color-brand-surface-base);
+  transform-origin: left;
+  animation: smod-win-in var(--orvain-motion-duration-slower) var(--smod-ease) var(--orvain-motion-duration-fast) both;
+}
+
+@keyframes smod-win-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.tk {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: var(--orvain-color-border-soft);
+}
+
+.tticks {
+  display: flex;
+  justify-content: space-between;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Toast: an ink pill, a polite live region ─── */
+
+.toastHost {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: var(--orvain-z-index-toast);
+  display: flex;
+  justify-content: center;
+  padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
+  pointer-events: none;
+}
+
+.toast {
+  --smod-toast-ink: var(--orvain-color-content-inverted);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  max-width: 100%;
+  min-height: 44px;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  box-sizing: border-box;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-inverse);
+  color: var(--smod-toast-ink);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  pointer-events: auto;
+  animation: smod-toast-in var(--orvain-motion-duration-slow) var(--smod-ease) both;
+}
+
+.toastPlain {
+  padding-inline-end: calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+.toastMeasure {
+  visibility: hidden;
+  animation: none;
+}
+
+.toastStill {
+  animation: none;
+}
+
+.toastOut {
+  animation: smod-toast-out var(--orvain-motion-duration-base) var(--smod-ease) both;
+}
+
+.toastDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-focus, var(--smod-toast-ink));
+}
+
+.toastText {
+  overflow-wrap: anywhere;
+}
+
+@keyframes smod-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes smod-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hold[data-holding] .fill {
+    transition-duration: calc(var(--orvain-motion-duration-slowest) * 1.5) !important;
+    transition-timing-function: steps(3) !important;
+  }
+}

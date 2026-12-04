@@ -1,5 +1,7 @@
 import {
   forwardRef,
+  Fragment,
+  useEffect,
   useId,
   useRef,
   type ChangeEvent,
@@ -9,14 +11,25 @@ import {
 } from 'react';
 import { clsx } from 'clsx';
 import type { IconProps } from '../Icon';
+import { FieldLabel } from '../FieldLabel';
+import { FieldHintText } from '../FieldHintText';
+import { Divider } from '../Divider';
 import { IconBase } from '../Icon/IconBase';
-import { iconCheck, iconInfoCircle } from '@orvain/icons';
+import { iconCheck } from '@orvain/icons';
 import { useControllableState } from '../../internal/useControllableState';
-import { FormValue, useFocusOut, useFormReset, type FormAssociatedProps } from '../../internal/formField';
+import {
+  FormValue,
+  useFocusOut,
+  useFormReset,
+  type FormAssociatedProps,
+} from '../../internal/formField';
+import { enFormsOtpInput } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/OtpInput/OtpInput.module.css';
 
 export interface OtpInputProps
-  extends FormAssociatedProps,
+  extends
+    FormAssociatedProps,
     Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onBlur' | 'defaultValue'> {
   /** Form field name. Submits the code as one string (the cells joined; empty cells are skipped). */
   name?: string;
@@ -37,7 +50,7 @@ export interface OtpInputProps
   onValueChange?: (value: string) => void;
   /** Fires once every cell is filled. */
   onComplete?: (value: string) => void;
-  /** Figma "Error" states — red borders, red ink, red footer. */
+  /** Figma "Error" states — error borders and footer; normal digit ink. */
   error?: boolean;
   /** Figma "Valid" state — green borders + a trailing check glyph.
    *  Ignored when `error` is set. */
@@ -53,9 +66,27 @@ export interface OtpInputProps
   pill?: boolean;
   /** Figma "Shadow" axis — xs drop shadow on each cell. */
   shadow?: boolean;
-  /** Footer hint line (info icon + footnote). */
+  /** Accessible name of each cell, by position and total (default "Character n of N"). A numeric code can say "Digit n of N". */
+  cellLabel?: (index: number, total: number) => string;
+  /** Cell size in px: 52 (Figma, default) or 48 (compact, for cards and sign-in rows). */
+  size?: 48 | 52;
+  /** Draws a short dash after this many cells (3 for a 3-3 code). Decorative. */
+  separatorAfter?: number;
+  /** Bump to play one horizontal shake, e.g. when a code was refused. */
+  shake?: number;
+  /** A check is running: cells pulse in a wave, stay legible and take no input. */
+  busy?: boolean;
+  /** Visible label; hint becomes its header description when supplied. */
+  label?: string;
+  optional?: boolean;
+  showLabelInfo?: boolean;
+  labelInfoFancy?: boolean;
+  helperText?: string;
+  errorText?: string;
+  successText?: string;
+  /** Header hint with a label; legacy footer hint without a label. */
   hint?: string;
-  /** Shown in place of `hint` while `error` is true, announced as an alert. */
+  /** Legacy alias for errorText, announced by the footer live region. */
   errorMessage?: string;
   /** Figma "footerHintText" boolean — shows/hides the footer row independently of `hint`. */
   showFooter?: boolean;
@@ -103,13 +134,19 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
       error = false,
       valid = false,
       disabled = false,
-      readOnly = false,
+      readOnly: readOnlyProp = false,
       pill = false,
       shadow = false,
+      size = 52,
+      cellLabel,
+      separatorAfter,
+      shake = 0,
+      busy = false,
+      label, optional, showLabelInfo, labelInfoFancy, helperText, errorText, successText,
       hint,
       errorMessage,
       showFooter = true,
-      'aria-label': ariaLabel = 'One-time code',
+      'aria-label': ariaLabelProp,
       iconProps,
       className,
       name,
@@ -120,6 +157,9 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
     },
     ref,
   ) => {
+    const readOnly = readOnlyProp || busy;
+    const t = useMessages(enFormsOtpInput);
+    const ariaLabel = ariaLabelProp ?? t('forms.otpInput.label');
     const isValid = valid && !error;
     // State is the cell array, so an uncontrolled code keeps its gaps; a
     // controlled `value` string fills the cells from the start. `onValueChange`
@@ -136,12 +176,25 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
 
     const generatedId = useId();
     const hintId = `${generatedId}-otp-hint`;
-    // The error message replaces the hint while `error` is on.
-    const message = error && errorMessage ? errorMessage : hint;
+    const labelId = `${generatedId}-otp-label`;
+    const firstCellId = `${generatedId}-otp-first`;
+    const headerHintId = `${generatedId}-otp-header-hint`;
+    const helper = helperText ?? (label ? undefined : hint);
+    const message = error ? (errorText ?? errorMessage ?? helper) : isValid ? (successText ?? helper) : helper;
+    const footerState = disabled ? 'disabled' : error ? 'error' : isValid ? 'success' : 'default';
     const hasFooter = showFooter && Boolean(message);
+
+    const describedBy = [label && hint ? headerHintId : undefined, hasFooter ? hintId : undefined].filter(Boolean).join(' ') || undefined;
 
     const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
     const rootRef = useRef<HTMLDivElement | null>(null);
+    useEffect(() => {
+      const el = rootRef.current;
+      if (!shake || !el) return;
+      el.classList.remove(styles.shaking!);
+      void el.offsetWidth;
+      el.classList.add(styles.shaking!);
+    }, [shake]);
     const focusOut = useFocusOut(onBlur, rest);
     const setInputRef = (i: number) => (el: HTMLInputElement | null) => {
       inputsRef.current[i] = el;
@@ -198,6 +251,7 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
     };
 
     const handleChange = (i: number) => (e: ChangeEvent<HTMLInputElement>) => {
+      if (readOnly || disabled) return;
       let raw = e.target.value;
       const prev = chars[i];
       // A single new key typed next to the old digit (Android "Unidentified" keys) keeps the new one.
@@ -280,50 +334,74 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
           isValid && styles.valid,
           pill && styles.pill,
           shadow && styles.shadow,
+          size === 48 && styles.size48,
+          busy && styles.busy,
           disabled && styles.disabled,
-          readOnly && !disabled && styles.readOnly,
+          readOnlyProp && !disabled && styles.readOnly,
           className,
         )}
         role="group"
         aria-label={ariaLabel}
+        aria-labelledby={label ? labelId : undefined}
         data-error={error || undefined}
         data-valid={isValid || undefined}
         data-pill={pill || undefined}
         data-shadow={shadow || undefined}
         data-disabled={disabled || undefined}
+        aria-busy={busy || undefined}
       >
+        {label && (
+          <FieldLabel
+            className={styles.label}
+            label={label}
+            labelId={labelId}
+            htmlFor={firstCellId}
+            required={required}
+            {...(optional !== undefined ? { optional } : {})}
+            {...(showLabelInfo !== undefined ? { showInfo: showLabelInfo } : {})}
+            {...(labelInfoFancy !== undefined ? { infoFancy: labelInfoFancy } : {})}
+            {...(hint !== undefined ? { hint } : {})}
+            hintId={headerHintId}
+            {...(iconProps !== undefined ? { iconProps } : {})}
+          />
+        )}
         <div className={styles.cells}>
           {chars.map((char, i) => (
-            <input
-              // Index is the stable identity here — cells never reorder.
-              key={i}
-              ref={setInputRef(i)}
-              className={styles.cell}
-              type="text"
-              inputMode={mode === 'numeric' ? 'numeric' : 'text'}
-              pattern={mode === 'numeric' ? '[0-9]*' : undefined}
-              autoCapitalize={mode === 'numeric' ? 'off' : 'characters'}
-              autoComplete={i === 0 ? 'one-time-code' : 'off'}
-              value={char}
-              disabled={disabled}
-              readOnly={readOnly}
-              aria-label={`Character ${i + 1} of ${length}`}
-              aria-invalid={error || undefined}
-              aria-required={required || undefined}
-              aria-describedby={hasFooter ? hintId : undefined}
-              onChange={handleChange(i)}
-              onKeyDown={handleKeyDown(i)}
-              onPaste={handlePaste(i)}
-              onMouseDown={(e) => {
-                // Typing starts at the first empty cell: a click further right would leave gaps.
-                const first = chars.findIndex((c) => c === '');
-                if (!disabled && !readOnly && first !== -1 && i > first) {
-                  e.preventDefault();
-                  focusCell(first);
-                }
-              }}
-              onFocus={(e) => e.target.select()}
-            />
+            <Fragment key={i}>
+              {separatorAfter && i === separatorAfter ? (
+                <Divider className={styles.separator} orientation="horizontal" decorative />
+              ) : null}
+              <input
+                // Index is the stable identity here — cells never reorder.
+                ref={setInputRef(i)}
+                className={styles.cell}
+                id={i === 0 ? firstCellId : undefined}
+                type="text"
+                inputMode={mode === 'numeric' ? 'numeric' : 'text'}
+                pattern={mode === 'numeric' ? '[0-9]*' : undefined}
+                autoCapitalize={mode === 'numeric' ? 'off' : 'characters'}
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                value={char}
+                disabled={disabled}
+                readOnly={readOnly}
+                aria-label={cellLabel ? cellLabel(i + 1, length) : t('forms.otpInput.character', { index: i + 1, total: length })}
+                aria-invalid={error || undefined}
+                aria-required={required || undefined}
+                aria-describedby={describedBy}
+                onChange={handleChange(i)}
+                onKeyDown={handleKeyDown(i)}
+                onPaste={handlePaste(i)}
+                onMouseDown={(e) => {
+                  // Typing starts at the first empty cell: a click further right would leave gaps.
+                  const first = chars.findIndex((c) => c === '');
+                  if (!disabled && !readOnly && first !== -1 && i > first) {
+                    e.preventDefault();
+                    focusCell(first);
+                  }
+                }}
+                onFocus={(e) => e.target.select()}
+              />
+            </Fragment>
           ))}
           {isValid && (
             <span className={styles.validIcon} aria-hidden="true">
@@ -339,26 +417,19 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
           required={required}
           complete={chars.every((c) => c !== '')}
           disabled={disabled}
-          onFocusRequest={() => focusCell(Math.max(0, chars.findIndex((c) => c === '')))}
+          onFocusRequest={() =>
+            focusCell(
+              Math.max(
+                0,
+                chars.findIndex((c) => c === ''),
+              ),
+            )
+          }
         />
 
-        {hasFooter && (
-          <div className={styles.footer}>
-            <span className={styles.footerIcon} aria-hidden="true">
-              <IconBase icon={iconInfoCircle} size={error ? 20 : 16} {...iconProps} />
-            </span>
-            {/* `key` mounts a NEW node when error turns on — a live region must be
-                inserted with its content for screen readers to announce it. */}
-            <p
-              key={error ? 'error' : 'hint'}
-              id={hintId}
-              className={styles.footerText}
-              role={error ? 'alert' : undefined}
-            >
-              {message}
-            </p>
-          </div>
-        )}
+        {showFooter && <FieldHintText className={styles.footer} id={hintId}
+          state={footerState} hint={message} iconProps={iconProps} />}
+
       </div>
     );
   },

@@ -1,0 +1,41 @@
+/* CodeLine: the syntax colours of one line of code tokens (`tokenizeCode`
+   from @orvain/utils, or an external highlighter's tokens), shared by
+   CodeSnippet, SnippetCodeBlock, the activity-feed DiffView, AiCodeReview
+   and AgentAttempts. One class per token type; a token's own `color` (Shiki,
+   Prism…) is set inline and wins.
+
+   Each type reads one custom property, so a host restyles the palette by
+   setting the variables on the code element, never by overriding the classes:
+
+     --code-plain        plain                      default: inherits
+     --code-keyword      keyword                    default: light keyword
+     --code-tag          tag (JSX / HTML)           default: --code-keyword
+     --code-punctuation  punctuation                default: light punctuation
+     --code-number       number                     default: light number
+     --code-comment      comment                    default: light comment
+     --code-variable     variable                   default: light variable
+     --code-attr         attr (JSX / HTML)          default: --code-variable
+     --code-text         text (JSX / HTML)          default: --code-variable
+     --code-string       string                     default: light string
+     --code-builtin      builtin (TS primitives)    default: --code-string
+     --code-type         type                       default: light type
+     --code-function     function                   default: light function
+     --code-comment-font-style                      default: inherits
+
+   `currentColor` as a value means "inherit the line's colour" (on `color`,
+   currentColor computes as inherit). The font style has no fallback on
+   purpose: unset, it inherits. */
+
+.plain       { color: var(--code-plain, currentColor); }
+.keyword     { color: var(--code-keyword, var(--orvain-code-snippet-light-keyword)); }
+.tag         { color: var(--code-tag, var(--code-keyword, var(--orvain-code-snippet-light-keyword))); }
+.punctuation { color: var(--code-punctuation, var(--orvain-code-snippet-light-punctuation)); }
+.number      { color: var(--code-number, var(--orvain-code-snippet-light-number)); }
+.comment     { color: var(--code-comment, var(--orvain-code-snippet-light-comment)); font-style: var(--code-comment-font-style); }
+.variable    { color: var(--code-variable, var(--orvain-code-snippet-light-variable)); }
+.attr        { color: var(--code-attr, var(--code-variable, var(--orvain-code-snippet-light-variable))); }
+.text        { color: var(--code-text, var(--code-variable, var(--orvain-code-snippet-light-variable))); }
+.string      { color: var(--code-string, var(--orvain-code-snippet-light-string)); }
+.builtin     { color: var(--code-builtin, var(--code-string, var(--orvain-code-snippet-light-string))); }
+.type        { color: var(--code-type, var(--orvain-code-snippet-light-type)); }
+.function    { color: var(--code-function, var(--orvain-code-snippet-light-function)); }

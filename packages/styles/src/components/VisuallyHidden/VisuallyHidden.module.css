@@ -1,0 +1,17 @@
+/* VisuallyHidden (code only): text that only a screen reader gets, such as
+   the name of a dots-only button or the full sentence behind a drawn route.
+   The box is 1px, clipped and pulled out of the flow, so it never moves the
+   layout. The same box serves a live region (`live`, and the deprecated
+   LiveRegion), whose text is read out when it changes. */
+
+.root {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: calc(var(--orvain-global-spacing-px) * -1px);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

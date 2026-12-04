@@ -22,17 +22,17 @@
 
 .root {
   /* ── Geometry defaults (2X-Small) ───────────────────────── */
-  --tt-padding-inline: 6px;          /* tooltip.geometry.size2xs.paddingInline */
-  --tt-padding-block:  2px;          /* tooltip.geometry.size2xs.paddingBlock */
-  --tt-radius:         4px;          /* tooltip.geometry.size2xs.radius */
+  --tt-padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px);          /* tooltip.geometry.size2xs.paddingInline */
+  --tt-padding-block:  calc(var(--orvain-global-spacing-0-5) * 1px);          /* tooltip.geometry.size2xs.paddingBlock */
+  --tt-radius:         calc(var(--orvain-border-radius-sm) * 1px);          /* tooltip.geometry.size2xs.radius */
   --tt-tail-w:         8px;          /* tooltip.geometry.size2xs.tailWidth */
   --tt-tail-h:         4px;          /* tooltip.geometry.size2xs.tailHeight */
   --tt-tail-offset:    8px;          /* tooltip.geometry.size2xs.tailOffset */
   --tt-border-w:       1px;          /* tooltip.geometry.borderWidth */
 
   /* Large-only geometry (unused at small sizes; harmless). */
-  --tt-gap:            12px;         /* tooltip.geometry.sizeLarge.gap */
-  --tt-label-gap:      4px;          /* tooltip.geometry.sizeLarge.labelGap */
+  --tt-gap:            calc(var(--orvain-global-spacing-3) * 1px);         /* tooltip.geometry.sizeLarge.gap */
+  --tt-label-gap:      calc(var(--orvain-global-spacing-1) * 1px);          /* tooltip.geometry.sizeLarge.labelGap */
   --tt-icon-size:      20px;         /* tooltip.geometry.sizeLarge.iconSize */
   --tt-dismiss-hit:    20px;         /* tooltip.geometry.sizeLarge.dismissHitArea */
   --tt-dismiss-icon:   20px;         /* Figma close glyph in a 20px box (no half-pixel offset) */
@@ -46,15 +46,14 @@
   --tt-icon: var(--orvain-color-content-subtle);          /* tooltip.color.light.icon */
 
   /* ── Effects ────────────────────────────────────────────── */
-  --tt-shadow: 0px 12px 24px 0px var(--orvain-color-elevation-drop-navy6),
-                    0px 1px 2px 0px var(--orvain-color-elevation-drop-navy3); /* tooltip.shadow */
-  --tt-focus-ring: 0 0 0 2px var(--orvain-color-surface-light), 0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* tooltip.focusRing */
+  --tt-shadow: var(--orvain-shadow-lift-soft); /* tooltip.shadow */
+  --tt-focus-ring: var(--orvain-shadow-focus); /* tooltip.focusRing */
 
   /* ── Typography defaults (2X-Small label) ───────────────── */
-  --tt-font-family:    'Satoshi', system-ui, sans-serif; /* TypeScale/Label-sm-Medium/Font */
-  --tt-font-size:      12px;                              /* TypeScale/Label-sm-Medium/Size */
-  --tt-font-weight:    500;                               /* TypeScale/Label-sm-Medium/Weight */
-  --tt-line-height:    1.5;                               /* Figma leading[1.5] */
+  --tt-font-family:    var(--orvain-typography-font-family-primary); /* TypeScale/Label-sm-Medium/Font */
+  --tt-font-size:      calc(var(--orvain-typography-font-size-xs) * 1px);                              /* TypeScale/Label-sm-Medium/Size */
+  --tt-font-weight:    var(--orvain-typography-font-weight-medium);                               /* TypeScale/Label-sm-Medium/Weight */
+  --tt-line-height:    var(--orvain-typography-line-height-normal);                               /* Figma leading[1.5] */
   --tt-letter-spacing: 0;                                 /* Figma tracking 0 */
 
   /* ── Layout defaults (top-left placement) ───────────────── */
@@ -127,13 +126,29 @@
   font-weight: var(--tt-font-weight);
   line-height: var(--tt-line-height);
   letter-spacing: var(--tt-letter-spacing);
-  white-space: nowrap;
+  /* One line at its natural width; a long label wraps at the large tooltip's
+     width instead of running off the screen. `max-content` keeps the width
+     from collapsing to the (often tiny) trigger the tooltip is placed against. */
+  width: max-content;
+  max-width: var(--tt-large-width);
+  overflow-wrap: anywhere;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 /* 2X-Small label sits 1px lower than the symmetric padding gives (Figma). */
 .root[data-size='2xs'] .label {
-  padding: 3px 6px 1px;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-px) * 1px);
+}
+
+/* A key hint after the label (`shortcut`): the label and a keycap on one line. */
+.withShortcut {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.shortcut {
+  display: inline-flex;
+  flex: none;
 }
 
 /* ── Large surface inner layout (icon + label + dismiss) ─────────────── */
@@ -141,7 +156,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--tt-gap);
-  padding: 12px;                       /* tooltip.geometry.sizeLarge.padding */
+  padding: calc(var(--orvain-global-spacing-3) * 1px);                       /* tooltip.geometry.sizeLarge.padding */
   width: 100%;
   box-sizing: border-box;
 }
@@ -167,25 +182,27 @@
 .title {
   margin: 0;
   color: var(--tt-title);
-  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/H6/Font */
-  font-size: 16px;                                /* TypeScale/H6/Size */
-  font-weight: 500;                               /* TypeScale/H6/Weight */
-  line-height: 1.3;                               /* Figma leading[1.3] */
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/H6/Font */
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);                                /* TypeScale/H6/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                               /* TypeScale/H6/Weight */
+  line-height: var(--orvain-typography-line-height-ratio130);                               /* Figma leading[1.3] */
   letter-spacing: 0;                              /* Figma tracking 0 */
   position: relative;
   top: 1px;                                       /* Figma title sits 1px lower */
+  overflow-wrap: anywhere;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 .description {
   margin: 0;
   color: var(--tt-description);
-  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Body-sm/Font */
-  font-size: 14px;                                /* TypeScale/Body-sm/Size */
-  font-weight: 400;                               /* TypeScale/Body-sm/Weight */
-  line-height: 20px;                              /* Figma renders 14 × 1.4 on a 20px pitch */
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Body-sm/Font */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                                /* TypeScale/Body-sm/Size */
+  font-weight: var(--orvain-typography-font-weight-regular);                               /* TypeScale/Body-sm/Weight */
+  line-height: var(--orvain-typography-line-height-ratio140);                              /* Figma renders 14 × 1.4 on a 20px pitch */
   letter-spacing: -0.084px;                       /* Figma tracking[-0.084px] */
   font-feature-settings: 'calt' 0, 'liga' 0;
+  overflow-wrap: anywhere;
 }
 
 .dismiss {
@@ -200,7 +217,7 @@
   margin: 0;
   background: transparent;
   border: 0;
-  border-radius: 8px;                  /* button/radius/radius-box */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                  /* button/radius/radius-box */
   color: var(--orvain-color-content-secondary);                      /* Figma close X = #6D6D6D in both themes */
   cursor: pointer;
   outline: none;
@@ -226,12 +243,12 @@
 }
 
 .root.theme-dark .dismiss:hover {
-  background: color-mix(in srgb, var(--orvain-color-content-on-dark) 12%, transparent);
+  background: var(--orvain-color-overlay-white-medium);
   color: var(--orvain-color-content-on-dark);
 }
 
 .root.theme-dark .dismiss:active {
-  background: color-mix(in srgb, var(--orvain-color-content-on-dark) 20%, transparent);
+  background: var(--orvain-color-overlay-white);
 }
 
 .dismiss:focus-visible {
@@ -253,15 +270,15 @@
    ============================================================ */
 
 .root[data-size='xs'] {
-  --tt-padding-inline: 10px;
-  --tt-padding-block:  4px;
-  --tt-radius:         8px;
+  --tt-padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --tt-padding-block:  calc(var(--orvain-global-spacing-1) * 1px);
+  --tt-radius:         calc(var(--orvain-border-radius-md) * 1px);
   --tt-tail-w:         12px;
   --tt-tail-h:         6px;
   --tt-tail-offset:    12px;
-  --tt-font-size:      14px;
-  --tt-font-weight:    500;
-  --tt-line-height:    1.4;
+  --tt-font-size:      calc(var(--orvain-typography-font-size-sm) * 1px);
+  --tt-font-weight:    var(--orvain-typography-font-weight-medium);
+  --tt-line-height:    var(--orvain-typography-line-height-ratio140);
   --tt-letter-spacing: -0.21px;
 }
 
@@ -274,7 +291,7 @@
    ============================================================ */
 
 .root.card {
-  --tt-radius:         16px;
+  --tt-radius:         calc(var(--orvain-border-radius-xl) * 1px);
   --tt-tail-w:         12px;
   --tt-tail-h:         6px;
   --tt-tail-offset:    16px;
@@ -283,7 +300,8 @@
 
 .card .surface {
   width: var(--tt-large-width);
-  flex: 0 0 auto;
+  max-width: 100%;
+  flex: 0 1 auto;
 }
 
 /* ============================================================
@@ -298,8 +316,7 @@
   --tt-icon: var(--orvain-color-content-on-dark-muted);          /* Figma dark icons */
   /* theme="dark" renders a dark island (data-theme="dark"), so semantic tokens inside it
      take their dark values; the Figma dark tooltip keeps its own fixed shadow and close X. */
-  --tt-shadow: 0px 12px 24px 0px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 6%, transparent),
-               0px 1px 2px 0px color-mix(in srgb, var(--orvain-color-elevation-drop-ink-static) 3%, transparent);
+  --tt-shadow: var(--orvain-shadow-lift-soft);
 }
 
 .root.theme-dark .dismiss {
@@ -481,4 +498,81 @@
     translate: var(--tt-enter-x) var(--tt-enter-y);
     scale: var(--orvain-motion-enter-scale);
   }
+}
+
+/* ============================================================
+   Appearance — the rich editor's icon-name looks (Figma "Hover
+   Pop-Up Effect"; ex-EditorIconTooltip). Single-line label only.
+     • solid: opaque surface, deep shadow, rounded fill-only tail
+     • flat:  gradient surface, 1px border, inner highlight, no tail
+     • pill:  fully rounded
+   Placed after the size / theme / placement blocks so the shared
+   vars win by source order.
+   ============================================================ */
+.root:is(.appearance-solid, .appearance-flat) {
+  --tt-radius:         calc(var(--orvain-border-radius-md) * 1px);
+  --tt-padding-block:  calc(var(--orvain-global-spacing-1) * 1px);
+  --tt-padding-inline: calc(var(--orvain-global-spacing-3) * 1px);
+  --tt-font-family:    var(--orvain-typography-font-family-primary);           /* TypeScale/Label-sm-Medium */
+  --tt-font-size:      calc(var(--orvain-typography-font-size-xs) * 1px);
+  --tt-font-weight:    var(--orvain-typography-font-weight-medium);
+  --tt-line-height:    var(--orvain-typography-line-height-normal);
+  --tt-letter-spacing: 0;
+}
+
+.root:is(.appearance-solid, .appearance-flat) .label {
+  padding: var(--tt-padding-block) var(--tt-padding-inline);
+  max-width: calc(var(--orvain-global-spacing-20) * 3px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.root.appearance-solid {
+  --tt-bg:          var(--orvain-color-surface-default);
+  --tt-border:      transparent;
+  --tt-shadow:      var(--orvain-shadow-lift-raised);
+  --tt-tail-w:      calc(var(--orvain-global-spacing-2) * 1px);
+  --tt-tail-h:      calc(var(--orvain-global-spacing-1) * 1px);
+  --tt-tail-offset: 0px;
+}
+
+/* The rounded tail tucks 1px under the surface (it has no stroke to hide). */
+.root.appearance-solid .tail {
+  transform: rotate(var(--tt-tail-rotate)) translateY(calc(var(--orvain-border-width-sm) * 1px));
+}
+
+.root.appearance-solid.theme-dark {
+  /* theme="dark" is a fixed look and renders a dark island: fixed tokens only. */
+  --tt-bg:     var(--orvain-color-surface-static-dark-raised);
+  --tt-border: transparent;
+  --tt-title:  var(--orvain-color-content-on-dark);
+}
+
+.root.appearance-flat {
+  --tt-bg:     var(--orvain-color-surface-default);
+  --tt-border: var(--orvain-color-border-subtle);
+  --tt-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * -1px) calc(var(--orvain-global-spacing-1) * 1px) 0
+      color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 8%, transparent), var(--orvain-shadow-hover);
+  --tt-surface-image: linear-gradient(180deg, var(--orvain-color-surface-light) 0%, var(--orvain-color-surface-default) 100%);
+}
+
+.root.appearance-flat.theme-dark {
+  --tt-bg:     var(--orvain-color-surface-static-dark-raised);
+  --tt-border: var(--orvain-color-surface-static-dark);
+  --tt-title:  var(--orvain-color-content-on-dark);
+  --tt-shadow:
+    inset 0 calc(var(--orvain-border-width-md) * 1px) calc(var(--orvain-global-spacing-2) * 1px) 0
+      var(--orvain-color-overlay-white-soft), var(--orvain-shadow-hover);
+  --tt-surface-image: linear-gradient(180deg, var(--orvain-color-surface-static-dark-raised) 0%, var(--orvain-color-surface-static-dark) 100%);
+}
+
+.appearance-flat .surface {
+  background-image: var(--tt-surface-image);
+}
+
+.root.pill {
+  --tt-radius: calc(var(--orvain-border-radius-full) * 1px);
 }

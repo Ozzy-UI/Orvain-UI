@@ -1,0 +1,187 @@
+/* ============================================================
+   Link, variant="inline" — a link that sits inside a line of text (sign-in and
+   legal lines, help pages, card and KPI footers, rewrite hints).
+   It takes the line height of its sentence; LinkButton is the
+   16px button box and breaks a line.
+   Sizes 12 / 13 / 14 / inherit · tones ink / muted / brand / inverse
+   · trailing arrow or external icon · states hover / pressed /
+   focused / visited (real pseudo-classes AND the `state` classes).
+   An inline link is not a button: focus takes the blue ring
+   (#1A6EF8), inverse the on-ink ring. Hover changes colour and
+   underline only, never a shadow.
+   ============================================================ */
+
+.root {
+  --il-fs: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --il-c: var(--orvain-color-content-primary);
+  --il-ch: var(--orvain-color-content-primary);
+  --il-u: var(--orvain-color-border-muted-strong);
+  --il-w: 600;
+  --il-ring-gap: var(--orvain-color-focus-gap);
+  --il-ring: var(--orvain-color-brand-border-focused);
+
+  display: inline;
+  /* Room for the focus ring; the margin cancels it so the text does not move. */
+  padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  margin: 0 calc(var(--orvain-global-spacing-0-5) * -1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: none;
+  color: var(--il-c);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: var(--il-fs);
+  font-weight: var(--il-w);
+  line-height: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--il-u);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  outline: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    text-decoration-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ---------- sizes ---------- */
+.size12 { --il-fs: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.size13 { --il-fs: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.size14 { --il-fs: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.sizeInherit { --il-fs: inherit; }
+.size16 { --il-fs: calc(var(--orvain-typography-font-size-md) * 1px); }
+
+/* ---------- tones ---------- */
+.toneMuted {
+  --il-c: var(--orvain-color-content-secondary);
+  --il-ch: var(--orvain-color-content-primary);
+  --il-w: 500;
+}
+.toneBrand {
+  --il-c: var(--orvain-color-brand-content-default);
+  /* Hover and pressed keep the hue: a deeper brand blue, not the near-black pressed ink. */
+  --il-ch: var(--orvain-color-brand-content-emphasis);
+  --il-u: color-mix(in srgb, var(--orvain-color-brand-content-default) 40%, transparent);
+}
+.toneInverse {
+  --il-c: var(--orvain-color-content-inverted);
+  --il-ch: var(--orvain-color-content-inverted);
+  --il-u: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+  --il-ring-gap: var(--orvain-color-surface-inverse);
+  --il-ring: var(--orvain-color-content-inverted);
+}
+
+/* Status tones (Link only): the status colour, kept on hover and pressed. */
+.toneSuccess {
+  --il-c: var(--orvain-color-success-content-default);
+  --il-ch: var(--orvain-color-success-content-default);
+  --il-u: color-mix(in srgb, var(--orvain-color-success-content-default) 40%, transparent);
+}
+.toneWarning {
+  --il-c: var(--orvain-color-warning-content-default);
+  --il-ch: var(--orvain-color-warning-content-default);
+  --il-u: color-mix(in srgb, var(--orvain-color-warning-content-default) 40%, transparent);
+}
+.toneError {
+  --il-c: var(--orvain-color-error-content-default);
+  --il-ch: var(--orvain-color-error-content-default);
+  --il-u: color-mix(in srgb, var(--orvain-color-error-content-default) 40%, transparent);
+}
+
+/* ---------- underline on hover (Link `underline="hover"`) ---------- */
+.underlineHover { text-decoration-line: none; }
+.underlineHover:hover:not([aria-disabled='true']),
+.underlineHover:focus-visible,
+.underlineHover:active:not([aria-disabled='true']),
+.underlineHover.stateHover:not([aria-disabled='true']),
+.underlineHover.stateFocused,
+.underlineHover.statePressed:not([aria-disabled='true']) {
+  text-decoration-line: underline;
+}
+
+/* ---------- dotted underline (Link `underline="dotted"`): a word that opens a menu or an editor ---------- */
+.underlineDotted {
+  text-decoration-style: dotted;
+  text-underline-offset: 5px;
+  transition:
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    text-decoration-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.underlineDotted:hover:not([aria-disabled='true']),
+.underlineDotted.stateHover:not([aria-disabled='true']),
+.underlineDotted[aria-expanded='true'] {
+  background: var(--orvain-color-overlay-medium);
+  text-decoration-color: currentColor;
+}
+
+/* ---------- states ---------- */
+/* Visited applies to real links (ink only); brand, muted and inverse do not change. */
+.toneInk:visited { color: var(--orvain-color-content-secondary); }
+.stateVisited.toneInk { color: var(--orvain-color-content-secondary); }
+
+.root:hover:not([aria-disabled='true']),
+.stateHover:not([aria-disabled='true']) {
+  color: var(--il-ch);
+  text-decoration-color: currentColor;
+}
+.root:active:not([aria-disabled='true']),
+.statePressed:not([aria-disabled='true']) {
+  color: var(--il-ch);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.root:focus-visible,
+.stateFocused {
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--il-ring-gap), 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--il-ring);
+}
+
+.disabled,
+.disabled:hover,
+.disabled:active,
+.disabled:visited {
+  color: var(--orvain-color-content-disabled);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* On an ink surface the disabled grey would vanish; dim the tone's own colour instead. */
+.toneInverse.disabled,
+.toneInverse.disabled:hover,
+.toneInverse.disabled:active {
+  color: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+}
+
+/* ---------- trailing icon ---------- */
+.glyph {
+  display: inline-block;
+  margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px);
+  vertical-align: -0.14em;
+  text-decoration: none;
+  transition: transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.glyph > svg { width: 1em; height: 1em; }
+/* A leading icon (Link `leadingIcon`) keeps its gap on the text side. */
+.glyphLeading { margin-inline: 0 calc(var(--orvain-global-spacing-0-5) * 1px); }
+.glyphExternal > svg { width: 0.9em; height: 0.9em; }
+.root:hover:not([aria-disabled='true']) .glyphArrow,
+.stateHover:not([aria-disabled='true']) .glyphArrow {
+  transform: translateX(2px);
+}
+/* IconBase already mirrors the arrow in a right-to-left page; the nudge follows it. */
+.root:dir(rtl):hover:not([aria-disabled='true']) .glyphArrow,
+.stateHover:dir(rtl):not([aria-disabled='true']) .glyphArrow {
+  transform: translateX(-2px);
+}
+
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .glyph { transition: none; }
+}

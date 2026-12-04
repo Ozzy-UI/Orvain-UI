@@ -1,5 +1,9 @@
 # @orvain/tokens
 
+[Orvain UI](https://orvain.dev) is the React and Vue design system your AI coding tools can read, with a matching Figma library and a hosted MCP server.
+
+[Website](https://orvain.dev) · [Docs](https://orvain.dev/docs) · [Components](https://orvain.dev/docs/components) · [MCP server](https://orvain.dev/docs/mcp) · [GitHub](https://github.com/Ozzy-UI/Orvain-UI)
+
 The design tokens behind the Orvain Design System, compiled with
 [Style Dictionary](https://styledictionary.com) into CSS custom properties, SCSS
 variables and JS/TS constants.
@@ -47,7 +51,7 @@ same dark-mode blocks (see below) and the reduced-motion rule:
 
 | Entry point | File | Contents | Size (gzip) |
 |---|---|---|---|
-| `@orvain/tokens/css` | `dist/tokens.css` | Every foundation token (colour, typography and the type scale, radius, border width, sizing, shadow, motion, breakpoints, chart palette, focus rings) plus every component token the Orvain components read. | ~30 KB |
+| `@orvain/tokens/css` | `dist/tokens.css` | Every foundation token (colour, typography and the type scale, radius, border width, sizing, the spacing scale, shadow, motion, breakpoints, chart palette, focus rings) plus every component token the Orvain components read. | ~30 KB |
 | `@orvain/tokens/css/full` | `dist/tokens.full.css` | Every token, including the component tokens no component reads yet. Use it **instead of** `@orvain/tokens/css` if you build your own components on them. | ~66 KB |
 
 ```css
@@ -153,6 +157,22 @@ default blue and do not follow an override yet.
 Override the ramp on `:root`. A custom property's `var()` resolves where it is
 declared, and the aliases are declared on `:root`, so a ramp override on a
 subtree only reaches the few places that read a ramp step directly.
+
+### Corner scale
+
+`--orvain-corner-scale` (default `1`) multiplies every corner radius in the library,
+so one value makes the whole UI sharper or rounder:
+
+```css
+:root {
+  --orvain-corner-scale: 0.5; /* sharp; 1.5 is round */
+}
+```
+
+Radius tokens with a literal value are emitted as
+`calc(<value> * var(--orvain-corner-scale, 1))`, and the component stylesheets write
+their own radii the same way. Pills (96px and up), square corners and stadium shapes
+(half the height) do not scale. Set it on `:root`, for the same reason as the brand ramp.
 
 ### Dark mode (opt-in)
 

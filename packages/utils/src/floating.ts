@@ -206,9 +206,10 @@ export type FloatingLogicalSide = FloatingSide | 'inline-start' | 'inline-end';
 export interface PlaceFloatingOptions extends Omit<FloatingLayoutOptions, 'side' | 'flip'> {
   side?: FloatingLogicalSide | undefined;
   flip?: boolean | readonly FloatingLogicalSide[] | undefined;
-  /** What the panel must stay inside: the viewport (default), or the part of
-   *  it the anchor's clipping (scroll / overflow) ancestors leave visible. */
-  boundary?: 'viewport' | 'clippingAncestors' | undefined;
+  /** What the panel must stay inside: the viewport (default), the part of
+   *  it the anchor's clipping (scroll / overflow) ancestors leave visible, or
+   *  an element (a block's own stage), still limited to the viewport. */
+  boundary?: 'viewport' | 'clippingAncestors' | Element | undefined;
 }
 
 const physicalSide = (side: FloatingLogicalSide, rtl: boolean): FloatingSide => {
@@ -221,7 +222,7 @@ const anchorElement = (anchor: FloatingAnchor): Element | null =>
   'nodeType' in anchor ? anchor : (anchor.contextElement ?? null);
 
 /** Ancestors that clip their content (overflow other than visible). */
-export function getClippingAncestors(el: Element | null): Element[] {
+function getClippingAncestors(el: Element | null): Element[] {
   const out: Element[] = [];
   if (!el || typeof getComputedStyle === 'undefined') return out;
   for (let node = el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
@@ -238,12 +239,13 @@ function viewportRect(): FloatingRect {
 
 function boundaryRect(anchor: FloatingAnchor, kind: PlaceFloatingOptions['boundary']): FloatingRect {
   const view = viewportRect();
-  if (kind !== 'clippingAncestors') return view;
+  if (kind == null || kind === 'viewport') return view;
   let l = view.left;
   let t = view.top;
   let r = view.left + view.width;
   let b = view.top + view.height;
-  for (const node of getClippingAncestors(anchorElement(anchor))) {
+  const nodes = kind === 'clippingAncestors' ? getClippingAncestors(anchorElement(anchor)) : [kind];
+  for (const node of nodes) {
     const c = node.getBoundingClientRect();
     l = Math.max(l, c.left);
     t = Math.max(t, c.top);

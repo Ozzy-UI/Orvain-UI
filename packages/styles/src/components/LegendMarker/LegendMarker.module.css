@@ -1,0 +1,306 @@
+/* LegendMarker — the colour key of a chart legend. One component for
+ * three Figma sets on the Key-Value page (7006:36658):
+ *   type="dot"    Chart Legend Dots v1 [1.0] (7431:59469)
+ *   type="swatch" Chart Legend Dots v2 [1.0] (7446:100142)
+ *   type="bar"    Chart Legend Border [1.0]  (7432:59978)
+ *
+ * Modifier classes only set custom properties; `.root` and its pseudo
+ * elements read them. Every modifier is a single class (0-1-0) and the axes
+ * never set the same property, so no compound selectors are needed.
+ */
+
+.root {
+  --marker-size: 20px;                 /* Size=Medium (20) */
+  --marker-fill: var(--orvain-chart-fill-grey);
+  --marker-dot: var(--orvain-chart-dot-grey);
+  --marker-line: var(--orvain-chart-line-grey);
+  --marker-opacity: 1;                 /* Theme=Solid */
+  --marker-radius: calc(var(--orvain-border-radius-sm) * 1px);                /* radius/4 (xs) — Rounded=No */
+
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+/* ── type="dot" (Legend Dots v1): 12px disc, 2px white inside ring, soft drop
+ * shadow, centred in a 20 / 16px frame (exported SVG: r6 fill + r5 2px white
+ * stroke, filter dy2 blur4 #1b1c1d 4%). ─────────────────────────────────── */
+.typeDot {
+  inline-size: var(--marker-size);
+  block-size: var(--marker-size);
+}
+
+.typeDot::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  box-sizing: border-box;
+  inline-size: 12px;                   /* Sizing/12 */
+  block-size: 12px;
+  margin-block: calc(var(--orvain-global-spacing-1-5) * -1px) 0;
+  margin-inline: calc(var(--orvain-global-spacing-1-5) * -1px) 0;
+  border: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-chart-dot-ring); /* Border/2, Neutrals/Content/On-solid */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--marker-dot);
+  box-shadow: var(--orvain-chart-dot-shadow);
+}
+
+/* ── type="swatch" (Legend Dots v2): white tile, colour layer at the theme
+ * opacity, then the 45° "Fancy Grids" hatch on top. Figma draws the hatch as
+ * 20 lines in a rotated frame 3.4× the tile, so line pitch scales with the
+ * tile: pitch 13.05% and line 7.85% of the tile side (2.6 / 1.6px at 20). ─ */
+.typeSwatch {
+  inline-size: var(--marker-size);
+  block-size: var(--marker-size);
+  overflow: clip;
+  border-radius: var(--marker-radius);
+  background: var(--orvain-chart-hatch-surface); /* Neutrals/Surface/Clear */
+  isolation: isolate;
+}
+
+.typeSwatch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--orvain-z-index-raised);
+  background: var(--marker-fill);
+  opacity: var(--marker-opacity);
+}
+
+/* Textures (internal ChartTexture.module.css) draw over the colour layer,
+ * in the marker colour. */
+.typeSwatch {
+  --chart-texture-color: var(--marker-fill);
+  --chart-texture-base: var(--orvain-chart-hatch-surface);
+}
+
+.typeSwatch::after {
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+/* The hatch: the shared 45° lines in --orvain-chart-hatch-color at 80%
+ * ("Vector Lines" layer opacity), sized to the tile. */
+.pattern {
+  --chart-hatch-line: calc(var(--marker-size) * 0.0785);
+  --chart-hatch-pitch: calc(var(--marker-size) * 0.1305);
+}
+
+/* ── type="bar" (Legend Border): 4px rounded bar. Standalone it is drawn 38px
+ * tall; inside a legend row it stretches to the row height. ─────────────── */
+.typeBar {
+  inline-size: 4px;
+  block-size: 38px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                /* radius/999 */
+  background: var(--marker-line);
+}
+
+/* ── Size (Figma "Size") ─────────────────────────────────────────────────── */
+.sizeMd {
+  --marker-size: 20px;                 /* Medium (20) */
+}
+
+.sizeSm {
+  --marker-size: 16px;                 /* Small (16) */
+}
+
+.sizeXs {
+  --marker-size: 12px;                 /* Extra-Small (12) — swatch only */
+}
+
+/* ── Rounded (swatch) ────────────────────────────────────────────────────── */
+.rounded {
+  --marker-radius: calc(var(--orvain-border-radius-full) * 1px);              /* Full */
+}
+
+/* ── Theme (swatch) ──────────────────────────────────────────────────────── */
+.themeGhost64 {
+  --marker-opacity: 0.64;              /* website heat key (ChartBarSegment ghost-64) */
+}
+
+.themeGhost40 {
+  --marker-opacity: 0.4;               /* website heat key (ChartBarSegment ghost-40) */
+}
+
+.themeGhost20 {
+  --marker-opacity: var(--orvain-chart-ghost-20);
+}
+
+.themeGhost8 {
+  --marker-opacity: var(--orvain-chart-ghost-8);
+}
+
+/* ── Colour (ChartColor) ─────────────────────────────────────────────────── */
+.colorNeutral {
+  --marker-fill: var(--orvain-chart-fill-neutral);
+  --marker-dot: var(--orvain-chart-dot-neutral);
+  --marker-line: var(--orvain-chart-line-neutral);
+}
+
+.colorGrey {
+  --marker-fill: var(--orvain-chart-fill-grey);
+  --marker-dot: var(--orvain-chart-dot-grey);
+  --marker-line: var(--orvain-chart-line-grey);
+}
+
+.colorBlue {
+  --marker-fill: var(--orvain-chart-fill-blue);
+  --marker-dot: var(--orvain-chart-dot-blue);
+  --marker-line: var(--orvain-chart-line-blue);
+}
+
+.colorPurple {
+  --marker-fill: var(--orvain-chart-fill-purple);
+  --marker-dot: var(--orvain-chart-dot-purple);
+  --marker-line: var(--orvain-chart-line-purple);
+}
+
+.colorYellow {
+  --marker-fill: var(--orvain-chart-fill-yellow);
+  --marker-dot: var(--orvain-chart-dot-yellow);
+  --marker-line: var(--orvain-chart-line-yellow);
+}
+
+.colorOrange {
+  --marker-fill: var(--orvain-chart-fill-orange);
+  --marker-dot: var(--orvain-chart-dot-orange);
+  --marker-line: var(--orvain-chart-line-orange);
+}
+
+.colorGreen {
+  --marker-fill: var(--orvain-chart-fill-green);
+  --marker-dot: var(--orvain-chart-dot-green);
+  --marker-line: var(--orvain-chart-line-green);
+}
+
+.colorRed {
+  --marker-fill: var(--orvain-chart-fill-red);
+  --marker-dot: var(--orvain-chart-dot-red);
+  --marker-line: var(--orvain-chart-line-red);
+}
+
+/* ── Chart page shades (ChartShade): every role paints the shade ─────────── */
+.colorBlueLight {
+  --marker-fill: var(--orvain-chart-fill-blue-light);
+  --marker-dot: var(--orvain-chart-dot-blue-light);
+  --marker-line: var(--orvain-chart-line-blue-light);
+}
+
+.colorBlueLighter {
+  --marker-fill: var(--orvain-chart-fill-blue-lighter);
+  --marker-dot: var(--orvain-chart-dot-blue-lighter);
+  --marker-line: var(--orvain-chart-line-blue-lighter);
+}
+
+.colorBlueDark {
+  --marker-fill: var(--orvain-chart-fill-blue-dark);
+  --marker-dot: var(--orvain-chart-dot-blue-dark);
+  --marker-line: var(--orvain-chart-line-blue-dark);
+}
+
+.colorYellowLight {
+  --marker-fill: var(--orvain-chart-fill-yellow-light);
+  --marker-dot: var(--orvain-chart-dot-yellow-light);
+  --marker-line: var(--orvain-chart-line-yellow-light);
+}
+
+.colorOrangeLight {
+  --marker-fill: var(--orvain-chart-fill-orange-light);
+  --marker-dot: var(--orvain-chart-dot-orange-light);
+  --marker-line: var(--orvain-chart-line-orange-light);
+}
+
+.colorGreenDark {
+  --marker-fill: var(--orvain-chart-fill-green-dark);
+  --marker-dot: var(--orvain-chart-dot-green-dark);
+  --marker-line: var(--orvain-chart-line-green-dark);
+}
+
+.colorGreenDarker {
+  --marker-fill: var(--orvain-chart-fill-green-darker);
+  --marker-dot: var(--orvain-chart-dot-green-darker);
+  --marker-line: var(--orvain-chart-line-green-darker);
+}
+
+/* ── type="flat-dot" / "flat-square": the flat key of the block legends — a
+ * plain 8px disc or 8px square (radius 3), no ring, no shadow. Hooks a caller
+ * may set on the marker or an ancestor: --legend-marker-size (default 8px) and
+ * --legend-marker-radius (flat-square, default 3px). ───────────────────── */
+.typeFlatDot,
+.typeFlatSquare {
+  inline-size: var(--legend-marker-size, 8px);
+  block-size: var(--legend-marker-size, 8px);
+  background: var(--marker-dot);
+}
+
+.typeFlatDot {
+  border-radius: 50%;
+}
+
+.typeFlatSquare {
+  border-radius: var(--legend-marker-radius, calc(var(--orvain-border-radius-sm) * 1px));
+}
+
+/* ── The flat texture keys of the chart engine: bars, lines and the chart
+ * textures at 12 by 10, painted in the marker colour. No ring, no shadow. ── */
+.typeFlatBox,
+.typeFlatSoft,
+.typeFlatLine,
+.typeFlatTarget,
+.typeFlatTick,
+.typeFlatHatch,
+.typeFlatDots,
+.typeFlatRing,
+.typeFlatDash {
+  inline-size: calc(var(--orvain-global-spacing-3) * 1px);
+  block-size: calc(var(--orvain-global-spacing-2-5) * 1px);
+  background: var(--marker-dot);
+}
+
+.typeFlatBox,
+.typeFlatSoft {
+  block-size: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+}
+
+.typeFlatSoft {
+  opacity: 0.4;
+}
+
+.typeFlatLine {
+  block-size: calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.typeFlatTarget {
+  inline-size: calc(var(--orvain-global-spacing-0-5) * 1px);
+  block-size: calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.typeFlatTick {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0zM5 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0zM9 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0zM5 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0zM9 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.typeFlatHatch {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3CclipPath id='c'%3E%3Crect width='12' height='10' rx='2'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='12' height='10' fill-opacity='.07'/%3E%3Cpath d='M-8 10L2 0M-3 10L7 0M2 10L12 0M7 10L17 0M12 10L22 0' stroke='black' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3CclipPath id='c'%3E%3Crect width='12' height='10' rx='2'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='12' height='10' fill-opacity='.07'/%3E%3Cpath d='M-8 10L2 0M-3 10L7 0M2 10L12 0M7 10L17 0M12 10L22 0' stroke='black' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.typeFlatDots {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1.1 2.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M5.6 2.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M10.1 2.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M1.1 7.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M5.6 7.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M10.1 7.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1.1 2.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M5.6 2.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M10.1 2.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M1.1 7.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M5.6 7.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M10.1 7.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.typeFlatRing {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Ccircle cx='6' cy='5' r='3.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Ccircle cx='6' cy='5' r='3.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.typeFlatDash {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='5' y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='10' y='4' width='2' height='2' rx='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='5' y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='10' y='4' width='2' height='2' rx='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}

@@ -4,9 +4,10 @@
 .root {
   display: flex;
   align-items: center;
-  gap: 8px;                                            /* Figma xs */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                            /* Figma xs */
+  max-width: 100%;
   min-width: 0;
-  font-family: var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif;
+  font-family: var(--orvain-typography-font-family-primary);
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
@@ -14,32 +15,35 @@
   flex: none;
   width: 16px;
   height: 16px;
-  border-radius: 999px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--ods-impression-color, var(--orvain-chart-fill-blue));
 }
 
 .tile { flex: none; }
 
 .label {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin: 0;
   color: var(--orvain-color-content-primary, #2a2a2a);   /* Neutrals/Content/Primary */
-  font-size: 16px;                                       /* Label/Large Medium */
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);                                       /* Label/Large Medium */
   font-weight: var(--orvain-typography-font-weight-medium, 500);
-  line-height: 1.4;
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.24px;
   white-space: nowrap;
 }
 
 .value {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: 3em;
   margin: 0;
-  color: var(--orvain-color-content-secondary, #6d6d6d); /* Neutrals/Content/Secondary */
-  font-size: 14px;                                       /* Label/Medium Medium */
+  color: var(--orvain-color-content-secondary, #4a4a4e); /* Neutrals/Content/Secondary */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                                       /* Label/Medium Medium */
   font-weight: var(--orvain-typography-font-weight-medium, 500);
-  line-height: 1.4;
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.21px;
-  text-align: right;
+  text-align: end;
   overflow-wrap: anywhere;
 }

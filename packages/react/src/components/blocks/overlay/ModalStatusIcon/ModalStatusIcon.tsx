@@ -14,6 +14,12 @@ export interface ModalStatusIconProps extends Omit<HTMLAttributes<HTMLSpanElemen
   container?: boolean;
   /** Replaces the type's glyph (Figma "swap icon"). Size it to 20px (container) or 24px (bare). */
   icon?: ReactNode;
+  /** With `container`: 'circle' (Modal Icons, default) or 'tile' (the Status Modals 40px
+   *  radius-12 header tile, one tone per type). */
+  shape?: 'circle' | 'tile';
+  /** With shape="tile": 'status' draws the status dialog tile (44px, radius 13, 22px glyph,
+   *  notice tints). Defaults to 'default'. */
+  look?: 'default' | 'status';
 }
 
 /* Status types draw the website's 1.5px outline glyphs (approved
@@ -32,12 +38,18 @@ const GLYPH: Record<ModalStatusIconType, { name: IconDefinition; bare: IconDefin
  * Hidden from assistive tech: the tone must also be conveyed by the title.
  */
 export const ModalStatusIcon = forwardRef<HTMLSpanElement, ModalStatusIconProps>(
-  ({ type = 'default', container = false, icon, className, ...rest }, ref) => {
+  ({ type = 'default', container = false, icon, shape = 'circle', look = 'default', className, ...rest }, ref) => {
     const glyph = GLYPH[type];
     return (
       <span
         ref={ref}
-        className={clsx(styles.root, container && styles.container, className)}
+        className={clsx(
+          styles.root,
+          container && shape === 'circle' && styles.container,
+          container && shape === 'tile' && styles.iconTile,
+          container && shape === 'tile' && look === 'status' && styles.status,
+          className,
+        )}
         data-type={type}
         aria-hidden="true"
         {...rest}

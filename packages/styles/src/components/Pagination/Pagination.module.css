@@ -1,0 +1,892 @@
+/* ============================================================
+   Pagination [v2 1.0] — Figma node 5166:10658
+   "Button Group v2" → semantically: navigation/pagination.
+   Layout: Previous + page items (1, 2, …, N) + Next.
+   Axes: Separated × Fancy × Variant (default / v2) × Size ×
+   (state derived from `page`).
+
+   Architecture:
+   - `.root` defines size + fancy-shadow CSS custom properties.
+   - Size selectors override only the geometry vars.
+   - `.fancy` adds skeuomorphic shadows to `.itemSelected` and to
+     enabled Prev/Next; pressed appearance is flat (Figma — no
+     effects on pressed/active).
+   - `:where(...)` is used on size/intent selectors so `.disabled`
+     wins by source order without `!important`.
+   ============================================================ */
+
+.root {
+  /* ── Geometry vars — base tier matches Figma "Size=28" (xxs); scales up via media queries below ── */
+  --pag-row-height:         28px;  /* pagination.geometry.rowHeightXxs */
+  --pag-item-pad-block:      calc(var(--orvain-global-spacing-1) * 1px);  /* pagination.geometry.itemPaddingBlockXxs */
+  --pag-nav-pad-inline:     calc(var(--orvain-global-spacing-3) * 1px);  /* pagination.geometry.navPaddingInlineXxs */
+  --pag-wrapper-padding:     calc(var(--orvain-global-spacing-2) * 1px);  /* pagination.geometry.wrapperPadding */
+  --pag-wrapper-gap:         calc(var(--orvain-global-spacing-1-5) * 1px);  /* pagination.geometry.wrapperGap */
+  --pag-wrapper-radius:     calc(var(--orvain-border-radius-2xl) * 1px);  /* pagination.geometry.wrapperRadius */
+  --pag-separated-gap:      calc(var(--orvain-global-spacing-3) * 1px);  /* pagination.geometry.separatedGap */
+  --pag-item-pad-inline:    calc(var(--orvain-global-spacing-3-5) * 1px);  /* pagination.geometry.itemPaddingInline */
+  --pag-item-radius:       calc(var(--orvain-border-radius-full) * 1px);  /* pagination.geometry.itemRadius */
+  --pag-nav-content-gap:     calc(var(--orvain-global-spacing-1) * 1px);  /* pagination.geometry.navContentSpacing */
+  --pag-nav-radius:        calc(var(--orvain-border-radius-full) * 1px);  /* pagination.geometry.navRadius */
+  --pag-chevron-w:          14px;  /* pagination.geometry.chevronWidth */
+  --pag-chevron-h:          14px;  /* pagination.geometry.chevronHeight */
+
+  /* ── Skeuomorphic shadow building blocks (apply only when .fancy) ── */
+  --pag-fancy-inner:   inset 0 1px 2px 0 var(--orvain-color-overlay-white-medium);          /* pagination.color.fancyInnerHighlight */
+  --pag-fancy-drops:
+       0 1.5px 3px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),                                    /* pagination.color.fancyDrop1 */
+       0 4px   4px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),                                    /* pagination.color.fancyDrop2 */
+       0 12px  6px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),                                    /* pagination.color.fancyDrop3 */
+       0 16px  8px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);                                    /* pagination.color.fancyDrop4 */
+
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--pag-wrapper-padding);
+  gap: var(--pag-wrapper-gap);
+  border-radius: var(--pag-wrapper-radius);
+  background: var(--orvain-color-surface-subtle);                                                       /* pagination.color.wrapperBg */
+  overflow: visible;                            /* Fancy drop shadows (up to 16px) and focus outlines must escape the 8px track padding */
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  isolation: isolate;
+  list-style: none;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Reset for the inner <ul> that lists page items. */
+.list {
+  display: contents;                            /* the <ul> contributes no extra box; <li> children participate in the flex layout */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================
+   RESPONSIVE SIZE — geometry vars scale up with viewport width.
+   Base (above) matches the smallest tier (Size=28/xxs); the ladder
+   below progressively applies the mid (32/xs) and largest (36/sm)
+   tiers' values as the viewport grows.
+   ============================================================ */
+
+/* The width is the one of the box the pager sits in, not the window: the component
+   sets `data-narrow` below 768px (breakpoint.tablet.min) and `data-wide` from 1440px. */
+.root:where(:not([data-narrow])) {
+  --pag-row-height:        32px;  /* pagination.geometry.rowHeightXs */
+  --pag-item-pad-block:     calc(var(--orvain-global-spacing-1-5) * 1px);  /* pagination.geometry.itemPaddingBlockXs */
+  --pag-nav-pad-inline:    calc(var(--orvain-global-spacing-3-5) * 1px);  /* pagination.geometry.navPaddingInlineXs */
+}
+
+.root:where([data-wide]) {
+  --pag-row-height:        36px;  /* pagination.geometry.rowHeightSm */
+  --pag-item-pad-block:     calc(var(--orvain-global-spacing-2) * 1px);  /* pagination.geometry.itemPaddingBlockSm */
+  --pag-nav-pad-inline:    calc(var(--orvain-global-spacing-4) * 1px);  /* pagination.geometry.navPaddingInlineSm */
+}
+
+/* Explicit Figma "Size" (the `size` prop) — pins one tier regardless of
+   the viewport. `.root.sizeNN` (0-2-0) beats the media-query `.root` tiers. */
+.root.size36 {
+  --pag-row-height:        36px;
+  --pag-item-pad-block:     calc(var(--orvain-global-spacing-2) * 1px);
+  --pag-nav-pad-inline:    calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+.root.size32 {
+  --pag-row-height:        32px;
+  --pag-item-pad-block:     calc(var(--orvain-global-spacing-1-5) * 1px);
+  --pag-nav-pad-inline:    calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+
+.root.size28 {
+  --pag-row-height:        28px;
+  --pag-item-pad-block:     calc(var(--orvain-global-spacing-1) * 1px);
+  --pag-nav-pad-inline:    calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+/* ============================================================
+   SEPARATED — Previous and Next sit outside the inner pill.
+   Outer `.root` becomes a transparent flex track; the inner
+   pill keeps the gray background and page-item layout.
+   ============================================================ */
+
+.separated {
+  background: transparent;
+  padding: 0;
+  gap: var(--pag-separated-gap);
+  border-radius: 0;
+}
+
+.separated .inner {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  padding: var(--pag-wrapper-padding);
+  gap: var(--pag-wrapper-gap);
+  border-radius: var(--pag-wrapper-radius);
+  background: var(--orvain-color-surface-subtle);                          /* pagination.color.wrapperBg */
+  overflow: visible;                            /* don't crop the selected page's Fancy shadow stack */
+  list-style: none;
+  margin: 0;
+}
+
+/* Non-separated mode: the `.inner` host is the root itself, so the
+   <ul> uses `display: contents` to leave geometry to `.root`. */
+.root:not(.separated) .inner {
+  display: contents;
+}
+
+/* ============================================================
+   PAGE ITEM — pill button for each numbered page.
+   ============================================================ */
+
+.item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--pag-row-height);
+  min-width: var(--pag-row-height);             /* keeps single-digit pages from collapsing narrower than they are tall */
+  padding-inline: var(--pag-item-pad-inline);
+  padding-block: var(--pag-item-pad-block);
+  border: 0;
+  border-radius: var(--pag-item-radius);
+  background: var(--orvain-color-surface-subtle);                          /* pagination.color.itemBg — blends with wrapper */
+  color: var(--orvain-color-content-secondary);                               /* pagination.color.itemText */
+  font-family: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* pagination.typography.itemFontSize */
+  font-weight: var(--orvain-typography-font-weight-medium);                             /* pagination.typography.itemFontWeight */
+  line-height: var(--orvain-typography-line-height-ratio140);                            /* pagination.typography.itemLineHeight */
+  letter-spacing: -0.084px;                     /* pagination.typography.itemLetterSpacing */
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;                        /* also rendered as <a> (getItemHref) */
+  box-sizing: border-box;
+  position: relative;
+  user-select: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* Selected page — white pill, primary text.
+   Specificity matches `.item` (0-1-0); placed AFTER `.item` so source order wins. */
+.itemSelected {
+  background: var(--orvain-color-surface-light);                          /* pagination.color.itemSelectedBg */
+  color: var(--orvain-color-content-primary);                               /* pagination.color.itemSelectedText */
+  transition-duration: var(--orvain-motion-duration-base);
+}
+
+/* Hover — Figma PaginationItem "Fill White" hover: surface-default + 1px subtle stroke. */
+.item:not(.itemSelected):not(:disabled):hover {
+  background: var(--orvain-color-surface-default);                          /* Neutrals/Surface/Default */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);          /* Neutrals/Border/Subtle */
+  color: var(--orvain-color-content-primary);
+}
+
+/* Pressed — derived (no Figma state); subtle light-overlay convention. */
+
+.item:not(.itemSelected):not(:disabled):active {
+  background: var(--orvain-color-overlay-soft);
+  color: var(--orvain-color-content-primary);
+  scale: var(--orvain-motion-press-scale-small);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* Keyboard focus — same 2px outline / 2px offset as PaginationItem + PaginationGroup
+   (Figma has no focus state). The track no longer clips, so the ring sits outside. */
+.item:focus-visible,
+.nav:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);    /* neutral button ring */
+  outline-offset: var(--orvain-focus-gap-width);
+  z-index: var(--orvain-z-index-raised);
+}
+
+/* ============================================================
+   ELLIPSIS — non-interactive sibling of `.item`.
+   ============================================================ */
+
+.ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--pag-row-height);
+  min-width: var(--pag-row-height);
+  padding-inline: var(--pag-item-pad-inline);
+  padding-block: var(--pag-item-pad-block);
+  box-sizing: border-box;                       /* keep `height` inclusive of padding so the ellipsis cell matches the row height */
+  border-radius: var(--pag-item-radius);
+  background: transparent;                      /* Figma — ellipsis has no fill */
+  color: var(--orvain-color-content-subtle);                               /* pagination.color.ellipsisText */
+  font-family: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.084px;
+  white-space: nowrap;
+  user-select: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ============================================================
+   PREV / NEXT — pill buttons that sit at the ends.
+   Intent rules (Figma):
+     • disabled (page at boundary) → gray surface + disabled text
+     • Previous when enabled        → white surface + primary text
+     • Next when enabled            → dark surface + on-solid text
+   ============================================================ */
+
+.nav {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pag-nav-content-gap);
+  height: var(--pag-row-height);
+  padding-inline: var(--pag-nav-pad-inline);
+  padding-block: 0;
+  border: 0;
+  border-radius: var(--pag-nav-radius);
+  font-family: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* pagination.typography.navFontSize */
+  font-weight: var(--orvain-button-typography-font-weight);
+  line-height: var(--orvain-typography-line-height-normal);                             /* pagination.typography.navLineHeight */
+  /* No text-transform: custom / translated labels render as written. */
+  cursor: pointer;
+  text-decoration: none;                        /* also rendered as <a> (getItemHref) */
+  box-sizing: border-box;
+  position: relative;
+  user-select: none;
+  white-space: nowrap;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), filter var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.navPrev {
+  background: var(--orvain-color-surface-light);                          /* pagination.color.navSecondaryBg */
+  color: var(--orvain-color-content-primary);                               /* pagination.color.navSecondaryText */
+}
+
+.navNext {
+  background: var(--orvain-color-surface-dark);                          /* pagination.color.navPrimaryBg */
+  color: var(--orvain-color-content-on-solid);                               /* pagination.color.navPrimaryText */
+}
+
+.nav:not(:disabled):not(.navDisabled):hover {
+  /* Subtle hover tint — derived; Figma static. Matches FlatButton convention. */
+  filter: brightness(0.96);
+}
+
+.nav:not(:disabled):not(.navDisabled):active {
+  filter: brightness(0.92);
+  scale: var(--orvain-motion-press-scale);
+  transition-duration: var(--orvain-motion-duration-instant);
+}
+
+/* ============================================================
+   CHEVRON ICON — always in the DOM; shown when Separated=Yes,
+   in the v2 look, and (icon-only Prev/Next) below 768px.
+   ============================================================ */
+
+.chevron {
+  width: var(--pag-chevron-w);
+  height: var(--pag-chevron-h);
+  flex: 0 0 auto;
+  /* Website-blocks fix (design-approved): Previous / Next always carry their
+     chevrons, also on the connected bar (Figma drew them only when separated). */
+  display: inline-block;
+}
+
+.chevron svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ============================================================
+   FANCY — skeuomorphic effects on selected item + enabled Prev/Next.
+   Pressed/active appearance keeps box-shadow: none per Figma (no
+   effects on the active state).
+   ============================================================ */
+
+.fancy .itemSelected,
+.fancy .navPrev:not(:disabled):not(.navDisabled) {
+  box-shadow:
+    var(--pag-fancy-inner),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle),                        /* pagination.color.fancyBorderClear */
+    var(--pag-fancy-drops);
+}
+
+.fancy .navNext:not(:disabled):not(.navDisabled) {
+  box-shadow:
+    var(--pag-fancy-inner),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-strong),                        /* pagination.color.fancyBorderStrong */
+    var(--pag-fancy-drops);
+}
+
+/* Pressed wins over fancy (Figma — pressed has no effects). */
+.fancy .nav:not(:disabled):not(.navDisabled):active {
+  box-shadow: none;
+}
+
+/* ============================================================
+   V2 — Figma "Pagination Group v2 [1.0] / Type 02":
+   16px gap, outlined 8px-radius page cells, dark selected page,
+   white skeuomorphic 48px Previous / Next (12px radius, 16px
+   semibold, 20px arrows).
+   ============================================================ */
+
+.v2 {
+  gap: calc(var(--orvain-global-spacing-4) * 1px);                                    /* md — v2 inter-cell gap */
+  --pag-item-radius: calc(var(--orvain-border-radius-md) * 1px);                       /* xs-8 */
+  --pag-nav-radius: calc(var(--orvain-border-radius-lg) * 1px);                       /* Button/Radius/Radius-Box */
+  --pag-chevron-w: 20px;
+  --pag-chevron-h: 20px;
+}
+
+.v2 .item {
+  background: transparent;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);          /* Neutrals/Border/Subtle */
+}
+
+.v2 .item:not(.itemSelected):not(:disabled):hover {
+  background: var(--orvain-color-overlay-soft);              /* Neutrals/Surface/Soft */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-default);          /* Neutrals/Border/Default */
+}
+
+.v2 .itemSelected {
+  background: var(--orvain-color-surface-dark);                          /* Neutrals/Surface/Dark */
+  color: var(--orvain-color-content-on-solid);                               /* Neutrals/Content/On-solid */
+  box-shadow: none;
+}
+
+.v2 .nav {
+  height: 48px;                                 /* Button/Scale Fixed Height */
+  padding-inline: calc(var(--orvain-global-spacing-6) * 1px);                         /* Button/Scale H-Padding */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                              /* Figma draws the v2 Previous / Next at 14px */
+  background: var(--orvain-color-surface-light);                          /* Neutrals/Surface/Clear */
+  color: var(--orvain-color-content-primary);                               /* Neutrals/Content/Primary */
+  box-shadow:
+    inset 0 1px 2px var(--orvain-color-overlay-white-medium),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle),                        /* Effect-Spread ring — Neutrals/Border/Subtle */
+    var(--pag-fancy-drops);
+}
+
+.v2 .nav .chevron {
+  display: inline-block;
+}
+
+.v2 .ellipsis {
+  min-width: 42px;                              /* Figma v2 collapsed cell */
+}
+
+/* ============================================================
+   NAV CONTENT — `navContent="label"` hides the chevrons,
+   `navContent="icon"` shows square chevron-only ends.
+   ============================================================ */
+
+.navLabelOnly .nav:not(.navEdge) .chevron {
+  display: none;
+}
+
+.navIconOnly .nav {
+  width: var(--pag-row-height);
+  padding-inline: 0;
+}
+
+.navIconOnly .nav .navLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A long Previous / Next label ends in "…" instead of widening the bar. */
+.navLabel {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* First / Last (« ») — always square, chevron only. */
+.navEdge {
+  width: var(--pag-row-height);
+  padding-inline: 0;
+}
+
+/* `ofTotal` stepper: "of" between the current and the last page. */
+.ofText {
+  display: inline-flex;
+  align-items: center;
+  height: var(--pag-row-height);
+  padding-inline: calc(var(--orvain-global-spacing-1) * 1px);
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-normal);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   TILES — orvain.dev website pager (design-approved):
+   grey 16px-radius track (6px inset / gap), white 36px number
+   tiles with a 1px Border/Subtle edge and 8px corners, the
+   selected tile dark, Previous / Next as white tiles (disabled =
+   bare muted text). With `fancy` the ends are raised 12px-radius
+   tiles, the numbers 32px and centred between them; below 768px
+   the numbers take their own row above Previous / Next.
+   ============================================================ */
+
+.root.tiles {
+  --pag-wrapper-padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --pag-wrapper-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --pag-wrapper-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  --pag-item-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --pag-nav-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --pag-item-pad-inline: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --pag-nav-pad-inline: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --pag-nav-content-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --pag-chevron-w: 16px;
+  --pag-chevron-h: 16px;
+}
+
+.root.tiles:where(:not(.size32, .size28)) {
+  --pag-row-height: 36px;
+  --pag-item-pad-block: 0px;
+}
+
+.tiles.navIconOnly,
+.tiles .navEdge {
+  --pag-chevron-w: 20px;
+  --pag-chevron-h: 20px;
+}
+
+.tiles .item {
+  background: var(--orvain-color-surface-light);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
+}
+
+.tiles .itemSelected {
+  background: var(--orvain-color-surface-dark);
+  color: var(--orvain-color-content-on-solid);
+  box-shadow: none;
+}
+
+.tiles .ellipsis {
+  min-width: 0;
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  color: var(--orvain-color-content-secondary);
+}
+
+.tiles .nav {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-primary);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
+}
+
+.tiles.navIconOnly .nav,
+.tiles .navEdge {
+  color: var(--orvain-color-content-secondary);
+}
+
+.tiles.fancy {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.tiles.fancy .list {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin: 0;
+  padding: 0;
+}
+
+.tiles.fancy .item,
+.tiles.fancy .ellipsis {
+  height: 32px;
+  min-width: 32px;
+  padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.tiles.fancy .ellipsis {
+  min-width: 0;
+  padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+.tiles.fancy .itemSelected {
+  box-shadow: none;
+}
+
+.tiles.fancy .nav {
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+.tiles.fancy .nav:not(:disabled):not(.navDisabled) {
+  box-shadow:
+    var(--orvain-shadow-hairline);
+}
+
+/* ============================================================
+   NARROW (< 768px) — icon-only Prev / Next (label visually
+   hidden; the aria-label keeps the name), tighter track + cells.
+   No Figma mobile design — keeps the control inside 343px.
+   Set by the component as `data-narrow` when the box the pager sits
+   in is under 768px wide (breakpoint.mobile.max), not the window.
+   ============================================================ */
+.root:where([data-narrow]) {
+  --pag-item-pad-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  --pag-wrapper-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --pag-wrapper-padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+
+:where(.root[data-narrow]) .nav {
+  width: var(--pag-row-height);
+  padding-inline: 0;
+}
+
+.v2:where([data-narrow]) {
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* 40px square Prev / Next and a content-
+   width "…" so the compact v2 row fits 320px. */
+.v2:where([data-narrow]) .nav {
+  width: 40px;
+  height: 40px;
+  padding-inline: 0;
+}
+
+.v2:where([data-narrow]) .ellipsis {
+  min-width: 0;
+}
+
+:where(.root[data-narrow]) .nav .chevron {
+  display: inline-block;
+}
+
+:where(.root[data-narrow]) .nav .navLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tiles: « » go away (compact range already), the labelled raised
+   pager keeps its labels and moves the numbers to a row of their own. */
+:where(.root[data-narrow]) .navEdge {
+  display: none;
+}
+
+.tiles.fancy:where([data-narrow]) {
+  flex-wrap: wrap;
+  row-gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.tiles.fancy:where([data-narrow]) .list {
+  order: -1;
+  flex-basis: 100%;
+}
+
+.tiles.fancy:where([data-narrow]) .nav {
+  width: auto;
+  height: 28px;
+  padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+.tiles.fancy:where([data-narrow]) .nav .navLabel {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.root.tiles:where(:not(.size32, .size28)):where([data-narrow]) {
+  --pag-row-height: 28px;
+}
+
+.tiles:where([data-narrow]) .item {
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+.root.tiles:where([data-narrow]) {
+  --pag-chevron-w: 14px;
+  --pag-chevron-h: 14px;
+}
+
+/* Label-only ends fall back to the chevron when the label is hidden. */
+.navLabelOnly:where([data-narrow]) .nav:not(.navEdge) .chevron {
+  display: inline-block;
+}
+
+/* ============================================================
+   DISABLED — placed LAST so source-order beats compound selectors
+   above (size/fancy selectors are :where(), so they don't elevate
+   specificity).
+   ============================================================ */
+
+.item:disabled,
+.nav:disabled,
+.navDisabled {
+  cursor: not-allowed;
+  background: var(--orvain-color-surface-subtle);                          /* pagination.color.navDisabledBg */
+  color: var(--orvain-color-content-disabled);                               /* pagination.color.navDisabledText */
+  box-shadow: none;                             /* override .fancy decoration */
+}
+
+/* v2 / tiles disabled Prev / Next — no surface, disabled text, no effects. */
+.tiles .nav:disabled,
+.tiles .navDisabled,
+.v2 .nav:disabled,
+.v2 .navDisabled {
+  background: transparent;
+  color: var(--orvain-color-content-disabled);                               /* Neutrals/Content/Disabled */
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .nav { transition: none; }
+  .item:active,
+  .nav:active { scale: none; }
+}
+
+/* ── plain (begin) ────────────────────────────────────────────
+   variant="plain": the trackless pager of the pagination blocks. A
+   nav around a list of 36px items (radius 10, transparent, the
+   neutral button ring), the current page filled with ink and a white
+   14/600 label, three dots for a gap. Options: a grey track (`track`,
+   or the round `pill`), 32px items (`size={32}`: radius 9, 13.5px),
+   labelled ends (ghost, soft or raised white), the numbers on their own
+   line (`navPlacement="split"`), a gliding ink lens, an of-N stepper
+   with an editable field, a go-to-page field, a range label with a
+   rows-per-page slot (table footer) and a load-more form. */
+.plain {
+  max-width: 100%;
+  min-width: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-primary);
+  /* a raised end: white in light, a lifted grey in dark (white mixed in at 16% over the near-black surface), with a hairline that stays quiet in both */
+  --pg-raise: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-elevation-highlight) 16%);
+  --pg-raise-sh: var(--orvain-shadow-light), 0 0 0 1px var(--orvain-color-surface-subtle), inset 0 1px 0 var(--orvain-color-overlay-white-soft);
+}
+/* the group of the range label and the list, when it is not a footer's end group: no box of its own */
+.plainContents { display: contents; }
+.plainList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  max-width: 100%;
+  position: relative;
+}
+.plainList > li { display: flex; min-width: 0; }
+.plainNoWrap { flex-wrap: nowrap; }
+.plainTrack { padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-muted); }
+
+/* a page, an arrow, a word: all the same 36px neutral button */
+.plainItem {
+  position: relative;
+  box-sizing: border-box;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: none;
+  color: var(--orvain-color-content-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-none);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--orvain-motion-duration-fast), color var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.plainItem:hover { background: var(--orvain-color-interaction-hover-neutral); color: var(--orvain-color-content-primary); }
+.plainTrack .plainItem:hover { background: var(--orvain-color-surface-muted-strong); }
+.plainItem:active { transform: scale(0.96); }
+.plainItem:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.plainItem[aria-current='page'] {
+  background: var(--orvain-color-surface-dark);
+  color: var(--orvain-color-content-inverted);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  cursor: default;
+  transform: none;
+}
+.plainItem[aria-disabled='true'] { color: var(--orvain-color-content-faint); background: none; cursor: default; transform: none; }
+.plainSmall { height: 32px; min-width: 32px; border-radius: calc(var(--orvain-border-radius-md) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.plainIcon { width: 16px; height: 16px; flex: none; }
+
+.plainGap { width: 24px; height: 36px; display: flex; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); color: var(--orvain-color-content-muted); }
+.plainGap i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.plainGapSmall { height: 32px; }
+
+/* labelled ends: ghost (a word), soft (a word on the hover tint) or raised onto white */
+.plainWord { padding: 0 calc(var(--orvain-global-spacing-3) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.plainWord .plainIcon { margin: 0 calc(var(--orvain-global-spacing-0-5) * -1px); }
+.plainSoft { background: var(--orvain-color-interaction-hover-neutral); }
+.plainSoft:hover { background: var(--orvain-color-surface-muted-strong); }
+.plainRaised {
+  background: var(--pg-raise);
+  box-shadow: var(--pg-raise-sh);
+  color: var(--orvain-color-content-primary);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
+}
+.plainRaised:hover { background: var(--orvain-color-surface-muted); }
+.plainRaised[aria-disabled='true'] { background: var(--orvain-color-interaction-hover-neutral); box-shadow: none; }
+
+/* of N: the current page as a quiet ink block, then its total */
+.plainNow { cursor: default; min-width: 44px; }
+.plainOf { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted-on-fill); padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* the range label ("21–40 of 248") */
+.plainRange { margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; }
+
+/* split: the numbers on their own line, Previous left and Next right under them */
+.plainSplit { width: 100%; }
+.plainSplit .plainBrk { display: block; flex-basis: 100%; height: 6px; order: 1; }
+.plainSplit .plainPrev { order: 2; margin-right: auto; }
+.plainSplit .plainNext { order: 3; margin-left: auto; }
+
+/* glide: the ink mark is a lens that glides under the current page */
+.plainGlide .plainItem { z-index: var(--orvain-z-index-raised); overflow: hidden; }
+.plainGlide .plainItem[aria-current='page'] { background: transparent; }
+.plainLens {
+  position: absolute;
+  z-index: var(--orvain-z-index-base);
+  left: 0;
+  top: 4px;
+  height: 36px;
+  width: 36px;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: var(--orvain-color-surface-dark);
+  transition: transform var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1), width var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.plainLensSnap { transition: none; }
+
+/* a field box (the neutral field ring): the editable of-N page and the go-to-page field */
+.plainFld {
+  box-sizing: border-box;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-primary);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-default);
+  font: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-none);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: box-shadow var(--orvain-motion-duration-fast), background-color var(--orvain-motion-duration-fast);
+}
+.plainFld:hover { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted-strong); }
+.plainFld:focus-within { outline: none; box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted-strong); }
+.plainFldErr, .plainFldErr:hover { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-error-border-focused); }
+.plainFldErr:focus-within { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-error-border-focused); }
+.plainPf { width: calc(var(--d, 2) * 1ch + 26px); padding: 0 calc(var(--orvain-global-spacing-3) * 1px); justify-content: center; cursor: text; }
+.plainShake { animation: plainShake var(--orvain-motion-duration-slow) cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes plainShake { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
+
+/* go to page: "Go to page [ ] of N →", one field with a divided go segment */
+.plainStack { display: flex; flex-direction: column; align-items: center; gap: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.plainGoTo { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); flex-wrap: nowrap; }
+.plainLabel { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); white-space: nowrap; }
+.plainJf { padding: 0; gap: 0; cursor: text; overflow: hidden; }
+.plainJumpInput { flex: none; width: calc(var(--d, 2) * 1ch); padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px); box-sizing: content-box; }
+.plainJf .plainOf { padding: 0 calc(var(--orvain-global-spacing-3) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.plainGseg { align-self: stretch; width: 40px; padding: 0; border: 0; border-left: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default); border-radius: 0; display: grid; place-items: center; background: var(--orvain-color-interaction-hover-neutral); color: var(--orvain-color-content-primary); cursor: pointer; flex-shrink: 0; transition: background-color var(--orvain-motion-duration-fast), color var(--orvain-motion-duration-fast); }
+.plainGseg:hover { background: var(--orvain-color-surface-muted-strong); }
+.plainGseg:focus-visible { outline: 0; box-shadow: var(--orvain-shadow-focus-inside); }
+.plainGseg[aria-disabled='true'] { background: transparent; color: var(--orvain-color-content-faint); cursor: default; }
+.plainPeek:not([aria-current]) { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-secondary); color: var(--orvain-color-content-primary); }
+
+/* pill: one round capsule, the ends round too */
+.plainPill { position: relative; padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); background: var(--orvain-color-surface-muted); isolation: isolate; flex-wrap: nowrap; }
+.plainPill .plainItem { border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+.plainPill .plainEnd { min-width: 36px; padding: 0; }
+
+/* range label beside the ends (a table footer), and the rows-per-page control before them */
+.plainFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); width: 100%; }
+.plainSide { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); margin-left: auto; max-width: 100%; }
+.plainSide .plainRange { margin-right: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.plainSide[data-narrow], [data-narrow] > .plainSide { margin-left: 0; width: 100%; justify-content: space-between; }
+
+/* load more: a bar that fills and one labelled button */
+.plainLoadMore { display: flex; flex-direction: column; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); width: 100%; }
+/* a ProgressBar (intent neutral, size xs): muted-surface track, 2px corners, the 450ms grow */
+.plainLoadMore .plainBar { width: min(240px, 100%); --progress-bar-track: var(--orvain-color-surface-muted); --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px); --progress-bar-transition: width var(--orvain-motion-duration-slower) cubic-bezier(0.22, 1, 0.36, 1); }
+.plainBtns { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+/* A button that is dead (aria-disabled) stays in the Tab order, so it wears the dead face itself. */
+button.plainDead.plainDead { --btn-bg: var(--orvain-color-interaction-hover-neutral); --btn-bg-hover: var(--orvain-color-interaction-hover-neutral); --btn-bg-pressed: var(--orvain-color-interaction-hover-neutral); --btn-text: var(--orvain-color-content-muted); cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plainItem { transition: none; }
+  .plainLens, .plainFld { transition: none; animation: none; }
+  .plainShake { animation: none; }
+}
+/* ── plain (end) ── */
+
+/* ── counter: "3 of 6" / "1–3 of 6", no controls. The type and inks come
+   from Text (the numbers in the numeric style); this only keeps it on one line. ── */
+.counter {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ── jump cell (begin) ────────────────────────────────────────
+   PaginationJumpCell: a button that shows a value and opens a list (pages, rows per page).
+   cell: a page cell on the quiet tint. field: the field box. capsule: the round label in a pill pager. */
+.plainJump { font-family: var(--orvain-typography-font-family-primary); padding: 0 calc(var(--orvain-global-spacing-3) * 1px); color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-semi-bold); background: var(--orvain-color-interaction-hover-neutral); }
+.plainJump:hover, .plainJump[aria-expanded='true'] { background: var(--orvain-color-surface-muted-strong); }
+.plainJumpIcon { color: var(--orvain-color-content-muted); transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.plainJump[aria-expanded='true'] > .plainJumpIcon { transform: rotate(180deg); }
+.plainJumpField, .plainJumpField:hover { padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); background: var(--orvain-color-surface-light); font-weight: var(--orvain-typography-font-weight-medium); cursor: pointer; }
+.plainJumpField[aria-expanded='true'] { background: var(--orvain-color-surface-light); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted-strong); }
+.plainJumpField:focus { outline: none; }
+.plainJumpField:focus:not(:focus-visible) { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted-strong); }
+.plainJumpCapsule { min-width: 0; padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px); gap: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: none; }
+.plainJumpCapsule:hover { background: var(--orvain-color-interaction-hover-neutral); }
+.plainTrack .plainJumpCapsule:hover, .plainJumpCapsule[aria-expanded='true'] { background: var(--orvain-color-surface-muted-strong); }
+@media (prefers-reduced-motion: reduce) {
+  .plainJumpIcon { transition: none; }
+}
+/* ── jump cell (end) ── */

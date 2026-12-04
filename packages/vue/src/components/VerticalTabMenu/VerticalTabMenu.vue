@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import { computed, useId, watchEffect } from 'vue';
+import { titleWhenCut } from '@orvain/utils';
+import { computed, ref, useId, watchEffect } from 'vue';
 import type { IconSource } from '@orvain/icons';
 import { useControllableState } from '../../internal/useControllableState';
 import { useListNavigation } from '../../internal/useListNavigation';
+import { navEntryItemAttrs } from '../../internal/navEntry';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
 import type { IconProps } from '../Icon/Icon.vue';
 import { VerticalTabItem, type VerticalTabItemProps } from '../VerticalTabItem';
 import styles from '@orvain/styles/components/VerticalTabMenu/VerticalTabMenu.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
+import { glideHostClass, glideLayerClass, useGlideHighlight } from '../../internal/useGlideHighlight';
+import { enNavigationTabs } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
+import NavTrack from '../../internal/NavTrack.vue';
+import type { NavTrackIndicator } from '../../internal/navTrack';
 
 /** Figma "🧩 Type" axis — Card (bordered, padded, rounded, shadowed) vs List (bare stack). */
 export type VerticalTabMenuType = 'card' | 'list';
@@ -17,8 +24,14 @@ export type VerticalTabMenuType = 'card' | 'list';
  *  navigation — a `<nav>` list of links with `aria-current="page"`). */
 export type VerticalTabMenuAs = 'tabs' | 'nav';
 
+/** Look of the items: `default` (VerticalTabItem rows, 36px, 14/500, 20px glyph) or `dashboard`
+ *  (a dashboard rail: full-width 40px link rows at 14/600 with an 18px glyph, radius 12, one grey
+ *  pill that slides to the current row and a lighter wash that follows the pointer; always a
+ *  `<nav>` of links with `aria-current="page"`, arrows, Home and End move between rows). */
+export type VerticalTabMenuAppearance = 'default' | 'dashboard';
+
 /** An item described as an object — for a per-item icon, count, tooltip, link or
- *  a disabled item. */
+ *  a disabled item. `SidebarNav` section `items` use the same shape. */
 export interface VerticalTabMenuEntry {
   /** Visible label. */
   label: string;
@@ -33,11 +46,30 @@ export interface VerticalTabMenuEntry {
   href?: string;
   /** Greys the item out; arrow keys and Home/End skip it. */
   disabled?: boolean;
+  /** `appearance="dashboard"`: the heading of the group this row sits in; consecutive rows with
+   *  the same group share one small uppercase heading. */
+  group?: string;
 }
 
+/**
+ * Vertical tabs, or an in-page link list with `as="nav"`. For an app's sidebar
+ * navigation use `SidebarNav`: it draws the same `VerticalTabItem` rows from
+ * the same entry shape, with groups, counts and an icon rail.
+ */
 export interface VerticalTabMenuProps {
-  /** Figma "🧩 Type" — `card` framed container or `list` bare stack. */
+  /** Figma "🧩 Type" — `card` framed container or `list` bare stack. Not used by `dashboard`. */
   type?: VerticalTabMenuType;
+  /** Look of the items, see `VerticalTabMenuAppearance`. Default `default`. Fill the `header`
+   *  and `footer` slots to put content above and under the dashboard rows, inside the nav. */
+  appearance?: VerticalTabMenuAppearance;
+  /** `appearance="dashboard"`: shape of the current row's indicator, `fill` (default) or a
+   *  `tick` at the left edge. */
+  indicator?: NavTrackIndicator;
+  /** `appearance="dashboard"`: focus ring colour, `neutral` ink (default) or `brand`. */
+  focusRing?: 'brand' | 'neutral';
+  /** `appearance="dashboard"`: class names added to the rows' parts by part name (`trk`, `ind`,
+   *  `gl`, `it`, `lb`, `cnt`, `grp`, `grpl`, ...), for a host that restyles them. */
+  partClasses?: Readonly<Record<string, string>>;
   /** `tabs` (default) — role=tablist with arrow-key roving, optionally linked to
    *  panels. `nav` — sidebar navigation: `<nav>` + list, Tab between items, no
    *  arrow keys, active item exposed as `aria-current="page"`. */
@@ -46,7 +78,7 @@ export interface VerticalTabMenuProps {
    *  nav; without it, pass `aria-label` or `aria-labelledby`. */
   divider?: boolean;
   /** Header label text (Figma "OR"). Rendered uppercase via CSS; it is also the
-   *  menu's accessible name, so give it a real name. */
+   *  menu's accessible name, so give it a real name. Default `navigation.tabs.menu` ("Menu"). */
   label?: string;
   /** The items, top-to-bottom (Figma "✌️ Quantity" = `items.length`). A string
    *  is a label-only item; an object adds an icon, count, tooltip, link or
@@ -66,6 +98,15 @@ export interface VerticalTabMenuProps {
    *  appearance, fancy, pill, …).
    *  @example <VerticalTabMenu :tab-menu-vertical-item-props="{ variant: 'outline', appearance: 'brand' }" /> */
   tabMenuVerticalItemProps?: Partial<VerticalTabItemProps>;
+  /** One highlight layer glides to the hovered or focused tab instead of each tab painting its own
+   *  hover fill (the motion of the website's nav tiles); the selected tab keeps its own fill.
+   *  `as="tabs"` only. Off by default; no animation under `prefers-reduced-motion`. */
+  glide?: boolean;
+  /** Who paints the selected tab: each tab its own fill (`own`, default), or one shared
+   *  highlight that rests on the selected tab and slides to the hovered or focused one
+   *  (`slide`; the tabs then use `highlight="shared"`). `as="tabs"` only; no animation
+   *  under `prefers-reduced-motion`. */
+  highlight?: 'own' | 'slide';
   /** Overrides forwarded to the inner `<Icon>`.
    *  @example <VerticalTabMenu :icon-props="{ size: 32, strokeWidth: 2 }" /> */
   iconProps?: Partial<IconProps>;
@@ -74,11 +115,33 @@ export interface VerticalTabMenuProps {
 const props = withDefaults(defineProps<VerticalTabMenuProps>(), {
   defaultValue: 0,
   type: 'card',
+  appearance: 'default',
+  indicator: undefined,
+  focusRing: 'neutral',
+  partClasses: undefined,
   as: 'tabs',
   divider: true,
-  label: 'Menu',
+  glide: false,
+  highlight: 'own',
+  label: undefined,
+});
+const tabsEl = ref<HTMLElement | null>(null);
+const glideLayer = ref<HTMLSpanElement | null>(null);
+const slideOn = computed(() => props.highlight === 'slide' && props.as !== 'nav');
+const glideOn = computed(() => (props.glide || slideOn.value) && props.as !== 'nav');
+// Read inside the effect, so the layer is re-wired when the option changes.
+useGlideHighlight(tabsEl, glideLayer, () => glideOn.value, {
+  items: '[role="tab"]',
+  get rest() {
+    return slideOn.value ? '[aria-selected="true"]' : undefined;
+  },
+  get skip() {
+    return slideOn.value ? undefined : '[aria-selected="true"]';
+  },
 });
 const { ariaLabel, restAttrs } = useAriaLabel();
+const t = useMessages(enNavigationTabs);
+const labelText = computed(() => props.label ?? t('navigation.tabs.menu'));
 // The name goes on the labelled inner element; the root takes every other attr.
 defineOptions({ inheritAttrs: false });
 
@@ -97,9 +160,19 @@ const slots = defineSlots<{
    *  menu. When provided, each tab is linked to its panel via `aria-controls` /
    *  `aria-labelledby`. Ignored when `as="nav"`. */
   panel?(props: { index: number; item: VerticalTabMenuEntry }): unknown;
+  /** `appearance="dashboard"`: content above the rows, inside the nav. */
+  header?(): unknown;
+  /** `appearance="dashboard"`: content under the rows, inside the nav. */
+  footer?(): unknown;
 }>();
 
-const emit = defineEmits<{ 'update:modelValue': [index: number]; valueChange: [index: number] }>();
+const emit = defineEmits<{
+  'update:modelValue': [index: number];
+  valueChange: [index: number];
+  /** `appearance="dashboard"`: every click on a row, before it becomes current. Call
+   *  `event.preventDefault()` to stay on the page. */
+  linkClick: [index: number, event: MouseEvent];
+}>();
 
 const [active, setActive] = useControllableState<number>({
   value: () => props.modelValue,
@@ -121,6 +194,7 @@ const entries = computed<VerticalTabMenuEntry[]>(() =>
   props.items.map((item) => (typeof item === 'string' ? { label: item } : item)),
 );
 const isNav = computed(() => props.as === 'nav');
+const navItems = computed(() => entries.value.map((e) => ({ label: e.label, icon: e.icon, count: e.count, href: e.href, disabled: e.disabled, group: e.group })));
 const withPanels = computed(() => !isNav.value && !!slots.panel);
 
 const menuClass = computed(() => clsx(styles.menu, styles[props.type]));
@@ -128,7 +202,7 @@ const menuClass = computed(() => clsx(styles.menu, styles[props.type]));
 // The header names the menu unless the caller names it explicitly.
 const nameAttrs = computed(() => ({
   'aria-label':
-    ariaLabel.value ?? (!props.divider && props.ariaLabelledby == null ? props.label : undefined),
+    ariaLabel.value ?? (!props.divider && props.ariaLabelledby == null ? labelText.value : undefined),
   'aria-labelledby':
     props.ariaLabelledby ?? (ariaLabel.value == null && props.divider ? headerId : undefined),
 }));
@@ -137,14 +211,15 @@ const nameAttrs = computed(() => ({
 // nav items get nav semantics (and render as <a> when they have an href).
 // `tabMenuVerticalItemProps` is spread last, so it can override any of these.
 function itemAttrs(entry: VerticalTabMenuEntry, index: number) {
+  const row = navEntryItemAttrs(entry, { defaultGlyph: true, nav: isNav.value });
   const semantics = isNav.value
-    ? { nav: true, href: entry.href }
+    ? {}
     : {
         id: tabId(index),
         'aria-controls': withPanels.value ? panelId(index) : undefined,
         ...nav.getItemProps(index),
       };
-  return { ...semantics, ...props.tabMenuVerticalItemProps };
+  return { ...row, ...(slideOn.value ? { highlight: 'shared' as const } : {}), ...semantics, ...props.tabMenuVerticalItemProps };
 }
 
 function select(index: number) {
@@ -169,17 +244,31 @@ function onKeyDown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div :class="styles.root" v-bind="restAttrs()">
+  <NavTrack
+    v-if="appearance === 'dashboard'"
+    :items="navItems"
+    :value="active"
+    look="dashboard"
+    orientation="vertical"
+    :indicator="indicator"
+    :focus-ring="focusRing"
+    :part-classes="partClasses"
+    :aria-label="ariaLabel ?? (ariaLabelledby == null ? labelText : undefined)"
+    :aria-labelledby="ariaLabelledby"
+    v-bind="restAttrs()"
+    @pick="select"
+    @link-click="(index: number, event: MouseEvent) => emit('linkClick', index, event)"
+  >
+    <template v-if="slots.header" #start><slot name="header" /></template>
+    <template v-if="slots.footer" #end><slot name="footer" /></template>
+  </NavTrack>
+  <div v-else :class="styles.root" v-bind="restAttrs()">
     <component :is="isNav ? 'nav' : 'div'" :data-type="type" :class="menuClass" v-bind="isNav ? nameAttrs : {}">
-      <div v-if="divider" :id="headerId" :class="styles.header">{{ label }}</div>
+      <div v-if="divider" :id="headerId" :class="styles.header" @pointerenter="titleWhenCut">{{ labelText }}</div>
       <ul v-if="isNav" role="list" :class="styles.tabs">
         <li v-for="(entry, index) in entries" :key="index">
           <VerticalTabItem
             :class="styles.item"
-            :label="entry.label"
-            :title="entry.tooltip"
-            :count="entry.count"
-            :disabled="entry.disabled"
             :active="index === active"
             v-bind="itemAttrs(entry, index)"
             @click="select(index)"
@@ -192,19 +281,17 @@ function onKeyDown(event: KeyboardEvent) {
       </ul>
       <div
         v-else
+        ref="tabsEl"
         role="tablist"
         aria-orientation="vertical"
         v-bind="nameAttrs"
-        :class="styles.tabs"
+        :class="clsx(styles.tabs, glideOn && glideHostClass)"
       >
+        <span v-if="glideOn" ref="glideLayer" :class="glideLayerClass" aria-hidden="true" />
         <VerticalTabItem
           v-for="(entry, index) in entries"
           :key="index"
           :class="styles.item"
-          :label="entry.label"
-          :title="entry.tooltip"
-          :count="entry.count"
-          :disabled="entry.disabled"
           :active="index === active"
           v-bind="itemAttrs(entry, index)"
           @click="select(index)"

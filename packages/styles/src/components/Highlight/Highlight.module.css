@@ -1,0 +1,105 @@
+/* Highlight (code only) — a tinted <mark> for a quoted or key run of text.
+   The padding and radius repeat on every line it wraps onto. */
+
+.root {
+  --hl-bg: var(--orvain-color-purple-surface-clear); /* Purple/Surface/Clear */
+  padding: calc(var(--orvain-border-width-sm) * 1px) calc(var(--orvain-border-width-md) * 1px); /* highlight inset: 1px 2px */
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: var(--hl-bg);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+}
+
+/* accent: the AI purple, a purple wash read in purple ink, so it never passes for neutral. */
+.toneAccent {
+  --hl-bg: var(--orvain-color-purple-surface-subtle); /* Purple/Surface/Subtle */
+  color: var(--orvain-color-purple-content-default);
+}
+.toneBrand   { --hl-bg: var(--orvain-color-brand-surface-clear); }  /* Brand/Surface/Clear */
+.toneNeutral { --hl-bg: var(--orvain-color-surface-subtle); }       /* Neutrals/Surface/Subtle */
+
+/* A suggested change: `insert` is washed green and underlined, `delete` is
+   struck through in red. Used where an agent edits a document. */
+.toneInsert {
+  --hl-bg: var(--orvain-color-success-surface-clear);
+  text-decoration: underline;
+  text-decoration-color: var(--orvain-color-success-content-default);
+  text-decoration-thickness: calc(var(--orvain-border-width-md) * 1px);
+  text-underline-offset: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.toneDelete {
+  --hl-bg: var(--orvain-color-error-surface-clear);
+  color: var(--orvain-color-error-content-default);
+  text-decoration: line-through;
+  text-decoration-thickness: calc(var(--orvain-border-width-md) * 1px);
+}
+
+/* flag: text someone pointed at as wrong (answer feedback, findings). A faint
+   rose wash with a dotted underline; it lets go at the base motion duration. */
+.toneFlag {
+  --hl-bg: var(--orvain-color-error-surface-subtle);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--orvain-color-error-border-notice);
+  text-decoration-thickness: calc(var(--orvain-border-width-md) * 1px);
+  text-underline-offset: calc(var(--orvain-global-spacing-1) * 1px);
+  transition:
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    text-decoration-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* match: found text in a search list (query mode). A light yellow wash in the
+   text's own ink and weight, with no side padding so typing never shifts the row. */
+.toneMatch {
+  --hl-bg: var(--orvain-color-warning-surface-tint); /* Warning/Surface/Tint */
+  padding-inline: 0;
+}
+
+/* color: a style's own paint (set inline as --hl-bg), read in primary text. */
+.painted { color: var(--orvain-color-content-primary); }
+
+@media (forced-colors: active) {
+  .root {
+    background: Mark;
+    color: MarkText;
+  }
+}
+
+/* strong: the matched run of a search result, in bold ink with no wash,
+   padding or corner (command menus). */
+.toneStrong {
+  --hl-bg: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-weight: var(--orvain-typography-font-weight-bold);
+  color: var(--orvain-color-content-primary);
+}
+
+@media (forced-colors: active) {
+  .toneStrong {
+    background: none;
+    color: inherit;
+  }
+}
+
+/* ── underline (begin) ────────────────────────────────────────
+   underline: the matched run of a filtered list, kept in the text's own ink
+   and weight and underlined 2px in the brand blue, 4px below the baseline,
+   with no wash, padding or corner (dropdowns). */
+.toneUnderline {
+  --hl-bg: transparent;
+  padding: 0;
+  border-radius: 0;
+  text-decoration: underline;
+  text-decoration-thickness: calc(var(--orvain-border-width-md) * 1px);
+  text-underline-offset: calc(var(--orvain-global-spacing-1) * 1px);
+  text-decoration-color: var(--orvain-color-brand-surface-base);
+}
+
+@media (forced-colors: active) {
+  .toneUnderline {
+    background: none;
+    color: inherit;
+  }
+}
+/* ── underline (end) ── */

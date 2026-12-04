@@ -73,7 +73,7 @@
       }
     },
     "focusRing": {
-      "value": "0 0 0 1px #ffffff, 0 0 0 2px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Figma — 1px Neutrals/Surface/Clear halo + 2px Brand/Border/Focused ring. Additive box-shadow on state=focused."
     }

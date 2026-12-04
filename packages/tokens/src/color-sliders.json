@@ -20,7 +20,7 @@
       "color":       { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Blue/700 / Brand/Border/Default — opacity & gradient track end colour (prop-overridable)" },
       "thumbFill":   { "value": "{color.primitive.blue.700}", "type": "color", "description": "Figma Blue/700 — thumb fill" },
       "thumbRing":   { "value": "#ffffff", "type": "color", "description": "Figma Neutrals/Content/On-solid — thumb white ring" },
-      "focusRing":   { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" }
+      "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Neutrals/Border/Focused — :focus-visible ring (a11y, no Figma focus variant)" }
     },
     "shadow": {
       "thumb": { "value": "0 2px 4px 0 rgba(14,18,27,0.03), 0 6px 10px 0 rgba(14,18,27,0.06)", "type": "boxShadow", "description": "Figma toggle/switch effect — thumb drop shadow (DROP_SHADOW #0E121B08 0/2/4, #0E121B0F 0/6/10)" }

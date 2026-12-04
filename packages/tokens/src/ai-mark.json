@@ -1,0 +1,171 @@
+{
+  "ai": {
+    "mark": {
+      "orb": {
+        "blue": {
+          "value": "#4a7bf7",
+          "type": "color",
+          "description": "AiMark orb: the cool core of the iridescent gradient (Breeze AI style). The same in light and dark: the orb is the one accent of an AI surface."
+        },
+        "pink": {
+          "value": "#e7a6c8",
+          "type": "color",
+          "description": "AiMark orb: the pink wash between the blue core and the peach edge."
+        },
+        "peach": {
+          "value": "#f6d2b8",
+          "type": "color",
+          "description": "AiMark orb: the warm, light edge of the gradient."
+        }
+      },
+      "star": {
+        "tileTop": {
+          "value": "#34b8f8",
+          "type": "color",
+          "description": "AiMark star (Rising star): top of the sky tile. The same in light and dark."
+        },
+        "tileBottom": {
+          "value": "#0d8bef",
+          "type": "color",
+          "description": "AiMark star: bottom of the sky tile."
+        },
+        "core": {
+          "value": "#18a6f4",
+          "type": "color",
+          "description": "AiMark star: the body's lit core."
+        },
+        "mid": {
+          "value": "#41bbf7",
+          "type": "color",
+          "description": "AiMark star: the body between core and rim."
+        },
+        "rim": {
+          "value": "#c4eafd",
+          "type": "color",
+          "description": "AiMark star: the body's pale rim."
+        },
+        "edge": {
+          "value": "#f5fcff",
+          "type": "color",
+          "description": "AiMark star: the body's outer edge, the eyes' smile and highlight."
+        },
+        "eye": {
+          "value": "#cdeefd",
+          "type": "color",
+          "description": "AiMark star: bottom of each eye (top is the edge colour)."
+        },
+        "mint": {
+          "tileTop": {
+            "value": "#4fe3ac",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": top of the tile, a mint (Swift: quick answers) model. The same in light and dark."
+          },
+          "tileBottom": {
+            "value": "#14b87c",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": bottom of the tile; also the model colour in AiModelPicker and AiUsage."
+          },
+          "core": {
+            "value": "#10b277",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": the body's lit core."
+          },
+          "mid": {
+            "value": "#3fd69a",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": the body between core and rim."
+          },
+          "rim": {
+            "value": "#c4f6e1",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": the body's pale rim."
+          },
+          "edge": {
+            "value": "#f4fffa",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": the body's outer edge and the eyes' highlight."
+          },
+          "eye": {
+            "value": "#c9f5e2",
+            "type": "color",
+            "description": "AiMark star tint=\"mint\": bottom of each eye."
+          }
+        },
+        "violet": {
+          "tileTop": {
+            "value": "#a993ff",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": top of the tile, a violet (Deep: thinks longer) model. The same in light and dark."
+          },
+          "tileBottom": {
+            "value": "#7357f2",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": bottom of the tile; also the model colour in AiModelPicker and AiUsage."
+          },
+          "core": {
+            "value": "#6a4ff0",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": the body's lit core."
+          },
+          "mid": {
+            "value": "#8d76fb",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": the body between core and rim."
+          },
+          "rim": {
+            "value": "#ddd4ff",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": the body's pale rim."
+          },
+          "edge": {
+            "value": "#f8f6ff",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": the body's outer edge and the eyes' highlight."
+          },
+          "eye": {
+            "value": "#e0d8ff",
+            "type": "color",
+            "description": "AiMark star tint=\"violet\": bottom of each eye."
+          }
+        },
+        "amber": {
+          "tileTop": {
+            "value": "#ffc65a",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": top of the tile, a amber (Max: most capable) model. The same in light and dark."
+          },
+          "tileBottom": {
+            "value": "#f59a12",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": bottom of the tile; also the model colour in AiModelPicker and AiUsage."
+          },
+          "core": {
+            "value": "#f39410",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": the body's lit core."
+          },
+          "mid": {
+            "value": "#fbb43a",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": the body between core and rim."
+          },
+          "rim": {
+            "value": "#ffe6b8",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": the body's pale rim."
+          },
+          "edge": {
+            "value": "#fffaf0",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": the body's outer edge and the eyes' highlight."
+          },
+          "eye": {
+            "value": "#ffe7bf",
+            "type": "color",
+            "description": "AiMark star tint=\"amber\": bottom of each eye."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,368 @@
+/* ============================================================
+   FieldTrigger — a button drawn as Figma "Text Input [1.0]"'s field box
+   (the Dropdown Input [1.0] trigger): leading icon · value / placeholder
+   · chevron. Opens a panel its caller owns.
+
+   Sizes are the text fields' pixel scale (height/radius): 32/8 · 36/10 ·
+   40/10 (old name xs) · 44/12 · 48/12 (sm) · 60/16 (md, Figma Text Input) ·
+   68/20 (lg). Content insets are Figma's padding − the 1px border.
+   look="compact" is Figma "Compact Dropdowns for Inputfield [1.0]".
+
+   States (the text-field look, as Input, so InputGroup parts match):
+     hover            the line darkens to 30% ink; the fill stays
+     active / open    30% ink line
+     focus-visible    30% ink line + 2px gap + 2px ring at 22% ink
+     error / success / warning   border tint, kept through every state
+     disabled         Surface/Disabled, no visible border, greyed content
+
+   Callers whose Figma frame differs set these on the trigger (each
+   falls back to the field box):
+     --field-trigger-height / -radius / -pad-start / -pad-end
+     --field-trigger-bg / -border                  rest
+     --field-trigger-hover-bg / -hover-border      hover
+     --field-trigger-open-bg / -open-border        open (aria-expanded)
+     --field-trigger-active-bg / -active-border    pressed (default: open)
+     --field-trigger-focus-bg / -focus-border      keyboard focus
+     --field-trigger-disabled-bg / -disabled-border
+     --field-trigger-icon / -disabled-icon         leading icon colour
+     --field-trigger-chevron / -disabled-chevron   chevron colour
+     --field-trigger-value / -placeholder          text colours
+     --field-trigger-font-size / -line-height      text size
+   The state rules only read these, never set them, so a caller's value
+   holds in every state without competing on specificity.
+   ============================================================ */
+
+.root {
+  --_height:    var(--field-trigger-height, 60px);        /* TextField/FixedHeight-Field */
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-xl) * 1px));        /* TextField/Radius Default */
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-4) * 1px));     /* 19px content inset − 1px border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-3) * 1px));       /* 13px content inset − 1px border */
+  --_bg:        var(--field-trigger-bg, var(--orvain-color-surface-light));   /* Neutrals/Surface/Clear */
+  --_border:    var(--field-trigger-border, var(--orvain-text-field-color-border)); /* border.muted-strong, as Input */
+  --_shadow:    none;
+  --_icon:      var(--field-trigger-icon, var(--orvain-text-field-color-placeholder)); /* the leading glyph, as Input's */
+  --_chevron:   var(--field-trigger-chevron, var(--orvain-color-content-primary));  /* Trailing Icon #2A2A2A */
+  --_value:     var(--field-trigger-value, var(--orvain-color-content-primary));    /* Neutrals/Content/Primary */
+  --_placeholder: var(--field-trigger-placeholder, var(--orvain-text-field-color-placeholder)); /* content.muted-on-fill */
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                               /* TextField/Content Spacing-Field */
+  width: 100%;
+  height: var(--_height);
+  margin: 0;
+  padding-block: 0 0;
+  padding-inline: var(--_pad-start) var(--_pad-end);
+  background: var(--_bg);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--_status, var(--_border));       /* TextField/Border */
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+  color: var(--_value);
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ── Sizes (md is the base) ───────────────────────────────── */
+
+.size32 {
+  --_height:    var(--field-trigger-height, 32px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-md) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-2) * 1px));      /* 10 − border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-1) * 1px));        /* 6 − border */
+}
+
+.size36 {
+  --_height:    var(--field-trigger-height, 36px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-md-plus) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-2-5) * 1px));     /* 12 − border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-1-5) * 1px));        /* 7 − border */
+}
+
+.size44 {
+  --_height:    var(--field-trigger-height, 44px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-lg) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-2-5) * 1px));     /* 12 − border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-1-5) * 1px));        /* 8 − border */
+}
+
+.sizeXs {
+  --_height:    var(--field-trigger-height, 40px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-md-plus) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-2-5) * 1px));     /* 12 − border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-1-5) * 1px));        /* 8 − border */
+}
+
+.sizeSm {
+  --_height:    var(--field-trigger-height, 48px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-lg) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-3-5) * 1px));     /* 15 − border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-2-5) * 1px));       /* 11 − border */
+}
+
+.sizeLg {
+  --_height:    var(--field-trigger-height, 68px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-xl-plus) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-5) * 1px));     /* 21 − border */
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-3-5) * 1px));       /* 15 − border */
+}
+
+/* ── Pill — full radius, Figma's wider pill inset ─────────── */
+
+.pill              { --_radius: var(--field-trigger-radius, calc(var(--orvain-border-radius-full) * 1px)); --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-5) * 1px)); }
+.pill.sizeXs       { --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-3-5) * 1px)); }
+.pill.size32       { --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-3) * 1px)); }
+.pill.size36       { --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-3-5) * 1px)); }
+.pill.size44       { --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-3-5) * 1px)); }
+.pill.sizeSm       { --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-4) * 1px)); }
+.pill.sizeLg       { --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-6) * 1px)); }
+
+/* 32: the value drops to 13px, as Input's 32px field. */
+.size32 .text {
+  font-size: var(--field-trigger-font-size, calc(var(--orvain-typography-font-size-sm) * 1px));
+}
+
+/* ── Shadow=Yes ───────────────────────────────────────────── */
+
+.shadow {
+  --_shadow: var(--orvain-shadow-hairline);
+}
+
+/* ── Content ──────────────────────────────────────────────── */
+
+.leadingIcon,
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.leadingIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--_icon);
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--_chevron);
+}
+
+.leadingIcon > svg,
+.chevron > svg {
+  display: block;
+}
+
+.text {
+  flex: 1 0 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--field-trigger-font-size, calc(var(--orvain-typography-font-size-sm) * 1px));        /* TypeScale/Label-md-Medium */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--field-trigger-line-height, var(--orvain-typography-line-height-ratio140));
+  color: var(--_value);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.placeholder {
+  color: var(--_placeholder);
+}
+
+/* trailing content (key caps, a count) after the text */
+.trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+/* One down-chevron that turns to point up while the panel is open. */
+.chevronGlyph {
+  transition: transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.root[aria-expanded='true'] .chevronGlyph {
+  transform: rotate(180deg);
+}
+
+/* ── Interaction states ───────────────────────────────────────
+   Equal specificity, so source order ranks them: hover < open < pressed
+   < focus. A forced state wins over the real ones before it. */
+
+.root:hover:not(:disabled),
+.root.forcedHover:not(:disabled) {
+  --_bg:     var(--field-trigger-hover-bg, var(--field-trigger-bg, var(--orvain-color-surface-light)));
+  --_border: var(--field-trigger-hover-border, var(--orvain-text-field-color-border-hover));
+}
+
+.root[aria-expanded='true']:not(:disabled),
+.root.forcedActive:not(:disabled) {
+  --_bg:     var(--field-trigger-open-bg, var(--field-trigger-bg, var(--orvain-color-surface-light)));
+  --_border: var(--field-trigger-open-border, var(--orvain-text-field-color-border-focused));
+}
+
+/* Pressed is Figma "Active", the look the field opens with. */
+.root:active:not(:disabled) {
+  --_bg:     var(--field-trigger-active-bg, var(--field-trigger-open-bg, var(--field-trigger-bg, var(--orvain-color-surface-light))));
+  --_border: var(--field-trigger-active-border, var(--field-trigger-open-border, var(--orvain-text-field-color-border-focused)));
+}
+
+/* Fields keep Figma's neutral ring (docs/design-decisions.md), not the brand ring. */
+.root:focus-visible:not(:disabled),
+.root.forcedFocused:not(:disabled) {
+  --_bg:     var(--field-trigger-focus-bg, var(--field-trigger-bg, var(--orvain-color-surface-light)));
+  --_border: var(--field-trigger-focus-border, var(--orvain-text-field-color-border-focused));
+  --_shadow: var(--orvain-shadow-focus);
+  outline: none;
+}
+
+/* ── tone="inverted": on an ink bar. A soft light wash, no line, light text; the wash and the
+   text brighten on hover and while open. Keyboard focus is a light ring over a dark gap. */
+.inverted {
+  --_bg:          var(--field-trigger-bg, var(--orvain-color-surface-on-dark));
+  --_border:      var(--field-trigger-border, transparent);
+  --_icon:        var(--field-trigger-icon, var(--orvain-color-content-on-dark-muted));
+  --_chevron:     var(--field-trigger-chevron, var(--orvain-color-content-on-dark-muted));
+  --_value:       var(--field-trigger-value, var(--orvain-color-content-on-dark));
+  --_placeholder: var(--field-trigger-placeholder, var(--orvain-color-content-on-dark-muted));
+}
+
+.inverted:hover:not(:disabled),
+.inverted.forcedHover:not(:disabled),
+.inverted[aria-expanded='true']:not(:disabled),
+.inverted.forcedActive:not(:disabled),
+.inverted:active:not(:disabled) {
+  --_bg:          var(--field-trigger-hover-bg, var(--orvain-color-surface-on-dark-hover));
+  --_border:      var(--field-trigger-hover-border, transparent);
+  --_icon:        var(--field-trigger-icon, var(--orvain-color-content-on-dark));
+  --_placeholder: var(--field-trigger-placeholder, var(--orvain-color-content-on-dark));
+}
+
+.inverted:focus-visible:not(:disabled),
+.inverted.forcedFocused:not(:disabled) {
+  --_bg:     var(--field-trigger-focus-bg, var(--orvain-color-surface-on-dark));
+  --_border: var(--field-trigger-focus-border, transparent);
+  --_shadow: var(--orvain-shadow-focus-on-color);
+}
+
+/* The status border overrides whatever the interaction state picked. */
+.error   { --_status: var(--orvain-color-error-border-focused); }   /* Error/Content/Default */
+.success { --_status: var(--orvain-color-success-border-focused); } /* Success/Content/Default */
+.warning { --_status: var(--orvain-color-warning-border-focused); } /* Warning/Content/Default */
+
+/* ── Read-only: the Input read-only look (surface + content tokens), still focusable ── */
+
+.readonly:not(:disabled) {
+  --_bg:     var(--field-trigger-bg, var(--orvain-text-field-color-surface-readonly));
+  --_shadow: none;
+  --_value:  var(--field-trigger-value, var(--orvain-text-field-color-content-readonly));
+  cursor: default;
+}
+
+.readonly:not(:disabled):hover,
+.readonly:not(:disabled).forcedHover,
+.readonly:not(:disabled)[aria-expanded='true'],
+.readonly:not(:disabled).forcedActive,
+.readonly:not(:disabled):active {
+  --_bg: var(--field-trigger-bg, var(--orvain-text-field-color-surface-readonly));
+}
+
+.readonly:not(:disabled):focus-visible,
+.readonly:not(:disabled).forcedFocused {
+  --_bg:     var(--field-trigger-bg, var(--orvain-text-field-color-surface-readonly));
+  --_shadow: var(--orvain-shadow-focus);
+}
+
+/* ── Disabled ─────────────────────────────────────────────── */
+
+.root:disabled {
+  --_status:  initial;
+  --_bg:      var(--field-trigger-disabled-bg, var(--orvain-color-surface-disabled)); /* Neutrals/Surface/Disabled */
+  --_border:  var(--field-trigger-disabled-border, transparent);
+  --_shadow:  none;
+  --_icon:    var(--field-trigger-disabled-icon, var(--orvain-color-content-disabled));       /* Neutrals/Content/Disabled */
+  --_chevron: var(--field-trigger-disabled-chevron, var(--orvain-color-content-disabled));
+  --_value:   var(--orvain-color-content-disabled);
+  --_placeholder: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+/* ── look="compact" — Figma "Compact Dropdowns for Inputfield [1.0]" (4837:4381) ──
+   40 tall · pl 10 / pr 8 · r 8 · no border · flag ↔ text 8 · text ↔ arrow 2 ·
+   arrow 16. Sizes to its content, at least 152px. Hover / read-only Light x2,
+   open back to the surface; keyboard focus is the neutral button ring inset.
+   Draws exactly what CompactFieldDropdown draws. */
+
+.lookCompact {
+  --_height:    var(--field-trigger-height, 40px);
+  --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-md) * 1px));
+  --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-2-5) * 1px));
+  --_pad-end:   var(--field-trigger-pad-end, calc(var(--orvain-global-spacing-2) * 1px));
+  --_bg:        var(--field-trigger-bg, var(--orvain-field-dropdown-color-surface));
+  --_border:    transparent;
+  --_value:     var(--field-trigger-value, var(--orvain-field-dropdown-color-content-primary));
+
+  width: auto;
+  min-width: var(--orvain-field-dropdown-size-compact-min-width); /* Figma symbol width 152 */
+  border-width: 0;
+}
+
+.lookCompact .text {
+  flex: none;
+}
+
+.lookCompact .chevron {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: calc(var(--orvain-global-spacing-1-5) * -1px); /* 8px row gap − 6 = Figma's 2px text ↔ arrow */
+}
+
+.lookCompact:hover:not(:disabled),
+.lookCompact.forcedHover:not(:disabled) {
+  --_bg:     var(--field-trigger-hover-bg, var(--orvain-field-dropdown-color-surface-hover));
+  --_border: transparent;
+}
+
+.lookCompact[aria-expanded='true']:not(:disabled),
+.lookCompact.forcedActive:not(:disabled),
+.lookCompact:active:not(:disabled) {
+  --_bg:     var(--field-trigger-open-bg, var(--orvain-field-dropdown-color-surface));
+  --_border: transparent;
+}
+
+.lookCompact:focus-visible:not(:disabled),
+.lookCompact.forcedFocused:not(:disabled) {
+  --_bg:     var(--field-trigger-focus-bg, var(--orvain-field-dropdown-color-surface));
+  --_border: transparent;
+  --_shadow: var(--orvain-shadow-focus-inside);
+}
+
+.lookCompact:disabled {
+  --_bg: var(--field-trigger-disabled-bg, var(--orvain-field-dropdown-color-surface-disabled));
+}
+
+.lookCompact .leadingIcon {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px); /* Figma Rounded Flags 20px */
+  overflow: hidden;
+}
+
+/* look="compact" with a `size`: the field's height, its corner less the
+   1px border on each side (the rule Input's chips use). Without it: 40. */
+.lookCompact.compact32 { --_height: var(--field-trigger-height, var(--orvain-text-field-size-32-height)); --_radius: var(--field-trigger-radius, calc(var(--orvain-text-field-size-32-radius) - 2 * var(--orvain-text-field-space-border))); }
+.lookCompact.compact36 { --_height: var(--field-trigger-height, var(--orvain-text-field-size-36-height)); --_radius: var(--field-trigger-radius, calc(var(--orvain-text-field-size-36-radius) - 2 * var(--orvain-text-field-space-border))); }
+.lookCompact.compact40 { --_height: var(--field-trigger-height, var(--orvain-text-field-size-40-height)); --_radius: var(--field-trigger-radius, calc(var(--orvain-text-field-size-40-radius) - 2 * var(--orvain-text-field-space-border))); }
+.lookCompact.compact44 { --_height: var(--field-trigger-height, var(--orvain-text-field-size-44-height)); --_radius: var(--field-trigger-radius, calc(var(--orvain-text-field-size-44-radius) - 2 * var(--orvain-text-field-space-border))); }
+.lookCompact.compact48 { --_height: var(--field-trigger-height, var(--orvain-text-field-size-48-height)); --_radius: var(--field-trigger-radius, calc(var(--orvain-text-field-size-48-radius) - 2 * var(--orvain-text-field-space-border))); }
+.lookCompact.compact60 { --_height: var(--field-trigger-height, var(--orvain-text-field-size-60-height)); --_radius: var(--field-trigger-radius, calc(var(--orvain-text-field-size-60-radius) - 2 * var(--orvain-text-field-space-border))); }

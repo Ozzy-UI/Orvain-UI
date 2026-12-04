@@ -29,7 +29,7 @@
       "activeBg":     { "value": "rgba(7,7,7,0.02)", "type": "color",  "description": "Neutrals/Overlays/Light x3 (#07070705) — focused/active field wash" },
       "activeBorder": { "value": "#070707",          "type": "color",  "description": "Neutrals/Border/Strong — focused/active field border" },
       "shadowXs":     { "value": "0 1px 2px rgba(0,0,0,0.04)", "type": "shadow", "description": "TextField Effects/xs — field drop shadow when Shadow=Yes" },
-      "focusRing":    { "value": "0 0 0 2px #ffffff, 0 0 0 4px rgba(7,7,7,0.2)", "type": "shadow", "description": "TextField Effects/Focused Rings — keyboard focus halo (role-implied)" },
+      "focusRing":    { "value": "{shadow.focus}", "type": "shadow", "description": "TextField Effects/Focused Rings — keyboard focus halo (role-implied)" },
       "placeholder":  { "value": "#8f8f8f",          "type": "color",  "description": "Neutrals/Content/Muted — 'Select' placeholder ink" },
       "inputText":    { "value": "#2a2a2a",          "type": "color",  "description": "Neutrals/Content/Primary — typed input ink" },
       "disabledBg":   { "value": "#f2f2f2",          "type": "color",  "description": "Neutrals/Surface/Disabled — disabled field surface" },

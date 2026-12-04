@@ -14,7 +14,7 @@ import type { IconProps } from '../../Icon';
 import { IconBase } from '../../Icon/IconBase';
 import { iconFlatChevronDown, iconHomeRounded } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
-import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemV2.module.css';
+import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemBase.module.css';
 
 /** Force a transient visual state (stories / design parity). `hover` also fires via
  *  real `:hover`; `active` is the real `active` prop. */

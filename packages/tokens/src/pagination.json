@@ -58,7 +58,7 @@
       "fancyDrop3":            { "value": "rgba(7,7,7,0.04)",       "type": "color", "description": "Figma Skeuomorphic — drop stop #3 (0,12,6,0)." },
       "fancyDrop4":            { "value": "rgba(7,7,7,0.02)",       "type": "color", "description": "Figma Skeuomorphic — drop stop #4 (0,16,8,0)." },
 
-      "focusRing":             { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
+      "focusRing":             { "value": "{color.focus.ring}", "type": "color", "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral), as on every neutral button." }
     },
     "shadow": {
       "fancySpreadClear":      { "value": "0.8", "type": "dimension", "description": "Figma Button/Scale-Primary+Secondary/Effect-Spread — light-surface skeuomorphic spread ring width." },

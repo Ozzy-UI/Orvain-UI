@@ -1,0 +1,85 @@
+/* ApprovalPanel — what an agent wants to do, asked before it does it (code
+   only): one sentence, the exact command on a code line, then Allow ↵ and
+   Decline Esc. It opens inside the row that asks (a StepRow, a lane). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary);
+}
+.text {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  text-wrap: pretty;
+}
+.text b, .text strong { color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+
+.command {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  margin: calc(var(--orvain-global-spacing-2-5) * 1px) 0 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted);
+  font-family: var(--orvain-typography-font-family-mono);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
+  color: var(--orvain-color-content-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prompt { color: var(--orvain-color-content-muted); user-select: none; }
+.root[data-tone='failed'] .command { color: var(--orvain-color-error-content-on-tint); }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin-top: calc(var(--orvain-global-spacing-2-5) * 1px);
+  flex-wrap: wrap;
+}
+.extra { display: contents; }
+
+@container (max-width: 360px) {
+  .extra { display: none; }
+}
+
+/* signoff: a meter, the count and the rule; one line per signer, your turn in
+   amber. The actions then sit at the end, Approve last. */
+.signoff { display: flex; flex-direction: column; margin-top: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.root:not(:has(> .text, > .command)) .signoff { margin-top: 0; }
+.signoffHead { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-height: 24px; }
+.signoffLabel { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+/* the meter is a SegmentedProgress: one 18px segment per sign-off needed, green once signed */
+.meter { --sp-seg-done: var(--orvain-color-success-content-on-tint); flex: none; inline-size: calc(var(--ap-needed, 1) * var(--orvain-global-spacing-5) * 1px - var(--orvain-global-spacing-0-5) * 1px); }
+.count { font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; }
+/* The rule is a Link; the block only places it and pulls its padded box back onto the line. */
+.rule { --lb-text: var(--orvain-color-content-muted); --lb-icon-size: calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; margin: calc(var(--orvain-global-spacing-px) * -1px) calc(var(--orvain-global-spacing-1) * -1px); margin-inline-start: auto; }
+.signoffNote { margin: calc(var(--orvain-global-spacing-1) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--orvain-color-content-muted); }
+.signers { list-style: none; margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0; padding: 0; }
+.signer { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) 0; }
+.signer + .signer { box-shadow: inset 0 1px 0 var(--orvain-color-border-muted); }
+/* the signed check is a StatusIcon badge; the panel places it on the face's corner and pops it in */
+.signerCheck { --si-done: var(--orvain-color-success-content-on-tint); position: absolute; inset-inline-end: -3px; bottom: -3px; animation: ap-check var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both; }
+.signerFace { position: relative; flex-shrink: 0; display: inline-flex; border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.signer[data-status='yours'] .signerFace { box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-default), 0 0 0 3.5px var(--orvain-agent-wait-default); }
+.signer[data-status='waiting'] .signerFace, .signer[data-status='cleared'] .signerFace { opacity: 0.55; }
+@keyframes ap-check { from { opacity: 0; transform: scale(0.4); } }
+.signerText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-px) * 1px); }
+.signerName { display: flex; align-items: baseline; gap: calc(var(--orvain-global-spacing-1-5) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-primary); }
+.signerTeam { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-regular); color: var(--orvain-color-content-muted); }
+.signerNote { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.signerEnd { flex-shrink: 0; font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; }
+.signer[data-status='yours'] .signerEnd { font-family: inherit; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-warning-content-on-tint); }
+.signer[data-status='cleared'] .signerEnd { font-family: inherit; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); }
+.root[data-signoff] .actions { justify-content: flex-end; margin-top: calc(var(--orvain-global-spacing-3) * 1px); }
+.root[data-signoff] .extra { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); order: -1; margin-inline-end: auto; }
+.root[data-signoff] .allow { order: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .signerCheck { animation: none; }
+}

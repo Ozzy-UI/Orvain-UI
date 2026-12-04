@@ -1,0 +1,256 @@
+/* ============================================================
+   Slider — the track looks (look = track | slim | segments | fader).
+   The rail look (Figma "Slider [1.0]") lives in Slider.module.css,
+   RangeSlider.module.css and SteppedSlider.module.css.
+
+   Track language of the approved progress pages: a flat grey 32px track,
+   a flat brand fill that ends 4px past the knob, a white 24px knob with a
+   hairline shadow (hover never adds one). The ring sits on the moving part
+   (knob, handle, active segment), never around the track.
+
+     • .slw     — root: flex column (track, then the stop labels).
+     • .inst    — with a backdrop the root is the instrument box: backdrop
+                  and track stack with no gap and share its x mapping
+                  (--v, or --lo / --hi, are set on it).
+     • .trk     — 32px track, 48px pointer surface; .fil, .knob, .dots.
+     • .rng     — two knobs (.kLo / .kHi); .band makes the fill draggable.
+     • .slim    — 4px rail with 18px ringed knobs (the histogram's look).
+     • .thin    — a thin rail edge to edge (no inset), knob with an outer
+                  ring, interior ticks and .ends (the end labels slot).
+     • .meter   — the thin engine over a backdrop meter: no rail or fill,
+                  a pill knob with a centre line (a target handle).
+     • .brush   — a range drawn over the backdrop: a tinted band and two
+                  handles (a full-height line with a tall knob); each
+                  value is a cell, the upper handle sits after its cell.
+     • .tsz     — another track height (trackSize); the knob keeps its inset.
+     • .empty   — nothing picked yet: no fill, no knob (only its focus ring).
+     • .wide    — a knob wider than tall (thumbWidth) that carries content.
+     • .segs / .stair — the segments look (a row, or a staircase); the
+                  last lit segment carries [data-edge] for blocks to style.
+     • .ftrk / .hnd   — the fader look (vertical column, slim handle).
+
+   Colour: every colour reads a --slider-* custom property that falls back
+   to a semantic token, so a parent (the slider blocks) can pass its own;
+   --slider-duration sets the knob and fill glide (default motion.duration.slow).
+   Thin look geometry: --slider-height (the pointer box, default 24px),
+   --slider-center (the rail and knob centre line, default 50%) and
+   --slider-rail (the rail thickness, default 4px).
+   ============================================================ */
+
+.slw {
+  --_track: var(--slider-track, var(--orvain-color-surface-subtle));
+  --_track-h: var(--slider-track-hover, color-mix(in srgb, var(--orvain-color-surface-subtle) 90%, var(--orvain-color-content-primary)));
+  --_fill: var(--slider-fill, var(--orvain-color-brand-surface-base));
+  --_fill-h: var(--slider-fill-hover, var(--orvain-color-brand-surface-pressed));
+  --_on-fill: var(--slider-on-fill, var(--orvain-color-brand-content-on-solid));
+  --_thumb: var(--slider-thumb, var(--orvain-color-surface-on-dark));
+  --_thumb-ink: var(--slider-thumb-ink, var(--orvain-color-surface-static-dark));
+  --_thumb-sh: var(--slider-thumb-shadow, var(--orvain-shadow-hairline), var(--orvain-shadow-ring));
+  --_thumb-ring: var(--slider-thumb-ring, var(--orvain-color-border-subtle));
+  --_thumb-ring-h: var(--slider-thumb-ring-hover, var(--orvain-color-content-faint));
+  --_mark: var(--slider-mark, var(--orvain-color-overlay-strong));
+  --_mark-on: var(--slider-mark-on, color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 62%, transparent));
+  --_label: var(--slider-label, var(--orvain-color-content-muted-on-fill));
+  --_label-on: var(--slider-label-active, var(--orvain-color-content-primary));
+  --_surface: var(--slider-surface, var(--orvain-color-surface-light));
+  --_ease: var(--slider-ease, var(--orvain-motion-easing-standard));
+  --_dur: var(--slider-duration, var(--orvain-motion-duration-slow)); /* the knob / fill glide */
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  box-sizing: border-box;
+}
+.slw *, .slw *::before, .slw *::after { box-sizing: border-box; }
+.inst { position: relative; gap: 0; } /* backdrop and track share one box */
+.inst > .head { margin-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+.head { min-width: 0; }
+
+/* ─── the track ─── */
+.trk { position: relative; flex: none; height: 32px; border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--_track); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; --v: 0; }
+.trk::before { content: ''; position: absolute; inset: -8px 0; } /* 48px pointer surface */
+.fil { position: absolute; left: 0; top: 0; bottom: 0; width: calc(32px + (100% - 32px) * var(--v)); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--_fill); pointer-events: none; transition: width var(--_dur) var(--_ease), background-color var(--orvain-motion-duration-fast), opacity var(--orvain-motion-duration-base); }
+.trk:hover .fil { background: var(--_fill-h); }
+.knob { position: absolute; z-index: var(--orvain-z-index-raised); top: 4px; left: calc(4px + (100% - 32px) * var(--v)); width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--_thumb); color: var(--_thumb-ink); box-shadow: var(--_thumb-sh); cursor: grab; transition: left var(--_dur) var(--_ease), transform var(--orvain-motion-duration-fast), box-shadow var(--orvain-motion-duration-fast), opacity var(--orvain-motion-duration-base); }
+.knob::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; } /* 44px hit area */
+.knob > * { pointer-events: none; }
+.knob:active { cursor: grabbing; transform: scale(0.92); }
+.knob:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus), var(--_thumb-sh); }
+.drag .fil, .drag .knob { transition: none; }
+.dots { position: absolute; inset: 0; pointer-events: none; }
+.dots i { position: absolute; top: 14px; width: 4px; height: 4px; margin-left: calc(var(--orvain-global-spacing-0-5) * -1px); border-radius: 50%; background: var(--_mark); transition: background-color var(--orvain-motion-duration-slow); }
+.dots i.on { background: var(--_mark-on); }
+.names { position: relative; height: 18px; margin-top: calc(var(--orvain-global-spacing-1-5) * -1px); }
+.names > button { position: absolute; top: 0; transform: translateX(-50%); margin: 0; padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-tag) * 1px); background: none; color: var(--_label); font-family: inherit; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-normal); white-space: nowrap; cursor: pointer; transition: color var(--orvain-motion-duration-fast); -webkit-tap-highlight-color: transparent; }
+.names > button:focus-visible { outline: none; }
+.names > :first-child { transform: translateX(-16px); }
+.names > :last-child { transform: translateX(calc(-100% + 16px)); }
+.names > button:hover { color: var(--_label-on); }
+.names > .on { color: var(--_label-on); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+@container (max-width: 360px) {
+  .fit > :not(.on) { opacity: 0; pointer-events: none; }
+  .fit > .on:not(:first-child):not(:last-child) { transform: translateX(-50%); }
+}
+
+/* ─── two knobs on one track ─── */
+.rng .fil { left: calc((100% - 32px) * var(--lo)); width: calc(32px + (100% - 32px) * (var(--hi) - var(--lo))); transition: left var(--_dur) var(--_ease), width var(--_dur) var(--_ease), background-color var(--orvain-motion-duration-fast); }
+.rng .kLo { left: calc(4px + (100% - 32px) * var(--lo)); }
+.rng .kHi { left: calc(4px + (100% - 32px) * var(--hi)); }
+.band .fil { pointer-events: auto; cursor: grab; }
+.dragBand .fil { cursor: grabbing; }
+
+/* ─── slim: 4px rail, 18px knobs with a hairline ring ─── */
+.slim { height: 24px; border-radius: 0; background: none; }
+.slim::after { content: ''; position: absolute; left: 16px; right: 16px; top: 10px; height: 4px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--_track); }
+.slim .fil { z-index: var(--orvain-z-index-raised); top: 10px; bottom: auto; height: 4px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); left: calc(16px + (100% - 32px) * var(--lo)); width: calc((100% - 32px) * (var(--hi) - var(--lo))); transition: left var(--orvain-motion-duration-exit) var(--_ease), width var(--orvain-motion-duration-exit) var(--_ease), background-color var(--orvain-motion-duration-fast); }
+.slim .knob { top: 3px; width: 18px; height: 18px; background: var(--_thumb); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_thumb-ring); transition: left var(--orvain-motion-duration-exit) var(--_ease), transform var(--orvain-motion-duration-fast), box-shadow var(--orvain-motion-duration-fast); }
+.slim .kLo { left: calc(7px + (100% - 32px) * var(--lo)); }
+.slim .kHi { left: calc(7px + (100% - 32px) * var(--hi)); }
+.slim .knob:hover { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_thumb-ring-h); }
+.slim .knob:focus-visible { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_thumb-ring); }
+.slim.drag .fil, .slim.drag .knob { transition: none; }
+
+/* ─── wide knob (thumbWidth): a rounded tile that carries thumbContent ─── */
+.wide .fil { width: calc(var(--_kw) + 8px + (100% - var(--_kw) - 8px) * var(--v)); }
+.wide .knob { display: grid; place-items: center; width: var(--_kw); border-radius: calc(var(--orvain-border-radius-lg) * 1px); left: calc(4px + (100% - var(--_kw) - 8px) * var(--v)); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio120); letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+.wide .knob::after { inset: -10px -4px; border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+
+/* ─── thumbSize: another knob diameter, centred where the default knob sits ─── */
+.sized .knob { width: var(--_ks); height: var(--_ks); top: calc((32px - var(--_ks)) / 2); margin-left: calc((calc(var(--orvain-global-spacing-6) * 1px) - var(--_ks)) / 2); }
+.slim.sized .knob { top: calc(12px - var(--_ks) / 2); margin-left: calc((var(--orvain-global-spacing-5) * 1px - var(--_ks)) / 2); }
+
+/* ─── trackSize: another track height (--_ts); the knob keeps its 4px inset, so a 40px track has a 32px knob
+   that can carry content (a face). The pointer surface stays 48px. ─── */
+.tsz { height: var(--_ts); border-radius: calc(var(--_ts) / 2 * var(--orvain-corner-scale, 1)); }
+.tsz::before { inset: min(0px, calc((var(--_ts) - 48px) / 2)) 0; }
+.tsz .fil { width: calc(var(--_ts) + (100% - var(--_ts)) * var(--v)); border-radius: inherit; }
+.tsz .knob { display: grid; place-items: center; width: calc(var(--_ts) - 8px); height: calc(var(--_ts) - 8px); left: calc(4px + (100% - var(--_ts)) * var(--v)); }
+.tsz .dots i { top: calc(var(--_ts) / 2 - 2px); }
+
+/* ─── empty: nothing picked yet. No fill and no knob; the knob's place still takes the focus ring. ─── */
+.empty .fil { opacity: 0; }
+.empty .knob { opacity: 0; transform: scale(0.6); }
+.empty .knob:focus-visible { opacity: 1; transform: none; background: none; box-shadow: var(--orvain-shadow-focus); } /* a ring just inside the track's end */
+
+/* ─── thin: a rail edge to edge, the knob centred on it (--_in is the pointer inset, 0 by default) ─── */
+.thin {
+  --_h: var(--slider-height, 24px);
+  --_c: var(--slider-center, 50%);
+  --_rh: var(--slider-rail, 4px);
+  --_ks: 18px;
+  height: var(--_h); border-radius: 0; background: none;
+}
+.thin::before { inset: auto 0; top: calc(var(--_c) - var(--_rh) / 2); height: var(--_rh); border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--_track); } /* the rail; the whole box is the pointer surface */
+.thin .fil { top: calc(var(--_c) - var(--_rh) / 2); bottom: auto; height: var(--_rh); border-radius: calc(var(--orvain-border-radius-xs) * 1px); left: calc(100% * var(--lo)); width: calc(100% * (var(--hi) - var(--lo))); } /* ends under the knob's centre (with an inset, under the knob) */
+.thin .knob { top: calc(var(--_c) - var(--_ks) / 2); width: var(--_ks); height: var(--_ks); margin-left: calc(var(--_ks) / -2); background: var(--_thumb); box-shadow: var(--_thumb-sh), 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_thumb-ring); }
+.thin .kLo { left: calc(var(--_in) + (100% - 2 * var(--_in)) * var(--lo)); }
+.thin .kHi { left: calc(var(--_in) + (100% - 2 * var(--_in)) * var(--hi)); }
+.thin .knob:focus-visible { box-shadow: var(--orvain-shadow-focus), var(--_thumb-sh); }
+.thin .dots i { top: calc(var(--_c) - var(--_rh) / 2); width: 2px; height: var(--_rh); margin-left: calc(var(--orvain-global-spacing-px) * -1px); border-radius: 0; }
+.ends { position: absolute; left: 0; right: 0; top: calc(var(--_c) + var(--_rh) / 2 + 6px); display: flex; justify-content: space-between; color: var(--_label); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio120); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* ─── meter: a target handle laid over the backdrop (the meter), on the thin engine: no rail or fill,
+   a 14 x 24 pill knob with a centre line. The track lies over the backdrop's bottom --slider-height px. ─── */
+.inst > .meter { position: absolute; left: 0; right: 0; bottom: 0; }
+.meter::before, .meter .fil { display: none; }
+.meter .knob { width: 14px; height: 24px; top: calc(var(--_c) - 12px); margin-left: calc(var(--orvain-global-spacing-2) * -1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.meter .knob::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--_thumb-ink); }
+.meter .knob::after { border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+
+/* ─── brush: a range drawn over the backdrop. The track lies over the whole backdrop; the band and the handles
+   stop --slider-brush-top / --slider-brush-bottom short of its edges (negative = past them). Every value is a cell:
+   --lo is the lower cell's left edge and --hi the upper cell's right edge. ─── */
+.inst > .brush { position: absolute; inset: 0; height: auto; }
+.brush {
+  --_bt: var(--slider-brush-top, 0px);
+  --_bb: var(--slider-brush-bottom, 0px);
+  --_line: var(--slider-handle, var(--_fill));
+  height: var(--slider-height, 64px); border-radius: 0; background: none; cursor: crosshair;
+}
+.brush::before { inset: 0; }
+.brush .fil, .brush:hover .fil { top: var(--_bt); bottom: var(--_bb); left: calc(100% * var(--lo)); width: calc(100% * (var(--hi) - var(--lo))); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--slider-band, color-mix(in srgb, var(--_fill) 11%, transparent)); }
+.brush .knob { top: var(--_bt); bottom: var(--_bb); width: 20px; height: auto; margin-left: calc(var(--orvain-global-spacing-2-5) * -1px); border-radius: 0; background: none; box-shadow: none; cursor: ew-resize; }
+.brush .kLo { left: calc(100% * var(--lo)); }
+.brush .kHi { left: calc(100% * var(--hi)); }
+.brush .knob:active { transform: none; cursor: ew-resize; }
+.brush .knob::before { content: ''; position: absolute; left: 9px; top: 0; bottom: 0; width: calc(var(--orvain-border-width-md) * 1px); border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--_line); }
+.brush .knob::after { inset: auto; left: 4px; top: 50%; width: 12px; height: 24px; margin-top: calc(var(--orvain-global-spacing-3) * -1px); border-radius: calc(var(--orvain-border-radius-tag) * 1px); background: var(--_thumb); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--_line), var(--_thumb-sh); }
+.brush .knob:focus-visible { box-shadow: none; }
+.brush .knob:focus-visible::after { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--_line); }
+
+/* ─── segments: a row of segments that is one slider ─── */
+.segs { position: relative; display: flex; gap: calc(var(--orvain-global-spacing-1) * 1px); height: 32px; padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--_surface); touch-action: none; cursor: pointer; user-select: none; }
+.segs::before { content: ''; position: absolute; inset: -8px 0; }
+.segs i { flex: 1 1 0; min-width: 0; border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--_track); transition: background-color var(--orvain-motion-duration-exit); transition-delay: calc(var(--n, 0) * 18ms); }
+.segs i.on { background: var(--_fill); }
+.segs:focus-visible { outline: none; }
+.segs:focus-visible i.fo, .stair:focus-visible i.fo { box-shadow: var(--orvain-shadow-focus); }
+.stair { position: relative; display: flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-1-5) * 1px); height: 56px; touch-action: none; cursor: pointer; user-select: none; }
+.stair::before { content: ''; position: absolute; inset: -8px 0; }
+.stair i { flex: 1 1 0; min-width: 0; height: var(--h); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); background: var(--_track); transition: background-color var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-base) var(--_ease); transition-delay: calc(var(--n, 0) * 22ms); }
+.stair i.on { background: var(--_fill); }
+.stair:hover i:not(.on) { background: var(--_track-h); }
+.stair:focus-visible { outline: none; }
+
+/* ─── fader: a vertical column that fills from the bottom ─── */
+.ftrk { position: relative; width: 72px; height: 184px; border-radius: calc(var(--orvain-border-radius-2xl) * 1px); background: var(--_track); overflow: hidden; touch-action: none; cursor: pointer; user-select: none; --v: 0; }
+.ftrk .fil { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(20px + (100% - 20px) * var(--v)); border-radius: 0; transition: height var(--_dur) var(--_ease), background-color var(--orvain-motion-duration-fast); }
+.ftrk:hover .fil { background: var(--_fill-h); }
+.ftrk.drag .fil, .ftrk.drag .hnd { transition: none; }
+.hnd { position: absolute; left: 50%; bottom: calc(20px + (100% - 20px) * var(--v) - 13px); width: 28px; height: 6px; margin-left: calc(var(--orvain-global-spacing-3-5) * -1px); padding: 0; border: 0; border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--_on-fill); cursor: grab; transition: bottom var(--_dur) var(--_ease); }
+.hnd::after { content: ''; position: absolute; inset: -14px -8px; border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.hnd:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus-on-color); }
+.ticks { position: absolute; right: 8px; top: 12px; bottom: 12px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.ticks i { width: 6px; height: 1.5px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--_mark); }
+
+/* ─── disabled ─── */
+/* one disabled look, shared with the rail: solid disabled tokens, no fade. The value stays readable
+   as a grey fill; the knob goes flat (no lift) with the lightest hairline. */
+/* read-only shares it (like the Switch): same colours, focusable, default cursor */
+.disabled, .readOnly {
+  --_track: var(--orvain-color-surface-disabled);
+  --_track-h: var(--orvain-color-surface-disabled);
+  --_fill: var(--orvain-color-surface-soft);
+  --_fill-h: var(--orvain-color-surface-soft);
+  --_on-fill: var(--orvain-color-surface-light);
+  --_thumb-ink: var(--orvain-color-content-disabled);
+  --_thumb-sh: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
+  --_mark: var(--orvain-color-content-disabled);
+  --_mark-on: var(--orvain-color-surface-light);
+  --_label: var(--orvain-color-content-disabled);
+  --_label-on: var(--orvain-color-content-disabled);
+}
+/* the header reuses the rail's label and value; they take the rail's disabled colours */
+.disabled .head > *, .readOnly .head > * { color: var(--orvain-color-content-subtle); }
+.disabled .head > * + *, .readOnly .head > * + * { color: var(--orvain-color-content-disabled); }
+.disabled .trk, .disabled .brush .knob, .disabled .segs, .disabled .stair, .disabled .ftrk, .disabled .knob, .disabled .hnd, .disabled .names > button { cursor: not-allowed; }
+
+/* ─── editable: number field(s) bound to the value (any look) ─── */
+.fields { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); }
+.fld {
+  --_ring: var(--slider-thumb-ring, var(--orvain-color-border-subtle));
+  --_ring-h: var(--slider-thumb-ring-hover, var(--orvain-color-content-faint));
+  display: flex; flex: 1 1 120px; align-items: center; min-width: 0; height: 40px; padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px); box-sizing: border-box;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--slider-surface, var(--orvain-color-surface-light));
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_ring);
+  cursor: text; transition: box-shadow var(--orvain-motion-duration-fast);
+}
+.fld:hover { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_ring-h); }
+.fld:focus-within { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_ring-h); }
+.fld input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--orvain-color-content-primary); font-family: inherit; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); font-variant-numeric: tabular-nums; outline: none; }
+.fld input:disabled { cursor: not-allowed; }
+
+/* ─── read-only: the disabled look above, still focusable; default cursor, no hover change ─── */
+.readOnly .trk, .readOnly .brush .knob, .readOnly .segs, .readOnly .stair, .readOnly .ftrk, .readOnly .knob, .readOnly .hnd, .readOnly .names > button, .readOnly .fld input { cursor: default; }
+.readOnly .trk:hover .fil { background: var(--_fill); }
+.readOnly .ftrk:hover .fil { background: var(--_fill); }
+.readOnly .stair:hover i:not(.on) { background: var(--_track); }
+.readOnly .slim .knob:hover:not(:focus-visible) { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_thumb-ring); }
+.readOnly .names > button:not(.on):hover { color: var(--_label); }
+.readOnly .fld:hover { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_ring); }
+.readOnly .fld:focus-within { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_ring-h); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slw *, .slw *::before, .slw *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; transition-delay: 0s !important; }
+}

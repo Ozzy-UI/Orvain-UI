@@ -36,8 +36,10 @@ const SOURCES = [
   'apps/storybook-vue/.storybook',
   'apps/landing/src',
 ];
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'storybook-static']);
+// Tests read tokens but don't ship them: a test that needs a token tokens.css lacks fails.
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'storybook-static', '__tests__']);
 const EXT = /\.(css|ts|tsx|vue|js|mjs|mdx|html)$/;
+const TEST = /\.test\.[jt]sx?$/;
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const walk = (dir) =>
@@ -46,7 +48,7 @@ const walk = (dir) =>
     : fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) return SKIP_DIRS.has(e.name) ? [] : walk(p);
-        return EXT.test(e.name) ? [p] : [];
+        return EXT.test(e.name) && !TEST.test(e.name) ? [p] : [];
       });
 const declared = (file) => {
   const p = path.join(tokensDir, 'dist', file);

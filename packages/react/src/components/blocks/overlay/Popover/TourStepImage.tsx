@@ -1,16 +1,21 @@
 import { forwardRef, useId, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { FlatTertiaryButton } from '../../../FlatTertiaryButton';
+import { FlatButton } from '../../../FlatButton';
+import { Image } from '../../../Image';
 import { Popover, usePopover, type PopoverProps } from './Popover';
 import { PopoverFooterLink } from './popoverParts';
+import { enNavigationTourStepImage } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/PopoverContent.module.css';
 
-export interface TourStepImageProps extends Omit<PopoverProps, 'children' | 'title'> {
+export interface TourStepImageProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
   /** Image URL for the 250px header — Figma "Image Section". */
   imageSrc?: string;
   /** Alt text of the image. Defaults to "" (decorative). */
   imageAlt?: string;
+  /** Any header art in place of the image (an illustration, a small animated scene). Wins over `imageSrc`. */
+  media?: ReactNode;
   /** Title — Figma `editText` (H4). Names the dialog. */
   title: ReactNode;
   /** Description — Figma `editDescription`. Describes the dialog. */
@@ -31,9 +36,10 @@ export interface TourStepImageProps extends Omit<PopoverProps, 'children' | 'tit
 const Action = ({ label, onAction }: { label: ReactNode; onAction?: (() => void) | undefined }) => {
   const popover = usePopover();
   return (
-    <FlatTertiaryButton
-      className={cp.btn!}
-      intent="brand"
+    <FlatButton
+      className={clsx(cp.btn, cp.tertiaryLink)}
+      variant="tertiary"
+      intent="neutral"
       size="sm"
       leftIcon={false}
       rightIcon={false}
@@ -41,7 +47,7 @@ const Action = ({ label, onAction }: { label: ReactNode; onAction?: (() => void)
       onClick={() => (onAction ? onAction() : popover?.close(true))}
     >
       {label}
-    </FlatTertiaryButton>
+    </FlatButton>
   );
 };
 
@@ -57,13 +63,14 @@ export const TourStepImage = forwardRef<HTMLDivElement, TourStepImageProps>(
     {
       imageSrc,
       imageAlt = '',
+      media,
       title,
       description,
       buttons = true,
-      linkLabel = 'Learn more',
+      linkLabel: linkLabelProp,
       linkHref,
       onLinkClick,
-      actionLabel = 'Got it',
+      actionLabel: actionLabelProp,
       onAction,
       // Popover's defaults, spelled out so the wrapper documents them.
       placement = 'bottom',
@@ -77,6 +84,9 @@ export const TourStepImage = forwardRef<HTMLDivElement, TourStepImageProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enNavigationTourStepImage);
+    const linkLabel = linkLabelProp === undefined ? t('navigation.tourStepImage.learnMore') : linkLabelProp;
+    const actionLabel = actionLabelProp === undefined ? t('navigation.tourStepImage.gotIt') : actionLabelProp;
     const uid = useId().replace(/:/g, '');
     const titleId = `ods-ip-title-${uid}`;
     const textId = `ods-ip-text-${uid}`;
@@ -97,7 +107,7 @@ export const TourStepImage = forwardRef<HTMLDivElement, TourStepImageProps>(
         className={clsx(cp.panel, styles.wide, className)}
       >
         <div className={styles.imageSection}>
-          {imageSrc ? <img src={imageSrc} alt={imageAlt} /> : null}
+          {media ?? (imageSrc ? <Image src={imageSrc} alt={imageAlt} loading="eager" /> : null)}
         </div>
         <div className={clsx(styles.imageBody, buttons && styles.divided)}>
           <p id={titleId} className={styles.titleH4}>{title}</p>

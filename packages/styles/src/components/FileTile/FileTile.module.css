@@ -1,0 +1,191 @@
+/* ============================================================
+   FileTile: one attachment. A thumbnail picture or the file-type
+   icon, the file name, an optional second line, optional trailing
+   content and an optional tick.
+
+   Layouts: `tile` (a filled tile, equal inset on every side; the
+   thumb's corner is the tile's corner minus the inset) and `row`
+   (a clear one-line row for lists of attachments).
+   Element: a link, a button or a static span. Only links and
+   buttons take the hover, pressed and focus looks.
+
+   Hooks (set them on `class`, or on a parent row that lifts its tiles):
+   --file-tile-width, --file-tile-bg, --file-tile-bg-hover,
+   --file-tile-bg-selected, --file-tile-bg-selected-hover.
+   ============================================================ */
+
+.root {
+  --_bg: var(--file-tile-bg, var(--orvain-color-surface-softer));
+  --_bg-hover: var(--file-tile-bg-hover, var(--orvain-color-surface-muted));
+  --_bg-selected: var(--file-tile-bg-selected, var(--orvain-color-brand-surface-tint));
+  --_bg-selected-hover: var(--file-tile-bg-selected-hover, var(--orvain-color-brand-surface-tint-strong));
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  width: var(--file-tile-width, 100%);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background-color: var(--_bg);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* On a grey page or bubble the tile is the card colour. */
+.surfaceLight {
+  --_bg: var(--file-tile-bg, var(--orvain-color-surface-light));
+}
+
+/* ── Row: clear until hovered, one line ── */
+.row {
+  --_bg: var(--file-tile-bg, transparent);
+  --_bg-hover: var(--file-tile-bg-hover, var(--orvain-color-surface-softer));
+
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+/* ── Parts ── */
+.tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--orvain-color-success-content-check);
+}
+
+.thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--orvain-global-spacing-10) * 1px);
+  height: calc(var(--orvain-global-spacing-10) * 1px);
+  overflow: hidden;
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px);
+}
+
+.row .thumb {
+  width: calc(var(--orvain-global-spacing-5) * 1px);
+  height: calc(var(--orvain-global-spacing-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+}
+
+.icon {
+  display: block;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+}
+
+.row .text {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.name {
+  display: block;
+}
+
+.row .name {
+  flex: 0 1 auto;
+}
+
+.meta {
+  display: block;
+}
+
+.row .meta {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.trailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+/* ── Link or button ── */
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:hover {
+  background-color: var(--_bg-hover);
+}
+
+/* Pressed: holds the hover fill (solid, never a see-through wash). */
+.interactive:active {
+  background-color: var(--_bg-hover);
+}
+
+.interactive:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: calc(var(--orvain-border-width-md) * 1px);
+}
+
+/* ── Selected ── */
+.selected {
+  background-color: var(--_bg-selected);
+}
+
+.selected.interactive:hover,
+.selected.interactive:active {
+  background-color: var(--_bg-selected-hover);
+}
+
+/* ── Disabled: no fill change, the picture or icon greys out ── */
+.disabled,
+.disabled.interactive:hover,
+.disabled.interactive:active {
+  background-color: var(--_bg);
+  background-image: none;
+  cursor: not-allowed;
+}
+
+.disabled.selected,
+.disabled.selected.interactive:hover,
+.disabled.selected.interactive:active {
+  background-color: var(--_bg-selected);
+}
+
+.disabled .thumb,
+.disabled .tick {
+  opacity: var(--orvain-checkbox-card-media-disabled-opacity);
+  filter: var(--orvain-checkbox-card-media-disabled-filter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+}

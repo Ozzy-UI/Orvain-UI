@@ -110,7 +110,7 @@
       "badgeLineHeight":        { "value": "1.2","type": "number", "description": "Figma — Uploaded badge label unitless line-height." }
     },
     "focusRing": {
-      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Standard Orvain focus ring (white gap + brand-300) on every interactive control inside UploadedFile."
     }

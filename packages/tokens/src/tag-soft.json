@@ -1,0 +1,36 @@
+{
+  "tagSoft": {
+    "geometry": {
+      "heightSm":      { "value": "24", "type": "dimension", "description": "Soft Tag size sm" },
+      "heightMd":      { "value": "28", "type": "dimension", "description": "Soft Tag size md (default)" },
+      "heightLg":      { "value": "32", "type": "dimension", "description": "Soft Tag size lg" },
+      "paddingSm":     { "value": "10", "type": "dimension", "description": "Side padding at 24" },
+      "paddingMd":     { "value": "12", "type": "dimension", "description": "Side padding at 28" },
+      "paddingLg":     { "value": "14", "type": "dimension", "description": "Side padding at 32" },
+      "gap":           { "value": "6",  "type": "dimension", "description": "Gap between slots and label" },
+      "slotInset":     { "value": "4",  "type": "dimension", "description": "Side padding drops by this when a leading or remove slot is present" },
+      "dot":           { "value": "6",  "type": "dimension", "description": "Leading dot" },
+      "removeHit":     { "value": "16", "type": "dimension", "description": "Round hit area of the remove button" }
+    },
+    "color": {
+      "bg":            { "value": "{color.surface.muted}",        "type": "color", "description": "Default fill" },
+      "bgHover":       { "value": "{color.surface.mutedStrong}",  "type": "color", "description": "Hover fill (and the base of the pressed mix)" },
+      "label":         { "value": "{color.content.primary}",      "type": "color", "description": "Default label" },
+      "count":         { "value": "{color.content.mutedOnFill}",  "type": "color", "description": "Trailing count and menu chevron (muted, on the tag fill)" },
+      "selectedBg":    { "value": "{color.brand.surface.tint}",   "type": "color", "description": "Selected fill" },
+      "selectedBase":  { "value": "{color.brand.surface.base}",   "type": "color", "description": "Brand mixed into the selected hover and pressed fills" },
+      "selectedLabel": { "value": "{color.brand.content.onTint}", "type": "color", "description": "Selected label, icon and check" },
+      "avatarBg":      { "value": "{color.brand.surface.subtle}", "type": "color", "description": "Avatar slot fill" },
+      "removeHover":   { "value": "{color.overlay.soft}",         "type": "color", "description": "Hover wash on the remove button" },
+      "disabledLabel": { "value": "{color.content.disabled}",     "type": "color", "description": "Disabled label and slots" },
+      "toneSuccessBg":    { "value": "{color.success.surface.tint}",   "type": "color", "description": "tone=success fill" },
+      "toneSuccessLabel": { "value": "{color.success.content.onTint}", "type": "color", "description": "tone=success label (success text darkened for 4.5:1 on the tint)" },
+      "toneWarningBg":    { "value": "{color.warning.surface.tint}",   "type": "color", "description": "tone=warning fill" },
+      "toneWarningLabel": { "value": "{color.warning.content.onTint}", "type": "color", "description": "tone=warning label (warning text darkened for 4.5:1 on the tint)" },
+      "toneErrorBg":      { "value": "{color.error.surface.tint}",     "type": "color", "description": "tone=error fill" },
+      "toneErrorLabel":   { "value": "{color.error.content.onTint}",  "type": "color", "description": "tone=error label (error text darkened for 4.5:1 on the tint)" },
+      "toneInkBg":        { "value": "{color.surface.inverse}",        "type": "color", "description": "tone=ink fill (inverse surface)" },
+      "toneInkLabel":     { "value": "{color.content.inverted}",       "type": "color", "description": "tone=ink label" }
+    }
+  }
+}

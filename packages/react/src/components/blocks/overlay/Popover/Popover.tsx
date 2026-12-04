@@ -23,6 +23,14 @@ export type PopoverPlacement = FloatingSide;
 /** Edge of the trigger the panel lines up with (and the tail sits at). */
 export type PopoverAlign = FloatingAlign;
 
+/** Panel surface: `default` (light) or `inverse` (a dark panel, e.g. a draft
+ *  or follow-up popover; put inverse-on-dark controls inside). */
+export type PopoverAppearance = 'default' | 'inverse';
+
+/** Panel card: `default` (Figma Context Popover: 10% lift, 16x8 tail) or
+ *  `raised` (the blocks' card: inset highlight, 22% lift, 17px caret). */
+export type PopoverLook = 'default' | 'raised';
+
 /** The tail is 8px tall and stays 24px clear of the panel's 16px corners. */
 const TAIL_HEIGHT = 8;
 const TAIL_INSET = 24;
@@ -53,6 +61,9 @@ export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   /** Flip to the opposite side and shift along the edge to stay 8px inside
    *  the viewport. Defaults to true. */
   collision?: boolean;
+  /** What the panel keeps inside: the viewport (default), or also the nearest
+   *  size container around the trigger (a block's frame) once that is 480px or narrower. */
+  boundary?: 'viewport' | 'container';
   /** Move focus into the panel when it is opened from the trigger (click,
    *  Enter, Space), so screen readers read its label first. Defaults to true. */
   focusOnOpen?: boolean;
@@ -71,6 +82,26 @@ export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   haspopup?: 'dialog' | 'menu' | 'listbox';
   /** Panel role. Defaults to `dialog` when `haspopup` is `dialog`, otherwise none. */
   role?: string;
+  /** `inverse` draws a dark panel (and tail) with light text; controls inside
+   *  get a white focus ring with a dark gap. Default `default`. */
+  appearance?: PopoverAppearance;
+  /** `raised` draws the blocks' card: an inset top highlight, a deeper
+   *  0 12 32 -12 22% lift and a 17px caret (radius 3) instead of the 16x8 tail.
+   *  Default `default`. */
+  look?: PopoverLook;
+  /** Where the tail (or caret) points, in px from the panel's start edge
+   *  (from its top on the left / right sides), instead of the alignment's
+   *  default. A shift to stay inside the viewport still re-aims it. */
+  tailOffset?: number;
+  /** Panel width in px (a string is used as is). Content-driven by default. */
+  width?: number | string;
+  /** Slide to the new place instead of jumping when the trigger moves or the
+   *  panel re-places (the handoff motion between anchors). */
+  glide?: boolean;
+  /** Render the panel in the flow, absolutely placed next to the trigger,
+   *  instead of in the top layer: for mock frames and pinned demos that clip
+   *  or scroll it with their content. No flip or shift. */
+  inline?: boolean;
   /** Popover content. */
   children: ReactNode;
 }
@@ -96,6 +127,17 @@ const TEXT_FIELD =
 const ownableAttrs = (el: HTMLElement): readonly string[] =>
   el.matches(TEXT_FIELD) ? ['aria-controls'] : OWNED_ATTRS;
 
+/** The nearest size container around an element, if any. */
+function containerOf(el: Element | null): Element | undefined {
+  for (let a = el?.parentElement; a; a = a.parentElement) if (getComputedStyle(a).containerType !== 'normal') return a;
+  return undefined;
+}
+/** The container as the boundary only once it is phone-narrow, so a wide layout places exactly as with the viewport. */
+function narrowContainer(el: Element | null): { boundary?: Element } {
+  const c = containerOf(el);
+  return c && c.getBoundingClientRect().width <= 480 ? { boundary: c } : {};
+}
+
 export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
   (
     {
@@ -108,10 +150,17 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       offset = 8,
       arrow = true,
       collision = true,
+      boundary = 'viewport',
       focusOnOpen = true,
       initialFocus,
       haspopup = 'dialog',
       role,
+      appearance = 'default',
+      look = 'default',
+      tailOffset,
+      width,
+      glide = false,
+      inline = false,
       className,
       style,
       id,
@@ -195,7 +244,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
     // Placed in the top layer next to the trigger; flips and shifts to stay
     // 8px inside the viewport unless `collision` is off.
     const layout = useFloating({
-      open: present,
+      open: present && !inline,
       anchor: wrapperRef,
       floating: panelRef,
       side: placement,
@@ -207,13 +256,19 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       // Figma names the alignment Left / Center / Right and the tail is placed
       // physically, so it doesn't mirror in RTL.
       rtl: false,
+      // read on each update, so the container is the one around the trigger now
+      ...(boundary === 'container' ? { measure: () => narrowContainer(wrapperRef.current) } : null),
     });
 
-    const resolved = layout?.side ?? placement;
-    const resolvedAlign = layout?.align ?? align;
+    const resolved = (!inline && layout?.side) || placement;
+    const resolvedAlign = (!inline && layout?.align) || align;
+    const raised = look === 'raised';
     // Once shifted, the tail is re-aimed at the trigger centre.
+    const tailX = !inline && layout?.shifted && layout.arrow != null ? layout.arrow : tailOffset;
     const panelStyle = {
-      ...(layout?.shifted && layout.arrow != null ? { '--ods-popover-tail-x': `${layout.arrow}px` } : null),
+      ...(tailX != null ? { '--ods-popover-tail-x': `${tailX}px` } : null),
+      ...(width != null ? { width: typeof width === 'number' ? `${width}px` : width } : null),
+      ...(inline ? { '--ods-popover-offset': `${offset + (arrow ? TAIL_HEIGHT : 0)}px` } : null),
       ...style,
     } as CSSProperties;
 
@@ -229,16 +284,24 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
               tabIndex={panelRole === 'dialog' ? -1 : undefined}
               data-placement={resolved}
               data-align={resolvedAlign}
+              data-appearance={appearance === 'inverse' ? appearance : undefined}
+              data-side={raised ? resolved : undefined}
+              data-caret={raised && !arrow ? 'off' : undefined}
+              data-glide={glide ? '' : undefined}
               className={clsx(
-                floatingClass,
+                !inline && floatingClass,
                 styles.popover,
                 styles[`placement-${resolved}`],
-                arrow && styles.withArrow,
+                arrow && !raised && styles.withArrow,
+                raised && styles.raised,
+                inline && styles.inline,
+                appearance === 'inverse' && styles.inverse,
                 className,
               )}
               style={panelStyle}
               {...rest}
             >
+              {raised ? <span className={styles.caret} aria-hidden="true" /> : null}
               {children}
             </div>
           ) : null}

@@ -16,13 +16,17 @@ export interface UseOverlayOpenOptions {
  * uncontrolled overlay and reports `onOpenChange(false, { reason })` either
  * way, so a controlled parent decides. A request while already closed is
  * dropped, so one gesture (a press outside, then focus leaving) is reported once.
+ *
+ * The third entry, `open()`, shows an uncontrolled overlay (for an overlay
+ * that opens itself, e.g. on a keyboard shortcut) and returns whether it was
+ * closed; it reports nothing, so the caller tells its parent.
  */
 export function useOverlayOpen({
   open,
   defaultOpen = false,
   onOpenChange,
   name,
-}: UseOverlayOpenOptions): [boolean, (reason: OverlayCloseReason) => void] {
+}: UseOverlayOpenOptions): [boolean, (reason: OverlayCloseReason) => void, () => boolean] {
   const [isOpen, setOpen] = useControllableState({ value: open, defaultValue: defaultOpen, name: `${name} open` });
   const latest = useRef(onOpenChange);
   latest.current = onOpenChange;
@@ -36,5 +40,10 @@ export function useOverlayOpen({
     },
     [setOpen],
   );
-  return [isOpen, close];
+  const show = useCallback(() => {
+    if (openRef.current) return false;
+    setOpen(true);
+    return true;
+  }, [setOpen]);
+  return [isOpen, close, show];
 }

@@ -1,0 +1,377 @@
+/* ============================================================
+   Banner — CSS Module
+   Sourced from Figma "Banner [1.0]" (5194:3142).
+
+   Variant axes (Figma):
+     • intent:     error | warning | success | information | feature
+     • appearance: filled | light | lighter | stroke
+     • leftIcon / description / linkButton / dismissIcon: boolean modifiers
+
+   CSS architecture:
+     - Defaults declared via custom properties on .root.
+     - Intent classes set the COLOR PALETTE (--ban-c-base, --ban-c-light, …).
+     - Appearance classes pick ROLES from the palette into --ban-bg /
+       --ban-text / --ban-icon / --ban-shadow — appearance classes are
+       wrapped in :where(...) so they stay at 0-0-0 specificity and never
+       fight intent classes (which only set the palette, not the roles).
+     - The Stroke bottom border is painted with an inset box-shadow, not a
+       real border, so it never changes the box's rendered height —
+       Figma keeps every appearance at the same 56px frame height.
+   ============================================================ */
+
+.root {
+  /* ── Geometry ── */
+  --ban-gap:       calc(var(--orvain-global-spacing-3) * 1px); /* banner.geometry.gap */
+  --ban-text-gap:  calc(var(--orvain-global-spacing-2) * 1px);  /* banner.geometry.textGap */
+  --ban-icon-size: 20px; /* banner.geometry.iconSize */
+
+  /* ── Intent palette (defaults = error). Intent classes override these. ── */
+  --ban-c-base: var(--orvain-color-error-surface-base); /* error/surface/base */
+  --ban-c-light: var(--orvain-color-error-surface-subtle); /* error/surface/subtle */
+  --ban-c-lighter: var(--orvain-color-error-surface-clear); /* error/surface/clear */
+  --ban-c-onsolid: var(--orvain-color-brand-content-on-solid); /* error/content/on-solid */
+  --ban-c-content: var(--orvain-color-error-border-focused); /* error/content/default */
+
+  /* NOTE: --ban-bg / --ban-text / --ban-icon / --ban-shadow are intentionally
+     NOT set on .root — the appearance class (always applied) is the sole
+     source of these resolved roles, matching the Badge convention. */
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ban-gap);
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-12) * 1px); /* banner.geometry.paddingBlock / paddingInline */
+  overflow: hidden;
+  background-color: var(--ban-bg);
+  box-shadow: var(--ban-shadow, none);
+  color: var(--ban-text);
+}
+
+/* ───────────────────────────────────────────────────────────
+   Intent palettes — set the per-intent CSS-var palette.
+   ─────────────────────────────────────────────────────────── */
+.intentError {
+  --ban-c-base: var(--orvain-color-error-surface-solid); /* Error/Surface/Base */
+  --ban-c-light: var(--orvain-color-error-surface-subtle); /* Error/Surface/Subtle */
+  --ban-c-lighter: var(--orvain-color-error-surface-clear); /* Error/Surface/Clear */
+  --ban-c-onsolid: var(--orvain-color-brand-content-on-solid); /* Error/Content/On-solid */
+  --ban-c-content: var(--orvain-color-error-border-focused); /* Error/Content/Default */
+}
+.intentWarning {
+  --ban-c-base: var(--orvain-color-warning-surface-base); /* Warning/Surface/Base */
+  --ban-c-light: var(--orvain-color-warning-surface-subtle); /* Warning/Surface/Subtle */
+  --ban-c-lighter: var(--orvain-color-warning-surface-clear); /* Warning/Surface/Clear */
+  --ban-c-onsolid: var(--orvain-color-content-on-bright); /* Warning/Content/On-solid */
+  --ban-c-content: var(--orvain-color-warning-surface-base); /* Warning/Content/Subtle */
+}
+.intentSuccess {
+  --ban-c-base: var(--orvain-color-success-surface-solid); /* Success/Surface/Strong */
+  --ban-c-light: var(--orvain-color-success-surface-subtle); /* Success/Surface/Subtle */
+  --ban-c-lighter: var(--orvain-color-success-surface-clear); /* Success/Surface/Clear */
+  --ban-c-onsolid: var(--orvain-color-brand-content-on-solid); /* Success/Content/On-solid */
+  --ban-c-content: var(--orvain-color-success-border-focused); /* Success/Content/Default */
+}
+.intentInformation {
+  --ban-c-base: var(--orvain-color-brand-surface-base);              /* Brand/Surface/Base */
+  --ban-c-light: var(--orvain-color-brand-surface-soft);              /* Brand/Surface/Soft */
+  --ban-c-lighter: var(--orvain-banner-color-intent-information-lighter);/* Figma literal — no named variable */
+  --ban-c-onsolid: var(--orvain-color-brand-content-on-solid);              /* Brand/Content/On-solid */
+  --ban-c-content: var(--orvain-color-brand-content-default);              /* Brand/Content/Default */
+}
+.intentFeature {
+  --ban-c-base: var(--orvain-color-surface-strong); /* Neutrals/Surface/Strong */
+  --ban-c-light: var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
+  --ban-c-lighter: var(--orvain-color-surface-default); /* Neutrals/Surface/Default */
+  --ban-c-onsolid: var(--orvain-color-content-on-solid); /* Neutrals/Content/On-solid */
+  --ban-c-content: var(--orvain-color-content-primary);
+  --ban-c-knock:   var(--orvain-color-content-on-solid); /* Neutrals/Content/Primary — Feature has no hue */
+}
+
+/* Insight (code-only): one AI-written sentence. The purple AI accent, the
+   same hue as the purple Badge. */
+.intentInsight {
+  --ban-c-base: var(--orvain-color-purple-surface-base);       /* Purple/Surface/Base */
+  --ban-c-light: var(--orvain-color-purple-surface-subtle);    /* Purple/Surface/Subtle */
+  --ban-c-lighter: var(--orvain-color-purple-surface-clear);   /* Purple/Surface/Clear */
+  --ban-c-onsolid: var(--orvain-color-purple-content-on-solid);
+  --ban-c-content: var(--orvain-color-purple-content-default); /* Purple/Content/Default */
+}
+
+/* ───────────────────────────────────────────────────────────
+   Appearance roles — pick from the palette. Wrapped in :where()
+   so every appearance class stays at 0-0-0 specificity.
+   ─────────────────────────────────────────────────────────── */
+/* --ban-knock    = colour of the check / X knocked out of the status disc.
+   --ban-dismiss  = dismiss X colour + resting opacity (100% on hover / focus). */
+:where(.appFilled) {
+  --ban-bg:      var(--ban-c-base);
+  --ban-text:    var(--ban-c-onsolid);
+  --ban-icon:    var(--ban-c-onsolid);
+  --ban-knock:   var(--ban-c-base);    /* intent-colour glyph on a white disc */
+  --ban-dismiss: var(--ban-c-onsolid);
+  --ban-dismiss-opacity: 0.72;
+  --ban-shadow:  none;
+}
+:where(.appLight) {
+  --ban-bg:      var(--ban-c-light);
+  --ban-text:    var(--orvain-color-content-primary); /* Neutrals/Content/Primary — every intent, non-Filled */
+  --ban-icon:    var(--ban-c-content);
+  --ban-knock: var(--ban-c-knock, var(--orvain-color-brand-content-on-solid)); /* white glyph on the intent disc */
+  --ban-dismiss: var(--orvain-color-content-inverse); /* Figma: #070707 @ 48% */
+  --ban-dismiss-opacity: 0.48;
+  --ban-shadow:  none;
+}
+:where(.appLighter) {
+  --ban-bg:      var(--ban-c-lighter);
+  --ban-text:    var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  --ban-icon:    var(--ban-c-content);
+  --ban-knock: var(--ban-c-knock, var(--orvain-color-brand-content-on-solid));
+  --ban-dismiss: var(--orvain-color-content-inverse);
+  --ban-dismiss-opacity: 0.48;
+  --ban-shadow:  none;
+}
+:where(.appStroke) {
+  --ban-bg:      var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  --ban-text:    var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  --ban-icon:    var(--ban-c-content);
+  --ban-knock: var(--ban-c-knock, var(--orvain-color-brand-content-on-solid));
+  --ban-dismiss: var(--orvain-color-content-inverse);
+  --ban-dismiss-opacity: 0.48;
+  --ban-shadow:  inset 0 calc(var(--orvain-border-width-sm) * -1px) 0 var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle — painted, doesn't affect box height */
+}
+
+/* ── Left icon slot ─────────────────────────────────────── */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ban-icon-size);
+  height: var(--ban-icon-size);
+  color: var(--ban-icon);
+}
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The filled status discs (check, X) have their mark cut out: this paints the mark, behind the disc. */
+.icon > .discKnock {
+  background: radial-gradient(circle closest-side, var(--ban-knock) 70%, transparent 70%);
+}
+
+/* ── Text row: title [+ separator + description] ──────────────
+   Flows as one sentence and WRAPS rather than truncating — a banner is often
+   the only place a user sees the message. Single line at the Figma width. */
+.text {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: inherit;
+  white-space: normal;
+}
+
+/* Visually hidden intent prefix ("Error:") — the intent is otherwise only
+   conveyed by colour and icon. */
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+.title {
+  font-family: var(--orvain-typography-font-family-primary); /* banner.typography.title.fontFamily */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px); /* banner.typography.title.fontSize */
+  font-weight: var(--orvain-typography-font-weight-medium);                              /* banner.typography.title.fontWeight */
+  line-height: var(--orvain-typography-line-height-ratio140);                              /* banner.typography.title.lineHeight */
+  letter-spacing: -0.21px;                       /* banner.typography.title.letterSpacing */
+  /* No text-transform: Figma's capitalize title-cased real sentences (times,
+     names). Sentence case is left to the copy; the default title is already
+     written in Figma's casing. */
+  color: inherit;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Figma draws an Inter Medium "∙" (a 3px dot). Inter is never loaded, so the
+   glyph fell back to a 6px system-ui dot — draw the 2px dot in a 4px box
+   instead (the glyph stays in the DOM, aria-hidden). */
+.separator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  width: 4px;
+  height: 20px;                 /* banner.typography.separator.lineHeight */
+  margin: 0 var(--ban-text-gap);
+  font-size: 0;
+  color: inherit;
+}
+.separator::before {
+  content: '';
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.description {
+  font-family: var(--orvain-typography-font-family-primary); /* banner.typography.description.fontFamily */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px); /* banner.typography.description.fontSize */
+  font-weight: var(--orvain-typography-font-weight-regular);                              /* banner.typography.description.fontWeight */
+  line-height: var(--orvain-typography-line-height-ratio140);                              /* banner.typography.description.lineHeight */
+  letter-spacing: -0.154px;                      /* banner.typography.description.letterSpacing */
+  color: inherit;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* ── Action button ("Link Based Buttons") ──────────────────── */
+/* Action: an underlined Link Button that takes the banner's text colour and
+   washes (its own palette is for plain surfaces). */
+.root .action {
+  --lb-text: currentColor;
+  --lb-text-hover: currentColor;
+  --lb-text-pressed: currentColor;
+  --lb-hover-bg: var(--ban-wash-hover, var(--orvain-color-overlay-soft));
+  --lb-icon-size: var(--ban-icon-size);
+  flex-shrink: 0;
+}
+/* Action slot: its content joins the row as if it were the banner's own. */
+.actionSlot {
+  display: contents;
+}
+/* ── Dismiss — the shared 28px ×, pinned to the right edge regardless of
+   centering; the 20px glyph keeps Figma's spot, 12px from the right edge:
+   8px inset + (28 − 20) / 2. It takes the appearance's glyph colour and
+   resting opacity; [data-size] lifts these above FlatButton's rules. ──── */
+.root .dismiss[data-size] {
+  --btn-text: var(--ban-dismiss);
+  --btn-bg-hover: var(--ban-wash-hover, var(--orvain-color-overlay-soft));
+  --btn-bg-pressed: var(--ban-wash-pressed, var(--orvain-color-overlay-strong));
+  position: absolute;
+  inset-inline-end: 8px; /* banner.geometry.dismissInset (12px) − hit-area padding */
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ban-dismiss);
+  opacity: var(--ban-dismiss-opacity); /* default, non-hover state */
+}
+.root .dismiss[data-size]:is(:hover, :focus-visible, :active) {
+  color: var(--ban-dismiss);
+  opacity: 1;
+}
+/* Filled: the neutral washes are dark ink and vanish on the saturated fill,
+   and the blue ring disappears on it. Controls on it take the on-colour wash
+   and the white Inverse On Dark ring, whose dark gap keeps it visible on the
+   lighter fills (Warning orange). */
+.appFilled {
+  --ban-wash-hover:   var(--orvain-color-overlay-on-color-hover);
+  --ban-wash-pressed: var(--orvain-color-overlay-on-color-pressed);
+}
+/* Feature's neutral fill turns light in dark mode: its wash follows the
+   on-solid ink (white in light, near-black in dark). */
+.appFilled.intentFeature {
+  --ban-wash-hover:   color-mix(in srgb, var(--ban-c-onsolid) 16%, transparent);
+  --ban-wash-pressed: color-mix(in srgb, var(--ban-c-onsolid) 24%, transparent);
+}
+.appFilled .action { --lb-focus-ring: var(--orvain-color-focus-on-color); }
+.root.appFilled .dismiss[data-size] { --btn-focus-color: var(--orvain-color-focus-on-color); }
+/* ── Narrow screens (< 768px) — a centred single line cannot hold title,
+   description and action: left-align, stack title over description, drop
+   the separator and put the action below, aligned with the text. ─────── */
+@media (max-width: 767px) { /* breakpoint.mobile.max */
+  .root {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    row-gap: calc(var(--orvain-global-spacing-1) * 1px);
+    padding-block: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+    padding-inline: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-12) * 1px);
+  }
+  .text {
+    display: flex;
+    flex: 1 1 calc(100% - 32px); /* icon (20) + gap (12) */
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  }
+  .separator {
+    display: none;
+  }
+  .action {
+    margin-inline-start: calc(var(--orvain-global-spacing-8) * 1px);
+  }
+  .root .dismiss[data-size] {
+    top: 8px;
+    transform: none;
+  }
+}
+
+/* ── Card shape (website inline tip) — 24px radius, left-aligned text, the
+   status icon in a 38px white chip with a subtle border. ───────────────── */
+.shapeCard {
+  --ban-icon-size: 24px;
+  justify-content: flex-start;
+  padding: calc(var(--orvain-global-spacing-3) * 1px); /* Spacing/sm */
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px); /* Radius/24 */
+}
+.shapeCard .icon {
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px); /* Radius/12 */
+  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+}
+.shapeCard .icon > svg {
+  width: var(--ban-icon-size);
+  height: var(--ban-icon-size);
+}
+.shapeCard .text {
+  flex: 1 1 auto;
+}
+
+/* Motion: a banner fades in when it appears. Dismissed with its ×, it fades
+   out, then the space it took closes up (motion.duration.exit, then
+   motion.duration.base) before the parent removes it. */
+.root[data-closing] {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    animation: ods-banner-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+  }
+
+  .root[data-closing] {
+    animation: ods-banner-out calc(var(--orvain-motion-duration-exit) + var(--orvain-motion-duration-base)) linear forwards;
+  }
+}
+
+@keyframes ods-banner-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ods-banner-out {
+  0% {
+    height: var(--ods-exit-height);
+    opacity: 1;
+    animation-timing-function: var(--orvain-motion-easing-exit);
+  }
+  42% { /* motion.duration.exit / (exit + base) */
+    height: var(--ods-exit-height);
+    opacity: 0;
+    animation-timing-function: var(--orvain-motion-easing-in-out);
+  }
+  100% {
+    height: 0;
+    min-height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    opacity: 0;
+  }
+}

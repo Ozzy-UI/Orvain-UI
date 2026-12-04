@@ -20,7 +20,7 @@
       "dotDisabled": { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — inner dot when disabled" },
       "shadow":      { "value": "0 2px 4px 0 rgba(14, 18, 27, 0.03), 0 6px 10px 0 rgba(14, 18, 27, 0.06)", "type": "boxShadow", "description": "Figma toggle/switch effect — drop shadow on Base ellipse" }
     },
-    "focusRing": { "value": "0 0 0 2px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring (matches Slider.focusRing)" },
+    "focusRing": { "value": "{shadow.focus}", "type": "boxShadow", "description": "Brand focus ring (matches Slider.focusRing)" },
     "typography": {
       "label": {
         "fontFamily":    { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-sm-Medium/Font" },

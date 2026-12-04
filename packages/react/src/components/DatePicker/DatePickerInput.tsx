@@ -8,16 +8,18 @@ import {
   type MutableRefObject,
 } from 'react';
 import { clsx } from 'clsx';
-import { toISODate } from '@orvain/utils';
+import { toISODate, enDatesDatePickerInput } from '@orvain/utils';
 import { IconBase } from '../Icon/IconBase';
 import { iconCalendar } from '@orvain/icons';
 import { DatePicker, type DatePickerProps } from './DatePicker';
 import { FieldEdgeButton } from '../../internal/FieldEdgeButton';
 import { useControllableState } from '../../internal/useControllableState';
 import { useDismiss } from '../../internal/useDismiss';
+import { useMessages } from '../../internal/useMessages';
 import { usePresence } from '../../internal/usePresence';
 import { FormValue, useFocusOut, useFormReset, type FormAssociatedProps } from '../../internal/formField';
 import { floatingClass, useFloating } from '../../internal/useFloating';
+import { BareInput } from '../BareInput';
 import styles from '@orvain/styles/components/DatePicker/DatePickerInput.module.css';
 
 /**
@@ -58,16 +60,22 @@ export interface DatePickerInputProps
   locale?: string;
   /** Format the committed date in the field. Default: locale `dd/mm/yyyy`-style digits. */
   formatValue?: (date: Date) => string;
-  /** Field placeholder when no date is committed. */
+  /** Field placeholder when no date is committed. Default `dates.datePickerInput.placeholder` ("DD/MM/YYYY"). */
   placeholder?: string;
-  /** Accessible name of the (read-only) text field. */
+  /** Accessible name of the (read-only) text field. Default `dates.datePickerInput.label` ("Date"). */
   inputAriaLabel?: string;
-  /** Accessible name of the calendar trigger button. */
+  /** Accessible name of the calendar trigger button. Default `dates.datePickerInput.chooseDate` ("Choose date"). */
   triggerAriaLabel?: string;
-  /** Accessible name of the popover dialog. */
+  /** Accessible name of the popover dialog. Default `dates.datePickerInput.chooseDate` ("Choose date"). */
   dialogAriaLabel?: string;
   /** Disable the field and trigger. */
   disabled?: boolean;
+  /** Shows the error state: the field takes the error border and the input gets `aria-invalid`. A FormField's `aria-invalid` has the same effect. */
+  invalid?: boolean;
+  /** The value shows but can't be changed: the picker doesn't open (click, keys or trigger) and the input is `aria-readonly`. */
+  readOnly?: boolean;
+  /** Rounds the field to a full pill, to match pill inputs on the same form (Input `pill`). */
+  pill?: boolean;
   /** Props forwarded to the inner `<DatePicker>` (selection + footer handlers are owned here). */
   pickerProps?: Omit<
     Partial<DatePickerProps>,
@@ -90,11 +98,14 @@ export const DatePickerInput = forwardRef<HTMLButtonElement, DatePickerInputProp
       onOpenChange,
       locale = 'en-GB',
       formatValue,
-      placeholder = 'DD/MM/YYYY',
-      inputAriaLabel = 'Date',
-      triggerAriaLabel = 'Choose date',
-      dialogAriaLabel = 'Choose date',
+      placeholder: placeholderProp,
+      inputAriaLabel: inputAriaLabelProp,
+      triggerAriaLabel: triggerAriaLabelProp,
+      dialogAriaLabel: dialogAriaLabelProp,
       disabled = false,
+      invalid = false,
+      readOnly = false,
+      pill = false,
       pickerProps,
       className,
       name,
@@ -105,6 +116,11 @@ export const DatePickerInput = forwardRef<HTMLButtonElement, DatePickerInputProp
     },
     ref,
   ) => {
+    const t = useMessages(enDatesDatePickerInput);
+    const placeholder = placeholderProp ?? t('dates.datePickerInput.placeholder');
+    const inputAriaLabel = inputAriaLabelProp ?? t('dates.datePickerInput.label');
+    const triggerAriaLabel = triggerAriaLabelProp ?? t('dates.datePickerInput.chooseDate');
+    const dialogAriaLabel = dialogAriaLabelProp ?? t('dates.datePickerInput.chooseDate');
     const dialogId = `orvain-datepickerinput-${useId()}-dialog`;
     const [value, commit, isControlled] = useControllableState<Date | null>({
       value: valueProp,
@@ -139,7 +155,11 @@ export const DatePickerInput = forwardRef<HTMLButtonElement, DatePickerInputProp
     // focus, so the browser never scrolls the page to reveal the dialog.
     useFloating({ open: popoverPresent, anchor: rootRef, floating: dialogRef, offset: 8 });
 
+    const isInvalid = invalid || rest['aria-invalid'] === true || rest['aria-invalid'] === 'true';
+    const canOpen = !disabled && !readOnly;
+
     const setOpen = (next: boolean, returnFocus = false) => {
+      if (next && !canOpen) return;
       if (next) setDraft(value);
       setOpenState(next);
       if (!next && returnFocus) triggerRef.current?.focus();
@@ -219,22 +239,40 @@ export const DatePickerInput = forwardRef<HTMLButtonElement, DatePickerInputProp
     return (
       <div
         ref={rootRef}
-        className={clsx(styles.root, disabled && styles.disabled, className)}
+        className={clsx(
+          styles.root,
+          disabled && styles.disabled,
+          readOnly && styles.readOnly,
+          isInvalid && styles.invalid,
+          pill && styles.pill,
+          className,
+        )}
         data-state={open ? 'open' : 'closed'}
         {...rest}
         {...focusOut}
       >
         <div className={styles.field}>
-          <input
+          <BareInput
+            size={60}
             type="text"
             readOnly
-            className={styles.input}
             value={displayValue}
             placeholder={placeholder}
             aria-label={inputAriaLabel}
             aria-required={required || undefined}
+            aria-invalid={isInvalid || undefined}
+            aria-readonly={readOnly || undefined}
             disabled={disabled}
-            onClick={() => !disabled && setOpen(true)}
+            onClick={() => setOpen(true)}
+            // The text field is read-only, so it is a tab stop that opens the picker:
+            // Enter, Space and ArrowDown do what a click does.
+            onKeyDown={(event) => {
+              if (!canOpen) return;
+              if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                setOpen(true);
+              }
+            }}
           />
           <FieldEdgeButton
             variant="inline"
@@ -244,6 +282,7 @@ export const DatePickerInput = forwardRef<HTMLButtonElement, DatePickerInputProp
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={open ? dialogId : undefined}
+            aria-disabled={readOnly && !disabled ? true : undefined}
             disabled={disabled}
             onClick={() => setOpen(!open, open)}
           >

@@ -1,0 +1,176 @@
+/* ============================================================
+   ReactionPill — the count chip that stays under a message after people react:
+   a small emoji and a count. 28px high. Yours is tinted brand (no ring); a second
+   press takes your reaction back. Hover: muted wash. Focus: blue outline.
+   ============================================================ */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  box-sizing: border-box;
+  block-size: 28px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                                   /* full */
+  background: var(--orvain-color-surface-light);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+  color: var(--orvain-color-content-secondary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-none);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  --rc-lh: 16px;
+}
+
+.emoji {
+  display: block;
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.root:is(:hover, .stateHover) {
+  background: var(--orvain-color-surface-muted);
+}
+
+.root:is([aria-pressed='true'], .mine) {
+  background: var(--orvain-color-brand-surface-tint);
+  box-shadow: none;
+  color: var(--orvain-color-brand-content-on-tint);
+}
+
+.root:is(:focus-visible, .stateFocus) {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);   /* #1A6EF8 */
+  outline-offset: 2px;
+}
+
+.root:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* a pill that is leaving is disabled only to ignore input: it keeps its look while it fades */
+.root.leave:disabled {
+  opacity: 1;
+}
+
+/* 24: the pill under a chat bubble (gap 4, 12px / 600, 14px emoji). */
+.root[data-size='24'] {
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  block-size: 24px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-1-5) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+.root[data-size='24'] .emoji {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+/* ── Stacked faces (`faces`): up to three emoji overlapped in round white tiles, then the
+   total. A disclosure toggle: yours only tints it. ── */
+.stacked {
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.faces {
+  display: inline-flex;
+  align-items: center;
+}
+
+.faces > i {
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--orvain-color-surface-light);
+}
+
+.faces > i + i {
+  margin-inline-start: calc(var(--orvain-global-spacing-1-5) * -1px);
+}
+
+.mine .faces > i {
+  background: transparent;
+}
+
+.root[data-size='24'].stacked {
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.root[data-size='24'] .faces > i {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+/* ── Motion: a pill grows in when it is added, shrinks out when the last reaction is taken
+   back, and pops once when its count changes (two names so a second change replays). ── */
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      background-color var(--orvain-motion-duration-fast),
+      color var(--orvain-motion-duration-fast),
+      scale var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  }
+
+  .root:active:not(:disabled) {
+    scale: var(--orvain-motion-press-scale-small);
+  }
+
+  .enter {
+    animation: ods-reaction-pill-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
+  }
+
+  .leave {
+    pointer-events: none;
+    animation: ods-reaction-pill-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+  }
+
+  .pop {
+    animation: ods-reaction-pill-pop var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
+  }
+
+  .pop2 {
+    animation: ods-reaction-pill-pop2 var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
+  }
+}
+
+@keyframes ods-reaction-pill-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes ods-reaction-pill-out {
+  to {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes ods-reaction-pill-pop {
+  40% {
+    scale: 1.12;
+  }
+}
+
+@keyframes ods-reaction-pill-pop2 {
+  40% {
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+}

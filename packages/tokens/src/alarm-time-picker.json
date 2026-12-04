@@ -369,7 +369,7 @@
                 "description": "Figma Brand/Primary/Content-Disabled — Save button label when inactive."
             },
             "focusRing": {
-                "value": "rgba(7, 7, 7, 0.2)",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Focus-visible outer ring colour (a11y addition)."
             }

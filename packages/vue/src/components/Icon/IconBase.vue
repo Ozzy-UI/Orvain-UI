@@ -8,17 +8,29 @@ import { computed, useAttrs, useId, watch } from 'vue';
 import {
   defaultIconStrokeWidth,
   defaultIconViewBox,
+  resolveIconSize,
+  resolveIconStroke,
   type IconDefinition,
+  type IconSize,
+  type IconStroke,
 } from '@orvain/icons';
 import { iconDefinitionOf, unregisteredIconName, warnUnregisteredIcon } from '../../internal/iconNames';
+import styles from '@orvain/styles/components/Icon/IconBase.module.css';
+
+/** Icons that point along the reading direction, mirrored right to left. Keyboard keys,
+ *  text alignment, sidebars and diagonal arrows keep their drawing. */
+const MIRROR_RTL = /^(?:arrow|chevron|carousel-chevron|mega-chevron|tree-chevron|flat-arrow)-(?:left|right)(?:-|$)|^right-arrow-head$/;
 
 export interface IconBaseProps {
   /** The icon to draw: a definition (`iconChevronDown`) or, for values that come
    *  from a consumer prop, an icon name. */
   icon: IconDefinition | string | undefined;
-  size?: number;
-  color?: string;
-  strokeWidth?: number;
+  /** Px, or a step of the size scale: `xs` 12, `sm` 14, `md` 16, `lg` 20, `xl` 24. */
+  size?: IconSize | number;
+  /** The glyph colour (inline). `null` sets none, so a stylesheet's `color` on the svg applies. */
+  color?: string | null;
+  /** A width, or a preset: `regular` 1.5 (default), `medium` 1.6. */
+  strokeWidth?: IconStroke | number;
   title?: string;
   /** A consumer's `iconProps` `name` override; wins over `icon`, as before. */
   name?: string;
@@ -44,9 +56,11 @@ watch(
   { immediate: true },
 );
 
+const mirrorClass = computed(() => (definition.value && MIRROR_RTL.test(definition.value.name) ? styles.mirrorRtl : undefined));
 const resolvedBody = computed(() => definition.value?.body ?? '');
 
-const pixelSize = computed(() => props.size);
+const pixelSize = computed(() => resolveIconSize(props.size));
+const strokePx = computed(() => resolveIconStroke(props.strokeWidth));
 
 const viewBox = computed(() => definition.value?.viewBox ?? defaultIconViewBox);
 
@@ -71,7 +85,7 @@ const hasAccessibleName = computed(
     :height="pixelSize"
     :viewBox="viewBox"
     fill="none"
-    :stroke-width="strokeWidth"
+    :stroke-width="strokePx"
     stroke-linecap="round"
     stroke-linejoin="round"
     focusable="false"
@@ -79,7 +93,8 @@ const hasAccessibleName = computed(
     :role="hasAccessibleName ? 'img' : undefined"
     :aria-hidden="hasAccessibleName ? undefined : 'true'"
     :aria-labelledby="titleId"
-    :style="{ color: color }"
+    :style="color === null ? undefined : { color: color }"
+    :class="mirrorClass"
     xmlns="http://www.w3.org/2000/svg"
   >
     <title v-if="title" :id="titleId">{{ title }}</title>

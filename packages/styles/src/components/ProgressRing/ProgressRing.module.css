@@ -1,0 +1,54 @@
+/* ProgressRing (code only): a track and a round-capped arc that fills as the
+   value grows, green once it is full. The arc starts at three o'clock: turn
+   the svg (or its box) to start elsewhere. The size comes from the svg box
+   the consumer sets; the colours and the motion from these hooks:
+     --progress-ring-track       the track (default the soft overlay)
+     --progress-ring-value       the arc (default the brand fill, ProgressBar's;
+                                 `intent="ink"` makes it the primary ink)
+     --progress-ring-complete    the arc once full (default the success green;
+                                 set it to var(--progress-ring-value) to stay put)
+     --progress-ring-transition  the arc's whole transition (default the
+                                 offset over motion.duration.slower and the
+                                 colour over slow); a block keeps its own timing
+   half: the same track and arc over the top half only (a gauge), from nine
+   o'clock to three, in a box half as tall.
+   showValue: the ring and its rounded percentage, centred over it, in a
+   grid box that takes the svg's size (the svg keeps the consumer's class).
+   First used by the day checklist blocks. */
+
+.track {
+  stroke: var(--progress-ring-track, var(--orvain-color-overlay-soft));
+}
+
+.value {
+  stroke: var(--progress-ring-value, var(--orvain-color-brand-surface-base));
+  transition: var(
+    --progress-ring-transition,
+    stroke-dashoffset var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard),
+    stroke var(--orvain-motion-duration-slow)
+  );
+}
+
+[data-intent='ink'] > .value {
+  stroke: var(--progress-ring-value, var(--orvain-color-content-primary));
+}
+
+.value[data-complete] {
+  stroke: var(--progress-ring-complete, var(--orvain-color-success-border-focused));
+}
+
+.withValue {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.withValue > * {
+  grid-area: 1 / 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value {
+    transition: none;
+  }
+}

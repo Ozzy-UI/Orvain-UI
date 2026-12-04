@@ -10,6 +10,7 @@ export { default as TextAreaV1 } from './TextArea.vue';
 export type {
   TextAreaProps as TextAreaV1Props,
   TextAreaState as TextAreaV1State,
+  TextAreaRadius,
 } from './TextArea.vue';
 
 // The same components with the icon-name lookup installed (see ./*.public.ts);

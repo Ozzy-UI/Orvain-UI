@@ -26,14 +26,19 @@ import {
   shiftMonth,
   startOfMonth,
   weekdayLabels as localeWeekdayLabels,
+  type OrvainTranslate,
+  enCommon,
+  enDatesDatePicker,
+  enDatesShared,
 } from '@orvain/utils';
 import { MonthSwitcher, type MonthSwitcherProps } from '../MonthSwitcher';
 import { DayCell, type DayCellProps, type DayCellType } from '../DayCell';
 import { FlatButton } from '../FlatButton';
 import { QuickRangeOption } from '../QuickRangeOption';
-import { SkeuomorphicButton } from '../SkeuomorphicButton';
 import { useControllableState } from '../../internal/useControllableState';
+import { useMessages } from '../../internal/useMessages';
 import { useNow } from '../../internal/useNow';
+import { Text } from '../Text';
 import styles from '@orvain/styles/components/DatePicker/DatePicker.module.css';
 
 export type DatePickerWeekdayStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -74,6 +79,8 @@ export interface DatePickerProps
   minDate?: Date;
   /** Latest selectable date (inclusive). Cells after this render disabled. */
   maxDate?: Date;
+  /** Return `true` to disable a day: it renders disabled, can't be picked, and keyboard navigation skips it. */
+  isDateDisabled?: (date: Date) => boolean;
   /** Dates that should display a top-marker dot (Figma "marked" Day Cell type). */
   markedDates?: readonly Date[];
   /** Where the marked-day dot sits: `top` (Figma) or `bottom` (website, under the number). Default `top`. */
@@ -115,15 +122,15 @@ export interface DatePickerProps
   pill?: boolean;
   /** Figma "Shadow" axis — skeuomorphic nav buttons + Save button. */
   shadow?: boolean;
-  /** Reset button label. */
+  /** Reset button label. Default `common.reset` ("Reset"). */
   resetLabel?: ReactNode;
-  /** Cancel button label. */
+  /** Cancel button label. Default `common.cancel` ("Cancel"). */
   cancelLabel?: ReactNode;
-  /** Save button label. */
+  /** Save button label. Default `common.save` ("Save"). */
   saveLabel?: ReactNode;
-  /** Accessible label for the previous-month nav button. */
+  /** Accessible label for the previous-month nav button. Default `dates.shared.previousMonth` ("Previous month"). */
   previousMonthLabel?: string;
-  /** Accessible label for the next-month nav button. */
+  /** Accessible label for the next-month nav button. Default `dates.shared.nextMonth` ("Next month"). */
   nextMonthLabel?: string;
   /** Fires when the user advances to the previous month (controlled or not). */
   onPreviousMonth?: (newMonth: Date) => void;
@@ -156,7 +163,7 @@ export interface DatePickerProps
    * Today … All time when `mode='range'`; pass `[]` to hide the rail.
    */
   presets?: readonly DatePickerPreset[];
-  /** Range mode — leading label of the footer range summary. Default `"Range:"`. */
+  /** Range mode — leading label of the footer range summary. Default `dates.shared.range` ("Range:"). */
   rangeLabel?: ReactNode;
 }
 
@@ -171,15 +178,15 @@ export interface DatePickerPreset {
 
 const EMPTY_RANGE: DatePickerRange = { start: null, end: null };
 
-const DEFAULT_PRESETS: ReadonlyArray<DatePickerPreset> = [
-  { id: 'today', label: 'Today', getRange: (t) => [t, t] },
-  { id: 'last-7-days', label: 'Last 7 days', getRange: (t) => [addDays(t, -6), t] },
-  { id: 'last-30-days', label: 'Last 30 days', getRange: (t) => [addDays(t, -29), t] },
-  { id: 'last-3-months', label: 'Last 3 months', getRange: (t) => [addMonthsClamped(t, -3), t] },
-  { id: 'last-12-months', label: 'Last 12 months', getRange: (t) => [addMonthsClamped(t, -12), t] },
-  { id: 'month-to-date', label: 'Month to date', getRange: (t) => [startOfMonth(t), t] },
-  { id: 'year-to-date', label: 'Year to date', getRange: (t) => [new Date(t.getFullYear(), 0, 1), t] },
-  { id: 'all-time', label: 'All time', getRange: (t) => [new Date(2000, 0, 1), t] },
+const defaultPresets = (t: OrvainTranslate): ReadonlyArray<DatePickerPreset> => [
+  { id: 'today', label: t('common.today'), getRange: (day) => [day, day] },
+  { id: 'last-7-days', label: t('dates.shared.last7Days'), getRange: (day) => [addDays(day, -6), day] },
+  { id: 'last-30-days', label: t('dates.shared.last30Days'), getRange: (day) => [addDays(day, -29), day] },
+  { id: 'last-3-months', label: t('dates.shared.last3Months'), getRange: (day) => [addMonthsClamped(day, -3), day] },
+  { id: 'last-12-months', label: t('dates.shared.last12Months'), getRange: (day) => [addMonthsClamped(day, -12), day] },
+  { id: 'month-to-date', label: t('dates.shared.monthToDate'), getRange: (day) => [startOfMonth(day), day] },
+  { id: 'year-to-date', label: t('dates.shared.yearToDate'), getRange: (day) => [new Date(day.getFullYear(), 0, 1), day] },
+  { id: 'all-time', label: t('dates.shared.allTime'), getRange: (day) => [new Date(2000, 0, 1), day] },
 ];
 
 export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
@@ -194,6 +201,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       defaultRange,
       minDate,
       maxDate,
+      isDateDisabled,
       markedDates,
       markPlacement = 'top',
       today: todayProp,
@@ -207,12 +215,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       showTertiaryAction = true,
       pill = false,
       shadow = false,
-      resetLabel = 'Reset',
-      cancelLabel = 'Cancel',
-      saveLabel = 'Save',
-      'aria-label': ariaLabel = 'Date picker',
-      previousMonthLabel = 'Previous month',
-      nextMonthLabel = 'Next month',
+      resetLabel: resetLabelProp,
+      cancelLabel: cancelLabelProp,
+      saveLabel: saveLabelProp,
+      'aria-label': ariaLabelProp,
+      previousMonthLabel: previousMonthLabelProp,
+      nextMonthLabel: nextMonthLabelProp,
       onPreviousMonth,
       onNextMonth,
       onValueChange,
@@ -225,11 +233,19 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       dateSelectorProps,
       months: monthsProp,
       presets: presetsProp,
-      rangeLabel = 'Range:',
+      rangeLabel: rangeLabelProp,
       ...rest
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enDatesDatePicker, enDatesShared);
+    const resetLabel = resetLabelProp === undefined ? t('common.reset') : resetLabelProp;
+    const cancelLabel = cancelLabelProp === undefined ? t('common.cancel') : cancelLabelProp;
+    const saveLabel = saveLabelProp === undefined ? t('common.save') : saveLabelProp;
+    const ariaLabel = ariaLabelProp ?? t('dates.datePicker.label');
+    const previousMonthLabel = previousMonthLabelProp ?? t('dates.shared.previousMonth');
+    const nextMonthLabel = nextMonthLabelProp ?? t('dates.shared.nextMonth');
+    const rangeLabel = rangeLabelProp === undefined ? t('dates.shared.range') : rangeLabelProp;
     const monthId = `orvain-datepicker-${useId()}-month`;
     const { now } = useNow(todayProp ?? undefined);
     // Unset until the user pages, so an uncontrolled picker opens on the current month once the clock is read.
@@ -260,7 +276,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     const today = todayProp === null ? null : now;
     const isRangeMode = mode === 'range';
     const monthCount = monthsProp ?? (isRangeMode ? 2 : 1);
-    const presets = isRangeMode ? presetsProp ?? DEFAULT_PRESETS : [];
+    const presets = isRangeMode ? presetsProp ?? defaultPresets(t) : [];
     // Figma Range Picker layout: preset rail + side-by-side months + "Range:" footer.
     const rangeLayout = isRangeMode && (monthCount === 2 || presets.length > 0);
     const [activePresetId, setActivePresetId] = useState<string | null>(null);
@@ -305,7 +321,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       () =>
         weekdayLabels && weekdayLabels.length === 7
           ? [...weekdayLabels]
-          : localeWeekdayLabels(weekStartsOn, locale).map((l) => l.toLocaleUpperCase(locale)),
+          : localeWeekdayLabels(weekStartsOn, locale).map((l) => l.charAt(0).toLocaleUpperCase(locale) + l.slice(1)),
       [weekdayLabels, weekStartsOn, locale],
     );
 
@@ -325,6 +341,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       [visibleMonths, weekStartsOn, fixedWeeks],
     );
 
+    // Out of [minDate, maxDate] or vetoed by the caller's `isDateDisabled`.
+    const isDayDisabled = useCallback(
+      (d: Date) => isDayOutOfRange(d, minDate, maxDate) || (isDateDisabled?.(d) ?? false),
+      [minDate, maxDate, isDateDisabled],
+    );
+
     const markedKeys = useMemo(() => {
       if (!markedDates || markedDates.length === 0) return new Set<string>();
       const s = new Set<string>();
@@ -335,7 +357,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     // The one day cell that sits in the Tab order: the last keyboard-focused
     // day, else the selection, else today, else the first selectable day.
     const isSelectable = (d: Date) =>
-      isVisibleMonth(d) && !isDayOutOfRange(d, minDate, maxDate);
+      isVisibleMonth(d) && !isDayDisabled(d);
     const selectionAnchor = isRangeMode ? rangeStart : selectedDate;
     let tabbableDate: Date | null = null;
     for (const candidate of [focusedDate, selectionAnchor, today]) {
@@ -391,16 +413,16 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     const handleSelect = useCallback(
       (date: Date) => {
-        if (isDayOutOfRange(date, minDate, maxDate)) return;
+        if (isDayDisabled(date)) return;
         setSelectedDate(date);
         onValueChange?.(date, { source: 'day' });
       },
-      [setSelectedDate, onValueChange, minDate, maxDate],
+      [setSelectedDate, onValueChange, isDayDisabled],
     );
 
     const handleRangeSelect = useCallback(
       (date: Date) => {
-        if (isDayOutOfRange(date, minDate, maxDate)) return;
+        if (isDayDisabled(date)) return;
         setActivePresetId(null);
 
         let nextStart: Date;
@@ -428,8 +450,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         rangeEnd,
         setRange,
         onRangeChange,
-        minDate,
-        maxDate,
+        isDayDisabled,
       ],
     );
 
@@ -500,6 +521,17 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       }
       event.preventDefault();
       next = clampDay(next, minDate, maxDate);
+      if (isDateDisabled) {
+        // Skip caller-disabled days: keep stepping in the travel direction
+        // (bounded by one year), else stay put.
+        const dir = isBeforeDay(next, current) ? -1 : 1;
+        const step = event.key === 'ArrowUp' || event.key === 'ArrowDown' ? 7 : 1;
+        let probe = next;
+        let guard = 0;
+        while (isDayDisabled(probe) && guard++ < 400) probe = addDays(probe, dir * step);
+        if (isDayDisabled(probe)) return;
+        next = probe;
+      }
       focusPendingRef.current = true;
       setFocusedDate(next);
       revealDate(next);
@@ -536,14 +568,18 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           >
             <div className={styles.weekdayRow} role="row">
               {resolvedWeekdayLabels.map((label, i) => (
-                <span
+                <Text
                   key={i}
+                  as="span"
+                  size={12}
+                  tone="secondary"
+                  align="center"
                   role="columnheader"
                   aria-label={weekdayFullNames[i]}
                   className={styles.weekdayCell}
                 >
                   {label}
-                </span>
+                </Text>
               ))}
             </div>
 
@@ -557,7 +593,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               >
                 {row.map((cell, colIdx) => {
                   const outOfBounds =
-                    cell.inMonth && isDayOutOfRange(cell.date, minDate, maxDate);
+                    cell.inMonth && isDayDisabled(cell.date);
 
                   const isRangeStart =
                     isRangeMode &&
@@ -720,13 +756,18 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       onSave?.();
     };
 
+    // One size and the pill shape for the three footer buttons (no `--btn-*`
+    // repaint). `44` is the touch-target step; the raised (shadow) face only
+    // exists up to `sm`, so that mode uses `sm` for all three.
+    const footerSize = shadow ? 'sm' : '44';
     const footerButtons = (
       <>
         {showTertiaryAction && (
           <FlatButton
             variant="tertiary"
             intent="neutral"
-            size="sm"
+            size={footerSize}
+            pill
             leftIcon={false}
             rightIcon={false}
             className={styles.footerReset}
@@ -735,45 +776,32 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             {resetLabel}
           </FlatButton>
         )}
-        <SkeuomorphicButton
+        <FlatButton
+          {...(shadow ? { depth: 'raised' as const } : {})}
           variant="secondary"
           intent="neutral"
-          size="sm"
-          pill={pill}
+          size={footerSize}
+          pill
           leftIcon={false}
           rightIcon={false}
-          className={clsx(styles.footerCancel)}
+          className={styles.footerCancel}
           onClick={handleCancel}
         >
           {cancelLabel}
-        </SkeuomorphicButton>
-        {shadow ? (
-          <SkeuomorphicButton
-            variant="primary"
-            intent="brand"
-            size="sm"
-            pill={pill}
-            leftIcon={false}
-            rightIcon={false}
-            className={clsx(styles.footerSave)}
-            onClick={handleSave}
-          >
-            {saveLabel}
-          </SkeuomorphicButton>
-        ) : (
-          <FlatButton
-            variant="primary"
-            intent="brand"
-            size="sm"
-            pill={pill}
-            leftIcon={false}
-            rightIcon={false}
-            className={styles.footerSave}
-            onClick={handleSave}
-          >
-            {saveLabel}
-          </FlatButton>
-        )}
+        </FlatButton>
+        <FlatButton
+          {...(shadow ? { depth: 'raised' as const } : {})}
+          variant="primary"
+          intent="brand"
+          size={footerSize}
+          pill
+          leftIcon={false}
+          rightIcon={false}
+          className={styles.footerSave}
+          onClick={handleSave}
+        >
+          {saveLabel}
+        </FlatButton>
       </>
     );
 
@@ -832,7 +860,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               </div>
             )}
             <div className={styles.rangeContent}>
-              <div className={clsx(styles.months, !footer && styles.monthsLast)}>
+              <div className={styles.months}>
                 {visibleMonths.map((m, i) => (
                   <div key={i} className={styles.month}>
                     {renderMonth(m, i)}
@@ -844,12 +872,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           </>
         ) : (
           <>
-            <div
-              className={clsx(
-                styles.headerSection,
-                !footer && styles.headerSectionLast,
-              )}
-            >
+            <div className={styles.headerSection}>
               {renderMonth(visibleMonths[0]!, 0)}
             </div>
             {footerEl}

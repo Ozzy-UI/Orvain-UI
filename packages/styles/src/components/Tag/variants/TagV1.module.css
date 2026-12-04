@@ -31,31 +31,31 @@
   --tag-sublabel: var(--orvain-color-content-muted-on-fill);            /* tag.color.subLabel — Neutrals/Content/Muted */
   --tag-icon: var(--orvain-color-content-subtle);            /* tag.color.default.icon — Neutrals/Content/Muted */
   --tag-dismiss:   currentColor;       /* tag.color.dismiss — follows the label unless a state overrides it */
-  --tag-radius:    6px;                /* tag.geometry.radius */
-  --tag-pad-inline-start: 8px;         /* tag.geometry.paddingInlineDefault */
-  --tag-pad-inline-end:   8px;         /* tag.geometry.paddingInlineDefault */
+  --tag-radius:    calc(var(--orvain-border-radius-tag) * 1px);                /* tag.geometry.radius */
+  --tag-pad-inline-start: calc(var(--orvain-global-spacing-2) * 1px);         /* tag.geometry.paddingInlineDefault */
+  --tag-pad-inline-end:   calc(var(--orvain-global-spacing-2) * 1px);         /* tag.geometry.paddingInlineDefault */
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;                            /* tag.geometry.gapLeading */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                            /* tag.geometry.gapLeading */
   /* Figma strokes sit INSIDE the box, CSS borders add to it — take the
      1px border out of the padding so the tag is 26px tall like Figma. */
-  padding: calc(4px - 1px) calc(var(--tag-pad-inline-end) - 1px)
-           calc(4px - 1px) calc(var(--tag-pad-inline-start) - 1px);
+  padding: calc(calc(var(--orvain-global-spacing-1) * 1px) - calc(var(--orvain-global-spacing-px) * 1px)) calc(var(--tag-pad-inline-end) - calc(var(--orvain-global-spacing-px) * 1px))
+           calc(calc(var(--orvain-global-spacing-1) * 1px) - calc(var(--orvain-global-spacing-px) * 1px)) calc(var(--tag-pad-inline-start) - calc(var(--orvain-global-spacing-px) * 1px));
                                        /* tag.geometry.paddingBlock − borderWidth */
   min-height: 26px;                    /* tag.geometry.minHeight */
   max-width: 100%;                     /* long labels truncate instead of overflowing */
   min-width: 0;
   border-radius: var(--tag-radius);
-  border: 1px solid var(--tag-border); /* tag.geometry.borderWidth */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--tag-border); /* tag.geometry.borderWidth */
   background-color: var(--tag-bg);
   color: var(--tag-text);
 
-  font-family: 'Satoshi', system-ui, sans-serif; /* TypeScale/Label-sm-Medium/Font */
-  font-size: 12px;                     /* TypeScale/Label-sm-Medium/Size */
-  font-weight: 500;                    /* TypeScale/Label-sm-Medium/Weight */
-  line-height: 1.5;                    /* Figma leading[1.5] */
+  font-family: var(--orvain-typography-font-family-primary); /* TypeScale/Label-sm-Medium/Font */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                     /* TypeScale/Label-sm-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                    /* TypeScale/Label-sm-Medium/Weight */
+  line-height: var(--orvain-typography-line-height-normal);                    /* Figma leading[1.5] */
   letter-spacing: 0;
   white-space: nowrap;
   user-select: none;
@@ -71,12 +71,12 @@
 .root:focus-visible,
 .root:has(.toggle:focus-visible) {
   outline: none;
-  box-shadow: 0 0 0 1px var(--orvain-color-focus-gap), 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  box-shadow: var(--orvain-shadow-focus); /* neutral button ring */
 }
 
 .root.stateSelected:focus-visible,
 .root.stateSelected:has(.toggle:focus-visible) {
-  box-shadow: 0 0 0 1px var(--orvain-color-focus-gap), 0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* tag.focusRing — WCAG-darkened Brand/Border/Focused */
+  box-shadow: var(--orvain-shadow-focus); /* tag.focusRing — WCAG-darkened Brand/Border/Focused */
 }
 
 /* ── Selectable (toggle) ──────────────────────────────────── */
@@ -95,13 +95,13 @@
    the text gap so the × keeps its Figma spacing from the sub-label. */
 .hasToggle {
   position: relative;
-  gap: 2px;                            /* tag.geometry.gapText */
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);                            /* tag.geometry.gapText */
 }
 
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: 4px;                            /* tag.geometry.gapLeading */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                            /* tag.geometry.gapLeading */
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -158,7 +158,7 @@
    round flags use the same 4px inset as avatars.
    Plain class (0-1-0) so it beats `.root` via source order. */
 .leadingTypeAvatar {
-  --tag-pad-inline-start: 4px;         /* tag.geometry.paddingInlineAvatarL */
+  --tag-pad-inline-start: calc(var(--orvain-global-spacing-1) * 1px);         /* tag.geometry.paddingInlineAvatarL */
 }
 
 /* ── Text block (label + sub-label) ───────────────────────── */
@@ -166,7 +166,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;                            /* tag.geometry.gapText */
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);                            /* tag.geometry.gapText */
   min-width: 0;
   /* Figma "Text" container has gap:2px and holds label, sub-label, and the × icon. */
 }
@@ -182,16 +182,23 @@
 .label {
   display: inline-block;
   min-width: 0;
+  flex-shrink: 1000;
   overflow: hidden;
   text-overflow: ellipsis;             /* long labels truncate (not in Figma) */
   color: var(--tag-text);
-  font-weight: 500;                    /* TypeScale/Label-sm-Medium/Weight */
+  font-weight: var(--orvain-typography-font-weight-medium);                    /* TypeScale/Label-sm-Medium/Weight */
 }
 
 .subLabel {
   display: inline-block;
-  flex-shrink: 0;                      /* the count stays visible when the label truncates */
-  font-weight: 400;                    /* TypeScale/Label-sm-Regular/Weight */
+  /* The count stays visible while the label truncates: the label shrinks a
+     thousand times faster, so the count only gives way once the label has none
+     left (a count longer than the whole tag). */
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--orvain-typography-font-weight-regular);                    /* TypeScale/Label-sm-Regular/Weight */
   color: var(--tag-sublabel);
   text-transform: none;
 }
@@ -210,7 +217,7 @@
   border: 0;
   color: var(--tag-dismiss);           /* × follows --tag-text unless the state overrides it */
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 }
@@ -231,8 +238,8 @@
 /* currentColor ring: visible on white, grey and blue fills, and it stays
    on the × box instead of spilling over the sub-label. */
 .dismiss:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 0;
+  outline: var(--orvain-focus-ring-width) solid currentColor;
+  outline-offset: calc(-1 * var(--orvain-focus-ring-width));
 }
 
 .dismiss[disabled] {
@@ -314,7 +321,7 @@
 
 /* × hover on the blue fill. */
 :where(.appearanceGray).stateSelected .dismiss:hover {
-  background-color: color-mix(in srgb, var(--orvain-color-content-on-dark) 16%, transparent);
+  background-color: var(--orvain-color-overlay-white-medium);
 }
 
 /* Hover on a selected toggle (proposed, approved) — Figma has no Hover-on-Selected.

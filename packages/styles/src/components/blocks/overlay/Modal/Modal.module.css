@@ -8,7 +8,10 @@
      surface shadow into hard patches under the rounded corners. The body
      scrolls instead (see .body). */
   overflow: visible;
-  max-width: none;
+  /* The dialog box hugs the card and stays inside the window, so the UA's
+     auto margins can centre it: with no cap the box kept the card's 440px
+     on a narrow phone and the capped card sat flush left. */
+  max-width: calc(100vw - 32px);
   max-height: none;
   color: var(--orvain-color-content-primary);
   font-family: var(--orvain-typography-font-family-primary);
@@ -47,19 +50,26 @@
   max-height: calc(100dvh - 32px);
   overflow: hidden;
   background: var(--orvain-color-surface-light);
-  border-radius: 20px;
-  box-shadow: 0 8px 10px color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  box-shadow: var(--orvain-shadow-soft);
   animation: ods-dialog-pop var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
 .surface::after {
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--orvain-color-border-subtle); /* Figma inside stroke */
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); /* Figma inside stroke */
   border-radius: inherit;
   pointer-events: none;
   z-index: var(--orvain-z-index-raised);
 }
+
+/* Width steps (size prop). Omitted: Figma's 440px card above. The viewport
+   cap on .surface still applies. */
+.size-sm .surface { width: 400px; }
+.size-md .surface { width: 480px; }
+.size-lg .surface { width: 640px; }
+.size-xl .surface { width: 880px; } /* two-column record */
 
 @keyframes ods-dialog-pop {
   from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)) scale(var(--orvain-motion-enter-scale)); }
@@ -70,46 +80,60 @@
 .header {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  padding: 20px;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  padding: calc(var(--orvain-global-spacing-5) * 1px);
 }
-
-/* Figma icon tile: 40×40, radius 12, 20px glyph, one tone per Type. */
-.icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-}
-.icon svg { width: 20px; height: 20px; }
-.icon[data-tone="error"]   { background: var(--orvain-color-error-surface-soft); color: var(--orvain-color-error-border-focused); }
-.icon[data-tone="warning"] { background: var(--orvain-color-interaction-hover-warning-secondary); color: var(--orvain-color-warning-surface-base); }
-.icon[data-tone="success"] { background: var(--orvain-color-interaction-hover-success-secondary); color: var(--orvain-color-success-border-focused); }
-.icon[data-tone="info"]    { background: var(--orvain-color-brand-surface-clear); color: var(--orvain-color-brand-content-default); }
 
 .text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
 }
 .title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.3;
+  font-size: calc(var(--orvain-typography-font-size-lg) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
   color: var(--orvain-color-content-primary);
 }
 .desc {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.084px;
   color: var(--orvain-color-content-secondary);
 }
+
+/* Context line above the title (breadcrumb / status): Body/Extra Small, muted. */
+.context {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-color-content-muted);
+}
+
+/* headerActions + ×: one row, one gap; the actions take the ×'s box
+   (28px, 24px in the ruled headers) and 16px glyph. The row sits where the ×
+   alone would sit. */
+.headerActions {
+  --modal-action-size: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0;
+}
+.headerActions > button[data-size]:not([data-dialog-close]) {
+  --btn-height: var(--modal-action-size);
+  --btn-only-icon-size: var(--modal-action-size);
+  --btn-icon-size: 16px;
+}
+.header .headerActions > .closeBtn { position: static; margin: 0; }
 
 /* Centered Content: icon above a centred text column; × pinned to the corner. */
 .centered .header {
@@ -119,17 +143,23 @@
   text-align: center;
 }
 .centered .text { align-self: stretch; }
+.centered .headerActions {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  margin: 0;
+}
 .centered .closeBtn {
   position: absolute;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   margin: 0;
 }
 
 /* Close (×) — not in Figma; kept as a visible way out for pointer users.
    The 28px button sits 4px into the padding, centred where the 32px hit
    area used to be. */
-.closeBtn { margin: -4px -4px 0 0; }
+.closeBtn { margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0; }
 
 /* Figma "Modal Header [1.0]" (5245:25941) — opt-in via headerSize.
    Padding 16 / 16 / 17 / 20 with a 1px Neutrals/Border/Subtle bottom rule
@@ -138,42 +168,52 @@
 .headerSmall .header {
   position: relative;
   align-items: center;
-  gap: 16px;
-  padding: 16px 16px 17px 20px;
-  box-shadow: inset 0 -1px 0 var(--orvain-modal-color-border);
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  padding-block: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  box-shadow: inset 0 calc(var(--orvain-border-width-hair) * -1px) 0 var(--orvain-modal-color-border);
 }
-.headerMedium .header:has(> [data-type]) { gap: 14px; } /* Figma: 14px after an icon */
-.headerSmall .header { gap: 12px; }
+.headerMedium .header:has(> [data-type]) { gap: calc(var(--orvain-global-spacing-3-5) * 1px); } /* Figma: 14px after an icon */
+.headerSmall .header { gap: calc(var(--orvain-global-spacing-3) * 1px); }
 .headerMedium .title,
 .headerSmall .title {
-  font-size: 16px; /* Figma TypeScale/H6 */
-  line-height: 1.3;
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px); /* Figma TypeScale/H6 */
+  line-height: var(--orvain-typography-line-height-ratio130);
 }
 /* × : Figma Flat Button 24px, absolute 8px from the top-right corner, 16px glyph. */
 .headerMedium .closeBtn,
 .headerSmall .closeBtn {
   position: absolute;
   top: 8px;
-  right: 8px;
+  inset-inline-end: 8px;
   margin: 0;
 }
+/* With headerActions the row stays in flow, 8px from the top-right corner. */
+.headerMedium .headerActions,
+.headerSmall .headerActions {
+  --modal-action-size: 24px;
+  align-self: flex-start;
+  margin: calc(var(--orvain-global-spacing-2) * -1px) calc(var(--orvain-global-spacing-2) * -1px) 0 0;
+}
+.centered.headerMedium .headerActions,
+.centered.headerSmall .headerActions { margin: 0; }
 /* Long titles keep clear of the ×: reserve its 8px inset +
    24px box + 8px gap on the right of the title row (Figma pads 16px only). */
 .headerMedium .header:has(> .closeBtn),
-.headerSmall .header:has(> .closeBtn) { padding-right: 40px; }
+.headerSmall .header:has(> .closeBtn) { padding-inline-end: calc(var(--orvain-global-spacing-10) * 1px); }
 /* The ruled header no longer flows into the body: 20px body padding all round. */
 .headerMedium .body,
-.headerSmall .body { padding: 20px; }
+.headerSmall .body { padding: calc(var(--orvain-global-spacing-5) * 1px); }
 
 /* Body scrolls; header and footer stay put. */
 .body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 0 20px 20px;
+  padding: 0 calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
   /* Body follows the header's type scale and the card's 20px rhythm. */
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.084px;
   color: var(--orvain-color-content-primary);
 }
@@ -181,86 +221,7 @@
 .body > :first-child { margin-top: 0; }
 .body > :last-child { margin-bottom: 0; }
 
-/* Footer: white, 20px sides, gap 12, 1px #f2f2f2 top rule (drawn as an inset
-   shadow so it takes no layout space, like Figma's inside stroke).
-   Figma Modal Footer [1.0]: Basic Fit / Stretch 72px; typed footers (start
-   content: checkbox, note, toggle, stepper, link) 68px. */
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  box-sizing: border-box;
-  min-height: 72px;
-  padding: 0 20px;
-  border-top: 0;
-  box-shadow: inset 0 1px 0 var(--orvain-color-border-subtle);
-  background: var(--orvain-color-surface-light);
-}
-
-.footerTyped { min-height: 68px; }
-
-/* "Don't show it again" checkbox slot — pinned to the footer start. */
-.footerStart { margin-right: auto; min-width: 0; display: flex; align-items: center; }
-.footerStart > * { width: auto; max-width: 100%; }
-/* Figma Modal Footer Type=Information: 16px info-circle (Neutrals/Content/Disabled) + Label/Medium Medium. */
-.footerNote {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.21px;
-  color: var(--orvain-color-content-primary);
-}
-.footerNoteIcon {
-  flex: none;
-  color: var(--orvain-modal-color-footer-info-icon);
-}
-.footerStart:has(> .footerNote + *) { gap: 12px; }
-
-/* Figma Modal Footer Basic Stretch: the actions share the footer width. */
-.footerStretch > button,
-.footerStretch > a { flex: 1 1 0; min-width: 0; }
-
-/* Never let a long footerStart (checkbox label) squeeze the action buttons. */
-.footer > button { flex-shrink: 0; }
-
-/* Figma Modal Footer buttons: 40px tall, 12px padding, 12px text, radius 8. */
-.footer > button[data-size] {
-  --btn-height: 40px;
-  --btn-h-padding: 12px;
-  --btn-font-size: 12px;
-  --btn-radius: 8px;
-  --btn-gap: 4px;
-  --btn-stroke: 1px;            /* Effect-Spread 1 (button.scale.effectSpread.sm) */
-}
-
-/* Fancy=Yes footers compose SkeuomorphicButton: same 40px / 12px geometry and
-   Figma's 1px effect-spread ring (Modal Footer 5259:782, decision G3). */
-.footer > button:not([data-size]) {
-  --skb-height: 40px;
-  --skb-h-padding: 12px;
-  --skb-font-size: 12px;
-  --skb-radius: 8px;
-  --skb-content-spacing: 4px;
-  --skb-ring-width: 1px;        /* button.scale.effectSpread.sm */
-}
-
-/* Phone (website): a footer with start content (checkbox, note…)
-   stacks it on its own row above the right-aligned actions. */
-@media (max-width: 479px) {
-  .footer:has(> .footerStart) {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    padding-block: 16px;
-  }
-  .footer > .footerStart {
-    flex: 1 0 100%;
-  }
-}
+/* The footer is the shared DialogFooter (styles/internal/DialogFooter.module.css). */
 
 /* Exit: [data-closing] is set by the component before close(); quicker than
    the entrance and accelerating away. */
@@ -277,8 +238,104 @@
 }
 @keyframes ods-dialog-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
+/* ─── contained: shown in place inside its positioned parent ───
+   The dialog fills that box (not the window): the Scrim dims it, .place
+   centres the card in it with 24px around, and the card caps at its size.
+   The root is the size container the sheet presentation queries. */
+.contained {
+  position: absolute;
+  inset: 0;
+  z-index: var(--orvain-z-index-overlay);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  container: ods-modal / inline-size;
+}
+.contained:not([open]) { display: none; }
+.place {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: calc(var(--orvain-global-spacing-6) * 1px);
+  /* Presses beside the card reach the scrim (the "outside"). */
+  pointer-events: none;
+}
+.place > .surface {
+  pointer-events: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.root[data-closing] > .scrim {
+  animation: ods-dialog-fade-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+
+/* Not contained (Vue renders the wrapper either way): it takes no box. */
+.placeInline { display: contents; }
+
+/* Lead: content above the header (the fact the question is about). */
+.lead { min-width: 0; }
+
+/* ─── look="status": the blocks' status dialog ───
+   Lifted card on surface-default (no hairline), 24px padding, 17/700 title,
+   44px status tile, and an auto-height footer with a hairline that leaves its
+   buttons as they are (pill ink actions). */
+.status .surface {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--orvain-color-surface-default);
+  box-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft), var(--orvain-shadow-lift-raised);
+  animation-name: ods-status-in;
+}
+.status .surface::after { content: none; }
+.status .header {
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+}
+.status.centered .header { padding-top: calc(var(--orvain-global-spacing-8) * 1px); }
+.status .text { gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.status .title {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-lg) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.status .desc {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-normal) var(--orvain-typography-font-family-primary);
+  letter-spacing: normal;
+  color: var(--orvain-color-content-muted);
+  overflow-wrap: anywhere;
+}
+.status .body { padding: 0 calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+@keyframes ods-status-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.965); }
+}
+
+/* ─── sheet: under 520px of its container, a floating bottom sheet ─── */
+@container ods-modal (max-width: 520px) {
+  .sheet .place {
+    place-items: end center;
+    padding: calc(var(--orvain-global-spacing-2) * 1px);
+  }
+  .sheet .surface {
+    width: 100%;
+    animation-name: ods-sheet-in;
+  }
+  .sheet[data-closing] .surface { animation-name: ods-sheet-out; }
+  .sheet.status .header { padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+  .sheet.status.centered .header { padding-top: calc(var(--orvain-global-spacing-8) * 1px); }
+  .sheet.status .body { padding-inline: calc(var(--orvain-global-spacing-4) * 1px); }
+    }
+
+@keyframes ods-sheet-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes ods-sheet-out { to { opacity: 0; transform: translateY(32px); } }
+
 @media (prefers-reduced-motion: reduce) {
   .surface,
+  .root[data-closing] > .scrim,
   .root::backdrop,
   .root[data-closing] .surface,
   .root[data-closing]::backdrop { animation: none; }

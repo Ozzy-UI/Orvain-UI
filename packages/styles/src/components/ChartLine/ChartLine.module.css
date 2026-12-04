@@ -1,0 +1,68 @@
+/* ChartLine — one line / area mark, drawn in a ChartFrame's plot (Figma
+ * "Area Chart Item Component [1.0]" 7461:27228 lines and areas).
+ *
+ * A layer over the whole plot: the data is drawn in a 1000×1000 SVG
+ * stretched to it (strokes stay crisp via non-scaling-stroke); point nodes
+ * are HTML placed with percentages.
+ */
+
+.root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-color);
+  stroke-width: var(--chart-line-width, 1); /* v3 "singleLine" */
+  vector-effect: non-scaling-stroke;
+}
+
+/* lineStyle="dashed" (Area Chart v1) and the forecast part after dashFrom:
+   1.5px dashed line */
+.dashed {
+  stroke-width: var(--chart-line-width, 1.5);
+  stroke-dasharray: 4.8 2.9;
+}
+
+/* texture="solid" / under a hatch: the series soft tint */
+.areaSolid {
+  fill: var(--chart-color-soft);
+}
+
+/* texture="hatch" | "stripes" | "dots": an HTML layer clipped to the area,
+   textured by the shared ChartTexture classes over the soft tint. */
+.areaFill {
+  position: absolute;
+  inset: 0;
+  background: var(--chart-color-soft);
+}
+
+/* glow: Figma v3 drop-shadow colour, series tint at 40%. */
+.glowFlood {
+  flood-color: var(--chart-color);
+  flood-opacity: 0.4;
+}
+
+/* Point nodes: 8px white dot, 1px series ring (Area Chart v3) */
+.node {
+  position: absolute;
+  box-sizing: border-box;
+  inline-size: 8px;
+  block-size: 8px;
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--chart-color);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-light);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

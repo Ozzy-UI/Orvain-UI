@@ -39,7 +39,7 @@
       "radioInner":     { "value": "0 -4px 32px 0 rgba(7, 7, 7, 0.08), 0 4px 32px 0 rgba(7, 7, 7, 0.08)", "type": "boxShadow", "description": "Figma Normal Shadows/Default — dual drop shadow on the selected radio's inner disc." }
     },
     "focus": {
-      "ring":           { "value": "0 0 0 3px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring tinted 32% — wraps the radio on focus-visible (matches DropdownSlider focusRing)." }
+      "ring":           { "value": "0 0 0 3px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring tinted 32% — wraps the radio on focus-visible." }
     },
     "typography": {
       "titleUnselected": {

@@ -95,7 +95,7 @@ export function areaPath(line: string, points: readonly ChartPoint[], baseline: 
 }
 
 /** Point on a circle; angle 0 = 12 o'clock, growing clockwise (radians). */
-export function polarPoint(cx: number, cy: number, r: number, angle: number): ChartPoint {
+function polarPoint(cx: number, cy: number, r: number, angle: number): ChartPoint {
   return { x: cx + r * Math.sin(angle), y: cy - r * Math.cos(angle) };
 }
 
@@ -167,6 +167,133 @@ export function donutArcs(shares: readonly number[], gap = 0): ChartArc[] {
     angle = end + (visible > 1 ? gap : 0);
     return { start, end };
   });
+}
+
+/** How a gauge arc is drawn: radial ticks, rounded blocks, or one solid band. */
+export type GaugeArcShape = 'tick' | 'block' | 'solid';
+
+export interface GaugeArcOptions {
+  /** Share of the whole arc for each part, in order (0–1 each, summing to at most 1). */
+  shares: readonly number[];
+  /** Number of ticks or blocks (default 40; ignored by `solid`). */
+  count?: number;
+  /** Arc span in degrees, centred on 12 o'clock (default 180). */
+  sweep?: number;
+  /** Mark shape (default `tick`). */
+  shape?: GaugeArcShape;
+  /**
+   * Band thickness in drawing units, the outer radius being 100 (default
+   * 18 / 16 / 12 by shape); in px when `size` is set.
+   */
+  thickness?: number | undefined;
+  /** Rendered width in px: `thickness` is then read in px at that width. */
+  size?: number | undefined;
+  /** Tick stroke width in drawing units (default 3). */
+  tickWidth?: number;
+}
+
+export interface GaugeArcMark {
+  /** Path: a tick line (`tick`), a ring sector (`block`) or an open arc to stroke (`solid`). */
+  d: string;
+  /** Index of the part it shows, or -1 for the track. */
+  part: number;
+}
+
+export interface GaugeArcLayout {
+  /** Drawing size (an SVG viewBox of `0 0 width height`). */
+  width: number;
+  height: number;
+  /** Centre of the arc. */
+  cx: number;
+  cy: number;
+  /** Outer radius (100) and band thickness, in drawing units. */
+  radius: number;
+  thickness: number;
+  /** Track and value marks, track first for `solid`. */
+  marks: GaugeArcMark[];
+  /** Middle of the band at the two ends of the arc. */
+  start: ChartPoint;
+  end: ChartPoint;
+}
+
+const GAUGE_THICKNESS: Record<GaugeArcShape, number> = { tick: 18, block: 16, solid: 12 };
+
+/**
+ * Lays out a gauge arc of ticks, blocks or one band, centred on 12 o'clock.
+ * A tick or block takes the colour of the part its middle falls in (the
+ * track past the last part); `solid` draws the track and one arc per part.
+ */
+export function gaugeArcLayout({
+  shares,
+  count = 40,
+  sweep = 180,
+  shape = 'tick',
+  thickness,
+  size,
+  tickWidth = 3,
+}: GaugeArcOptions): GaugeArcLayout {
+  const R = 100;
+  const span = (Math.min(Math.max(sweep, 1), 359) * Math.PI) / 180;
+  const half = span / 2;
+  let units = thickness;
+  if (thickness !== undefined && size !== undefined && size > 0) {
+    // The drawing is 2 × (R + pad) wide; for `solid` the pad grows with the band.
+    units =
+      shape === 'solid'
+        ? (2 * (R + 1) * thickness) / Math.max(size - thickness, 1)
+        : (2 * (R + 1 + (shape === 'tick' ? tickWidth / 2 : 0)) * thickness) / size;
+  }
+  const t = Math.min(Math.max(units ?? GAUGE_THICKNESS[shape], 1), R - 1);
+  const pad = (shape === 'tick' ? tickWidth / 2 : shape === 'solid' ? t / 2 : 0) + 1;
+  const cx = R + pad;
+  const cy = R + pad;
+  const below = Math.max(0, -R * Math.cos(half));
+  const n = Math.max(1, Math.round(count));
+  const clean = shares.map((s) => (Number.isFinite(s) && s > 0 ? s : 0));
+  const ends: number[] = [];
+  clean.reduce((sum, s) => (ends.push(sum + s), sum + s), 0);
+  const partAt = (pos: number) => ends.findIndex((e) => pos < e - 1e-9);
+
+  const marks: GaugeArcMark[] = [];
+  if (shape === 'solid') {
+    const r = R - t / 2;
+    marks.push({ d: strokeArcPath(cx, cy, r, -half, half), part: -1 });
+    let from = 0;
+    clean.forEach((s, part) => {
+      const to = Math.min(1, from + s);
+      if (to > from) marks.push({ d: strokeArcPath(cx, cy, r, -half + from * span, -half + to * span), part });
+      from = to;
+    });
+  } else if (shape === 'block') {
+    const gap = 2 / (R - t / 2);
+    const step = span / n;
+    for (let i = 0; i < n; i++) {
+      const a0 = -half + i * step + (n > 1 ? gap / 2 : 0);
+      const a1 = -half + (i + 1) * step - (n > 1 ? gap / 2 : 0);
+      marks.push({ d: annularSectorPath(cx, cy, R, R - t, a0, a1, 1.5), part: partAt((i + 0.5) / n) });
+    }
+  } else {
+    for (let i = 0; i < n; i++) {
+      const a = n > 1 ? -half + (i * span) / (n - 1) : 0;
+      const p0 = polarPoint(cx, cy, R - t, a);
+      const p1 = polarPoint(cx, cy, R, a);
+      marks.push({
+        d: `M${round(p0.x)} ${round(p0.y)} L${round(p1.x)} ${round(p1.y)}`,
+        part: partAt((i + 0.5) / n),
+      });
+    }
+  }
+  return {
+    width: round(2 * cx),
+    height: round(cy + below + pad),
+    cx,
+    cy,
+    radius: R,
+    thickness: t,
+    marks,
+    start: polarPoint(cx, cy, R - t / 2, -half),
+    end: polarPoint(cx, cy, R - t / 2, half),
+  };
 }
 
 function round(n: number): number {

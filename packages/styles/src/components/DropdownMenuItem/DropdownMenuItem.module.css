@@ -32,34 +32,32 @@
   --cmp-sublabel:      var(--orvain-color-content-secondary);            /* dropdownItem.color.subLabel — Neutrals/Content/Secondary */
   --cmp-shortcut-bg:     var(--orvain-color-surface-disabled);          /* dropdownItem.color.shortcutBgDefault — Neutrals/Surface/Disabled */
   --cmp-shortcut-shadow: none;
-  --cmp-badge-bg:      var(--orvain-color-brand-surface-base);            /* dropdownItem.color.badgeBg — Brand/Surface/Base */
-  --cmp-badge-text:    var(--orvain-color-brand-content-on-solid);            /* dropdownItem.color.badgeText — Brand/Content/On-solid */
-  --cmp-container-bg:     var(--orvain-color-overlay-light-x2); /* dropdownItem.color.iconContainerBg — Neutrals/Overlays/Light x2 */
+  --cmp-container-bg:     var(--orvain-color-surface-muted);
   --cmp-container-icon:   var(--cmp-label);    /* icon tracks the label colour by default */
   --cmp-container-shadow: none;
   --cmp-leading:          var(--cmp-label);    /* leading icon tracks the label unless an Application recolours it */
   --cmp-arrow:            var(--cmp-label);    /* trailing chevron */
-  --cmp-hover-bg:         var(--orvain-color-overlay-light-x2); /* surfaceHover — Neutrals/Overlays/Light x2 */
+  --cmp-hover-bg:         var(--orvain-color-surface-softer); /* one hover / keyboard highlight / pressed / selected fill */
   --cmp-hover-shadow:     none;
 
   /* ── Geometry custom properties (defaults = Basic / Type=Icons). ── */
-  --cmp-radius:        12px;               /* dropdownItem.geometry.radius — Figma --sm */
-  --cmp-h:             48px;               /* dropdownItem.geometry.heightBasic */
-  --cmp-pb:            0px;                 /* Basic: height-fixed, content vertically centred */
-  --cmp-px:            12px;               /* dropdownItem.geometry.paddingInlineIcons — Figma --sm */
-  --cmp-main-gap:      8px;                /* dropdownItem.geometry.gapMainBasic */
-  --cmp-leading-size:  20px;              /* dropdownItem.geometry.leadingIconSize */
-  --cmp-container-size: 32px;             /* dropdownItem.geometry.iconContainerBasic */
-  --cmp-container-radius: 8px;            /* dropdownItem.geometry.iconContainerRadius — Figma --xs-8 */
-  --cmp-badge-radius:  4px;               /* dropdownItem.geometry.badgeRadius — Figma --xs */
-  --cmp-badge-px:      6px;               /* dropdownItem.geometry.badgePaddingInline — Figma 01/Equal Padding */
+  --cmp-radius:        calc(var(--orvain-border-radius-xl) * 1px);               /* 16 = menu card 24 - pad 8 (concentric) */
+  --cmp-h:             auto;               /* height comes from padding and content (one line = 44, two lines grow) */
+  --cmp-min-h:         44px;               /* single-line row height */
+  --cmp-pb:            calc(var(--orvain-global-spacing-3) * 1px);                 /* Selection List md: padding 12 */
+  --cmp-px:            calc(var(--orvain-global-spacing-3) * 1px);
+  --cmp-main-gap:      calc(var(--orvain-global-spacing-3) * 1px);                /* one 12 gap between leading / text / trailing */
+  --cmp-leading-size:  32px;              /* leading slot 32 (IconTile / Avatar / ModelTile) */
+  --cmp-container-size: 32px;
+  --cmp-container-radius: calc(var(--orvain-border-radius-md) * 1px);            /* dropdownItem.geometry.iconContainerRadius — Figma --xs-8 */
 
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;                                /* dropdownItem.geometry.gapRoot */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
   width: 100%;
   height: var(--cmp-h);
+  min-height: var(--cmp-min-h);
   margin: 0;
   padding: var(--cmp-pb) var(--cmp-px);
   border: var(--cmp-bw) solid var(--cmp-bc);
@@ -68,11 +66,11 @@
   box-shadow: var(--cmp-shadow);
   color: var(--cmp-label);
   overflow: hidden;                        /* Figma overflow-clip */
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  font-family: 'Satoshi', system-ui, sans-serif; /* dropdownItem.typography.fontFamily */
+  font-family: var(--orvain-typography-font-family-primary); /* dropdownItem.typography.fontFamily */
 
   transition:
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
@@ -94,27 +92,18 @@
    `.description` --cmp-px (12px) wins over the type's 8px. */
 
 /* Type (leading visual) — Basic-style padding overrides. */
-.typeIconContainer,
-.typeAvatar {
-  --cmp-px:           8px;                 /* dropdownItem.geometry.paddingInlineContainer — Figma --xs */
-}
 
 /* Description + Badge style. */
 .description {
-  --cmp-h:            auto;                 /* height grows with content */
-  --cmp-pb:           12px;                /* dropdownItem.geometry.paddingDescription — Figma --sm */
-  --cmp-px:           12px;                /* uniform 12px regardless of type */
-  --cmp-main-gap:     12px;                /* dropdownItem.geometry.gapMainDescription — Figma --sm */
-  --cmp-container-size: 44px;             /* dropdownItem.geometry.iconContainerDescription */
+  --cmp-h:            auto;                 /* height grows with content (two lines) */
+  --cmp-container-size: 44px;
 }
 
 /* Pill (Figma "Pill=Yes") — declared last so it overrides radius
    regardless of variant/type. */
 .pill {
-  --cmp-radius:       999px;               /* dropdownItem.geometry.radiusPill — Figma --pill */
-  --cmp-container-radius: 999px;
-  --cmp-badge-radius: 999px;
-  --cmp-badge-px:     10px;                /* dropdownItem.geometry.badgePaddingInlinePill — Figma 01/Equal Padding Pill */
+  --cmp-radius:       calc(var(--orvain-border-radius-full) * 1px);
+  --cmp-container-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
 /* ── Selection List [1.0] (Figma 7315:31087) — `spacing` sm | md ──
@@ -126,44 +115,42 @@
 .spacingSm,
 .spacingMd {
   --cmp-h:            auto;
-  --cmp-radius:       16px;                /* selectionList.geometry.radius — Figma --md */
+  --cmp-radius:       calc(var(--orvain-border-radius-xl) * 1px);                /* selectionList.geometry.radius — Figma --md */
   --cmp-main-gap:     var(--cmp-sel-gap);
   --cmp-arrow:        var(--orvain-color-content-subtle);             /* selectionList.color.arrow — Neutrals/Content/Muted */
-  --cmp-hover-bg:     var(--orvain-color-surface-disabled);             /* selectionList.color.surfaceHover — Neutrals/Surface/Disabled */
-  --cmp-hover-shadow: var(--orvain-shadow-light); /* Normal Shadows/Light */
   gap: var(--cmp-sel-gap);
 }
 
 .spacingSm {
-  --cmp-pb:           8px;                 /* selectionList.geometry.paddingSm — Figma --xs */
-  --cmp-px:           8px;
-  --cmp-sel-gap:      12px;                /* selectionList.geometry.gapSmPrimary — Figma --sm */
+  --cmp-pb:           calc(var(--orvain-global-spacing-2) * 1px);                 /* selectionList.geometry.paddingSm — Figma --xs */
+  --cmp-px:           calc(var(--orvain-global-spacing-2) * 1px);
+  --cmp-sel-gap:      calc(var(--orvain-global-spacing-3) * 1px);                /* selectionList.geometry.gapSmPrimary — Figma --sm */
 }
 
 .spacingMd {
-  --cmp-pb:           12px;                /* selectionList.geometry.paddingMd — Figma --sm */
-  --cmp-px:           12px;
-  --cmp-sel-gap:      12px;                /* selectionList.geometry.gapMd — Figma --sm */
+  --cmp-pb:           calc(var(--orvain-global-spacing-3) * 1px);                /* selectionList.geometry.paddingMd — Figma --sm */
+  --cmp-px:           calc(var(--orvain-global-spacing-3) * 1px);
+  --cmp-sel-gap:      calc(var(--orvain-global-spacing-3) * 1px);                /* selectionList.geometry.gapMd — Figma --sm */
 }
 
 .spacingSm.shadow {
-  --cmp-sel-gap:      8px;                 /* selectionList.geometry.gapSmShadow — Figma --xs */
+  --cmp-sel-gap:      calc(var(--orvain-global-spacing-2) * 1px);                 /* selectionList.geometry.gapSmShadow — Figma --xs */
 }
 
 .spacingSm.appSecondary,
 .spacingSm.appError,
 .spacingSm.shadow.appSecondary,
 .spacingSm.shadow.appError {
-  --cmp-sel-gap:      4px;                 /* selectionList.geometry.gapSmSecondary — Figma --xxs */
+  --cmp-sel-gap:      calc(var(--orvain-global-spacing-1) * 1px);                 /* selectionList.geometry.gapSmSecondary — Figma --xxs */
 }
 
 /* Context Menu Icon Container: 32px slot, 20px glyph centred. */
 .spacingSm .leading,
 .spacingMd .leading {
   /* --cmp-leading-box: hook for denser hosts (AddElementsMenu website look: 28px). */
-  width: var(--cmp-leading-box, 32px);     /* selectionList.geometry.iconContainer */
-  height: var(--cmp-leading-box, 32px);
-  border-radius: 8px;                      /* Figma --xs-8 */
+  width: var(--cmp-leading-box, var(--cmp-leading-size));
+  height: var(--cmp-leading-box, var(--cmp-leading-size));
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                      /* Figma --xs-8 */
 }
 
 .spacingSm .leading > svg,
@@ -199,8 +186,13 @@
 
 .leading > svg {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--cmp-glyph, 20px);           /* 20 glyph centred in the 32 slot */
+  height: var(--cmp-glyph, 20px);
+}
+
+/* a swapped-in tile / avatar / model mark fills the slot */
+.leading > :not(svg) {
+  flex-shrink: 0;
 }
 
 /* Icon container wrapper (Type=Icon Container). */
@@ -232,8 +224,8 @@
   flex: 1 0 0;
   min-width: 0;
   align-items: center;
-  gap: 4px;                                /* dropdownItem.geometry.gapText — Figma --xxs */
-  line-height: 1.4;                        /* dropdownItem.typography.lineHeight */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                                /* dropdownItem.geometry.gapText — Figma --xxs */
+  line-height: var(--orvain-typography-line-height-ratio140);                        /* dropdownItem.typography.lineHeight */
   white-space: nowrap;
 }
 
@@ -247,7 +239,7 @@
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 4px;                                /* dropdownItem.geometry.gapText */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                                /* dropdownItem.geometry.gapText */
 }
 
 .description .titleRow {
@@ -257,9 +249,8 @@
 
 .label {
   flex-shrink: 0;
-  font-size: 14px;                         /* dropdownItem.typography.labelSize */
-  font-weight: 500;                        /* dropdownItem.typography.labelWeight */
-  letter-spacing: -0.21px;                 /* dropdownItem.typography.labelTracking */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                         /* dropdownItem.typography.labelSize */
+  font-weight: var(--cmp-label-weight, 500); /* dropdownItem.typography.labelWeight */
   color: var(--cmp-label);
   font-feature-settings: 'calt' 0, 'liga' 0;
   -webkit-font-smoothing: antialiased;
@@ -268,9 +259,8 @@
 
 .subLabel {
   flex-shrink: 0;
-  font-size: 14px;                         /* dropdownItem.typography.labelSize */
-  font-weight: 400;                        /* dropdownItem.typography.subLabelWeight */
-  letter-spacing: -0.154px;                /* dropdownItem.typography.subLabelTracking */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                         /* dropdownItem.typography.labelSize */
+  font-weight: var(--orvain-typography-font-weight-regular);                        /* dropdownItem.typography.subLabelWeight */
   color: var(--cmp-sublabel);
   font-feature-settings: 'calt' 0, 'liga' 0;
   -webkit-font-smoothing: antialiased;
@@ -279,62 +269,36 @@
 
 .descriptionText {
   width: 100%;
-  font-size: 14px;                         /* dropdownItem.typography.labelSize */
-  font-weight: 400;                        /* dropdownItem.typography.subLabelWeight */
-  letter-spacing: -0.154px;                /* dropdownItem.typography.subLabelTracking */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                         /* dropdownItem.typography.labelSize */
+  font-weight: var(--orvain-typography-font-weight-regular);                        /* dropdownItem.typography.subLabelWeight */
   color: var(--cmp-sublabel);
   font-feature-settings: 'calt' 0, 'liga' 0;
   -webkit-font-smoothing: antialiased;
   transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
-/* ── Inline / trailing badge chip ───────────────────────────── */
-.badge {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  height: 24px;                            /* dropdownItem.geometry.badgeHeight — Figma 01/Height */
-  padding: 0 var(--cmp-badge-px);
-  border-radius: var(--cmp-badge-radius);
-  background-color: var(--cmp-badge-bg);
-  color: var(--cmp-badge-text);
-  font-size: 12px;                         /* dropdownItem.typography.badgeSize — Badges [1.0] "01/Font Size" mode = 12 */
-  font-weight: 500;                        /* dropdownItem.typography.labelWeight */
-  line-height: 12px;                       /* dropdownItem.typography.badgeLineHeight */
-  letter-spacing: 0.28px;                  /* dropdownItem.typography.badgeTracking */
-  white-space: nowrap;
-  overflow: hidden;
-  font-feature-settings: 'calt' 0, 'liga' 0;
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
 /* ── Keyboard shortcut chips ────────────────────────────────── */
 .shortcuts {
-  display: inline-flex;
+  display: var(--cmp-kbd-display, inline-flex); /* hooks: --cmp-kbd-display (none hides), --cmp-kbd-opacity */
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;                                /* dropdownItem.geometry.shortcutGap */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                /* dropdownItem.geometry.shortcutGap */
+  opacity: var(--cmp-kbd-opacity, 1);
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
+/* KbdKey (md) draws each chip; this keeps the row's square 32px chip, its state colours and type. */
 .shortcutKey {
-  display: inline-flex;
+  --kbd-h-padding: 0;
+  --kbd-radius: calc(var(--orvain-border-radius-md) * 1px);                      /* dropdownItem.geometry.shortcutRadius — Figma --xs-8 */
+  --kbd-bg: var(--cmp-shortcut-bg);
+  --kbd-ink: var(--orvain-color-content-subtle);                          /* dropdownItem.color.shortcutText — Neutrals/Content/Muted */
+
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
   width: 32px;                             /* dropdownItem.geometry.shortcutSize */
-  height: 32px;
-  border-radius: 8px;                      /* dropdownItem.geometry.shortcutRadius — Figma --xs-8 */
-  background-color: var(--cmp-shortcut-bg);
+  border: 0;
   box-shadow: var(--cmp-shortcut-shadow);
-  color: var(--orvain-color-content-subtle);                          /* dropdownItem.color.shortcutText — Neutrals/Content/Muted */
-  font-size: 14px;                         /* dropdownItem.typography.labelSize */
-  font-weight: 500;                        /* dropdownItem.typography.labelWeight */
-  line-height: 1.4;                        /* dropdownItem.typography.lineHeight */
-  letter-spacing: -0.21px;                 /* dropdownItem.typography.labelTracking */
-  font-feature-settings: 'calt' 0, 'liga' 0;
+  font-family: inherit;
   transition:
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
@@ -363,42 +327,28 @@
   height: auto;
 }
 
-/* ── Trailing checkbox (decorative indicator) ───────────────── */
+/* ── Trailing check (the row's selected mark) ───────────────
+   One look for every in-row tick: an Icon check in the trailing slot, shown on
+   the checked row only. The slot is always reserved, so rows never jump. */
 .checkbox {
-  position: relative;
+  display: inline-flex;
   flex-shrink: 0;
-  width: 20px;                             /* dropdownItem.geometry.checkboxSize */
-  height: 20px;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--cmp-check, var(--orvain-color-content-primary));
 }
 
-.checkboxBox {
-  position: absolute;
-  inset: 10%;                              /* 16px box centred in the 20px slot */
-  border: 1px solid var(--orvain-color-border-default);               /* dropdownItem.color.checkboxBorder — Neutrals/Border/Default */
-  border-radius: 4px;                      /* dropdownItem.geometry.checkboxRadius — Figma --xs */
-  background-color: var(--orvain-color-surface-light);               /* dropdownItem.color.checkboxBg — Neutrals/Surface/Clear */
-  transition:
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
-/* `--cmp-checkbox-fill`, set by a consumer on the row, colours the checked box
-   (e.g. a calendar's own colour); it defaults to the Neutral (dark) checkbox. */
-.checkboxChecked .checkboxBox {
-  border-color: var(--cmp-checkbox-fill, var(--orvain-color-surface-dark));
-  background-color: var(--cmp-checkbox-fill, var(--orvain-color-surface-dark));              /* checked: Neutral (dark) checkbox */
-}
 
 .checkboxTick {
-  position: absolute;
-  inset: 4px;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* IconBase pins `color: currentColor` inline, so the tick colour comes from
-   the wrapper (was inheriting the dark row text: tick invisible on the fill). */
-.checkboxChecked {
-  color: var(--orvain-color-content-on-solid);
+.checkbox:not(.checkboxChecked) .checkboxTick {
+  visibility: hidden;
 }
 
 .swapSlot {
@@ -430,7 +380,7 @@
 
 /* Shadow?=Yes — always-on 1px subtle stroke + Normal Shadows/Light. */
 .shadow {
-  --cmp-bw:           1px;
+  --cmp-bw:           calc(var(--orvain-border-width-sm) * 1px);
   --cmp-bc:           var(--orvain-color-border-subtle);             /* selectionList.color.border — Neutrals/Border/Subtle */
   --cmp-shadow:       var(--orvain-shadow-light); /* Normal Shadows/Light */
   --cmp-hover-shadow: var(--orvain-shadow-light);
@@ -443,72 +393,58 @@
 }
 
 /* ============================================================
-   STATE RULES — override the COLOUR custom properties only. Placed
-   after the geometry blocks; `.disabled` is last so it wins.
-   Pointer :hover / keyboard :focus-visible apply only when not
-   forced into another state and not disabled.
+   STATE RULES — override the COLOUR custom properties only. One look:
+   hover, keyboard highlight (focus / aria-activedescendant), pressed and
+   selected all fill surface-softer (--cmp-hover-bg), with no border and no
+   shadow. Focus-visible adds the inside ring only (rows clip an outer one).
+   `.disabled` is last so it wins.
    ============================================================ */
 
 .stateHover,
 .root:hover:not(:disabled):not(.stateFocused):not(.stateActiveNeutral):not(.stateActiveBrand) {
-  --cmp-bg:              var(--cmp-hover-bg); /* surfaceHover — Neutrals/Overlays/Light x2 (Selection List: Surface/Disabled) */
-  --cmp-shadow:          var(--cmp-hover-shadow);
-  --cmp-bw:              1px;                 /* borderWidth */
-  --cmp-bc:              var(--orvain-color-border-subtle);             /* borderHover — Neutrals/Border/Subtle */
-  --cmp-container-bg:    var(--orvain-color-surface-light);             /* iconContainerBgHover — Neutrals/Surface/Clear (raised) */
-  --cmp-container-shadow:
-    0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 4%, transparent),          /* TextField Effects/xs */
-    inset 0 2px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
-  --cmp-shortcut-bg:     var(--orvain-color-surface-light);             /* shortcutBgRaised — Neutrals/Surface/Clear */
-  --cmp-shortcut-shadow:
-    0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent),
-    0 0 0 1px var(--orvain-color-border-subtle),                        /* shortcutBorder — Neutrals/Border/Subtle */
-    inset 0 2px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
+  --cmp-bg:              var(--cmp-hover-bg);
+  --cmp-shortcut-bg:     var(--orvain-color-surface-light);
 }
 
 .stateFocused,
 .root:focus-visible:not(:disabled):not(.stateActiveNeutral):not(.stateActiveBrand) {
-  --cmp-bg:              var(--orvain-color-surface-light);             /* surfaceFocused — Neutrals/Surface/Clear */
-  --cmp-bw:              1px;
-  --cmp-bc:              var(--orvain-color-brand-border-focused, #1a6ef8);             /* borderFocused — Brand/Border/Focused */
+  --cmp-bg:              var(--cmp-hover-bg);
+  --cmp-shadow:          var(--orvain-shadow-focus-inside);
   --cmp-shortcut-bg:     var(--orvain-color-surface-light);
-  --cmp-shortcut-shadow:
-    0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent),
-    0 0 0 1px var(--orvain-color-border-subtle),
-    inset 0 2px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
 }
 
 .root:focus-visible {
   outline: none;
 }
 
+/* pressed */
+.root:active:not(:disabled):not(.disabled) {
+  --cmp-bg:              var(--cmp-hover-bg);
+}
+
+/* a row that holds a flyout open keeps the fill */
+.root[aria-expanded='true']:not(:disabled):not(.disabled) {
+  --cmp-bg:              var(--cmp-hover-bg);
+}
+
+/* selected: the checked option / the active option of a listbox rests on the same fill and shows the trailing check */
+.root:is([aria-checked='true'], [aria-selected='true']):not(:disabled, .disabled, .bare, .armed) {
+  --cmp-bg:              var(--cmp-hover-bg);
+}
+
 .stateActiveNeutral {
-  --cmp-bg:              var(--orvain-color-surface-default);             /* surfaceActiveNeutral — Neutrals/Surface/Default */
-  --cmp-shadow:          0 0 0 1px var(--orvain-color-overlay-soft); /* shadowActiveNeutral — Component/Outline Light */
+  --cmp-bg:              var(--cmp-hover-bg);
   --cmp-container-bg:    var(--orvain-color-surface-dark);             /* iconContainerBgActiveNeutral — Neutrals/Surface/Dark */
   --cmp-container-icon:  var(--orvain-color-content-on-solid);             /* iconContainerIconActive — Neutrals/Content/On-solid */
-  --cmp-container-shadow:
-    0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent),
-    inset 0 2px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
   --cmp-shortcut-bg:     var(--orvain-color-surface-light);
-  --cmp-shortcut-shadow:
-    0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent),
-    0 0 0 1px var(--orvain-color-border-subtle),
-    inset 0 2px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
 }
 
 .stateActiveBrand {
-  --cmp-bg:              color-mix(in srgb, var(--orvain-color-brand-surface-base) 4%, transparent); /* surfaceActiveBrand — Brand/Surface/Base @ 4% */
-  --cmp-bw:              1px;
-  --cmp-bc:              var(--orvain-color-border-subtle);             /* borderActiveBrand — Neutrals/Border/Subtle */
+  --cmp-bg:              var(--orvain-color-brand-surface-tint);
   --cmp-label:           var(--orvain-color-brand-content-default);             /* labelActiveBrand — Brand/Content/Default */
   --cmp-container-bg:    var(--orvain-color-brand-surface-base);             /* iconContainerBgActiveBrand — Brand/Surface/Base */
   --cmp-container-icon:  var(--orvain-color-content-on-solid);             /* iconContainerIconActive — Neutrals/Content/On-solid */
   --cmp-shortcut-bg:     var(--orvain-color-surface-light);
-  --cmp-shortcut-shadow:
-    0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent),
-    0 0 0 1px var(--orvain-color-border-subtle),
-    inset 0 2px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent);
 }
 
 /* activeBrand recolours only the label; the sub-label stays secondary. */
@@ -517,33 +453,25 @@
   color: var(--orvain-color-content-secondary);                            /* subLabel — Neutrals/Content/Secondary */
 }
 
+/* disabled: no fill, disabled ink, no hover or press */
 .disabled,
 .root:disabled {
-  --cmp-bg:              var(--orvain-color-surface-disabled);             /* surfaceDisabled — Neutrals/Surface/Disabled */
-  --cmp-bw:              0px;
-  --cmp-bc:              transparent;
+  --cmp-bg:              transparent;
   --cmp-shadow:          none;
-  --cmp-label:           var(--orvain-color-content-disabled);             /* labelDisabled — Neutrals/Content/Disabled */
-  --cmp-sublabel:        var(--orvain-color-content-disabled);             /* labelDisabled — Neutrals/Content/Disabled */
-  --cmp-badge-bg:        var(--orvain-color-surface-light);             /* badgeBgDisabled — Neutrals/Surface/Clear */
-  --cmp-badge-text:      var(--orvain-color-content-disabled);             /* badgeTextDisabled — Neutrals/Content/Disabled */
-  --cmp-container-bg:    var(--orvain-color-overlay-light-x3); /* iconContainerBgDisabled — Neutrals/Overlays/Light x3 */
+  --cmp-label:           var(--orvain-color-content-disabled);
+  --cmp-sublabel:        var(--orvain-color-content-disabled);
+  --cmp-leading:         var(--orvain-color-content-disabled);
+  --cmp-arrow:           var(--orvain-color-content-disabled);
+  --cmp-container-bg:    transparent;
+  --cmp-container-icon:  var(--orvain-color-content-disabled);
+  --cmp-trailing:        var(--orvain-color-content-disabled);
+  --cmp-check:           var(--orvain-color-content-disabled);
   cursor: not-allowed;
 }
 
 /* A link row (`href`) has no :disabled to stop hover and clicks. */
 a.disabled { pointer-events: none; }
 a.root { text-decoration: none; }
-
-/* ── Avatar ring on Hover (Figma Dropdown Items, Type=Avatars, State=Hover:
-   1px Neutrals/Border/Default around the 32 / 56px avatar). Outline keeps the
-   Avatar's own box-shadow (status badge rings) intact. ── */
-.typeAvatar.stateHover .main > :first-child,
-.typeAvatar:hover:not(:disabled):not(.stateFocused):not(.stateActiveNeutral):not(.stateActiveBrand) .main > :first-child {
-  outline: 1px solid var(--orvain-color-border-default);                       /* dropdownItem.color.avatarRingHover — Neutrals/Border/Default */
-  outline-offset: 0;
-  border-radius: 9999px;                                                       /* Figma --full */
-}
 
 /* ── Info button (Figma "Skeuomorphic Buttons", 24px icon-only, drawn on the
    Disabled rows of Type=Icon Container / Avatars). It is a sibling menuitem of
@@ -581,7 +509,7 @@ a.root { text-decoration: none; }
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 12px;                                                         /* Button/Radius/Radius-Box */
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);                                                         /* Button/Radius/Radius-Box */
   background: transparent;
   color: var(--orvain-color-content-secondary);                                /* Neutrals/Content/Secondary (enabled row) */
   cursor: pointer;
@@ -600,20 +528,399 @@ a.root { text-decoration: none; }
 }
 
 .infoButton:hover {
-  background: var(--orvain-color-overlay-light-x2);                            /* FlatButton tertiary hover wash */
+  background: var(--orvain-color-surface-softer);
 }
 
 .infoButton:active {
-  background: var(--orvain-color-overlay-soft);                                /* FlatButton tertiary pressed wash */
+  background: var(--orvain-color-surface-muted);
 }
 
 .infoButton:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),
-    0 0 0 4px var(--orvain-color-brand-border-focused);                        /* focus ring #1A6EF8 */
+  box-shadow: var(--orvain-shadow-focus-inside);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .infoButton { transition: none; }
+}
+
+/* ============================================================
+   COMPACT ROWS — `rowSize` 36 | 40 | 44 (additive; unset keeps the 48px row).
+   Single-line rows for context menus, command palettes and account menus:
+   inset 10, gap 10, 16px glyph, radius 12. Hover and pressed change the
+   fill only (no stroke); focus is the blue inset ring; a row that holds a
+   submenu open keeps a soft fill. Shortcuts become one small muted cap.
+   ============================================================ */
+
+.rowSize36,
+.rowSize44,
+.rowSize40,
+.rowSize48 {
+  --cmp-h:            36px;
+  --cmp-min-h:        0px;
+  --cmp-pb:           0px;
+  --cmp-px:           calc(var(--orvain-global-spacing-2-5) * 1px);
+  --cmp-main-gap:     calc(var(--orvain-global-spacing-2-5) * 1px);
+  --cmp-leading-size: 16px;
+  --cmp-glyph:        16px;
+
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.rowSize40 {
+  --cmp-h:            40px;
+}
+
+.rowSize44 {
+  --cmp-h:            44px;
+}
+
+/* rowSize 48: the roomy compact row (context menus on touch): 12px inset, 8px gap, 20px glyph. */
+.rowSize48 {
+  --cmp-h:            48px;
+  --cmp-px:           calc(var(--orvain-global-spacing-3) * 1px);
+  --cmp-main-gap:     calc(var(--orvain-global-spacing-2) * 1px);
+  --cmp-leading-size: 20px;
+  --cmp-glyph:        20px;
+
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.rowSize36 .arrow,
+.rowSize44 .arrow,
+.rowSize40 .arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.rowSize36 .shortcuts,
+.rowSize44 .shortcuts,
+.rowSize40 .shortcuts,
+.rowSize48 .shortcuts {
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+.rowSize36 .shortcutKey,
+.rowSize44 .shortcutKey,
+.rowSize40 .shortcutKey,
+.rowSize48 .shortcutKey {
+  /* --cmp-kbd-bg / --cmp-kbd-ink / --cmp-kbd-shadow: hooks a block sets on the row to recolour its key cap. */
+  --kbd-height: auto;
+  --kbd-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  --kbd-bg: var(--cmp-kbd-bg, var(--orvain-color-surface-muted));
+  --kbd-ink: var(--cmp-kbd-ink, var(--orvain-color-content-muted-on-fill));
+
+  width: auto;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  box-shadow: var(--cmp-kbd-shadow, none);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-none);
+}
+
+/* ============================================================
+   CHOICE ROWS — `selection` single | multiple (additive; sits on the
+   36 / 40 compact row above, so the geometry, hover, pressed and focus
+   are that row's). Single: a bare 16px check on the right of the
+   selected row; multiple shows the same check. The slot is always
+   reserved, so a row never jumps.
+   ============================================================ */
+
+.selectCheck {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--cmp-check, var(--orvain-color-content-primary)); /* hook: --cmp-check */
+  visibility: hidden;
+}
+
+.selectCheck > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.selectCheckOn {
+  visibility: visible;
+}
+
+
+.selection.disabled,
+.selection:disabled {
+  --cmp-bg: transparent;
+}
+
+.selection.disabled .selectCheck,
+.selection:disabled .selectCheck {
+  color: var(--orvain-color-content-disabled);
+}
+
+
+/* ============================================================
+   RICH ROWS — `secondLine`, `trailing`, `done`, `highlightSelected`
+   (additive; unset keeps every row as it was). They sit on the 44px
+   compact row: a second muted line under the label, a trailing slot
+   for a value or a time, the round done mark, and a fill that rests on
+   the checked row. Fills change on hover only; no shadow.
+   ============================================================ */
+
+.twoLine .content {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+.twoLine .titleRow {
+  max-width: 100%;
+}
+
+.twoLine .label {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.secondLine {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--cmp-sublabel);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  text-overflow: ellipsis;
+}
+
+.trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin-inline-start: auto;
+  color: var(--cmp-trailing, var(--orvain-color-content-muted)); /* hook: --cmp-trailing */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.doneMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--orvain-color-success-content-on-tint);
+}
+
+.doneMark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.doneMarkOn > svg {
+  visibility: visible;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: calc(var(--orvain-global-spacing-px) * -1px);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.doneRow .label {
+  color: var(--orvain-color-content-muted);
+}
+
+.restHighlight[aria-checked='true']:not(:disabled, .disabled) {
+  --cmp-bg: var(--cmp-hover-bg);
+}
+
+/* highlightTone="brand": the resting fill of the checked row is the brand tint token (hover keeps it). */
+.restHighlight.restHighlightBrand[aria-checked='true']:not(:disabled, .disabled) {
+  --cmp-bg: var(--orvain-color-brand-surface-tint);
+  --cmp-hover-bg: var(--orvain-color-brand-surface-tint);
+}
+
+/* ============================================================
+   MENU STATES — `armed`, `success` / `doneLabel`, `highlight`,
+   `flyout`, `wrap`, `bare` (additive; unset keeps every row as it was).
+   Hooks a block may set on the row: --cmp-bg, --cmp-hover-bg (fills),
+   --cmp-label, --cmp-label-weight, --cmp-leading (glyph colour), --cmp-pb / --cmp-px (padding), --cmp-h,
+   --cmp-sublabel (second line), --cmp-trailing, --cmp-second-white-space, --cmp-check (single-choice tick), --cmp-kbd-display / --cmp-kbd-opacity (shortcut chips),
+   --cmp-radius, --cmp-kbd-bg / --cmp-kbd-ink / --cmp-kbd-shadow (key cap).
+   ============================================================ */
+
+/* bare: no resting or hover fill (a list draws one sliding highlight). */
+.bare {
+  --cmp-bg:       transparent;
+  --cmp-hover-bg: transparent;
+}
+
+.bare.disabled,
+.bare:disabled {
+  --cmp-bg: transparent;
+}
+
+/* truncate: a long label stays on one line and ends in an ellipsis before the trailing slot. */
+.truncate .titleRow {
+  min-width: 0;
+}
+
+.truncate .label {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* wrap: the label breaks onto more lines and the row grows from its height. */
+.wrap {
+  height: auto;
+}
+
+/* compact rows that wrap keep a short 6px block padding and their row height as the minimum */
+.wrap:is(.rowSize36, .rowSize40, .rowSize44, .rowSize48) {
+  --cmp-pb: 6px;
+
+  min-height: var(--cmp-h);
+}
+
+.wrap .content,
+.wrap .titleRow {
+  min-width: 0;
+  white-space: normal;
+}
+
+.wrap .label {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* the second line keeps to one line (hook: --cmp-second-white-space: normal lets it wrap). */
+.wrap .secondLine {
+  white-space: var(--cmp-second-white-space, nowrap);
+}
+
+/* armed: the error fill with white text and glyph (wins over hover and focus fills). */
+.root.armed:not(:disabled, .disabled) {
+  --cmp-label:   var(--orvain-color-content-on-solid);
+  --cmp-leading: var(--orvain-color-content-on-solid);
+  --cmp-arrow:   var(--orvain-color-content-on-solid);
+
+  background-color: var(--orvain-color-error-surface-solid);
+}
+
+.armedText {
+  display: inline-block;
+  animation: dmiRise var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard) both;
+}
+
+@keyframes dmiRise {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* success: the glyph and the done label in the success colour. */
+.root.success:not(:disabled, .disabled) {
+  --cmp-leading: var(--orvain-color-success-content-on-tint);
+}
+
+.doneText {
+  color: var(--orvain-color-success-content-on-tint);
+}
+
+/* flyout: a muted chevron that nudges right while hovered or open. */
+.arrow.flyoutArrow {
+  color: var(--orvain-color-content-faint);
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* a danger row's chevron rests in the row colour (it turns muted on hover and while open, as before). */
+.appError .arrow.flyoutArrow {
+  color: var(--cmp-arrow);
+}
+
+.root:hover .flyoutArrow,
+.root[aria-expanded='true'] .flyoutArrow {
+  color: var(--orvain-color-content-muted);
+  transform: translateX(2px);
+}
+
+.root.armed .flyoutArrow {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .armedText { animation: none; }
+  .flyoutArrow,
+  .shortcuts { transition: none; }
+}
+
+/* ============================================================
+   OPT-INS kept for the owner's call (unset changes nothing):
+   `tag` (an inline tag after the label, 6px away), `roomy` (the
+   roomier two-line row of the old action / account / menu panel rows),
+   `boldChevron` (the 16px chevron of the old context menus).
+   ============================================================ */
+
+/* tag: an inline tag after the label; titleRow's 4px gap + 2px = the old 6px. */
+.titleTag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+/* roomy: 9px block padding (hook --cmp-roomy-pb; the account rows were 8px), an 18px title
+   line, 2px between the lines, and a 12.5/500 second line on a 17px line: 55px with a second line. */
+.root.roomy {
+  height: auto;
+  min-height: var(--cmp-h);
+  padding-block: var(--cmp-roomy-pb, calc(var(--orvain-global-spacing-2) * 1px));
+}
+
+/* roomy + wrap: long text wraps on both lines, as the old rows did. */
+.roomy.wrap {
+  --cmp-second-white-space: normal;
+}
+
+.roomy.wrap .secondLine {
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.roomy .content {
+  gap: var(--cmp-roomy-gap, calc(var(--orvain-global-spacing-0-5) * 1px));
+}
+
+.roomy .label {
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+.roomy .secondLine {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+/* boldChevron: the 16px chevron (iconChevronRight) on the compact rows too. */
+.root .arrow.boldArrow {
+  width: 16px;
+  height: 16px;
 }

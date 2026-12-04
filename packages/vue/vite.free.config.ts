@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
-import { libCss, libFileNames } from '../../scripts/vite-lib-css.mjs';
+import { cssModules, libCss, libFileNames } from '../../scripts/vite-lib-css.mjs';
 import pkg from './package.json';
 
 // Build of the free package (`@orvain/vue` on npm): same as vite.config.ts, but
@@ -17,6 +17,7 @@ const { entryFileNames, assetFileNames } = libFileNames(__dirname);
 
 export default defineConfig({
   plugins: [vue(), ...libCss()],
+  css: { modules: cssModules() },
   build: {
     outDir: 'dist-free',
     lib: {

@@ -36,7 +36,7 @@
       "captionLetterSpacing": { "value": "0",       "type": "dimension", "description": "Figma Body/X Small letter-spacing (px)" }
     },
     "focusRing": {
-      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Standard Orvain focus ring (white gap + brand-300) on the interactive UploadContainer button"
     }

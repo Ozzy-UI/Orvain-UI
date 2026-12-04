@@ -1,6 +1,28 @@
 {
     "typeScale": {
         "mobile": {
+            "display": {
+                "fontSize": {
+                    "value": "48",
+                    "type": "dimension",
+                    "description": "Display title (mobile): marketing hero titles, above H1. Code only."
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Display title weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1",
+                    "type": "number",
+                    "description": "Display title line height (100%)"
+                },
+                "letterSpacing": {
+                    "value": "-4",
+                    "type": "number",
+                    "description": "Display title letter spacing (% of font size)"
+                }
+            },
             "h1": {
                 "fontSize": {
                     "value": "42",
@@ -553,6 +575,28 @@
             }
         },
         "tablet": {
+            "display": {
+                "fontSize": {
+                    "value": "64",
+                    "type": "dimension",
+                    "description": "Display title (tablet): marketing hero titles, above H1. Code only."
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Display title weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1",
+                    "type": "number",
+                    "description": "Display title line height (100%)"
+                },
+                "letterSpacing": {
+                    "value": "-4",
+                    "type": "number",
+                    "description": "Display title letter spacing (% of font size)"
+                }
+            },
             "h1": {
                 "fontSize": {
                     "value": "52",
@@ -1105,6 +1149,28 @@
             }
         },
         "desktop": {
+            "display": {
+                "fontSize": {
+                    "value": "80",
+                    "type": "dimension",
+                    "description": "Display title (desktop): marketing hero titles, above H1. Code only."
+                },
+                "fontWeight": {
+                    "value": "700",
+                    "type": "fontWeight",
+                    "description": "Display title weight (Bold)"
+                },
+                "lineHeight": {
+                    "value": "1",
+                    "type": "number",
+                    "description": "Display title line height (100%)"
+                },
+                "letterSpacing": {
+                    "value": "-4",
+                    "type": "number",
+                    "description": "Display title letter spacing (% of font size)"
+                }
+            },
             "h1": {
                 "fontSize": {
                     "value": "62",

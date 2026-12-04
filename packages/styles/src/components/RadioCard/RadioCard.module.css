@@ -1,0 +1,308 @@
+/* ============================================================
+   RadioCard — CSS Module
+   Sourced from Figma "Radio Button Card [1.0]"; the sibling of
+   CheckboxCard, built the same way.
+
+   Variant axes:
+   - data-intent="neutral|brand"
+   - data-type="basic|avatars|logos"
+   - data-state="read-only|disabled" (unset = interactive)
+   - data-curved="true|undefined"   (Figma "Curved Radius=Yes")
+   - data-invalid="true|undefined"  (error, code only)
+   - data-appearance="soft|row|tile|undefined" (the radio blocks' card, a plain list row, a compact tile; code only)
+   - data-mark="false|undefined" (the circle is not drawn, code only)
+   - data-radio-placement="start|undefined" (radio first, code only)
+
+   Composition (library pieces only): the shell from
+   @orvain/styles/internal/SelectionCard.module.css (loaded first,
+   both classes on every element), a <FieldLabel> header (title +
+   sublabel, required / optional, a <Badge> in its action slot, the
+   description as its hint line), a <FieldHintText> error line and
+   the real <Radio>. The Radio's input covers the whole card
+   (hitArea="container"), so the card is the click target, hovering
+   it hovers the circle, and :has(input:checked) drives Active.
+
+   Specificity strategy: state rules sit on .root with one attribute
+   or :has() each and only set custom properties; later rules win by
+   source order.
+   ============================================================ */
+
+/* Logos slot (the avatars slot lives in the shell). */
+.root[data-type='logos'] .media {
+  width: var(--orvain-radio-card-logo-size);
+  height: var(--orvain-radio-card-logo-size);
+}
+
+/* The card draws the keyboard focus ring, so the radio inside draws none
+   (an empty shadow: the radio lists its ring after its inset stroke). */
+.root {
+  --orvain-radio-focus-shadow: 0 0 transparent;
+}
+
+/* Radio first (code only): the DOM keeps the text first, so the reading order stays. */
+.root[data-radio-placement='start'] {
+  flex-direction: row-reverse;
+}
+
+.header {
+  width: 100%;
+}
+
+/* The title is the <label for>, under the input that covers the card. */
+.header label {
+  cursor: inherit;
+}
+
+/* Sublabel — regular weight, secondary, after the title. */
+.subLabel {
+  margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  color: var(--orvain-color-content-secondary);
+}
+
+.radio {
+  flex-shrink: 0;
+}
+
+/* Trailing content (code only): between the text and the radio; with the radio first
+   it still reads text → trailing. */
+.trailing {
+  flex-shrink: 0;
+}
+
+.root[data-radio-placement='start'] > .trailing {
+  order: -1;
+}
+
+/* ── State machine — data-state + :has(input:checked) ── */
+
+/* Hover — interactive only. */
+.root[data-interactive='true']:hover:not(:has(input:checked)) {
+  --cmp-bg: var(--orvain-color-overlay-light-x2); /* neutrals/overlays/light-x2 */
+}
+
+/* Active (chosen) — neutral intent. */
+.root[data-interactive='true']:has(input:checked) {
+  --cmp-border: var(--orvain-color-border-strong); /* neutrals/border/strong */
+}
+
+/* Active — brand intent. */
+.root[data-intent='brand'][data-interactive='true']:has(input:checked) {
+  --cmp-border: var(--orvain-color-brand-border-default); /* brand/border/default */
+}
+
+/* Error — the text fields' error border, as the radio. */
+.root[data-invalid='true'] {
+  --cmp-border: var(--orvain-radio-color-error);
+}
+
+/* Read-Only — the read-only surface; text keeps its colours, the radio is read-only. */
+.root[data-state='read-only'] {
+  --cmp-bg:     var(--orvain-color-surface-disabled); /* neutrals/surface/disabled */
+  --cmp-border: var(--orvain-color-border-disabled);  /* neutrals/border/disabled */
+}
+
+/* Disabled — the disabled surface, dimmed text and media, a disabled radio. */
+.root[data-state='disabled'] {
+  --cmp-bg:     var(--orvain-color-surface-subtle);
+  --cmp-border: var(--orvain-color-border-subtle);
+  cursor: not-allowed;
+}
+
+.root[data-state='disabled']:not([data-appearance='soft']) .header label,
+.root[data-state='disabled']:not([data-appearance='soft']) .header label *,
+.root[data-state='disabled']:not([data-appearance='soft']) .header p {
+  color: var(--orvain-color-content-disabled); /* neutrals/content/disabled */
+}
+
+.root[data-state='disabled']:not([data-appearance='soft']) .media {
+  opacity: var(--orvain-radio-card-media-disabled-opacity);
+}
+
+/* ── Appearance: soft (code only) ──
+   The radio blocks' choice card: a soft grey card with no border, a light
+   brand tint when chosen, a grey read-only card, and a disabled card drawn
+   as a quiet outline with a muted title and a greyed-out picture. The
+   radio is the 18px filled-dot mark. */
+.root[data-appearance='soft'] {
+  --cmp-bg:     var(--orvain-radio-card-color-soft-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='soft'][data-interactive='true']:hover {
+  --cmp-bg: var(--orvain-radio-card-color-soft-bg-hover);
+}
+
+.root[data-appearance='soft'][data-interactive='true']:has(input:checked) {
+  --cmp-bg:     var(--orvain-radio-card-color-soft-checked-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='soft'][data-interactive='true']:hover:has(input:checked) {
+  --cmp-bg: var(--orvain-radio-card-color-soft-checked-bg-hover);
+}
+
+.root[data-appearance='soft'][data-invalid='true'] {
+  --cmp-border: var(--orvain-radio-color-error);
+}
+
+.root[data-appearance='soft'][data-state='read-only'] {
+  --cmp-bg:     var(--orvain-radio-card-color-soft-read-only-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='soft'][data-state='disabled'] {
+  --cmp-bg:     transparent;
+  --cmp-border: var(--orvain-radio-card-color-soft-disabled-border);
+}
+
+.root[data-appearance='soft'][data-state='disabled'] .header label {
+  color: var(--orvain-radio-card-color-soft-disabled-content);
+}
+
+.root[data-appearance='soft'][data-state='disabled'] .media {
+  filter: var(--orvain-radio-card-media-disabled-filter);
+  opacity: var(--orvain-radio-card-media-disabled-opacity);
+}
+
+/* ── Appearance: row (code only) ──
+   A plain list row: no border and no fill at rest, a grey wash on hover, a light
+   brand tint when chosen. Tighter padding and corner, everything centred on one
+   line, as wide as its list. The radio is the 18px filled-dot mark. */
+.root[data-appearance='row'] {
+  --cmp-bg:     transparent;
+  --cmp-border: transparent;
+  --cmp-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  --cmp-gap:    calc(var(--orvain-global-spacing-2-5) * 1px);
+  align-items: center;
+  width: 100%;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.root[data-appearance='row'][data-interactive='true']:hover {
+  --cmp-bg: var(--orvain-radio-card-color-soft-bg-hover);
+}
+
+.root[data-appearance='row'][data-interactive='true']:has(input:checked) {
+  --cmp-bg:     var(--orvain-radio-card-color-soft-checked-bg);
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='row'][data-interactive='true']:hover:has(input:checked) {
+  --cmp-bg: var(--orvain-radio-card-color-soft-checked-bg-hover);
+}
+
+.root[data-appearance='row'][data-invalid='true'] {
+  --cmp-border: var(--orvain-radio-color-error);
+}
+
+.root[data-appearance='row']:is([data-state='read-only'], [data-state='disabled']) {
+  --cmp-bg:     transparent;
+  --cmp-border: transparent;
+}
+
+.root[data-appearance='row'] .media {
+  width: auto;
+  height: auto;
+}
+
+/* ── Appearance: tile (code only) ──
+   A compact centred tile (a seat, a size) in a grid: a grey fill at rest, the solid
+   brand fill when chosen, a quiet outline when disabled. The title sits over the
+   description, both centred; the circle is never drawn. */
+.root[data-appearance='tile'] {
+  --cmp-bg:     var(--orvain-color-overlay-soft);
+  --cmp-border: transparent;
+  --cmp-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  --cmp-gap:    0;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  color: var(--orvain-color-content-primary);
+  text-align: center;
+}
+
+.root[data-appearance='tile'] .content,
+.root[data-appearance='tile'] .header,
+.root[data-appearance='tile'] .header > div {
+  justify-content: center;
+  align-items: center;
+}
+
+.root[data-appearance='tile'] .header {
+  gap: calc(var(--orvain-global-spacing-px) * 1px);
+}
+
+.root[data-appearance='tile'] .header label {
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-tight);
+  font-variant-numeric: tabular-nums;
+  color: currentColor;
+}
+
+.root[data-appearance='tile'] .header p {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--orvain-color-content-muted-on-fill);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio120);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root[data-appearance='tile'][data-interactive='true']:hover {
+  --cmp-bg: var(--orvain-color-overlay-medium);
+}
+
+.root[data-appearance='tile'][data-interactive='true']:has(input:checked) {
+  --cmp-bg:     var(--orvain-color-brand-surface-base);
+  --cmp-border: transparent;
+  color: var(--orvain-color-brand-content-on-solid);
+}
+
+.root[data-appearance='tile'][data-interactive='true']:has(input:checked) .header p {
+  color: currentColor;
+}
+
+.root[data-appearance='tile'][data-invalid='true'] {
+  --cmp-border: var(--orvain-radio-color-error);
+}
+
+.root[data-appearance='tile']:is([data-state='read-only'], [data-state='disabled']) {
+  --cmp-bg:     transparent;
+  --cmp-border: var(--orvain-color-overlay-soft);
+}
+
+.root[data-appearance='tile']:is([data-state='read-only'], [data-state='disabled']) .header label,
+.root[data-appearance='tile']:is([data-state='read-only'], [data-state='disabled']) .header p {
+  color: var(--orvain-color-content-faint);
+}
+
+.root[data-appearance='tile'] .radio {
+  display: contents;
+}
+
+.root[data-appearance='tile'] .radio > span {
+  display: none;
+}
+
+/* mark={false}: the circle is not drawn; the input still covers the card. */
+.root[data-mark='false'] .radio {
+  display: contents;
+}
+
+.root[data-mark='false'] .radio > span {
+  display: none;
+}
+
+/* Focus ring — the text fields' ring (2px gap + 2px ring at 22% ink) around
+   the card. Keyboard focus only (:focus-visible on the input), so a mouse
+   click shows no ring. Read-Only cards stay focusable, so they get it too. */
+.root:has(input:focus-visible) {
+  outline: none;
+  box-shadow: var(--orvain-text-field-shadow-focus);
+}

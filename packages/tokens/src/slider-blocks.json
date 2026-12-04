@@ -32,7 +32,7 @@
       "textColor":     { "value": "#2a2a2a", "type": "color",  "description": "Figma Neutrals/Content/Primary — typed value" },
       "placeholderColor": { "value": "#8f8f8f", "type": "color", "description": "Figma Neutrals/Content/Muted" },
       "iconColor":     { "value": "#8f8f8f", "type": "color",  "description": "Figma Neutrals/Content/Muted" },
-      "focusRing":     { "value": "0 0 0 2px #ffffff, 0 0 0 4px rgba(7,7,7,0.2)", "type": "boxShadow", "description": "Neutral field ring (2px white + 2px rgba(7,7,7,.2)) — matches TextInput Focused" }
+      "focusRing":     { "value": "{shadow.focus}", "type": "boxShadow", "description": "Neutral field ring (2px white + 2px rgba(7,7,7,.2)) — matches TextInput Focused" }
     },
     "skillLevel": {
       "bodyPadding":   { "value": "24",      "type": "dimension", "description": "Figma --lg — card list padding" },
@@ -64,7 +64,7 @@
       },
       "sliderTrackBackground": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Disabled — overrides SteppedSlider's standalone rgba(7,7,7,0.08)" },
       "sliderTrackFill":       { "value": "#2a2a2a", "type": "color", "description": "Figma Neutrals/Surface/Dark — overrides SteppedSlider's standalone brand #3582ff" },
-      "sliderFocusRing":       { "value": "0 0 0 3px rgba(7, 7, 7, 0.2)", "type": "boxShadow", "description": "Neutral ring to match the dark fill" },
+      "sliderFocusRing":       { "value": "{shadow.focus}", "type": "boxShadow", "description": "Neutral ring to match the dark fill" },
       "sliderSteps":   { "value": "5",       "type": "number", "description": "Figma draws 5 Cuts on the track" }
     },
     "footer": {

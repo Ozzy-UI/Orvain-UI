@@ -6,10 +6,12 @@ import {
 } from '../../../PasswordStrength';
 import { Popover, type PopoverProps } from './Popover';
 import { PopoverCloseButton } from './popoverParts';
+import { enNavigationPasswordPopover } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/PopoverContent.module.css';
 
-export interface PasswordPopoverProps extends Omit<PopoverProps, 'children' | 'title'> {
+export interface PasswordPopoverProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
   /** Strength score shown by the bars and the criteria. Defaults to `empty`. */
   strength?: PasswordStrengthStrength;
   /** Header above the criteria. Defaults to "Must contain at least;". */
@@ -37,7 +39,7 @@ export const PasswordPopover = forwardRef<HTMLDivElement, PasswordPopoverProps>(
       header,
       criteria,
       dismissible = true,
-      closeLabel = 'Close',
+      closeLabel,
       focusOnOpen = false,
       // Popover's defaults, spelled out so the wrapper documents them.
       placement = 'bottom',
@@ -50,6 +52,7 @@ export const PasswordPopover = forwardRef<HTMLDivElement, PasswordPopoverProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enNavigationPasswordPopover);
     const labelled = popoverProps['aria-label'] || popoverProps['aria-labelledby'];
     return (
       <Popover
@@ -59,7 +62,7 @@ export const PasswordPopover = forwardRef<HTMLDivElement, PasswordPopoverProps>(
         offset={offset}
         arrow={arrow}
         collision={collision}
-        aria-label={labelled ? undefined : 'Password requirements'}
+        aria-label={labelled ? undefined : t('navigation.passwordPopover.label')}
         focusOnOpen={focusOnOpen}
         {...popoverProps}
         className={clsx(cp.panel, className)}

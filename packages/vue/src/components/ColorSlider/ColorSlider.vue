@@ -30,12 +30,35 @@ export interface ColorSliderProps {
   activeStop?: number;
   /** Disable interaction (role-implied — no Figma variant). */
   disabled?: boolean;
+  /** `panel`: the track of the colour blocks. It fills the width of its
+   *  container, with a 12px track, a hairline edge and a handle that grows
+   *  while it is dragged. @default 'default' */
+  look?: ColorSliderLook;
+  /** Real units. When `max` is set, the value runs from `min` to `max` (hue 0
+   *  to 360, opacity 0 to 100) instead of 0 to 1, the keys move by `step`
+   *  (Shift and the Page keys by `bigStep`) and the handle announces the real
+   *  number. */
+  max?: number;
+  /** Real units: the low end. @default 0 */
+  min?: number;
+  /** Real units: one arrow-key press, and the grid a drag snaps to. @default 1 */
+  step?: number;
+  /** Real units: Shift + arrow and the Page keys. @default 10 */
+  bigStep?: number;
 }
+
+/** Look of the track. */
+export type ColorSliderLook = 'default' | 'panel';
 
 const props = withDefaults(defineProps<ColorSliderProps>(), {
   type: 'hue',
   activeStop: 0,
   disabled: false,
+  look: 'default',
+  max: undefined,
+  min: 0,
+  step: 1,
+  bigStep: 10,
 });
 const { ariaLabel } = useAriaLabel();
 // The native `aria-label` / `aria-valuetext` name and voice every handle
@@ -55,6 +78,8 @@ const emit = defineEmits<{
   (e: 'update:activeStop', index: number): void;
   /** Gradient only — Delete / Backspace pressed on a stop. */
   (e: 'removeStop', index: number): void;
+  /** A pointer drag ended (released or cancelled). */
+  (e: 'dragEnd'): void;
 }>();
 
 /** Figma default positions: hue thumb ≈ 77.2%, opacity thumb at the right end,
@@ -100,9 +125,20 @@ const [current, setCurrent] = useControllableState<ColorSliderValue>({
   },
   name: 'ColorSlider value',
 });
-const stops = computed<number[]>(() =>
+/* Real units (`max` set): the value runs min..max; the track still works in fractions. */
+const units = computed(() => props.max !== undefined);
+const span = computed(() => (units.value ? (props.max as number) - props.min : 1));
+const toFraction = (v: number): number =>
+  units.value ? clamp(span.value === 0 ? 0 : (v - props.min) / span.value, 0, 1) : v;
+const fromFraction = (f: number): number =>
+  units.value
+    ? clamp(Math.round((props.min + f * span.value) / props.step) * props.step, props.min, props.max as number)
+    : f;
+const rawStops = computed<number[]>(() =>
   Array.isArray(current.value) ? current.value : [current.value],
 );
+const stops = computed<number[]>(() => rawStops.value.map(toFraction));
+const dragging = ref(false);
 
 const active = ref<number>(props.activeStop);
 watch(
@@ -160,9 +196,9 @@ function activate(index: number): void {
 const baseLabel = computed(() => ariaLabel.value ?? `${props.type} slider`);
 
 function commit(index: number, fraction: number): void {
-  const f = clamp(fraction, 0, 1);
+  const f = fromFraction(clamp(fraction, 0, 1));
   const next: ColorSliderValue = isGradient.value
-    ? stops.value.map((p, i) => (i === index ? f : p))
+    ? rawStops.value.map((p, i) => (i === index ? f : p))
     : f;
   setCurrent(next);
 }
@@ -189,9 +225,20 @@ function onPointerDown(event: PointerEvent): void {
   const index = nearestIndex(fraction);
   dragIndex.value = index;
   activate(index);
-  rootEl.value.setPointerCapture(event.pointerId);
-  thumbEls.value[index]?.focus();
+  try {
+    rootEl.value.setPointerCapture(event.pointerId);
+  } catch {
+    /* the pointer is already gone */
+  }
+  dragging.value = true;
+  thumbEls.value[index]?.focus({ preventScroll: true });
   commit(index, fraction);
+}
+
+function onPointerEnd(): void {
+  if (!dragging.value) return;
+  dragging.value = false;
+  emit('dragEnd');
 }
 
 function onPointerMove(event: PointerEvent): void {
@@ -202,7 +249,8 @@ function onPointerMove(event: PointerEvent): void {
 function onThumbKeyDown(index: number, event: KeyboardEvent): void {
   if (props.disabled) return;
   let next = stops.value[index] ?? 0;
-  const step = event.shiftKey ? BIG_STEP : STEP;
+  const big = units.value ? props.bigStep / (span.value || 1) : BIG_STEP;
+  const step = event.shiftKey ? big : units.value ? props.step / (span.value || 1) : STEP;
   switch (event.key) {
     case 'ArrowLeft':
     case 'ArrowDown':
@@ -213,10 +261,10 @@ function onThumbKeyDown(index: number, event: KeyboardEvent): void {
       next += step;
       break;
     case 'PageDown':
-      next -= BIG_STEP;
+      next -= big;
       break;
     case 'PageUp':
-      next += BIG_STEP;
+      next += big;
       break;
     case 'Home':
       next = 0;
@@ -247,6 +295,8 @@ function onThumbKeyDown(index: number, event: KeyboardEvent): void {
         styles.root,
         type === 'opacity' && styles.typeOpacity,
         isGradient && styles.typeGradient,
+        look === 'panel' && styles.panel,
+        dragging && styles.dragging,
         disabled && styles.disabled,
       )
     "
@@ -254,6 +304,8 @@ function onThumbKeyDown(index: number, event: KeyboardEvent): void {
     v-bind="restAttrs()"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
+    @pointerup="onPointerEnd"
+    @pointercancel="onPointerEnd"
     @mousedown.prevent
   >
     <div :class="styles.track" aria-hidden="true" />
@@ -265,9 +317,9 @@ function onThumbKeyDown(index: number, event: KeyboardEvent): void {
       :style="thumbStyle(stop, index)"
       role="slider"
       :aria-label="isGradient ? `${baseLabel} ${stopName(index, stops.length)}` : baseLabel"
-      :aria-valuemin="0"
-      :aria-valuemax="100"
-      :aria-valuenow="Math.round(stop * 100)"
+      :aria-valuemin="units ? min : 0"
+      :aria-valuemax="units ? max : 100"
+      :aria-valuenow="units ? Math.round(fromFraction(stop)) : Math.round(stop * 100)"
       :aria-valuetext="valueText(stop)"
       :aria-disabled="disabled || undefined"
       :tabindex="disabled ? -1 : 0"

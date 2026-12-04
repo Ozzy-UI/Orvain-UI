@@ -21,6 +21,6 @@
       "dangerHover":   { "value": "rgba(212, 47, 47, 0.06)", "type": "color", "description": "Hover wash of a destructive list row (orvain.dev, code-only)" },
       "dangerPressed": { "value": "rgba(212, 47, 47, 0.12)", "type": "color", "description": "Pressed wash of a destructive list row (orvain.dev, code-only)" }
     },
-    "unreadHalo": { "value": "{color.brand.primary.300}", "type": "color", "description": "1px halo around the unread dot (orvain.dev Brand/Border/Focused, decorative)" }
+    "unreadHalo": { "value": "{color.brand.border.soft}", "type": "color", "description": "1px halo around the unread dot (orvain.dev Brand/Border/Focused, decorative)" }
   }
 }

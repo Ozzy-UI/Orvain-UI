@@ -1,0 +1,85 @@
+/* ============================================================
+   FieldLabel — Figma "Field Header Label [1.0]" (4992:29547): the header of
+   every text field (Input, SearchField, PhoneNumberField, TextArea, FormField).
+   One label for the whole library, in the look most blocks already draw
+   (owner call, forms brief 2026-11-24):
+     title 14/600 (line 18px), red asterisk 2px after the title,
+     "(Optional)" 500 muted after a space, 16px info-circle (or an
+     interactive `action`) 4px after, hint line 12.5/500 muted 4px below.
+   The asterisk and "(Optional)" sit inside the <label>; the asterisk is
+   aria-hidden, so the name reads "Email (Optional)".
+   ============================================================ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-1) * 1px); /* title ↔ hint */
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px); /* title ↔ info / action */
+  min-width: 0;
+  max-width: 100%;
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);          /* TypeScale/Label-md */
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-text-field-label-line-height);
+  letter-spacing: var(--orvain-text-field-label-letter-spacing);
+  color: var(--orvain-color-content-primary);           /* Neutrals/Content/Primary */
+  overflow-wrap: anywhere;
+}
+
+.required {
+  margin-inline-start: var(--orvain-text-field-space-label-offset);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  color: var(--orvain-color-error-content-default);     /* Error/Content/Default */
+}
+
+.optional {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-color-content-muted-on-fill);     /* Neutrals/Content/Muted */
+  white-space: nowrap;
+}
+
+.info {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--orvain-color-content-disabled);          /* Figma Icons/info-circle (Neutrals/Content/Faint) */
+}
+
+/* Figma Fancy Button = Yes (4992:29626): the info-circle in Neutrals/Content/Primary. */
+.infoFancy {
+  color: var(--orvain-color-content-primary);
+}
+
+.info > svg {
+  display: block;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hint {
+  margin: 0 0 var(--orvain-text-field-space-label-offset);          /* the hint sits 2px further from the field than the title does */
+  min-width: 0;
+  font-size: var(--orvain-text-field-label-hint-font-size);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-text-field-label-hint-line-height);
+  color: var(--orvain-color-content-muted-on-fill);     /* Neutrals/Content/Muted */
+  overflow-wrap: anywhere;
+}

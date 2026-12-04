@@ -1,0 +1,132 @@
+/*
+ * ListRow: one pressable row.
+ *
+ *   <button|a .root .size-* .look-* [.tone-*] [.flush] [.alignStart] [data-selected]>
+ *     <span .leading/> <span .text><span .title/><span .description/></span>
+ *     <span .meta/> <span .trailing/> <span .chevron/>
+ *   </button>
+ *
+ * Every size reads the token scale. Hooks for a block that fits the row to its own card:
+ * --list-row-pad-block, --list-row-pad-inline, --list-row-radius. Rules sit in :where()
+ * so a block can restyle a row without a specificity fight.
+ */
+
+:where(.root) {
+  --_lr-min: calc(var(--orvain-global-spacing-12) * 1px);
+  --_lr-pad-block: calc(var(--orvain-global-spacing-2) * 1px);
+  --_lr-pad-inline: calc(var(--orvain-global-spacing-3) * 1px);
+  --_lr-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --_lr-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --_lr-rest: transparent;
+  --_lr-hover: var(--orvain-color-overlay-light-x2);
+  --_lr-pressed: var(--orvain-color-overlay-soft);
+  --_lr-selected: var(--orvain-color-overlay-light);
+  display: flex;
+  align-items: center;
+  gap: var(--_lr-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--_lr-min);
+  margin: 0;
+  padding: var(--list-row-pad-block, var(--_lr-pad-block)) var(--list-row-pad-inline, var(--_lr-pad-inline));
+  border: 0;
+  border-radius: var(--list-row-radius, var(--_lr-radius));
+  background-color: var(--_lr-rest);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* sizes */
+:where(.size-sm) {
+  --_lr-min: calc(var(--orvain-global-spacing-10) * 1px);
+  --_lr-pad-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  --_lr-gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+:where(.size-lg) {
+  --_lr-min: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px);
+  --_lr-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
+  --_lr-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+}
+
+/* looks */
+:where(.look-filled) {
+  --_lr-rest: var(--orvain-color-overlay-light-x2);
+  --_lr-hover: var(--orvain-color-overlay-light);
+}
+:where(.look-raised) {
+  --_lr-rest: var(--orvain-color-surface-light);
+  --_lr-hover: var(--orvain-color-surface-softer);
+  --_lr-pressed: var(--orvain-color-surface-muted);
+  --_lr-selected: var(--orvain-color-surface-muted);
+  box-shadow: var(--orvain-shadow-lift);
+}
+
+/* tones */
+:where(.tone-brand) { --_lr-selected: var(--orvain-color-brand-surface-clear); }
+:where(.tone-brand[data-selected]) { color: var(--orvain-color-brand-content-on-tint); }
+:where(.tone-danger) {
+  --_lr-hover: var(--orvain-color-error-surface-subtle);
+  --_lr-pressed: var(--orvain-color-error-surface-tint);
+  color: var(--orvain-color-error-content-default);
+}
+
+/* states: rest < selected < hover < pressed < focus, by source order */
+:where(.root[data-selected]) { background-color: var(--_lr-selected); }
+:where(.root:hover) { background-color: var(--_lr-hover); }
+:where(.root[data-selected]:hover) { background-color: var(--_lr-selected); }
+:where(.root:active) { background-color: var(--_lr-pressed); }
+:where(.root:focus-visible) {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+:where(.look-raised:focus-visible) {
+  box-shadow:
+    var(--orvain-shadow-focus);
+}
+:where(.root:disabled, .root[aria-disabled='true']) {
+  background-color: var(--_lr-rest);
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+
+/* flush: inside a table cell or a card that has its own padding and hover */
+:where(.flush) {
+  --_lr-min: 0;
+  --_lr-pad-block: 0;
+  --_lr-pad-inline: 0;
+  --_lr-hover: transparent;
+  --_lr-pressed: transparent;
+  --_lr-radius: calc(var(--orvain-border-radius-md) * 1px);
+}
+:where(.alignStart) { align-items: flex-start; }
+
+/* parts */
+:where(.leading, .trailing) { display: inline-flex; align-items: center; flex: none; }
+:where(.text) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+:where(.title, .description) { overflow-wrap: anywhere; }
+:where(.meta) { flex: none; }
+:where(.chevron) { display: inline-grid; place-items: center; flex: none; color: var(--orvain-color-content-muted); }
+.root:disabled .description,
+.root:disabled .meta,
+.root:disabled .chevron,
+.root[aria-disabled='true'] .description,
+.root[aria-disabled='true'] .meta,
+.root[aria-disabled='true'] .chevron,
+.tone-brand[data-selected] .description { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.root) { transition: none; }
+}

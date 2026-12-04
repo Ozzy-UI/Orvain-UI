@@ -1,0 +1,132 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  font-family: var(--orvain-typography-font-family-primary);
+  padding: calc(var(--orvain-global-spacing-12) * 1px) calc(var(--orvain-global-spacing-6) * 1px);
+}
+.compact { padding: calc(var(--orvain-global-spacing-6) * 1px); gap: calc(var(--orvain-global-spacing-3) * 1px); }
+
+.icon {
+  width: 64px; height: 64px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-3xl) * 1px);
+}
+.compact .icon { width: 48px; height: 48px; font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+
+.copy { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); max-width: 56ch; }
+.title { margin: 0; font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.desc  { margin: 0; color: var(--orvain-color-content-secondary); }
+
+.title { font-size: calc(var(--orvain-typography-font-size-md) * 1px); }
+.desc  { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .title { font-size: calc(var(--orvain-typography-font-size-lg) * 1px); }
+  .desc  { font-size: calc(var(--orvain-typography-font-size-md) * 1px); }
+}
+
+@media (min-width: 1440px) {
+  .title { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); }
+  .desc  { font-size: calc(var(--orvain-typography-font-size-lg) * 1px); }
+}
+
+/* In a narrower container (a phone-width preview, a side panel) the copy
+   steps back down to the size of that width. */
+@container (max-width: 1023px) { /* breakpoint.tablet.max */
+  .title { font-size: calc(var(--orvain-typography-font-size-lg) * 1px); }
+  .desc  { font-size: calc(var(--orvain-typography-font-size-md) * 1px); }
+}
+@container (max-width: 767px) { /* breakpoint.mobile.max */
+  .title { font-size: calc(var(--orvain-typography-font-size-md) * 1px); }
+  .desc  { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+}
+
+.actions { display: inline-flex; gap: calc(var(--orvain-global-spacing-2) * 1px); flex-wrap: wrap; justify-content: center; }
+.footer  { color: var(--orvain-color-content-muted); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+
+.tone-neutral .icon { background: var(--orvain-color-surface-muted); color: var(--orvain-color-content-secondary); }
+.tone-brand   .icon { background: var(--orvain-color-brand-surface-tint); color: var(--orvain-color-brand-content-default); }
+.tone-success .icon { background: var(--orvain-color-success-surface-notice); color: var(--orvain-color-success-content-strong); }
+.tone-warning .icon { background: var(--orvain-color-warning-surface-notice); color: var(--orvain-color-warning-content-strong); }
+.tone-error   .icon { background: var(--orvain-color-error-surface-notice); color: var(--orvain-color-error-content-strong); }
+
+/* An <Illustration> in the icon slot shows at its own size, without the tonal chip. */
+.icon:has(> [data-orvain-illustration]),
+.compact .icon:has(> [data-orvain-illustration]) {
+  width: auto;
+  height: auto;
+  max-width: 100%; /* the artwork shrinks with a narrow column */
+  background: transparent;
+  border-radius: 0;
+}
+
+/* inline: the empty result of a list inside a menu or a listbox. No artwork
+   and no heading: a tight centred column, the visual (a few faces, a glyph)
+   set 8px further off, a 600 title and a 500 hint at menu sizes. Fixed sizes,
+   not the page steps above, since it sits in a menu, not a page. */
+.inline {
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+.inline .icon {
+  width: auto;
+  height: auto;
+  margin-bottom: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+}
+
+/* The lines join the root's own column, so each is centred on its own. */
+.inline .copy {
+  display: contents;
+}
+
+.inline .title {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--orvain-typography-font-family-primary);
+  overflow-wrap: anywhere;
+}
+
+.inline .desc {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-muted-on-fill);
+}
+
+/* ── line (begin) ─────────────────────────────────────────────
+   line: the empty result of a filtered list, said in one centred sentence
+   with the way out inline ("No answers for **query**. Clear search"). No
+   artwork, no heading, no column: the title is the whole sentence, in the
+   muted ink, and a `<b>` in it (what found nothing) takes the primary ink.
+   First used by the FAQ blocks. */
+.line {
+  display: block;
+  padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/20px var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-muted-on-fill);
+}
+.line[hidden] { display: none; }
+.line .copy { display: contents; }
+.line .title { font: inherit; color: inherit; }
+.line .title b { color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+/* ── line (end) ── */
+
+/* The "404" glyph that stands in for the picture when a Not Found state has none. */
+.glyph404 {
+  font-weight: var(--orvain-typography-font-weight-bold);
+  font-size: calc(var(--orvain-typography-font-size-3xl) * 1px);
+  font-family: inherit;
+}
+
+/* Empty State Onboarding: the empty state with its checklist beneath. */
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-6) * 1px);
+  max-width: 640px;
+  margin-inline: auto;
+}

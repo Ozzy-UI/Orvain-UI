@@ -47,7 +47,7 @@ const dependencies = Object.fromEntries(
 const manifest = {
   name: full.name,
   version: full.version,
-  description: `Orvain UI free components for ${framework === 'react' ? 'React' : 'Vue'}`,
+  description: full.description,
   type: 'module',
   main: './dist/free.cjs',
   module: './dist/free.js',

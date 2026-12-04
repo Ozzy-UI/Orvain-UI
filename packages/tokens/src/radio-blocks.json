@@ -1,5 +1,163 @@
 {
     "radioBlocks": {
+        "parts": {
+            "size": {
+                "44": {
+                    "value": "44",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "52": {
+                    "value": "52",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "56": {
+                    "value": "56",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "86": {
+                    "value": "86",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "180": {
+                    "value": "180",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "200": {
+                    "value": "200",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "220": {
+                    "value": "220",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "300": {
+                    "value": "300",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "420": {
+                    "value": "420",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                },
+                "460": {
+                    "value": "460",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): a size with no global step"
+                }
+            },
+            "measure": {
+                "note": {
+                    "value": "34ch",
+                    "type": "string",
+                    "description": "RadioParts (website radio blocks): the width of the hand-off note"
+                }
+            },
+            "lineHeight": {
+                "solid": {
+                    "value": "1",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): a one-line figure or glyph"
+                },
+                "loose": {
+                    "value": "2",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): the live sentence, tall enough for its inline tokens"
+                }
+            },
+            "duration": {
+                "ring": {
+                    "value": "600ms",
+                    "type": "other",
+                    "description": "RadioParts (website radio blocks): the tile ring drawing in"
+                },
+                "undo": {
+                    "value": "5000ms",
+                    "type": "other",
+                    "description": "RadioParts (website radio blocks): how long the undo bar stays (drain), as the Instant block's undoFor default"
+                }
+            },
+            "stagger": {
+                "day": {
+                    "value": "30ms",
+                    "type": "other",
+                    "description": "RadioParts (website radio blocks): week strip: delay per weekday"
+                },
+                "bar": {
+                    "value": "22ms",
+                    "type": "other",
+                    "description": "RadioParts (website radio blocks): week strip: delay per new envelope"
+                },
+                "line": {
+                    "value": "50ms",
+                    "type": "other",
+                    "description": "RadioParts (website radio blocks): plan changes: delay per diff line"
+                }
+            },
+            "scale": {
+                "envelope": {
+                    "value": "0.3",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): a new envelope pops in from"
+                }
+            },
+            "opacity": {
+                "envelope": {
+                    "value": "0.8",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): week strip envelope"
+                },
+                "face": {
+                    "value": "0.72",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): an unpicked face"
+                },
+                "excluded": {
+                    "value": "0.7",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): a feature icon not in the plan"
+                },
+                "drain": {
+                    "value": "0.35",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): the undo bar's drain line"
+                }
+            },
+            "wallet": {
+                "step": {
+                    "value": "22px",
+                    "type": "dimension",
+                    "description": "RadioParts (website radio blocks): each card behind steps up by"
+                },
+                "shrink": {
+                    "value": "0.05",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): each card behind shrinks by"
+                },
+                "dim": {
+                    "value": "0.06",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): each card behind darkens by"
+                },
+                "ratio": {
+                    "value": "300 / 224",
+                    "type": "string",
+                    "description": "RadioParts (website radio blocks): the stack's box"
+                },
+                "cardRatio": {
+                    "value": "1.586",
+                    "type": "number",
+                    "description": "RadioParts (website radio blocks): a card face (ISO/IEC 7810 ID-1)"
+                }
+            }
+        },
         "shell": {
             "radius": {
                 "value": "24",
@@ -357,10 +515,6 @@
                 "value": "{color.brand.primary.75}",
                 "type": "color"
             },
-            "badgeBorderColor": {
-                "value": "{color.brand.primary.300}",
-                "type": "color"
-            },
             "badgeText": {
                 "value": "{color.brand.primary.600}",
                 "type": "color"
@@ -403,7 +557,7 @@
             }
         },
         "description": {
-            "value": "Figma 'Radio Block' (node 8517:19271) — the four composed radio layouts: Settings · email frequency, Plan selector, Workspace defaults, and the payment-method selector. Mirrored by the radioBlocksTokens export in packages/tokens/src/index.ts.",
+            "value": "Figma 'Radio Block' (node 8517:19271) — the four composed radio layouts: Settings · email frequency, Plan selector, Workspace defaults, and the payment-method selector.",
             "type": "string"
         }
     }

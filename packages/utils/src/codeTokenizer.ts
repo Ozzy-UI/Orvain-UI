@@ -485,7 +485,7 @@ function tokenizeHtml(src: string, push: Push): void {
 }
 
 /** Splits a flat token stream into lines (tokens never span a newline afterwards). */
-export function splitCodeTokensIntoLines(tokens: CodeToken[]): CodeToken[][] {
+function splitCodeTokensIntoLines(tokens: CodeToken[]): CodeToken[][] {
   const lines: CodeToken[][] = [[]];
   for (const token of tokens) {
     const parts = token.content.split(/\r?\n/);

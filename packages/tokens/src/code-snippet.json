@@ -15,7 +15,7 @@
       "type":            { "value": "#4b7770", "type": "color", "description": "Type / PascalCase identifiers. Figma #83B1AA (2.2:1) darkened at the same hue: 4.82:1 Rounded, 4.62:1 Minimal" },
       "function":        { "value": "#9355af", "type": "color", "description": "Function names. Figma #C4A2D3 (2.0:1) darkened at the same hue: 4.84:1 Rounded, 4.63:1 Minimal" },
       "comment":         { "value": "{color.content.secondary}", "type": "color", "description": "Not drawn in Figma: grey comments — Neutrals/Content/Secondary #6d6d6d, 5.1:1 on the Rounded code box, 4.75:1 on the Minimal one" },
-      "buttonFocusRing": { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Neutral ring (#070707, white in dark), as on Neutral buttons: the Copy button is a Neutral primary" }
+      "buttonFocusRing": { "value": "{color.focus.ring}", "type": "color", "description": "Neutral ring (#070707, white in dark), as on Neutral buttons: the Copy button is a Neutral primary" }
     },
     "dark": {
       "surface":         { "value": "{color.surface.light}", "type": "color", "description": "Figma Neutrals/Surface/Clear (dark mode) — card + header surface (Theme=Dark)" },

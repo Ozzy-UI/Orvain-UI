@@ -3,6 +3,7 @@ export type {
   VerticalTabMenuProps,
   VerticalTabMenuType,
   VerticalTabMenuAs,
+  VerticalTabMenuAppearance,
   VerticalTabMenuEntry,
 } from './VerticalTabMenu.vue';
 // The same components with the icon-name lookup installed (see ./*.public.ts);

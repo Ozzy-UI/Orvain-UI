@@ -5,6 +5,7 @@ export type {
   TooltipPlacement,
   TooltipSize,
   TooltipTheme,
+  TooltipAppearance,
 } from './Tooltip.vue';
 export type { TooltipTriggerProps } from './TooltipTrigger.vue';
 export type { TooltipSide, TooltipAlign } from './tooltipPlacement';

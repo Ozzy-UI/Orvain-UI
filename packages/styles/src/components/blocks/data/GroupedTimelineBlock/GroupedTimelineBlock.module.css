@@ -1,0 +1,124 @@
+/* Figma "Content Block for v2 Timeline" — both sets:
+   7243:2396 Content (As Tool-Tip / As Card / As List / With Caption) and
+   7237:3692 Content (As Tool-Tip / As Card) × Visible Container (No / Yes). */
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                                      /* --xs */
+  min-width: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-primary);
+}
+
+/* ── shared pieces ── */
+.header { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }      /* --xs */
+.labels { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
+.label,
+.subLabel,
+.fileLabel,
+.description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.label {
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);              /* Label/Large SemiBold 16 */
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.24px;
+}
+.subLabel {
+  color: var(--orvain-color-content-muted);                                  /* neutrals/content/muted */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);              /* Label/Medium Medium 14 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.21px;
+}
+.fileLayer { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) 0; min-width: 0; }  /* --xs, --xxs */
+.check { flex: none; color: var(--orvain-color-success-border-focused); }    /* Icons/check #229A14 */
+.fileIcon { flex: none; }
+.fileLabel {
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);              /* Label/Medium Medium 14 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.21px;
+}
+.description {
+  margin: 0;
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);              /* Body/Small 14 */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.084px;
+}
+.button { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+/* Card action: 24 × 40 icon button, Icons/search in brand blue. */
+/* Search action: a 24px Brand Flat Tertiary icon button with a 24px glyph. */
+.header .iconButton[data-size] { --btn-icon-size: 24px; }
+
+/* ── As Tool-Tip ── */
+.tooltip.container { flex-direction: row; gap: 0; padding: calc(var(--orvain-global-spacing-4) * 1px) 0; }        /* --md */
+.bubble { display: contents; }
+.container .bubble {
+  position: relative;
+  display: flex; flex: 1 1 0; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px);                                                          /* the 8px tail column */
+  padding: calc(var(--orvain-global-spacing-3) * 1px);                                                             /* --sm */
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);                       /* neutrals/border/subtle */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);                                                        /* radius/8 */
+  background: var(--orvain-color-surface-light);
+  box-shadow: var(--orvain-shadow-lift-soft);
+}
+/* Tail: 16 × 8 pointer on the left edge, vertically centred. */
+.container .bubble::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: -6px;
+  width: 10px; height: 10px;
+  border-inline-start: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  border-end-start-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--orvain-color-surface-light);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* ── As Card ── */
+.card { gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.card .header { gap: calc(var(--orvain-global-spacing-3) * 1px); }                                                 /* --sm */
+.card .labels { flex-wrap: nowrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.card.container { padding: calc(var(--orvain-global-spacing-5) * 1px); }                                           /* --md-20 */
+.card.container .subLabel { color: var(--orvain-color-content-primary); }
+
+/* ── As List ── */
+.list { gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px); border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); }
+.list .fileLayer { padding: 0; }
+.list .fileLabel {
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);              /* Label/Large Medium 16 */
+  letter-spacing: -0.24px;
+}
+
+/* ── With Caption ── */
+.caption { gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.caption .labels { flex: none; }
+.caption .label { font-weight: var(--orvain-typography-font-weight-medium); }  /* Label/Large Medium */
+.quote {
+  display: flex; gap: calc(var(--orvain-global-spacing-4) * 1px);                                                  /* --md */
+  margin: 0; padding: calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-softer);                          /* neutrals/overlays/light-x2 */
+}
+.quote::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-brand-content-default);                     /* Line 1, #005CF8, 4px round */
+}
+.quoteText {
+  flex: 1 1 0; min-width: 0; margin: 0;
+  overflow-wrap: anywhere;              /* Label/Medium Medium 14 */
+  letter-spacing: -0.21px;
+}
+.mention { color: var(--orvain-color-brand-content-default); }

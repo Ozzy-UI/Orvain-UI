@@ -1,0 +1,116 @@
+/*
+ * IdentityTrigger: the account / workspace switcher button.
+ *
+ *   <button .root .size-* .look-* [.pill] [.inverted] [.block] [.compact] [aria-expanded]>
+ *     <span .leading/> <span .text><span .name/><span .description/></span>
+ *       (.text carries data-identity-text: a block that hides the words at a width targets that)
+ *     <span .trailing/> <span .chevron [.turns]/>
+ *   </button>
+ *
+ * Every size reads the token scale. Rules sit in :where() so a block can restyle the
+ * trigger without a specificity fight.
+ */
+
+:where(.root) {
+  --_it-min: calc(var(--orvain-global-spacing-10) * 1px);
+  --_it-pad: calc(var(--orvain-global-spacing-1) * 1px);
+  --_it-pad-end: calc(var(--orvain-global-spacing-3) * 1px);
+  --_it-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --_it-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --_it-rest: transparent;
+  --_it-hover: var(--orvain-color-overlay-light-x2);
+  --_it-pressed: var(--orvain-color-overlay-soft);
+  --_it-quiet: var(--orvain-color-content-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--_it-gap);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--_it-min);
+  margin: 0;
+  padding: var(--_it-pad);
+  padding-inline-end: var(--_it-pad-end);
+  border: 0;
+  border-radius: var(--_it-radius);
+  background-color: var(--_it-rest);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* sizes */
+:where(.size-sm) {
+  --_it-min: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  --_it-radius: calc(var(--orvain-border-radius-md) * 1px);
+}
+:where(.size-lg) {
+  --_it-min: calc(var(--orvain-global-spacing-16) * 1px);
+  --_it-pad: calc(var(--orvain-global-spacing-3) * 1px);
+  --_it-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --_it-radius: calc(var(--orvain-border-radius-xl) * 1px);
+}
+
+/* shape and layout */
+:where(.pill) { --_it-radius: calc(var(--orvain-border-radius-full) * 1px); }
+:where(.block) { display: flex; inline-size: 100%; }
+:where(.compact) { --_it-pad-end: var(--_it-pad); justify-content: center; }
+
+/* looks */
+:where(.look-filled) {
+  --_it-rest: var(--orvain-color-overlay-light-x2);
+  --_it-hover: var(--orvain-color-overlay-light);
+}
+:where(.look-raised) {
+  --_it-rest: var(--orvain-color-surface-light);
+  --_it-hover: var(--orvain-color-surface-softer);
+  --_it-pressed: var(--orvain-color-surface-muted);
+  box-shadow: var(--orvain-shadow-lift);
+}
+
+/* on an ink bar */
+:where(.inverted) {
+  --_it-hover: var(--orvain-color-overlay-on-color-hover);
+  --_it-pressed: var(--orvain-color-overlay-on-color-pressed);
+  --_it-quiet: var(--orvain-color-content-on-solid-subtle);
+  color: var(--orvain-color-content-on-dark);
+}
+:where(.inverted.look-filled) {
+  --_it-rest: var(--orvain-color-overlay-on-color-hover);
+  --_it-hover: var(--orvain-color-overlay-on-color-pressed);
+}
+
+/* states */
+:where(.root:hover, .root[aria-expanded='true']) { background-color: var(--_it-hover); }
+:where(.root:active) { background-color: var(--_it-pressed); }
+:where(.root:focus-visible) {
+  box-shadow:
+    var(--orvain-shadow-focus);
+}
+:where(.root:disabled) { background-color: var(--_it-rest); color: var(--orvain-color-content-disabled); cursor: not-allowed; }
+
+/* parts */
+:where(.leading, .trailing) { display: inline-flex; align-items: center; flex: none; }
+:where(.text) { display: flex; flex-direction: column; flex: 0 1 auto; min-inline-size: 0; }
+:where(.name) { min-inline-size: 0; }
+/* after the .text rule above: both sit in :where(), so the later one wins */
+:where(.block .text) { flex: 1 1 auto; }
+.root .description { color: var(--_it-quiet); }
+:where(.chevron) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--_it-quiet);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+:where(.root[aria-expanded='true'] .turns) { transform: rotate(180deg); }
+.root:disabled .description,
+.root:disabled .chevron { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.root, .chevron) { transition: none; }
+}

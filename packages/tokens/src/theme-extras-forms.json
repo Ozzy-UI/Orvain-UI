@@ -1,5 +1,17 @@
 {
   "color": {
+    "ai": {
+      "accent": {
+        "value": "#e4572e",
+        "type": "color",
+        "description": "The AI mark's one warm accent, shown only while the assistant works (the turning mark of the rewrite blocks). Decorative: never text or a focus ring. Dark: #ff8a5c."
+      },
+      "accentOnInverse": {
+        "value": "#ff8a5c",
+        "type": "color",
+        "description": "The working AI mark on an inverse surface (the ink pill, dark in light mode). Dark: #d4481f, on the light pill."
+      }
+    },
     "content": {
       "faint": {
         "value": "{color.content.disabled}",
@@ -76,7 +88,7 @@
       "success-text": { "value": "{color.primitive.green.900}",  "type": "color", "description": "Select 12px success footer text (green.900). Dark: success.content.default." },
       "warning-text": { "value": "{color.primitive.orange.900}", "type": "color", "description": "Select 12px warning footer text (orange.900). Dark: warning.content.default." }
     },
-    "brand-ring-soft": { "value": "{color.brand.primary.300}", "type": "color", "description": "Soft brand ring/border drawn by Figma (#87b3ff): SelectOption selected+hover border, TagInputV3 brand skeuomorphic chip ring. Decorative, never a focus ring. Dark: brand.border.subtle." },
+    "brand-ring-soft": { "value": "{color.brand.border.soft}", "type": "color", "description": "Soft brand ring/border drawn by Figma (#87b3ff): SelectOption selected+hover border, TagInputV3 brand skeuomorphic chip ring. Decorative, never a focus ring. Dark: brand.border.subtle." },
     "string-time-picker": {
       "wheel-faded": { "value": "#a8a8a8", "type": "color", "description": "StringTimePicker faded wheel numbers. Dark: #8f8f8f (between content.muted and content.disabled, as in light)." },
       "wheel-line":  { "value": "#b5b5b5", "type": "color", "description": "StringTimePicker lines flanking each wheel number. Dark: border.default." },

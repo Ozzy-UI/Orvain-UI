@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue';
 import { clsx } from 'clsx';
+import { iconCheck, iconCloseSmall, iconInfo, iconPlus, iconStarRounded } from '@orvain/icons';
+import IconBase from '../Icon/IconBase.vue';
 import styles from '@orvain/styles/components/AvatarStatusBadge/AvatarStatusBadge.module.css';
 import { STATUS_LABEL } from './statusLabels';
 import { useAriaLabel } from '../../internal/useAriaLabel';
@@ -43,29 +45,29 @@ defineSlots<{
 const slots = useSlots();
 
 const DOT_FILL: Record<'online' | 'offline' | 'busy' | 'away' | 'notifications', string> = {
-  online:        '#2ed714',
-  offline:       '#cbcbcb',
-  busy:          '#ec0d33',
-  away:          '#ff9000',
-  notifications: '#ec0d33',
+  online:        'var(--orvain-color-success-surface-base)',
+  offline:       'var(--orvain-color-content-faint)',
+  busy:          'var(--orvain-color-error-surface-base)',
+  away:          'var(--orvain-color-warning-surface-base)',
+  notifications: 'var(--orvain-color-error-surface-base)',
 };
 
 const DISC_FILL: Record<'badge' | 'info' | 'rating' | 'add' | 'buttonFunction' | 'remove', string> = {
-  badge:          '#3582ff',
-  info:           '#005cf8',
-  rating:         '#2ed714',
-  add:            '#4c4c4c',
-  buttonFunction: '#f2f2f2',
-  remove:         '#ec0d33',
+  badge:          'var(--orvain-color-brand-surface-default)',
+  info:           'var(--orvain-color-brand-content-default)',
+  rating:         'var(--orvain-color-success-surface-base)',
+  add:            'var(--orvain-color-surface-strong)',
+  buttonFunction: 'var(--orvain-color-surface-glyph-empty)',
+  remove:         'var(--orvain-color-error-surface-base)',
 };
 
 const DISC_INK: Record<'badge' | 'info' | 'rating' | 'add' | 'buttonFunction' | 'remove', string> = {
-  badge:          '#ffffff',
-  info:           '#ffffff',
-  rating:         '#ffffff',
-  add:            '#ffffff',
-  buttonFunction: '#6d6d6d',
-  remove:         '#ffffff',
+  badge:          'var(--orvain-color-brand-content-on-solid)',
+  info:           'var(--orvain-color-content-on-solid)',
+  rating:         'var(--orvain-color-content-on-dark)',
+  add:            'var(--orvain-color-content-on-solid)',
+  buttonFunction: 'var(--orvain-color-content-secondary)',
+  remove:         'var(--orvain-color-content-on-dark)',
 };
 
 // Verified rosette — exact Figma export (file blWtGvjhWTPe85F0nU14TE, node 4900:13602,
@@ -98,7 +100,7 @@ const dotFill = computed(() =>
   props.type === 'online' || props.type === 'offline' || props.type === 'busy' ||
   props.type === 'away' || props.type === 'notifications'
     ? DOT_FILL[props.type]
-    : '#000000',
+    : 'var(--orvain-color-content-primary)',
 );
 
 const discFill = computed(() => {
@@ -110,7 +112,7 @@ const discFill = computed(() => {
   ) {
     return DISC_FILL[t];
   }
-  return '#000000';
+  return 'var(--orvain-color-content-primary)';
 });
 
 const discInk = computed(() => {
@@ -121,7 +123,7 @@ const discInk = computed(() => {
   ) {
     return DISC_INK[t];
   }
-  return '#ffffff';
+  return 'var(--orvain-color-content-on-dark)';
 });
 
 const hasSwap = computed(() => !!slots.swapIcon);
@@ -174,16 +176,8 @@ const rootAttrs = computed(() => {
         <path :d="ROSETTE_RIM" fill-rule="evenodd" fill="var(--orvain-color-surface-light)" />
         <path :d="ROSETTE_BODY" :fill="discFill" />
         <slot v-if="hasSwap" name="swapIcon" />
-        <path
-          v-else
-          d="M12.5 16.6 L15.125 19 L19.5 13"
-          :stroke="discInk"
-          stroke-width="0.8"
-          vector-effect="non-scaling-stroke"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          fill="none"
-        />
+        <!-- `hairline` keeps the check at 0.8 CSS px even when the badge is scaled down in an avatar's badge frame -->
+        <IconBase v-else :class="styles.hairline" :icon="iconCheck" x="10" y="10" :size="12" :color="discInk" :stroke-width="0.8" />
       </template>
 
       <!-- Disc-style: info/rating/add/buttonFunction/remove — 28px halo + 24px disc + glyph -->
@@ -191,28 +185,11 @@ const rootAttrs = computed(() => {
         <circle cx="16" cy="16" r="14" fill="var(--orvain-color-surface-light)" />
         <circle cx="16" cy="16" r="12" :fill="discFill" />
         <slot v-if="hasSwap" name="swapIcon" />
-        <template v-else-if="type === 'info'">
-          <g :stroke="discInk" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <path d="M16 15.5V18.25M16 15.5H16.25M16 15.5H15.75M16 18.25H15.75M16 18.25H16.25" />
-            <circle cx="16" cy="16" r="4.5" />
-            <path d="M16.0625 14H16M16.125 14C16.125 14.069 16.069 14.125 16 14.125C15.931 14.125 15.875 14.069 15.875 14C15.875 13.931 15.931 13.875 16 13.875C16.069 13.875 16.125 13.931 16.125 14Z" />
-          </g>
-        </template>
-        <template v-else-if="type === 'rating'">
-          <path
-            fill="none"
-            :stroke="discInk"
-            stroke-width="0.8"
-            stroke-linejoin="round"
-            d="M15.4908 11.8799C15.6376 11.3734 16.3624 11.3734 16.5092 11.8799L17.1936 14.2418C17.2607 14.4732 17.4781 14.6297 17.7211 14.6214L20.2008 14.5362C20.7326 14.5179 20.9565 15.2005 20.5154 15.4953L18.4588 16.8698C18.2573 17.0045 18.1742 17.2578 18.2573 17.484L19.1054 19.7933C19.2873 20.2885 18.7009 20.7104 18.2816 20.3861L16.326 18.8737C16.1344 18.7255 15.8656 18.7255 15.674 18.8737L13.7185 20.3861C13.2991 20.7104 12.7127 20.2885 12.8946 19.7933L13.7427 17.484C13.8258 17.2578 13.7427 17.0045 13.5412 16.8698L11.4846 15.4953C11.0435 15.2005 11.2675 14.5179 11.7992 14.5362L14.2789 14.6214C14.5218 14.6297 14.7394 14.4732 14.8064 14.2418L15.4908 11.8799Z"
-          />
-        </template>
-        <template v-else-if="type === 'add' || type === 'buttonFunction'">
-          <path d="M16 13V19M19 16H13" :stroke="discInk" stroke-width="0.8" stroke-linecap="round" fill="none" />
-        </template>
-        <template v-else-if="type === 'remove'">
-          <path d="M18.25 13.75L13.75 18.25M18.25 18.25L13.75 13.75" :stroke="discInk" stroke-width="0.8" stroke-linecap="round" fill="none" />
-        </template>
+        <!-- Library icons in the middle of the 32px frame: a 12px icon with the 1.6 stroke draws the 0.8px line of the badge set. -->
+        <IconBase v-else-if="type === 'info'" :icon="iconInfo" x="10" y="10" :size="12" :color="discInk" :stroke-width="1.6" />
+        <IconBase v-else-if="type === 'rating'" :icon="iconStarRounded" x="10" y="10" :size="12" :color="discInk" :stroke-width="1.6" />
+        <IconBase v-else-if="type === 'add' || type === 'buttonFunction'" :icon="iconPlus" x="11" y="11" :size="10" :color="discInk" :stroke-width="1.9" />
+        <IconBase v-else-if="type === 'remove'" :icon="iconCloseSmall" x="10" y="10" :size="12" :color="discInk" :stroke-width="1.6" />
       </template>
     </svg>
   </component>

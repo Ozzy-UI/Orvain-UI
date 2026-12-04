@@ -6,6 +6,7 @@ import type { IconProps } from '../../Icon/Icon.vue';
 import { iconFlatChevronDown, iconHomeRounded } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
 import { Tooltip, type TooltipProps } from '../../Tooltip';
+import base from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemBase.module.css';
 import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemV1.module.css';
 import { useAriaLabel } from '../../../internal/useAriaLabel';
 
@@ -108,11 +109,12 @@ const labelTitle = computed(() =>
 
 const rootClass = computed(() =>
   clsx(
+    base.root,
     styles.root,
-    props.fill && styles.fill,
-    props.active && styles.active,
-    props.as === 'span' && styles.static,
-    props.state === 'hover' && styles.stateHover,
+    props.fill && [base.fill, styles.fill],
+    props.active && base.active,
+    props.as === 'span' && base.static,
+    props.state === 'hover' && [base.stateHover, styles.stateHover],
   ),
 );
 
@@ -179,20 +181,20 @@ const TooltipAnchor: FunctionalComponent = (_, { slots: inner }) =>
       @mouseleave="handleMouseLeave"
       @blur="resetTooltip"
     >
-      <span v-if="icon" :class="styles.iconWrap">
+      <span v-if="icon" :class="base.iconWrap">
         <IconBase
           :icon="glyph"
           :size="20"
           :stroke-width="1.5"
-          :class="styles.icon"
+          :class="base.icon"
           aria-hidden="true"
           v-bind="iconProps ?? {}"
         />
       </span>
-      <span v-if="showLabel" ref="labelEl" :class="styles.label" :title="labelTitle">
+      <span v-if="showLabel" ref="labelEl" :class="base.label" :title="labelTitle">
         <slot>{{ label }}</slot>
       </span>
-      <span v-if="showChevron" :class="styles.chevron" aria-hidden="true">
+      <span v-if="showChevron" :class="clsx(base.chevron, styles.chevron)" aria-hidden="true">
         <!-- Website-blocks fix: the site's flat chevron (was Figma's filled arrow-down-01). --><IconBase :icon="iconFlatChevronDown" :size="20" v-bind="iconProps ?? {}" />
       </span>
     </component>

@@ -10,9 +10,9 @@
  * selected / today day on open, Escape and Cancel close it and return focus
  * to the trigger, Save commits the value.
  */
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue';
 import { clsx } from 'clsx';
-import { toISODate } from '@orvain/utils';
+import { toISODate, enDatesDatePickerInput } from '@orvain/utils';
 import IconBase from '../Icon/IconBase.vue';
 import { iconCalendar } from '@orvain/icons';
 import DatePicker from './DatePicker.vue';
@@ -20,10 +20,12 @@ import FieldEdgeButton from '../../internal/FieldEdgeButton.vue';
 import type { DatePickerProps } from './DatePicker.vue';
 import { useControllableState } from '../../internal/useControllableState';
 import { useDismiss } from '../../internal/useDismiss';
+import { useMessages } from '../../internal/useMessages';
 import { usePresence } from '../../internal/usePresence';
 import FormValue from '../../internal/FormValue.vue';
 import { useFocusOut, useFormReset } from '../../internal/formField';
 import { floatingClass, useFloating } from '../../internal/useFloating';
+import BareInput from '../BareInput/BareInput.vue';
 import styles from '@orvain/styles/components/DatePicker/DatePickerInput.module.css';
 
 export interface DatePickerInputProps {
@@ -49,16 +51,22 @@ export interface DatePickerInputProps {
   locale?: string;
   /** Format the committed date in the field. Default: locale `dd/mm/yyyy`-style digits. */
   formatValue?: (date: Date) => string;
-  /** Field placeholder when no date is committed. */
+  /** Field placeholder when no date is committed. Default `dates.datePickerInput.placeholder` ("DD/MM/YYYY"). */
   placeholder?: string;
-  /** Accessible name of the (read-only) text field. */
+  /** Accessible name of the (read-only) text field. Default `dates.datePickerInput.label` ("Date"). */
   inputAriaLabel?: string;
-  /** Accessible name of the calendar trigger button. */
+  /** Accessible name of the calendar trigger button. Default `dates.datePickerInput.chooseDate` ("Choose date"). */
   triggerAriaLabel?: string;
-  /** Accessible name of the popover dialog. */
+  /** Accessible name of the popover dialog. Default `dates.datePickerInput.chooseDate` ("Choose date"). */
   dialogAriaLabel?: string;
   /** Disable the field and trigger. */
   disabled?: boolean;
+  /** Shows the error state: the field takes the error border and the input gets `aria-invalid`. A FormField's `aria-invalid` has the same effect. */
+  invalid?: boolean;
+  /** The value shows but can't be changed: the picker doesn't open (click, keys or trigger) and the input is `aria-readonly`. */
+  readOnly?: boolean;
+  /** Rounds the field to a full pill, to match pill inputs on the same form (Input `pill`). */
+  pill?: boolean;
   /** Props forwarded to the inner `<DatePicker>` (selection is owned here). */
   pickerProps?: Omit<Partial<DatePickerProps>, 'modelValue' | 'defaultValue'>;
 }
@@ -69,13 +77,22 @@ const props = withDefaults(defineProps<DatePickerInputProps>(), {
   open: undefined,
   defaultOpen: false,
   locale: 'en-GB',
-  placeholder: 'DD/MM/YYYY',
-  inputAriaLabel: 'Date',
-  triggerAriaLabel: 'Choose date',
-  dialogAriaLabel: 'Choose date',
+  placeholder: undefined,
+  inputAriaLabel: undefined,
+  triggerAriaLabel: undefined,
+  dialogAriaLabel: undefined,
   disabled: false,
+  invalid: false,
+  readOnly: false,
+  pill: false,
   required: false,
 });
+
+const t = useMessages(enDatesDatePickerInput);
+const placeholderText = computed(() => props.placeholder ?? t('dates.datePickerInput.placeholder'));
+const inputLabelText = computed(() => props.inputAriaLabel ?? t('dates.datePickerInput.label'));
+const triggerLabelText = computed(() => props.triggerAriaLabel ?? t('dates.datePickerInput.chooseDate'));
+const dialogLabelText = computed(() => props.dialogAriaLabel ?? t('dates.datePickerInput.chooseDate'));
 
 const emit = defineEmits<{
   (e: 'update:modelValue', date: Date | null): void;
@@ -132,7 +149,24 @@ useFormReset(rootEl, () => props.form, () => {
   if (!isControlled.value) commit(props.defaultValue);
 });
 
+const attrs = useAttrs();
+const isInvalid = computed(
+  () => props.invalid || attrs['aria-invalid'] === true || attrs['aria-invalid'] === 'true',
+);
+const canOpen = computed(() => !props.disabled && !props.readOnly);
+
+function onInputKeyDown(event: KeyboardEvent) {
+  // The text field is read-only, so it is a tab stop that opens the picker:
+  // Enter, Space and ArrowDown do what a click does.
+  if (!canOpen.value) return;
+  if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+    event.preventDefault();
+    setOpen(true);
+  }
+}
+
 function setOpen(next: boolean, returnFocus = false) {
+  if (next && !canOpen.value) return;
   if (next) draft.value = valueRef.value;
   setOpenState(next);
   if (!next && returnFocus) triggerEl.value?.focus();
@@ -218,30 +252,34 @@ function handleSave() {
 <template>
   <div
     ref="rootEl"
-    :class="clsx(styles.root, disabled && styles.disabled)"
+    :class="clsx(styles.root, disabled && styles.disabled, readOnly && styles.readOnly, isInvalid && styles.invalid, pill && styles.pill)"
     :data-state="isOpen ? 'open' : 'closed'"
     v-on="focusOut"
   >
     <div :class="styles.field">
-      <input
+      <BareInput
+        :size="60"
         type="text"
         readonly
-        :class="styles.input"
-        :value="displayValue"
-        :placeholder="placeholder"
-        :aria-label="inputAriaLabel"
+        :model-value="displayValue"
+        :placeholder="placeholderText"
+        :aria-label="inputLabelText"
         :aria-required="required || undefined"
+        :aria-invalid="isInvalid || undefined"
+        :aria-readonly="readOnly || undefined"
         :disabled="disabled"
-        @click="!disabled && setOpen(true)"
+        @click="setOpen(true)"
+        @keydown="onInputKeyDown"
       />
       <FieldEdgeButton
         ref="triggerEl"
         variant="inline"
         :class="styles.trigger"
-        :aria-label="triggerAriaLabel"
+        :aria-label="triggerLabelText"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? dialogId : undefined"
+        :aria-disabled="readOnly && !disabled ? true : undefined"
         :disabled="disabled"
         @click="setOpen(!isOpen, isOpen)"
       >
@@ -269,7 +307,7 @@ function handleSave() {
       ref="dialogEl"
       role="dialog"
       aria-modal="true"
-      :aria-label="dialogAriaLabel"
+      :aria-label="dialogLabelText"
       :class="[floatingClass, styles.popover]"
     >
       <DatePicker

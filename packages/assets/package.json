@@ -1,7 +1,7 @@
 {
   "name": "@orvain/assets",
-  "version": "0.1.3",
-  "description": "Orvain Design System — multi-colour artwork (brand logos, country flags, emoji, file-type badges, empty-state illustrations), one module per asset",
+  "version": "1.0.0",
+  "description": "Orvain UI: the React and Vue design system your AI coding tools can read. Logos, flags, emoji and illustrations as SVG.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -48,16 +48,15 @@
     "url": "git+https://github.com/Ozzy-UI/Orvain-UI.git",
     "directory": "packages/assets"
   },
-  "homepage": "https://github.com/Ozzy-UI/Orvain-UI/tree/main/packages/assets#readme",
-  "bugs": {
-    "url": "https://github.com/Ozzy-UI/Orvain-UI/issues"
-  },
+  "bugs": "https://github.com/Ozzy-UI/Orvain-UI/issues",
+  "homepage": "https://orvain.dev",
   "keywords": [
     "design-system",
     "logos",
     "flags",
     "emoji",
     "illustrations",
-    "svg"
+    "svg",
+    "orvain"
   ]
 }

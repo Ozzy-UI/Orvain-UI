@@ -48,6 +48,11 @@ HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasEl
 
 if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = function scrollIntoView() {};
 if (!Element.prototype.scrollTo) Element.prototype.scrollTo = function scrollTo() {};
+// No layout in jsdom: everything that isn't under [hidden] counts as rendered.
+if (!Element.prototype.checkVisibility)
+  Element.prototype.checkVisibility = function checkVisibility(this: Element) {
+    return !this.closest('[hidden]');
+  };
 if (!Element.prototype.hasPointerCapture) Element.prototype.hasPointerCapture = () => false;
 if (!Element.prototype.setPointerCapture) Element.prototype.setPointerCapture = function setPointerCapture() {};
 if (!Element.prototype.releasePointerCapture)

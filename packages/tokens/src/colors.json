@@ -212,7 +212,7 @@
                 "type": "color"
             },
             "muted": {
-                "value": "#f1f3f5",
+                "value": "{color.primitive.zinc.75}",
                 "type": "color"
             },
             "default": {
@@ -221,12 +221,12 @@
                 "description": "Figma Neutrals/Surface/Default — read-only fields"
             },
             "disabled": {
-                "value": "#f2f2f2",
+                "value": "{color.primitive.zinc.100}",
                 "type": "color",
                 "description": "Figma Neutrals/Surface/Disabled"
             },
             "subtle": {
-                "value": "#f2f2f2",
+                "value": "{color.primitive.zinc.100}",
                 "type": "color",
                 "description": "Figma Neutrals/Surface/Subtle"
             },
@@ -239,21 +239,26 @@
                 "value": "#cbcbcb",
                 "type": "color",
                 "description": "Figma Neutrals/Surface/Soft — neutral filled control, disabled-checked / pressed-subtle states."
+            },
+            "page": {
+                "value": "{color.primitive.zinc.50}",
+                "type": "color",
+                "description": "Page behind cards (#f6f6f7 light, #0b0b0c dark), as in the block designs. Cards stay surface.light."
             }
         },
         "border": {
             "default": {
-                "value": "#e1e1e1",
+                "value": "{color.primitive.zinc.200}",
                 "type": "color",
                 "description": "Figma Neutrals/Border/Default"
             },
             "soft": {
-                "value": "#cbcbcb",
+                "value": "{color.primitive.zinc.250}",
                 "type": "color",
                 "description": "Figma Neutrals/Border/Soft"
             },
             "subtle": {
-                "value": "#f2f2f2",
+                "value": "{color.primitive.zinc.125}",
                 "type": "color",
                 "description": "Figma Neutrals/Border/Subtle"
             },
@@ -263,7 +268,7 @@
                 "description": "Figma Neutrals/Border/Strong"
             },
             "disabled": {
-                "value": "#f2f2f2",
+                "value": "{color.primitive.zinc.125}",
                 "type": "color",
                 "description": "Figma Neutrals/Border/Disabled"
             },
@@ -271,6 +276,11 @@
                 "value": "rgba(7, 7, 7, 0.2)",
                 "type": "color",
                 "description": "Figma Neutrals/Border/Focused"
+            },
+            "control": {
+                "value": "{color.primitive.zinc.450}",
+                "type": "color",
+                "description": "Boundary of a control whose stroke is its only edge (empty field, checkbox, radio, switch off): 3.26:1 on white, 3:1 or more in both themes. Every other stroke is a hairline."
             }
         },
         "overlay": {
@@ -331,7 +341,7 @@
                 "type": "color"
             },
             "secondary": {
-                "value": "#6d6d6d",
+                "value": "{color.primitive.zinc.700}",
                 "type": "color",
                 "description": "Figma Neutrals/Content/Secondary"
             },
@@ -341,7 +351,7 @@
                 "description": "Placeholder, counter. Darkened from Figma Neutrals/Content/Muted (#8f8f8f, 3.23:1 on white) to meet WCAG AA 4.5:1. Now 4.74:1 on neutral-0, 4.26:1 on neutral-100 — avoid on surfaces darker than neutral-100."
             },
             "disabled": {
-                "value": "#cbcbcb",
+                "value": "{color.primitive.zinc.300}",
                 "type": "color"
             },
             "mutedOnFill": {
@@ -353,6 +363,11 @@
                 "value": "#686868",
                 "type": "color",
                 "description": "Secondary text on the darker grey fills and chips (#e8e8e8 to #ededed, purple tint #eae7ed). Neutrals/Content/Secondary #6d6d6d darkened to 4.55:1 on #e8e8e8. Dark: content.secondary."
+            },
+            "mutedOnStrongFill": {
+                "value": "{color.content.secondaryOnFill}",
+                "type": "color",
+                "description": "Muted text on the darker grey fills (#e8e8e8 to #eeeeee: selected rows, pressed chips, tray headers). content.mutedOnFill #6d6d6d is 4.34:1 on #ebebeb, so light uses content.secondaryOnFill (#686868, 4.67:1). Dark: content.muted."
             },
             "outsideMonth": {
                 "value": "#949494",
@@ -391,12 +406,12 @@
                     "description": "Solid success fill behind white text (Banner, Inline Alert, Value Tip). Figma #229a14 darkened so white passes: 4.76:1 (was 3.68:1)."
                 },
                 "subtle": {
-                    "value": "#cbfac2",
+                    "value": "#ebf4ef",
                     "type": "color",
                     "description": "Figma Success/Surface/Subtle"
                 },
                 "clear": {
-                    "value": "#f4fef2",
+                    "value": "#f5faf7",
                     "type": "color",
                     "description": "Figma Success/Surface/Clear"
                 }
@@ -411,6 +426,11 @@
                     "value": "#229a14",
                     "type": "color",
                     "description": "Success focus rings. Darkened from Figma Success/Border/Focused (#acf79e, 1.27:1 on white) to primitive green-800 to meet WCAG 2.2 SC 1.4.11 non-text contrast: 3.68:1 on neutral-0, 3.56:1 on Success/Surface/Clear, 3.37:1 on the success hover tint #E2FCDC, 3.16:1 on Success/Surface/Subtle. Decorative Figma strokes (Badge, PremiumBanner) keep #acf79e as literals."
+                },
+                "line": {
+                    "value": "#cee5d8",
+                    "type": "color",
+                    "description": "Hairline around a success tint: #1f8a4c at 22% on white."
                 }
             },
             "content": {
@@ -420,7 +440,7 @@
                     "description": "Darkened from Figma Success/Content/Default (#229a14, 3.68:1 on white) to meet WCAG AA 4.5:1. Now 4.76:1 on neutral-0, 4.60:1 on Success/Surface/Clear."
                 },
                 "onTint": {
-                    "value": "#1c7d10",
+                    "value": "#177a41",
                     "type": "color",
                     "description": "Success text on success tints (Badge Tint, button hover/pressed tints, stat pills). Figma #229a14 darkened to 4.5:1 on Success/Surface/Subtle: 4.51:1 on #cbfac2, 4.81:1 on #e2fcdc, 5.26:1 on white."
                 },
@@ -443,12 +463,12 @@
                     "description": "Figma Warning/Surface/Base. Behind a label, pair it with content.onLight (white is 2.27:1)."
                 },
                 "subtle": {
-                    "value": "#ffe2c4",
+                    "value": "#fcf2db",
                     "type": "color",
                     "description": "Figma Warning/Surface/Subtle"
                 },
                 "clear": {
-                    "value": "#fffaf5",
+                    "value": "#fefbf4",
                     "type": "color",
                     "description": "Figma Warning/Surface/Clear"
                 }
@@ -463,6 +483,11 @@
                     "value": "#be6a00",
                     "type": "color",
                     "description": "Warning focus rings. Darkened from Figma Warning/Border/Focused (#ffd19f, 1.41:1 on white) to primitive orange-800 to meet WCAG 2.2 SC 1.4.11 non-text contrast: 4.00:1 on neutral-0, 3.86:1 on Warning/Surface/Clear, 3.55:1 on the warning hover tint #FFEFDF, 3.22:1 on Warning/Surface/Subtle. Decorative Figma strokes (Badge, PremiumBanner) keep #ffd19f as literals."
+                },
+                "line": {
+                    "value": "#f5d894",
+                    "type": "color",
+                    "description": "Hairline around a warning tint: #e8a200 at 42% on white."
                 }
             },
             "content": {
@@ -472,7 +497,7 @@
                     "description": "Darkened from Figma Warning/Content/Default (#be6a00, 4.00:1 on white) to meet WCAG AA 4.5:1. Now 4.72:1 on neutral-0, 4.55:1 on Warning/Surface/Clear."
                 },
                 "onTint": {
-                    "value": "#9b5700",
+                    "value": "#8c5b00",
                     "type": "color",
                     "description": "Warning text on warning tints (Badge Tint, button hover/pressed tints, stat pills). Figma #be6a00 darkened to 4.5:1 on Warning/Surface/Subtle: 4.51:1 on #ffe2c4, 4.97:1 on #ffefdf, 5.59:1 on white."
                 },
@@ -500,12 +525,12 @@
                     "description": "Solid error fill behind white text (Badge Fill, primary buttons, Banner, Inline Alert, today tile). Figma #ec0d33 darkened so white passes: 4.89:1 (was 4.49:1)."
                 },
                 "subtle": {
-                    "value": "#fac6d0",
+                    "value": "#fbefee",
                     "type": "color",
                     "description": "Figma Error/Surface/Subtle"
                 },
                 "clear": {
-                    "value": "#fef4f6",
+                    "value": "#fdf7f7",
                     "type": "color",
                     "description": "Figma Error/Surface/Clear"
                 }
@@ -520,6 +545,11 @@
                     "value": "#ec0d33",
                     "type": "color",
                     "description": "Error focus rings. Darkened from Figma Error/Border/Focused (#f8a3b3, 1.93:1 on white) to primitive red-700 to meet WCAG 2.2 SC 1.4.11 non-text contrast: 4.49:1 on neutral-0, 4.17:1 on Error/Surface/Clear, 3.60:1 on the error hover tint #FCDFE5, 3.01:1 on Error/Surface/Subtle. Decorative Figma strokes (Badge, PremiumBanner) keep #f8a3b3 as literals."
+                },
+                "line": {
+                    "value": "#f3d3d1",
+                    "type": "color",
+                    "description": "Hairline around an error tint: #c8372d at 22% on white."
                 }
             },
             "content": {
@@ -529,10 +559,17 @@
                     "description": "Darkened from Figma Error/Content/Default (#ec0d33, 4.49:1 on white) to meet WCAG AA 4.5:1 on white and on Error/Surface/Clear: 4.89:1 on neutral-0, 4.76:1 on #fcfcfc, 4.53:1 on #fef4f6."
                 },
                 "onTint": {
-                    "value": "#b80a28",
+                    "value": "#c0352b",
                     "type": "color",
                     "description": "Error text on error tints (Badge Tint, button hover/pressed tints, stat pills). Figma #ec0d33 darkened to 4.5:1 on Error/Surface/Subtle: 4.52:1 on #fac6d0, 5.41:1 on #fcdfe5, 6.26:1 on #fef4f6, 6.75:1 on white."
                 }
+            }
+        },
+        "ai": {
+            "accent": {
+                "value": "#e4572e",
+                "type": "color",
+                "description": "The one warm accent of the assistant blocks: the AI mark while it works, the welcome orb and the Improve pill. A UI mark, never body text (3.6:1 on white). Dark: #ff8a5c."
             }
         },
         "interaction": {

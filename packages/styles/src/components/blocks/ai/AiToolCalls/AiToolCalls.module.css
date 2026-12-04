@@ -1,0 +1,69 @@
+/* AiToolCalls (code only) — an agent's tool calls worked in the open, in the
+   web search chat shape: one light card (radius 20, a hairline, no ink
+   header), your ask on the right, the header beside the Rising star with a
+   stack of app tiles that fill as calls finish, the calls as AiToolCall rows
+   on one rail, then the answer and AiMessageActions. */
+
+.root {
+  --tcs-ease: var(--orvain-motion-easing-standard);
+  --tcs-hair: var(--orvain-color-border-muted);
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 600px;
+  box-sizing: border-box;
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tcs-hair), var(--orvain-shadow-hairline);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+/* the question is a ChatMessage (own, ask); the block only keeps it off the start edge */
+.ask { padding-inline-start: 15%; }
+
+.message { padding-top: calc(var(--orvain-global-spacing-4) * 1px); }
+.head { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-height: 28px; }
+.head > :first-child { flex-shrink: 0; }
+.thinking { flex: 1; min-width: 0; padding-top: calc(var(--orvain-global-spacing-1) * 1px); padding-inline-start: calc(var(--orvain-global-spacing-1) * 1px); }
+.toggle[data-size] { --btn-height: 28px; --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2) * 1px); --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-text: var(--orvain-color-content-muted); margin-inline-start: calc(var(--orvain-global-spacing-0-5) * -1px); }
+.summary { color: var(--orvain-color-content-muted); }
+.head[data-tone='needs'] .summary { color: var(--orvain-color-warning-content-on-tint); }
+.head[data-tone='bad'] .summary { color: var(--orvain-color-error-content-on-tint); }
+.chevron { display: inline-grid; place-items: center; transition: transform var(--orvain-motion-duration-base) var(--tcs-ease); }
+.toggle[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+
+.stack { display: inline-flex; align-items: center; padding-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.slot { position: relative; display: inline-block; inline-size: 18px; block-size: 18px; margin-inline-start: calc(var(--orvain-global-spacing-1) * -1px); border-radius: calc(var(--orvain-border-radius-tag) * 1px); background: var(--orvain-color-surface-chip); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-default); transition: margin var(--orvain-motion-duration-base) var(--tcs-ease); }
+.slot:first-child { margin-inline-start: 0; }
+.slot > * { position: absolute; inset: 0; opacity: 0; transform: scale(0.92); transition: opacity var(--orvain-motion-duration-slow) var(--tcs-ease), transform var(--orvain-motion-duration-slow) var(--tcs-ease); }
+.slot[data-on] > * { opacity: 1; transform: none; }
+
+/* the calls open in the shared Fold (fade) */
+.list { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); margin: 0; padding: calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-8) * 1px); list-style: none; }
+
+.answer { padding: calc(var(--orvain-global-spacing-3) * 1px) 0 0 calc(var(--orvain-global-spacing-8) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-relaxed); color: var(--orvain-color-content-primary); }
+.answer p { margin: 0 0 calc(var(--orvain-global-spacing-1) * 1px); }
+.word { animation: tcs-word var(--orvain-motion-duration-slower) var(--tcs-ease) both; }
+@keyframes tcs-word { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: none; } }
+
+.foot { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0 calc(var(--orvain-global-spacing-8) * 1px); animation: tcs-enter var(--orvain-motion-duration-slow) var(--tcs-ease) both; }
+.count { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-inline-start: auto; color: var(--orvain-color-content-muted); white-space: nowrap; }
+.feedback { margin: calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-8) * 1px); }
+@keyframes tcs-enter { from { opacity: 0; transform: translateY(3px); } }
+
+@container (max-width: 440px) {
+  .ask { padding-inline-start: 8%; }
+  .list, .answer, .feedback { padding-inline-start: 0; margin-inline-start: 0; }
+  .foot { margin-inline-start: calc(var(--orvain-global-spacing-1) * -1px); }
+}
+/* was 480px, a breakpoint docs/responsive.md does not allow */
+@media (max-width: 767px) /* breakpoint.mobile.max */ { .root { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); } }
+@container (max-width: 767px) /* breakpoint.mobile.max */ { .root { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .word, .foot { animation: none; }
+  .slot, .slot > *, .chevron { transition: none; }
+}

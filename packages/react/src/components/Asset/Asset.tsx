@@ -62,7 +62,7 @@ export const AssetBase = forwardRef<SVGSVGElement, AssetProps & { placeholder?: 
 AssetBase.displayName = 'AssetBase';
 
 /**
- * Draws one multi-colour asset (logo, flag, emoji, file-type badge) from its
+ * Draws one multi-colour asset (logo, flag, emoji) from its
  * definition. Ids inside the artwork are made unique per instance, so the same
  * gradient logo can appear several times on a page.
  */

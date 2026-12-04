@@ -33,6 +33,8 @@
   --sld-track-bg:    var(--orvain-color-surface-subtle);                /* slider.track.bg */
   --sld-track-fill:  var(--orvain-color-brand-surface-base);                /* slider.track.fill */
   --sld-thumb-bg:    var(--orvain-slider-thumb-fill-bg);                /* slider.thumb.bg */
+  /* Thumb rim: only at the lowest value, where the white thumb would vanish on the pale rail. */
+  --sld-thumb-ring: var(--sld-thumb-bg);
   --sld-thumb-dot:   var(--orvain-color-surface-subtle);                /* slider.thumb.dotAtMin */
   /* Figma "toggle/switch" shadow (0 2 4 .03 + 0 6 10 .06), expressed as
      drop-shadows (blur halved) so it follows the 16px visible thumb
@@ -40,19 +42,23 @@
   --sld-thumb-shadow:
     drop-shadow(0 2px 2px var(--orvain-color-elevation-drop-navy3))
     drop-shadow(0 6px 5px var(--orvain-color-elevation-drop-navy6));
-  --sld-focus-ring:  0 0 0 2px var(--orvain-color-focus-ring);      /* system focus colour, 4px gap */
+  --sld-focus-ring:  var(--orvain-shadow-focus);      /* system focus colour, 4px gap */
 
   display: flex;
   flex-direction: column;
-  gap: 4px;                                  /* slider.geometry.headerGap */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                                  /* slider.geometry.headerGap */
   width: 100%;
   box-sizing: border-box;
-  font-family: 'Satoshi', system-ui, sans-serif;
+  font-family: var(--orvain-typography-font-family-primary);
 }
 
 /* When value > min, the inner dot turns brand (Figma 25/50/75/100%). */
 .root[data-progress='positive'] {
   --sld-thumb-dot: var(--orvain-color-brand-surface-base);                  /* slider.thumb.dotActive */
+}
+/* At the lowest value the white thumb sits on the pale rail: give it the rim the disabled thumb has. */
+.root[data-progress='zero'] {
+  --sld-thumb-ring: var(--orvain-color-surface-soft);
 }
 
 /* ── Label row (Figma "Text" frame 320×18). ─────────────────────── */
@@ -62,45 +68,37 @@
   align-items: baseline;
   width: 100%;
   min-height: 18px;                          /* 12px × line-height 1.5 */
-  font-size: 12px;                           /* Figma TypeScale/Label-sm */
-  line-height: 1.5;                          /* Figma leading[1.5] */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                           /* Figma TypeScale/Label-sm */
+  line-height: var(--orvain-typography-line-height-normal);                          /* Figma leading[1.5] */
   letter-spacing: 0;                         /* Figma tracking[0] */
 }
 
 .label {
   position: relative;
   top: 1px;                                  /* Satoshi ink sits ~1px above Figma */
-  font-weight: 500;                          /* Label-sm-Medium */
+  font-weight: var(--orvain-typography-font-weight-medium);                          /* Label-sm-Medium */
   color: var(--orvain-color-content-primary);                            /* slider.color.label */
   cursor: pointer;
 }
 
 .optional {
-  margin-left: 2px;                          /* slider.geometry.labelGap */
-  font-weight: 400;                          /* Label-sm-Regular */
+  margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px);                          /* slider.geometry.labelGap */
+  font-weight: var(--orvain-typography-font-weight-regular);                          /* Label-sm-Regular */
   color: var(--orvain-color-content-subtle);                            /* slider.color.optional */
 }
 
 .value {
   position: relative;
   top: 1px;
-  margin-left: auto;                         /* right-aligned in Figma "500" */
-  font-weight: 500;                          /* Label-sm-Medium */
+  margin-inline-start: auto;                         /* right-aligned in Figma "500" */
+  font-weight: var(--orvain-typography-font-weight-medium);                          /* Label-sm-Medium */
   color: var(--orvain-color-content-secondary);                            /* slider.color.value */
 }
 
 /* Real space between "Label" and "(Optional)" for the accessible name
    ("Label (Optional)"); the visible gap stays the Figma 2px margin. */
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
 /* ── Track row — 16px tall (matches thumb diameter). ────────────── */
@@ -116,7 +114,7 @@
   position: absolute;
   top: 5px;                                  /* (16 − 6) / 2 */
   height: 6px;                               /* slider.geometry.trackHeight */
-  border-radius: 999px;                      /* slider.geometry.trackRadius */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                      /* slider.geometry.trackRadius */
   pointer-events: none;
 }
 
@@ -187,15 +185,17 @@
   width: 24px;
   height: 24px;
   margin-top: 0;
-  border: 4px solid transparent;
-  border-radius: 999px;
+  border: calc(var(--orvain-border-width-lg) * 1px) solid transparent;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background:
     radial-gradient(
       circle,
       var(--sld-thumb-dot) 0,
       var(--sld-thumb-dot) 3px,                 /* slider.geometry.thumbDotSize/2 */
       var(--sld-thumb-bg)  3px,
-      var(--sld-thumb-bg)  100%
+      var(--sld-thumb-bg)  7px,
+      var(--sld-thumb-ring) 7px,
+      var(--sld-thumb-ring) 100%
     )
     padding-box;
   background-clip: padding-box;
@@ -211,15 +211,17 @@
   box-sizing: border-box;
   width: 24px;
   height: 24px;
-  border: 4px solid transparent;
-  border-radius: 999px;
+  border: calc(var(--orvain-border-width-lg) * 1px) solid transparent;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background:
     radial-gradient(
       circle,
       var(--sld-thumb-dot) 0,
       var(--sld-thumb-dot) 3px,
       var(--sld-thumb-bg)  3px,
-      var(--sld-thumb-bg)  100%
+      var(--sld-thumb-bg)  7px,
+      var(--sld-thumb-ring) 7px,
+      var(--sld-thumb-ring) 100%
     )
     padding-box;
   background-clip: padding-box;
@@ -253,19 +255,17 @@
   bottom: 23px;                              /* 16px thumb + 7px gap (Figma 8×4 tail container) */
   left: var(--sld-progress);
   transform: translateX(-50%);
-  padding: 2px 6px;
-  border: 1px solid var(--orvain-color-border-strong);
-  border-radius: 4px;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-strong);
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
   background: var(--orvain-color-surface-inverse);
   color: var(--orvain-color-content-on-solid);
-  font-size: 12px;                           /* Label-sm-Medium */
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                           /* Label-sm-Medium */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
   white-space: nowrap;
   pointer-events: none;
-  box-shadow:
-    0 12px 24px var(--orvain-color-elevation-drop-navy6),
-    0 1px 2px var(--orvain-color-elevation-drop-navy3);
+  box-shadow: var(--orvain-shadow-lift-soft);
   /* Shown only while the thumb is hovered, focused or dragged. */
   opacity: 0;
   visibility: hidden;
@@ -295,7 +295,7 @@
   left: 50%;
   width: 12.83px;                            /* Figma Tail vector */
   height: 5.38px;
-  margin-left: -6.415px;
+  margin-inline-start: calc(var(--orvain-global-spacing-1-5) * -1px);
   border: 0;
   background: var(--orvain-color-surface-inverse);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12.8284 5.37868'%3E%3Cpath d='M7.82828 4.29297C7.04726 5.07387 5.78117 5.07387 5.00015 4.29297L1.20718 0.5L11.6212 0.500001L7.82828 4.29297Z' fill='black' stroke='black'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
@@ -304,35 +304,61 @@
 
 /* ── Disabled. Figma doesn't expose a disabled variant; we mirror the
       Switch disabled token palette — flat track, faint dot, no
-      shadow, plus a 1px #CBCBCB ring so the white thumb stays visible
+      shadow, plus a 1px surface-soft ring so the white thumb stays visible
       on white. Text adopts the disabled tokens too. ──────────────── */
 
 .root.disabled .label,
-.root.disabled .optional {
+.root.disabled .optional,
+.root.readOnly .label,
+.root.readOnly .optional {
   color: var(--orvain-color-content-subtle);                            /* slider.color.labelDisabled */
   cursor: not-allowed;
 }
-.root.disabled .value {
+.root.disabled .value,
+.root.readOnly .value {
   color: var(--orvain-color-content-disabled);                            /* slider.color.valueDisabled */
 }
-.root.disabled .trackFill {
-  background: var(--sld-track-bg);           /* flat — no fill */
+.root.disabled .track,
+.root.readOnly .track {
+  background: var(--orvain-color-surface-disabled);
+}
+.root.disabled .trackFill,
+.root.readOnly .trackFill {
+  background: var(--orvain-color-surface-soft); /* the value stays readable, in grey (same look as the track sliders) */
 }
 
 .input:disabled {
   cursor: not-allowed;
 }
-.input:disabled::-webkit-slider-thumb {
+.input:disabled::-webkit-slider-thumb,
+.root.readOnly .input::-webkit-slider-thumb {
   filter: none;
   background:
     radial-gradient(circle, var(--orvain-color-surface-soft) 0 3px, var(--orvain-color-surface-light) 3px 7px, var(--orvain-color-surface-soft) 7px 8px)
     padding-box;                             /* slider.thumb.dotDisabled + ring */
   cursor: not-allowed;
 }
-.input:disabled::-moz-range-thumb {
+.input:disabled::-moz-range-thumb,
+.root.readOnly .input::-moz-range-thumb {
   filter: none;
   background:
     radial-gradient(circle, var(--orvain-color-surface-soft) 0 3px, var(--orvain-color-surface-light) 3px 7px, var(--orvain-color-surface-soft) 7px 8px)
     padding-box;
   cursor: not-allowed;
+}
+
+/* ── Read-only. Looks like disabled (above) but the input stays focusable,
+      so the cursor is the default one and hover / press leave the thumb ring alone. ── */
+.root.readOnly .label,
+.root.readOnly .optional,
+.root.readOnly .input,
+.root.readOnly .input::-webkit-slider-thumb,
+.root.readOnly .input::-moz-range-thumb {
+  cursor: default;
+}
+.root.readOnly .input:hover::-webkit-slider-thumb,
+.root.readOnly .input:active::-webkit-slider-thumb,
+.root.readOnly .input:hover::-moz-range-thumb,
+.root.readOnly .input:active::-moz-range-thumb {
+  border-color: transparent;
 }

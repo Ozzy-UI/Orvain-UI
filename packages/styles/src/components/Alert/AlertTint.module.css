@@ -1,0 +1,208 @@
+/* PremiumBanner / InlineAlert — built on Banner (card shape). Banner gives
+   the root, its live role and the trailing action row; this sheet paints the
+   alert's surface over Banner's (`.root[data-composition]` outranks Banner's
+   root, card and phone rules) and lays out the icon tile and body inside
+   Banner's title slot (`.row`). */
+.root {
+  --al-bg: var(--orvain-color-brand-surface-clear);
+  --al-accent: var(--orvain-color-brand-content-default);
+  --al-icon-border: var(--orvain-color-border-subtle);
+  --al-secondary: var(--orvain-color-content-secondary);
+}
+.root[data-composition] {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  box-sizing: border-box;
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--al-bg);
+  /* No box-shadow: Figma 4878:20555 has no effect on any variant (design review). */
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  overflow-wrap: anywhere;
+  /* Undo Banner's bar / card / phone geometry. */
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  width: auto;
+  overflow: visible;
+}
+
+/* Banner's title slot: icon tile + body, with the alert's own type (Banner's
+   title type is reset to what the alert inherited before). */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: normal;
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+  font-feature-settings: normal;
+}
+.intent-info    { --al-bg: var(--orvain-color-brand-surface-clear); --al-accent: var(--orvain-color-brand-content-default); }
+.intent-success { --al-bg: var(--orvain-color-success-surface-clear); --al-accent: var(--orvain-color-success-content-default); }
+.intent-warning { --al-bg: var(--orvain-color-warning-surface-clear); --al-accent: var(--orvain-color-warning-content-default); }
+.intent-error   { --al-bg: var(--orvain-color-error-surface-clear); --al-accent: var(--orvain-color-error-content-default); }
+.intent-update  { --al-bg: var(--orvain-color-surface-purple-clear); --al-accent: var(--orvain-color-content-purple); --al-secondary: var(--orvain-color-purple-content-secondary); }
+
+.icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: var(--orvain-color-surface-light);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--al-icon-border);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  color: var(--al-accent);
+}
+.intent-warning .icon { color: var(--orvain-color-warning-surface-base); }
+.icon svg { width: 24px; height: 24px; }
+.icon svg * { stroke-width: 1.5; } /* Figma Icons/* export: stroke-width 1.5 @24 (leading glyph only; × stays 0.8 on its 12 grid) */
+/* Content Heavy: Figma "File Upload Icons" XLS illustration, 21.195px, centred in the 38px tile. */
+.illustration { display: block; width: 21.195px; height: 21.195px; }
+
+.body  { flex: 1 1 auto; min-width: 0; padding: calc(var(--orvain-global-spacing-2) * 1px) 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); } /* Figma 8px, reduced 20% (design approval) */
+.title { display: block; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); letter-spacing: -0.21px; color: var(--orvain-color-content-primary); }
+.text  { display: block; margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-regular); line-height: var(--orvain-typography-line-height-ratio140); letter-spacing: -0.154px; color: var(--al-secondary); }
+
+.actions { display: flex; gap: calc(var(--orvain-global-spacing-2) * 1px); align-items: center; }
+
+/* Text actions: Link Buttons in the alert's accent (primary, underlined) or
+   muted (secondary) colour. Solid fills swallow the buttons' own rings:
+   controls on them take the white on-colour ring. */
+.root[data-appearance="solid"] :is(.link, .dismiss, .button) {
+  --lb-focus-ring: var(--orvain-color-focus-on-color);
+  --btn-focus-color: var(--orvain-color-focus-on-color);
+}
+.root .link {
+  --lb-text: var(--al-link);
+  --lb-text-hover: var(--al-link);
+  --lb-text-pressed: var(--al-link);
+  --lb-hover-bg: var(--al-wash-hover);
+  --al-link: var(--al-accent);
+}
+/* Content/Muted would be under 4.5:1 on the tints, so the muted action uses Content/Secondary. */
+.root .link.secondary { --al-link: var(--al-secondary); }
+.root { --al-wash-hover: var(--orvain-color-overlay-light-x2); --al-wash-pressed: var(--orvain-color-overlay-soft); }
+.root[data-appearance="solid"] { --al-wash-hover: var(--orvain-color-overlay-on-color-hover); --al-wash-pressed: var(--orvain-color-overlay-on-color-pressed); }
+
+.action { display: block; flex: none; }
+
+/* × : the shared close button at orvain.dev's 32px box with a 12px cross,
+   round on Tint / Solid Content Heavy, 12px radius on Label and Neutral. */
+.root .dismiss[data-size] {
+  --btn-only-icon-size: 32px;
+  --btn-icon-size: 12px;
+  --btn-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --btn-text: var(--orvain-color-content-primary);
+  --btn-bg-hover: var(--al-wash-hover);
+  --btn-bg-pressed: var(--al-wash-pressed);
+}
+.root[data-composition="label"] .dismiss[data-size],
+.root[data-appearance="neutral"] .dismiss[data-size] { --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); } /* Button/Radius/Radius-Box */
+.root .dismiss svg * { stroke-width: 1.2; }
+
+/* Composition = label (Figma "Label – Rounded / Label – Pill") */
+.root[data-composition="label"] { align-items: center; padding: calc(var(--orvain-global-spacing-3) * 1px); }
+.root[data-composition="label"] .body { padding: 0; }
+.root[data-composition="label"] .row { align-items: center; }
+.root[data-shape="pill"], .root[data-shape="pill"] .icon { border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+
+/* Label button: a 32px Flat Button on the Neutrals/Overlays/Soft fill with
+   Neutrals/Content/Primary text and orvain.dev's 16px label (min 72px). */
+.root .button[data-size] {
+  --btn-bg: var(--orvain-color-overlay-soft);
+  --btn-bg-hover: var(--orvain-color-overlay-medium);
+  --btn-bg-pressed: var(--orvain-color-overlay-strong);
+  --btn-border-width: 0px;
+  --btn-text: var(--orvain-color-content-primary);
+  --btn-font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  --btn-pill-padding: calc(var(--orvain-global-spacing-4) * 1px);
+  flex: none;
+  min-width: 72px;
+}
+
+/* On a solid fill the label button always darkens it: the themed overlays turn
+   white in dark mode, which would lift the fill and drop the label's contrast. */
+.root[data-appearance="solid"] .button[data-size] {
+  --btn-bg: color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 8%, transparent);
+  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 16%, transparent);
+}
+
+.root[data-appearance="neutral"] { --al-bg: var(--orvain-color-surface-light); }
+/* Solid fills carry opaque on-colour text: white, or dark ink on the bright
+   warning orange (white is 2.27:1 there), as Banner and Badge do. */
+.root[data-appearance="solid"] { --al-on: var(--orvain-color-brand-content-on-solid); color: var(--al-on); }
+.root[data-appearance="solid"].intent-warning { --al-on: var(--orvain-color-content-on-bright); }
+/* Solid icon tile border = Figma "<Intent>/Border/Focused" */
+.root[data-appearance="solid"].intent-info    { --al-bg: var(--orvain-color-brand-surface-solid); --al-icon-border: var(--orvain-color-brand-border-soft); } /* Brand/Border/Focused */
+.root[data-appearance="solid"].intent-success { --al-bg: var(--orvain-color-success-surface-solid); --al-icon-border: var(--orvain-color-success-border-soft); } /* Success/Border/Focused */
+.root[data-appearance="solid"].intent-warning { --al-bg: var(--orvain-color-warning-surface-base); --al-icon-border: var(--orvain-color-warning-border-soft); } /* Warning/Border/Focused */
+.root[data-appearance="solid"].intent-error   { --al-bg: var(--orvain-color-error-surface-solid); --al-icon-border: var(--orvain-color-error-border-soft); } /* Error/Border/Focused */
+.root[data-appearance="solid"].intent-update  { --al-bg: var(--orvain-color-surface-purple); --al-icon-border: var(--orvain-color-border-purple-soft); } /* Update Brand/Border/Focused */
+.root[data-appearance="solid"] .title { color: var(--al-on); }
+.root[data-appearance="solid"] .link { --al-link: var(--al-on); }
+.root[data-appearance="solid"] :is(.dismiss, .button)[data-size],
+.root[data-appearance="solid"] .dismiss[data-size]:hover { --btn-text: var(--al-on); color: var(--btn-text); }
+.root[data-appearance="solid"] .text { color: var(--al-on); }
+.root[data-appearance="solid"] .link.secondary { --al-link: var(--al-on); }
+
+/* ── orvain.dev look (alerts & toasts): soft drop shadow. ── */
+.root[data-composition] { box-shadow: var(--orvain-shadow-default); } /* site toast shadow */
+
+/* Content Heavy (website): the XLS file glyph stands on its own, no tile. */
+.root[data-composition="content"] .icon { width: auto; height: auto; background: none; border: 0; border-radius: 0; }
+.root[data-composition="content"] .illustration { width: auto; height: 38px; }
+.root[data-composition="content"] .icon svg { width: 100%; height: 100%; }
+
+/* Motion: a banner fades in when it appears. Dismissed with its ×, it fades
+   out, then the space it took closes up (motion.duration.exit, then
+   motion.duration.base) before the parent removes it. */
+.root[data-closing] {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    animation: ods-premium-banner-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+  }
+
+  .root[data-closing] {
+    animation: ods-premium-banner-out calc(var(--orvain-motion-duration-exit) + var(--orvain-motion-duration-base)) linear forwards;
+  }
+}
+
+@keyframes ods-premium-banner-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ods-premium-banner-out {
+  0% {
+    height: var(--ods-exit-height);
+    opacity: 1;
+    animation-timing-function: var(--orvain-motion-easing-exit);
+  }
+  42% { /* motion.duration.exit / (exit + base) */
+    height: var(--ods-exit-height);
+    opacity: 0;
+    animation-timing-function: var(--orvain-motion-easing-in-out);
+  }
+  100% {
+    height: 0;
+    min-height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    opacity: 0;
+  }
+}

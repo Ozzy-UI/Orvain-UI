@@ -1,0 +1,75 @@
+/* ============================================================
+   GettingStartedBlock (Next step): a ring that fills, and only the next
+   step open. An APG accordion of grey steps: a number or check, the title
+   (a line draws through it when done), minutes, a chevron (each step is a
+   section of the base Accordion); the open one
+   carries a sentence and its button. At 100 the ring turns to a green check.
+   ============================================================ */
+
+.root { --lists-width: 520px; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+.text { display: flex; flex-direction: column; flex: 1 1 200px; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; }
+.title { margin: 0; font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); letter-spacing: -0.25px; overflow-wrap: anywhere; }
+.left { margin: 0; overflow-wrap: anywhere; }
+
+.ring { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; --progress-ring-track: var(--orvain-color-surface-muted); --progress-ring-value: var(--orvain-color-brand-surface-solid); --progress-ring-complete: var(--orvain-color-success-surface-solid); }
+.ring svg { position: absolute; inset: 0; width: 52px; height: 52px; transform: rotate(-90deg); } /* the shared ProgressRing, green once every step is done */
+.percent { position: relative; display: inline-flex; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); font-variant-numeric: tabular-nums; transition: opacity var(--orvain-motion-duration-base); }
+.ringDone { position: absolute; inset: 0; display: grid; place-items: center; color: var(--orvain-color-success-surface-solid); opacity: 0; transform: scale(0.5); transition: opacity var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring); }
+.all .percent { opacity: 0; }
+.all .ringDone { opacity: 1; transform: none; }
+
+.steps { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin: 0; padding: 0 calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px); list-style: none; }
+.step { border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-muted); transition: background-color var(--orvain-motion-duration-base); }
+.step:not(.open):hover { background: var(--orvain-color-surface-muted-strong); }
+/* Every step is an AccordionSection of the base Accordion (heading, header button, chevron and
+   the folding answer are drawn there); the step hands it its metrics through the section's hooks. */
+.step {
+  --accordion-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --accordion-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
+  --accordion-pad-inline: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --accordion-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --accordion-focus-ring: var(--orvain-shadow-focus-inside);
+  --accordion-title-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --accordion-title-tracking: -0.2px;
+  --accordion-mark-ink: var(--orvain-color-content-faint);
+  --accordion-mark-ink-hover: var(--orvain-color-content-faint);
+  --accordion-turn: var(--orvain-motion-duration-slow);
+}
+.num {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-secondary);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--lists-line2);
+  transition: background-color var(--orvain-motion-duration-slow), color var(--orvain-motion-duration-slow), box-shadow var(--orvain-motion-duration-slow);
+}
+.done .num { background: var(--orvain-color-brand-surface-solid); color: var(--orvain-color-brand-content-on-solid); box-shadow: none; }
+.strike {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0 1.5px;
+  transition: background-size var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-slow);
+}
+.done .strike { background-size: 100% 1.5px; color: var(--orvain-color-content-muted); }
+.minutes { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-regular); letter-spacing: normal; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--orvain-color-content-muted-on-fill); }
+.bodyIn { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-12) * 1px); }
+.bodyIn p { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--orvain-color-content-secondary); }
+.actions { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+@container (max-width: 440px) {
+  .head { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+  .bodyIn { padding-left: calc(var(--orvain-global-spacing-3-5) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strike, .num, .step, .percent, .ringDone { transition: none; }
+}

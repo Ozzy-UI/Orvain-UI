@@ -11,22 +11,29 @@ import {
 import { clsx } from 'clsx';
 import type { IconProps } from '../Icon';
 import { IconBase } from '../Icon/IconBase';
-import { iconUploadArc } from '@orvain/icons';
+import { iconPlus, iconUploadCloud } from '@orvain/icons';
 import styles from '@orvain/styles/components/FileDropZone/FileDropZone.module.css';
 
 /* `HTMLLabelElement` is not in the shared ESLint browser globals. */
 type LabelElement = ElementRef<'label'>;
 
 /**
- * Figma "Style" axis on Upload Action Items [1.0] / Type=Single Container
- * (parent frame 5436:46815) — same look as `UploadDropzoneButtons`.
+ * Shape of the zone (code only). `stack`: icon over the text (the Figma zone).
+ * `row`: a compact zone, icon beside the text. `tile`: one dashed line the size
+ * of a File Tile ("Add files"). `slot`: a dashed square with a plus ("Add photo").
  */
-export type FileDropZoneStyle = 'flat' | 'fancy';
+export type FileDropZoneLayout = 'stack' | 'row' | 'tile' | 'slot';
 
 export interface FileDropZoneProps
   extends Omit<LabelHTMLAttributes<LabelElement>, 'children' | 'onChange'> {
-  /** Figma "Style" axis. */
-  styleVariant?: FileDropZoneStyle;
+  /** Shape of the zone. One look (soft): grey fill and a round icon plate; `tile` and `slot` are quiet dashed outlines. */
+  layout?: FileDropZoneLayout;
+  /** `slot` only: marks the next slot to fill (grey fill, stronger edge). */
+  next?: boolean;
+  /** Holds the drag-over look, for a zone inside a wider box that takes the drop. */
+  dragOver?: boolean;
+  /** `false`: the zone only opens the picker and leaves dropped files to the box around it. */
+  dropTarget?: boolean;
   /** Override the label. Defaults to `Click to <accent>upload</accent> from device`. */
   label?: ReactNode;
   /** Secondary caption, announced as the input's description. */
@@ -42,7 +49,7 @@ export interface FileDropZoneProps
   /** `id` for the native `<input type="file">`, so an external `<label for>` can name it. */
   inputId?: string;
   /** Extra ids (hint, footer) appended to the input's `aria-describedby`. */
-  describedBy?: string;
+  describedBy?: string | undefined;
   /** Marks the input `aria-invalid`. */
   invalid?: boolean;
   /** Form field name for the native `<input type="file">`. */
@@ -53,9 +60,11 @@ export interface FileDropZoneProps
   iconProps?: Partial<IconProps>;
 }
 
-const STYLE_CLASS: Record<FileDropZoneStyle, string | undefined> = {
-  flat:  undefined,
-  fancy: styles.styleFancy,
+const LAYOUT_CLASS: Record<FileDropZoneLayout, string | undefined> = {
+  stack: undefined,
+  row:   styles.layoutRow,
+  tile:  styles.layoutTile,
+  slot:  styles.layoutSlot,
 };
 
 /**
@@ -67,7 +76,10 @@ const STYLE_CLASS: Record<FileDropZoneStyle, string | undefined> = {
 export const FileDropZone = forwardRef<LabelElement, FileDropZoneProps>(
   (
     {
-      styleVariant = 'flat',
+      layout = 'stack',
+      next = false,
+      dragOver: dragOverProp,
+      dropTarget = true,
       label,
       caption,
       icon,
@@ -102,14 +114,14 @@ export const FileDropZone = forwardRef<LabelElement, FileDropZoneProps>(
 
     const handleDragEnter = (e: DragEvent<LabelElement>) => {
       onDragEnter?.(e);
-      if (disabled) return;
+      if (disabled || !dropTarget) return;
       e.preventDefault();
       setDragOver(true);
     };
 
     const handleDragOver = (e: DragEvent<LabelElement>) => {
       onDragOver?.(e);
-      if (disabled) return;
+      if (disabled || !dropTarget) return;
       /* preventDefault marks the zone as a valid drop target. */
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
@@ -126,7 +138,7 @@ export const FileDropZone = forwardRef<LabelElement, FileDropZoneProps>(
     const handleDrop = (e: DragEvent<LabelElement>) => {
       onDrop?.(e);
       setDragOver(false);
-      if (disabled) return;
+      if (disabled || !dropTarget) return;
       e.preventDefault();
       const dropped = Array.from(e.dataTransfer.files);
       const files = multiple ? dropped : dropped.slice(0, 1);
@@ -136,9 +148,10 @@ export const FileDropZone = forwardRef<LabelElement, FileDropZoneProps>(
     return (
       <label
         ref={ref}
-        className={clsx(styles.root, STYLE_CLASS[styleVariant], className)}
-        data-style={styleVariant}
-        data-dragover={dragOver || undefined}
+        className={clsx(styles.root, styles.styleSoft, LAYOUT_CLASS[layout], className)}
+        data-next={(layout === 'slot' && next) || undefined}
+        data-layout={layout}
+        data-dragover={(dragOverProp ?? dragOver) || undefined}
         data-disabled={disabled || undefined}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
@@ -160,7 +173,12 @@ export const FileDropZone = forwardRef<LabelElement, FileDropZoneProps>(
         />
 
         <span className={styles.iconSlot} aria-hidden="true">
-          {icon ?? <IconBase icon={iconUploadArc} size={28} strokeWidth={0.8} {...iconProps} />}
+          {icon ??
+            (layout === 'tile' || layout === 'slot' ? (
+              <IconBase icon={iconPlus} size={18} {...iconProps} />
+            ) : (
+              <IconBase icon={iconUploadCloud} size={layout === 'row' ? 20 : 22} {...iconProps} />
+            ))}
         </span>
 
         <span className={styles.text}>

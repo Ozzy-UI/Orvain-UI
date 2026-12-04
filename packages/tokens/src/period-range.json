@@ -159,7 +159,7 @@
                 "description": "Figma Neutrals/Border/Disabled — Disabled Border=Yes stroke (flat token)."
             },
             "focusRing": {
-                "value": "{color.brand.border.focused}",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Figma Brand/Secondary/Focused — focus-visible outer ring (additive over default look)."
             }

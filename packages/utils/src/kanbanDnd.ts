@@ -28,6 +28,10 @@
  *   li     [data-kanban-drop="before|after"]
  */
 
+import { createTranslator } from './i18n';
+import { enDataKanban } from './i18n/en/data';
+import type { OrvainTranslate } from './i18n/types';
+
 export interface KanbanCardMove {
   cardId: string;
   fromColumn: string;
@@ -60,22 +64,38 @@ export interface KanbanDndAnnouncements {
   cancelled: (p: KanbanDndPosition) => string;
 }
 
-export const defaultKanbanAnnouncements: KanbanDndAnnouncements = {
-  pickedUp: (p) =>
-    `Picked up ${p.card}. ${p.column}, position ${p.position} of ${p.total}. ` +
-    'Use the arrow keys to move, Space to drop, Escape to cancel.',
-  moved: (p) => `${p.card}: ${p.column}, position ${p.position} of ${p.total}.`,
-  dropped: (p) =>
-    p.column === p.fromColumn && p.position === p.fromPosition
-      ? `${p.card} dropped back at ${p.column}, position ${p.position} of ${p.total}.`
-      : `${p.card} dropped in ${p.column}, position ${p.position} of ${p.total}.`,
-  cancelled: (p) =>
-    `Move cancelled. ${p.card} returned to ${p.fromColumn}, position ${p.fromPosition} of ${p.fromTotal}.`,
-};
+/** The live-region messages in the language of `t` (the board builds its defaults from these). */
+export function kanbanAnnouncements(t: OrvainTranslate): KanbanDndAnnouncements {
+  return {
+    pickedUp: (p) =>
+      t('data.kanban.pickedUp', { card: p.card, column: p.column, position: p.position, total: p.total }),
+    moved: (p) => t('data.kanban.moved', { card: p.card, column: p.column, position: p.position, total: p.total }),
+    dropped: (p) =>
+      t(p.column === p.fromColumn && p.position === p.fromPosition ? 'data.kanban.droppedBack' : 'data.kanban.dropped', {
+        card: p.card,
+        column: p.column,
+        position: p.position,
+        total: p.total,
+      }),
+    cancelled: (p) =>
+      t('data.kanban.cancelled', {
+        card: p.card,
+        fromColumn: p.fromColumn,
+        fromPosition: p.fromPosition,
+        fromTotal: p.fromTotal,
+      }),
+  };
+}
 
-export const defaultKanbanInstructions =
-  'Use the arrow keys to move between cards. Press Space to pick up the card; while it is picked up, ' +
-  'use the arrow keys to move it, Space to drop it and Escape to cancel.';
+/** The keyboard instructions read with each card, in the language of `t`. */
+export function kanbanInstructions(t: OrvainTranslate): string {
+  return t('data.kanban.instructions');
+}
+
+/** English messages; the board uses `kanbanAnnouncements(t)` for the language in force. */
+export const defaultKanbanAnnouncements: KanbanDndAnnouncements = /* @__PURE__ */ kanbanAnnouncements(createTranslator(undefined, enDataKanban));
+
+export const defaultKanbanInstructions = /* @__PURE__ */ kanbanInstructions(createTranslator(undefined, enDataKanban));
 
 export interface KanbanDndOptions {
   onMove: (move: KanbanCardMove) => void;

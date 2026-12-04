@@ -1,0 +1,162 @@
+/* AlertShell: what the AlertBlocks and ToastBlocks sheets share. Both draw their blocks inside
+   the same mock app: the .mock shell with its status and colour variables, the .bar above it,
+   the .screen with its .appbar (brand square, crumbs, avatar), and the .host wrapper. Their parts
+   import this sheet next to their own and put both classes on those elements; each sheet keeps
+   what differs (the shell's max width, the rest of the screen's layout, the toasts' [tabindex]
+   focus ring). No rule here sets a property a rule of theirs sets on the same element at the
+   same specificity, so the result does not depend on which sheet loads first. (.sr and
+   .spin circle stay in each sheet for that reason: .al > * and .tring circle tie with them.) */
+
+/* ── mock shell ─────────────────────────────────────────────── */
+.mock {
+  --ab-font: var(--orvain-typography-font-family-primary);
+  --ab-ease: var(--orvain-motion-easing-standard);
+  --ab-spring: var(--orvain-motion-easing-spring);
+  --ab-surface: var(--orvain-color-surface-default);
+  --ab-surface-subtle: var(--orvain-color-surface-muted);
+  --ab-border: var(--orvain-color-overlay-light);
+  --ab-app: var(--orvain-color-surface-muted);
+  --ab-app-line: var(--orvain-color-overlay-light);
+  --ab-card: var(--orvain-color-surface-default);
+  --ab-hi: inset 0 1px 0
+    var(--orvain-color-overlay-white-soft);
+  --ab-card-line: var(--orvain-color-overlay-white-soft);
+  --ab-rest:
+    var(--orvain-shadow-lift);
+  --ab-lift: var(--orvain-shadow-lift-raised);
+  --ab-t-ink: var(--orvain-color-content-primary);
+  --ab-t-ink2: var(--orvain-color-content-secondary);
+  --ab-t-muted: var(--orvain-color-content-muted-on-fill);
+  --ab-t-faint: var(--orvain-color-content-subtle);
+  --ab-wash: var(--orvain-color-overlay-light-x2);
+  --ab-wash-2: var(--orvain-color-overlay-soft);
+  --ab-wash-3: var(--orvain-color-overlay-soft);
+  --ab-chip: var(--orvain-color-surface-muted);
+  --ab-tile: var(--orvain-color-surface-muted);
+  --ab-tile-h: var(--orvain-color-surface-muted-strong);
+  --ab-btn: var(--orvain-color-surface-dark);
+  --ab-btn-h: var(--orvain-color-surface-dark-pressed);
+  --ab-btn-ink: var(--orvain-color-content-on-solid);
+  --ab-sec: var(--orvain-color-surface-muted);
+  --ab-sec-h: var(--orvain-color-surface-muted-strong);
+  --ab-sec-ink: var(--orvain-color-content-primary);
+  --ab-ghost: var(--orvain-color-overlay-soft);
+  --ab-ghost-h: var(--orvain-color-overlay-soft);
+  --ab-toast: var(--orvain-color-surface-dark);
+  --ab-toast-ink: var(--orvain-color-content-on-solid);
+  --ab-toast-muted: color-mix(in srgb, var(--orvain-color-content-on-solid) 66%, transparent);
+  --ab-toast-wash: color-mix(in srgb, var(--orvain-color-content-on-solid) 14%, transparent);
+  --ab-toast-wash-h: color-mix(in srgb, var(--orvain-color-content-on-solid) 24%, transparent);
+  --ab-err-surface: var(--orvain-color-error-surface-notice);
+  --ab-err-content: var(--orvain-color-error-content-on-tint);
+  --ab-err-solid: var(--orvain-color-error-surface-solid);
+  --ab-err-focused: var(--orvain-color-error-border-focused);
+  --ab-warn-surface: var(--orvain-color-warning-surface-notice);
+  --ab-warn-content: var(--orvain-color-warning-content-on-tint);
+  --ab-warn-solid: var(--orvain-color-warning-border-focused);
+  --ab-warn-focused: var(--orvain-color-warning-border-focused);
+  --ab-ok-surface: var(--orvain-color-success-surface-notice);
+  --ab-ok-content: var(--orvain-color-success-content-on-tint);
+  --ab-ok-solid: var(--orvain-color-success-surface-solid);
+  --ab-ok-focused: var(--orvain-color-success-border-focused);
+  --ab-info-surface: var(--orvain-color-brand-surface-clear);
+  --ab-info-content: var(--orvain-color-brand-content-on-tint);
+  --ab-info-solid: var(--orvain-color-brand-surface-base);
+  --ab-info-solid-h: var(--orvain-color-brand-surface-hover);
+  --ab-info-focused: var(--orvain-color-brand-border-focused);
+  --ab-neu-solid: var(--orvain-color-surface-dark);
+  --ab-neu-focused: var(--orvain-color-content-muted);
+  --ab-pop: var(--orvain-color-surface-default);
+  --ab-on-wash: var(--orvain-color-overlay-on-color-hover);
+  --ab-on-wash-2: var(--orvain-color-overlay-on-color-pressed);
+  --ab-on-solid: var(--orvain-color-content-on-solid);
+  --ab-brand-wash: color-mix(in srgb, var(--orvain-color-brand-surface-base) 8%, transparent);
+  --ab-brand-wash-2: color-mix(in srgb, var(--orvain-color-brand-surface-base) 14%, transparent);
+  container: st / inline-size;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+  color: var(--ab-t-ink);
+}
+.mock :focus-visible {
+  outline: none;
+}
+.mock button {
+  -webkit-tap-highlight-color: transparent;
+}
+.mock button:focus-visible {
+  box-shadow:
+    var(--orvain-shadow-focus);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+}
+
+/* the app screen the blocks sit in */
+.screen {
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--ab-app);
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ab-app-line);
+}
+.appbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  height: 52px;
+  padding: 0 calc(var(--orvain-global-spacing-4) * 1px);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--ab-app-line);
+  min-width: 0;
+}
+.brandsq {
+  width: 24px;
+  height: 24px;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--ab-btn);
+  color: var(--ab-btn-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.brandsq svg {
+  width: 14px;
+  height: 14px;
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--ab-font);
+  color: var(--ab-t-ink);
+  min-width: 0;
+}
+.crumbs span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs .sep {
+  color: var(--ab-t-faint);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  flex-shrink: 0;
+}
+/* the signed-in initials: an Avatar pushed to the end of the bar */
+.av {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.host {
+  width: 100%;
+  min-width: 0;
+}

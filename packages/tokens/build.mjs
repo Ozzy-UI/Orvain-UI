@@ -15,6 +15,7 @@ import { register } from '@tokens-studio/sd-transforms';
 import fs from 'fs';
 import path from 'path';
 import { FOUNDATION } from './foundation.mjs';
+import { isCornerRadiusToken, scaleCornerValue } from './corner-scale.mjs';
 
 // Register Tokens Studio transforms (handles Figma Variables JSON format)
 register(StyleDictionary);
@@ -115,6 +116,14 @@ const sd = new StyleDictionary({
 });
 
 await sd.buildAllPlatforms();
+// The Figma notes on each token are JSDoc in index.d.ts, where editors show
+// them; as trailing comments in index.js they only double the file's size.
+fs.writeFileSync(
+  'dist/index.js',
+  fs
+    .readFileSync('dist/index.js', 'utf8')
+    .replace(/^(export const [^\n]*?;|\s+"[^\n]*";) \/\/ [^\n]*$/gm, '$1'),
+);
 // In a "type": "module" package a .d.ts is typed as ESM; `require` consumers
 // under node16/nodenext need declarations typed as CommonJS.
 fs.copyFileSync('dist/index.d.ts', 'dist/index.d.cts');
@@ -148,6 +157,29 @@ if (interFontFace) {
   fs.copyFileSync('fonts/Inter-Medium.woff2', 'dist/fonts/Inter-Medium.woff2');
 }
 const cssPath = 'dist/tokens.annotated.css';
+
+// ── Corner scale ─────────────────────────────────────────
+// `--orvain-corner-scale` (corner.scale, default 1) multiplies every corner radius,
+// so a product theme can make the whole library sharper or rounder with one value.
+// Every radius token with a literal value is emitted as
+// `calc(<value> * var(--orvain-corner-scale, 1))`; tokens that reference another
+// radius token keep their var() and follow it. At the default scale of 1 each
+// value computes to exactly what it was. Pills (96 and up: 96, 128, 256, 999,
+// 9999) stay pills, 0 stays square, and radii that are not corners (a blur, an
+// SVG ring) are left alone. JS, SCSS and TypeScript outputs keep the plain numbers.
+{
+  const built = fs.readFileSync(cssPath, 'utf8');
+  let scaled = 0;
+  const out = built.replace(/^(\s+)(--orvain-[\w-]+): ([^;]*);/gm, (line, ws, name, value) => {
+    if (!isCornerRadiusToken(name)) return line;
+    const next = scaleCornerValue(value);
+    if (next === value) return line;
+    scaled++;
+    return `${ws}${name}: ${next};`;
+  });
+  fs.writeFileSync(cssPath, out);
+  console.log(`✅ Corner scale: ${scaled} radius tokens follow --orvain-corner-scale`);
+}
 
 // ── Responsive type scale (Figma "Responsive Tokens" → TypeScale) ──
 // src/type-scale.json holds one unitless set per Figma mode (mobile / tablet /
@@ -291,6 +323,47 @@ ${body('light', '  ')}
 `;
     fs.writeFileSync(cssPath, built + themeCss);
     console.log(`✅ Dark theme: ${overrides.size} overrides + ${aliases.length} aliases appended`);
+  }
+}
+
+// ── Theme scope ──────────────────────────────────────────
+// A product theme (a brief's own palette, from the MCP's get_brand_theme) sets the
+// colour roles on the app shell. Component tokens are declared on :root, and a
+// var() is resolved where it is declared, so they would keep Orvain's colours. An
+// element marked data-orvain-theme re-declares every component token that aliases
+// another token, so inside it they resolve against the shell's roles. Colour roles
+// are not re-declared here: they inherit (light, or the dark block above) unless
+// the shell sets them.
+{
+  const built = fs.readFileSync(cssPath, 'utf8');
+  if (!built.includes('[data-orvain-theme]')) {
+    const rootStart = built.indexOf(':root {');
+    const rootEnd = built.indexOf('\n}', rootStart);
+    const lines = [];
+    const seen = new Set();
+    for (const line of built.slice(rootStart, rootEnd).split('\n')) {
+      const m = line.match(/^\s+(--orvain-[\w-]+):\s(.*)$/);
+      if (!m || seen.has(m[1]) || m[1].startsWith('--orvain-color-')) continue;
+      let value = m[2];
+      const c = value.indexOf(' /*');
+      if (c !== -1) value = value.slice(0, c);
+      value = value.trim().replace(/;$/, '');
+      if (!/var\(--orvain-/.test(value)) continue;
+      seen.add(m[1]);
+      lines.push(`  ${m[1]}: ${value};`);
+    }
+    fs.writeFileSync(
+      cssPath,
+      built +
+        `
+/* Theme scope (generated in build.mjs): ${lines.length} component tokens re-declared on any
+   element with data-orvain-theme, so they follow colour roles set on that element. */
+[data-orvain-theme] {
+${lines.join('\n')}
+}
+`,
+    );
+    console.log(`✅ Theme scope: ${lines.length} component aliases re-declared`);
   }
 }
 

@@ -14,35 +14,35 @@
    ============================================================ */
 
 .root {
-  --opt-bg:      var(--orvain-color-surface-light);             /* dropdownItem.color.surfaceDefault — Neutrals/Surface/Clear */
-  --opt-bw:      0px;                 /* dropdownItem.geometry.borderWidth toggle */
-  --opt-bc:      transparent;
+  --opt-bg:      var(--orvain-color-surface-light);
+  --opt-shadow:  none;
   --opt-label:    var(--orvain-color-content-primary);            /* dropdownItem.color.label — Neutrals/Content/Primary */
-  --opt-sublabel: var(--orvain-color-content-secondary);            /* dropdownItem.color.subLabel — Neutrals/Content/Secondary */
+  --opt-sublabel: var(--sel-opt-sublabel, var(--orvain-color-content-secondary));            /* dropdownItem.color.subLabel — Neutrals/Content/Secondary */
   --opt-icon:     var(--opt-label);
 
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;                           /* dropdownItem.geometry.gapMainBasic (icon adds 4 → 12) */
+  gap: var(--sel-opt-gap, calc(var(--orvain-global-spacing-3) * 1px));                           /* one 12 gap, as the rows */
   width: 100%;
   /* Row geometry follows the owning <DropdownField>'s size (it sets the
      --sel-opt-* properties); the fallbacks are Figma's 48px row. */
-  min-height: var(--sel-opt-min-height, 48px);   /* dropdownItem.geometry.heightBasic */
+  min-height: var(--sel-opt-min-height, 44px);
   margin: 0;
-  padding: var(--sel-opt-pad-block, 12px) var(--sel-opt-pad-inline, 12px); /* Figma "Dropdown Items [1.0]" — 68px with description */
-  border: var(--opt-bw) solid var(--opt-bc);
-  border-radius: var(--sel-opt-radius, 12px);    /* dropdownItem.geometry.radius — Figma --sm */
+  padding: var(--sel-opt-pad-block, calc(var(--orvain-global-spacing-3) * 1px)) var(--sel-opt-pad-inline, calc(var(--orvain-global-spacing-3) * 1px)); /* Figma "Dropdown Items [1.0]" — 68px with description */
+  border: 0;
+  border-radius: var(--sel-opt-radius, calc(var(--orvain-border-radius-xl) * 1px));    /* 16 = menu card 24 - pad 8 */
   background-color: var(--opt-bg);
+  box-shadow: var(--opt-shadow);
   color: var(--opt-label);
   list-style: none;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
   transition:
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
@@ -52,9 +52,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 20px;                        /* dropdownItem.geometry.leadingIconSize */
-  height: 20px;
-  margin-inline-end: 4px;             /* 8px row gap + 4 = Figma 12px icon→text */
+  width: 32px;                        /* leading slot 32, glyph 20 */
+  height: 32px;
   color: var(--opt-icon);
 }
 
@@ -62,9 +61,6 @@
   fill: none;
 }
 
-.icon svg [stroke] {
-  stroke-width: 1.8px;                /* 1.8 × 20/24 = 1.5px */
-}
 
 /* ── Label + description column ─────────────────────────────── */
 .content {
@@ -73,15 +69,14 @@
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;                           /* Figma label → description */
-  line-height: 1.4;                   /* dropdownItem.typography.lineHeight */
+  gap: var(--sel-opt-text-gap, calc(var(--orvain-global-spacing-1) * 1px));                           /* Figma label → description */
+  line-height: var(--orvain-typography-line-height-ratio140);                   /* dropdownItem.typography.lineHeight */
 }
 
 .label {
-  line-height: 20px;                  /* Figma option text line = 20px */
-  font-size: 14px;                    /* dropdownItem.typography.labelSize */
-  font-weight: 500;                   /* dropdownItem.typography.labelWeight */
-  letter-spacing: -0.21px;            /* dropdownItem.typography.labelTracking */
+  line-height: var(--orvain-typography-line-height-ratio140);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                    /* dropdownItem.typography.labelSize */
+  font-weight: var(--orvain-typography-font-weight-medium);                   /* dropdownItem.typography.labelWeight */
   color: var(--opt-label);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -93,52 +88,27 @@
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 4px;                           /* dropdownItem.geometry.gapText */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                           /* dropdownItem.geometry.gapText */
   min-width: 0;
 }
 
 .subLabel {
   flex-shrink: 0;
-  line-height: 20px;
-  font-size: 14px;                    /* dropdownItem.typography.labelSize */
-  font-weight: 400;                   /* dropdownItem.typography.subLabelWeight */
-  letter-spacing: -0.154px;           /* dropdownItem.typography.subLabelTracking */
+  line-height: var(--orvain-typography-line-height-ratio140);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                    /* dropdownItem.typography.labelSize */
+  font-weight: var(--orvain-typography-font-weight-regular);                   /* dropdownItem.typography.subLabelWeight */
   color: var(--opt-sublabel);
   white-space: nowrap;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 .description {
-  line-height: 20px;
-  font-size: 14px;                    /* dropdownItem.typography.labelSize */
-  font-weight: 400;                   /* dropdownItem.typography.subLabelWeight */
-  letter-spacing: -0.154px;           /* dropdownItem.typography.subLabelTracking */
+  line-height: var(--sel-opt-description-line, var(--orvain-typography-line-height-ratio140));
+  font-size: var(--sel-opt-description-size, calc(var(--orvain-typography-font-size-sm) * 1px));                    /* dropdownItem.typography.labelSize */
+  font-weight: var(--orvain-typography-font-weight-regular);                   /* dropdownItem.typography.subLabelWeight */
   color: var(--opt-sublabel);
   white-space: normal;
   font-feature-settings: 'calt' 0, 'liga' 0;
-}
-
-/* ── Trailing badge chip (Figma rightBadge — brand tint, pill, 24px) ── */
-.badge {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  height: 24px;                       /* dropdownItem.geometry.badgeHeight */
-  padding: 0 10px;                    /* dropdownItem.geometry.badgePaddingInlinePill */
-  border-radius: 999px;
-  background-color: var(--orvain-color-brand-surface-clear, #ebf2ff);          /* Brand/Surface/Clear */
-  color: var(--orvain-color-brand-content-default);                     /* Brand/Content/Default */
-  font-size: 12px;                    /* 01/Font Size */
-  font-weight: 500;
-  line-height: 12px;                  /* dropdownItem.typography.badgeLineHeight */
-  letter-spacing: 0.28px;             /* dropdownItem.typography.badgeTracking */
-  white-space: nowrap;
-}
-
-.disabled .badge {
-  background-color: var(--orvain-color-surface-light);          /* badgeBgDisabled — Neutrals/Surface/Clear */
-  color: var(--orvain-color-content-disabled);                     /* badgeTextDisabled — Neutrals/Content/Disabled */
 }
 
 /* ── Trailing single-select checkmark ─────────────────────────── */
@@ -149,74 +119,91 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  color: var(--orvain-color-brand-content-default);                     /* dropdownItem.color.labelActiveBrand — Brand/Content/Default */
+  color: var(--orvain-color-content-primary);
 }
 
-/* ── Trailing multi-select checkbox (Checkbox [1.0] resting/checked) ── */
-.checkbox {
-  position: relative;
+/* With a trailing slot the tick keeps its place on every row, so the trailing column lines up. */
+.checkHidden {
+  visibility: hidden;
+}
+
+/* ── Trailing slot (a count, a range, a key hint) before the tick ── */
+.trailing {
+  display: inline-flex;
   flex-shrink: 0;
-  width: 20px;                        /* dropdownItem.geometry.checkboxSize */
-  height: 20px;
-  color: var(--orvain-color-brand-content-on-solid);                     /* check glyph ink — Neutrals/Content/On-solid */
+  align-items: center;
+  line-height: var(--orvain-typography-line-height-ratio140);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  color: var(--opt-sublabel);
+  white-space: nowrap;
 }
 
-.checkboxBox {
-  position: absolute;
-  inset: 10%;
-  border: 1px solid var(--orvain-color-border-default);          /* dropdownItem.color.checkboxBorder — Neutrals/Border/Default */
-  border-radius: 4px;                 /* dropdownItem.geometry.checkboxRadius — Figma --xs */
-  background: var(--orvain-color-surface-light);                /* dropdownItem.color.checkboxBg — Neutrals/Surface/Clear */
-  transition:
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+/* ── Trailing multi-select check: the same Icon check, on the selected row only ── */
+.checkbox {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--orvain-color-content-primary);
 }
 
-.checkboxChecked .checkboxBox {
-  border: none;
-  background: var(--orvain-color-brand-surface-base);                /* Brand/Surface/Base — checked fill */
-}
 
 .checkboxIcon {
-  position: absolute;
-  inset: 20%;
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* ── Hover (pointer) / Active (keyboard-highlighted) ─────────── */
+.checkbox:not(.checkboxChecked) .checkboxIcon {
+  visibility: hidden;
+}
+
+/* ── Hover (pointer) / Active (keyboard-highlighted) / Selected: one fill ── */
 /* The keyboard-active row only shows while focus is in the select, so a menu
    shown at rest (website blocks) has no highlighted row. */
-.root:hover:not(.disabled):not(.selected),
+.root:hover:not(.disabled),
+.selected:not(.disabled),
 :focus-within .active:not(.disabled) {
-  --opt-bg: var(--orvain-color-overlay-light-x2);      /* dropdownItem.color.surfaceHover — Neutrals/Overlays/Light x2 */
-  --opt-bw: 1px;
-  --opt-bc: var(--orvain-color-border-subtle);                  /* dropdownItem.color.borderHover — Neutrals/Border/Subtle */
+  --opt-bg: var(--orvain-color-surface-softer);
 }
 
-/* ── Selected (committed value — Active/Brand treatment) ──────── */
-.selected:not(.disabled) {
-  --opt-bg:    color-mix(in srgb, var(--orvain-color-brand-surface-base) 4%, transparent); /* dropdownItem.color.surfaceActiveBrand — Brand/Surface/Base @4% */
-  --opt-bw:    1px;
-  --opt-bc:    var(--orvain-color-border-subtle);                /* dropdownItem.color.borderActiveBrand — Neutrals/Border/Subtle */
-  --opt-label: var(--orvain-color-brand-content-default);                /* dropdownItem.color.labelActiveBrand — Brand/Content/Default */
+.root:focus-visible:not(.disabled) {
+  --opt-shadow: var(--orvain-shadow-focus-inside);
+  outline: none;
 }
 
-/* ── Selected + active/hover — selected rows keep a
-   visible highlight; Figma tokens: blue-50 fill + focus-colour border.
-   Label stays #005cf8, 1px border width kept so the row does not jump. */
-.selected.active:not(.disabled),
-.selected:not(.disabled):hover {
-  --opt-bg: var(--orvain-color-brand-surface-clear, #ebf2ff);
-  --opt-bc: var(--orvain-forms-theme-brand-ring-soft);
+/* ── Brand tone (opt-in): the brand tint token, brand label and tick ── */
+.brand:is(.selected, :hover, .active):not(.disabled) {
+  --opt-bg: var(--orvain-color-brand-surface-tint);
 }
 
-/* ── Disabled (declared last — wins by source order) ──────────── */
-.disabled {
-  --opt-bg:      var(--orvain-color-surface-disabled);             /* dropdownItem.color.surfaceDisabled — Neutrals/Surface/Disabled */
-  --opt-bw:      0px;
-  --opt-bc:      transparent;
-  --opt-label:    var(--orvain-color-content-disabled);            /* dropdownItem.color.labelDisabled — Neutrals/Content/Disabled */
+.brand.selected:not(.disabled) {
+  --opt-label: var(--orvain-color-brand-content-default);
+}
+
+.brand .check {
+  color: var(--orvain-color-brand-content-default);
+}
+
+/* ── Shared highlight: the list paints one sliding highlight behind its rows ── */
+.root.sharedHighlight.sharedHighlight:not(.disabled),
+:focus-within .root.sharedHighlight.active:not(.disabled) {
+  --opt-bg: transparent;
+}
+
+/* ── Disabled (declared last — wins by source order): no fill, disabled ink, no hover or press ── */
+.root.disabled {
+  --opt-bg:      transparent;
+  --opt-label:    var(--orvain-color-content-disabled);
   --opt-sublabel: var(--orvain-color-content-disabled);
   --opt-icon:     var(--orvain-color-content-disabled);
   cursor: not-allowed;
+}
+
+.disabled .check,
+.disabled .checkbox {
+  color: var(--orvain-color-content-disabled);
 }

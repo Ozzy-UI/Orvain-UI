@@ -15,17 +15,17 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 16px;                                        /* md */
+  gap: calc(var(--orvain-global-spacing-4) * 1px);                                        /* md */
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 12px;                                    /* sm */
+  padding: calc(var(--orvain-global-spacing-3) * 1px);                                    /* sm */
   border: 0;
-  border-radius: var(--orvain-mega-menu-row-radius, 16px);
+  border-radius: var(--orvain-mega-menu-row-radius, calc(var(--orvain-border-radius-xl) * 1px));
   background: var(--orvain-color-surface-light);                              /* Neutrals/Surface/Clear */
   color: inherit;
   font: inherit;
-  font-family: var(--orvain-typography-font-family-primary, 'Satoshi', system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
   text-align: start;
   text-decoration: none;
   -webkit-font-smoothing: antialiased;
@@ -33,7 +33,7 @@
 }
 
 .root[data-type='leftIcon'] {
-  column-gap: 8px;                                  /* xs — tile ↔ text */
+  column-gap: calc(var(--orvain-global-spacing-2) * 1px);                                  /* xs — tile ↔ text */
   min-height: 74px;
 }
 
@@ -41,8 +41,8 @@
 .root[data-type='brand'] {
   align-items: flex-start;
   min-height: 64px;
-  padding: 8px;                                     /* xs */
-  column-gap: 10px;
+  padding: calc(var(--orvain-global-spacing-2) * 1px);                                     /* xs */
+  column-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
 }
 
 .interactive {
@@ -51,20 +51,18 @@
 
 .interactive:hover {
   background: var(--orvain-color-overlay-light-x2);                  /* Neutrals/Overlays/Light x2 */
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent);        /* Normal Shadows/Subtle */
+  box-shadow: var(--orvain-shadow-hairline);        /* Normal Shadows/Subtle */
 }
 
 .interactive:active {
   background: var(--orvain-color-overlay-soft);                  /* Neutrals/Overlays/Soft */
-  box-shadow: inset 0 0 0 1px var(--orvain-color-border-subtle),              /* Neutrals/Border/Subtle */
-    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 3%, transparent), 0 0 6px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 2%, transparent); /* Normal Shadows/Light */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-light);
 }
 
 .interactive:focus-visible {
   outline: none;
   background: var(--orvain-color-surface-light);                              /* Neutrals/Surface/Clear */
-  box-shadow: inset 0 0 0 1px var(--orvain-color-brand-border-focused, #1a6ef8),
-    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 3%, transparent), 0 0 6px color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 2%, transparent);
+  box-shadow: var(--orvain-shadow-focus-inside), var(--orvain-shadow-light);
 }
 
 /* ── Leading visual ── */
@@ -102,14 +100,14 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: 4px;                                         /* Spacing/4 */
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                                         /* Spacing/4 */
   min-width: 0;
 }
 
 .title {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
   min-width: 0;
   max-width: 100%;
 }
@@ -118,9 +116,9 @@
   min-width: 0;
   overflow: hidden;
   color: var(--orvain-color-content-primary);                                   /* Neutrals/Content/Primary */
-  font-size: 18px;                                  /* TypeScale/H5/Size */
-  font-weight: 500;                                 /* Heading/H5 Title */
-  line-height: 1.3;
+  font-size: calc(var(--orvain-typography-font-size-lg) * 1px);                                  /* TypeScale/H5/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);                                 /* Heading/H5 Title */
+  line-height: var(--orvain-typography-line-height-ratio130);
   white-space: nowrap;
   text-overflow: ellipsis;
   font-feature-settings: 'calt' 0, 'liga' 0;
@@ -132,24 +130,24 @@
   flex-shrink: 0;
   align-items: center;
   height: 20px;                                     /* 01/Height */
-  padding: 0 8px;                                   /* 01/Equal Padding Pill */
-  border-radius: 256px;                             /* Pill */
-  font-size: 10px;                                  /* 01/Font Size */
-  font-weight: 500;
-  line-height: 12px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);                                   /* 01/Equal Padding Pill */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                             /* Pill */
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-none);
   letter-spacing: 0.2px;
   white-space: nowrap;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 .badgeBrand {
-  background: var(--orvain-color-brand-surface-clear, #ebf2ff);
-  color: var(--orvain-color-brand-content-default, #005cf8);
+  background: var(--orvain-color-brand-surface-clear);
+  color: var(--orvain-color-brand-content-default);
 }
 
 .badgeSuccess {
-  background: var(--orvain-color-success-surface-clear, #f4fef2);
-  color: var(--orvain-color-success-content-default, #229a14);
+  background: var(--orvain-color-success-surface-clear);
+  color: var(--orvain-color-success-content-default);
 }
 
 .badgeNeutral {
@@ -159,9 +157,9 @@
 
 .description {
   color: var(--orvain-color-content-secondary);                                   /* Neutrals/Content/Secondary */
-  font-size: 14px;                                  /* TypeScale/Body-sm/Size */
-  font-weight: 400;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                                  /* TypeScale/Body-sm/Size */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.084px;                         /* Body/Small -0.6% */
   overflow-wrap: anywhere;
   font-feature-settings: 'calt' 0, 'liga' 0;
@@ -174,9 +172,9 @@
    pressed to 70% white.
    ============================================================ */
 .image {
-  column-gap: 12px;                                 /* sm */
-  padding: 8px;                                     /* xs */
-  border-radius: 24px;                              /* lg */
+  column-gap: calc(var(--orvain-global-spacing-3) * 1px);                                 /* sm */
+  padding: calc(var(--orvain-global-spacing-2) * 1px);                                     /* xs */
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);                              /* lg */
   background: transparent;
 }
 
@@ -184,7 +182,7 @@
   width: 44px;
   height: 44px;
   overflow: hidden;
-  border-radius: 16px;                              /* Radius/16 */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);                              /* Radius/16 */
   background: var(--orvain-color-surface-placeholder) content-box;                  /* image placeholder fill */
 }
 
@@ -192,24 +190,24 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 15px;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
   object-fit: cover;
 }
 
 .image .text {
-  gap: 2px;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
 }
 
 .image .label {
   overflow: visible;
-  font-size: 16px;                                  /* TypeScale/H6/Size */
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);                                  /* TypeScale/H6/Size */
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
 .image .description {
-  font-size: 12px;                                  /* Body/XS */
-  line-height: 1.3;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                                  /* Body/XS */
+  line-height: var(--orvain-typography-line-height-ratio130);
   letter-spacing: 0;
 }
 
@@ -219,19 +217,19 @@
 
 /* Focus: a 2px #1A6EF8 ring 2px outside, following the radius. */
 .image.interactive:focus-visible {
-  outline: 2px solid var(--orvain-color-brand-border-focused, #1a6ef8);
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
   background: transparent;
   box-shadow: none;
 }
 
 .image.interactive:hover {
-  background: var(--orvain-color-surface-light, #fff);
+  background: var(--orvain-color-surface-light);
   box-shadow: none;
 }
 
 .image.interactive:active {
-  background: color-mix(in srgb, var(--orvain-color-surface-light, #fff) 70%, transparent);
+  background: color-mix(in srgb, var(--orvain-color-surface-light) 70%, transparent);
   box-shadow: none;
   transition-duration: var(--orvain-mega-menu-motion-press-duration, 80ms);
 }
@@ -241,3 +239,95 @@
     scale: 1;
   }
 }
+
+/* ── compact size (begin) ─────────────────────────────────────
+   size="compact": the rows of the navbar mega panels (Marketing and
+   Compact navbar blocks). 53px rows: 8px / 10px padding, 12px radius,
+   a 36px solid tile (IconTile `flat`, 10px corners, 18px glyph) 12px
+   before a 14/18 title over a 12.5/17 muted line, 2px apart. No own
+   lift: hover washes the row (or, with data-shared-highlight, a parent
+   glider does), the tile rises 1px; focus is a 2px inset blue ring.
+   Type and smoothing come from the host. */
+.compact {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: none;
+  color: var(--orvain-color-content-primary);
+  -webkit-font-smoothing: inherit;
+  transition: none;
+}
+
+.compact[data-type='leftIcon'] {
+  column-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-height: 0;
+}
+
+.compact > .visual {
+  --icon-tile-icon-size: 18px;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  transition: translate var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.root > .tileRing {
+  --icon-tile-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-medium);
+}
+
+.compact .text {
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.compact .title {
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  letter-spacing: -0.1px;
+  overflow-wrap: anywhere;
+}
+
+.compact .label {
+  min-width: auto;
+  overflow: visible;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: normal;
+  font-feature-settings: inherit;
+}
+
+.compact .description {
+  color: var(--orvain-color-content-muted-on-fill);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  letter-spacing: normal;
+  font-feature-settings: inherit;
+}
+
+.compact.interactive:hover {
+  background: var(--orvain-color-overlay-light);
+  box-shadow: none;
+}
+
+.compact.interactive:active {
+  background: var(--orvain-color-overlay-light);
+  box-shadow: none;
+}
+
+.compact.interactive[data-shared-highlight]:hover,
+.compact.interactive[data-shared-highlight]:active {
+  background: none;
+}
+
+.compact.interactive:hover > .visual,
+.compact.interactive:focus-visible > .visual {
+  scale: none;
+  translate: 0 -1px;
+}
+
+.compact.interactive:focus-visible {
+  outline: none;
+  background: none;
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+/* ── compact size (end) ── */

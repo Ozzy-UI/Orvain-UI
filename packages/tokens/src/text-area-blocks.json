@@ -1,0 +1,38 @@
+{
+  "textAreaBlocks": {
+    "layout": {
+      "tagging": { "value": "600", "type": "dimension", "description": "orvain.dev Text areas — Tagging composer column width" },
+      "thread":  { "value": "640", "type": "dimension", "description": "orvain.dev Text areas — Audience and Thread column width" },
+      "prompt":  { "value": "780", "type": "dimension", "description": "orvain.dev Text areas — Prompt field column width" },
+      "tabbed":  { "value": "796", "type": "dimension", "description": "orvain.dev Text areas — Tabbed editor column width" },
+      "bubble":  { "value": "460", "type": "dimension", "description": "Thread message bubble column, widest" },
+      "pillLabel": { "value": "200", "type": "dimension", "description": "Widest label inside a tool pill before it ellipsises" }
+    },
+    "card": {
+      "pop":    { "value": "264", "type": "dimension", "description": "Popover card default width" },
+      "menu":   { "value": "280", "type": "dimension", "description": "Menu card width (+ menu, more menu)" },
+      "radio":  { "value": "240", "type": "dimension", "description": "Radio menu card width (depth, text style, colour)" },
+      "wide":   { "value": "340", "type": "dimension", "description": "Model and audience card width" },
+      "caret":  { "value": "300", "type": "dimension", "description": "Mention / slash card at the caret" },
+      "caretList": { "value": "252", "type": "dimension", "description": "Mention / slash list height before it scrolls" },
+      "tile":   { "value": "232", "type": "dimension", "description": "Attachment tile width" }
+    },
+    "field": {
+      "editorMin":   { "value": "112", "type": "dimension", "description": "Tabbed editor text, shortest" },
+      "editorMax":   { "value": "260", "type": "dimension", "description": "Tabbed editor text, tallest before it scrolls" },
+      "templateMin": { "value": "96",  "type": "dimension", "description": "Template editor text, shortest" },
+      "templateMax": { "value": "220", "type": "dimension", "description": "Template editor text, tallest before it scrolls" },
+      "thread":      { "value": "340", "type": "dimension", "description": "Thread message list height" }
+    },
+    "control": {
+      "sm": { "value": "28", "type": "dimension", "description": "Small control height on the DS control ladder (24/28/32/36/40/44/48/54): icon buttons, record button, waveform" },
+      "md": { "value": "36", "type": "dimension", "description": "Default control height on the DS control ladder: strip row, tray pill, record row" },
+      "lg": { "value": "54", "type": "dimension", "description": "Large control height on the DS control ladder: attachment tile, tagging pillbox (next to the 54 send button)" }
+    },
+    "tracking": {
+      "overline": { "value": "0.09em", "type": "string", "description": "Uppercase overline / meta tracking" },
+      "title":    { "value": "-0.2px", "type": "string", "description": "Card and thread titles" },
+      "display":  { "value": "-0.3px", "type": "string", "description": "The large context prompt text" }
+    }
+  }
+}

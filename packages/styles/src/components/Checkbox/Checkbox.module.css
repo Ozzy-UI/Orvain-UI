@@ -29,20 +29,24 @@
    ============================================================ */
 
 .root {
-  /* Geometry tokens (Figma). */
-  --cmp-size: 20px;
-  --cmp-radius: 4px; /* --xs */
-  --cmp-border-w: 1px;
+  /* Geometry (checkbox.* tokens). The box, inner tile and glyph sit centred in
+     the slot, so each inset is (slot - piece) / 2. */
+  --cmp-size: var(--orvain-checkbox-size);
+  --cmp-box: var(--orvain-checkbox-box-size);
+  --cmp-icon: var(--orvain-checkbox-icon-size);
+  --cmp-radius: var(--orvain-checkbox-radius);
+  --cmp-border-w: var(--orvain-checkbox-border-width);
+  --cmp-inset: calc((var(--cmp-size) - var(--cmp-box)) / 2);
 
-  /* Outer (16×16) — defaults match Figma Brand?=No / Resting / Default / Shadow=No. */
+  /* Outer box — defaults match Figma Brand?=No / Resting / Default / Shadow=No. */
   --cmp-bg: var(--orvain-color-surface-light);                       /* neutrals/surface/clear */
-  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-default); /* neutrals/border/default */
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-control); /* border.control: the box is the only edge, 3:1 */
   --cmp-ring: none;
   --cmp-icon-color: var(--orvain-color-content-on-solid);               /* neutrals/content/on-solid (only visible when Active/Unspecified) */
 
-  /* Inner (13×13) — hidden by default. Only Resting + Shadow=Yes + !disabled shows it. */
+  /* Inner tile — hidden by default. Only Resting + Shadow=Yes + !disabled shows it. */
   --cmp-inner-bg: var(--orvain-color-surface-light);
-  --cmp-inner-shadow: 0 8px 10px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent); /* normal-shadows/soft */
+  --cmp-inner-shadow: var(--orvain-checkbox-shadow); /* normal-shadows/soft */
   --cmp-inner-display: none;
 
   position: relative;
@@ -58,11 +62,11 @@
 
 /* Native input covers the root and captures clicks; the visual overlays sit on
    top with pointer-events: none, so the input naturally toggles on click/Space.
-   It overhangs the 20×20 slot by 2px per side → 24×24 hit area (WCAG 2.5.8)
+   It overhangs the slot to the checkbox.hitTarget square (24×24, WCAG 2.5.8)
    while the drawn box stays 16×16. */
 .input {
   position: absolute;
-  inset: -2px;
+  inset: calc((var(--cmp-size) - var(--orvain-checkbox-hit-target)) / 2);
   width: auto;
   height: auto;
   margin: 0;
@@ -78,7 +82,7 @@
 
 .box {
   position: absolute;
-  inset: 10%; /* 2px of 20 → 16×16 centred */
+  inset: var(--cmp-inset);
   border-radius: var(--cmp-radius);
   background: var(--cmp-bg);
   border: var(--cmp-border);
@@ -92,7 +96,7 @@
 
 .inner {
   position: absolute;
-  inset: 17.5%; /* 3.5px of 20 → 13×13 centred */
+  inset: calc((var(--cmp-size) - var(--orvain-checkbox-inner-size)) / 2);
   border-radius: var(--cmp-radius);
   background: var(--cmp-inner-bg);
   box-shadow: var(--cmp-inner-shadow);
@@ -102,7 +106,7 @@
 
 .iconWrapper {
   position: absolute;
-  inset: 20%; /* 4px of 20 → 12×12 centred */
+  inset: calc((var(--cmp-size) - var(--cmp-icon)) / 2);
   display: none; /* shown only when Active or Unspecified */
   align-items: center;
   justify-content: center;
@@ -116,6 +120,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  stroke-width: var(--orvain-checkbox-icon-stroke-width);
   /* The mark pops in each time the box is checked (the wrapper is
      display: none while unchecked, so this replays on every check). */
   animation: checkbox-mark-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
@@ -124,7 +129,7 @@
 @keyframes checkbox-mark-in {
   from {
     opacity: 0;
-    scale: 0.5;
+    scale: var(--orvain-checkbox-mark-enter-scale);
   }
 }
 
@@ -153,19 +158,19 @@
 /* ── State overrides ─────────────────────────────────────────
    All variant selectors are wrapped in :where(...) so they keep
    specificity 0-1-0 (matching plain .disabled) — source order
-   then determines the winner. */
+   then determines the winner.
+   Keyboard focus draws the text fields' ring (checkbox.focusShadow =
+   text-field.shadow.focus: 2px gap + 2px ring at 22% ink) in every
+   variant; the fill and border keep their own state. */
 
 /* Resting / Hover (neutral) — :hover only counts when NOT checked / indeterminate. */
 .input:where(:hover:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-overlay-light); /* neutrals/overlays/light */
 }
 
-/* Resting / Focused (neutral). White gap + system #1A6EF8 ring (accessibility decision; was 1.6:1). */
-.input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
-  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-focused); /* neutrals/border/focused */
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-surface-light),                 /* neutrals/surface/clear (white gap) */
-    0 0 0 3px var(--orvain-color-brand-border-focused, #1a6ef8); /* system focus ring */
+/* Resting / Focused. */
+.input:where(:focus-visible:not(:disabled)) ~ .box {
+  --cmp-ring: var(--orvain-checkbox-focus-shadow);
 }
 
 /* Active / Default (neutral). */
@@ -179,30 +184,16 @@
   --cmp-bg: var(--orvain-color-surface-dark); /* neutrals/surface/dark */
 }
 
-/* Active / Focused (neutral) — distinct from Resting Focused:
-   bg darkens to inverse, white 1px gap + 2px neutral ring drawn outside the 16px fill. */
+/* Active / Focused (neutral) — the fill darkens to inverse. */
 .input:where(:focus-visible:checked:not(:disabled), :focus-visible:indeterminate:not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-surface-inverse); /* neutrals/surface/inverse */
-  --cmp-border: none; /* white gap + ring are drawn outside the 16px fill */
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 3px var(--orvain-color-brand-border-focused, #1a6ef8); /* system focus ring */
 }
 
 /* ── Brand palette ───────────────────────────────────────────
-   Brand only differs from neutral on Active states (bg) and the
-   focus ring colour (brand/border/focused var(--orvain-color-brand-border-focused, #1a6ef8)). */
+   Brand only differs from neutral on the Active fills. */
 
-.root[data-brand='true'] .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
-  /* Resting + Focused (brand): keep neutral default border, brand-blue outer ring. */
-  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-default);
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
-}
-
-/* Glyph on the brand fill: brand on-solid (stays #fff in dark; the neutral on-solid
-   flips to #070707 there, for the light Surface/Dark fill). Same #fff in light. */
+/* Glyph on the brand fill: brand on-solid (stays white in dark; the neutral on-solid
+   flips to ink there, for the light Surface/Dark fill). */
 .root[data-brand='true'] {
   --cmp-icon-color: var(--orvain-color-brand-content-on-solid);
 }
@@ -219,10 +210,23 @@
   .input:where(:focus-visible:checked:not(:disabled), :focus-visible:indeterminate:not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-brand-surface-pressed); /* brand/primary/pressed */
-  --cmp-border: none;
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+}
+
+/* ── Round shape and success tone (code only) ────────────────── */
+.root[data-shape='round'] {
+  --cmp-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.root[data-success='true'] {
+  --cmp-icon-color: var(--orvain-color-brand-content-on-solid);
+}
+
+.root[data-success='true'] .input:where(:checked:not(:disabled), :indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-success-border-focused);
+}
+
+.root[data-success='true'] .input:where(:hover:checked:not(:disabled), :hover:indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-success-surface-hover);
 }
 
 /* ── Shadow variant (elevated tile) ──────────────────────────
@@ -245,34 +249,15 @@
   --cmp-bg: var(--orvain-color-surface-soft); /* neutrals/surface/soft */
 }
 
-.root[data-shadow='true']
-  .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled))
-  ~ .box {
-  /* Neutral shadow+resting+focused: subtle bg + standard 2-layer neutral ring. */
-  --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-border: none;
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-border-focused);
-}
-
-.root[data-shadow='true'][data-brand='true']
-  .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled))
-  ~ .box {
-  /* Brand shadow+resting+focused (Figma diverges): subtle bg + 1px white inset border + single 1px brand ring. */
-  --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-focus-gap);
-  --cmp-ring: 0 0 0 1px var(--orvain-color-brand-border-focused, #1a6ef8);
-}
-
 /* ── Invalid (error) ─────────────────────────────────────────
-   Not in Figma — QA review: required consent boxes need an error
-   state. Red Resting border (Error/Content/Default #ec0d33, as Input);
+   Not in Figma — required consent boxes need an error state. The
+   Resting border takes the text fields' error border
+   (checkbox.color.error = color.error.border.focused, as Input);
    hover / focus / shadow keep their fills and rings. Placed after
    the shadow block so source order wins at equal specificity. */
 
 .root[data-invalid='true'] .input:where(:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
-  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-error-content-default, #ec0d33);
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-checkbox-color-error);
 }
 
 /* ── Icon visibility ─────────────────────────────────────────
@@ -290,7 +275,7 @@
 .input:where(:indeterminate) ~ .iconWrapper .iconMinus { display: block; }
 
 /* ── Disabled (placed LAST so source order wins) ─────────────
-   Flat #f2f2f2 surface + #cbcbcb glyph, no shadow, no ring. */
+   Flat disabled surface + disabled glyph, no shadow, no ring. */
 
 .input:disabled ~ .box {
   --cmp-bg: var(--orvain-color-surface-disabled); /* neutrals/surface/disabled */
@@ -307,5 +292,344 @@
 }
 
 .root:has(.input:disabled) {
+  cursor: not-allowed;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: size 18 (code only)
+   The website blocks' box (checkbox.size18.*): 18×18, a 1.5px inset
+   ring (ink 46%, 3:1 on the card) that darkens to 64% on hover, a brand
+   fill that deepens to brand/pressed on hover, and a 14px tick that
+   draws in (a dash that grows from the centre for mixed). The root is
+   exactly 18×18 (no slot gutter); the input still overhangs it to the
+   24×24 click target.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-size='18'] {
+  --cmp-size: var(--orvain-checkbox-size18-size);
+  --cmp-box: var(--orvain-checkbox-size18-size);
+  --cmp-icon: var(--orvain-checkbox-size18-icon-size);
+  --cmp-radius: var(--orvain-checkbox-size18-radius);
+  --cmp-ring-line: var(--orvain-checkbox-color-size18-ring);
+  --cmp-ring-line-hover: var(--orvain-checkbox-color-size18-ring-hover);
+  --cmp-ring-rest: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--cmp-ring-line);
+  --cmp-border: none;
+  --cmp-ring: var(--cmp-ring-rest);
+}
+
+.root[data-size='18'] .box {
+  transition:
+    background-color var(--orvain-motion-duration-exit),
+    box-shadow var(--orvain-motion-duration-exit),
+    transform var(--orvain-motion-duration-fast);
+}
+
+/* The glyph is always laid out so the tick and the dash can animate between states. */
+.root[data-size='18'] .iconWrapper {
+  display: flex;
+}
+
+.glyph18 {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--orvain-checkbox-size18-icon-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+/* pathLength=1 on the tick: a dash as long as the path, offset by all of it, hides it. */
+.glyph18Check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--orvain-motion-duration-instant);
+}
+
+.glyph18Dash {
+  transform-origin: center;
+  transform: scaleX(0);
+  transition: transform var(--orvain-motion-duration-instant);
+}
+
+.input:where(:checked:not(:indeterminate)) ~ .iconWrapper .glyph18Check,
+.root[data-checked='true'] .glyph18Check {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--orvain-checkbox-mark-delay);
+}
+
+.input:where(:indeterminate) ~ .iconWrapper .glyph18Dash,
+.root[data-indeterminate='true'] .glyph18Dash {
+  transform: scaleX(1);
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) var(--orvain-checkbox-mark-delay);
+}
+
+/* Interactive states at 18 (rules sit after the brand block, so source order wins at equal weight). */
+.root[data-size='18'] .input:where(:hover:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--cmp-ring-line-hover);
+}
+
+.root[data-size='18'] .input:where(:focus-visible:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-ring: var(--cmp-ring-rest), var(--orvain-checkbox-focus-shadow);
+}
+
+.root[data-size='18'] .input:where(:checked:not(:disabled), :indeterminate:not(:disabled)) ~ .box {
+  --cmp-ring: none;
+}
+
+.root[data-size='18'] .input:where(:focus-visible:checked:not(:disabled), :focus-visible:indeterminate:not(:disabled)) ~ .box {
+  --cmp-ring: var(--orvain-checkbox-focus-shadow);
+}
+
+.root[data-size='18'][data-brand='true'] .input:where(:hover:checked:not(:disabled), :hover:indeterminate:not(:disabled)) ~ .box {
+  --cmp-bg: var(--orvain-color-brand-surface-pressed);
+}
+
+.root[data-size='18'][data-invalid='true'] .input:where(:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-checkbox-color-error);
+}
+
+.root[data-size='18'] .input:disabled ~ .box {
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-color-overlay-soft);
+}
+
+.root[data-size='18'] .input:disabled ~ .iconWrapper {
+  --cmp-icon-color: var(--orvain-color-content-faint);
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: hitArea="large" (code only)
+   A checkbox.hitAreaLarge (28×28) cell that is the whole click target
+   (a table's select column); the box sits centred in it.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-hit-area='large'] {
+  --cmp-size: var(--orvain-checkbox-hit-area-large);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+}
+
+.root[data-hit-area='large'][data-size='18'] {
+  --cmp-size: var(--orvain-checkbox-hit-area-large);
+}
+
+.root[data-hit-area='large'] .input {
+  inset: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: hitArea="container" (code only)
+   The input covers the nearest positioned ancestor (a selectable card:
+   CheckboxCard), so the whole card is the click target and hovering it
+   hovers the box. The root stays in flow (static) and stacks the box,
+   inner tile and glyph in one grid cell, each inset by its margin.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-hit-area='container'] {
+  position: static;
+  display: inline-grid;
+  isolation: auto;
+}
+
+.root[data-hit-area='container'] :is(.box, .inner, .iconWrapper) {
+  position: static;
+  grid-area: 1 / 1;
+}
+
+.root[data-hit-area='container'] .box {
+  margin: var(--cmp-inset);
+}
+
+.root[data-hit-area='container'] .inner {
+  margin: calc((var(--cmp-size) - var(--orvain-checkbox-inner-size)) / 2);
+}
+
+.root[data-hit-area='container'] .iconWrapper {
+  margin: calc((var(--cmp-size) - var(--cmp-icon)) / 2);
+}
+
+.root[data-hit-area='container'] .input {
+  inset: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: decorative (code only)
+   Only the mark (no input, aria-hidden): the row, card or menu item
+   around it carries the checkbox role. State arrives as data-checked /
+   data-indeterminate / data-disabled / data-readonly; hover and press
+   follow the nearest checkbox, menuitemcheckbox or option ancestor. The root is the box itself
+   (16×16 or 18×18) and carries the box radius, so a block's own ring on
+   it follows the curve.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-decorative='true'] {
+  --cmp-size: var(--cmp-box);
+  border-radius: var(--cmp-radius);
+  cursor: inherit;
+}
+
+.root[data-decorative='true']:where([data-checked='true'], [data-indeterminate='true']) .box {
+  --cmp-bg: var(--orvain-color-surface-strong);
+  --cmp-border: none;
+  --cmp-ring: none;
+}
+
+.root[data-decorative='true'][data-brand='true']:where([data-checked='true'], [data-indeterminate='true']) .box {
+  --cmp-bg: var(--orvain-color-brand-surface-base);
+}
+
+.root[data-decorative='true'][data-success='true']:where([data-checked='true'], [data-indeterminate='true']) .box {
+  --cmp-bg: var(--orvain-color-success-border-focused);
+}
+
+.root[data-decorative='true'][data-invalid='true']:not([data-checked]):not([data-indeterminate]):not([data-size='18']) .box {
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-checkbox-color-error);
+}
+
+.root[data-decorative='true']:where([data-checked='true'], [data-indeterminate='true']) .iconWrapper {
+  display: flex;
+}
+
+.root[data-decorative='true'][data-checked='true'] .iconWrapper .iconCheck,
+.root[data-decorative='true'][data-indeterminate='true'] .iconWrapper .iconMinus {
+  display: block;
+}
+
+.root[data-decorative='true'][data-disabled='true'] .box {
+  --cmp-bg: var(--orvain-color-surface-disabled);
+  --cmp-border: none;
+  --cmp-ring: none;
+}
+
+.root[data-decorative='true'][data-disabled='true'] .iconWrapper {
+  --cmp-icon-color: var(--orvain-color-content-disabled);
+}
+
+.root[data-decorative='true'][data-size='18'][data-disabled='true'] .box {
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-color-overlay-soft);
+}
+
+.root[data-decorative='true'][data-size='18'][data-disabled='true'] .iconWrapper {
+  --cmp-icon-color: var(--orvain-color-content-faint);
+}
+
+/* Hover and press follow the row that carries the role. */
+:where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):hover
+  .root[data-decorative='true']:not([data-size='18']):not([data-checked]):not([data-indeterminate]):not([data-disabled]):not([data-readonly])
+  .box {
+  --cmp-bg: var(--orvain-color-overlay-light); /* as the 16px input's resting hover */
+}
+
+:where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):hover
+  .root[data-decorative='true'][data-size='18']:not([data-checked]):not([data-indeterminate]):not([data-disabled]):not([data-readonly])
+  .box {
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--cmp-ring-line-hover);
+}
+
+:where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):hover
+  .root[data-decorative='true']:where([data-checked='true'], [data-indeterminate='true']):not([data-disabled]):not([data-readonly])
+  .box {
+  --cmp-bg: var(--orvain-color-surface-dark);
+  --cmp-ring: none;
+}
+
+:where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):hover
+  .root[data-decorative='true'][data-brand='true']:where([data-checked='true'], [data-indeterminate='true']):not([data-disabled]):not([data-readonly])
+  .box {
+  --cmp-bg: var(--orvain-color-brand-surface-pressed);
+}
+
+:where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):active
+  .root[data-decorative='true'][data-size='18']:not([data-disabled]):not([data-readonly])
+  .box {
+  transform: scale(var(--orvain-checkbox-size18-press-scale));
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: readOnly (code only)
+   As the text fields' read-only state: the read-only surface with the
+   control border when unticked, the read-only content colour as the
+   fill when ticked or mixed. Focusable (the focus ring still shows),
+   never toggles. Doubled selectors so it wins over the brand / size
+   hover rules above without !important.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-readonly='true'][data-readonly] .box.box {
+  --cmp-bg: var(--orvain-checkbox-color-read-only-bg);
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-control);
+  --cmp-ring: none;
+}
+
+.root[data-readonly='true'][data-readonly] .input:where(:checked, :indeterminate) ~ .box.box,
+.root[data-readonly='true'][data-readonly]:where([data-checked='true'], [data-indeterminate='true']) .box.box {
+  --cmp-bg: var(--orvain-checkbox-color-read-only-fill);
+  --cmp-border: none;
+}
+
+.root[data-readonly='true'][data-readonly] .input:focus-visible ~ .box.box {
+  --cmp-ring: var(--orvain-checkbox-focus-shadow);
+}
+
+.root[data-readonly='true'] {
+  --cmp-inner-display: none;
+  --cmp-icon-color: var(--orvain-color-content-on-solid);
+  cursor: default;
+}
+
+.root[data-readonly='true'] .inner {
+  display: none;
+}
+
+.root[data-readonly='true']:has(> .input:active) {
+  scale: none;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: label / labelPlacement / description / errorText (code only)
+   The box and a FieldLabel (title, required / optional marker,
+   description as its hint line) as one row, then a FieldHintText error
+   line — the same header and footer the text fields draw. The title is
+   a <label for>, so clicking it toggles.
+   ════════════════════════════════════════════════════════════ */
+
+.field {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  max-width: 100%;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.field[data-label-placement='start'] {
+  flex-direction: row-reverse;
+}
+
+/* The title line (text-field.label.lineHeight) centres on the box slot. */
+.fieldText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  padding-block-start: calc((var(--orvain-checkbox-size) - var(--orvain-text-field-label-line-height)) / 2);
+}
+
+.field:has(> .root[data-size='18']) .fieldText {
+  padding-block-start: calc((var(--orvain-checkbox-size18-size) - var(--orvain-text-field-label-line-height)) / 2);
+}
+
+.fieldText label {
+  cursor: pointer;
+}
+
+/* Disabled dims the title and its hint line, as the box. */
+.field[data-disabled='true'] .fieldText label,
+.field[data-disabled='true'] .fieldText label *,
+.field[data-disabled='true'] .fieldText p {
+  color: var(--orvain-color-content-disabled);
   cursor: not-allowed;
 }

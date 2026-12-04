@@ -1,0 +1,53 @@
+/* Agent plan lite — the free version of Agent plan: the ink header and a
+   checklist that ticks itself off. The step at work opens in place to show
+   its tool. Lives in the agent shell (AgentShell.module.css). */
+
+.card { padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+.list { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  align-items: start;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) 0;
+}
+.row + .row { box-shadow: inset 0 calc(var(--orvain-border-width-hair) * 1px) 0 var(--orvain-color-border-muted); }
+.num {
+  display: flex;
+  align-items: center;
+  /* the same big number as the full Agent plan (its .big): 30px light, -1px tracking */
+  height: 30px;
+  font-size: calc(var(--orvain-typography-font-size-3xl) * 1px);
+  font-weight: var(--orvain-typography-font-weight-light);
+  line-height: var(--orvain-typography-line-height-none);
+  letter-spacing: -1px;
+  color: var(--orvain-color-content-disabled);
+  font-variant-numeric: tabular-nums;
+}
+.num > * { --si-size: 22px; }
+.text {
+  display: block;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.1px;
+  color: var(--orvain-color-content-primary);
+  transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.row[data-status='done'] .text { color: var(--orvain-color-content-secondary); }
+.row[data-status='pending'] .text { color: var(--orvain-color-content-muted); }
+.row[data-status='failed'] .text { color: var(--orvain-color-content-muted); text-decoration: line-through; }
+
+/* the tool line folds open under the step at work, in the shared Fold */
+.tool {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding-top: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  color: var(--orvain-color-content-muted);
+}
+.tool > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) {
+  .text { transition: none; }
+}

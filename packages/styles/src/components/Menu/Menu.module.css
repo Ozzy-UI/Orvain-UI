@@ -1,0 +1,47 @@
+/* ============================================================
+   Menu — the card surface menu rows (DropdownMenuItem) sit in.
+   The one menu chrome: padding 8, radius 24 (rows are radius 16 = 24 - 8,
+   concentric), surface-light, an inset 1px border-subtle hairline and the one
+   floating shadow (shadow.lift-soft). Rows stack with no gap; groups are
+   separated by an 8px space (no rule).
+   Colour only through semantic tokens, so dark follows on its own.
+   Hooks: --menu-width (with `width`), --menu-padding, --menu-radius, --menu-bg,
+   --menu-ring, --menu-shadow.
+   ============================================================ */
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--menu-max-height, min(calc(var(--orvain-global-spacing-10) * 9px), calc(100dvh - var(--orvain-global-spacing-8) * 1px))); /* 360, clamped to the viewport */
+  margin: 0;
+  padding: var(--menu-padding, calc(var(--orvain-global-spacing-2) * 1px));
+  overflow-y: auto;
+  border-radius: var(--menu-radius, calc(var(--orvain-border-radius-2xl) * 1px));
+  background: var(--menu-bg, var(--orvain-color-surface-light));
+  box-shadow:
+    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--menu-ring, var(--orvain-color-border-subtle)),
+    var(--menu-shadow, var(--orvain-shadow-lift-soft));
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+}
+
+/* width: a fixed width (the `width` prop sets --menu-width); without it the popup that owns the card sizes it. */
+.sized {
+  width: var(--menu-width);
+}
+
+/* flush: no padding; the card's sections carry their own (a list of rows per section). */
+.flush {
+  padding: 0;
+}
+
+/* Between groups of rows: an 8px space, no rule. */
+.separator {
+  flex-shrink: 0;
+  height: calc(var(--orvain-global-spacing-2) * 1px);
+  margin: 0;
+  border: 0;
+  background: none;
+}

@@ -1,5 +1,9 @@
 # @orvain/icons
 
+[Orvain UI](https://orvain.dev) is the React and Vue design system your AI coding tools can read, with a matching Figma library and a hosted MCP server.
+
+[Website](https://orvain.dev) · [Docs](https://orvain.dev/docs) · [Components](https://orvain.dev/docs/components) · [MCP server](https://orvain.dev/docs/mcp) · [GitHub](https://github.com/Ozzy-UI/Orvain-UI)
+
 The shared SVG icons behind the Orvain Design System — outline icons (one
 style, stroked in `currentColor`), consumed by both
 `@orvain/react` and `@orvain/vue`. Every icon is its own module, so a bundler
@@ -121,6 +125,18 @@ Storybook and the landing page use it.
 names resolve when registered. `withIconNames(component)` returns the component;
 the component packages export their name-taking components through it.
 
+## Sizes, strokes and aliases
+
+- `iconSizes` is the size scale: `xs` 12, `sm` 14, `md` 16, `lg` 20, `xl` 24. The
+  `<Icon>` components take a step (`size="sm"`) or any px number (`size={13}`).
+- `iconStrokes` are the stroke presets: `regular` 1.5 (the default) and `medium` 1.6.
+  `strokeWidth="medium"` or any width.
+- `resolveIconSize` / `resolveIconStroke` turn a prop value into px / a width.
+- Some names draw the same icon as another name. `iconAliases` maps each alias to its
+  canonical name (`'dots-vertical'` → `'more-vertical'`); `iconAliasStrokes` lists the
+  aliases that always draw the canonical drawing at a fixed stroke. Aliases keep working
+  and keep their own `name`; new code should use the canonical name.
+
 ## Accessibility
 
 Icon bodies carry no `<title>` and no roles — labelling belongs to whatever
@@ -135,6 +151,11 @@ Icons are authored in `src/registry.ts`, the single source of truth.
 per-icon modules, the barrel and the registry built from them into
 `src/generated/` (gitignored). It fails when two names map to the same export
 name.
+
+Before adding a drawing, check it is not already in the set under another name:
+blocks draw only registry icons, so a new block glyph goes into the registry (its
+Orvain icon set name when it has one) rather than a private table. A second name for an
+existing drawing is an `alias(…)` of it, never a copy.
 
 ## Known limitations
 

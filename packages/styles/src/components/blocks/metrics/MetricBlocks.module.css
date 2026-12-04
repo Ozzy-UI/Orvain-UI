@@ -1,0 +1,106 @@
+/* Metric card blocks: finished cards built from the metric parts and a chart.
+ * The frame, value, comparison, meta, legend and footer come from MetricParts;
+ * these rules only place them. Tokens only, no shadow, no gradient.
+ */
+
+/* the key figure and what it compares with */
+.key {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  min-inline-size: 0;
+}
+
+/* recent incidents under the uptime rows */
+.incidents { display: grid; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-muted); }
+.incidentsTitle { margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.incidentList { display: grid; gap: calc(var(--orvain-global-spacing-2) * 1px); margin: 0; padding: 0; list-style: none; }
+.incident { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); min-inline-size: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.incidentDate { color: var(--orvain-color-content-muted-on-fill); white-space: nowrap; }
+.incidentText { display: grid; min-inline-size: 0; }
+.incidentText b { overflow: hidden; font-weight: var(--orvain-typography-font-weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.incidentText span { overflow: hidden; color: var(--orvain-color-content-muted-on-fill); text-overflow: ellipsis; white-space: nowrap; }
+.incidentState { color: var(--orvain-color-content-muted-on-fill); white-space: nowrap; }
+/* an open incident is a plain Badge with a dot; this lets it sit in the text row */
+.incidentOpen { --bdg-h: auto; }
+@container (max-width: 420px) {
+  .incident { grid-template-columns: minmax(0, 1fr) auto; }
+  .incidentDate { display: none; }
+}
+
+/* chart and legend side by side once the card is wide enough */
+.split { display: grid; gap: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-6) * 1px); min-inline-size: 0; }
+@container (min-width: 440px) {
+  .split { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: center; }
+}
+
+/* the donut's legend reads as a table: a hairline between rows */
+.split ul > li + li { padding-block-start: calc(var(--orvain-global-spacing-2) * 1px); border-block-start: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); }
+
+/* KPI metric blocks: the layout around the shared metric parts. Cards, values, legends and
+ * footers come from MetricParts.module.css; nothing here adds a shadow or a gradient. */
+
+.valueStack { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-inline-size: 0; }
+
+/* key value on the left, facts on the right; they stack when the card is narrow */
+.headRow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-6) * 1px); min-inline-size: 0; }
+.headRow > :last-child { flex: 0 1 auto; max-inline-size: 100%; }
+
+.description { margin: 0; color: var(--orvain-chart-text-muted); font-family: var(--orvain-typography-font-family-primary); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); }
+
+/* KPI card row */
+.kpiBlock { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); min-inline-size: 0; container-type: inline-size; }
+.kpiBar { display: flex; justify-content: flex-end; }
+.kpiGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-3) * 1px); }
+@container (max-width: 880px) {
+  .kpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 480px) {
+  .kpiGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* figure strip */
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; min-inline-size: 0; }
+.figure { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-inline-size: 0; padding: 0 calc(var(--orvain-global-spacing-4) * 1px); border-inline-start: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); }
+.figure:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.figure:last-child { padding-inline-end: 0; }
+.figureLabel { color: var(--orvain-chart-text-muted); font-family: var(--orvain-typography-font-family-primary); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+@container (max-width: 640px) {
+  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--orvain-global-spacing-5) * 1px); }
+  .figure:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+  .figure:nth-child(even) { padding-inline-end: 0; }
+}
+@container (max-width: 360px) {
+  .strip { grid-template-columns: minmax(0, 1fr); }
+  .figure, .figure:nth-child(even) { padding: 0; border-inline-start: 0; }
+}
+
+/* noise level */
+.liveRow { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+/* "Live" is a plain Badge with a pulsing dot in the card's accent; this gives it the muted text colour */
+.live.live { --bdg-h: auto; --bdg-text: var(--orvain-chart-text-muted); }
+
+/* a column of facts beside the key value: labels muted on the left, values aligned right */
+/* a column of facts beside the key value: an inline KeyValueList (labels muted on the left, values aligned right) */
+.stats {
+  display: grid;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-inline-size: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  --key-value-label-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --key-value-label-line-height: var(--orvain-typography-line-height-ratio140);
+  --key-value-label-color: var(--orvain-chart-text-muted);
+  --key-value-value-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --key-value-value-line-height: var(--orvain-typography-line-height-ratio140);
+  --key-value-value-color: currentColor;
+  --key-value-value-numeric: tabular-nums;
+}
+.statsRow { align-items: normal; gap: calc(var(--orvain-global-spacing-5) * 1px); }
+
+/* the change under a ring */
+.ringChange { display: flex; justify-content: center; }
+
+/* a legend set on one line, label then value (This week 828 · Last week 737) */
+.inlineLegend ul { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.inlineLegend li > * { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }

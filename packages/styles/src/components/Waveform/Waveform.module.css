@@ -1,0 +1,135 @@
+/* Waveform — bars built from the real audio. `scroll`: the wave slides under a
+ * fixed ink playhead, what has played in ink to the left and what is coming
+ * waiting to the right, chapters marked along it; drag it to scrub and the
+ * playhead names the time and the chapter. `compact`: a chat-size wave that
+ * fills its line; a press seeks. */
+
+.root {
+  position: relative;
+  min-inline-size: 0;
+  outline: none;
+  touch-action: none;
+}
+.root:focus-visible { border-radius: calc(var(--orvain-border-radius-md) * 1px); box-shadow: var(--orvain-shadow-focus); }
+
+/* scroll */
+.root[data-layout='scroll'] {
+  block-size: 104px;
+  overflow: hidden;
+  cursor: grab;
+  direction: ltr; /* time runs left to right in every language */
+  -webkit-mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+.root[data-layout='scroll'][data-scrubbing] { cursor: grabbing; }
+.track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  will-change: transform;
+  transform: translate3d(calc(var(--x, 0) * -1px), 0, 0);
+}
+.track .bar {
+  position: absolute;
+  inset-block-start: calc(50% - var(--h) * 26px);
+  block-size: calc(var(--h) * 52px);
+  inline-size: 3px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: color-mix(in srgb, var(--md-muted) 38%, transparent);
+}
+.bar[data-on] { background: var(--md-ink); }
+.mark {
+  position: absolute;
+  inset-block-end: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  block-size: 16px;
+  padding-inline-start: calc(var(--orvain-global-spacing-2) * 1px);
+  border-inline-start: calc(var(--orvain-border-width-sm) * 1px) solid var(--md-border-strong);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  color: var(--md-muted);
+  white-space: nowrap;
+  transition: color var(--orvain-motion-duration-slow);
+}
+.mark b { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.mark[data-on] { color: var(--md-ink); }
+
+.head { position: absolute; inset-inline-start: 50%; inset-block: 0; inline-size: 0; pointer-events: none; }
+.line {
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 24px 22px;
+  inline-size: 2px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--md-ink);
+}
+.pill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform: translateX(-50%);
+  block-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding-block: 0;
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--md-inv);
+  color: var(--md-inv-ink);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  white-space: nowrap;
+  transition: padding var(--orvain-motion-duration-slow) var(--md-ease);
+}
+.root[data-scrubbing] .pill { padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.at { font-weight: var(--orvain-typography-font-weight-semi-bold); font-variant-numeric: tabular-nums; }
+.where { opacity: 0.7; }
+
+/* compact */
+.root[data-layout='compact'] {
+  flex: 1;
+  block-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  cursor: pointer;
+}
+.root[data-layout='compact'] .bar {
+  flex: 0 0 3px;
+  block-size: calc(var(--h) * 100%);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: color-mix(in srgb, var(--md-muted) 45%, transparent);
+  transition: background-color var(--orvain-motion-duration-fast);
+}
+.root[data-layout='compact'] .bar[data-on] { background: var(--md-ink); }
+
+/* live: a recording. Same bars as compact, the newest on the right; a new bar grows in
+   and pushes the others left, the oldest fade out at the left edge. No seeking. */
+.root[data-layout='live'] {
+  flex: 1;
+  block-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  overflow: hidden;
+  direction: ltr; /* time runs left to right in every language */
+  touch-action: auto;
+  -webkit-mask: linear-gradient(to right, transparent, #000 18%);
+  mask: linear-gradient(to right, transparent, #000 18%);
+}
+.root[data-layout='live'] .bar {
+  flex: 0 0 3px;
+  block-size: calc(var(--h) * 100%);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--md-ink);
+  animation: waveLiveIn var(--orvain-motion-duration-fast) linear both;
+}
+@keyframes waveLiveIn {
+  from { flex-basis: 0; block-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root[data-layout='live'] .bar { animation: none; }
+}

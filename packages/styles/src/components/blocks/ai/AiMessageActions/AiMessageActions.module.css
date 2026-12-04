@@ -1,0 +1,67 @@
+/* AiMessageActions (code only) — a row of bare icons under an answer: grey
+   outline glyphs (20px at xs, 16px at 2xs) with no box, no border and no
+   shadow; hover is a round 4% overlay chip (FlatButton neutral tertiary, pill).
+   Good / Bad are toggles: the pressed one gets a tinted fill (FlatButton draws
+   no pressed state of its own). */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                                      /* --xxs: air between the bare icons */
+}
+
+.action[data-size] {
+  --btn-text: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
+  --btn-bg-hover: var(--orvain-color-overlay-light-x2); /* hover chip: Overlays/Light x2 (4%) */
+  --btn-bg-pressed: var(--orvain-color-overlay-soft);   /* press: Overlays/Soft (8%) */
+  --btn-icon-size: 20px;                         /* bare 20px glyph in the 32px chip */
+}
+
+.action[data-size='2xs'] {
+  --btn-icon-size: 16px;                         /* 16px glyph in the 24px chip */
+}
+
+.action[data-size][aria-pressed='true'] {
+  --btn-bg: var(--orvain-color-surface-softer);      /* Neutrals/Surface/Softer */
+  --btn-text: var(--orvain-color-content-primary);   /* Neutrals/Content/Primary */
+}
+
+/* `start`: a text action ("Insert") before the icons, then a hairline. */
+.start {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px); /* hairline gap, as between the icons */
+}
+
+.divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;                                  /* the icon glyph height */
+  margin-inline: calc(var(--orvain-global-spacing-1) * 1px);                            /* --xxs */
+  background: var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle */
+}
+
+/* `filled`: once rated, the pressed thumb fills in place (the outline stays,
+   the fill fades in with a 0.94 to 1 settle) and the other one steps back to
+   the faint tone, so the row reads as answered. The row never changes width. */
+.root[data-filled] .action[data-size][aria-pressed] svg {
+  transition: color var(--orvain-motion-duration-base) ease, transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.root[data-filled] .action[data-size][aria-pressed] svg path {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity var(--orvain-motion-duration-base) ease;
+}
+.root[data-filled] .action[data-size][aria-pressed='true'] {
+  --btn-bg: transparent;
+  --btn-text: var(--orvain-color-content-primary);
+}
+.root[data-filled] .action[data-size][aria-pressed='true'] svg { animation: ama-settle var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+.root[data-filled] .action[data-size][aria-pressed='true'] svg path { fill-opacity: 1; }
+.root[data-rated] .action[data-size][aria-pressed='false'] { --btn-text: var(--orvain-color-content-faint); }
+.root[data-rated] .action[data-size][aria-pressed='false']:hover { --btn-text: var(--orvain-color-content-secondary); }
+@keyframes ama-settle { from { transform: scale(0.94); } }
+@media (prefers-reduced-motion: reduce) {
+  .root[data-filled] .action[data-size][aria-pressed] svg,
+  .root[data-filled] .action[data-size][aria-pressed] svg path { transition: none; animation: none; }
+}

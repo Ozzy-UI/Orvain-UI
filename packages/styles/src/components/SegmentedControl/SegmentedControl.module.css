@@ -18,15 +18,15 @@
 
 .root {
   /* Per-scale CSS variables — overridden by .scale* blocks. Defaults = Lg. */
-  --gtb-padding: 8px;
-  --gtb-gap: 8px;
-  --gtb-container-radius: 24px;
+  --gtb-padding: calc(var(--orvain-global-spacing-2) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-2xl) * 1px);
   --gtb-face-height: 52px;
-  --gtb-face-radius: 16px;
-  --gtb-h-padding: 20px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-5) * 1px);
   --gtb-content-spacing: 8px;
   --gtb-face-spread: 1.5px;
-  --gtb-font-size: 15px;
+  --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   --gtb-font-weight: var(--orvain-button-typography-font-weight);
   --gtb-icon: 20px;
 
@@ -34,17 +34,19 @@
      inline-flex sizes segments to the average, truncating longer labels). */
   display: inline-grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  /* minmax(0, …) + the max-width: in a parent too narrow for the widest label, labels shorten instead of the control running out */
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 100%;
   align-items: center;
   gap: var(--gtb-gap);
   padding: var(--gtb-padding);
   border: 0;
   border-radius: var(--gtb-container-radius);
-  background: var(--orvain-color-overlay-light-x2); /* Neutrals/Overlays/Light x2 */
+  background: var(--gtb-track, var(--orvain-color-overlay-light-x2)); /* Neutrals/Overlays/Light x2 */
   box-shadow: none;
   box-sizing: border-box;
   max-width: 100%;
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
   -webkit-tap-highlight-color: transparent;
   /* The selected face (z-index -1) sits above the track fill and below every
      item's content, so it never covers a label while it slides past. */
@@ -58,50 +60,207 @@
 .scaleLg { /* defaults already match Lg */ }
 
 .scaleMd {
-  --gtb-padding: 8px;
-  --gtb-gap: 8px;
-  --gtb-container-radius: 16px;
+  --gtb-padding: calc(var(--orvain-global-spacing-2) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-xl) * 1px);
   --gtb-face-height: 48px;
-  --gtb-face-radius: 12px;
-  --gtb-h-padding: 16px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
   --gtb-content-spacing: 8px;
   --gtb-face-spread: 1.5px;
 }
 
 .scaleSm {
-  --gtb-padding: 4px;
-  --gtb-gap: 4px;
-  --gtb-container-radius: 16px;
+  --gtb-padding: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-xl) * 1px);
   --gtb-face-height: 44px;
-  --gtb-face-radius: 12px;
-  --gtb-h-padding: 14px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px);
   --gtb-content-spacing: 6px;
   --gtb-face-spread: 1px;
 }
 
 .scaleXs {
-  --gtb-padding: 4px;
-  --gtb-gap: 4px;
-  --gtb-container-radius: 12px;
+  --gtb-padding: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-lg) * 1px);
   --gtb-face-height: 40px;
-  --gtb-face-radius: 8px;
-  --gtb-h-padding: 12px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
   --gtb-content-spacing: 4px;
   --gtb-face-spread: 1px;
 }
 
 .scaleXxs {
-  --gtb-padding: 4px;
-  --gtb-gap: 4px;
-  --gtb-container-radius: 12px;
+  --gtb-padding: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-lg) * 1px);
   --gtb-face-height: 32px;
-  --gtb-face-radius: 8px;
-  --gtb-h-padding: 12px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
   --gtb-content-spacing: 4px;
   --gtb-face-spread: 1px;
-  --gtb-font-size: 12px;
+  --gtb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   --gtb-font-weight: var(--orvain-button-typography-font-weight);
   --gtb-icon: 28px;
+}
+
+/* 28px: a smaller track for toolbars and popovers (3px track padding, 13px text). */
+.scale3xs {
+  --gtb-padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --gtb-face-height: 28px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --gtb-content-spacing: 6px;
+  --gtb-face-spread: 1px;
+  --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --gtb-icon: 16px;
+}
+
+/* 36: the capsule of the website blocks (progress, alerts, time, tabs): a 36px
+   fully round track (3px padding) on the quiet surface, 30px items with no gap
+   between them, 13px text, and a thumb with a soft one-pixel lift. */
+.scale36 {
+  --gtb-padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --gtb-gap: 0px;
+  --gtb-container-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --gtb-face-height: 30px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --gtb-content-spacing: 6px;
+  --gtb-face-spread: 0.5px;
+  --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --gtb-icon: 16px;
+  --gtb-track: var(--orvain-color-surface-muted);
+}
+
+/* 40: the same capsule at the height of a field (34px items, 16px side padding, 13px text). */
+.scale40 {
+  --gtb-padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --gtb-gap: 0px;
+  --gtb-container-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --gtb-face-height: 34px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
+  --gtb-content-spacing: 6px;
+  --gtb-face-spread: 0.5px;
+  --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  --gtb-icon: 16px;
+  --gtb-track: var(--orvain-color-surface-muted);
+}
+
+.scale36.shadowed .face,
+.scale40.shadowed .face,
+.root.thumbSoft.shadowed .face {
+  box-shadow: var(--orvain-shadow-hairline), var(--orvain-shadow-ring);
+}
+
+/* tone="ink": the thumb is the dark surface and the chosen label is the on-solid text (a bar that
+   is itself dark in both themes); no lift under the thumb. */
+.root.toneInk .face {
+  background: var(--orvain-color-surface-dark);
+  box-shadow: none;
+}
+
+.root.toneInk .itemActive,
+.root.toneInk .itemActive:hover,
+.root.toneInk .itemActive:active {
+  color: var(--orvain-color-content-on-solid);
+}
+
+.root.toneInk .itemActive .itemCount {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* 24: a small track for inline value choices: 2px padding, 24px items, radius 8, 12px text. */
+.scale24 {
+  --gtb-padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --gtb-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --gtb-container-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --gtb-face-height: 24px;
+  --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-2) * 1px);
+  --gtb-content-spacing: 0px;
+  --gtb-face-spread: 0px;
+  --gtb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --gtb-icon: 14px;
+}
+
+/* appearance="tinted": the track is a wash of the text colour, so it reads on a grey surface. */
+.root.appearanceTinted {
+  --gtb-track: var(--orvain-color-overlay-soft);
+}
+
+/* appearance="quiet": no fill, a hairline around the track, and a flat chip with its own hairline as the thumb. */
+.root.appearanceQuiet {
+  --gtb-track: transparent;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+}
+
+.root.appearanceQuiet .face {
+  background: var(--orvain-color-surface-subtle);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+}
+
+.appearanceQuiet .item {
+  color: var(--orvain-color-content-muted);
+}
+
+.appearanceQuiet .item:hover:not(.itemActive):not(.itemDisabled) {
+  color: var(--orvain-color-content-secondary);
+  background: var(--orvain-color-overlay-light-x2);
+}
+
+.appearanceQuiet .itemActive,
+.appearanceQuiet .itemActive:hover {
+  color: var(--orvain-color-content-primary);
+}
+
+/* appearance="bare": no track at all, no padding and no hairline; only the thumb (the white face with its own lift) shows,
+   so a row of labels reads as plain text with the chosen one raised. */
+.root.appearanceBare {
+  --gtb-track: transparent;
+  --gtb-padding: 0px;
+}
+
+.root.appearanceBare .face {
+  background: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-elevation-highlight) 16%); /* lifts off the card in dark mode too */
+}
+
+.appearanceBare .item {
+  color: var(--orvain-color-content-muted);
+}
+
+.appearanceBare .item:hover:not(.itemActive):not(.itemDisabled) {
+  color: var(--orvain-color-content-secondary);
+  background: var(--orvain-color-overlay-light-x2);
+}
+
+.appearanceBare .itemActive,
+.appearanceBare .itemActive:hover {
+  color: var(--orvain-color-content-primary);
+}
+
+/* mono: the item labels are set in the mono face (values, codes). */
+.mono .item {
+  font-family: var(--orvain-typography-font-family-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+
+/* rounded: a capsule size with a rounded-rectangle track and thumb instead of a fully round one: radius 14 and 12 at
+   40, radius 8 at 36. */
+.root.rounded {
+  --gtb-container-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  --gtb-face-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+.root.scale36.rounded {
+  --gtb-container-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
 }
 
 /* ============================================================
@@ -109,15 +268,18 @@
    ============================================================ */
 
 .pill {
-  --gtb-container-radius: 9999px;
-  --gtb-face-radius: 9999px;
-  --gtb-h-padding: 32px; /* Lg pill */
+  --gtb-container-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --gtb-face-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --gtb-h-padding: calc(var(--orvain-global-spacing-8) * 1px); /* Lg pill */
 }
 
-.scaleMd.pill  { --gtb-h-padding: 24px; }
-.scaleSm.pill  { --gtb-h-padding: 20px; }
-.scaleXs.pill  { --gtb-h-padding: 16px; }
-.scaleXxs.pill { --gtb-h-padding: 12px; }
+.scaleMd.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-6) * 1px); }
+.scaleSm.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-5) * 1px); }
+.scaleXs.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px); }
+.scaleXxs.pill { --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px); }
+.scale3xs.pill { --gtb-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.scale36.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px); }
+.scale40.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px); }
 
 /* ============================================================
    FULL WIDTH — container fills its parent instead of hugging content
@@ -126,6 +288,48 @@
 .fullWidth {
   display: grid;
   width: 100%;
+}
+
+/* Not full width: hug the labels even inside a stretching (column flex / grid) parent. */
+.root:not(.fullWidth) {
+  width: fit-content;
+}
+
+/* FIT = content: the items take their own width (not an equal share) and wrap when the track is
+   narrower than they are. */
+.fitContent {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.fitContent.fullWidth {
+  display: flex;
+}
+
+.fitContent .item {
+  flex: 0 1 auto;
+}
+
+/* labelWhenSelected: only the chosen item shows its label; the others show their icon and count and
+   keep their own width, so the chosen one takes the room that is left (a column switch on a phone). */
+.labelWhenSelected {
+  display: inline-flex;
+}
+
+.labelWhenSelected.fullWidth {
+  display: flex;
+}
+
+.labelWhenSelected .item {
+  flex: 0 0 auto;
+}
+
+.labelWhenSelected .itemActive {
+  flex: 1 1 auto;
+}
+
+.labelWhenSelected .item:not(.itemActive) .itemLabel {
+  display: none;
 }
 
 /* MOBILE WRAP (`mobileColumns`, design-approved — orvain.dev "Grouped tabs"):
@@ -164,7 +368,7 @@
   font-family: inherit;
   font-size: var(--gtb-font-size);
   font-weight: var(--gtb-font-weight);
-  line-height: 1.5;
+  line-height: var(--orvain-typography-line-height-normal);
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -186,6 +390,10 @@
   z-index: calc(var(--orvain-z-index-raised) + 1);
 }
 
+.itemIcon:empty {
+  display: none;
+}
+
 .itemIcon svg {
   width: 100%;
   height: 100%;
@@ -200,7 +408,220 @@
 }
 
 .scaleXxs .itemLabel {
-  padding-top: 2px;
+  padding-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+/* Text that unfolds after the label only while its item is chosen (the "rows" of "20 rows"). */
+.itemReveal {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  vertical-align: bottom;
+  opacity: 0;
+  transition:
+    grid-template-columns var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.itemReveal > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.itemActive .itemReveal {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .itemReveal { transition: none; }
+}
+
+/* Count after the label ("All 141"): muted, tabular, one weight lighter;
+   one step darker on the selected item. */
+.itemCount {
+  flex: none;
+  font-weight: var(--orvain-typography-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--orvain-color-content-muted-on-fill);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.itemActive .itemCount {
+  color: var(--orvain-color-content-secondary);
+}
+
+.itemDisabled .itemCount,
+.disabled .itemCount {
+  color: inherit;
+}
+
+/* The item tag is a Badge (2xs, neutral outline: a soft fill would vanish on the grey track); the item only spaces it and keeps it over the thumb. */
+.itemTag {
+  flex: none;
+  margin-inline-start: calc(var(--orvain-global-spacing-1-5) * 1px);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+/* stacked: the count sits over the label, both left-aligned, and the item grows to its two lines (a facet bar). */
+.stacked .item {
+  height: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: calc(var(--orvain-global-spacing-px) * 1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  text-align: start;
+}
+
+.stacked .itemCount {
+  order: -1;
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: 20px;
+  letter-spacing: -0.2px;
+  color: var(--orvain-color-content-secondary);
+}
+
+.stacked .itemActive .itemCount {
+  color: var(--orvain-color-content-primary);
+}
+
+.stacked .itemLabel {
+  max-width: 100%;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: 16px;
+}
+
+/* stackOrder="label": the label line (with its status dot) sits over a large figure, the `count`
+   (a totals switch: "Money in" over "+$48,308"). The item is at least 64px tall. An owner may shrink
+   it for a narrow container through --gtb-stack-min, --gtb-stack-px and --gtb-stack-figure(-lh). */
+.stacked.stackLabel .item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-height: var(--gtb-stack-min, calc(var(--orvain-global-spacing-16) * 1px));
+  padding: calc(var(--orvain-global-spacing-2) * 1px) var(--gtb-stack-px, calc(var(--orvain-global-spacing-3-5) * 1px));
+}
+
+.stacked.stackLabel .itemLabel {
+  grid-column: 1 / -1;
+  color: var(--orvain-color-content-muted-on-fill);
+}
+
+.stacked.stackLabel .itemDot + .itemLabel {
+  grid-column: 2;
+}
+
+.stacked.stackLabel .itemCount {
+  order: 0;
+  grid-column: 1 / -1;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--gtb-stack-figure, calc(var(--orvain-typography-font-size-xl) * 1px));
+  line-height: var(--gtb-stack-figure-lh, 26px);
+  letter-spacing: -0.4px;
+}
+
+.stacked.stackLabel .itemDot {
+  width: 6px;
+  height: 6px;
+}
+
+/* note: a small second line under the label. The item grows to its two lines: centred, or left-aligned
+   under `stacked`, where the label stays the main line and the note is the caption. */
+.itemNote {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: 16px;
+  color: inherit;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.itemActive .itemNote {
+  color: var(--orvain-color-content-secondary);
+}
+
+.itemDisabled .itemNote,
+.disabled .itemNote {
+  color: inherit;
+}
+
+.twoLine .item {
+  height: auto;
+  min-height: var(--gtb-face-height);
+  flex-direction: column;
+  gap: 0;
+}
+
+.twoLine .itemLabel,
+.stacked.twoLine .itemLabel {
+  max-width: 100%;
+  padding-top: 0;
+  font-size: var(--gtb-font-size);
+  font-weight: var(--gtb-font-weight);
+  line-height: 18px;
+}
+
+.stacked.twoLine .item {
+  gap: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+}
+
+/* media: a face, a flag or an icon tile shown at its own size before the label (over it in a stacked item). */
+.itemMedia {
+  display: inline-flex;
+  flex: none;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.itemMedia:empty {
+  display: none;
+}
+
+.stacked .itemMedia {
+  margin-bottom: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+/* iconOnly: every item is a square the height of the thumb, holding only its icon or media (a rail of faces). */
+.iconOnly .item {
+  flex: none;
+  width: var(--gtb-face-height);
+  padding: 0;
+}
+
+.iconOnly.fullWidth .item {
+  width: auto;
+}
+
+/* Status dot before the label (open, merged, closed): 7px, neutral unless toned. */
+.itemDot {
+  --gtb-dot: var(--orvain-color-content-muted);
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gtb-dot);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+.dotBrand   { --gtb-dot: var(--orvain-color-brand-surface-base); }
+.dotSuccess { --gtb-dot: var(--orvain-color-success-surface-solid); }
+.dotWarning { --gtb-dot: var(--orvain-color-warning-border-focused); }
+.dotError   { --gtb-dot: var(--orvain-color-error-surface-solid); }
+
+.itemDisabled .itemDot,
+.disabled .itemDot {
+  opacity: 0.4;
 }
 
 /* ============================================================
@@ -208,12 +629,12 @@
    ============================================================ */
 
 .item:hover:not(.itemActive):not(.itemDisabled) {
-  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
   background: var(--orvain-color-overlay-white); /* Neutrals/Overlays/White — Items set State=Hover */
 }
 
 .item:active:not(.itemActive):not(.itemDisabled) {
-  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
 }
 
 .item:focus-visible {
@@ -221,8 +642,8 @@
 }
 
 .item:focus-visible:not(.itemActive):not(.itemDisabled) {
-  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
-  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
+  box-shadow: var(--orvain-shadow-focus-inside); /* neutral button ring */
 }
 
 /* ============================================================
@@ -237,7 +658,7 @@
 .itemActive,
 .itemActive:hover,
 .itemActive:active {
-  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
 }
 
 .face {
@@ -245,7 +666,7 @@
   inset: 0;
   z-index: calc(var(--orvain-z-index-base) - 1);
   border-radius: inherit;
-  background: var(--orvain-color-surface-light, #ffffff); /* Neutrals/Surface/Clear */
+  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
   pointer-events: none;
 }
 
@@ -255,26 +676,21 @@
      (Button/Scale-Primary+Secondary/Effect-Spread = 1); #07070714 0/1.5/3;
      #0707070F 0/4/4; #0707070A 0/12/6; #07070705 0/16/8. */
   box-shadow:
-    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12.2%, transparent),
-    0 0 0 var(--gtb-face-spread) var(--orvain-color-border-subtle, #f2f2f2),
-    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 7.8%, transparent),
-    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 5.9%, transparent),
-    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 3.9%, transparent),
-    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);
+    var(--orvain-shadow-raised),
+    0 0 0 var(--gtb-face-spread) var(--orvain-color-border-subtle),
+    var(--orvain-shadow-lift-soft);
 }
 
 /* Active focus = additive: the face keeps its stack; the item adds a 2px
    white gap + colored ring outside the face's spread. */
 .shadowed .itemActive:focus-visible {
   box-shadow:
-    0 0 0 calc(var(--gtb-face-spread) + 2px) var(--orvain-color-focus-gap),
-    0 0 0 calc(var(--gtb-face-spread) + 4px) var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
+    var(--orvain-shadow-focus);
 }
 
 .itemActive:focus-visible {
   box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),
-    0 0 0 4px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707);
+    var(--orvain-shadow-focus);
 }
 
 /* ============================================================
@@ -289,12 +705,12 @@
 .disabled .item {
   cursor: not-allowed;
   pointer-events: none;
-  color: var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled — Items set State=Disabled */
+  color: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled — Items set State=Disabled */
 }
 
 .itemDisabled.itemActive,
 .disabled .itemActive {
-  color: var(--orvain-color-content-disabled, #cbcbcb); /* Neutrals/Content/Disabled */
+  color: var(--orvain-color-content-disabled); /* Neutrals/Content/Disabled */
 }
 
 .disabled.shadowed .face,
@@ -314,45 +730,45 @@
    ============================================================ */
 
 .field {
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  font-family: var(--orvain-typography-font-family-primary);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
   width: 100%;
 }
 
 .header {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
 }
 
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
 }
 
 .title {
   font-family: inherit;
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 500;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  font-weight: var(--orvain-typography-font-weight-medium);
   letter-spacing: -0.21px;
-  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
+  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
 }
 
 .required {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
   color: var(--orvain-color-error-content-default); /* Error/Content/Default, darkened for 4.5:1 */
 }
 
 .optional {
   font-family: inherit;
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 400;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  font-weight: var(--orvain-typography-font-weight-regular);
   letter-spacing: -0.154px;
   color: var(--orvain-color-content-secondary-on-fill); /* Neutrals/Content/Secondary */
 }
@@ -366,9 +782,9 @@
 .hint {
   margin: 0;
   font-family: inherit;
-  font-size: 12px;
-  line-height: 1.5;
-  font-weight: 400;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  font-weight: var(--orvain-typography-font-weight-regular);
   color: var(--orvain-color-content-secondary-on-fill); /* Neutrals/Content/Secondary */
 }
 
@@ -411,4 +827,50 @@
       translate(var(--tab-indicator-from-x, 0px), var(--tab-indicator-from-y, 0px))
       scaleX(var(--tab-indicator-from-scale, 1));
   }
+}
+
+/* ============================================================
+   TONE: ink (light on the dark header of the agent blocks)
+   ============================================================ */
+.ink {
+  --gtb-icon: 14px;
+  background: var(--orvain-agent-ink-hover);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-agent-ink-line);
+}
+.ink .item,
+.ink .item:hover:not(.itemActive):not(.itemDisabled),
+.ink .item:active:not(.itemActive):not(.itemDisabled) {
+  color: var(--orvain-agent-ink-muted);
+  background: transparent;
+}
+.ink .item:hover:not(.itemActive):not(.itemDisabled) { color: var(--orvain-agent-ink-content); }
+.ink .itemActive,
+.ink .itemActive:hover,
+.ink .itemActive:active { color: var(--orvain-agent-ink-content); }
+.ink .face,
+.ink.shadowed .face {
+  background: var(--orvain-agent-ink-track);
+  box-shadow: inset 0 1px 0 var(--orvain-agent-ink-line);
+}
+.ink .item:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-on-color); outline-offset: calc(-1 * var(--orvain-focus-ring-width)); }
+
+/* ── per-item tooltip (`items[].tip`): the tooltip's wrapper takes the item's place in the row ── */
+.tipWrap {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+}
+.tipWrap > .item {
+  flex: 1 0 0;
+}
+.fitContent .tipWrap,
+.fitContent .tipWrap > .item {
+  flex: 0 1 auto;
+}
+.tipKey {
+  margin-inline-start: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.iconOnly .tipWrap,
+.iconOnly .tipWrap > .item {
+  flex: none;
 }

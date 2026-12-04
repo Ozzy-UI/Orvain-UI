@@ -1,6 +1,7 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { MegaMenuBanner, type MegaMenuBannerProps } from '../MegaMenuBanner';
+import type { MegaMenuSize } from '../MegaMenuLink';
 import { MegaMenuFooterBar, type MegaMenuFooterBarProps } from './MegaMenuFooterBar';
 import { MegaMenuLinkColumn, type MegaMenuLinkItem } from './MegaMenuLinkColumn';
 import styles from '@orvain/styles/components/MegaMenuPanel/MegaMenuPanel.module.css';
@@ -22,7 +23,18 @@ export interface MegaMenuPanelContent {
   footer?: MegaMenuFooterBarProps;
 }
 
-export interface MegaMenuPanelProps extends MegaMenuPanelContent, Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
+export interface MegaMenuPanelProps extends Omit<MegaMenuPanelContent, 'columns'>, Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'> {
+  /** The columns (leave out when `children` draws the body). */
+  columns?: MegaMenuPanelColumn[];
+  /**
+   * Scale. `sm` (compact): the navbar panels (780px, compact columns 6px apart with
+   * no dividers, a hairline footer strip). Defaults to `lg`.
+   */
+  size?: MegaMenuSize;
+  /** No card (border, fill, radius, shadow, padding, enter motion): for a panel inside a nav popover that draws the card. */
+  bare?: boolean;
+  /** A body of the host's own (columns laid out with other content); replaces the columns and the banner. */
+  children?: ReactNode;
   /** Called after a row's own `onSelect` (the Navbar closes the panel with it). */
   onSelect?: (link: MegaMenuLinkItem) => void;
 }
@@ -34,11 +46,15 @@ export interface MegaMenuPanelProps extends MegaMenuPanelContent, Omit<HTMLAttri
  * so a standalone MegaMenuPanel is the same panel. It is panel content for a
  * WAI-ARIA disclosure navigation: links in labelled lists, no menu roles.
  *
+ * `size="sm"` is the navbar panels' scale; `bare` drops the card for a
+ * panel inside a nav popover, and `children` can draw the body.
+ *
  * Narrow layouts follow the nearest `orvain-mega-menu` size container (the
  * Navbar is one): below 760px the columns wrap and the banner moves under them.
  */
 export const MegaMenuPanel = forwardRef<HTMLDivElement, MegaMenuPanelProps>(
-  ({ columns, tileSize, aside, footer, onSelect, className, ...rest }, ref) => {
+  ({ columns = [], size = 'lg', bare = false, children, tileSize, aside, footer, onSelect, className, ...rest }, ref) => {
+    const compact = size === 'sm';
     const titled = columns.some((c) => c.title);
     const logos = columns.length > 0 && columns.every((c) => c.links.every((l) => l.logoSrc));
     return (
@@ -46,6 +62,8 @@ export const MegaMenuPanel = forwardRef<HTMLDivElement, MegaMenuPanelProps>(
         ref={ref}
         className={clsx(
           styles.menu,
+          compact && styles.menuCompact,
+          bare && styles.bare,
           logos && styles.logos,
           aside && styles.withAside,
           aside?.type === 'blogContent' && styles.flushAside,
@@ -53,26 +71,29 @@ export const MegaMenuPanel = forwardRef<HTMLDivElement, MegaMenuPanelProps>(
         )}
         {...rest}
       >
-        <div className={styles.body}>
-          <div className={styles.columns}>
-            {columns.map((col, i) => (
-              <MegaMenuLinkColumn
-                key={col.title ?? i}
-                {...(col.title !== undefined && { title: col.title })}
-                keepHeader={titled}
-                links={col.links}
-                {...(tileSize !== undefined && { tileSize })}
-                {...(onSelect && { onSelect })}
-              />
-            ))}
-          </div>
-          {aside && (
-            <div className={styles.aside}>
-              <MegaMenuBanner {...aside} />
+        {children ?? (
+          <div className={styles.body}>
+            <div className={styles.columns}>
+              {columns.map((col, i) => (
+                <MegaMenuLinkColumn
+                  key={col.title ?? i}
+                  {...(col.title !== undefined && { title: col.title })}
+                  keepHeader={titled}
+                  links={col.links}
+                  size={size}
+                  {...(tileSize !== undefined && { tileSize })}
+                  {...(onSelect && { onSelect })}
+                />
+              ))}
             </div>
-          )}
-        </div>
-        {footer && <MegaMenuFooterBar {...footer} />}
+            {aside && (
+              <div className={styles.aside}>
+                <MegaMenuBanner {...aside} />
+              </div>
+            )}
+          </div>
+        )}
+        {footer && <MegaMenuFooterBar size={size} {...footer} />}
       </div>
     );
   },

@@ -1,21 +1,17 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import type { IconSource } from '@orvain/icons';
+import { iconCheckStraight, type IconSource } from '@orvain/icons';
+import { Badge } from '../Badge';
 import { IconBase } from '../Icon/IconBase';
 import styles from '@orvain/styles/components/SelectOption/SelectOption.module.css';
 
-/** Figma "Dropdown Items [1.0]" checkmark glyph — reused from Combobox/DropdownMenuItem. */
+/** The one in-row tick: Icon check. */
 const CheckGlyph = ({ className }: { className?: string | undefined }) => (
-  <svg className={className} viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
-    <path
-      d="M2 6.4 L4.7 9.1 L10 3.4"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
+  <IconBase icon={iconCheckStraight} size={16} strokeWidth={2} {...(className ? { className } : {})} />
 );
+
+export type SelectOptionTone = 'brand' | 'neutral';
+export type SelectOptionHighlight = 'own' | 'shared';
 
 export interface SelectOptionProps
   extends Omit<HTMLAttributes<HTMLLIElement>, 'onSelect'> {
@@ -42,6 +38,12 @@ export interface SelectOptionProps
   active?: boolean;
   /** Injected by `<DropdownField>` — renders a checkbox instead of a trailing checkmark. */
   multiple?: boolean;
+  /** Highlight and tick: `neutral` (default, the shared menu look: surface-softer fill, dark tick) or `brand` (opt-in brand tint token, brand label and tick). */
+  tone?: SelectOptionTone;
+  /** `shared` leaves the row unpainted, for a list that slides one highlight behind its rows. */
+  highlight?: SelectOptionHighlight;
+  /** Content before the tick (a count, a range). The tick then keeps its place on every row. */
+  trailing?: ReactNode;
 }
 
 /**
@@ -65,6 +67,9 @@ export const SelectOption = forwardRef<HTMLLIElement, SelectOptionProps>(
       selected = false,
       active = false,
       multiple = false,
+      tone = 'neutral',
+      highlight = 'own',
+      trailing,
       className,
       ...rest
     },
@@ -85,6 +90,8 @@ export const SelectOption = forwardRef<HTMLLIElement, SelectOptionProps>(
           styles.root,
           active && !disabled && styles.active,
           selected && !disabled && styles.selected,
+          tone === 'brand' && styles.brand,
+          highlight === 'shared' && styles.sharedHighlight,
           disabled && styles.disabled,
           className,
         )}
@@ -101,23 +108,23 @@ export const SelectOption = forwardRef<HTMLLIElement, SelectOptionProps>(
               <span className={styles.titleRow}>
                 <span className={styles.label}>{label ?? value}</span>
                 {subLabel != null && <span className={styles.subLabel}>{subLabel}</span>}
-                {badge != null && <span className={styles.badge}>{badge}</span>}
+                {badge != null && <Badge intent={disabled ? 'disabled' : 'brand'} appearance="lighter" size="xs" pill label={badge} />}
               </span>
               {description != null && (
                 <span className={styles.description}>{description}</span>
               )}
             </span>
+            {trailing != null && <span className={styles.trailing}>{trailing}</span>}
             {multiple ? (
               <span
                 className={clsx(styles.checkbox, selected && styles.checkboxChecked)}
                 aria-hidden="true"
               >
-                <span className={styles.checkboxBox} />
-                {selected && <CheckGlyph className={styles.checkboxIcon} />}
+                <CheckGlyph className={styles.checkboxIcon} />
               </span>
             ) : (
-              selected && (
-                <span className={styles.check} aria-hidden="true">
+              (selected || trailing != null) && (
+                <span className={clsx(styles.check, !selected && styles.checkHidden)} aria-hidden="true">
                   <CheckGlyph />
                 </span>
               )

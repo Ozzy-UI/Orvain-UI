@@ -1,0 +1,104 @@
+/* Flow connector lite — the free version of Flow connector: three step cards
+   on a dotted ground, joined by wires. A wire runs dashed while data is on
+   its way and turns solid once it has passed; each card ticks when its step
+   is done. Side by side when there is room, stacked on a phone. No canvas,
+   no dragging, no ports to wire by hand. */
+.root {
+  box-sizing: border-box;
+  --flw-gap: calc(var(--orvain-global-spacing-16) * 1px);
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  padding: calc(var(--orvain-global-spacing-8) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background-color: var(--orvain-canvas-surface);
+  background-image: radial-gradient(circle at center, var(--orvain-canvas-dot) 0.9px, transparent 1.1px);
+  background-size: 18px 18px;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-canvas-line);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  container-type: inline-size;
+}
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--flw-count, 3), minmax(0, 1fr)); gap: var(--flw-gap); }
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-canvas-node-surface);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-canvas-node-edge), var(--orvain-shadow-hairline);
+  transition: box-shadow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.card[data-status='running'] { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-agent-accent-default), var(--orvain-shadow-hairline); }
+.head { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-width: 0; }
+.head > :first-child { flex-shrink: 0; }
+.titles { display: grid; min-width: 0; }
+.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { color: var(--orvain-color-content-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body {
+  min-height: 58px;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: var(--orvain-canvas-node-well);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  overflow-wrap: anywhere;
+}
+.state { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-height: 16px; font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); }
+.state > :first-child { --si-size: 15px; }
+
+/* the wire into a card from the one before it, with a port at each end */
+.wire {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 100%;
+  width: var(--flw-gap);
+  height: 1.5px;
+  translate: 0 -50%;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--orvain-canvas-wire-default) 0 4px, transparent 4px 9px) 0 0 / 9px 100% repeat-x;
+  animation: flw-run calc(var(--orvain-motion-duration-slowest) * 1.67) linear infinite;
+}
+.wire[data-state='solid'] { background: var(--orvain-color-content-primary); animation: none; }
+.wire::before, .wire::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: calc(var(--orvain-global-spacing-1) * -1px);
+  border-radius: 50%;
+  background: var(--orvain-canvas-node-surface);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-primary);
+}
+.wire::before { inset-inline-start: -3.5px; }
+.wire::after { inset-inline-end: -3.5px; }
+[dir='rtl'] .wire { animation-direction: reverse; }
+@keyframes flw-run { to { background-position: 18px 0; } }
+
+@container (max-width: 620px) {
+  .root { --flw-gap: calc(var(--orvain-global-spacing-10) * 1px); padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .wire {
+    top: auto;
+    bottom: 100%;
+    inset-inline-end: auto;
+    inset-inline-start: 50%;
+    width: 1.5px;
+    height: var(--flw-gap);
+    translate: -50% 0;
+    background: linear-gradient(180deg, var(--orvain-canvas-wire-default) 0 4px, transparent 4px 9px) 0 0 / 100% 9px repeat-y;
+    animation-name: flw-run-down;
+  }
+  .wire::before, .wire::after { top: auto; left: 50%; margin: 0 0 0 calc(var(--orvain-global-spacing-1) * -1px); }
+  .wire::before { inset-inline-start: auto; top: -3.5px; }
+  .wire::after { inset-inline-end: auto; bottom: -3.5px; }
+}
+@keyframes flw-run-down { to { background-position: 0 18px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wire { animation: none; }
+  .card { transition: none; }
+}

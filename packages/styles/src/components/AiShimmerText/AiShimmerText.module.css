@@ -1,0 +1,7 @@
+/* AiShimmerText (code only) — the glint itself is the `text` class of the
+   shared internal Shimmer.module.css (same timing as Skeleton). */
+
+.root {
+  display: inline;
+  overflow-wrap: anywhere;
+}

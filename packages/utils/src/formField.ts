@@ -9,7 +9,7 @@
  * the whole widget lost focus. Moving between the widget's own parts (input →
  * chevron, cell → cell, field → its popover) returns false.
  */
-export function focusLeftWidget(event: Pick<FocusEvent, 'relatedTarget'>, root: Element): boolean {
+function focusLeftWidget(event: Pick<FocusEvent, 'relatedTarget'>, root: Element): boolean {
   const next = event.relatedTarget;
   return !(next instanceof Node && root.contains(next));
 }
@@ -113,7 +113,7 @@ export function createFocusOut(onLeave: (event: FocusEvent) => void) {
  * The form a widget belongs to: the one its `form` attribute names, else its
  * nearest ancestor `<form>`, as for a native control.
  */
-export function ownerForm(el: Element, formId?: string | null): HTMLFormElement | null {
+function ownerForm(el: Element, formId?: string | null): HTMLFormElement | null {
   if (formId) {
     const named = el.ownerDocument.getElementById(formId);
     return named instanceof HTMLFormElement ? named : null;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Draws one multi-colour asset (logo, flag, emoji, file-type badge) from its definition.
+// Draws one multi-colour asset (logo, flag, emoji) from its definition.
 import type { AssetDefinition } from '@orvain/assets';
 import AssetBase from './AssetBase.vue';
 

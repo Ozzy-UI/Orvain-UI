@@ -8,7 +8,7 @@
       "border":            { "value": "{color.border.default}",            "type": "color", "description": "Figma Neutrals/Border/Default" },
       "border-focused":    { "value": "{color.border.strong}",            "type": "color", "description": "Figma Neutrals/Border/Strong — Focused trigger stroke" },
       "border-error":      { "value": "{color.error.border.focused}",            "type": "color", "description": "Figma Error/Border/Default — Error trigger stroke" },
-      "focus-ring":        { "value": "{color.border.focused}",  "type": "color", "description": "Figma Neutrals/Border/Focused — outer ring of TextField Effects/Focused Rings" },
+      "focus-ring":        { "value": "{color.focus.ring}",  "type": "color", "description": "Figma Neutrals/Border/Focused — outer ring of TextField Effects/Focused Rings" },
       "content-primary":   { "value": "{color.content.primary}",            "type": "color", "description": "Figma Neutrals/Content/Primary — label, arrow and leading icon" },
       "content-secondary": { "value": "{color.content.secondary}",            "type": "color", "description": "Figma Neutrals/Content/Secondary — Inline Dropdown Default label + arrow" },
       "content-disabled":  { "value": "{color.content.disabled}",            "type": "color", "description": "Figma Neutrals/Content/Disabled — Disabled label + arrow" }
@@ -18,7 +18,7 @@
     },
     "shadow": {
       "xs":    { "value": "0 1px 2px 0 color-mix(in srgb, {color.elevation.shadow-black} 4%, transparent)", "type": "shadow", "description": "Figma TextField Effects/xs (Shadow=Yes)" },
-      "focus": { "value": "0 0 0 2px {color.focus.gap}, 0 0 0 4px {color.border.focused}", "type": "shadow", "description": "Figma TextField Effects/Focused Rings (2px Neutrals/Surface/Clear + 2px Neutrals/Border/Focused)" }
+      "focus": { "value": "{shadow.focus}", "type": "shadow", "description": "Figma TextField Effects/Focused Rings (2px Neutrals/Surface/Clear + 2px Neutrals/Border/Focused)" }
     }
   }
 }

@@ -1,24 +1,26 @@
 <script setup lang="ts">
+import { titleWhenCut } from '@orvain/utils';
 import { computed } from 'vue';
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
-import IconBase from '../Icon/IconBase.vue';
-import { iconProfile } from '@orvain/icons';
+import IconTile from '../IconTile/IconTile.vue';
+import Text from '../Text/Text.vue';
+import Logo from '../Asset/Logo.vue';
+import type { LogoName } from '@orvain/assets';
+import Badge from '../Badge/Badge.vue';
+import IconButton from '../IconButton/IconButton.vue';
+import { iconClose } from '@orvain/icons';
 import Avatar from '../Avatar/Avatar.vue';
 import type { AvatarProps } from '../Avatar/Avatar.vue';
 import Switch from '../Switch/Switch.vue';
 import { useControllableState } from '../../internal/useControllableState';
 import styles from '@orvain/styles/components/ContentLabel/ContentLabel.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
+import { enCommon, enGeneralContentLabel } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 
-/**
- * Figma "🧩 Type" axis on Content Label [1.0] (node 5270:712) — drives the
- * leading visual. `basic` has none; `leftIcon` wraps a glyph in a
- * bordered/shadowed circular chip; `avatar` renders an `<Avatar>`; `brand`
- * and `company` are plain (unwrapped) swap slots, sized the same as the
- * other leading visuals. `cardProvider` is the Content Card [1.0]
- * (node 5270:801) "Card Provider" type — a 37.33×28 payment-brand slot
- * (Figma default: Apple Pay).
+/** Leading visual: no visual, IconTile, Avatar, or a library Logo.
+ * Brand/company/cardProvider accept a logoName and a custom leadingVisual override.
  */
 export type ContentLabelType =
   | 'basic'
@@ -68,6 +70,8 @@ export interface ContentLabelProps {
   showBadge?: boolean;
   /** Props forwarded to the inner `<Avatar>` for `type="avatar"`. */
   avatarProps?: Partial<AvatarProps>;
+  /** Library logo for brand, company and cardProvider; leadingVisual overrides it. */
+  logoName?: LogoName;
   /** Show the trailing switch (only rendered when `card` is `false`). Off by default. */
   showToggle?: boolean;
   /** Controlled toggle state. Use with the `toggleChange` emit. */
@@ -112,7 +116,7 @@ const props = withDefaults(defineProps<ContentLabelProps>(), {
   // load-bearing, not a no-op.
   showBadge:             undefined,
   showClose:             undefined,
-  closeLabel:            'Close',
+  closeLabel: undefined,
   toggleChecked:         undefined,
   showToggle:            false,
   defaultToggleChecked:  false,
@@ -120,6 +124,9 @@ const props = withDefaults(defineProps<ContentLabelProps>(), {
   hovered:               false,
   actionHover:           'row',
 });
+
+const t = useMessages(enCommon, enGeneralContentLabel);
+const closeLabelText = computed(() => props.closeLabel ?? t('common.close'));
 const { ariaLabel } = useAriaLabel();
 
 const emit = defineEmits<{
@@ -137,7 +144,7 @@ defineSlots<{
   badge?: () => unknown;
   /** Leading visual for `type="brand"` / `type="company"` /
    *  `type="cardProvider"` — Figma ships these as designer-swappable slots
-   *  (Music, Major Brand Logos, Card Providers); no default asset is bundled. */
+   *  (Music, Major Brand Logos, Card Providers); overrides logoName. */
   leadingVisual?: () => unknown;
 }>();
 
@@ -150,19 +157,6 @@ const [isToggleChecked, setToggleChecked] = useControllableState<boolean>({
 
 const resolvedShowBadge = computed(() => props.showBadge ?? props.card);
 const resolvedShowClose = computed(() => props.showClose ?? props.card);
-/**
- * `Switch` sizes itself off `--swt-w`/`--swt-h`/`--swt-pad`/`--swt-thumb`,
- * which its `size` prop sets together (default md = pad 3 + thumb 18 when on).
- * Pinning only `--swt-w`/`--swt-h` (to match Figma's 32×20 "Toggle [1.0]"
- * asset) would leave pad/thumb at the md values — 24px, taller than the
- * pinned 20px track, so the thumb would overflow and get clipped by this
- * component's `overflow: hidden`. All four vars must be pinned together;
- * these reuse size="sm"'s pad/thumb (2 + 16 + 2 = 20, consistent with a
- * 20px-tall track) at the custom 32px width.
- */
-const toggleStyle = { '--swt-w': '32px', '--swt-h': '20px', '--swt-pad': '2px', '--swt-thumb': '16px' };
-const iconSize = computed(() => (props.size === 'lg' ? 24 : 20));
-
 const rootClass = computed(() =>
   clsx(
     styles.root,
@@ -184,90 +178,60 @@ const rootClass = computed(() =>
     role="group"
     :aria-label="ariaLabel ?? label"
   >
-    <span v-if="type === 'leftIcon'" :class="styles.iconChip" aria-hidden="true">
-      <slot name="icon">
-        <IconBase :icon="iconProfile" :class="styles.defaultIcon" :size="iconSize" :stroke-width="1.5" />
-      </slot>
-    </span>
-
-    <!-- Figma keeps the avatar at 40px in both sizes (Large only grows the
-         text), unlike the chip / brand / company visuals (40 / 48). -->
-    <Avatar v-if="type === 'avatar'" variant="image" :size="40" v-bind="avatarProps ?? {}" />
-
-    <span v-if="type === 'brand' || type === 'company'" :class="styles.plainVisual" aria-hidden="true">
-      <slot name="leadingVisual" />
-    </span>
-
-    <span v-if="type === 'cardProvider'" :class="styles.providerVisual" aria-hidden="true">
-      <slot name="leadingVisual" />
+    <IconTile v-if="type === 'leftIcon'" appearance="outline" intent="neutral" :size="size" :shape="interactive ? 'rounded' : 'circle'">
+      <template v-if="$slots.icon" #default><slot name="icon" /></template>
+    </IconTile>
+    <Avatar v-if="type === 'avatar'" variant="image" :size="size === 'lg' ? 48 : 40" v-bind="avatarProps ?? {}" />
+    <span v-if="type === 'brand' || type === 'company' || type === 'cardProvider'" :class="styles.plainVisual" aria-hidden="true">
+      <slot name="leadingVisual"><Logo v-if="logoName" :name="logoName" :size="size === 'lg' ? 48 : 40" /></slot>
     </span>
 
     <div :class="styles.content">
       <div :class="styles.text">
         <div :class="styles.title">
           <!-- `title` keeps truncated (ellipsis) text readable on hover. -->
-          <p :class="styles.label" :title="label">{{ label }}</p>
-          <p v-if="subLabel" :class="styles.subLabel" :title="subLabel">{{ subLabel }}</p>
+          <Text :size="size === 'lg' ? 16 : 14" weight="medium" truncate :class="styles.label" @pointerenter="titleWhenCut">{{ label }}</Text>
+          <Text v-if="subLabel" :size="size === 'lg' ? 14 : 12" :tone="card ? 'secondary' : 'mutedOnFill'" truncate :class="styles.subLabel" @pointerenter="titleWhenCut">{{ subLabel }}</Text>
           <template v-if="card && resolvedShowBadge">
             <slot name="badge">
-              <span :class="styles.badge">Badge</span>
+              <Badge intent="brand" appearance="soft" pill :size="size === 'lg' ? 'xs' : '2xs'">Badge</Badge> <!-- sample-text -->
             </slot>
           </template>
         </div>
-        <p v-if="!interactive || description" :class="styles.description">{{ description }}</p>
+        <Text v-if="!interactive || description" :size="size === 'lg' ? 16 : 14" tone="secondary" :class="styles.description">{{ description }}</Text>
       </div>
     </div>
 
     <!-- Plain row: Figma puts the badge after the text column, before the toggle. -->
     <template v-if="!card && resolvedShowBadge">
       <slot name="badge">
-        <span :class="styles.badge">Badge</span>
+        <Badge intent="brand" appearance="soft" pill :size="size === 'lg' ? 'xs' : '2xs'">Badge</Badge> <!-- sample-text -->
       </slot>
     </template>
 
     <div v-if="actions && actions.length" :class="styles.actions">
-      <button
+      <IconButton
         v-for="action in actions"
         :key="action.id"
+        :icon="action.icon"
+        :size="40"
+        shape="round"
+        look="secondary"
         type="button"
         :class="styles.action"
         :aria-label="action.label"
         :data-action="action.id"
         @click="emit('action', action.id)"
-      >
-        <IconBase :icon="action.icon" :size="16" />
-      </button>
+      />
     </div>
 
-    <button
-      v-if="card && resolvedShowClose"
-      type="button"
-      :class="styles.close"
-      :aria-label="closeLabel"
-      @click="$emit('close')"
-    >
-      <!-- Figma close glyph: X spans 10.5px of the 16px box, 1px stroke
-           (the registry "close" X is 8px wide). -->
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M4.125 4.125L19.875 19.875M19.875 4.125L4.125 19.875" />
-      </svg>
-    </button>
+    <IconButton v-if="card && resolvedShowClose" :icon="iconClose" :size="24" look="tertiary" :aria-label="closeLabelText" @click="$emit('close')" />
 
     <Switch
       v-else-if="!card && showToggle"
       :checked="isToggleChecked"
-      :aria-label="toggleLabel ?? `Toggle ${label}`"
-      :style="toggleStyle"
+      :aria-label="toggleLabel ?? t('general.contentLabel.toggle', { label })"
+      size="sm"
       @update:checked="setToggleChecked"
     />
   </div>

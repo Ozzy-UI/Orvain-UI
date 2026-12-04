@@ -1,0 +1,173 @@
+/* Agent shell — the frame every agent block shares (internal): a grey tray
+   (radius 24, padding 6) holding the ink header (radius 16), the white card
+   (radius 16) and a footer. The header carries the mark, title and subtitle,
+   a status pill, big light numerals and the app at work.
+   Grid: star or tile centre 35px from the tray edge · text at 63px. */
+
+.tray {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--orvain-color-surface-muted);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-muted);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  -webkit-font-smoothing: antialiased;
+}
+.tray *, .tray *::before, .tray *::after { box-sizing: border-box; }
+
+/* ink header: the present */
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-agent-ink-surface);
+  color: var(--orvain-agent-ink-content);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-agent-ink-line);
+  transition: padding var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.header::before {
+  content: '';
+  position: absolute;
+  inset: -60% -20% auto auto;
+  width: 75%;
+  height: 180%;
+  background: radial-gradient(closest-side, var(--orvain-agent-accent-soft), transparent);
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard);
+}
+.header[data-tone='waiting']::before { background: radial-gradient(closest-side, var(--orvain-agent-wait-wash), transparent); }
+.header:is([data-tone='paused'], [data-tone='done'], [data-tone='idle'], [data-tone='failed'])::before { opacity: 0; }
+
+.top { position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); min-height: 32px; }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: var(--orvain-typography-line-height-ratio130); }
+.title {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  letter-spacing: -0.25px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  color: var(--orvain-agent-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub[data-tone='waiting'] { color: var(--orvain-agent-ink-wait); }
+.sub[data-tone='failed'] { color: var(--orvain-agent-ink-bad); }
+
+/* The run pill is the on-dark Badge (AgentPill): running, waiting, failed and
+   done are its tones. The clock form shows the time in the mono face. */
+.top .pill[data-tone='clock'] { font-family: var(--orvain-typography-font-family-mono); font-variant-numeric: tabular-nums; }
+
+/* The fold toggle is a FlatButton (tertiary, surface ink, round 28); it sits a
+   step into the header's end padding and its chevron turns over while open. */
+.foldToggle { margin-inline-end: calc(var(--orvain-global-spacing-1) * -1px); flex-shrink: 0; }
+.chevron { transition: transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+.foldToggle[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+
+/* folds: the rows under the header's top row and the card collapse in place,
+   each a shared Fold (fade). The card's fold keeps room for its shadow at the
+   sides and the bottom of the clip. */
+.foldCard { --fold-bleed: calc(var(--orvain-global-spacing-1-5) * 1px); --fold-bleed-top: 0px; }
+
+/* big light numerals */
+.kpis { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-8) * 1px); margin-top: calc(var(--orvain-global-spacing-5) * 1px); }
+.kpi { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; max-width: 100%; }
+.kpiValue {
+  font-size: calc(var(--orvain-typography-font-size-2xl) * 1px);
+  line-height: var(--orvain-typography-line-height-none);
+  font-weight: var(--orvain-typography-font-weight-light);
+  letter-spacing: -1px;
+  color: var(--orvain-agent-ink-content);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.kpiValue[data-tone='waiting'] { color: var(--orvain-agent-ink-wait); }
+.kpiValue[data-tone='muted'] { color: var(--orvain-agent-ink-muted); }
+.kpiUnit { margin-inline-start: calc(var(--orvain-global-spacing-px) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); letter-spacing: -0.3px; color: var(--orvain-agent-ink-muted); }
+.kpiLabel { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-agent-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Working in / Working now: the app tiles at work, ringed with the accent */
+.now { margin-inline-start: auto; display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; }
+.nowLabel { color: var(--orvain-agent-ink-muted); white-space: nowrap; }
+.nowTiles { display: flex; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-height: 24px; padding-inline-end: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.nowTiles > * {
+  --now-ring: var(--orvain-agent-accent-default);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-agent-ink-surface), 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--now-ring);
+  transition: box-shadow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-slower);
+}
+.nowTiles[data-tone='waiting'] > * { --now-ring: var(--orvain-agent-ink-wait); }
+.nowTiles[data-tone='failed'] > * { --now-ring: var(--orvain-agent-ink-bad); }
+.nowTiles:is([data-tone='paused'], [data-tone='done'], [data-tone='idle']) > * { --now-ring: var(--orvain-agent-ink-track); }
+
+.strip { position: relative; margin-top: calc(var(--orvain-global-spacing-4) * 1px); }
+
+/* the card: the record */
+.card {
+  position: relative;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  margin-top: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-muted), var(--orvain-shadow-lift-raised);
+}
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+
+/* the empty line: the first row, waiting. One calm line in the card when the block has nothing to list yet. */
+.emptyLine {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding-block: calc(var(--orvain-global-spacing-3-5) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  color: var(--orvain-color-content-muted);
+}
+.emptyIcon { width: 28px; flex-shrink: 0; display: grid; place-items: center; }
+/* outside a card (the autonomy dial): the line sits on the block's own padding */
+.emptyLine[data-flush] { padding-block: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); padding-inline: 0; }
+.emptyLine[data-flush] > .emptyIcon { width: 16px; }
+
+/* footer, inside the tray */
+.footer { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); min-height: 52px; }
+.footerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  color: var(--orvain-color-content-muted);
+  font-variant-numeric: tabular-nums;
+}
+.footerText b { font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-primary); }
+.footerText > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.footerStrong { color: var(--orvain-color-content-secondary); }
+.footerActions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; }
+
+/* step details, the content an opened row carries */
+.detailText { color: var(--orvain-color-content-secondary); text-wrap: pretty; }
+
+@container (max-width: 400px) {
+  .kpis { gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+  .kpiValue { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); }
+  .nowLabel { display: none; }
+  .footerHideNarrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header, .kpiValue, .nowTiles > *, .chevron { transition: none; }
+}

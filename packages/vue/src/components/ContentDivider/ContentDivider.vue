@@ -17,6 +17,11 @@ export type ContentDividerType =
 /** Figma "Solid/Dashed" axis. */
 export type ContentDividerPattern = 'solid' | 'dashed';
 
+/** Label size of `leftLabelDivider`: `md` (default, 14px) or `sm`, the 12px bold overline for a day line in a feed. */
+export type ContentDividerLabelSize = 'md' | 'sm';
+/** `brand` draws the label and the line in the brand colour (a "New" line in a feed). Default `default`. */
+export type ContentDividerTone = 'default' | 'brand';
+
 /** Item descriptor for the `groupedIconButtons` / `groupedTextButtons` types — one per cell. */
 export interface ContentDividerGroupItem {
   /** Unique key for v-for. */
@@ -38,6 +43,10 @@ export interface ContentDividerProps {
   pattern?: ContentDividerPattern;
   /** Figma "Show Dash" — renders the trailing line on `leftLabelDivider` / `solidTextDivider`. */
   showDash?: boolean;
+  /** Label size of `leftLabelDivider`. Default `md`; `sm` is the 12px bold overline. */
+  labelSize?: ContentDividerLabelSize;
+  /** Colour of the label and the line. Default `default`; `brand` for a "New" line. */
+  tone?: ContentDividerTone;
   /** Accessible name for the centred button — required when `type="iconButton"` (icon-only). */
   buttonAriaLabel?: string;
   /** Items for `type="groupedIconButtons"` / `"groupedTextButtons"` — one cell per item. */
@@ -60,6 +69,8 @@ const props = withDefaults(defineProps<ContentDividerProps>(), {
   type: 'sectionDivider',
   pattern: 'solid',
   showDash: true,
+  labelSize: 'md',
+  tone: 'default',
 });
 
 const slots = defineSlots<{
@@ -124,6 +135,8 @@ const rootClass = computed(() =>
     styles.root,
     TYPE_CLASS[props.type],
     props.pattern === 'dashed' && styles['pattern-dashed'],
+    props.labelSize === 'sm' && styles.labelSm,
+    props.tone === 'brand' && styles.toneBrand,
   ),
 );
 </script>
@@ -136,6 +149,7 @@ const rootClass = computed(() =>
     :class="rootClass"
     :data-type="type"
     :data-pattern="pattern"
+    :data-tone="tone === 'brand' ? tone : undefined"
   >
     <!-- leftLabelDivider / solidTextDivider: label first, then an optional trailing line. -->
     <template v-if="showLeadingLabel">

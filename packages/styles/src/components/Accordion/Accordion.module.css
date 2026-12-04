@@ -1,0 +1,278 @@
+/*
+ * Accordion: a stack of sections that open and close in place.
+ *
+ *   <div .root [.plus]>
+ *     <div .item [.open] [.off] [.flat] [.alignStart] [.rail] [.round]>
+ *       <h3 .heading><button .header>
+ *         [<span .lead/>] <span .text><span .title/><span .subtitle/><span .meta/><span .note/></span>
+ *         [<span .trailing/>] <span .mark [.soft]/>
+ *       </button></h3>
+ *       <Fold .panel> <div .content> <p .para/> or any content </div> </Fold>
+ *       [<span .thread/>]   (rail: the lead holds <span .node/>)
+ *     </div>
+ *
+ * The header is the only button. The mark is a chevron that turns over by default; `.plus` swaps
+ * it for a round plus that folds its upright away into a minus. Colours, radius and type read
+ * the library tokens, so dark mode follows. Every rule sits in :where() so a block can restyle
+ * an item without a specificity fight.
+ *
+ * Hooks a block can set on a section (each falls back to the base look):
+ *   --accordion-gap, --accordion-pad-block, --accordion-pad-inline, --accordion-pad-inline-end, --accordion-radius,
+ *   --accordion-hover-bg, --accordion-focus-ring, --accordion-turn (the chevron's turn time), --accordion-line (the height of the first
+ *   line: lead, mark and trailing centre on it when the header is top-aligned),
+ *   --accordion-title-size / -weight / -leading / -tracking, --accordion-text-gap,
+ *   --accordion-quiet-size / -weight / -leading / -ink (subtitle, meta, note),
+ *   --accordion-off-ink, --accordion-off-quiet (a disabled title; its lead and mark), --accordion-trailing-align,
+ *   --accordion-lead-width, --accordion-lead-ink, --accordion-lead-justify,
+ *   --accordion-mark-ink / -ink-hover / -ink-open, --accordion-mark-box,
+ *   --accordion-mark-bg / -bg-hover / -bg-open (the soft face),
+ *   --accordion-content-pad, --accordion-content-gap, --accordion-content-indent (rail), --accordion-item-gap,
+ *   --accordion-rail-ring / -ring-hover, --accordion-rail-text, --accordion-rail-ink (line and open node),
+ *   --accordion-rail-fill, --accordion-rail-on, --accordion-rail-end.
+ */
+
+:where(.root) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--accordion-item-gap, 0);
+  font-family: var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-primary);
+}
+
+:where(.item) {
+  border-block-end: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default);
+}
+:where(.item:last-child, .flat) { border-block-end: 0; }
+:where(.rail) { position: relative; }
+
+:where(.heading) { margin: 0; font: inherit; }
+
+:where(.header) {
+  display: flex;
+  align-items: center;
+  gap: var(--accordion-gap, calc(var(--orvain-global-spacing-3) * 1px));
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  padding-block: var(--accordion-pad-block, calc(var(--orvain-global-spacing-4) * 1px));
+  padding-inline: var(--accordion-pad-inline, 0) var(--accordion-pad-inline-end, var(--accordion-pad-inline, 0));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  border-radius: var(--accordion-radius, calc(var(--orvain-border-radius-md) * 1px));
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard);
+}
+:where(.header:hover) { background-color: var(--accordion-hover-bg, transparent); }
+:where(.header:focus-visible) {
+  box-shadow: var(--accordion-focus-ring, var(--orvain-shadow-focus-inside));
+}
+/* top-aligned: the title may wrap, so lead, trailing and mark centre on its first line */
+:where(.alignStart .header) { align-items: flex-start; }
+:where(.alignStart) :where(.lead, .mark) { block-size: var(--accordion-line, calc(var(--orvain-global-spacing-6) * 1px)); }
+:where(.alignStart) :where(.trailing) { min-block-size: var(--accordion-line, calc(var(--orvain-global-spacing-6) * 1px)); }
+
+/* the lead: a row number, an icon, a read tick */
+:where(.lead) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: var(--accordion-lead-justify, center);
+  gap: var(--accordion-gap, calc(var(--orvain-global-spacing-3) * 1px));
+  flex: none;
+  min-inline-size: var(--accordion-lead-width, 0);
+  color: var(--accordion-lead-ink, var(--orvain-color-content-muted));
+}
+:where(.trailing) {
+  display: inline-flex;
+  align-items: center;
+  align-self: var(--accordion-trailing-align, auto);
+  flex: none;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  white-space: nowrap;
+}
+/* text in the lead and the trailing slot is set like the title */
+:where(.lead, .trailing) {
+  font-size: var(--accordion-title-size, calc(var(--orvain-typography-font-size-md) * 1px));
+  font-weight: var(--accordion-title-weight, var(--orvain-typography-font-weight-semi-bold));
+  line-height: var(--accordion-title-leading, var(--orvain-typography-line-height-normal));
+  letter-spacing: var(--accordion-title-tracking, normal);
+}
+
+:where(.text) { display: flex; flex-direction: column; flex: 1 1 auto; gap: var(--accordion-text-gap, calc(var(--orvain-global-spacing-1) * 1px)); min-width: 0; }
+:where(.title) {
+  font-size: var(--accordion-title-size, calc(var(--orvain-typography-font-size-md) * 1px));
+  font-weight: var(--accordion-title-weight, var(--orvain-typography-font-weight-semi-bold));
+  line-height: var(--accordion-title-leading, var(--orvain-typography-line-height-normal));
+  letter-spacing: var(--accordion-title-tracking, normal);
+  overflow-wrap: anywhere;
+}
+:where(.subtitle, .note, .meta) {
+  font-size: var(--accordion-quiet-size, calc(var(--orvain-typography-font-size-xs) * 1px));
+  font-weight: var(--accordion-quiet-weight, inherit);
+  line-height: var(--accordion-quiet-leading, var(--orvain-typography-line-height-normal));
+  color: var(--accordion-quiet-ink, var(--orvain-color-content-secondary));
+  overflow-wrap: anywhere;
+}
+/* the meta line holds its own parts (a Badge, a reading time) on one row */
+:where(.meta) { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* the mark */
+:where(.mark) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--accordion-mark-ink, var(--orvain-color-content-muted));
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-base), background-color var(--orvain-motion-duration-base);
+}
+:where(.open > .heading .mark) { color: var(--accordion-mark-ink-open, var(--accordion-mark-ink, var(--orvain-color-content-muted))); }
+:where(.header:hover .mark) { color: var(--accordion-mark-ink-hover, var(--orvain-color-content-primary)); }
+/* a block can ease the chevron's turn with --accordion-turn (a duration); the base chevron flips at once */
+:where(.chevron) { transition: transform var(--accordion-turn, 0s) var(--accordion-turn-easing, var(--orvain-motion-easing-standard)); }
+:where(.open .chevron) { transform: rotate(180deg); }
+/* the plain plus: it turns half a circle while its upright folds away */
+:where(.turn) { transition: transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+:where(.open > .heading .turn) { transform: rotate(180deg); }
+:where(.plusMinus) { display: grid; place-items: center; }
+:where(.plusMinus path:last-child) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base);
+}
+:where(.open .plusMinus path:last-child) { transform: scaleY(0); opacity: 0; }
+:where(.plus .mark, .round > .heading .mark) {
+  inline-size: calc(var(--orvain-global-spacing-6) * 1px);
+  block-size: calc(var(--orvain-global-spacing-6) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-inverse);
+  color: var(--orvain-color-content-inverted);
+}
+:where(.plus .header:hover .mark, .round > .heading .header:hover .mark, .round.open > .heading .mark) { color: var(--orvain-color-content-inverted); }
+/* the soft face: a quiet disc behind a chevron or a plain plus */
+:where(.soft) {
+  inline-size: var(--accordion-mark-box, calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px));
+  block-size: var(--accordion-mark-box, calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px));
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background-color: var(--accordion-mark-bg, var(--orvain-color-overlay-light));
+  color: var(--accordion-mark-ink, var(--orvain-color-content-primary));
+}
+:where(.header:hover .soft) {
+  background-color: var(--accordion-mark-bg-hover, var(--orvain-color-overlay-soft));
+  color: var(--accordion-mark-ink-hover, var(--accordion-mark-ink, var(--orvain-color-content-primary)));
+}
+:where(.open > .heading .soft) {
+  background-color: var(--accordion-mark-bg-open, var(--accordion-mark-bg, var(--orvain-color-overlay-light)));
+  color: var(--accordion-mark-ink-open, var(--accordion-mark-ink, var(--orvain-color-content-primary)));
+}
+
+/* panel */
+:where(.content) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--accordion-content-gap, calc(var(--orvain-global-spacing-3) * 1px));
+  padding: var(--accordion-content-pad, 0 0 calc(var(--orvain-global-spacing-4) * 1px));
+}
+/* on the rail the answer starts under the title, clear of the bullet and its line */
+:where(.rail .content) {
+  padding-inline-start: var(--accordion-content-indent, calc(var(--accordion-pad-inline, 0px) + var(--orvain-global-spacing-6) * 1px + var(--accordion-gap, calc(var(--orvain-global-spacing-3) * 1px))));
+}
+:where(.para) {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  color: var(--orvain-color-content-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* disabled: stays closed, keeps its tab stop, says why in the note */
+:where(.off .title) { color: var(--accordion-off-ink, var(--orvain-color-content-disabled)); }
+:where(.off .mark, .off .header:hover .mark) { color: var(--accordion-off-quiet, var(--accordion-off-ink, var(--orvain-color-content-disabled))); }
+:where(.off .lead) { color: var(--accordion-off-quiet, var(--accordion-lead-ink, var(--orvain-color-content-muted))); }
+:where(.off .header) { cursor: not-allowed; }
+:where(.off .header:hover) { background-color: transparent; }
+
+
+/* the rail: the lead sits in a round node; opening fills it and draws a line down beside the
+   answer, ending on a small dot. Rail sections are top-aligned. */
+:where(.node) {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--orvain-global-spacing-6) * 1px);
+  block-size: calc(var(--orvain-global-spacing-6) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--accordion-rail-ring, var(--orvain-color-border-default));
+  color: var(--accordion-rail-text, var(--orvain-color-content-secondary));
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-none);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+:where(.header:hover .node) {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--accordion-rail-ring-hover, var(--orvain-color-content-muted));
+  color: var(--orvain-color-content-primary);
+}
+:where(.open > .heading .node) {
+  background: var(--accordion-rail-fill, var(--accordion-rail-ink, var(--orvain-color-surface-inverse)));
+  color: var(--accordion-rail-on, var(--orvain-color-content-inverted));
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--accordion-rail-fill, var(--accordion-rail-ink, var(--orvain-color-surface-inverse)));
+}
+:where(.off > .heading .node, .off > .heading .header:hover .node) {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--accordion-rail-ring, var(--orvain-color-border-default));
+  color: var(--accordion-off-quiet, var(--orvain-color-content-disabled));
+}
+:where(.node .mark) { color: inherit; }
+:where(.thread) {
+  position: absolute;
+  z-index: var(--orvain-z-index-raised);
+  pointer-events: none;
+  inset-inline-start: calc(var(--accordion-pad-inline, 0px) + (var(--orvain-global-spacing-3) - var(--orvain-border-width-sm) / 2) * 1px);
+  inline-size: calc(var(--orvain-border-width-sm) * 1px);
+  inset-block-start: calc(var(--accordion-pad-block, calc(var(--orvain-global-spacing-4) * 1px)) + var(--accordion-line, calc(var(--orvain-global-spacing-6) * 1px)) / 2 + (var(--orvain-global-spacing-3) + var(--orvain-global-spacing-1-5)) * 1px);
+  inset-block-end: var(--accordion-rail-end, calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px));
+}
+:where(.thread)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: linear-gradient(var(--accordion-rail-ink, var(--orvain-color-surface-inverse)), color-mix(in srgb, var(--accordion-rail-ink, var(--orvain-color-surface-inverse)) 30%, transparent));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard);
+}
+:where(.thread)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc((var(--orvain-border-width-sm) / 2 - var(--orvain-global-spacing-1-5) / 2) * 1px);
+  inset-block-end: calc(var(--orvain-global-spacing-1-5) / -2 * 1px);
+  inline-size: calc(var(--orvain-global-spacing-1-5) * 1px);
+  block-size: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--accordion-rail-ink, var(--orvain-color-surface-inverse));
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+:where(.open > .thread)::before {
+  transform: scaleY(1);
+  transition: transform var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-fast);
+}
+:where(.open > .thread)::after {
+  opacity: 0.35;
+  transform: none;
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-slowest),
+    transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-spring) var(--orvain-motion-duration-slowest);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.header, .mark, .chevron, .turn, .plusMinus path:last-child, .node) { transition: none; }
+  :where(.thread)::before, :where(.thread)::after { transition: none; }
+}

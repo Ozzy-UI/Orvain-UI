@@ -1,0 +1,515 @@
+/* Hooks (set on the bar or any parent) win over the props: --progress-bar-track (any
+   background, a gradient too), --progress-bar-fill, --progress-bar-size, --progress-bar-radius,
+   --progress-bar-transition, --progress-bar-overflow. The options below add their own (each listed in its block).
+   Blocks use them to keep their exact look on the shared bar. */
+.root {
+  --pb-height: 6px;                    /* loaderTokens.geometry.barHeight */
+  --pb-radius: calc(var(--orvain-border-radius-full) * 1px);                  /* loaderTokens.geometry.barRadius (borderRadius.full) */
+  --pb-track: var(--orvain-color-overlay-light);    /* Neutrals/Overlays/Light (6% ink): the blocks' track (owner call 2026-11-24); `track="soft"` keeps the 8% one */
+  --pb-fill:  var(--orvain-color-brand-surface-base);                 /* loaderTokens.color.active — Brand/Surface/Base */
+
+  position: relative;
+  width: 100%;
+  height: var(--progress-bar-size, var(--pb-size, var(--pb-height)));
+  background: var(--progress-bar-track, var(--pb-track));
+  border-radius: var(--progress-bar-radius, var(--pb-radius));
+  overflow: var(--progress-bar-overflow, hidden);   /* hook: `visible` when the old bar did not clip its fill */
+  box-sizing: border-box;
+}
+
+.fill {
+  position: relative;                  /* above the layers drawn before it (children, a remainder) */
+  height: 100%;
+  background-color: var(--progress-bar-fill, var(--pb-fill));
+  border-radius: var(--progress-bar-radius, var(--pb-radius));
+  transition: var(--progress-bar-transition, width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: none; }
+}
+
+/* as="span": the same bar built from spans, so it may sit inside a button or a line of text. */
+.asSpan,
+.asSpan > .fill { display: block; }
+
+/* Segmented (`segments`, design-approved — orvain.dev "Processing panel"):
+   N separate 4px dashes, 4px apart, filled left to right; no track. */
+.segmented {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);                            /* spacing — xxs */
+  height: var(--progress-bar-size, var(--pb-size, 4px));
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.segment {
+  position: relative;                  /* holds a remainder texture */
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--progress-bar-radius, var(--pb-radius));
+  background: var(--progress-bar-track, var(--pb-track));
+  transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+.segmentOn {
+  background: var(--progress-bar-fill, var(--pb-fill));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment { transition: none; }
+}
+
+/* ── Code-only options (not in Figma) ─────────────────────────────────────── */
+
+/* segmentShape="tick": a tick meter. Narrow upright ticks (the ProgressTick
+   look: pill ends, an unlit tick at 30% of the fill colour) spread over the width. */
+.ticks {
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);                            /* spacing — xxxs */
+  height: var(--pb-tick-size, 20px);
+}
+
+.tick {
+  flex: none;
+  width: 3px;
+  height: 100%;
+  border-radius: var(--pb-radius);
+  background-color: var(--pb-fill);
+  opacity: 0.3;                        /* progressBarBasic.opacity.inactive */
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+.tick.segmentOn {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick { transition: none; }
+}
+
+/* highlightLast: the last lit dash or tick stands out as the "now" mark. */
+.segmentLast {
+  transform: scaleY(2);
+}
+
+/* intent (from the former blocks/state ProgressBar) */
+.intentSuccess { --pb-fill: var(--orvain-color-success-surface-meter); }
+.intentWarning { --pb-fill: var(--orvain-color-warning-surface-meter); }
+.intentError   { --pb-fill: var(--orvain-color-error-surface-meter); }
+.intentNeutral { --pb-fill: var(--orvain-color-content-secondary); }
+/* intent="ink": the blocks' ink fill (owner call 2026-11-24; 73 of 147 hand-made bars). */
+.intentInk     { --pb-fill: var(--orvain-color-content-primary); }
+
+/* track: `light` (default, 6% ink) or `soft` (the former 8% track). */
+.trackSoft { --pb-track: var(--orvain-color-overlay-soft); }   /* Neutrals/Overlays/Soft */
+
+/* size: bar / dash thickness and tick length */
+.sizeXs { --pb-size: 4px;  --pb-tick-size: 12px; }
+.sizeSm { --pb-size: 6px;  --pb-tick-size: 20px; }
+.sizeMd { --pb-size: 10px; --pb-tick-size: 28px; }
+/* Numbered sizes (owner call 2026-11-24): hairlines and the blocks' 8 / 24px bars. */
+.size2  { --pb-size: 2px; }
+.size3  { --pb-size: 3px; }
+.size8  { --pb-size: 8px; }
+.size24 { --pb-size: 24px; }
+
+/* remainderTexture: the unfilled part, textured (internal ChartTexture.module.css)
+   in the fill colour over the track. */
+.remainder {
+  --chart-texture-color: var(--pb-fill);
+  --chart-texture-base: transparent;
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  border-start-end-radius: var(--pb-radius);
+  border-end-end-radius: var(--pb-radius);
+}
+
+.segment:not(.segmentOn) {
+  --chart-texture-color: var(--pb-fill);
+  --chart-texture-base: transparent;
+}
+
+/* remainderStyle="striped": the unfilled part drawn as fine diagonal stripes (1.5px lines every
+   5px at 45deg) instead of the flat track. The pattern is an SVG mask over a neutral overlay, so
+   the ink is a token and follows dark mode (no gradients). The layer starts one bar height before
+   the end of the fill, under its rounded end, so no gap shows between fill and stripes; at 100%
+   it is not drawn. */
+.striped .fill {
+  position: relative;                  /* positioned and after the stripes in the DOM, so it covers their start */
+}
+
+.stripes {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  background-color: var(--orvain-color-overlay-medium);   /* Neutrals/Overlays/Medium */
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1l2-2M0 5l5-5M4 6l2-2' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1l2-2M0 5l5-5M4 6l2-2' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+/* target: a marker across the bar, its label above it.
+   Hooks: --progress-bar-target-inset, --progress-bar-target-radius, --progress-bar-target-shadow,
+   --progress-bar-target-transition, --progress-bar-target-z; the label through
+   --progress-bar-target-label-color, --progress-bar-target-label-weight,
+   --progress-bar-target-label-tracking, --progress-bar-target-label-transform. */
+.hasTarget,
+.hasMarker {
+  overflow: visible;                   /* hasMarker: a `marker` or a `mark` stands out of the track */
+}
+
+.target {
+  position: absolute;
+  inset-block: var(--progress-bar-target-inset, -4px);   /* spacing — xxs */
+  inset-inline-start: var(--pb-target);
+  box-sizing: border-box;
+  inline-size: 2px;
+  margin-inline-start: calc(var(--orvain-global-spacing-px) * -1px);
+  z-index: var(--progress-bar-target-z, var(--orvain-z-index-base));
+  transition: var(--progress-bar-target-transition, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .target { transition: none; }
+}
+
+/* The line is a pseudo-element, so the label above it reads against the page
+   (contrast checks take the background from the label's ancestors). */
+.target::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--progress-bar-target-radius, calc(var(--orvain-border-radius-full) * 1px));
+  background: var(--orvain-color-content-primary);
+  box-shadow: var(--progress-bar-target-shadow, none);
+}
+
+.targetLabel {
+  position: absolute;
+  inset-block-end: calc(100% + 2px);
+  left: 50%;                           /* centred with translate(-50%): physical, so dir=rtl keeps the centre */
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--progress-bar-target-label-weight, var(--orvain-typography-font-weight-medium));
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: var(--progress-bar-target-label-tracking, normal);
+  text-transform: var(--progress-bar-target-label-transform, none);
+  color: var(--progress-bar-target-label-color, var(--orvain-color-content-secondary));
+}
+
+/* indeterminate: a sweep across the track */
+.indeterminate {
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--pb-fill), transparent);
+  animation: ods-progress-bar-slide var(--orvain-motion-shimmer-duration) ease-in-out infinite;
+}
+
+@keyframes ods-progress-bar-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indeterminate { animation: none; transform: translateX(75%); }
+}
+
+/* label / showValue: a text row above the bar */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  width: 100%;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label {
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-color-content-primary);
+}
+
+.value {
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  color: var(--orvain-color-content-muted);
+}
+
+/* startLabel / endLabel: a text row under the bar, one at each end. */
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                            /* spacing — xs */
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+/* ── values: a stacked fill ───────────────────────────────────────────────────
+   The parts sit one after another, each `value / max` wide. With a gap
+   (--progress-bar-gap) they shrink in proportion, so parts that add up to `max`
+   still end at the end of the track. The first and last parts that show take the
+   bar's rounded ends; where parts meet they are square (--progress-bar-part-radius).
+   A part with no colour takes the bar's fill.
+   Hooks: --progress-bar-gap, --progress-bar-part-radius. */
+.stacked {
+  display: flex;
+  gap: var(--progress-bar-gap, 0px);
+}
+
+.part {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 100%;
+  background: var(--pb-part, var(--progress-bar-fill, var(--pb-fill)));
+  border-radius: var(--progress-bar-part-radius, 0);
+  transition: var(--progress-bar-transition, width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard));
+}
+
+.part[data-first] {
+  border-start-start-radius: var(--progress-bar-radius, var(--pb-radius));
+  border-end-start-radius: var(--progress-bar-radius, var(--pb-radius));
+}
+
+.part[data-last] {
+  border-start-end-radius: var(--progress-bar-radius, var(--pb-radius));
+  border-end-end-radius: var(--progress-bar-radius, var(--pb-radius));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part { transition: none; }
+}
+
+/* ── range + marker: a band and a dot ─────────────────────────────────────────
+   `range` draws a band from its low to its high value instead of the fill (a
+   normal range); `marker` a dot ringed in the surface (the reading).
+   Hooks: --progress-bar-band, --progress-bar-band-radius, --progress-bar-band-opacity,
+   --progress-bar-marker, --progress-bar-marker-size, --progress-bar-marker-ring,
+   --progress-bar-marker-ring-width, --progress-bar-marker-transition. */
+.band {
+  position: absolute;
+  inset-block: 0;
+  background: var(--progress-bar-band, color-mix(in srgb, var(--progress-bar-fill, var(--pb-fill)) 32%, transparent));
+  border-radius: var(--progress-bar-band-radius, var(--progress-bar-radius, var(--pb-radius)));
+  opacity: var(--progress-bar-band-opacity, 1);
+}
+
+.marker {
+  --pb-marker-size: var(--progress-bar-marker-size, 12px);
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  inline-size: var(--pb-marker-size);
+  block-size: var(--pb-marker-size);
+  margin-block-start: calc(var(--pb-marker-size) / -2);
+  margin-inline-start: calc(var(--pb-marker-size) / -2);
+  border-radius: 50%;
+  background: var(--progress-bar-marker, var(--orvain-color-content-primary));
+  box-shadow: 0 0 0 var(--progress-bar-marker-ring-width, calc(var(--orvain-border-width-md) * 1px)) var(--progress-bar-marker-ring, var(--orvain-color-surface-light));
+  transition: var(--progress-bar-marker-transition, inset-inline-start var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker { transition: none; }
+}
+
+/* ── timer: a countdown ───────────────────────────────────────────────────────
+   `duration` runs the fill from full to empty (data-timer="up": empty to full),
+   linear. `paused` holds it and dims it. With reduced motion it steps once a
+   second (--pb-steps) instead of sliding.
+   Hooks: --progress-bar-paused-opacity. */
+.timer .fill {
+  width: 100%;
+  transition: none;
+  animation: ods-progress-bar-timer-down var(--pb-duration) linear both;
+}
+
+.timer[data-timer='up'] .fill {
+  animation-name: ods-progress-bar-timer-up;
+}
+
+.timer[data-paused] .fill {
+  animation-play-state: paused;
+  opacity: var(--progress-bar-paused-opacity, 0.55);
+}
+
+@keyframes ods-progress-bar-timer-down {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+@keyframes ods-progress-bar-timer-up {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer .fill { animation-timing-function: steps(var(--pb-steps), end); }
+}
+
+/* ── from, pending, mark, grow: limit parts (the former LimitBar) ─────────────
+   `from` (what you have now) over the start of the fill in a faint tone; the
+   fill grows out of it once with `grow` (600ms after 140ms). `pending` past the
+   fill in a lighter fill; below the value it is the part that leaves, striped.
+   `mark` a 2px tick, 12px tall, ringed in the surface.
+   Hooks: --progress-bar-from, --progress-bar-pending, --progress-bar-mark,
+   --progress-bar-mark-ring. */
+.from,
+.pending {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: var(--progress-bar-radius, var(--pb-radius));
+}
+
+.from {
+  z-index: var(--orvain-z-index-raised);
+  background: var(--progress-bar-from, var(--orvain-color-content-faint));
+  transition: width var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard);
+}
+
+.pending {
+  background: var(--progress-bar-pending, color-mix(in srgb, var(--progress-bar-fill, var(--pb-fill)) 30%, transparent));
+  transition: inset-inline-start var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), width var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+
+.pending[data-leaving] {
+  background: repeating-linear-gradient(-45deg, var(--progress-bar-from, var(--orvain-color-content-faint)) 0 2px, transparent 2px 4px);
+}
+
+.mark {
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) * 2);
+  top: -4px;
+  inline-size: 2px;
+  block-size: 12px;
+  margin-inline-start: calc(var(--orvain-global-spacing-px) * -1px);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--progress-bar-mark, var(--orvain-color-warning-surface-meter));
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--progress-bar-mark-ring, var(--orvain-color-surface-light));
+  transition: inset-inline-start var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+
+.grow .fill {
+  animation: ods-progress-bar-grow var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-fast) both;
+}
+
+@keyframes ods-progress-bar-grow {
+  from { width: var(--pb-grow-from, 0%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .from, .pending, .mark { transition: none; }
+  .grow .fill { animation: none; }
+}
+
+/* ── values: a part's own fill, and picking one part out ──────────────────────
+   A part given a `fill` (0 to 1) keeps a pale track in its own colour and fills
+   from its start (a file uploading inside a quota). `highlightPart` picks one
+   part out: the others dim in place.
+   Hooks: --progress-bar-part-track (the pale track, any background),
+   --progress-bar-part-fill-opacity, --progress-bar-part-fill-transition,
+   --progress-bar-dim (the other parts' opacity, default 0.3). */
+.part[data-fill] {
+  overflow: hidden;
+  background: var(--progress-bar-part-track, color-mix(in srgb, var(--pb-part, var(--progress-bar-fill, var(--pb-fill))) 22%, transparent));
+}
+
+.partFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--pb-part, var(--progress-bar-fill, var(--pb-fill)));
+  opacity: var(--progress-bar-part-fill-opacity, 1);
+  transition: var(--progress-bar-part-fill-transition, width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard));
+}
+
+.stacked[data-highlight] .part:not([data-on]) {
+  opacity: var(--progress-bar-dim, 0.3);
+}
+
+/* ── ghost: a preview of a change ─────────────────────────────────────────────
+   Drawn over the track without moving the fill: after the fill (what would be
+   added), over its end (what would go, struck out in the surface colour), or
+   between two values. `soft` is a pale fill, `striped` diagonal stripes. It
+   changes in place; an empty ghost fades out.
+   Hooks: --progress-bar-ghost (its colour), --progress-bar-ghost-base (between
+   the stripes, default none), --progress-bar-ghost-cut (the strike-out stripes),
+   --progress-bar-ghost-edge (a 2px divider at its start, default none),
+   --progress-bar-ghost-transition. */
+.ghost {
+  position: absolute;
+  inset-block: 0;
+  border-start-end-radius: var(--progress-bar-radius, var(--pb-radius));
+  border-end-end-radius: var(--progress-bar-radius, var(--pb-radius));
+  background: var(--progress-bar-ghost, color-mix(in srgb, var(--progress-bar-fill, var(--pb-fill)) 30%, transparent));
+  pointer-events: none;
+  transition: var(
+    --progress-bar-ghost-transition,
+    inset-inline-start var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard)
+  );
+}
+
+.ghost[data-look='striped'] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--progress-bar-ghost, color-mix(in srgb, var(--progress-bar-fill, var(--pb-fill)) 55%, transparent)) 0 3px,
+    var(--progress-bar-ghost-base, transparent) 3px 6px
+  );
+}
+
+.ghost[data-cut] {
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--progress-bar-ghost-cut, color-mix(in srgb, var(--orvain-color-surface-muted) 90%, transparent)) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+.ghost[data-empty] {
+  opacity: 0;
+}
+
+.ghost::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--orvain-global-spacing-1) * -1px);
+  inset-inline-start: 0;
+  inline-size: calc(var(--orvain-border-width-md) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--progress-bar-ghost-edge, transparent);
+}
+
+/* ── valueVar: the fill driven by a CSS custom property ───────────────────────
+   The fill is the whole track scaled to the property's share (0 to 1), with no
+   slide: the block's own clock moves it every frame. */
+.driven > .fill {
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--pb-driven, 1));
+  transition: none;
+}
+
+[dir='rtl'] .driven > .fill {
+  transform-origin: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partFill, .ghost { transition: none; }
+}

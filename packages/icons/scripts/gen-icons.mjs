@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { roundSvgBody } from '../../../scripts/lib/round-svg.mjs';
 
 const pkgDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(pkgDir, 'src');
@@ -42,7 +43,7 @@ const bundled = await esbuild.build({
 const tmp = path.join(outDir, '.registry-eval.mjs');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(tmp, bundled.outputFiles[0].text);
-const { iconRegistry } = await import(pathToFileURL(tmp).href);
+const { iconRegistry, iconAliases = {}, iconAliasStrokes = {} } = await import(pathToFileURL(tmp).href);
 fs.rmSync(tmp);
 
 export const identifierFor = (name) =>
@@ -73,11 +74,15 @@ fs.rmSync(iconsDir, { recursive: true, force: true });
 fs.mkdirSync(iconsDir, { recursive: true });
 
 for (const [key, def] of entries) {
-  const literal = JSON.stringify({ name: def.name, viewBox: def.viewBox, body: def.body }, null, 2);
+  // Rounded geometry: Figma's 5-decimal coordinates cost ~20% of the bytes.
+  const body = roundSvgBody(def.body, def.viewBox);
+  const literal = JSON.stringify({ name: def.name, viewBox: def.viewBox, body }, null, 2);
   fs.writeFileSync(
     path.join(iconsDir, `${key}.ts`),
     `${header}import type { IconDefinition } from '../../types';\n\n` +
-      `/** The \`${key}\` icon. Render it with \`<Icon icon={${identifierFor(key)}} />\`. */\n` +
+      (iconAliases[key]
+        ? `/** The \`${key}\` icon: the \`${iconAliases[key]}\` drawing${iconAliasStrokes[key] != null ? ` at a ${iconAliasStrokes[key]} stroke` : ''}.\n * @deprecated Same drawing as \`${identifierFor(iconAliases[key])}\`${iconAliasStrokes[key] != null ? ` (draw it with \`strokeWidth={${iconAliasStrokes[key]}}\`)` : ''}; use that. */\n`
+        : `/** The \`${key}\` icon. Render it with \`<Icon icon={${identifierFor(key)}} />\`. */\n`) +
       `export const ${identifierFor(key)}: IconDefinition = ${literal};\n`,
   );
 }
@@ -97,7 +102,11 @@ fs.writeFileSync(
     entries.map(([key]) => `  '${key}': ${identifierFor(key)},\n`).join('') +
     `} satisfies IconRegistry;\n\n` +
     `export type IconName = keyof typeof iconRegistry;\n\n` +
-    `export const iconNames = Object.keys(iconRegistry) as IconName[];\n`,
+    `export const iconNames = Object.keys(iconRegistry) as IconName[];\n\n` +
+    `/** Names that draw another name's icon: alias → canonical name. New code uses the canonical name. */\n` +
+    `export const iconAliases: Partial<Record<IconName, IconName>> = ${JSON.stringify(iconAliases, null, 2)};\n\n` +
+    `/** Aliases that draw the canonical icon at a fixed stroke width. */\n` +
+    `export const iconAliasStrokes: Partial<Record<IconName, number>> = ${JSON.stringify(iconAliasStrokes, null, 2)};\n`,
 );
 
 console.log(`gen-icons: ${entries.length} icons → src/generated/`);

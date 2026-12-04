@@ -1,99 +1,390 @@
 {
   "checkboxCard": {
-    "width":              { "value": "360", "type": "dimension", "description": "Figma Checkbox Card [1.0] — fixed 360px frame" },
-    "padding":            { "value": "16",  "type": "dimension", "description": "Figma --md — uniform 16px padding" },
-    "gap":                { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between content column and checkbox tile (interactive states)" },
-    "gapDisabled":        { "value": "0",   "type": "dimension", "description": "Figma — gap collapses to 0 in Read-Only and Disabled (no checkbox slot)" },
-    "stackGap":           { "value": "4",   "type": "dimension", "description": "Figma --xxs — gap between title/description and title row items" },
-    "borderWidth":        { "value": "1",   "type": "dimension", "description": "Figma 1px outer border" },
-    "radius":             { "value": "12",  "type": "dimension", "description": "Figma --sm — Curved Radius=No corner radius" },
-    "radiusCurved":       { "value": "24",  "type": "dimension", "description": "Figma --lg — Curved Radius=Yes corner radius" },
-    "avatarSize":         { "value": "48",  "type": "dimension", "description": "Figma Avatar [1.0] lg slot for Type=Avatars" },
-    "logoSize":           { "value": "40",  "type": "dimension", "description": "Figma logo glyph slot for Type=Logos" },
-    "contentGap":         { "value": "12",  "type": "dimension", "description": "Figma --sm — gap between avatar/logo and text column" },
+    "width": {
+      "value": "360",
+      "type": "dimension",
+      "description": "Figma Checkbox Card [1.0] — fixed 360px frame"
+    },
+    "padding": {
+      "value": "16",
+      "type": "dimension",
+      "description": "Figma --md — uniform 16px padding"
+    },
+    "gap": {
+      "value": "12",
+      "type": "dimension",
+      "description": "Figma --sm — gap between content column and checkbox tile (interactive states)"
+    },
+    "gapDisabled": {
+      "value": "0",
+      "type": "dimension",
+      "description": "Figma — gap collapses to 0 in Read-Only and Disabled (no checkbox slot)"
+    },
+    "stackGap": {
+      "value": "4",
+      "type": "dimension",
+      "description": "Figma --xxs — gap between title/description and title row items"
+    },
+    "borderWidth": {
+      "value": "1",
+      "type": "dimension",
+      "description": "Figma 1px outer border"
+    },
+    "radius": {
+      "value": "12",
+      "type": "dimension",
+      "description": "Figma --sm — Curved Radius=No corner radius"
+    },
+    "radiusCurved": {
+      "value": "24",
+      "type": "dimension",
+      "description": "Figma --lg — Curved Radius=Yes corner radius"
+    },
+    "avatarSize": {
+      "value": "48",
+      "type": "dimension",
+      "description": "Figma Avatar [1.0] lg slot for Type=Avatars"
+    },
+    "logoSize": {
+      "value": "40",
+      "type": "dimension",
+      "description": "Figma logo glyph slot for Type=Logos"
+    },
+    "contentGap": {
+      "value": "12",
+      "type": "dimension",
+      "description": "Figma --sm — gap between avatar/logo and text column"
+    },
     "tile": {
-      "size":             { "value": "20",  "type": "dimension", "description": "Figma Checkbox [1.0] outer 20×20 hit area" },
-      "boxSize":          { "value": "16",  "type": "dimension", "description": "Visible 16×16 tile (inset 10% of 20)" },
-      "iconSize":         { "value": "12",  "type": "dimension", "description": "Inner check glyph 12×12 (inset 20%)" },
-      "radius":           { "value": "4",   "type": "dimension", "description": "Figma --xs — tile corner radius" },
-      "borderWidth":      { "value": "1",   "type": "dimension" },
-      "iconStrokeWidth":  { "value": "1.6", "type": "dimension", "description": "Stroke weight for the inner check glyph at 12px" }
+      "size": {
+        "value": "20",
+        "type": "dimension",
+        "description": "Figma Checkbox [1.0] outer 20×20 hit area"
+      },
+      "boxSize": {
+        "value": "16",
+        "type": "dimension",
+        "description": "Visible 16×16 tile (inset 10% of 20)"
+      },
+      "iconSize": {
+        "value": "12",
+        "type": "dimension",
+        "description": "Inner check glyph 12×12 (inset 20%)"
+      },
+      "radius": {
+        "value": "4",
+        "type": "dimension",
+        "description": "Figma --xs — tile corner radius"
+      },
+      "borderWidth": {
+        "value": "1",
+        "type": "dimension"
+      },
+      "iconStrokeWidth": {
+        "value": "1.6",
+        "type": "dimension",
+        "description": "Stroke weight for the inner check glyph at 12px"
+      }
     },
     "typography": {
       "label": {
-        "fontFamily":     { "value": "Satoshi", "type": "string", "description": "Figma TypeScale/Label-md-Medium/Font" },
-        "fontSize":       { "value": "14",      "type": "dimension" },
-        "fontWeight":     { "value": "500",     "type": "number", "description": "Figma TypeScale/Label-md-Medium/Weight = Medium" },
-        "lineHeight":     { "value": "1.4",     "type": "number" },
-        "letterSpacing":  { "value": "-0.21",   "type": "dimension", "description": "Figma -1.5% of 14" }
+        "fontFamily": {
+          "value": "Satoshi",
+          "type": "string",
+          "description": "Figma TypeScale/Label-md-Medium/Font"
+        },
+        "fontSize": {
+          "value": "14",
+          "type": "dimension"
+        },
+        "fontWeight": {
+          "value": "500",
+          "type": "number",
+          "description": "Figma TypeScale/Label-md-Medium/Weight = Medium"
+        },
+        "lineHeight": {
+          "value": "1.4",
+          "type": "number"
+        },
+        "letterSpacing": {
+          "value": "-0.21",
+          "type": "dimension",
+          "description": "Figma -1.5% of 14"
+        }
       },
       "subLabel": {
-        "fontFamily":     { "value": "Satoshi", "type": "string" },
-        "fontSize":       { "value": "14",      "type": "dimension" },
-        "fontWeight":     { "value": "400",     "type": "number" },
-        "lineHeight":     { "value": "1.4",     "type": "number" },
-        "letterSpacing":  { "value": "-0.154",  "type": "dimension", "description": "Figma -1.1% of 14" }
+        "fontFamily": {
+          "value": "Satoshi",
+          "type": "string"
+        },
+        "fontSize": {
+          "value": "14",
+          "type": "dimension"
+        },
+        "fontWeight": {
+          "value": "400",
+          "type": "number"
+        },
+        "lineHeight": {
+          "value": "1.4",
+          "type": "number"
+        },
+        "letterSpacing": {
+          "value": "-0.154",
+          "type": "dimension",
+          "description": "Figma -1.1% of 14"
+        }
       },
       "description": {
-        "fontFamily":     { "value": "Satoshi", "type": "string" },
-        "fontSize":       { "value": "14",      "type": "dimension" },
-        "fontWeight":     { "value": "400",     "type": "number" },
-        "lineHeight":     { "value": "1.4",     "type": "number" },
-        "letterSpacing":  { "value": "-0.084",  "type": "dimension", "description": "Figma -0.6% of 14" }
+        "fontFamily": {
+          "value": "Satoshi",
+          "type": "string"
+        },
+        "fontSize": {
+          "value": "14",
+          "type": "dimension"
+        },
+        "fontWeight": {
+          "value": "400",
+          "type": "number"
+        },
+        "lineHeight": {
+          "value": "1.4",
+          "type": "number"
+        },
+        "letterSpacing": {
+          "value": "-0.084",
+          "type": "dimension",
+          "description": "Figma -0.6% of 14"
+        }
       }
     },
     "badge": {
-      "height":           { "value": "20",  "type": "dimension", "description": "Figma 01/Height — small badge" },
-      "paddingX":         { "value": "8",   "type": "dimension", "description": "Figma 01/Equal Padding Pill" },
-      "radius":           { "value": "256", "type": "dimension", "description": "Figma --pill" },
-      "fontSize":         { "value": "10",  "type": "dimension", "description": "Figma 01/Font Size" },
-      "fontWeight":       { "value": "500", "type": "number", "description": "Figma Font Weight/Medium" },
-      "lineHeight":       { "value": "12",  "type": "dimension" },
-      "letterSpacing":    { "value": "0.28","type": "dimension" }
+      "height": {
+        "value": "20",
+        "type": "dimension",
+        "description": "Figma 01/Height — small badge"
+      },
+      "paddingX": {
+        "value": "8",
+        "type": "dimension",
+        "description": "Figma 01/Equal Padding Pill"
+      },
+      "radius": {
+        "value": "256",
+        "type": "dimension",
+        "description": "Figma --pill"
+      },
+      "fontSize": {
+        "value": "10",
+        "type": "dimension",
+        "description": "Figma 01/Font Size"
+      },
+      "fontWeight": {
+        "value": "500",
+        "type": "number",
+        "description": "Figma Font Weight/Medium"
+      },
+      "lineHeight": {
+        "value": "12",
+        "type": "dimension"
+      },
+      "letterSpacing": {
+        "value": "0.28",
+        "type": "dimension"
+      }
     },
     "color": {
-      "label":            { "value": "#2a2a2a",        "type": "color", "description": "Figma neutrals/content/primary" },
-      "subLabel":         { "value": "#6d6d6d",        "type": "color", "description": "Figma neutrals/content/secondary" },
-      "description":      { "value": "#6d6d6d",        "type": "color", "description": "Figma neutrals/content/secondary" },
-      "badgeBg":          { "value": "{color.brand.surface.clear}",        "type": "color", "description": "Figma brand/surface/clear (resolves to #EBF2FF in Checkbox Card [1.0])" },
-      "badgeText":        { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/content/default" },
-      "disabledContent":  { "value": "#cbcbcb",        "type": "color", "description": "Figma neutrals/content/disabled" },
+      "label": {
+        "value": "#2a2a2a",
+        "type": "color",
+        "description": "Figma neutrals/content/primary"
+      },
+      "subLabel": {
+        "value": "#6d6d6d",
+        "type": "color",
+        "description": "Figma neutrals/content/secondary"
+      },
+      "description": {
+        "value": "#6d6d6d",
+        "type": "color",
+        "description": "Figma neutrals/content/secondary"
+      },
+      "badgeBg": {
+        "value": "{color.brand.surface.clear}",
+        "type": "color",
+        "description": "Figma brand/surface/clear (resolves to #EBF2FF in Checkbox Card [1.0])"
+      },
+      "badgeText": {
+        "value": "{color.brand.primary.600}",
+        "type": "color",
+        "description": "Figma brand/content/default"
+      },
+      "disabledContent": {
+        "value": "#cbcbcb",
+        "type": "color",
+        "description": "Figma neutrals/content/disabled"
+      },
       "default": {
-        "bg":             { "value": "#ffffff",        "type": "color", "description": "Figma neutrals/surface/clear" },
-        "border":         { "value": "#e1e1e1",        "type": "color", "description": "Figma neutrals/border/default" },
-        "tileBg":         { "value": "#ffffff",        "type": "color" },
-        "tileBorder":     { "value": "#e1e1e1",        "type": "color" }
+        "bg": {
+          "value": "#ffffff",
+          "type": "color",
+          "description": "Figma neutrals/surface/clear"
+        },
+        "border": {
+          "value": "#e1e1e1",
+          "type": "color",
+          "description": "Figma neutrals/border/default"
+        },
+        "tileBg": {
+          "value": "#ffffff",
+          "type": "color"
+        },
+        "tileBorder": {
+          "value": "#e1e1e1",
+          "type": "color"
+        }
       },
       "hover": {
-        "bg":             { "value": "rgba(7,7,7,0.04)", "type": "color", "description": "Figma neutrals/overlays/light x2" },
-        "border":         { "value": "#e1e1e1",          "type": "color" },
-        "tileBg":         { "value": "rgba(7,7,7,0.06)", "type": "color", "description": "Figma neutrals/overlays/light — applied to tile on card hover" },
-        "tileBorder":     { "value": "#e1e1e1",          "type": "color" }
+        "bg": {
+          "value": "rgba(7,7,7,0.04)",
+          "type": "color",
+          "description": "Figma neutrals/overlays/light x2"
+        },
+        "border": {
+          "value": "#e1e1e1",
+          "type": "color"
+        },
+        "tileBg": {
+          "value": "rgba(7,7,7,0.06)",
+          "type": "color",
+          "description": "Figma neutrals/overlays/light — applied to tile on card hover"
+        },
+        "tileBorder": {
+          "value": "#e1e1e1",
+          "type": "color"
+        }
       },
       "neutralActive": {
-        "bg":             { "value": "#ffffff",        "type": "color" },
-        "border":         { "value": "#070707",        "type": "color", "description": "Figma neutrals/border/strong" },
-        "tileBg":         { "value": "#4c4c4c",        "type": "color", "description": "Figma neutrals/surface/strong" },
-        "tileTick":       { "value": "#ffffff",        "type": "color", "description": "Figma neutrals/content/on-solid" }
+        "bg": {
+          "value": "#ffffff",
+          "type": "color"
+        },
+        "border": {
+          "value": "#070707",
+          "type": "color",
+          "description": "Figma neutrals/border/strong"
+        },
+        "tileBg": {
+          "value": "#4c4c4c",
+          "type": "color",
+          "description": "Figma neutrals/surface/strong"
+        },
+        "tileTick": {
+          "value": "#ffffff",
+          "type": "color",
+          "description": "Figma neutrals/content/on-solid"
+        }
       },
       "brandActive": {
-        "bg":             { "value": "#ffffff",        "type": "color" },
-        "border":         { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/border/default" },
-        "tileBg":         { "value": "{color.brand.primary.600}",        "type": "color", "description": "Figma brand/primary/default" },
-        "tileTick":       { "value": "#ffffff",        "type": "color", "description": "Figma brand/content/on-solid" }
+        "bg": {
+          "value": "#ffffff",
+          "type": "color"
+        },
+        "border": {
+          "value": "{color.brand.primary.600}",
+          "type": "color",
+          "description": "Figma brand/border/default"
+        },
+        "tileBg": {
+          "value": "{color.brand.primary.600}",
+          "type": "color",
+          "description": "Figma brand/primary/default"
+        },
+        "tileTick": {
+          "value": "#ffffff",
+          "type": "color",
+          "description": "Figma brand/content/on-solid"
+        }
       },
       "readOnly": {
-        "bg":             { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/surface/disabled" },
-        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/disabled" }
+        "bg": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/surface/disabled"
+        },
+        "border": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/border/disabled"
+        }
       },
       "disabled": {
-        "bg":             { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/surface/disabled" },
-        "border":         { "value": "#f2f2f2",        "type": "color", "description": "Figma neutrals/border/disabled" }
+        "bg": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/surface/disabled"
+        },
+        "border": {
+          "value": "#f2f2f2",
+          "type": "color",
+          "description": "Figma neutrals/border/disabled"
+        }
+      },
+      "soft": {
+        "bg": {
+          "value": "{color.surface.softer}",
+          "type": "color",
+          "description": "appearance=soft (code only) — resting fill, no border"
+        },
+        "bgHover": {
+          "value": "{color.surface.subtle}",
+          "type": "color",
+          "description": "appearance=soft — hover fill"
+        },
+        "checkedBg": {
+          "value": "{color.surface.softer}",
+          "type": "color",
+          "description": "appearance=soft — checked / mixed fill: the lightest grey, the blue stays on the box"
+        },
+        "checkedBgHover": {
+          "value": "{color.surface.subtle}",
+          "type": "color",
+          "description": "appearance=soft — checked / mixed hover fill"
+        },
+        "readOnlyBg": {
+          "value": "{color.surface.subtle}",
+          "type": "color",
+          "description": "appearance=soft — read-only fill"
+        },
+        "disabledBorder": {
+          "value": "color-mix(in srgb, {color.content.primary} 18%, transparent)",
+          "type": "color",
+          "description": "appearance=soft — disabled (locked) card: transparent with this dashed border"
+        }
       },
       "focusRing": {
-        "neutral":        { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Shared neutral ring (#070707, white in dark), as on Neutral buttons. Figma draws no card focus state" },
-        "brand":          { "value": "{button.skeuomorphic.focusRing.brand}", "type": "color", "description": "Shared brand ring (#1a6ef8); Figma #87b3ff fails 3:1" }
+        "neutral": {
+          "value": "{button.skeuomorphic.focusRing.neutral}",
+          "type": "color",
+          "description": "Shared neutral ring (#070707, white in dark), as on Neutral buttons. Figma draws no card focus state"
+        },
+        "brand": {
+          "value": "{button.skeuomorphic.focusRing.brand}",
+          "type": "color",
+          "description": "Shared brand ring (#1a6ef8); Figma #87b3ff fails 3:1"
+        }
       }
+    },
+    "mediaDisabledOpacity": {
+      "value": "0.4",
+      "type": "number",
+      "description": "Figma — Disabled dims the avatar / logo to 40%"
+    },
+    "mediaDisabledFilter": {
+      "value": "grayscale(1)",
+      "type": "string",
+      "description": "Soft appearance: a disabled card's icon / logo loses its colour (as the Checkbox blocks drew it)"
     }
   }
 }

@@ -1,0 +1,276 @@
+/*
+ * Kanban Card: the card every board moves around. A surface with no outer stroke: the fill, a top
+ * highlight and a resting lift set it off the column. Hover only tints the fill; a shadow lifts
+ * only a card that is picked up (keyboard) or dragged (pointer). The content is the caller's.
+ *
+ * Hooks (all optional, set them on the board or the card):
+ *   --kanban-card-bg            the fill at rest (default: surface default)
+ *   --kanban-card-radius        the corner (the `radius` option sets it)
+ *   --kanban-card-highlight     the 1px top highlight colour
+ *   --kanban-card-ring          the focus and pick-up ring colour
+ *   --kanban-card-hatch         the blocked hatch colour
+ *   --kanban-card-actions-bg / --kanban-card-actions-shadow / --kanban-card-grip-color
+ *   --kanban-card-tilt / --kanban-card-small-scale   how far a dragged card tilts, and how small it gets over a narrow target
+ * The card publishes its current fill as --kanban-card-fill, so content can cut shapes out of it
+ * (an avatar ring, a cover fade).
+ */
+
+.card {
+  --kc-ink: var(--orvain-color-content-primary);
+  --kc-base: var(--kanban-card-bg, var(--orvain-color-surface-default));
+  --kanban-card-fill: var(--kc-base);
+  --kc-fill-b: color-mix(in srgb, var(--kanban-card-fill) 98.6%, var(--kc-ink));
+  --kc-none: 0 0 0 0 transparent;
+  --kc-hi: inset 0 1px 0 var(--kanban-card-highlight, color-mix(in srgb, var(--orvain-color-surface-light) 90%, transparent));
+  --kc-rest: var(--orvain-shadow-light);
+  --kc-ring-color: var(--kanban-card-ring, var(--orvain-button-skeuomorphic-focus-ring-neutral));
+  --kc-focus-ring: var(--orvain-shadow-focus);
+  --kc-focus: var(--kc-none);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--kanban-card-radius, calc(var(--orvain-border-radius-lg) * 1px));
+  background: linear-gradient(180deg, var(--kanban-card-fill), var(--kc-fill-b));
+  box-shadow: var(--kc-hi), var(--kc-rest), var(--kc-focus);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  transition:
+    box-shadow var(--orvain-motion-duration-exit),
+    background-color var(--orvain-motion-duration-base),
+    color var(--orvain-motion-duration-base);
+}
+.card *,
+.card *::before,
+.card *::after {
+  box-sizing: border-box;
+}
+.radiusLgPlus {
+  --kanban-card-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+}
+
+/* hover tints the fill, never adds a shadow */
+.card:where(:not([data-lifted], [data-draft])):hover {
+  --kanban-card-fill: color-mix(in srgb, var(--kc-base) 97%, var(--kc-ink));
+}
+.card:focus-visible {
+  --kc-focus: var(--kc-focus-ring);
+}
+
+/* tinted: a flat grey fill for a white board, no resting lift */
+.tinted {
+  --kc-base: color-mix(in srgb, var(--kanban-card-bg, var(--orvain-color-surface-default)) 95.5%, var(--kc-ink));
+  --kc-fill-b: var(--kanban-card-fill);
+  --kc-rest: var(--kc-none);
+}
+
+/* quiet: a finished card steps back (done, won): flat, no highlight, no lift */
+.card:where([data-quiet]) {
+  --kc-base: color-mix(in srgb, var(--kanban-card-bg, var(--orvain-color-surface-default)) 97%, var(--kc-ink));
+  --kc-fill-b: var(--kanban-card-fill);
+  --kc-hi: var(--kc-none);
+  --kc-rest: var(--kc-none);
+}
+
+/* lifted: picked up with the keyboard */
+.card:where([data-lifted]) {
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--kc-ring-color), var(--orvain-kanban-card-shadow-lifted);
+  transform: scale(1.015);
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+/* blocked: a hatched left edge */
+.card:where([data-blocked])::before {
+  content: '';
+  position: absolute;
+  z-index: var(--orvain-z-index-raised);
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--orvain-global-spacing-1-5) * 1px);
+  background: repeating-linear-gradient(-45deg, var(--kanban-card-hatch, color-mix(in srgb, var(--kc-ink) 34%, transparent)) 0 1.5px, transparent 1.5px 5px);
+  box-shadow: 1px 0 0 var(--orvain-color-overlay-soft);
+}
+
+/* draft: a card you type into */
+.card:where([data-draft]) {
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+  flex-shrink: 0;
+  z-index: var(--orvain-z-index-raised);
+  container-type: inline-size;
+}
+.card:where([data-draft]):has(:is(input, textarea):focus-visible) {
+  --kc-ring-color: var(--orvain-color-border-focused);
+  --kc-focus: var(--kc-focus-ring);
+}
+
+/* padded: the card lays its content out itself (a board with its own body leaves this off) */
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+
+/* cover: bleeds to the edges and fades into the card */
+.cover {
+  position: relative;
+  display: block;
+  height: 116px;
+  margin-bottom: calc(var(--orvain-global-spacing-3-5) * -1px);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 28%, var(--kanban-card-fill) 92%);
+}
+
+/* edge: a slim line flush with the bottom edge (progress), clipped by the card's corners */
+.edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* quick actions: a tiny pill revealed on hover or focus; on touch it stays and shows the grip */
+.actions {
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 2);
+  top: calc(var(--orvain-global-spacing-2) * 1px);
+  right: calc(var(--orvain-global-spacing-2) * 1px);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-px) * 1px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: var(--kanban-card-actions-bg, var(--kanban-card-fill));
+  box-shadow: var(--kanban-card-actions-shadow, 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft));
+  opacity: 0;
+  transform: translateY(-3px) scale(0.96);
+  transform-origin: top right;
+  pointer-events: none;
+  transition:
+    opacity var(--orvain-motion-duration-exit),
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.actionsBottom {
+  top: auto;
+  bottom: calc(var(--orvain-global-spacing-2) * 1px);
+  transform-origin: bottom right;
+}
+.card:hover > .actions,
+.card:focus-within > .actions,
+.actions:has([aria-expanded='true']) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.card:where([data-lifted]) > .actions {
+  display: none;
+}
+.grip {
+  display: none;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  color: var(--kanban-card-grip-color, var(--orvain-color-content-muted-on-fill));
+  touch-action: none;
+  cursor: grab;
+  flex-shrink: 0;
+}
+.grip svg {
+  display: block;
+}
+@media (pointer: coarse) {
+  .actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  /* on touch only the menu stays: mark the others with data-kanban-optional */
+  .actions [data-kanban-optional] {
+    display: none;
+  }
+  .grip {
+    display: grid;
+  }
+}
+
+/* ── dragging (class names handed to the shared drag code) ── */
+.source {
+  display: none !important;
+}
+.ghost {
+  position: fixed !important;
+  left: 0;
+  top: 0;
+  margin: 0;
+  cursor: grabbing;
+  box-shadow: var(--kc-hi), var(--orvain-kanban-card-shadow-lifted) !important;
+  will-change: transform;
+}
+.layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--orvain-z-index-overlay);
+}
+.layer .actions {
+  display: none;
+}
+.tilt {
+  animation: kanbanCardPick var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) forwards;
+}
+@keyframes kanbanCardPick {
+  to {
+    rotate: var(--kanban-card-tilt, 2deg);
+    scale: 1.02;
+  }
+}
+.tilt.small {
+  animation-name: kanbanCardPickSmall;
+}
+@keyframes kanbanCardPickSmall {
+  to {
+    rotate: var(--kanban-card-tilt, 2deg);
+    scale: var(--kanban-card-small-scale, 0.62);
+  }
+}
+:global(body).dragging,
+:global(body).dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card *,
+  .card *::before,
+  .card *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

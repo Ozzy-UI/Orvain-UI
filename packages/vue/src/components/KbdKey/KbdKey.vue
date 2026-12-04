@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { titleWhenCut } from '@orvain/utils';
 import { computed, useSlots } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
@@ -9,6 +10,21 @@ import { useAriaLabel } from '../../internal/useAriaLabel';
 
 export type KbdKeyArrow = 'left' | 'right' | 'up' | 'down';
 
+/**
+ * `md` is the Figma 32px cap. Code only: `xs` (20px) and `2xs` (18px) are the
+ * small caps of menu rows and keyboard-hint footers: a tag-radius cap at
+ * 600 11px (10.5px at `2xs`) with tabular figures.
+ */
+export type KbdKeySize = 'md' | 'xs' | '2xs';
+
+/**
+ * `default` is the light cap. `ink` is the cap for a dark surface (a primary or
+ * ink FlatButton, a dark tooltip, an ink panel): a light wash and hairline of
+ * the surface's own text colour, with that colour as the ink, so it follows a
+ * fill that turns light in dark mode. Same name as FlatButton's `surface="ink"`.
+ */
+export type KbdKeySurface = 'default' | 'ink';
+
 export interface KbdKeyProps {
   /** Key text, e.g. "⌘", "⌘R". Overridden by the default slot. Pass "" for an icon-only arrow cap. */
   label?: string;
@@ -16,6 +32,13 @@ export interface KbdKeyProps {
   arrow?: KbdKeyArrow;
   /** Skeuomorphic depth shadow — Figma Shadow=Yes. */
   shadow?: boolean;
+  /** Cap size, see {@link KbdKeySize}. Default `md` (32px). */
+  size?: KbdKeySize;
+  /** Code only: a quiet cap with no hairline, a faint grey wash and the muted
+   *  ink (dropdown rows and hint footers). Default false. */
+  quiet?: boolean;
+  /** The surface the cap sits on, see {@link KbdKeySurface}. Default `default`. */
+  surface?: KbdKeySurface;
   /** Renders the cap inside a `<button>` for a clickable shortcut hint (the
    *  website's ‹ › Navigate pair). `aria-label` then names the button, and
    *  classes / listeners go to it. */
@@ -27,6 +50,9 @@ export interface KbdKeyProps {
 
 const props = withDefaults(defineProps<KbdKeyProps>(), {
   shadow: false,
+  size: 'md',
+  quiet: false,
+  surface: 'default',
   interactive: false,
 });
 const { ariaLabel, restAttrs } = useAriaLabel();
@@ -49,8 +75,14 @@ const arrowIconName: Record<KbdKeyArrow, IconDefinition> = {
 const hasLabel = computed(() => !!slots.default || props.label !== '');
 const iconOnly = computed(() => props.arrow != null && !hasLabel.value);
 
+const SIZE_CLASS: Record<KbdKeySize, string | undefined> = {
+  md: undefined,
+  xs: styles.sizeXs,
+  '2xs': styles.size2xs,
+};
+
 const classes = computed(() =>
-  clsx(styles.root, props.shadow && styles.shadow, iconOnly.value && styles.iconOnly),
+  clsx(styles.root, SIZE_CLASS[props.size], props.shadow && styles.shadow, props.quiet && styles.quiet, props.surface === 'ink' && styles.surfaceInk, iconOnly.value && styles.iconOnly),
 );
 </script>
 
@@ -66,7 +98,7 @@ const classes = computed(() =>
         aria-hidden="true"
         v-bind="iconProps ?? {}"
       />
-      <span v-if="hasLabel" :class="styles.label">
+      <span v-if="hasLabel" :class="styles.label" @pointerenter="titleWhenCut">
         <slot>{{ label }}</slot>
       </span>
     </kbd>
@@ -81,7 +113,7 @@ const classes = computed(() =>
       aria-hidden="true"
       v-bind="iconProps ?? {}"
     />
-    <span v-if="hasLabel" :class="styles.label" :aria-hidden="ariaLabel ? 'true' : undefined">
+    <span v-if="hasLabel" :class="styles.label" :aria-hidden="ariaLabel ? 'true' : undefined" @pointerenter="titleWhenCut">
       <slot>{{ label }}</slot>
     </span>
     <span v-if="ariaLabel" :class="styles.srOnly">{{ ariaLabel }}</span>

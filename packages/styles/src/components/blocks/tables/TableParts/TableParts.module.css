@@ -1,0 +1,219 @@
+/* ============================================================
+   TableParts: the shared CSS Module of the table blocks (Orvain "Tables"
+   direction, Nov 2026). One white card (radius 20, no outer stroke, the one
+   soft lift) holding a toolbar, a header with no slab and rows that tint on
+   hover. Hover changes a background, never a shadow. Colour only through
+   semantic tokens, so dark follows on its own. The size vars below are the
+   table's one scale: blocks use them and define none of their own.
+   Container breakpoints are three steps only: 480 (tbl-bp-sm), 560 (tbl-bp-md),
+   760 (tbl-bp-lg).
+   ============================================================ */
+
+.root {
+  --tbl-line: var(--orvain-color-border-subtle);
+  --tbl-line2: var(--orvain-color-border-subtle);
+  --tbl-wash: var(--orvain-color-surface-softer);
+  --tbl-wash2: var(--orvain-color-surface-softer);
+  --tbl-sel: var(--orvain-color-surface-softer);
+  --tbl-sel-hover: var(--orvain-color-surface-soft);
+  /* sizes: a sum of spacing steps (4px each) */
+  --tbl-row: calc(var(--orvain-global-spacing-16) * 1px); /* 64 */
+  --tbl-row-compact: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* 44 */
+  --tbl-head: calc(var(--orvain-global-spacing-10) * 1px); /* 40 */
+  --tbl-cell-check: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); /* 28 */
+  --tbl-tile: calc(var(--orvain-global-spacing-8) * 1px); /* 32 */
+  --tbl-tile-lg: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* 44 */
+  --tbl-panel: calc((var(--orvain-global-spacing-20) * 4 + var(--orvain-global-spacing-5)) * 1px); /* 340 */
+  --tbl-max-height: calc(var(--orvain-global-spacing-20) * 6px); /* 480; a block passes its own by prop */
+  --tbl-ibtn: calc(var(--orvain-global-spacing-8) * 1px); /* 32 */
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--tbl-width, calc(var(--orvain-global-spacing-20) * 13px));
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+  color: var(--orvain-color-content-primary);
+}
+.root * { box-sizing: border-box; }
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow: var(--orvain-shadow-lift-soft);
+}
+
+/* ─── Header and toolbar ─── */
+
+.hd { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+.hdText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; flex: 1 1 calc(var(--orvain-global-spacing-20) * 2.75px); }
+/* the title and the line under it are the library Heading and Text; these only keep them wrapping */
+.hdTitle, .hdLine { margin: 0; overflow-wrap: anywhere; }
+.hdLine { font-variant-numeric: tabular-nums; }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding: 0 calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+.seg { display: inline-flex; flex: 0 0 auto; min-width: 0; max-width: 100%; }
+/* Equal shares while every label fits; on a narrow card the longer labels (Pending, Inactive) keep
+   their words and the shorter ones give up the room, instead of all of them truncating. */
+.seg > [role='radiogroup'], .seg > [role='tablist'] { grid-auto-columns: minmax(max-content, 1fr); }
+/* the initials tile of a brand mark is the library Avatar; this sizes only the glyph tile */
+.logoTile {
+  display: grid; place-items: center; flex-shrink: 0; width: var(--tbl-tile); height: var(--tbl-tile); border-radius: calc(var(--orvain-border-radius-md) * 1px); /* tile radius */
+  background: var(--orvain-color-surface-light); color: var(--orvain-color-content-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tbl-line2);
+}
+.grow { flex: 1 1 0; min-width: 0; }
+
+/* the toolbar search is the library SearchField (36, pill); the toolbar alone sizes it */
+.field.field { min-width: calc(var(--orvain-global-spacing-20) * 2.5px); width: calc(var(--orvain-global-spacing-20) * 3.25px); max-width: 100%; }
+
+/* row icon buttons are the library IconButton; these are only hooks (.ibtn, .menuBtn) the blocks add.
+   A row menu trigger takes IconButton's own pressed look while its menu is open. */
+.ibtn { flex-shrink: 0; }
+.menuBtn[aria-expanded='true'] { background-color: var(--ib-bg-pressed, var(--btn-bg-pressed)); color: var(--ib-fg-active, var(--btn-text-pressed, var(--orvain-color-content-primary))); }
+
+/* the Refresh button shows the library spinner while it loads (TableToolbar); `.spin` is only the hook older block code still adds */
+.spin { cursor: progress; }
+
+/* the Sort by button turns its chevron while the menu is open */
+.sortBtn { flex-shrink: 0; }
+.sortBtn[aria-expanded='true'] .sortChev { transform: rotate(180deg); }
+.sortChev { transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+
+/* ─── The grid ─── */
+
+.tbl { container-type: inline-size; min-width: 0; position: relative; }
+.gx {
+  display: flex; flex-direction: column; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); max-height: var(--tbl-max-height);
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; outline: none;
+  scroll-padding-top: calc(var(--tbl-head) + var(--orvain-global-spacing-1) * 1px); scroll-padding-bottom: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.gr {
+  flex: none;
+  position: relative; display: grid; grid-template-columns: var(--tbl-cols); align-items: center; column-gap: calc(var(--orvain-global-spacing-4) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); min-height: var(--tbl-row); border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  transition: background-color var(--orvain-motion-duration-fast), opacity var(--orvain-motion-duration-base);
+}
+.grHead { position: sticky; top: 0; z-index: var(--orvain-z-index-sticky); min-height: var(--tbl-head); background: var(--orvain-color-surface-light); border-radius: 0; transition: box-shadow var(--orvain-motion-duration-base); }
+.gxScrolled .grHead { box-shadow: 0 calc(var(--orvain-border-width-hair) * 1px) 0 var(--tbl-line); }
+.grBody { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.grBody:hover { background: var(--tbl-wash); }
+.grBody[aria-selected='true'] { background: var(--tbl-sel); }
+.grBody[aria-selected='true']:hover { background: var(--tbl-sel-hover); }
+.grBody + .grBody::before, .grHead + .grBody::before {
+  content: ''; position: absolute; left: calc(var(--orvain-global-spacing-3-5) * 1px); right: calc(var(--orvain-global-spacing-3-5) * 1px); top: calc(var(--orvain-border-width-hair) * -1px); height: calc(var(--orvain-border-width-hair) * 1px); background: var(--tbl-line);
+  transition: opacity var(--orvain-motion-duration-fast);
+}
+.grHead + .grBody::before { opacity: 0; }
+.grBody:hover::before, .grBody:hover + .grBody::before, .grBody[aria-selected='true']::before, .grBody[aria-selected='true'] + .grBody::before, .grCur::before, .grCur + .grBody::before { opacity: 0; }
+.grGone { opacity: 0; }
+.grCur { background: var(--orvain-color-surface-softer); }
+.grCur[aria-selected='true'] { background: var(--tbl-sel); }
+
+.c { min-width: 0; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); }
+.cEnd { justify-content: flex-end; text-align: right; }
+.c:focus-visible, .c [data-stop]:focus-visible { outline: none; }
+.cStop:focus-visible { box-shadow: var(--orvain-shadow-focus-inside); border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+/* a plain column header: normal case, muted */
+.hl { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the checkbox cell: the library Checkbox is the control; its click area is the --tbl-cell-check square */
+.cbs { margin-left: calc(var(--orvain-global-spacing-1) * -1px); flex-shrink: 0; }
+.cbs[data-hit-area='large'][data-size='18'][data-brand] { --cmp-size: var(--tbl-cell-check); }
+
+/* ─── Cell content ─── */
+
+.two { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-px) * 1px); min-width: 0; flex: 1; }
+.t1l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ttl { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.sub { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-muted); font-weight: var(--orvain-typography-font-weight-medium); }
+.num { font-variant-numeric: tabular-nums; }
+.lead { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; flex: 1; border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+.pres { position: relative; display: inline-flex; flex-shrink: 0; }
+/* the presence dot is the Avatar's own (`presence`): nothing to override here */
+
+/* hover actions: a reserved column, shown on hover or focus */
+.qa { display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); opacity: 0; transition: opacity var(--orvain-motion-duration-fast); }
+.grBody:hover .qa, .grBody:focus-within .qa, .grCur .qa { opacity: 1; }
+.act { justify-content: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+
+/* ─── Menu ─── */
+
+/* The card is Menu (the one menu chrome); TableMenu places it with useFloating, so there is nothing to size here. */
+.menu { z-index: var(--orvain-z-index-popover); }
+
+/* ─── Empty and loading ─── */
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-10) * 1px) calc(var(--orvain-global-spacing-5) * 1px); text-align: center; color: var(--orvain-color-content-muted); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.empty b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-primary); }
+.emptyIcon { display: grid; place-items: center; width: calc((var(--orvain-global-spacing-10)) * 1px); height: calc((var(--orvain-global-spacing-10)) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-softer); margin-bottom: calc(var(--orvain-global-spacing-1) * 1px); }
+.skel { pointer-events: none; }
+/* the placeholder shapes are the library Skeleton (shared fill + Shimmer sweep) */
+.skC32 { flex-shrink: 0; }
+.skW { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); flex: 1; min-width: 0; }
+
+/* ─── Pager: the footer under the grid ─── */
+
+.pager { display: flex; align-items: center; justify-content: flex-end; padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+
+/* ─── Selection bar and toast: an ink pill inside the card ─── */
+
+.slot { height: 0; transition: height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+.slotOn { height: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px); }
+.selbar {
+  position: absolute; left: 50%; bottom: calc(var(--orvain-global-spacing-3-5) * 1px); z-index: var(--orvain-z-index-raised); display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--orvain-color-surface-inverse); color: var(--orvain-color-content-inverted);
+  max-width: calc(100% - var(--orvain-global-spacing-5) * 1px);
+  box-shadow: var(--orvain-shadow-lift-soft);
+  transform: translate(-50%, calc(100% + var(--orvain-global-spacing-6) * 1px)); opacity: 0; pointer-events: none;
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.selbarOn { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.selCnt { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); white-space: nowrap; }
+.selSep { width: calc(var(--orvain-border-width-hair) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); background: var(--orvain-color-border-on-dark); margin: 0 calc(var(--orvain-global-spacing-1) * 1px); }
+/* the bar's buttons on a narrow card (or always, with `iconOnly`) keep their glyph and give up their words (the names stay for screen readers) */
+.barIcons button > span:last-child { position: absolute; width: calc(var(--orvain-border-width-hair) * 1px); height: calc(var(--orvain-border-width-hair) * 1px); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ─── Phone strip: select-all appears once the header goes ─── */
+
+.psel { display: none; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-muted); }
+.pcount { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: var(--orvain-typography-font-weight-medium); }
+
+@container (max-width: 760px) { /* tbl-bp-lg */
+  .passive { display: none; }
+}
+@container (max-width: 560px) { /* tbl-bp-md */
+  .psel { display: flex; }
+  .grHead { display: none; }
+  .gr { grid-template-columns: var(--tbl-cell-check) minmax(0, 1fr) auto; row-gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+  .gr .c { grid-column: 2 / -1; }
+  .gr .cCb { grid-column: 1; grid-row: 1; align-self: start; }
+  .gr .cLead { grid-column: 2; }
+  .gr .act { grid-column: 3; grid-row: 1; }
+  .qa { opacity: 1; }
+  .field.field { width: 100%; }
+}
+@container (max-width: 480px) { /* tbl-bp-sm */
+  .selbar:not(.barKeep) button > span:last-child { position: absolute; width: calc(var(--orvain-border-width-hair) * 1px); height: calc(var(--orvain-border-width-hair) * 1px); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr, .qa, .selbar, .slot, .sortChev { transition: none; animation: none; }
+}
+
+/* a brand mark: a full-bleed flat tile with the brand fill and a white glyph */
+.logoBrand {
+  position: relative; overflow: hidden; border: 0; color: var(--tbl-tile-fg, var(--orvain-color-content-inverted));
+  background: var(--tbl-tile-bg, var(--orvain-color-surface-inverse));
+  box-shadow: none;
+}
+.logoLight { background: var(--orvain-color-surface-light); color: var(--tbl-tile-fg, var(--orvain-color-content-primary)); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--tbl-line2); }
+.logoGlyph { width: 52%; height: 52%; fill: currentColor; }
+/* the larger glyph tile of a detail panel (a logo set logo is the Logo tile) */
+.logoTileLg { width: var(--tbl-tile-lg); height: var(--tbl-tile-lg); border-radius: calc(var(--orvain-border-radius-lg) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }

@@ -45,7 +45,7 @@
       "captionLetterSpacing": { "value": "-0.176",  "type": "dimension", "description": "Figma Body/Medium letter-spacing (px)" }
     },
     "focusRing": {
-      "value": "0 0 0 2px #ffffff, 0 0 0 4px {color.brand.border.focused}",
+      "value": "{shadow.focus}",
       "type":  "shadow",
       "description": "Standard Orvain focus ring (white gap + brand-300) on every interactive control inside FileUploadV2"
     }

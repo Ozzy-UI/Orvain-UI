@@ -1,0 +1,304 @@
+/* ============================================================
+   ListParts: the shared CSS Module of the list blocks (settings list and
+   its search, inbox and its stacks, the two getting-started checklists).
+   Orvain "Lists" direction (Nov 2026): one white card (radius 20, no outer
+   stroke, a top highlight and a quiet resting lift), Card-style rows inside
+   it with ONE highlight that slides to the row under the pointer or focus,
+   icon squares, small overlines, tabular numbers that roll. Hover changes a
+   background, never a shadow. Colour only through semantic tokens, so dark
+   follows on its own.
+   ============================================================ */
+
+.root {
+  --lists-line2: var(--orvain-color-overlay-strong); /* ring and rail strokes: ink at 18%, light and dark */
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--lists-width, 480px);
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+  color: var(--orvain-color-content-primary);
+}
+.root * { box-sizing: border-box; }
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); /* radius/20 */
+  background: var(--orvain-color-surface-light); /* neutrals/surface/clear */
+  box-shadow:
+    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft),
+    var(--orvain-shadow-lift);
+}
+
+/* ─── Header: icon square, title, line ─── */
+
+.hd { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.hdText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); flex: 1; min-width: 0; }
+.hdTitle { margin: 0; font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); letter-spacing: -0.25px; line-height: var(--orvain-typography-line-height-snug); overflow-wrap: anywhere; }
+.hdLine { margin: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--orvain-color-content-muted); overflow-wrap: anywhere; }
+.hr { --divider-color: var(--orvain-color-overlay-soft); }
+
+.ovl {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  letter-spacing: 0.7px;
+  text-transform: uppercase; /* overline label: uppercase in Figma and on orvain.dev */
+  color: var(--orvain-color-content-muted);
+}
+
+/* A face: a memoji cropped to a circle in the square's footprint. */
+.face {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--orvain-color-surface-muted-strong);
+}
+.face > * { position: absolute; top: 0; left: 0; transform: scale(0.9); transform-origin: top left; }
+
+/* ─── Sliding highlight: one shape travelling to the row under pointer or focus ─── */
+
+.slide { position: relative; isolation: isolate; }
+.hl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--orvain-color-overlay-light);
+  opacity: 0;
+  pointer-events: none;
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  transition:
+    transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-fast);
+}
+.hl[data-on] { opacity: 1; }
+.hl[data-danger] { background: var(--orvain-color-error-surface-tint); }
+
+/* ─── Settings rows (shared by the settings list and its search) ─── */
+
+.groupLabel { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+.group { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+/* The pressable rows are the shared ListRow; the card's sliding highlight is their hover, so the row's own tint stays clear. */
+.lrow { --list-row-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); position: relative; }
+.lrow:hover, .lrow:active, .lrow[data-selected] { background-color: transparent; }
+.lrow.rowCurrent, .lrow.rowCurrent:hover { background-color: var(--orvain-color-brand-surface-tint); } /* flat brand tint: the page you are on */
+/* A row that is itself a switch (a Switch cannot sit inside a button): the same box as the ListRow beside it. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--orvain-global-spacing-12) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  color: var(--orvain-color-content-primary);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.row:focus-visible { box-shadow: var(--orvain-shadow-focus-inside); }
+.rowText { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rowEnd { display: flex; align-items: center; flex-shrink: 0; margin-left: auto; }
+.rowValue { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+
+/* The switch drawn on a row that is itself the switch: the Switch look, not clickable. */
+.toggle { pointer-events: none; flex-shrink: 0; }
+
+@container (max-width: 440px) {
+  .rowValue { max-width: 92px; }
+}
+
+/* Regions and rows that open and shut are shared Folds (fade). */
+
+/* ─── Rolling digits ─── */
+
+/* RollText digits look, as the lists (and the blocks that borrow it) tune it: a 1.3em window on the line's bottom. */
+.roll { --orvain-roll-text-height: 1.3em; --orvain-roll-text-align: bottom; }
+
+/* ─── Empty and done states ─── */
+
+/* The shared EmptyState (inline size) with its list entrance. */
+.zero { animation: listsIn var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both; }
+@keyframes listsIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* ─── Toast: the base Toast chip (ink, with Undo); the card only places it at its foot ─── */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: var(--orvain-z-index-raised);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  transform: translateX(-50%);
+}
+
+/* ─── Tooltip: dark pill, delayed, kept inside the window ─── */
+
+.tipAnchor { display: inline-flex; }
+
+/* ─── File tile: the approved file icon, a name and a line ─── */
+
+.fileTiles { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
+/* A row's attachments are the shared FileTile: the row sets their width, and lifts them to the card colour while it is hovered, focused or selected. */
+.fileSlot { flex: 1 1 168px; max-width: 232px; }
+[data-irow]:hover .fileSlot, [data-irow][data-selected] .fileSlot, [data-irow]:focus-visible .fileSlot { --file-tile-bg: var(--orvain-color-surface-light); }
+@container (max-width: 440px) {
+  .fileSlot { max-width: none; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .hl { transition: none; }
+  .zero, .tip { animation: none; }
+}
+
+/* ============================================================
+   Inbox parts: the row (a face or icon square, a sentence, a line, the time
+   with an unread dot, a pill tray of quiet actions over the corner), the
+   header and the stack. Reused by the activity feed.
+   ============================================================ */
+
+.irow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); /* r20 card, 6px inset */
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--orvain-motion-duration-fast);
+}
+.irow:focus-visible { box-shadow: var(--orvain-shadow-focus-inside); } /* #1A6EF8 */
+.irowSelected { background: var(--orvain-color-brand-surface-tint); }
+.stacked:hover { background: var(--orvain-color-surface-muted-strong); }
+.irowSelected.stacked:hover { background: var(--orvain-color-brand-surface-tint-strong); }
+
+.text { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); flex: 1; min-width: 0; }
+.t1 { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); color: var(--orvain-color-content-secondary); overflow-wrap: anywhere; }
+.t1 b { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.irowUnread .t1 { color: var(--orvain-color-content-primary); }
+.irowUnread .t1 b { font-weight: var(--orvain-typography-font-weight-bold); }
+.t2 { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--orvain-color-content-muted-on-fill); overflow-wrap: anywhere; }
+.mention { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-brand-content-on-tint); }
+
+.rt { float: right; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); height: 1.4em; margin-left: calc(var(--orvain-global-spacing-2) * 1px); } /* the time floats at the end of the first line, so the text wraps round it */
+.time { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: default; }
+.dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--orvain-color-brand-surface-solid);
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring), opacity var(--orvain-motion-duration-fast), width var(--orvain-motion-duration-base), margin var(--orvain-motion-duration-base);
+}
+.irow:not(.irowUnread) .dot { width: 0; margin-left: calc(var(--orvain-global-spacing-2) * -1px); transform: scale(0); opacity: 0; } /* a read row gives its dot's room back */
+
+.tray {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-light);
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.irow:hover .tray, .irow:focus-visible .tray, .irow:focus-within .tray { opacity: 1; transform: none; pointer-events: auto; }
+.stacked .tray { background: var(--orvain-color-surface-muted); }
+@media (hover: none) {
+  .tray { opacity: 1; transform: none; pointer-events: auto; }
+}
+.ibtn {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: none;
+  color: var(--orvain-color-content-muted);
+  cursor: pointer;
+  transition: background-color var(--orvain-motion-duration-fast), color var(--orvain-motion-duration-fast);
+}
+.ibtn:hover { background: var(--orvain-color-overlay-medium); color: var(--orvain-color-content-primary); }
+.ibtn:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tray, .dot { transition: none; }
+}
+
+/* ─── Inbox header: the title, the rolling unread count, Mark all as read ─── */
+
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+.headTitle { margin: 0; }
+.headEnd { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin-left: auto; }
+
+@container (max-width: 440px) {
+  .head { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+}
+
+/* ─── Stack: one source's notices folded into a grey stack ─── */
+
+.stack { position: relative; margin: calc(var(--orvain-global-spacing-0-5) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); }
+.lay {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 10px;
+  border-radius: 0 0 calc(var(--orvain-border-radius-lg-plus) * 1px) calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--orvain-color-surface-muted-strong);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base);
+}
+.l1 { bottom: -5px; }
+.l2 { bottom: -10px; left: 20px; right: 20px; background: var(--orvain-color-surface-muted); }
+.open .lay { transform: translateY(-10px); opacity: 0; }
+
+/* The head is the shared DisclosureRow on the stack's grey, fitted to the card's 14px rows. */
+.stackHead {
+  --disclosure-row-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
+  --disclosure-row-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  background-color: var(--orvain-color-surface-muted);
+}
+.stackHead:hover { background-color: var(--orvain-color-surface-muted-strong); }
+.open > .stackHead { border-end-start-radius: 0; border-end-end-radius: 0; }
+
+.kids {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  border-radius: 0 0 calc(var(--orvain-border-radius-lg-plus) * 1px) calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--orvain-color-surface-muted);
+}
+.kidsIn { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
+.kid { opacity: 0; transform: translateY(-6px); transition: opacity var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+.open .kid { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lay, .kid { transition: none; }
+}
+
+/* an inert wrapper around a control that only pictures state; adds no box */
+.inertBox { display: contents; }

@@ -54,7 +54,7 @@
       "description":    { "value": "#6d6d6d", "type": "color", "description": "Figma neutrals/content/secondary" },
       "link":           { "value": "#6d6d6d", "type": "color", "description": "Figma neutrals/content/secondary — Link Label resting" },
       "linkHover":      { "value": "#2a2a2a", "type": "color", "description": "Matches LinkButton neutral hover — neutrals/content/primary" },
-      "linkFocusRing":  { "value": "rgba(7,7,7,0.2)", "type": "color", "description": "Matches LinkButton neutral focus ring — neutrals/border/focused" },
+      "linkFocusRing":  { "value": "{color.focus.ring}", "type": "color", "description": "Matches LinkButton neutral focus ring — neutrals/border/focused" },
       "disabled":       { "value": "#cbcbcb", "type": "color", "description": "Figma neutrals/content/disabled" },
       "badgeBackground":{ "value": "{color.brand.surface.clear}", "type": "color", "description": "Figma brand/surface/clear" },
       "badgeText":      { "value": "{color.brand.primary.600}", "type": "color", "description": "Figma brand/content/default" }

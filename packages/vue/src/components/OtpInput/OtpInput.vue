@@ -4,11 +4,16 @@ import { useControllableState } from '../../internal/useControllableState';
 import FormValue from '../../internal/FormValue.vue';
 import { useFocusOut, useFormReset } from '../../internal/formField';
 import { clsx } from 'clsx';
+import FieldLabel from '../FieldLabel/FieldLabel.vue';
+import FieldHintText from '../FieldHintText/FieldHintText.vue';
+import Divider from '../Divider/Divider.vue';
 import IconBase from '../Icon/IconBase.vue';
-import { iconCheck, iconInfoCircle } from '@orvain/icons';
+import { iconCheck } from '@orvain/icons';
 import type { IconProps } from '../Icon/Icon.vue';
 import styles from '@orvain/styles/components/OtpInput/OtpInput.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
+import { enFormsOtpInput } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 
 export interface OtpInputProps {
   /** Form field name. Submits the code as one string (the cells joined; empty cells are skipped). */
@@ -26,7 +31,7 @@ export interface OtpInputProps {
    * number pad on phones. `'alphanumeric'`: letters + digits (uppercased), text keyboard.
    */
   mode?: 'numeric' | 'alphanumeric';
-  /** Figma "Error" states — red borders, red ink, red footer. */
+  /** Figma "Error" states — error borders and footer; normal digit ink. */
   error?: boolean;
   /** Figma "Valid" state — green borders + a trailing check glyph.
    *  Ignored when `error` is set. */
@@ -42,9 +47,27 @@ export interface OtpInputProps {
   pill?: boolean;
   /** Figma "Shadow" axis — xs drop shadow on each cell. */
   shadow?: boolean;
-  /** Footer hint line (info icon + footnote). */
+  /** Accessible name of each cell, by position and total (default "Character n of N"). A numeric code can say "Digit n of N". */
+  cellLabel?: (index: number, total: number) => string;
+  /** Cell size in px: 52 (Figma, default) or 48 (compact, for cards and sign-in rows). */
+  size?: 48 | 52;
+  /** Draws a short dash after this many cells (3 for a 3-3 code). Decorative. */
+  separatorAfter?: number;
+  /** Bump to play one horizontal shake, e.g. when a code was refused. */
+  shake?: number;
+  /** A check is running: cells pulse in a wave, stay legible and take no input. */
+  busy?: boolean;
+  /** Visible label; hint becomes its header description when supplied. */
+  label?: string;
+  optional?: boolean;
+  showLabelInfo?: boolean;
+  labelInfoFancy?: boolean;
+  helperText?: string;
+  errorText?: string;
+  successText?: string;
+  /** Header hint with a label; legacy footer hint without a label. */
   hint?: string;
-  /** Shown in place of `hint` while `error` is true, announced as an alert. */
+  /** Legacy alias for errorText, announced by the footer live region. */
   errorMessage?: string;
   /** Figma "footerHintText" boolean — shows/hides the footer row independently of `hint`. */
   showFooter?: boolean;
@@ -53,23 +76,34 @@ export interface OtpInputProps {
   iconProps?: Partial<IconProps>;
 }
 
-const props = withDefaults(defineProps<OtpInputProps & {
-  /** v-model: the current code string. Left unbound, the component owns it. */
-  modelValue?: string;
-}>(), {
-  length: 6,
-  mode: 'numeric',
-  error: false,
-  valid: false,
-  disabled: false,
-  required: false,
-  readOnly: false,
-  pill: false,
-  shadow: false,
-  showFooter: true,
-});
-const { ariaLabel } = useAriaLabel(() => 'One-time code');
+const props = withDefaults(
+  defineProps<
+    OtpInputProps & {
+      /** v-model: the current code string. Left unbound, the component owns it. */
+      modelValue?: string;
+    }
+  >(),
+  {
+    length: 6,
+    mode: 'numeric',
+    error: false,
+    valid: false,
+    disabled: false,
+    required: false,
+    readOnly: false,
+    pill: false,
+    shadow: false,
+    size: 52,
+    shake: 0,
+    busy: false,
+    showFooter: true,
+  },
+);
+const t = useMessages(enFormsOtpInput);
+const { ariaLabel } = useAriaLabel(() => t('forms.otpInput.label'));
 
+/** Cells take no input while read-only or while a check is running. */
+const locked = computed(() => props.readOnly || props.busy);
 const isValid = computed(() => props.valid && !props.error);
 
 const emit = defineEmits<{
@@ -122,9 +156,16 @@ watch(
 
 const generatedId = useId();
 const hintId = computed(() => `${generatedId}-otp-hint`);
-// The error message replaces the hint while `error` is on.
-const message = computed(() => (props.error && props.errorMessage ? props.errorMessage : props.hint));
+const labelId = `${generatedId}-otp-label`;
+const firstCellId = `${generatedId}-otp-first`;
+const headerHintId = `${generatedId}-otp-header-hint`;
+const helper = computed(() => props.helperText ?? (props.label ? undefined : props.hint));
+const message = computed(() => props.error
+  ? (props.errorText ?? props.errorMessage ?? helper.value)
+  : isValid.value ? (props.successText ?? helper.value) : helper.value);
+const footerState = computed(() => props.disabled ? 'disabled' : props.error ? 'error' : isValid.value ? 'success' : 'default');
 const hasFooter = computed(() => props.showFooter && Boolean(message.value));
+const describedBy = computed(() => [props.label && props.hint ? headerHintId : undefined, hasFooter.value ? hintId.value : undefined].filter(Boolean).join(' ') || undefined);
 
 const rootClass = computed(() =>
   clsx(
@@ -133,6 +174,8 @@ const rootClass = computed(() =>
     isValid.value && styles.valid,
     props.pill && styles.pill,
     props.shadow && styles.shadow,
+    props.size === 48 && styles.size48,
+    props.busy && styles.busy,
     props.disabled && styles.disabled,
     props.readOnly && !props.disabled && styles.readOnly,
   ),
@@ -155,15 +198,37 @@ function focusCell(i: number) {
 let wasComplete = false;
 
 const rootRef = ref<HTMLDivElement | null>(null);
-defineExpose({ focus: () => focusCell(Math.max(0, chars.value.findIndex((c) => c === ''))) });
-const focusOut = useFocusOut((event) => emit('blur', event));
-useFormReset(rootRef, () => props.form, () => {
-  if (isControlled.value) return;
-  const initial = toChars(props.defaultValue ?? '', props.length);
-  chars.value = initial;
-  setModel(initial.join(''));
-  wasComplete = initial.every((c) => c !== '');
+watch(
+  () => props.shake,
+  (n) => {
+    const el = rootRef.value;
+    if (!n || !el) return;
+    el.classList.remove(styles.shaking!);
+    void el.offsetWidth;
+    el.classList.add(styles.shaking!);
+  },
+);
+defineExpose({
+  focus: () =>
+    focusCell(
+      Math.max(
+        0,
+        chars.value.findIndex((c) => c === ''),
+      ),
+    ),
 });
+const focusOut = useFocusOut((event) => emit('blur', event));
+useFormReset(
+  rootRef,
+  () => props.form,
+  () => {
+    if (isControlled.value) return;
+    const initial = toChars(props.defaultValue ?? '', props.length);
+    chars.value = initial;
+    setModel(initial.join(''));
+    wasComplete = initial.every((c) => c !== '');
+  },
+);
 function commit(next: string[]) {
   chars.value = next;
   const str = next.join('');
@@ -196,6 +261,7 @@ function distribute(start: number, text: string) {
 }
 
 function onInput(i: number, event: Event) {
+  if (locked.value || props.disabled) return;
   const target = event.target as HTMLInputElement;
   let raw = target.value;
   const prev = chars.value[i];
@@ -215,13 +281,13 @@ function onInput(i: number, event: Event) {
 }
 
 function onKeyDown(i: number, event: KeyboardEvent) {
-  if (props.readOnly && (event.key === 'Backspace' || event.key === 'Delete')) {
+  if (locked.value && (event.key === 'Backspace' || event.key === 'Delete')) {
     event.preventDefault();
     return;
   }
   // A printable key replaces the cell wherever the caret is, even after an existing digit.
   if (
-    !props.readOnly &&
+    !locked.value &&
     event.key.length === 1 &&
     !event.ctrlKey &&
     !event.metaKey &&
@@ -272,7 +338,7 @@ function onKeyDown(i: number, event: KeyboardEvent) {
 
 function onPaste(i: number, event: Event) {
   event.preventDefault();
-  if (props.readOnly) return;
+  if (locked.value) return;
   const dt = (event as { clipboardData?: { getData(type: string): string } | null }).clipboardData;
   distribute(i, dt?.getData('text') ?? '');
 }
@@ -280,7 +346,7 @@ function onPaste(i: number, event: Event) {
 /** Typing starts at the first empty cell: a click further right would leave gaps. */
 function onMouseDown(i: number, event: MouseEvent) {
   const first = chars.value.findIndex((c) => c === '');
-  if (!props.disabled && !props.readOnly && first !== -1 && i > first) {
+  if (!props.disabled && !locked.value && first !== -1 && i > first) {
     event.preventDefault();
     focusCell(first);
   }
@@ -297,37 +363,48 @@ function onFocus(event: FocusEvent) {
     :class="rootClass"
     role="group"
     :aria-label="ariaLabel"
+    :aria-labelledby="label ? labelId : undefined"
     :data-error="error || undefined"
     :data-valid="isValid || undefined"
     :data-pill="pill || undefined"
     :data-shadow="shadow || undefined"
     :data-disabled="disabled || undefined"
+    :aria-busy="busy || undefined"
     v-on="focusOut"
   >
+    <FieldLabel v-if="label" :class="styles.label" :label="label" :label-id="labelId"
+      :html-for="firstCellId" :required="required" :optional="optional" :show-info="showLabelInfo"
+      :info-fancy="labelInfoFancy" :hint="hint" :hint-id="headerHintId" :icon-props="iconProps" />
     <div :class="styles.cells">
-      <input
-        v-for="(char, i) in chars"
-        :key="i"
-        :ref="(el) => setInput(el as Element | null, i)"
-        :class="styles.cell"
-        type="text"
-        :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
-        :pattern="mode === 'numeric' ? '[0-9]*' : undefined"
-        :autocapitalize="mode === 'numeric' ? 'off' : 'characters'"
-        :autocomplete="i === 0 ? 'one-time-code' : 'off'"
-        :value="char"
-        :disabled="disabled"
-        :readonly="readOnly"
-        :aria-label="`Character ${i + 1} of ${length}`"
-        :aria-invalid="error || undefined"
-        :aria-required="required || undefined"
-        :aria-describedby="hasFooter ? hintId : undefined"
-        @input="onInput(i, $event)"
-        @keydown="onKeyDown(i, $event)"
-        @paste="onPaste(i, $event)"
-        @mousedown="onMouseDown(i, $event)"
-        @focus="onFocus"
-      />
+      <template v-for="(char, i) in chars" :key="i">
+        <Divider
+          v-if="separatorAfter && i === separatorAfter"
+          :class="styles.separator"
+          orientation="horizontal" decorative
+        />
+        <input
+          :id="i === 0 ? firstCellId : undefined"
+          :ref="(el) => setInput(el as Element | null, i)"
+          :class="styles.cell"
+          type="text"
+          :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
+          :pattern="mode === 'numeric' ? '[0-9]*' : undefined"
+          :autocapitalize="mode === 'numeric' ? 'off' : 'characters'"
+          :autocomplete="i === 0 ? 'one-time-code' : 'off'"
+          :value="char"
+          :disabled="disabled"
+          :readonly="locked"
+          :aria-label="cellLabel ? cellLabel(i + 1, length) : t('forms.otpInput.character', { index: i + 1, total: length })"
+          :aria-invalid="error || undefined"
+          :aria-required="required || undefined"
+          :aria-describedby="describedBy"
+          @input="onInput(i, $event)"
+          @keydown="onKeyDown(i, $event)"
+          @paste="onPaste(i, $event)"
+          @mousedown="onMouseDown(i, $event)"
+          @focus="onFocus"
+        />
+      </template>
       <span v-if="isValid" :class="styles.validIcon" aria-hidden="true">
         <IconBase :icon="iconCheck" :size="16" v-bind="iconProps ?? {}" />
       </span>
@@ -340,23 +417,18 @@ function onFocus(event: FocusEvent) {
       :required="required"
       :complete="chars.every((c) => c !== '')"
       :disabled="disabled"
-      @focus-request="focusCell(Math.max(0, chars.findIndex((c) => c === '')))"
+      @focus-request="
+        focusCell(
+          Math.max(
+            0,
+            chars.findIndex((c) => c === ''),
+          ),
+        )
+      "
     />
 
-    <div v-if="hasFooter" :class="styles.footer">
-      <span :class="styles.footerIcon" aria-hidden="true">
-        <IconBase :icon="iconInfoCircle" :size="error ? 20 : 16" v-bind="iconProps ?? {}" />
-      </span>
-      <!-- `key` mounts a NEW node when error turns on — a live region must be
-           inserted with its content for screen readers to announce it. -->
-      <p
-        :id="hintId"
-        :key="error ? 'error' : 'hint'"
-        :class="styles.footerText"
-        :role="error ? 'alert' : undefined"
-      >
-        {{ message }}
-      </p>
-    </div>
+    <FieldHintText v-if="showFooter" :id="hintId" :class="styles.footer"
+      :state="footerState" :hint="message" :icon-props="iconProps" />
+
   </div>
 </template>

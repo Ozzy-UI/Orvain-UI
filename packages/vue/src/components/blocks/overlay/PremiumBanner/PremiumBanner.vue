@@ -1,45 +1,21 @@
 <script setup lang="ts">
-import { Comment, computed, getCurrentInstance, type VNode } from 'vue';
-import { clsx } from 'clsx';
-import IconBase from '../../../Icon/IconBase.vue';
-import { iconInbox } from '@orvain/icons';
-import { useDismissWithExit } from '../../../../internal/useDismissWithExit';
-import FlatButton from '../../../FlatButton/FlatButton.vue';
-import LinkButton from '../../../LinkButton/LinkButton.vue';
-import CloseButton from '../../../../internal/CloseButton.vue';
-import styles from '@orvain/styles/components/blocks/overlay/PremiumBanner/PremiumBanner.module.css';
-import FileTypeIcon from '../../../FileTypeIcon/FileTypeIcon.vue';
+import { getCurrentInstance } from 'vue';
+import Alert from '../../../Alert/Alert.vue';
+import type { PremiumBannerProps } from '../../../Alert/AlertTint.vue';
 
-export type PremiumBannerIntent = 'info' | 'success' | 'warning' | 'error' | 'update';
-export type PremiumBannerAppearance = 'tint' | 'solid' | 'neutral';
-export type PremiumBannerComposition = 'content' | 'label';
-export type PremiumBannerShape = 'rounded' | 'pill';
+export type {
+  PremiumBannerProps,
+  PremiumBannerIntent,
+  PremiumBannerAppearance,
+  PremiumBannerComposition,
+  PremiumBannerShape,
+  PremiumBannerAction,
+} from '../../../Alert/AlertTint.vue';
 
-export interface PremiumBannerAction {
-  label: string;
-  onClick: () => void;
-}
-
-export interface PremiumBannerProps {
-  intent?: PremiumBannerIntent;
-  /** Figma "🎨 Appearance" axis. Defaults to `tint`. */
-  appearance?: PremiumBannerAppearance;
-  /** Figma "🧩 Composition" axis. Defaults to `content`. */
-  composition?: PremiumBannerComposition;
-  /** Figma "📐 Shape" axis — rounded (default) or pill. */
-  shape?: PremiumBannerShape;
-  /** Header line. */
-  title?: string;
-  /** Primary link action, rendered in the actions row (`composition="content"`)
-   *  or as the Label button (`composition="label"`). */
-  primaryAction?: PremiumBannerAction;
-  /** Secondary link action, rendered next to `primaryAction`. `composition="content"` only. */
-  secondaryAction?: PremiumBannerAction;
-  /** Marks the alert as a live region (`status`/`alert`). Static inline alerts
-   *  should leave this unset — they should not interrupt assistive tech. */
-  live?: boolean;
-}
-
+/**
+ * @deprecated Use `<Alert>` (its default `tint` look is this inline alert). Kept as a wrapper: it draws exactly the
+ * same alert.
+ */
 const props = withDefaults(defineProps<PremiumBannerProps>(), {
   intent: 'info',
   appearance: 'tint',
@@ -57,82 +33,23 @@ const slots = defineSlots<{
   /** Replaces `title`. */
   title?(): unknown;
 }>();
+const slotNames = () => Object.keys(slots) as (keyof typeof slots)[];
 
 /** `dismiss`: the × was pressed (after the exit animation). A `@dismiss`
  *  listener is what renders the × in the top-right. */
 const emit = defineEmits<{ (e: 'dismiss'): void }>();
-// Declared emits leave $attrs, so read the raw vnode props for the listener
-// (a plain getter, read at render time: the vnode isn't reactive).
 const instance = getCurrentInstance();
-const dismissible = () => Boolean(instance?.vnode.props?.onDismiss);
-
-const isLabel = computed(() => props.composition === 'label');
-const { el: rootEl, dismiss } = useDismissWithExit(() => () => emit('dismiss'));
-/** True when the default slot renders real content. A slot whose content is
- *  all `v-if`-ed away still exists but yields only comment vnodes — rendering
- *  `.text` then would add the 8px body gap and lift the Label title 4px. */
-const hasBody = () =>
-  (slots.default?.() as VNode[] | undefined)?.some((n) => n.type !== Comment) ?? false;
-const role = computed(() => {
-  if (!props.live) return undefined;
-  return props.intent === 'error' || props.intent === 'warning' ? 'alert' : 'status';
-});
+// Read on each render: whether a listener is there is not reactive.
+const alertProps = () => {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(props)) if (v !== undefined) out[k] = v;
+  out.onDismiss = instance?.vnode.props?.onDismiss ? () => emit('dismiss') : undefined;
+  return out;
+};
 </script>
 
 <template>
-  <div
-    ref="rootEl"
-    :role="role"
-    :data-appearance="appearance"
-    :data-composition="composition"
-    :data-shape="shape"
-    :class="clsx(styles.root, styles[`intent-${intent}` as keyof typeof styles])"
-  >
-    <span :class="styles.icon">
-      <slot name="icon">
-        <!-- Figma 4878:20555: one glyph per composition, never per intent.
-             Label: Icons/inbox 24px stroke 1.5 in the intent colour (all appearances).
-             Content Heavy: the bare 38px XLS file glyph (website). -->
-        <IconBase v-if="isLabel" :icon="iconInbox" :size="24" />
-        <FileTypeIcon v-else :class="styles.illustration" type="XLS" :size="38" />
-      </slot>
-    </span>
-    <div :class="styles.body">
-      <div v-if="title || $slots.title" :class="styles.title"><slot name="title">{{ title }}</slot></div>
-      <div v-if="hasBody()" :class="styles.text"><slot /></div>
-      <div v-if="!isLabel && (primaryAction || secondaryAction)" :class="styles.actions">
-        <LinkButton
-          v-if="primaryAction"
-          :class="styles.link"
-          default-underline
-          :left-icon="false"
-          :right-icon="false"
-          :label="primaryAction.label"
-          @click="primaryAction.onClick"
-        />
-        <LinkButton
-          v-if="secondaryAction"
-          :class="clsx(styles.link, styles.secondary)"
-          :left-icon="false"
-          :right-icon="false"
-          :label="secondaryAction.label"
-          @click="secondaryAction.onClick"
-        />
-      </div>
-    </div>
-    <div v-if="!isLabel && $slots.action" :class="styles.action"><slot name="action" /></div>
-    <FlatButton
-      v-if="isLabel && primaryAction"
-      :class="styles.button"
-      variant="secondary"
-      intent="neutral"
-      size="xs"
-      :pill="shape === 'pill'"
-      :left-icon="false"
-      :right-icon="false"
-      :label="primaryAction.label"
-      @click="primaryAction.onClick"
-    />
-    <CloseButton v-if="dismissible()" :class="styles.dismiss" label="Dismiss" @click="dismiss" />
-  </div>
+  <Alert v-bind="alertProps()">
+    <template v-for="name in slotNames()" :key="name" #[name]><slot :name="name" /></template>
+  </Alert>
 </template>

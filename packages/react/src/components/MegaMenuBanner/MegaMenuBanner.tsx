@@ -1,9 +1,10 @@
 import { forwardRef, useId, type HTMLAttributes, type MouseEvent } from 'react';
 import { clsx } from 'clsx';
 import { IconBase } from '../Icon/IconBase';
+import { Image } from '../Image';
 import { iconArrowRightSm, iconLink } from '@orvain/icons';
 import { FlatButton } from '../FlatButton';
-import { LinkButton } from '../LinkButton';
+import { Link } from '../Link';
 import { MegaMenuLink } from '../MegaMenuLink';
 import styles from '@orvain/styles/components/MegaMenuBanner/MegaMenuBanner.module.css';
 
@@ -108,7 +109,7 @@ export const MegaMenuBanner = forwardRef<HTMLDivElement, MegaMenuBannerProps>(
     // Per-instance gradient id: several banners can share a page.
     const glowId = `ods-menu-banner-glow-${useId()}`;
     const picture = (
-      <span className={styles.image}>{imageSrc && <img className={styles.imageImg} src={imageSrc} alt="" />}</span>
+      <span className={styles.image}>{imageSrc && <Image className={styles.imageImg} src={imageSrc} alt="" fill loading="eager" />}</span>
     );
 
     // White Flat Button (Inverse On Dark primary) at Figma's 52px scale.
@@ -134,14 +135,16 @@ export const MegaMenuBanner = forwardRef<HTMLDivElement, MegaMenuBannerProps>(
             <div className={styles.header}>
               {heading && <p className={styles.heading}>{heading}</p>}
               {headingLink && (
-                <LinkButton
+                <Link
+                  variant="standalone"
                   {...linkProps(headingLink)}
-                  label={headingLink.label}
-                  rightIcon={false}
                   /* Figma Icons/link 16px: 12-unit glyph, 0.8 stroke → 1.07px; registry `link` is 24-unit. */
-                  swapLeftIcon={<IconBase icon={iconLink} size={16} strokeWidth={1.6} />}
+                  leadingIcon={<IconBase icon={iconLink} size={16} strokeWidth={1.6} />}
+                  trailingIcon="none"
                   className={clsx(styles.link, styles.linkNeutral, styles.headerLink)}
-                />
+                >
+                  {headingLink.label}
+                </Link>
               )}
             </div>
           )}
@@ -161,15 +164,17 @@ export const MegaMenuBanner = forwardRef<HTMLDivElement, MegaMenuBannerProps>(
             </ul>
           )}
           {footerLink && (
-            <LinkButton
+            <Link
+              variant="standalone"
               {...linkProps(footerLink)}
-              label={footerLink.label}
-              intent="success"
-              leftIcon={false}
+              tone="success"
+              leadingIcon="none"
               /* Figma Icons/arrow-right 24px: 12-unit glyph, 0.8 stroke → 1.6px (= 1.07 in the 16-grid glyph). */
-              swapRightIcon={<IconBase icon={iconArrowRightSm} size={24} strokeWidth={1.067} />}
+              trailingIcon={<IconBase icon={iconArrowRightSm} size={24} strokeWidth={1.067} />}
               className={clsx(styles.link, styles.footerLink)}
-            />
+            >
+              {footerLink.label}
+            </Link>
           )}
         </div>
       );
@@ -192,15 +197,17 @@ export const MegaMenuBanner = forwardRef<HTMLDivElement, MegaMenuBannerProps>(
           {links.length > 0 && (
             <div className={styles.links}>
               {links.map((l) => (
-                <LinkButton
+                <Link
+                  variant="standalone"
                   key={l.label}
                   {...linkProps(l)}
-                  label={l.label}
-                  intent={l.tone === 'brand' ? 'brand' : 'neutral'}
-                  leftIcon={false}
-                  rightIcon={false}
+                  tone={l.tone === 'brand' ? 'brand' : 'muted'}
+                  leadingIcon="none"
+                  trailingIcon="none"
                   className={clsx(styles.link, l.tone !== 'brand' && styles.linkNeutral)}
-                />
+                >
+                  {l.label}
+                </Link>
               ))}
             </div>
           )}

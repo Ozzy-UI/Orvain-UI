@@ -85,29 +85,47 @@ export function focusDialogInitial(dialog: HTMLElement, initialFocus?: DialogIni
 }
 
 /**
- * Traps keyboard focus within `container`.
+ * Traps keyboard focus within `container` (WAI-ARIA APG modal dialog): Tab
+ * from the last control moves to the first, Shift+Tab from the first to the
+ * last. With focus outside the tab sequence (the container itself, focused so
+ * a screen reader reads its name first) it wraps the same way once nothing is
+ * left in that direction. Controls inside `[inert]` don't count.
+ *
+ * Only for surfaces that are modal without being a native `<dialog>` opened
+ * with `showModal()`: the browser already keeps focus inside those.
  * Returns a cleanup function to remove the listener.
  */
 export function trapFocus(container: HTMLElement): () => void {
   const handler = (e: KeyboardEvent) => {
-    if (e.key !== 'Tab') return;
+    if (e.key !== 'Tab' || e.defaultPrevented) return;
 
-    const focusable = getFocusableElements(container);
-    if (focusable.length === 0) return;
+    const focusable = getFocusableElements(container).filter((el) => !el.closest('[inert]'));
+    if (focusable.length === 0) {
+      // Nothing to move to: keep focus where it is rather than let it leave.
+      e.preventDefault();
+      return;
+    }
 
     const first = focusable[0]!;
     const last = focusable[focusable.length - 1]!;
+    const active = document.activeElement as HTMLElement | null;
+    const inSequence = !!active && focusable.includes(active);
+    // From outside the sequence, wrap only when no control lies in that direction.
+    const noneAhead = (backwards: boolean) =>
+      !active ||
+      !focusable.some((el) => {
+        const pos = active.compareDocumentPosition(el);
+        return !!(pos & (backwards ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING));
+      });
 
     if (e.shiftKey) {
-      if (document.activeElement === first) {
+      if (inSequence ? active === first : noneAhead(true)) {
         e.preventDefault();
         last.focus();
       }
-    } else {
-      if (document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+    } else if (inSequence ? active === last : noneAhead(false)) {
+      e.preventDefault();
+      first.focus();
     }
   };
 
@@ -393,42 +411,3 @@ export function bindScrollEdges(el: HTMLElement): () => void {
   };
 }
 
-/**
- * Arrow-key movement between the columns of a panel of links (e.g. a mega
- * menu). `columns` are the column containers in reading order; Up / Down move
- * within the focused column, Left / Right jump to the neighbouring column's
- * link nearest in height. Tab is untouched. Returns true when it moved focus.
- */
-export function handleColumnArrowKeys(event: KeyboardEvent, columns: HTMLElement[]): boolean {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
-  const key = event.key;
-  if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'ArrowLeft' && key !== 'ArrowRight') return false;
-  const current = document.activeElement as HTMLElement | null;
-  if (!current) return false;
-  const links = (col: HTMLElement) =>
-    getFocusableElements(col).filter((el) => el.getClientRects().length > 0);
-  const ci = columns.findIndex((c) => c.contains(current));
-  if (ci < 0) return false;
-  const own = links(columns[ci]!);
-  const i = own.indexOf(current);
-  if (i < 0) return false;
-  let target: HTMLElement | undefined;
-  if (key === 'ArrowDown') target = own[i + 1];
-  else if (key === 'ArrowUp') target = own[i - 1];
-  else {
-    const step = key === 'ArrowRight' ? 1 : -1;
-    const y = current.getBoundingClientRect().top;
-    for (let c = ci + step; c >= 0 && c < columns.length && !target; c += step) {
-      const cand = links(columns[c]!);
-      target = cand.reduce<HTMLElement | undefined>((best, el) => {
-        if (!best) return el;
-        const d = Math.abs(el.getBoundingClientRect().top - y);
-        return d < Math.abs(best.getBoundingClientRect().top - y) ? el : best;
-      }, undefined);
-    }
-  }
-  if (!target) return false;
-  event.preventDefault();
-  target.focus();
-  return true;
-}

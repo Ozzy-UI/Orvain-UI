@@ -138,6 +138,18 @@ const PAIRS = [
   ['--orvain-color-content-on-solid-subtle', '--orvain-color-surface-dark', 4.5, ['light', 'dark']],
   ['--orvain-chart-tip-text', '--orvain-chart-tip-negative', 4.5, ['light', 'dark']],
   ['--orvain-chart-tip-text', '--orvain-chart-tip-positive', 4.5, ['light', 'dark']],
+  // Block-design palette (2026-11): status text on its tints, secondary text, control boundaries.
+  ['--orvain-color-success-content-on-tint', '--orvain-color-success-surface-subtle', 4.5, ['light']],
+  ['--orvain-color-warning-content-on-tint', '--orvain-color-warning-surface-subtle', 4.5, ['light']],
+  ['--orvain-color-error-content-on-tint', '--orvain-color-error-surface-subtle', 4.5, ['light']],
+  ['--orvain-color-success-content-on-tint', '--orvain-color-surface-light', 4.5, ['light', 'dark']],
+  ['--orvain-color-warning-content-on-tint', '--orvain-color-surface-light', 4.5, ['light', 'dark']],
+  ['--orvain-color-error-content-on-tint', '--orvain-color-surface-light', 4.5, ['light', 'dark']],
+  ['--orvain-color-content-secondary', '--orvain-color-surface-subtle', 4.5, ['light', 'dark']],
+  ['--orvain-color-content-muted', '--orvain-color-surface-light', 4.5, ['light', 'dark']],
+  // A control whose stroke is its only edge keeps 3:1 (WCAG 1.4.11); every other stroke is a hairline.
+  ['--orvain-color-border-control', '--orvain-color-surface-light', 3, ['light', 'dark']],
+  ['--orvain-color-border-control', '--orvain-color-surface-default', 3, ['light', 'dark']],
   // Out-of-month days are inactive and kept lighter than in-month days on purpose (3:1).
   ['--orvain-color-content-outside-month', '--orvain-color-surface-light', 3, ['light', 'dark']],
 ];
@@ -154,4 +166,38 @@ test('darkened text tokens keep their contrast in light and dark', () => {
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('corner scale: --orvain-corner-scale defaults to 1', () => {
+  assert.equal(full.get('--orvain-corner-scale'), '1');
+  assert.equal(slim.get('--orvain-corner-scale'), '1');
+});
+
+test('corner scale: at scale 1 every scaled radius token equals its plain value', async () => {
+  // dist/index.js keeps the plain numbers; the CSS wraps each literal radius as
+  // calc(<value> * var(--orvain-corner-scale, 1)), which is <value> at the default scale.
+  const js = await import(path.join(root, 'dist/index.js'));
+  const camel = (name) => name.replace(/^--orvain-/, '').replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+  let compared = 0;
+  for (const [name, value] of full) {
+    if (!value.includes('--orvain-corner-scale')) continue;
+    const m = /^calc\((\d*\.?\d+(?:px)?) \* var\(--orvain-corner-scale, 1\)\)$/.exec(value);
+    assert.ok(m, `${name}: ${value}`);
+    assert.ok(/radius/.test(name), `${name} scales but is not a radius`);
+    const n = Number.parseFloat(m[1]);
+    assert.ok(n > 0 && n < 96, `${name}: a pill or 0 must not scale`);
+    const plain = js[camel(name)];
+    if (plain === undefined) continue;
+    assert.equal(String(plain), m[1], name);
+    compared++;
+  }
+  assert.ok(compared >= 200, `compared ${compared} radius tokens with their plain value`);
+});
+
+test('corner scale: pills and square corners never scale', () => {
+  assert.equal(full.get('--orvain-border-radius-full'), '9999');
+  assert.equal(full.get('--orvain-border-radius-none'), '0');
+  for (const [name, value] of full) {
+    if (/radius/.test(name) && !/(blur|ring)-radius/.test(name) && /^\d+(px)?$/.test(value)) assert.ok(Number.parseFloat(value) === 0 || Number.parseFloat(value) >= 96, `${name}: ${value} should scale`);
+  }
 });

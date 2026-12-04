@@ -10,6 +10,9 @@ export type QuickRangeOptionState =
   | 'active-brand-border'
   | 'disabled';
 
+export type QuickRangeOptionSize = 'md' | 'lg';
+export type QuickRangeOptionAlign = 'start' | 'center';
+
 export interface QuickRangeOptionProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /** Figma "State" axis. `hover` forces the hover look; the other values are toggled-on / disabled. */
@@ -18,6 +21,18 @@ export interface QuickRangeOptionProps
   pill?: boolean;
   /** Figma "Border" axis — adds a 1px stroke (1.5px bottom for `active-brand-border`). */
   border?: boolean;
+  /** Height: `md` 36px (default) or `lg` 40px. A two-line option grows with its text. */
+  size?: QuickRangeOptionSize;
+  /** Where the label sits: `start` (default) or `center` (e.g. a time in a grid of slots). */
+  align?: QuickRangeOptionAlign;
+  /** Fill the width of the container instead of the fixed 168px. */
+  fullWidth?: boolean;
+  /** No fill at rest, for options that sit on a tinted rail. Hover and picked states keep their fill. */
+  plain?: boolean;
+  /** Not available any more: the label is struck through and the option is disabled. */
+  taken?: boolean;
+  /** Optional second, quieter line under the label (e.g. the date behind "Tomorrow"). */
+  description?: ReactNode;
   /** Optional 16×16 icon rendered before the label (Figma "Swap Left Icon" slot). */
   leftIcon?: ReactNode;
   /** Optional 16×16 icon rendered after the label (Figma "Swap Right Icon" slot). */
@@ -47,6 +62,12 @@ export const QuickRangeOption = forwardRef<HTMLButtonElement, QuickRangeOptionPr
       state = 'default',
       pill = false,
       border = false,
+      size = 'md',
+      align = 'start',
+      fullWidth = false,
+      plain = false,
+      taken = false,
+      description,
       leftIcon,
       rightIcon,
       children,
@@ -57,7 +78,8 @@ export const QuickRangeOption = forwardRef<HTMLButtonElement, QuickRangeOptionPr
     },
     ref,
   ) => {
-    const isDisabled = disabled || state === 'disabled';
+    const isDisabled = disabled || taken || state === 'disabled';
+    const hasDescription = description != null && description !== false;
     const isPressed = PRESSED_STATES.has(state);
 
     return (
@@ -70,7 +92,13 @@ export const QuickRangeOption = forwardRef<HTMLButtonElement, QuickRangeOptionPr
           styles.root,
           pill && styles.pill,
           border && styles.bordered,
+          size === 'lg' && styles.sizeLg,
+          align === 'center' && styles.alignCenter,
+          fullWidth && styles.fullWidth,
+          plain && styles.plain,
+          hasDescription && styles.twoLine,
           stateClassMap[state],
+          taken && styles.taken,
           className,
         )}
         data-state={state}
@@ -81,7 +109,14 @@ export const QuickRangeOption = forwardRef<HTMLButtonElement, QuickRangeOptionPr
             {leftIcon}
           </span>
         )}
-        <span className={styles.label}>{children}</span>
+        {hasDescription ? (
+          <span className={styles.text}>
+            <span className={styles.label}>{children}</span>
+            <span className={styles.description}>{description}</span>
+          </span>
+        ) : (
+          <span className={styles.label}>{children}</span>
+        )}
         {rightIcon != null && (
           <span className={styles.iconSlot} aria-hidden="true">
             {rightIcon}

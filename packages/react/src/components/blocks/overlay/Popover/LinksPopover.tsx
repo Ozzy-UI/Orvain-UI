@@ -1,13 +1,17 @@
 import { forwardRef, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import type { OrvainTranslate } from '@orvain/utils';
 import { IconBase } from '../../../Icon/IconBase';
 import { iconPopoverChevronDown, iconPopoverRowArrowUpRight, iconPopoverRowMore } from '@orvain/icons';
 import { ContentLabel, type ContentLabelAction } from '../../../ContentLabel';
-import { LinkButton } from '../../../LinkButton';
+import { Image } from '../../../Image';
+import { Link } from '../../../Link';
 import { Popover, type PopoverProps } from './Popover';
 import { PopoverFooterButton } from './popoverParts';
 import { LinksAccessMenu, type LinksPopoverAccessOption } from './LinksAccessMenu';
 import { useControllableState } from '../../../../internal/useControllableState';
+import { enCommon, enNavigationLinksPopover } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 
 export type { LinksPopoverAccessOption };
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
@@ -23,18 +27,18 @@ export interface LinksPopoverItem {
   logoSrc?: string;
   /** Custom leading node instead of `logoSrc`. */
   logo?: ReactNode;
-  /** Trailing round buttons. Defaults to "More options" (more) and "Open" (arrow). */
+  /** Trailing round buttons. Defaults to "More options for {label}" (more) and "Open {label}" (arrow). */
   actions?: ContentLabelAction[];
 }
 
-export interface LinksPopoverProps extends Omit<PopoverProps, 'children' | 'title'> {
+export interface LinksPopoverProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
   /** Rows — Figma shows five share targets. */
   items: LinksPopoverItem[];
   /** Fires with the row id and the action id ("more" / "open" by default). */
   onItemAction?: (itemId: string, actionId: string) => void;
   /** Show the footer — Figma `buttons`. Defaults to true. */
   buttons?: boolean;
-  /** Footer link with a chevron. Defaults to "Anyone with this link". */
+  /** Footer link with a chevron. Default `navigation.linksPopover.access` ("Anyone with this link"). */
   accessLabel?: ReactNode;
   /** Footer link click (when `accessOptions` is not set). */
   onAccessClick?: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -50,14 +54,14 @@ export interface LinksPopoverProps extends Omit<PopoverProps, 'children' | 'titl
   defaultAccessValue?: string;
   /** Fires with the chosen access option id. */
   onAccessValueChange?: (id: string) => void;
-  /** Primary footer button. Defaults to "Copy link". */
+  /** Primary footer button. Default `common.copyLink` ("Copy link"). */
   actionLabel?: ReactNode;
   onAction?: () => void;
 }
 
-const defaultActions = (label: string): ContentLabelAction[] => [
-  { id: 'more', icon: iconPopoverRowMore, label: `More options for ${label}` },
-  { id: 'open', icon: iconPopoverRowArrowUpRight, label: `Open ${label}` },
+const defaultActions = (t: OrvainTranslate, label: string): ContentLabelAction[] => [
+  { id: 'more', icon: iconPopoverRowMore, label: t('navigation.linksPopover.moreOptionsFor', { label }) },
+  { id: 'open', icon: iconPopoverRowArrowUpRight, label: t('navigation.linksPopover.open', { label }) },
 ];
 
 /**
@@ -73,13 +77,13 @@ export const LinksPopover = forwardRef<HTMLDivElement, LinksPopoverProps>(
       items,
       onItemAction,
       buttons = true,
-      accessLabel = 'Anyone with this link',
+      accessLabel: accessLabelProp,
       onAccessClick,
       accessOptions,
       accessValue,
       defaultAccessValue,
       onAccessValueChange,
-      actionLabel = 'Copy link',
+      actionLabel: actionLabelProp,
       onAction,
       // Popover's defaults, spelled out so the wrapper documents them.
       placement = 'bottom',
@@ -93,6 +97,9 @@ export const LinksPopover = forwardRef<HTMLDivElement, LinksPopoverProps>(
     },
     ref,
   ) => {
+    const t = useMessages(enCommon, enNavigationLinksPopover);
+    const accessLabel = accessLabelProp === undefined ? t('navigation.linksPopover.access') : accessLabelProp;
+    const actionLabel = actionLabelProp === undefined ? t('common.copyLink') : actionLabelProp;
     const labelled = popoverProps['aria-label'] || popoverProps['aria-labelledby'];
     const [access, setAccess] = useControllableState<string | undefined>({
       value: accessValue,
@@ -112,7 +119,7 @@ export const LinksPopover = forwardRef<HTMLDivElement, LinksPopoverProps>(
         arrow={arrow}
         collision={collision}
         focusOnOpen={focusOnOpen}
-        aria-label={labelled ? undefined : 'Share link'}
+        aria-label={labelled ? undefined : t('navigation.linksPopover.label')}
         {...popoverProps}
         className={clsx(cp.panel, styles.wide, className)}
       >
@@ -126,8 +133,8 @@ export const LinksPopover = forwardRef<HTMLDivElement, LinksPopoverProps>(
                   type="company"
                   label={item.label}
                   description=""
-                  leadingVisual={item.logo ?? (item.logoSrc ? <img className={styles.logo} src={item.logoSrc} alt="" /> : undefined)}
-                  actions={item.actions ?? defaultActions(item.label)}
+                  leadingVisual={item.logo ?? (item.logoSrc ? <Image className={styles.logo} src={item.logoSrc} alt="" loading="eager" /> : undefined)}
+                  actions={item.actions ?? defaultActions(t, item.label)}
                   onAction={(actionId) => onItemAction?.(item.id, actionId)}
                 />
               </li>
@@ -142,18 +149,19 @@ export const LinksPopover = forwardRef<HTMLDivElement, LinksPopoverProps>(
                 value={access}
                 onValueChange={changeAccess}
                 fallbackLabel={accessLabel}
-                menuLabel="Link access"
+                menuLabel={t('navigation.linksPopover.menuLabel')}
               />
             ) : (
-              <LinkButton
+              <Link
+                variant="standalone"
                 className={cp.link!}
-                leftIcon={false}
-                swapRightIcon={<IconBase icon={iconPopoverChevronDown} size={16} />}
+                leadingIcon="none"
+                trailingIcon={<IconBase icon={iconPopoverChevronDown} size={16} />}
                 data-action="access"
                 onClick={onAccessClick}
               >
                 {accessLabel}
-              </LinkButton>
+              </Link>
             )}
             <div className={cp.actions}>
               <PopoverFooterButton variant="primary" data-action="action" onClick={onAction}>

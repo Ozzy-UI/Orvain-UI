@@ -1,17 +1,24 @@
 import {
   createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
-  type KeyboardEvent, type ReactNode,
+  type CSSProperties, type KeyboardEvent, type ReactNode,
 } from 'react';
 import { clsx } from 'clsx';
 import { IconBase } from '../../../Icon/IconBase';
-import { iconInbox } from '@orvain/icons';
-import { LinkButton } from '../../../LinkButton';
+import { ALERT_CARD_GLYPHS } from '../../../Alert/glyphs';
+import { FlatButton } from '../../../FlatButton';
+import { IconTile } from '../../../IconTile';
+import { ProgressBar } from '../../../ProgressBar';
+import { ProgressRing } from '../../../ProgressRing';
+import { PremiumBanner } from '../PremiumBanner';
 import { CloseButton } from '../../../../internal/CloseButton';
+import { enCommon } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import { measureList, slideList, type ListPositions } from '../../../../internal/slideList';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 import styles from '@orvain/styles/components/blocks/overlay/Toast/Toast.module.css';
 
 export type ToastIntent = 'info' | 'success' | 'warning' | 'error';
+export type ToastAppearance = 'default' | 'tint' | 'island';
 
 export interface ToastInput {
   title: ReactNode;
@@ -60,14 +67,27 @@ export interface ToastProps {
   max?: number;
   /** Corner anchor. Defaults to 'bottom-right'. */
   position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
+  /**
+   * `default`: the toast card. `tint`: every toast is a Premium Banner (Tint / Lighter,
+   * pill, label) in the toast's intent, with at most one action and a dismiss. `island`: one ink
+   * pill at a time (intent ring, words, at most one action, dismiss); a newer toast takes the pill
+   * over and its words blur in, so `max` does not apply.
+   */
+  appearance?: ToastAppearance;
+  /**
+   * Shows the toasts inside the provider's own box instead of the page corner: the provider wraps its
+   * children in a `position: relative` box and the viewport is placed absolutely within it at `position`.
+   */
+  contained?: boolean;
 }
 
-// Figma 4878:20555 draws no per-intent glyphs: the tile carries Icons/inbox
-// (24px, stroke 1.5) in the intent colour, set on `.icon` via --t-accent.
-const GLYPH = <IconBase icon={iconInbox} size={24} />;
-
-/* The text action takes the intent's Link Button colour. */
-const ACTION_INTENT = { info: 'brand', success: 'success', warning: 'warning', error: 'error' } as const;
+/* The status square of the card carries the intent's glyph (the same ones the Alert card draws). */
+const GLYPH = {
+  info: ALERT_CARD_GLYPHS['info-circle'],
+  success: ALERT_CARD_GLYPHS['check-circle-01'],
+  warning: ALERT_CARD_GLYPHS.warning,
+  error: ALERT_CARD_GLYPHS['warning-octagon'],
+} as const;
 
 /** A rendered toast; `leaving` ones play their exit animation and are no longer listed. */
 interface RenderedToast extends ToastItem {
@@ -92,7 +112,9 @@ interface TimerState {
 // counter. A module-scoped counter is shared across every request in a
 // long-lived Node process — toasts are client-created today so the counter
 // hasn't reached server HTML, but that's a latent SSR hazard.
-export const ToastProvider = ({ children, max = 5, position = 'bottom-right' }: ToastProps) => {
+export const ToastProvider = ({ children, max = 5, position = 'bottom-right', appearance = 'default', contained = false }: ToastProps) => {
+  const island = appearance === 'island';
+  const t = useMessages(enCommon);
   const [toasts, setToasts] = useState<RenderedToast[]>([]);
   // Leaving toasts stay rendered until their exit ends, but are already gone
   // from the list that `useToastList()` reports.
@@ -132,7 +154,8 @@ export const ToastProvider = ({ children, max = 5, position = 'bottom-right' }: 
     timerStates.current.delete(id);
     if (hadFocus) {
       requestAnimationFrame(() => {
-        const next = viewportRef.current?.querySelector<HTMLElement>('output:not([data-leaving]) button[aria-label="Dismiss"]');
+        const next = viewportRef.current?.querySelector<HTMLElement>('output:not([data-leaving]) button[data-toast-dismiss]')
+          ?? Array.from(viewportRef.current?.querySelectorAll<HTMLElement>('output[data-appearance]:not([data-leaving]) button') ?? []).pop();
         (next ?? (opener?.isConnected ? opener : null))?.focus();
       });
     }
@@ -149,6 +172,14 @@ export const ToastProvider = ({ children, max = 5, position = 'bottom-right' }: 
     });
   }, [dismiss]);
 
+  const pauseTimer = useCallback((id: string) => {
+    const state = timerStates.current.get(id);
+    if (!state?.timerId) return;
+    clearTimeout(state.timerId);
+    state.timerId = null;
+    state.remaining -= Date.now() - state.startedAt;
+  }, []);
+
   const toast = useCallback((input: ToastInput) => {
     const id = `t-${++seqRef.current}`;
     const defaultDuration = input.action ? null : 5000;
@@ -159,23 +190,33 @@ export const ToastProvider = ({ children, max = 5, position = 'bottom-right' }: 
     setToasts((prev) => {
       // The oldest listed toasts drop off (playing their exit like a dismiss).
       const listed = prev.filter((t) => !t.leaving);
+      // The island holds one toast: the newest takes the pill over (no exit for the one it replaces).
+      if (island) return [...prev.filter((t) => t.leaving), item];
       const dropped = new Set(listed.slice(0, Math.max(0, listed.length - max + 1)).map((t) => t.id));
       const kept = reduce
         ? prev.filter((t) => !dropped.has(t.id))
         : prev.map((t) => (dropped.has(t.id) ? { ...t, leaving: true } : t));
       return [...kept, item];
     });
+    // The island's pill stays put, so a pointer or focus on it carries over to the toast that takes it over.
+    let held = { hovered: false, focused: false };
+    if (island) {
+      // The replaced toast's clock stops with it.
+      timerStates.current.forEach((s) => {
+        if (s.timerId) clearTimeout(s.timerId);
+        held = { hovered: held.hovered || s.hovered, focused: held.focused || s.focused };
+      });
+      timerStates.current.clear();
+      openers.current.forEach((_, key) => { if (key !== id) openers.current.delete(key); });
+    }
     startTimer(item);
-    return id;
-  }, [max, startTimer, measureStack]);
-
-  const pauseTimer = useCallback((id: string) => {
     const state = timerStates.current.get(id);
-    if (!state?.timerId) return;
-    clearTimeout(state.timerId);
-    state.timerId = null;
-    state.remaining -= Date.now() - state.startedAt;
-  }, []);
+    if (state && (held.hovered || held.focused)) {
+      Object.assign(state, held);
+      pauseTimer(id);
+    }
+    return id;
+  }, [max, island, startTimer, pauseTimer, measureStack]);
 
   const resumeTimer = useCallback((id: string) => {
     const state = timerStates.current.get(id);
@@ -246,49 +287,100 @@ export const ToastProvider = ({ children, max = 5, position = 'bottom-right' }: 
     dismiss(id);
   };
 
+  const viewport = (
+      <div ref={viewportRef} className={clsx(styles.viewport, styles[`pos-${position}`], island && styles.islands)} role="region" aria-label={t('common.notifications')}>
+        {toasts.map((item) => {
+          const tint = appearance === 'tint';
+          const intent = item.intent ?? 'info';
+          return (
+          <output
+            // The island keeps one pill: a newer toast takes it over (its words change in place).
+            key={island && !item.leaving ? 'island' : item.id}
+            data-toast-id={item.id}
+            data-appearance={tint || island ? appearance : undefined}
+            data-leaving={item.leaving || undefined}
+            data-timed={!tint && item.duration != null ? '' : undefined}
+            aria-hidden={item.leaving || undefined}
+            className={clsx(styles.toast, tint ? styles.tint : styles[`intent-${intent}`], island && styles.island, !tint && !island && styles.card)}
+            style={!tint && item.duration != null ? ({ '--t-duration': `${item.duration}ms` } as CSSProperties) : undefined}
+            role={item.intent === 'error' ? 'alert' : undefined}
+            aria-labelledby={titleId(item.id)}
+            onAnimationEnd={(e) => {
+              if (item.leaving && e.target === e.currentTarget) remove(item.id);
+            }}
+            onMouseEnter={() => handleMouseEnter(item.id)}
+            onMouseLeave={() => handleMouseLeave(item.id)}
+            onFocus={() => handleFocus(item.id)}
+            onBlur={() => handleBlur(item.id)}
+            {...(tint ? { onKeyDown: escapeCloses(item.id) } : {})}
+          >
+            {island ? (
+              <>
+                <span className={styles.islandRing} aria-hidden="true">
+                  {/* Keyed by toast: a new toast's ring starts full. */}
+                  <ProgressRing key={item.id} value={1} max={1} size={28} radius={11} />
+                  <i />
+                </span>
+                <span key={item.id} className={styles.islandText}>
+                  <span id={titleId(item.id)}>{item.title}</span>
+                  {item.description ? <span className={styles.islandDesc}>{item.description}</span> : null}
+                </span>
+                {item.action ? (
+                  <FlatButton variant="secondary" surface="ink" size="xs" pill leftIcon={false} rightIcon={false} className={styles.islandAction!} onClick={() => { item.action!.onClick(); dismiss(item.id); }} onKeyDown={escapeCloses(item.id)}>
+                    {item.action.label}
+                  </FlatButton>
+                ) : null}
+                <CloseButton label={t('common.dismiss')} data-toast-dismiss="" shape="round" intent="inverseOnDark" className={styles.islandClose!} onClick={() => dismiss(item.id)} onKeyDown={escapeCloses(item.id)} />
+              </>
+            ) : tint ? (
+              <PremiumBanner
+                appearance="tint"
+                shape="pill"
+                composition="label"
+                intent={intent}
+                title={<span id={titleId(item.id)}>{item.title}</span>}
+                {...(item.action
+                  ? { primaryAction: { label: item.action.label, onClick: () => { item.action!.onClick(); dismiss(item.id); } } }
+                  : {})}
+                onDismiss={() => dismiss(item.id)}
+              >
+                {item.description}
+              </PremiumBanner>
+            ) : (
+              <>
+            <IconTile appearance="tone" size={36} className={styles.sq!}><IconBase icon={GLYPH[intent]} size={18} strokeWidth={1.6} /></IconTile>
+            <div className={styles.body}>
+              <div id={titleId(item.id)} className={styles.title}>{item.title}</div>
+              {item.description ? <div className={styles.desc}>{item.description}</div> : null}
+            </div>
+            {item.action ? (
+              <FlatButton
+                variant="soft"
+                size="xs"
+                pill
+                leftIcon={false}
+                rightIcon={false}
+                className={styles.btn!}
+                onClick={() => { item.action!.onClick(); dismiss(item.id); }}
+                onKeyDown={escapeCloses(item.id)}
+              >
+                {item.action.label}
+              </FlatButton>
+            ) : null}
+            <CloseButton label={t('common.dismiss')} data-toast-dismiss="" shape="round" onClick={() => dismiss(item.id)} onKeyDown={escapeCloses(item.id)} />
+            {item.duration != null ? <ProgressBar className={styles.bar} size="2" value={0} duration={item.duration} aria-hidden="true" /> : null}
+              </>
+            )}
+          </output>
+          );
+        })}
+      </div>
+  );
+
   return (
     <ToastActionsContext.Provider value={actions}>
       <ToastListContext.Provider value={live}>
-      {children}
-      <div ref={viewportRef} className={clsx(styles.viewport, styles[`pos-${position}`])} role="region" aria-label="Notifications">
-        {toasts.map((t) => (
-          <output
-            key={t.id}
-            data-toast-id={t.id}
-            data-leaving={t.leaving || undefined}
-            aria-hidden={t.leaving || undefined}
-            className={clsx(styles.toast, styles[`intent-${t.intent ?? 'info'}`])}
-            role={t.intent === 'error' ? 'alert' : undefined}
-            aria-labelledby={titleId(t.id)}
-            onAnimationEnd={(e) => {
-              if (t.leaving && e.target === e.currentTarget) remove(t.id);
-            }}
-            onMouseEnter={() => handleMouseEnter(t.id)}
-            onMouseLeave={() => handleMouseLeave(t.id)}
-            onFocus={() => handleFocus(t.id)}
-            onBlur={() => handleBlur(t.id)}
-          >
-            <span className={styles.icon}>{GLYPH}</span>
-            <div className={styles.body}>
-              <div id={titleId(t.id)} className={styles.title}>{t.title}</div>
-              {t.description ? <div className={styles.desc}>{t.description}</div> : null}
-              {t.action ? (
-                <LinkButton
-                  className={styles.action!}
-                  intent={ACTION_INTENT[t.intent ?? 'info']}
-                  defaultUnderline
-                  leftIcon={false}
-                  rightIcon={false}
-                  label={t.action.label}
-                  onClick={() => { t.action!.onClick(); dismiss(t.id); }}
-                  onKeyDown={escapeCloses(t.id)}
-                />
-              ) : null}
-            </div>
-            <CloseButton label="Dismiss" pill onClick={() => dismiss(t.id)} onKeyDown={escapeCloses(t.id)} />
-          </output>
-        ))}
-      </div>
+      {contained ? <div className={styles.contained}>{children}{viewport}</div> : <>{children}{viewport}</>}
       </ToastListContext.Provider>
     </ToastActionsContext.Provider>
   );

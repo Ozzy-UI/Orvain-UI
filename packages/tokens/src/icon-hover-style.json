@@ -34,7 +34,7 @@
                 "description": "Figma Neutrals/Content/Inverse — Active state glyph."
             },
             "focusRing": {
-                "value": "{button.skeuomorphic.focusRing.neutral}",
+                "value": "{color.focus.ring}",
                 "type": "color",
                 "description": "Neutral button ring (button.skeuomorphic.focusRing.neutral) — keyboard focus ring (role-implied a11y)."
             }

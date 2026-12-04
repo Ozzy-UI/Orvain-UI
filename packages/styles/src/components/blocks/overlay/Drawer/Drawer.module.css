@@ -1,0 +1,270 @@
+.root {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  /* The root covers the window (or, contained, its parent): the panel's
+     widths and heights follow this box through container queries, so a
+     drawer shown inside a block or a phone stage sizes by that box. */
+  container: ods-drawer / inline-size;
+}
+
+/* contained: shown in place inside its positioned parent, over a Scrim. */
+.contained {
+  position: absolute;
+  inset: 0;
+  z-index: var(--orvain-z-index-overlay);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.contained:not([open]) { display: none; }
+.root[data-closing] > .scrim {
+  animation: ods-drawer-fade-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+
+/* Scroll lock: the page behind a modal must not scroll under the wheel
+   (same rule as Dialog). */
+:global(html):has(.root:modal) {
+  overflow: hidden;
+}
+
+/* With no field or action to start on, focus lands on the dialog itself
+   (tabindex="-1") so it is read from its name. It is not a control: no ring. */
+.root:focus {
+  outline: none;
+}
+
+/* Figma Modal Overlay [1.0] (5245:26106): Neutrals/Overlays/Heavy + 5px blur — same scrim as Dialog. */
+.root::backdrop {
+  background: var(--orvain-color-overlay-heavy);
+  backdrop-filter: blur(calc(var(--orvain-modal-geometry-backdrop-blur) * 1px));
+  animation: ods-drawer-fade var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+
+@keyframes ods-drawer-fade { from { opacity: 0; } }
+
+.surface {
+  background: var(--orvain-color-surface-light);
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  box-shadow: var(--orvain-shadow-default); /* elevation shadow, dark in both themes */
+}
+
+/* sides — the panel slides in from its edge (and back out on close). */
+.side-right .surface  { top: 0; bottom: 0; right: 0; height: 100%; --drawer-x: 100%; }
+.side-left  .surface  { top: 0; bottom: 0; left: 0;  height: 100%; --drawer-x: -100%; }
+.side-top   .surface  { top: 0; left: 0; right: 0;  width: 100%; --drawer-y: -100%; }
+.side-bottom .surface { bottom: 0; left: 0; right: 0; width: 100%; --drawer-y: 100%; }
+
+.surface { animation: ods-drawer-in var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+
+@keyframes ods-drawer-in { from { transform: translate(var(--drawer-x, 0px), var(--drawer-y, 0px)); } }
+
+/* Exit: [data-closing] is set by the component before close(). */
+.root[data-closing] .surface {
+  animation: ods-drawer-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+.root[data-closing]::backdrop {
+  animation: ods-drawer-fade-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+}
+
+@keyframes ods-drawer-out { to { transform: translate(var(--drawer-x, 0px), var(--drawer-y, 0px)); } }
+@keyframes ods-drawer-fade-out { to { opacity: 0; } }
+
+/* sizes — width for left/right, height for top/bottom, responsive via viewport.
+   Mobile (<768): side drawers take the full width. */
+.side-right .surface,
+.side-left  .surface { width: 100%; }
+
+.side-top    .surface,
+.side-bottom .surface { height: 240px; max-height: 100%; }
+
+@container ods-drawer (min-width: 768px) { /* breakpoint.tablet.min */
+  .side-right .surface,
+  .side-left  .surface { width: 420px; }
+
+  .side-top    .surface,
+  .side-bottom .surface { height: 360px; }
+}
+
+@container ods-drawer (min-width: 1024px) { /* breakpoint.desktop.min */
+  .side-right .surface,
+  .side-left  .surface { width: 560px; }
+
+  .side-top    .surface,
+  .side-bottom .surface { height: 480px; }
+}
+
+/* Width steps for left/right drawers (size prop). Omitted: the responsive
+   default above. Under 768px every side drawer stays full width. */
+.side-right .surface,
+.side-left  .surface { max-width: calc(100% - 2 * var(--drawer-inset, 0px)); }
+
+@container ods-drawer (min-width: 768px) { /* breakpoint.tablet.min */
+  :is(.side-right, .side-left).size-sm .surface { width: 400px; } /* forms */
+  :is(.side-right, .side-left).size-md .surface { width: 480px; }
+  :is(.side-right, .side-left).size-lg .surface { width: 560px; } /* records */
+  :is(.side-right, .side-left).size-xl .surface { width: 720px; } /* record with activity */
+}
+
+/* appearance="floating": the panel sits inset from the top, bottom and its own
+   edge as a rounded card (modal surface radius, hairline border, the same
+   elevation shadow). The slide travels its width plus the inset so it starts
+   fully off screen. Under 768px it stays docked and full width. */
+@container ods-drawer (min-width: 768px) { /* breakpoint.tablet.min */
+  .floating { --drawer-inset: 12px; }
+
+  .floating.side-right  .surface { top: var(--drawer-inset); bottom: var(--drawer-inset); right: var(--drawer-inset); height: auto; --drawer-x: calc(100% + var(--drawer-inset)); }
+  .floating.side-left   .surface { top: var(--drawer-inset); bottom: var(--drawer-inset); left: var(--drawer-inset);  height: auto; --drawer-x: calc(-100% - var(--drawer-inset)); }
+  .floating.side-top    .surface { top: var(--drawer-inset); left: var(--drawer-inset); right: var(--drawer-inset); width: auto; --drawer-y: calc(-100% - var(--drawer-inset)); }
+  .floating.side-bottom .surface { bottom: var(--drawer-inset); left: var(--drawer-inset); right: var(--drawer-inset); width: auto; --drawer-y: calc(100% + var(--drawer-inset)); }
+
+  .floating .surface {
+    overflow: hidden;
+    border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); /* modal surface radius */
+  }
+  /* Hairline drawn over the content (as Modal), so it takes no layout space. */
+  .floating .surface::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-modal-color-border);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: var(--orvain-z-index-raised);
+  }
+}
+
+@container ods-drawer (min-width: 1024px) { /* breakpoint.desktop.min */
+  .floating { --drawer-inset: 16px; }
+}
+
+/* side="bottom" + appearance="floating": the floating bottom sheet, at every
+   width. 8px from the edges, radius 20, as tall as its content (capped 8px
+   under the top), with an optional 36x4 grabber. A sheet with no header pads
+   its content 6 / 6 / 10 like the blocks' phone sheets. */
+.floating.side-bottom {
+  --drawer-inset: 8px;
+}
+.floating.side-bottom .surface {
+  bottom: var(--drawer-inset);
+  left: var(--drawer-inset);
+  right: var(--drawer-inset);
+  width: auto;
+  height: auto;
+  max-height: calc(100% - 2 * var(--drawer-inset));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  --drawer-y: calc(100% + var(--drawer-inset));
+}
+.floating.side-bottom .surface::after { content: none; }
+.floating.side-bottom .body { flex: 0 1 auto; }
+.floating.side-bottom .surface:not(:has(> .header)) > .body { padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); }
+.floating.side-bottom .surface:has(> .handle) > .header { padding-top: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* Grabber: a 36x4 pill at the top of a bottom sheet (decorative). */
+.handle {
+  flex: none;
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: calc(var(--orvain-global-spacing-1) * 1px) auto calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  background: var(--orvain-color-border-soft);
+}
+.floating.side-bottom .surface:has(> .header) > .handle { margin-bottom: 0; }
+
+/* Figma "Drawer Header [1.0]" (5266:24758): padding 20, 1px Neutrals/Border/Subtle
+   bottom divider drawn inside (inset shadow, takes no layout space).
+   Small: centred row, gap 12, 64px tall. Large: top-aligned, gap 16, title + description. */
+.header {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  align-items: center;
+  padding: calc(var(--orvain-global-spacing-5) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow: inset 0 calc(var(--orvain-border-width-hair) * -1px) 0 var(--orvain-modal-color-border);
+}
+.headerLarge { gap: calc(var(--orvain-global-spacing-4) * 1px); align-items: flex-start; }
+
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.title {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-lg) * 1px); /* Figma TypeScale/H5 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  color: var(--orvain-color-content-primary);
+}
+/* Figma Body/Small, one line with an ellipsis. */
+.desc {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.084px;
+  color: var(--orvain-color-content-secondary);
+}
+
+/* Type=Left Icon — rendered by IconTile (Key Icons [1.0]): Small = `bare`
+   24px glyph, Large = Stroke × Large 48px circle (1px Neutrals/Border/Subtle,
+   white, 24px glyph, Normal Shadows/Light). Figma's Fancy=No circle has no
+   shadow, so it drops IconTile's Stroke shadow (0-2-0 beats the 0-1-0
+   appearance block). */
+/* Context line above the title (breadcrumb / status): Body/Extra Small, muted. */
+.context {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-color-content-muted);
+}
+
+/* headerActions + ×: one row, one gap; the actions take the ×'s 24px box and
+   16px glyph so the row reads as one set. */
+.headerActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.headerLarge .headerActions { align-self: flex-start; }
+.headerActions > button[data-size]:not([data-dialog-close]) {
+  --btn-height: 24px;
+  --btn-only-icon-size: 24px;
+  --btn-icon-size: 16px;
+}
+
+.leadIcon { flex: none; }
+.headerLarge .leadIconFlat { --icon-tile-shadow: none; }
+
+.body { flex: 1 1 auto; overflow: auto; padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+
+/* The footer is the shared DialogFooter (styles/internal/DialogFooter.module.css). */
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .root[data-closing] > .scrim,
+  .root::backdrop,
+  .root[data-closing] .surface,
+  .root[data-closing]::backdrop { animation: none; }
+}

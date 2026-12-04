@@ -25,7 +25,7 @@
       "secondBarPrCard":  { "value": "64",   "type": "dimension", "description": "Figma --xxxl (64) — right-padding on the trailing bar in intent=Card" }
     },
     "color": {
-      "fill": { "value": "#f2f2f2", "type": "color", "description": "Figma Neutrals/Surface/Subtle — every skeleton bar / circle / block fill (constant across every variant)" }
+      "fill": { "value": "{color.surface.subtle}", "type": "color", "description": "Figma Neutrals/Surface/Subtle — every skeleton bar / circle / block fill (constant across every variant). Shared loading-placeholder fill: --orvain-skeleton-color-fill, reused by other placeholders (Image) with the Shimmer sweep; a block may set it on a wrapper to tint its skeletons." }
     }
   }
 }

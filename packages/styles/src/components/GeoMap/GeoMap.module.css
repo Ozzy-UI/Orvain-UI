@@ -1,0 +1,130 @@
+/* GeoMap — the surface every map sits on (code only). One frame, five looks:
+   `globe` (orthographic, on the ink surface, the far side faint through the
+   glass), `flat` (Equal Earth on a soft sea), `dots` (land as a 6px dot grid,
+   heat in the HeatmapTable steps), `area` (a city drawn like a printed map)
+   and `plan` (a stippled floor in your own units). Children (markers, routes,
+   labels, zones, callouts, controls) are laid out from map coordinates but
+   keep their screen size.
+   The root sets the colours its children read: `--map-ink`, `--map-ink-2`,
+   `--map-muted`, `--map-halo` (the text halo, the ground colour), `--map-edge`,
+   `--map-raised`, `--map-glass`, `--map-hover`, `--map-accent`, `--map-good`. */
+
+.root {
+  --map-accent: var(--orvain-agent-accent-default);
+  --map-accent-soft: var(--orvain-agent-accent-soft);
+  --map-good: var(--orvain-color-success-content-on-tint);
+  --map-wait: var(--orvain-map-wait);
+  --map-ink: var(--orvain-color-content-primary);
+  --map-ink-2: var(--orvain-color-content-secondary);
+  --map-muted: var(--orvain-color-content-muted);
+  --map-faint: var(--orvain-color-content-disabled);
+  --map-edge: var(--orvain-color-border-muted);
+  --map-edge-strong: var(--orvain-color-border-soft);
+  --map-hover: var(--orvain-map-tint-default);
+  --map-raised: var(--orvain-map-surface-raised);
+  --map-surface: var(--orvain-color-surface-default);
+  --map-glass: var(--orvain-map-glass);
+  --map-inverse: var(--orvain-map-inverse-surface);
+  --map-inverse-ink: var(--orvain-map-inverse-content);
+  --map-inverse-muted: var(--orvain-map-inverse-muted);
+  --map-halo: var(--orvain-map-flat-sea);
+  /* a marker's halo: a tint of the ink */
+  --map-mark-fill: 7%;
+  --map-mark-edge: 22%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  isolation: isolate;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+.root[data-drag] { cursor: grab; }
+.root[data-dragging] { cursor: grabbing; }
+.root:focus-visible { box-shadow: var(--orvain-shadow-focus-inside); }
+
+/* the ink surface (the globe) */
+.root[data-surface='ink'] {
+  --map-good: var(--orvain-agent-ink-good);
+  --map-wait: var(--orvain-agent-ink-wait);
+  --map-ink: var(--orvain-agent-ink-content);
+  --map-ink-2: var(--orvain-agent-ink-secondary);
+  --map-muted: var(--orvain-agent-ink-muted);
+  --map-faint: var(--orvain-agent-ink-track);
+  --map-edge: var(--orvain-agent-ink-line);
+  --map-edge-strong: var(--orvain-agent-ink-track);
+  --map-hover: var(--orvain-agent-ink-hover);
+  --map-raised: var(--orvain-map-globe-raised);
+  --map-surface: var(--orvain-agent-ink-surface);
+  --map-glass: var(--orvain-map-globe-glass);
+  --map-halo: var(--orvain-agent-ink-surface);
+  --map-mark-fill: 10%;
+}
+.root[data-appearance='area'] { --map-halo: var(--orvain-map-area-land); background: var(--orvain-map-area-land); }
+.root[data-appearance='plan'] { --map-halo: var(--orvain-map-plan-land); background: var(--orvain-map-plan-land); }
+.root:is([data-appearance='flat'], [data-appearance='dots']) { background: var(--orvain-map-flat-sea); }
+
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.base { z-index: var(--orvain-z-index-base); }
+
+/* globe */
+.sphere { fill: var(--orvain-map-globe-sea); stroke: var(--orvain-map-globe-rim); stroke-width: 1; }
+.atmosphere { fill: none; stroke: var(--orvain-map-globe-atmosphere); stroke-width: 1; }
+.back { fill: var(--orvain-map-globe-back); stroke: none; }
+.backLine { fill: none; stroke: var(--orvain-map-globe-back-line); stroke-width: 1; }
+.graticule { fill: none; stroke: var(--orvain-map-globe-graticule); stroke-width: 1; }
+.land { fill: var(--orvain-map-globe-land); stroke: var(--orvain-map-globe-edge); stroke-width: 0.6; stroke-linejoin: round; }
+.stipple { fill: var(--orvain-map-globe-stipple); }
+
+/* flat */
+.flatGraticule { fill: none; stroke: var(--orvain-map-flat-graticule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.flatLand { fill: var(--orvain-map-flat-land); stroke: var(--orvain-map-flat-edge); stroke-width: 0.7; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* dots: the old field scales with the move and fades, the new one fades in sharp */
+.dots { color: var(--orvain-map-flat-dot); transform-origin: 0 0; transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+.dots[data-state='out'] { opacity: 0; transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-slow), transform calc(var(--orvain-motion-duration-slowest) * 1.25) var(--orvain-motion-easing-standard); }
+.dots[data-state='pre'] { opacity: 0; transition: none; }
+
+/* area: city blocks are the land, streets the gaps between them */
+.areaLand { fill: var(--orvain-map-area-land); }
+.areaPark { fill: var(--orvain-map-area-park); stroke: color-mix(in srgb, var(--orvain-map-area-park) 70%, var(--orvain-map-area-label)); stroke-width: 0.8; stroke-opacity: 0.35; }
+.areaBlock { fill: var(--orvain-map-area-block); stroke: none; }
+.areaRoadCase { fill: none; stroke: var(--orvain-map-area-road-case); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.areaRoad { fill: none; stroke: var(--orvain-map-area-road); stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; }
+.areaWater { fill: var(--orvain-map-area-water); }
+.areaShore { fill: none; stroke: var(--orvain-map-area-shore); stroke-width: 1.5; }
+.areaDepth { fill: none; stroke: var(--orvain-map-area-shore); stroke-width: 1; opacity: 0.7; }
+.areaDepth + .areaDepth { opacity: 0.4; }
+.areaBridgeCase { fill: none; stroke: var(--orvain-map-area-road-case); stroke-width: 12; stroke-linecap: butt; }
+.areaBridge { fill: none; stroke: var(--orvain-map-area-road); stroke-width: 9; stroke-linecap: butt; }
+.areaBridgeTie { fill: none; stroke: var(--orvain-map-area-road-case); stroke-width: 1; stroke-dasharray: 2 10; }
+.areaVeil { fill: var(--orvain-map-area-veil); opacity: 0.5; transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+
+/* plan: a stippled floor; the block draws walls, water and lines on it */
+.planLand { fill: var(--orvain-map-plan-land); }
+.planStipple { fill: var(--orvain-map-plan-stipple); }
+.planDecor { z-index: var(--orvain-z-index-base); }
+.planDecor [data-map='grid'] { fill: none; stroke: var(--orvain-map-plan-grid); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.planOver { z-index: var(--orvain-z-index-raised); }
+.planOver [data-map='grid'] { fill: none; stroke: var(--orvain-map-plan-grid-zone); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+/* parts a block draws in plan units, by `data-map` */
+.plan [data-map='water'] { fill: var(--orvain-map-plan-water); }
+.plan [data-map='shore'] { fill: none; stroke: var(--orvain-map-plan-shore); stroke-width: 1; }
+.plan [data-map='shore-depth'] { fill: none; stroke: var(--orvain-map-plan-shore); stroke-width: 1; opacity: 0.5; }
+.plan [data-map='line'] { fill: none; stroke: var(--orvain-map-plan-line); stroke-width: 1; }
+.plan [data-map='wall'] { fill: none; stroke: var(--orvain-map-plan-line); stroke-width: 1.2; }
+.plan [data-map='lane'] { fill: none; stroke: var(--orvain-map-plan-line); stroke-width: 1; stroke-dasharray: 10 8; }
+.plan [data-map='dashed'] { fill: none; stroke: var(--orvain-map-plan-line); stroke-width: 1; stroke-dasharray: 3 3; }
+.plan [data-map='stage'] { fill: var(--orvain-map-plan-stage); stroke: var(--orvain-map-plan-line); stroke-width: 1; }
+.plan [data-map='door'] { fill: var(--orvain-map-plan-land); }
+.plan [data-map='floor'] { fill: var(--orvain-map-plan-land); }
+.plan [data-map='arrow'] { fill: none; stroke: var(--orvain-map-plan-label); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.plan [data-map='gate'] { fill: none; stroke: var(--orvain-map-plan-label); stroke-width: 1.4; stroke-linecap: round; }
+.plan [data-map='label'] { fill: var(--orvain-map-plan-label); font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary); letter-spacing: 0.06em; text-transform: uppercase; }
+.plan [data-map='label-small'] { fill: var(--orvain-map-plan-label); font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--orvain-typography-font-family-primary); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.plan [data-map='label-water'] { fill: var(--orvain-map-plan-label-water); font: italic var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--orvain-typography-font-family-primary); letter-spacing: 0.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dots, .dots[data-state='out'], .areaVeil { transition: none; }
+}

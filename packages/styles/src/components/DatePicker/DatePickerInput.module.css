@@ -20,13 +20,13 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
   width: 100%;
   height: 60px;
-  padding-inline: 18px 6px;                    /* text at 19 from the outer edge; 20px icon (in the 32px trigger) 13 from the right edge */
+  padding-inline: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);                    /* text at 19 from the outer edge; 20px icon (in the 32px trigger) 13 from the right edge */
   background: var(--orvain-color-surface-light);                         /* Neutrals/Surface/Clear */
-  border: 1px solid var(--orvain-color-border-default);                   /* Neutrals/Border/Default */
-  border-radius: 16px;
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default);                   /* Neutrals/Border/Default */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
   transition:
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
@@ -44,37 +44,10 @@
 
 /* Keyboard focus on the input: ring on the field. The trigger draws its
    own ring on its chip. */
-.field:has(.input:focus-visible) {
+.field:has(input:focus-visible) {
   border-color: var(--orvain-color-border-strong);
   box-shadow:
-    0 0 0 2px var(--orvain-color-focus-gap),
-    0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8);
-}
-
-.input {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: 'Satoshi', system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.21px;
-  color: var(--orvain-color-content-primary);                              /* Neutrals/Content/Primary */
-  cursor: pointer;
-  outline: none;
-}
-
-.input::placeholder {
-  color: var(--orvain-color-content-subtle);                              /* Neutrals/Content/Muted */
-}
-
-.input::selection {
-  background: color-mix(in srgb, var(--orvain-color-overlay-ink) 12%, transparent);             /* Text Input selection tint */
-  color: var(--orvain-color-content-primary);
+    var(--orvain-shadow-focus);
 }
 
 /* Calendar trigger: a 20px glyph centred in Figma's 32px button 13px from
@@ -91,13 +64,28 @@
   color: var(--orvain-color-content-primary);                              /* Neutrals/Content/Primary while open */
 }
 
+/* ── Invalid: the error border, kept through hover, open and focus ── */
+.invalid .field,
+.invalid[data-state='open'] .field,
+.invalid .field:has(input:focus-visible) {
+  border-color: var(--orvain-color-error-border-focused);
+}
+
+/* ── Read-only: the value shows, the field doesn't open ── */
+.readOnly .field {
+  background: var(--orvain-text-field-color-surface-readonly);
+}
+
+.readOnly .field:hover {
+  background: var(--orvain-text-field-color-surface-readonly);
+}
+
 /* ── Disabled ─────────────────────────────────────────────── */
 .disabled .field {
   background: var(--orvain-color-surface-disabled);                         /* Neutrals/Surface/Disabled */
   border-color: var(--orvain-color-border-disabled);
 }
 
-.disabled .input,
 .disabled .trigger {
   color: var(--orvain-color-content-disabled);                              /* Neutrals/Content/Disabled */
   cursor: not-allowed;
@@ -166,4 +154,10 @@
     translate: 0 var(--orvain-motion-enter-offset);
     scale: var(--orvain-motion-enter-scale);
   }
+}
+
+/* ── Pill — full radius, text inset like the pill Input (23px from the edge) ── */
+.pill .field {
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                       /* Radius/Full — --pill */
+  padding-inline-start: calc(var(--orvain-global-spacing-5) * 1px);                  /* 23px pill inset − 1px border */
 }

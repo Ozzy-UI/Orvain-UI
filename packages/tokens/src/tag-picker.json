@@ -1,0 +1,36 @@
+{
+  "tagPicker": {
+    "tone": {
+      "blue": {
+        "dot": { "value": "{color.primitive.blue.700}", "type": "color", "description": "Tag pickers (orvain.dev, Nov 2026): blue team dot and kind icon square." },
+        "tint": { "value": "rgba(0, 92, 248, 0.1)", "type": "color", "description": "Blue tinted chip fill (Sorted)." },
+        "ink": { "value": "#0048c4", "type": "color", "description": "Text on the blue tint; 4.5:1." }
+      },
+      "violet": {
+        "dot": { "value": "#7c4ddb", "type": "color", "description": "Violet team dot and kind icon square." },
+        "tint": { "value": "rgba(124, 77, 219, 0.12)", "type": "color", "description": "Violet tinted chip fill." },
+        "ink": { "value": "#5d34b0", "type": "color", "description": "Text on the violet tint; 4.5:1." }
+      },
+      "green": {
+        "dot": { "value": "#229a14", "type": "color", "description": "Green team dot and kind icon square." },
+        "tint": { "value": "rgba(34, 154, 20, 0.11)", "type": "color", "description": "Green tinted chip fill." },
+        "ink": { "value": "#1b7d10", "type": "color", "description": "Text on the green tint; 4.5:1." }
+      },
+      "orange": {
+        "dot": { "value": "#d9480f", "type": "color", "description": "Orange team dot and kind icon square." },
+        "tint": { "value": "rgba(217, 72, 15, 0.1)", "type": "color", "description": "Orange tinted chip fill." },
+        "ink": { "value": "#a8380b", "type": "color", "description": "Text on the orange tint; 4.5:1." }
+      },
+      "pink": {
+        "dot": { "value": "#c4307a", "type": "color", "description": "Pink team dot and kind icon square." },
+        "tint": { "value": "rgba(196, 48, 122, 0.1)", "type": "color", "description": "Pink tinted chip fill." },
+        "ink": { "value": "#9c2461", "type": "color", "description": "Text on the pink tint; 4.5:1." }
+      },
+      "teal": {
+        "dot": { "value": "#0f8a8a", "type": "color", "description": "Teal team dot and kind icon square." },
+        "tint": { "value": "rgba(15, 138, 138, 0.11)", "type": "color", "description": "Teal tinted chip fill." },
+        "ink": { "value": "#0b6c6c", "type": "color", "description": "Text on the teal tint; 4.5:1." }
+      }
+    }
+  }
+}

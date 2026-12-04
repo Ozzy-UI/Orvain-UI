@@ -1,0 +1,124 @@
+/*
+ * FeedRow: one row of a feed or an inbox.
+ *
+ *   <div .root [.selected] [.unread] [.compact] [.look-x] [.swapMeta]>
+ *     <span .lead/>                      a face, two faces, an Icon Tile
+ *     <div .body [.bodyGutter]>
+ *       <div .withMedia><div .textCol> <p .sentence>[<span .metaInline/>]…</p> <p .line/> </div> [<span .media/>] </div>
+ *       <div .quote/> <div .files><FileTile .fileTile/></div> …children
+ *     </div>
+ *     <span .metaCorner/>                the time and the unread dot (meta="corner")
+ *     <ButtonGroup .actions .actions-x>   quiet actions, shown on hover and focus
+ *   </div>
+ *
+ * Hooks for a block that fits the row to its own card: --feed-row-bg, --feed-row-hover,
+ * --feed-row-inner (the fill of the quote and the file tile), --feed-row-gutter (the room the
+ * body keeps for a corner time), --feed-row-cutout (the ring round folded faces).
+ * Root rules sit in :where() so a block can restyle a row without a specificity fight.
+ * Hover changes a background, never a shadow.
+ */
+
+:where(.root) {
+  --_fr-rest: var(--feed-row-bg, transparent);
+  --_fr-hover: var(--feed-row-hover, var(--orvain-color-overlay-light));
+  --_fr-inner: var(--feed-row-inner, var(--orvain-color-surface-muted));
+  --_fr-inner-lift: var(--feed-row-inner, var(--orvain-color-surface-light));
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--_fr-rest);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  outline: none;
+  cursor: pointer;
+  transition: background-color var(--orvain-motion-duration-fast);
+}
+:where(.root:hover) { background: var(--_fr-hover); }
+:where(.root:focus-visible) { box-shadow: var(--orvain-shadow-focus-inside); }
+
+/* looks: `filled` is a grey card at rest, `nested` sits inside a grey card; both go one step darker on hover */
+:where(.look-filled) { --_fr-rest: var(--feed-row-bg, var(--orvain-color-surface-muted)); --_fr-hover: var(--feed-row-hover, var(--orvain-color-surface-muted-strong)); --_fr-inner: var(--_fr-inner-lift); }
+:where(.look-nested) { --_fr-hover: var(--feed-row-hover, var(--orvain-color-surface-muted-strong)); }
+:where(.selected) { --_fr-rest: var(--orvain-color-brand-surface-tint); --_fr-hover: var(--orvain-color-brand-surface-tint-strong); --_fr-inner: var(--_fr-inner-lift); }
+:where(.compact) { padding-block: calc(var(--orvain-global-spacing-2-5) * 1px); }
+
+/* ─── the lead ─── */
+
+.lead { display: flex; align-items: center; flex-shrink: 0; }
+/* A face: a memoji (drawn at 40) cropped to a 36 circle in the tile's footprint. */
+.face { position: relative; display: block; flex-shrink: 0; box-sizing: border-box; width: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px); height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px); border-radius: 50%; overflow: hidden; background: var(--orvain-color-surface-muted-strong); }
+.face > * { position: absolute; top: 0; left: 0; transform: scale(0.9); transform-origin: top left; }
+/* Two faces folded into one 36 square, each ringed in the colour under the row. */
+.duo { position: relative; display: block; flex-shrink: 0; width: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px); height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px); }
+.duo > span { position: absolute; box-sizing: border-box; width: calc(var(--orvain-global-spacing-6) * 1px); height: calc(var(--orvain-global-spacing-6) * 1px); border-radius: 50%; overflow: hidden; background: var(--orvain-color-surface-muted-strong); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--feed-row-cutout, var(--orvain-color-surface-light)); }
+.duo > span:first-child { left: 0; top: 0; }
+.duo > span:last-child { right: 0; bottom: 0; }
+.duo > span > * { position: absolute; top: 0; left: 0; transform: scale(0.6); transform-origin: top left; }
+
+/* ─── the text ─── */
+
+.body { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); flex: 1; box-sizing: border-box; min-width: 0; }
+/* a corner time: the body keeps a gutter for it (and for the actions under it) */
+.bodyGutter { padding-right: var(--feed-row-gutter, calc((var(--orvain-global-spacing-16) + var(--orvain-global-spacing-1-5)) * 1px)); }
+.compact > .bodyGutter { padding-right: var(--feed-row-gutter, calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2-5)) * 1px)); }
+.sentence, .line { overflow-wrap: anywhere; }
+.sentence b { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
+.unread .sentence b { font-weight: var(--orvain-typography-font-weight-bold); }
+.lineClamp { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.withMedia { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.textCol { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); flex: 1; min-width: 0; }
+.media { display: block; flex-shrink: 0; }
+
+/* ─── what the row carries ─── */
+
+.quote { box-sizing: border-box; margin: calc(var(--orvain-global-spacing-1) * 1px) 0 calc(var(--orvain-global-spacing-px) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--_fr-inner); overflow-wrap: anywhere; transition: background-color var(--orvain-motion-duration-fast); }
+.root:hover .quote { background: var(--_fr-inner-lift); }
+.files { margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.fileTile { --file-tile-width: calc(var(--orvain-global-spacing-20) * 3px); --file-tile-bg: var(--_fr-inner); }
+.root:hover .fileTile { --file-tile-bg: var(--_fr-inner-lift); }
+
+/* ─── the time and the unread dot ─── */
+
+/* inline: they float at the end of the first line, so the sentence wraps round them */
+.metaInline { float: right; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); height: 1.4em; margin-left: calc(var(--orvain-global-spacing-2) * 1px); transition: opacity var(--orvain-motion-duration-fast); }
+/* corner: they sit in the row's top right corner, level with the first line */
+.metaCorner { position: absolute; top: calc(var(--orvain-global-spacing-3) * 1px); right: calc(var(--orvain-global-spacing-2) * 1px); display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); }
+.time { white-space: nowrap; cursor: default; }
+.metaCorner .time { margin-right: calc(var(--orvain-global-spacing-0-5) * 1px); }
+
+.dot { flex-shrink: 0; width: calc(var(--orvain-global-spacing-2) * 1px); height: calc(var(--orvain-global-spacing-2) * 1px); border-radius: 50%; background: var(--orvain-color-brand-surface-solid); transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring), opacity var(--orvain-motion-duration-fast), width var(--orvain-motion-duration-base), margin var(--orvain-motion-duration-base); }
+/* a read row gives its dot's room back */
+.root:not(.unread) .dot { width: 0; margin-left: calc(var(--orvain-global-spacing-2) * -1px); transform: scale(0); opacity: 0; }
+/* the dot as the control: it marks the row read or unread */
+.dotButton { margin: 0 calc(var(--orvain-global-spacing-0-5) * -1px) 0 calc(var(--orvain-global-spacing-1) * -1px); }
+.dotMark { width: calc(var(--orvain-global-spacing-2) * 1px); height: calc(var(--orvain-global-spacing-2) * 1px); border-radius: 50%; background: var(--orvain-color-brand-surface-solid); transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring), opacity var(--orvain-motion-duration-fast); }
+.root:not(.unread) .dotMark { transform: scale(0); opacity: 0; }
+.root:not(.unread):is(:hover, :focus-within) .dotMark { transform: none; opacity: 1; background: transparent; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-faint); }
+.tipAnchor { display: inline-flex; }
+
+/* ─── quiet actions: a small pill over the row, so nothing moves ─── */
+
+.actions { --button-group-fill: var(--orvain-color-surface-light); position: absolute; right: calc(var(--orvain-global-spacing-2) * 1px); z-index: var(--orvain-z-index-raised); opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-0-5) * 1px)); pointer-events: none; transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.actions-corner { bottom: calc(var(--orvain-global-spacing-2) * 1px); }
+/* under the corner time, in the gutter: a hairline ring keeps it apart from the row */
+.actions-gutter { top: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1-5)) * 1px); box-shadow: var(--orvain-shadow-ring); }
+/* centred on the row's height: it takes the time's slot (a cross-fade in place) */
+.actions-middle { top: 50%; transform: translateY(-50%) translateX(calc(var(--orvain-global-spacing-1) * 1px)); }
+.look-nested > .actions { --button-group-fill: var(--orvain-color-surface-muted); }
+.root:hover > .actions, .root:focus-visible > .actions, .root:focus-within > .actions, .root > .actionsPinned { opacity: 1; transform: none; pointer-events: auto; }
+.root:hover > .actions-middle, .root:focus-within > .actions-middle { transform: translateY(-50%); }
+.swapMeta:hover .metaInline, .swapMeta:focus-within .metaInline { opacity: 0; }
+@media (hover: none) {
+  .root > .actions { opacity: 1; transform: none; pointer-events: auto; }
+  .root > .actions-middle { opacity: 0; transform: translateY(-50%); pointer-events: none; }
+  .root:focus-within > .actions-middle { opacity: 1; pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root, .quote, .metaInline, .dot, .dotMark, .actions { transition: none; }
+}

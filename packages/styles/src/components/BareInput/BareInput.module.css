@@ -1,0 +1,147 @@
+/* ============================================================
+   BareInput — the text box inside a search menu, combobox popover,
+   tag input, command palette or inline edit field. It has no
+   border, background or ring of its own: it fills the height of
+   whatever draws the field (the host), and the host draws focus.
+   Sizes 32 / 36 / 40 / 44 / 48 / 60 (text 13 / 14 / 14 / 14.5 / 16 / 14) · optional leading glyph
+   and clear button · disabled.
+   ============================================================ */
+
+.root {
+  --bi-fs: var(--orvain-text-field-size-40-font-size);
+  --bi-gap: var(--orvain-text-field-space-gap);
+  --bi-glyph: var(--orvain-text-field-size-40-glyph);
+  --bi-clear: calc(var(--orvain-global-spacing-5) * 1px);
+  --bi-clear-glyph: calc(var(--orvain-global-spacing-3) * 1px);
+
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--bi-gap);
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* The text and glyph follow Input at the same height (text-field.size.* tokens). */
+.size32 { --bi-fs: var(--orvain-text-field-size-32-font-size); --bi-glyph: var(--orvain-text-field-size-32-glyph); }
+.size36 { --bi-fs: var(--orvain-text-field-size-36-font-size); --bi-glyph: var(--orvain-text-field-size-36-glyph); }
+.size40 { --bi-fs: var(--orvain-text-field-size-40-font-size); --bi-glyph: var(--orvain-text-field-size-40-glyph); }
+.size44 { --bi-fs: var(--orvain-text-field-size-44-font-size); --bi-glyph: var(--orvain-text-field-size-44-glyph); }
+.size48 { --bi-fs: var(--orvain-text-field-size-48-font-size); --bi-glyph: var(--orvain-text-field-size-48-glyph); }
+.size60 { --bi-fs: var(--orvain-text-field-size-60-font-size); --bi-glyph: var(--orvain-text-field-size-60-glyph); }
+.size48,
+.size60 {
+  --bi-clear: calc(var(--orvain-global-spacing-6) * 1px);
+  --bi-clear-glyph: calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+
+.glyph {
+  display: inline-flex;
+  flex: none;
+  width: var(--bi-glyph);
+  height: var(--bi-glyph);
+  color: var(--orvain-text-field-color-placeholder);
+}
+.glyph > svg { width: 100%; height: 100%; }
+/* Primary while the host has focus (the host marks itself with :focus-within). */
+.root:focus-within .glyph { color: var(--orvain-color-content-primary); }
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: var(--bi-fs);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-color-content-primary);
+  caret-color: var(--orvain-color-content-primary);
+  text-overflow: ellipsis;
+}
+.input::placeholder {
+  color: var(--bi-placeholder, var(--orvain-text-field-color-placeholder));
+  opacity: 1;
+}
+.input:disabled {
+  color: var(--orvain-color-content-disabled);
+  cursor: not-allowed;
+}
+.input:disabled::placeholder { color: var(--orvain-color-content-disabled); }
+/* Native search clear / decoration is replaced by the clear button. */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration { display: none; -webkit-appearance: none; }
+
+.alignEnd { text-align: end; }
+.alignCenter { text-align: center; }
+
+/* fitContent: the field is as wide as its text. */
+.fit { flex: 0 0 auto; width: auto; }
+.fit .input { flex: 0 0 auto; width: calc(var(--bi-chars, 1) * 1ch); }
+
+/* inheritColor: white on a dark chip, the host's own colour. The placeholder is a softer step of it
+   unless the host sets --bi-placeholder. */
+.inheritColor .input { color: inherit; caret-color: currentColor; }
+.inheritColor .input::placeholder { color: var(--bi-placeholder, color-mix(in srgb, currentColor 55%, transparent)); }
+.inheritColor .suffix { color: inherit; }
+
+/* inheritFont: the host's type (a blank inside running text, a field in a styled row). */
+.inheritFont .input { font: inherit; letter-spacing: inherit; }
+
+/* aria-invalid empties show the error colour in the placeholder (a host can set --bi-placeholder-invalid). */
+.input[aria-invalid='true']::placeholder { color: var(--bi-placeholder-invalid, var(--orvain-color-error-content-default)); }
+
+/* A password shows its dots spaced out; the placeholder stays tight. */
+.input[type='password'] { letter-spacing: var(--orvain-text-field-masked-letter-spacing); }
+.input[type='password']::placeholder { letter-spacing: var(--orvain-text-field-masked-placeholder-letter-spacing); }
+
+.suffix {
+  flex: none;
+  margin-inline-start: calc(var(--bi-gap) * -1);
+  font-size: var(--bi-fs);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-text-field-color-placeholder);
+}
+
+.clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--bi-clear);
+  height: var(--bi-clear);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--orvain-color-content-muted);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.clear > svg { width: var(--bi-clear-glyph); height: var(--bi-clear-glyph); }
+.clear:hover {
+  background: var(--orvain-color-overlay-soft);
+  color: var(--orvain-color-content-primary);
+}
+.clear:active {
+  background: var(--orvain-color-overlay-medium);
+  color: var(--orvain-color-content-primary);
+}
+.clear:focus-visible {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: 1px;
+}

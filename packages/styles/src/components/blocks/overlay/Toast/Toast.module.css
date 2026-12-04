@@ -3,8 +3,8 @@
   z-index: var(--orvain-z-index-toast);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
   pointer-events: none;
   max-width: none;
 }
@@ -23,13 +23,19 @@
 .pos-bottom-center{ bottom: 0; left: 50%; transform: translateX(-50%); align-items: center; }
 
 .toast {
-  display: flex; align-items: flex-start; gap: 12px; padding: 16px; box-sizing: border-box;
-  width: min(534px, calc(100vw - 32px)); background: var(--orvain-color-surface-light); border: 1px solid var(--orvain-color-border-default); border-radius: 24px;
-  /* No box-shadow: Figma 4878:20555 ("Alert & Notification & Toast") has no effect on any variant. */
+  display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px); box-sizing: border-box;
+  width: min(534px, calc(100vw - 32px)); background: var(--orvain-color-surface-light); border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-default); border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  /* The default card (.card below) draws the Toast stack block's look; tint and island paint their own face. */
   font-family: var(--orvain-typography-font-family-primary);
   overflow-wrap: anywhere;
   animation: ods-toast-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
+/* appearance="tint": the toast is a Premium Banner (Tint / Lighter, pill, label); this wrapper only
+   carries the position, width and motion, the banner paints the face. */
+.toast.tint {
+  display: block; padding: 0; background: none; border: 0; border-radius: 0;
+}
+.tint > * { width: 100%; }
 @keyframes ods-toast-in {
   from { opacity: 0; transform: translateY(var(--t-enter-y)) scale(var(--orvain-motion-enter-scale)); }
 }
@@ -43,27 +49,170 @@
   to { opacity: 0; transform: translateY(var(--t-enter-y)) scale(var(--orvain-motion-enter-scale)); }
 }
 
-.intent-info    { --t-accent: var(--orvain-color-brand-content-default); }
-.intent-success { --t-accent: var(--orvain-color-success-border-focused); }
-.intent-warning { --t-accent: var(--orvain-color-warning-border-focused); }
-.intent-error   { --t-accent: var(--orvain-color-error-border-focused); }
+.intent-info    { --t-accent: var(--orvain-color-brand-content-default); --t-solid: var(--orvain-color-brand-surface-base); }
+.intent-success { --t-accent: var(--orvain-color-success-border-focused); --t-solid: var(--orvain-color-success-surface-solid); }
+.intent-warning { --t-accent: var(--orvain-color-warning-border-focused); --t-solid: var(--orvain-color-warning-border-focused); }
+.intent-error   { --t-accent: var(--orvain-color-error-border-focused); --t-solid: var(--orvain-color-error-surface-solid); }
 
-.icon {
-  flex: none; width: 38px; height: 38px; box-sizing: border-box; display: grid; place-items: center;
-  background: var(--orvain-color-surface-light); border: 1px solid var(--orvain-color-border-subtle); border-radius: 12px; color: var(--t-accent);
+/* The default card: the same toast as the Toast stack block (Alert & Toast Blocks): a solid status square with
+   the intent's glyph, the words, one soft pill action, a dismiss, and a thin bar along the bottom edge that runs
+   the timer (paused while the pointer or focus is on the toast). */
+.toast.card {
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-height: 52px;
+  width: min(440px, calc(100vw - 32px));
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-default);
+  --t-hi: inset 0 1px 0 var(--orvain-color-overlay-white-soft);
+  --t-lift:
+    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 16px 40px -14px color-mix(in srgb, var(--orvain-color-elevation-shadow) 22%, transparent);
+  box-shadow:
+    var(--t-hi), 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-soft), var(--t-lift);
 }
-.intent-warning .icon { color: var(--orvain-color-warning-surface-base); }
-.icon svg { width: 24px; height: 24px; }
-.icon svg * { stroke-width: 1.5; } /* Figma Icons/* export: stroke-width 1.5 @24 */
+/* the status square is an Icon Tile (tone look): the block gives it the intent's colour, 8px corners and an 18px glyph */
+.sq {
+  --icon-tile-tone-bg: var(--t-solid);
+  --icon-tile-tone-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --icon-tile-tone-glyph: calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-md)) * 1px);
+}
 
-.body  { flex: 1 1 auto; min-width: 0; padding: 8px 0; display: flex; flex-direction: column; gap: 8px; }
-.title { font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: -0.21px; color: var(--orvain-color-content-primary); }
-.desc  { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: -0.154px; color: var(--orvain-color-content-secondary); }
+.body  { flex: 1 1 auto; min-width: 0; padding: calc(var(--orvain-global-spacing-0-5) * 1px) 0; display: flex; flex-direction: column; }
+.title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-ratio140); letter-spacing: -0.1px; color: var(--orvain-color-content-primary); }
+.desc  { margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio130); color: var(--orvain-color-content-muted-on-fill); }
+.btn { flex: none; margin-inline-end: calc(var(--orvain-global-spacing-0-5) * 1px); }
 
-/* Text action: an underlined Link Button at the toast's 13px scale. */
-.body .action { align-self: flex-start; font-size: 13px; }
+/* the timer line is a Progress Bar in timer mode (2px, no track, quiet ink); it holds while the pointer or focus is on the toast */
+.bar {
+  --progress-bar-track: transparent;
+  --progress-bar-fill: var(--orvain-color-overlay-soft);
+  --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  position: absolute;
+  inset-inline: calc(var(--orvain-global-spacing-4) * 1px);
+  inset-block-end: 0;
+  width: auto;
+}
+.card[data-timed]:hover .bar > *,
+.card[data-timed]:focus-within .bar > * { animation-play-state: paused; }
+.intent-error .bar { display: none; }
+/* contained: the viewport sits inside the provider's own box (absolute) instead of the page corner (fixed). */
+.contained { position: relative; }
+.contained > .viewport { position: absolute; }
+.contained .toast { max-width: 100%; }
+/* Centred island / contained viewports span their box so a pill sizes to its words, not to half the width. */
+.contained > .pos-top-center,
+.contained > .pos-bottom-center,
+.islands.pos-top-center,
+.islands.pos-bottom-center { left: 0; right: 0; transform: none; }
+
+/* appearance="island": the ink pill of the Toast, island block (ToastBlocks .pill / .tx / .tring compose these).
+   One at a time: a newer toast takes the pill over and its words blur in. */
+.island {
+  --t-island: var(--orvain-color-surface-dark);
+  --t-island-ink: var(--orvain-color-content-on-solid);
+  --t-island-muted: color-mix(in srgb, var(--orvain-color-content-on-solid) 66%, transparent);
+  --t-island-wash: color-mix(in srgb, var(--orvain-color-content-on-solid) 14%, transparent);
+  --t-island-lift:
+    0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
+    0 16px 40px -14px color-mix(in srgb, var(--orvain-color-elevation-shadow) 22%, transparent);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--t-island);
+  color: var(--t-island-ink);
+  box-shadow: var(--t-island-lift);
+}
+.islandText {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
+  overflow-wrap: anywhere;
+  padding-block: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+}
+.islandDesc { display: block; font-weight: var(--orvain-typography-font-weight-regular); color: var(--t-island-muted); }
+.toast.island .islandText { animation: ods-island-text var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+@keyframes ods-island-text {
+  from { opacity: 0; filter: blur(3px); transform: translateY(3px); }
+}
+/* The action and the dismiss sit on the pill, and the pill flips with the theme (ink in light, paper in dark).
+   So they take the pill's own ink instead of colours that stay light in both themes: the action is the quiet
+   secondary ink (about 9:1 on the pill in dark, as in light), the dismiss is the full ink like the words. */
+.island .islandAction {
+  --btn-text: color-mix(in srgb, var(--t-island-ink) 73%, var(--t-island));
+  --btn-text-pressed: var(--t-island-ink);
+  --btn-border: color-mix(in srgb, var(--t-island-ink) 9%, transparent);
+  --btn-border-hover: var(--btn-border);
+  --btn-border-pressed: var(--btn-border);
+  --btn-bg-hover: color-mix(in srgb, var(--t-island-ink) 8%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--t-island-ink) 12%, transparent);
+  --btn-focus-color: var(--orvain-color-focus-on-color);
+  --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
+}
+.island .islandAction:is(:hover, :focus-visible) { color: var(--t-island-ink); }
+.island .islandClose {
+  --btn-text: var(--t-island-ink);
+  --btn-bg-hover: color-mix(in srgb, var(--t-island-ink) 12%, transparent);
+  --btn-bg-pressed: color-mix(in srgb, var(--t-island-ink) 24%, transparent);
+  --btn-focus-color: var(--orvain-color-focus-on-color);
+}
+/* The intent ring: a 28px status ring with its dot; on a timed toast it runs down while the toast waits. */
+.islandRing {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+/* the ring is a Progress Ring (28px box, radius 11, turned to start at twelve o'clock); it stays the intent's colour when full */
+.islandRing svg {
+  --progress-ring-track: var(--t-island-wash);
+  --progress-ring-value: var(--c, var(--t-accent, var(--t-island-muted)));
+  --progress-ring-complete: var(--progress-ring-value);
+  --progress-ring-transition: none;
+  position: absolute;
+  inset: 0;
+  width: 28px;
+  height: 28px;
+  transform: rotate(-90deg);
+}
+/* --p (0 to 1) lets a block run the arc frame by frame; a timed toast runs it with the keyframes below */
+.islandRing svg circle:last-of-type { stroke-dashoffset: calc(69.12 * (1 - var(--p, 1))); }
+.islandRing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, var(--t-accent, var(--t-island-muted)));
+}
+.island.intent-info { --t-accent: var(--orvain-color-brand-border-focused); }
+.island[data-timed] .islandRing svg circle:last-of-type { animation: ods-island-run var(--t-duration) linear forwards; }
+.island[data-timed]:hover .islandRing svg circle:last-of-type,
+.island[data-timed]:focus-within .islandRing svg circle:last-of-type { animation-play-state: paused; }
+@keyframes ods-island-run {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 69.12; }
+}
+/* A dismissed pill fades where it stood (under a newer one, should one arrive meanwhile). */
+.toast.island[data-leaving] { position: absolute; }
+.toast.island[data-leaving] .islandText { animation: none; }
+.toast.island[data-leaving][data-timed] .islandRing svg circle:last-of-type { animation: none; stroke-dashoffset: 69.12; }
 
 @media (prefers-reduced-motion: reduce) {
   .toast,
-  .toast[data-leaving] { animation: none; }
+  .toast[data-leaving],
+  .toast.island .islandText,
+  .island[data-timed] .islandRing svg circle:last-of-type { animation: none; }
+  .bar { display: none; }
 }

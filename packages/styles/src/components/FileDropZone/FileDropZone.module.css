@@ -8,15 +8,18 @@
    Variant axis:
      • style: flat (dashed border, no shadow)
             | fancy (solid border + Skeuomorphic/Clear shadow stack)
+            | soft (code only: grey fill, round icon plate; the upload blocks)
+     • layout (code only): stack | row (compact, icon beside the text)
+            | tile (one dashed line, File Tile height) | slot (dashed square)
    ============================================================ */
 
 .root {
   /* ── Geometry vars ── */
-  --fdz-radius:            16px;                                                 /* fileDropZone.geometry.radius — Figma 16 */
-  --fdz-border-width:      1px;                                                  /* website match (orvain.dev drop zones): 1px dashed; Figma draws 2px */
-  --fdz-padding:           21px 41px;                                            /* Figma 22/42 inset incl. the (now 1px) stroke */
-  --fdz-icon-label-gap:    12px;                                                 /* fileDropZone.geometry.iconLabelGap */
-  --fdz-label-caption-gap: 12px;                                                 /* fileDropZone.geometry.labelCaptionGap */
+  --fdz-radius:            calc(var(--orvain-border-radius-xl) * 1px);                                                 /* fileDropZone.geometry.radius — Figma 16 */
+  --fdz-border-width:      calc(var(--orvain-border-width-sm) * 1px);                                                  /* website match (orvain.dev drop zones): 1px dashed; Figma draws 2px */
+  --fdz-padding:           calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-10) * 1px);                                            /* Figma 22/42 inset incl. the (now 1px) stroke */
+  --fdz-icon-label-gap:    calc(var(--orvain-global-spacing-3) * 1px);                                                 /* fileDropZone.geometry.iconLabelGap */
+  --fdz-label-caption-gap: calc(var(--orvain-global-spacing-3) * 1px);                                                 /* fileDropZone.geometry.labelCaptionGap */
   --fdz-icon-size:         28px;                                                 /* fileDropZone.geometry.iconSize */
 
   /* ── Color vars (defaults = style="flat") ── */
@@ -30,11 +33,10 @@
   --fdz-label:             var(--orvain-color-content-primary);                                              /* fileDropZone.color.label */
   --fdz-label-accent:      var(--orvain-color-brand-content-default);                                              /* fileDropZone.color.labelAccent */
   --fdz-caption:           var(--orvain-color-content-subtle);                                              /* fileDropZone.color.caption */
-  --fdz-hover-overlay:     var(--orvain-color-overlay-light-x2);                                  /* fileDropZone.color.hoverOverlay */
-  --fdz-pressed-overlay:   var(--orvain-color-overlay-soft);                                  /* fileDropZone.color.pressedOverlay */
+  --fdz-bg-hover:          var(--orvain-color-surface-softer);                                  /* fileDropZone.color.hoverOverlay */
 
   /* fileDropZone.focusRing — white gap + brand-300 */
-  --fdz-focus-ring: 0 0 0 2px var(--orvain-color-focus-gap), 0 0 0 4px var(--orvain-color-brand-border-focused, #1a6ef8);
+  --fdz-focus-ring: var(--orvain-shadow-focus);
 
   position: relative;
   display: flex;
@@ -52,7 +54,7 @@
   cursor: pointer;
   text-align: center;
 
-  font-family: 'Satoshi', system-ui, sans-serif;
+  font-family: var(--orvain-typography-font-family-primary);
   -webkit-font-smoothing: antialiased;
 
   transition:
@@ -61,29 +63,137 @@
     border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
-/* ── Style: fancy (solid border + skeuomorphic shadow) ── */
-.styleFancy {
-  --fdz-bg:           var(--orvain-color-surface-light);                                                   /* fileDropZone.color.fancyBg */
-  --fdz-border-color: var(--orvain-color-border-subtle);                                                   /* fileDropZone.color.fancyBorder */
-  --fdz-border-style: solid;
-  --fdz-border-width: 1px;
-  --fdz-padding:      21px 41px;                                                 /* same outer box as flat */
-  --fdz-shadow:
-    inset 0 1px 2px color-mix(in srgb, var(--orvain-color-elevation-highlight) 12.2%, transparent),
-    0 0 0 0.8px var(--orvain-color-border-subtle),
-    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 7.8%, transparent),
-    0 4px 4px  color-mix(in srgb, var(--orvain-color-elevation-shadow) 5.9%, transparent),
-    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 3.9%, transparent),
-    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent);
+/* ── Style: soft (grey fill, stronger dashed edge, round icon plate) ── */
+.styleSoft {
+  --fdz-bg:                var(--orvain-color-surface-softer);
+  --fdz-bg-hover:          var(--orvain-color-surface-muted);
+  --fdz-border-color:      var(--orvain-color-overlay-strong);       /* ink at 18%: reads in light and dark */
+  --fdz-padding:           calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  --fdz-icon-label-gap:    calc(var(--orvain-global-spacing-2-5) * 1px);
+  --fdz-label-caption-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --fdz-icon-size:         44px;
+  --fdz-icon:              var(--orvain-color-content-primary);
+  --fdz-label-accent:      var(--orvain-color-content-primary);
+  --fdz-caption:           var(--orvain-color-content-muted-on-fill);
+}
+
+.styleSoft:not(.layoutTile, .layoutSlot) .iconSlot {
+  border-radius: 50%;
+  background-color: var(--orvain-color-surface-light);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+  transition:
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+.styleSoft .label { font-weight: var(--orvain-typography-font-weight-semi-bold); }
+
+.styleSoft .labelAccent {
+  text-decoration: underline;
+  text-decoration-thickness: calc(var(--orvain-border-width-sm) * 1px);
+  text-underline-offset: calc(var(--orvain-global-spacing-1) * 1px);
+  text-decoration-color: var(--fdz-border-color);
+}
+
+.styleSoft[data-dragover='true'] {
+  --fdz-bg:           var(--orvain-color-brand-surface-tint);
+  --fdz-border-color: var(--orvain-color-brand-border-focused);
+  --fdz-label:        var(--orvain-color-brand-content-on-tint);
+  --fdz-label-accent: var(--orvain-color-brand-content-on-tint);
+}
+
+.styleSoft[data-dragover='true']:not(.layoutTile, .layoutSlot) .iconSlot {
+  background-color: var(--orvain-color-brand-surface-solid);
+  color: var(--orvain-color-brand-content-on-solid);
+  box-shadow: none;
+}
+
+/* ── Layout: row (compact zone, icon beside the text) ── */
+.layoutRow {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+  --fdz-padding:           calc(var(--orvain-global-spacing-4) * 1px);
+  --fdz-icon-label-gap:    calc(var(--orvain-global-spacing-3-5) * 1px);
+  --fdz-label-caption-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.layoutRow.styleSoft { --fdz-icon-size: 40px; }
+
+.layoutRow .text {
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* ── Layout: tile (one dashed line the height of a File Tile) ── */
+.layoutTile {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+  min-width: 0;
+  min-height: 56px;                                                              /* File Tile height */
+  --fdz-radius:            calc(var(--orvain-border-radius-lg-plus) * 1px);
+  --fdz-padding:           calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  --fdz-icon-label-gap:    calc(var(--orvain-global-spacing-2-5) * 1px);
+  --fdz-label-caption-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --fdz-icon-size:         18px;
+  --fdz-bg:                transparent;
+  --fdz-bg-hover:          var(--orvain-color-surface-softer);
+  --fdz-border-color:      var(--orvain-color-overlay-strong);
+  --fdz-icon:              var(--orvain-color-content-muted-on-fill);
+  --fdz-caption:           var(--orvain-color-content-muted-on-fill);
+}
+
+.layoutTile .text {
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+}
+
+.layoutTile .label {
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  white-space: nowrap;
+}
+
+.layoutTile .caption {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* ── Layout: slot (a dashed square with a plus) ── */
+.layoutSlot {
+  aspect-ratio: 1;
+  min-width: 0;
+  --fdz-radius:            calc(var(--orvain-border-radius-lg-plus) * 1px);
+  --fdz-padding:           0;
+  --fdz-icon-label-gap:    calc(var(--orvain-global-spacing-1) * 1px);
+  --fdz-icon-size:         18px;
+  --fdz-bg:                transparent;
+  --fdz-bg-hover:          var(--orvain-color-surface-softer);
+  --fdz-border-color:      var(--orvain-color-overlay-soft);
+  --fdz-icon:              var(--orvain-color-content-faint);
+  --fdz-label:             var(--orvain-color-content-faint);
+}
+
+.layoutSlot[data-next] {                                                       /* the next slot to fill */
+  --fdz-bg:           var(--orvain-color-surface-softer);
+  --fdz-bg-hover:     var(--orvain-color-surface-muted);
+  --fdz-border-color: var(--orvain-color-overlay-strong);
+  --fdz-icon:         var(--orvain-color-content-secondary);
+  --fdz-label:        var(--orvain-color-content-secondary);
+}
+
+.layoutSlot .label {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
 }
 
 /* ── Interactive states ── */
-.root:hover:not([data-disabled]) {
-  background-image: linear-gradient(var(--fdz-hover-overlay), var(--fdz-hover-overlay));
-}
-
-.root:active:not([data-disabled]) {
-  background-image: linear-gradient(var(--fdz-pressed-overlay), var(--fdz-pressed-overlay));
+.root:hover:not([data-disabled], [data-dragover='true']) {
+  --fdz-bg: var(--fdz-bg-hover);                                                 /* one solid step darker, never a see-through wash */
 }
 
 /* Drag-over — not in Figma (QA review proposal, tested): a drop must
@@ -100,6 +210,8 @@
 
 .root[data-disabled] {
   cursor: not-allowed;
+  --fdz-bg:           var(--orvain-color-surface-softer);                         /* one disabled look: flat grey, faint edge, faint ink */
+  --fdz-border-color: var(--orvain-color-overlay-soft);
   --fdz-icon:         var(--orvain-color-content-disabled);                                                   /* Neutrals/Content/Disabled */
   --fdz-label:        var(--orvain-color-content-disabled);
   --fdz-label-accent: var(--orvain-color-content-disabled);
@@ -112,15 +224,7 @@
 
 /* Visually hidden but focusable native input. */
 .input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
   opacity: 0;
 }
 
@@ -150,9 +254,9 @@
 .label {
   display: block;
   color: var(--fdz-label);
-  font-size: 14px;                                                               /* fileDropZone.typography.labelFontSize */
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                                                               /* fileDropZone.typography.labelFontSize */
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: -0.21px;                                                       /* Figma -1.5% of 14px */
   font-feature-settings: 'calt' 0, 'liga' 0;
   transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
@@ -166,9 +270,9 @@
 .caption {
   display: block;
   color: var(--fdz-caption);
-  font-size: 12px;                                                               /* fileDropZone.typography.captionFontSize */
-  font-weight: 400;
-  line-height: 1.4;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                                                               /* fileDropZone.typography.captionFontSize */
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio140);
   letter-spacing: 0;
   font-feature-settings: 'calt' 0, 'liga' 0;
   transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);

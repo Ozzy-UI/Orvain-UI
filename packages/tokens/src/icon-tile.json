@@ -30,7 +30,7 @@
       "icon": { "value": "{color.content.subtle}", "type": "color", "description": "Mega Menu Icon Container (7322:61157) Colors=Grey/Neutrals glyph — Figma Neutrals/Content/Muted. Literal on purpose: the semantic content.muted token was darkened for text; this is a decorative glyph (known #8F8F8F contrast issue)." }
     },
     "lineSoft": {
-      "brand": { "value": "{color.brand.primary.300}", "type": "color", "description": "Brand Outline Line stroke — Figma Brand/Border/Focused #87b3ff (decorative, not a focus ring)." },
+      "brand": { "value": "{color.brand.border.soft}", "type": "color", "description": "Brand Outline Line stroke — Figma Brand/Border/Focused #87b3ff (decorative, not a focus ring)." },
       "success": { "value": "{color.primitive.green.400}", "type": "color", "description": "Success Outline Line stroke (#acf79e)." },
       "warning": { "value": "{color.primitive.orange.400}", "type": "color", "description": "Warning Outline Line stroke (#ffd19f)." },
       "error": { "value": "{color.primitive.red.400}", "type": "color", "description": "Error Outline Line stroke (#f8a3b3)." }

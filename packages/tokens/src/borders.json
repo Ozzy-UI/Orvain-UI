@@ -4,6 +4,11 @@
             "value": "0",
             "type": "number"
         },
+        "xs": {
+            "value": "2",
+            "type": "number",
+            "description": "Hairline corner for tiny marks: carets, bars, swatch dots."
+        },
         "sm": {
             "value": "4",
             "type": "number"
@@ -16,14 +21,29 @@
             "value": "8",
             "type": "number"
         },
+        "md-plus": {
+            "value": "10",
+            "type": "number",
+            "description": "Between md and lg: small cards, tiles and inner panels."
+        },
         "lg": {
             "value": "12",
             "type": "number"
+        },
+        "lg-plus": {
+            "value": "14",
+            "type": "number",
+            "description": "Off-scale card radius the blocks use (rows, inline cards)."
         },
         "xl": {
             "value": "16",
             "type": "number",
             "description": "Figma Button/Radius/Radius-Box"
+        },
+        "xl-plus": {
+            "value": "20",
+            "type": "number",
+            "description": "Off-scale card radius of block shells, context menus and popover cards."
         },
         "2xl": {
             "value": "24",
@@ -56,6 +76,13 @@
             "value": "0.5",
             "type": "number",
             "description": "Figma Raw Numbers Border/Half — used by Semantics Border/xs"
+        }
+    },
+    "corner": {
+        "scale": {
+            "value": "1",
+            "type": "number",
+            "description": "Multiplies every component corner radius (pills stay pills). A product theme sets it: sharp 0.375, soft 1.25, round 1.5."
         }
     }
 }

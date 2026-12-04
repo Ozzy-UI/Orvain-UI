@@ -1,0 +1,567 @@
+/* ============================================================
+   CodeSnippet — Figma "CodeSnippet [v1]" (7489:54806), page
+   "Code Snippet" (7006:30315).
+   Axes: Theme (Light, Dark) × Radius (Rounded, Minimal).
+
+   Anatomy
+     root   — 1px subtle border card, clips its children
+     header — chart-legend dot · file name · Copy (Skeuomorphic Button, pill)
+     body   — Rounded: 12px inset, 24px-radius code box
+              Minimal: full-bleed code area
+     code   — rows of [line number 14px · 11px gap · code], 8px row gap,
+              20px rows, horizontal scroll for long lines
+
+   All theme colours are custom properties; the theme / radius classes
+   only swap them.
+   ============================================================ */
+
+.root {
+  --cs-surface:       var(--orvain-code-snippet-light-surface, #ffffff);
+  --cs-border:        var(--orvain-code-snippet-light-border, #f1f1f3);
+  --cs-code-surface:  var(--orvain-code-snippet-light-code-surface-rounded, var(--orvain-color-overlay-light-x2));
+  --cs-file-name:     var(--orvain-code-snippet-light-file-name, #2a2a2a);
+  --cs-line-number:   var(--orvain-code-snippet-light-line-number, #707070);
+  --cs-keyword:       var(--orvain-code-snippet-light-keyword, #4a4a4e);
+  --cs-punctuation:   var(--orvain-code-snippet-light-punctuation, #2a2a2a);
+  --cs-number:        var(--orvain-code-snippet-light-number, #4a4a4e);
+  --cs-comment:       var(--orvain-code-snippet-light-comment, #4a4a4e);
+  /* Figma's syntax hues, darkened to 4.5:1 on the light code box */
+  --cs-variable:      var(--orvain-code-snippet-light-variable, #356dc6);
+  --cs-string:        var(--orvain-code-snippet-light-string, #79702d);
+  --cs-type:          var(--orvain-code-snippet-light-type, #4b7770);
+  --cs-function:      var(--orvain-code-snippet-light-function, #9355af);
+
+  --cs-radius:        calc(var(--orvain-border-radius-2xl) * 1px);   /* Figma Radius/32 (Radius=Rounded), snapped to the 24px corner */
+  --cs-header-pad:    calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-5) * 1px); /* Figma sm / md-20 */
+  --cs-body-pad:      0 calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px); /* Figma SyntaxHighlighter3: px sm, pb xxs */
+  --cs-root-pad-bottom: calc(var(--orvain-global-spacing-2) * 1px);  /* Figma xs */
+  --cs-code-radius:   calc(var(--orvain-border-radius-2xl) * 1px);   /* Figma lg */
+  --cs-code-pad:      calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px); /* rows sit 20px from the box edge: 1px border + 19px (− 4px half row gap vertically) */
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: var(--cs-root-pad-bottom);
+  overflow: hidden;
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--cs-border); /* Figma Border/1 */
+  border-radius: var(--cs-radius);
+  background: var(--cs-surface);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-feature-settings: 'calt' 0, 'liga' 0; /* Figma text style: ligatures off (=> stays two glyphs) */
+}
+
+/* ── Radius=Minimal ─────────────────────────────────────────── */
+
+.minimal {
+  --cs-radius:        calc(var(--orvain-border-radius-xl) * 1px);   /* Figma md */
+  --cs-header-pad:    calc(var(--orvain-global-spacing-4) * 1px);   /* Figma md */
+  --cs-body-pad:      0;
+  --cs-root-pad-bottom: 0;
+  --cs-code-radius:   0;
+  --cs-code-pad:      calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); /* rows sit 21px from the frame edge (− 4px half row gap vertically); one border only, so the dropped side/bottom 1px goes into the padding */
+  --cs-code-surface:  var(--orvain-code-snippet-light-code-surface-minimal, var(--orvain-color-overlay-light-x2));
+}
+
+/* ── Theme=Dark ─────────────────────────────────────────────── */
+
+.dark {
+  --cs-surface:       var(--orvain-code-snippet-dark-surface, #ffffff);
+  --cs-border:        var(--orvain-code-snippet-dark-border, var(--orvain-color-overlay-white-soft));
+  --cs-code-surface:  var(--orvain-code-snippet-dark-code-surface, var(--orvain-color-overlay-soft));
+  --cs-file-name:     var(--orvain-code-snippet-dark-file-name, #2a2a2a);
+  --cs-line-number:   var(--orvain-code-snippet-dark-line-number, #858585);
+  --cs-keyword:       var(--orvain-code-snippet-dark-keyword, #2a2a2a);
+  --cs-punctuation:   var(--orvain-code-snippet-dark-punctuation, #2a2a2a);
+  --cs-number:        var(--orvain-code-snippet-dark-number, #c4c4c8);
+  --cs-comment:       var(--orvain-code-snippet-dark-comment, #c4c4c8);
+  --cs-variable:      var(--orvain-code-snippet-syntax-variable, #8bace0);
+  --cs-string:        var(--orvain-code-snippet-syntax-string, #c3b75c);
+  --cs-type:          var(--orvain-code-snippet-syntax-type, #83b1aa);
+  --cs-function:      var(--orvain-code-snippet-syntax-function, #c4a2d3);
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-3) * 1px); /* Figma sm — keeps a long file name off the button */
+  padding: var(--cs-header-pad);
+  background: var(--cs-surface);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px); /* Figma Container gap */
+  min-width: 0;
+}
+
+/* Figma "Chart Legend Dots [1.0]" 💙 Blue, Medium (20): 8px solid blue dot
+   (no stroke, as rendered in both themes) with a soft drop, centred in a
+   20px box. */
+.dot {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 6px;               /* 8px solid dot centred in the 20px box */
+  border-radius: 50%;
+  background: var(--orvain-code-snippet-dot-fill, #005cf8);
+  box-shadow: var(--orvain-code-snippet-dot-shadow, var(--orvain-shadow-hairline));
+}
+
+/* `headerActions`: extra controls before Copy, on the button's 8px rhythm. */
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.fileName {
+  overflow: hidden;
+  margin: 0;
+  color: var(--cs-file-name);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);          /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);         /* Medium */
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: -0.21px;  /* -1.5% */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Copy — the system SkeuomorphicButton (pill). Website match: light snippets
+   use the dark neutral primary pill, dark snippets the outlined secondary
+   (both radii); Figma drew Rounded = outlined, Minimal = solid. Pinned to Figma's 32px
+   scale at every viewport (the button otherwise scales with the viewport).
+   0-3-0 so it beats the button's own size (0-1-0) and intent (0-2-0) rules. */
+.root .header .copyButton {
+  --skb-height: 32px;            /* Button/Scale-Primary+Secondary/Fixed Height */
+  --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);         /* H-Padding (Pill) */
+  --skb-pill-padding: calc(var(--orvain-global-spacing-3) * 1px);
+  --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);         /* website match (Figma Button/Typography/Font Size 11px) */
+  --skb-icon-size: 14px;         /* website match (Figma Button/Icon/Icon Size 12px) */
+  --skb-content-spacing: 4px;    /* Content Spacing */
+  --skb-ring-width: 0.8px;       /* Effect-Spread */
+  --skb-secondary-ring: 0.8px;
+  flex: none;
+}
+
+/* Theme=Dark × Radius=Rounded: Secondary in dark-mode values. Rendered as the
+   Inverse-On-Dark secondary so hover / pressed use its white washes. */
+.root.dark .header .copyButton {
+  --skb-bg: var(--orvain-code-snippet-dark-surface, #ffffff);
+  /* Approved by design: hover / pressed are not drawn; the usual washes
+     on dark (FlatButton / Inverse-On-Dark tertiary): white .12 / .24. */
+  --skb-bg-hover: var(--orvain-color-overlay-white-medium);   /* Inverse-On-Dark hover wash */
+  --skb-bg-pressed: var(--orvain-color-overlay-white); /* Inverse-On-Dark pressed wash */
+  --skb-ring-color: var(--orvain-code-snippet-dark-button-ring, #e6e6e9);
+  --skb-shadow-default: 0 0 0 var(--skb-ring-width) var(--skb-ring-color);
+  --skb-shadow-hover: 0 0 0 var(--skb-ring-width) var(--skb-ring-color);
+  --skb-shadow-focused:
+    var(--orvain-shadow-focus-on-color),
+    0 0 0 var(--skb-ring-width) var(--skb-ring-color);
+  color: var(--orvain-code-snippet-dark-button-text, #4a4a4e);
+}
+
+/* shadow={false}: no drops on the light Copy button (it keeps its ring and
+   inner highlight) and none under the file dot. */
+.root.flat .header .copyButton {
+  --skb-drops: 0 0 0 0 transparent;
+}
+
+.flat .dot::before {
+  box-shadow: none;
+}
+
+.copyIcon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The check that replaces the copy glyph pops in to confirm the copy. */
+.copyIconDone {
+  animation: cs-copied var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
+}
+
+@keyframes cs-copied {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* ── Body / code box ────────────────────────────────────────── */
+
+.body {
+  padding: var(--cs-body-pad);
+}
+
+.codeBox {
+  position: relative;
+  overflow: hidden;
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--cs-border);
+  border-radius: var(--cs-code-radius);
+  background: var(--cs-code-surface);
+  transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Radius=Minimal, design decision: one border only. Figma draws the code
+   frame's own 1px border inside the card's 1px border (2px on the sides and
+   bottom); only the top line stays, as the header divider. */
+.minimal .codeBox {
+  border-width: calc(var(--orvain-border-width-sm) * 1px) 0 0;
+}
+
+/* Without the header the top line would double the card border too. */
+.minimal.headless {
+  --cs-code-pad: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+}
+
+.minimal.headless .codeBox {
+  border-top-width: 0;
+}
+
+/* Keyboard-scrollable region (tabindex 0). The ring is inset so the
+   rounded box and the minimal full-bleed area never clip it. */
+.root:not(.flush) .codeBox:has(.scroll:focus-visible) {
+  box-shadow: var(--orvain-shadow-focus-inside);
+}
+
+.scroll {
+  overflow-x: auto;
+  padding: var(--cs-code-pad);
+  border-radius: inherit;
+}
+
+.scroll:focus-visible {
+  outline: none;
+}
+
+.pre {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  font: inherit;
+}
+
+/* One real text flow: lines joined by "\n" so a manual selection copies the
+   code verbatim (blank lines included). Each 20px Figma row + 8px row gap is
+   a 28px line box — the 4px half-gap above the first and below the last
+   row is taken off the region padding. */
+.code {
+  display: block;
+  color: var(--cs-keyword);
+  font: inherit;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);          /* TypeScale/Label-md-Medium/Size */
+  font-weight: var(--orvain-typography-font-weight-medium);         /* Medium */
+  line-height: 28px;        /* Figma 20px row + xs 8px row gap */
+  letter-spacing: -0.21px;  /* -1.5% */
+  white-space: pre;
+}
+
+/* Line numbers come from a pseudo-element: never selected, never copied.
+   Top-aligned in the row like Figma (12px / 1.5 at the row's top edge). */
+.lineNumber {
+  display: inline-block;
+  min-width: 14px;          /* Figma number column */
+  width: calc(var(--cs-digits, 2) * 7px);
+  margin-inline-end: calc(var(--orvain-global-spacing-2-5) * 1px);       /* Figma row gap: number → code */
+  padding-top: calc(var(--orvain-global-spacing-1) * 1px);         /* half of the 8px row gap */
+  color: var(--cs-line-number);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);          /* TypeScale/Label-sm-Medium/Size */
+  line-height: var(--orvain-typography-line-height-normal);
+  letter-spacing: 0;
+  text-align: end;
+  vertical-align: top;
+  user-select: none;
+}
+
+.lineNumber::before {
+  content: attr(data-line);
+}
+
+.line,
+.lineContent {
+  display: inline;
+}
+
+/* ── Options (not drawn in Figma) ── */
+
+/* `monospace`: fixed-width code font so indents line up (Figma sets code in
+   Satoshi, which stays the default). Line numbers follow the code font. */
+.monospace .code {
+  font-family: var(--orvain-typography-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
+  letter-spacing: 0;
+}
+
+/* `wrapLines`: long lines wrap inside the box instead of scrolling. Each line
+   becomes a flex row so wrapped rows hang under the code, not the number;
+   the "\n" between lines still ends each row (and is still copied). */
+.wrap .pre {
+  width: auto;
+}
+
+.wrap .code {
+  white-space: pre-wrap;
+}
+
+.wrap .line {
+  display: inline-flex;
+  width: 100%;
+  vertical-align: top;
+}
+
+.wrap .lineNumber {
+  flex: none;
+}
+
+.wrap .lineContent {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Syntax roles (Figma colours) ───────────────────────────── */
+
+/* The tokens are drawn by the internal CodeLine part
+   (@orvain/styles/internal/CodeLine.module.css); its --code-* palette
+   takes the snippet's theme colours. Tag follows keyword, attr and text
+   follow variable, builtin follows string. Set on the root, so a host
+   (a block's className) can restyle any role with the same variables. */
+.root {
+  --code-keyword:     var(--cs-keyword);
+  --code-punctuation: var(--cs-punctuation);
+  --code-number:      var(--cs-number);
+  --code-comment:     var(--cs-comment);
+  --code-comment-font-style: italic; /* approved by design: italic sets comments apart from the same-grey keywords */
+  --code-variable:    var(--cs-variable);
+  --code-string:      var(--cs-string);
+  --code-type:        var(--cs-type);
+  --code-function:    var(--cs-function);
+}
+
+/* ════════════════════════════════════════════════════════════
+   Rows layout — used by appearance="flush", and by `lines`, `diff` and
+   annotations in either appearance. Each line is one row (a flex row of
+   cells: lead · old number · number · sign · text), so a line can carry a
+   +/− sign gutter, an add / delete wash, a lead control and an annotation
+   row under it.
+
+   Every size and colour is a custom property, so a block keeps its own
+   look by setting them on the snippet (className), the region
+   (regionProps.className) or a row (lineProps().className):
+
+     --cs-font-family       code font                      flush: mono
+     --cs-font-size         code size                      flush: 13px
+     --cs-line-height       row line height                flush: 22px
+     --cs-row-min-height    row min height                 default: the line height
+     --cs-row-pad-end       row end padding                flush: 18px
+     --cs-lines-pad         padding around the rows        flush: 12px 0
+     --cs-lines-width       width of the rows box          default: max-content
+     --cs-text              code ink                       default: punctuation colour
+     --cs-text-pad-end      end padding of the text cell   default: 0
+     --cs-text-opacity      code opacity                   default: 1
+     --cs-ligatures         font-variant-ligatures         default: none
+     --cs-overflow-wrap     wrapLines break rule           default: anywhere
+     --cs-word-break        wrapLines word-break           default: normal
+     --cs-number-width      a number column, incl. padding flush: 62px
+     --cs-number-pad        number end padding             flush: 16px
+     --cs-number-font-family / -font-size / -weight / -letter-spacing /
+       -line-height         the numbers' type              unset: inherit
+     --cs-number-pad-top    number top padding             default: 0
+     --cs-number-color      number ink                     default: line-number colour
+     --cs-number-transition                                default: none
+     --cs-sign-width        the +/− column                 default: 18px
+     --cs-sign-align        its text-align                 default: center
+     --cs-sign-font-family / -font-size / -weight          unset: the code's
+     --cs-sign-transition                                  default: none
+     --cs-add-wash / --cs-del-wash / --cs-hunk-wash         row washes
+     --cs-add-sign / --cs-del-sign                          sign inks
+     --cs-hunk-color        hunk header ink
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Appearance=Flush: small, monospace, frameless ─────────── */
+
+.flush {
+  --cs-font-family:   var(--orvain-typography-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
+  --cs-font-size:     calc(var(--orvain-typography-font-size-sm) * 1px);
+  --cs-line-height:   22px;
+  --cs-row-pad-end:   calc(var(--orvain-global-spacing-4) * 1px);
+  --cs-lines-pad:     calc(var(--orvain-global-spacing-3) * 1px) 0;
+  --cs-number-width:  62px;
+  --cs-number-pad:    calc(var(--orvain-global-spacing-4) * 1px);
+  --cs-body-pad:      0;
+  --cs-code-pad:      0;
+  --cs-root-pad-bottom: 0;
+
+  /* A block, not the framed flex column: a flex item paints atomically, which
+     would change how the host's later content layers over a scrolling body. */
+  display: block;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-feature-settings: inherit;
+}
+
+.flush .codeBox {
+  position: static;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* Framed rows keep the framed type: Satoshi 14 / 28, numbers 12 / 1.5 at
+   the row's top, the number column as wide as its digits. */
+.root:not(.flush) {
+  --cs-font-size:     calc(var(--orvain-typography-font-size-sm) * 1px);
+  --cs-line-height:   28px;
+  --cs-row-pad-end:   0;
+  --cs-lines-pad:     0;
+  --cs-number-width:  calc(var(--cs-digits, 2) * 7px + 11px);
+  --cs-number-pad:    calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+
+.rows:not(.flush) .row {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  letter-spacing: -0.21px;
+}
+
+.rows:not(.flush) .num {
+  --cs-number-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --cs-number-line-height: var(--orvain-typography-line-height-normal);
+  --cs-number-pad-top: calc(var(--orvain-global-spacing-1) * 1px);
+  letter-spacing: 0;
+}
+
+/* Framed rows set the code in the root's Satoshi (no --cs-font-family), or
+   in mono with `monospace`. */
+.root:not(.flush) {
+  --cs-text: var(--cs-keyword);
+}
+
+.rows.monospace:not(.flush) {
+  --cs-font-family: var(--orvain-typography-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
+}
+
+.rows.monospace:not(.flush) .text {
+  letter-spacing: 0;
+}
+
+/* The rows box: real rows, no "\n" between them (each row is a block, so a
+   selection still copies one line per row). */
+.rows .pre {
+  width: var(--cs-lines-width, max-content);
+}
+
+.rows .code {
+  padding: var(--cs-lines-pad);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: normal;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  min-height: var(--cs-row-min-height, var(--cs-line-height));
+  padding-inline-end: var(--cs-row-pad-end);
+  font-size: var(--cs-font-size);
+  line-height: var(--cs-line-height);
+}
+
+.row:where([data-kind='add'])  { background: var(--cs-add-wash, var(--orvain-color-success-surface-clear)); }
+.row:where([data-kind='del'])  { background: var(--cs-del-wash, var(--orvain-color-error-surface-clear)); }
+.row:where([data-kind='hunk']) { background: var(--cs-hunk-wash, var(--orvain-color-surface-subtle)); }
+
+.num {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--cs-number-width);
+  padding-top: var(--cs-number-pad-top, 0);
+  padding-inline-end: var(--cs-number-pad);
+  color: var(--cs-number-color, var(--cs-line-number));
+  font-family: var(--cs-number-font-family, inherit);
+  font-size: var(--cs-number-font-size, inherit);
+  font-weight: var(--cs-number-weight, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--cs-number-letter-spacing, inherit);
+  line-height: var(--cs-number-line-height, inherit);
+  text-align: end;
+  user-select: none;
+  transition: var(--cs-number-transition, none);
+}
+
+.sign {
+  flex: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: var(--cs-sign-width, 18px);
+  color: var(--cs-line-number);
+  font-family: var(--cs-sign-font-family, var(--cs-font-family));
+  font-size: var(--cs-sign-font-size, inherit);
+  font-weight: var(--cs-sign-weight, inherit);
+  text-align: var(--cs-sign-align, center);
+  user-select: none;
+  transition: var(--cs-sign-transition, none);
+}
+
+.row[data-kind='add'] .sign { color: var(--cs-add-sign, var(--orvain-color-success-content-default)); }
+.row[data-kind='del'] .sign { color: var(--cs-del-sign, var(--orvain-color-error-content-default)); }
+
+.text {
+  padding-inline-end: var(--cs-text-pad-end, 0);
+  color: var(--cs-text, var(--cs-punctuation));
+  font-family: var(--cs-font-family);
+  font-variant-ligatures: var(--cs-ligatures, none);
+  white-space: pre;
+  opacity: var(--cs-text-opacity, 1);
+}
+
+.row[data-kind='hunk'] .text { color: var(--cs-hunk-color, var(--cs-line-number)); }
+
+.wrap.rows .pre {
+  width: auto;
+}
+
+.wrap .text {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: var(--cs-overflow-wrap, anywhere);
+  word-break: var(--cs-word-break, normal);
+}
+
+/* An annotation row (a review comment, a composer) under a line: plain
+   flow in the host's type, not code. */
+.annotation {
+  display: block;
+  white-space: normal;
+}
+
+/* Polite live region for the "Copied" announcement. */
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codeBox {
+    transition: none;
+  }
+  .copyIconDone {
+    animation: none;
+  }
+}

@@ -12,7 +12,8 @@
       "thumbBorderRadius":     { "value": "999", "type": "dimension", "description": "Figma `Full` — pill-shaped thumb" }
     },
     "color": {
-      "thumb":       { "value": "#cbcbcb",         "type": "color", "description": "Neutrals/Content/Faint — thumb fill (constant across every variant)" },
+      "thumb":       { "value": "{color.border.soft}", "type": "color", "description": "The one scrollbar thumb colour: the Scrollbar thumb and every native scrollbar that sets scrollbar-color (constant across every variant)" },
+      "track":       { "value": "transparent",     "type": "color", "description": "The one scrollbar track colour for native scrollbars that set scrollbar-color (scrollbar-color: thumb track)" },
       "trackBorder": { "value": "#f2f2f2",         "type": "color", "description": "Neutrals/Border/Subtle — Outline+Tint left border" },
       "tintSurface": { "value": "rgba(7,7,7,0.02)", "type": "color", "description": "Neutrals/Overlays/Light x3 — Tint track background" }
     }

@@ -2,25 +2,23 @@
    Radio — CSS Module
    Sourced from Figma "Radio [1.0]" (node 4888:9837).
 
-   Geometry:
-   - 20×20 layout box (root). The native input overhangs it by
-     2px per side → 24×24 hit area (WCAG 2.5.8) without changing
-     the 20×20 layout.
-   - 16×16 visible circle (.box), inset 10% of root. Its stroke is
-     an INSET box-shadow (--cmp-bw / --cmp-bc), drawn inside like
-     Figma — Chrome snaps a 1.5px border to 1px, a shadow keeps it.
-   - 13×13 elevated inner disc (.inner), 65% of root, centred with
-     a transform — an inset of 17.5% (3.5px) gets snapped 0.5px
-     off-centre. Shown when [data-shadow="true"] AND Resting
-     (!checked); on Disabled it becomes the raised #f2f2f2 disc.
-   - 10×10 floating dot (.dot), inset 25% — shown only when
+   Geometry (radio.* tokens):
+   - radio.size (20×20) layout slot (root). The native input
+     overhangs it to radio.hitTarget (24×24, WCAG 2.5.8) without
+     changing the layout.
+   - radio.boxSize (16×16) visible circle (.box), centred. Its
+     stroke is an INSET box-shadow (--cmp-bw / --cmp-bc), drawn
+     inside like Figma — Chrome snaps a 1.5px border to 1px, a
+     shadow keeps it.
+   - radio.innerSize (13×13) elevated inner disc (.inner), centred
+     in the slot. Shown when [data-shadow="true"] AND Resting
+     (!checked); on Disabled it becomes the raised disabled disc.
+   - radio.dotSize (10×10) floating dot (.dot) — shown only when
      [data-shadow="true"] AND :checked. The dot (like .inner)
      carries the drop shadow; the outer .box never does.
-   - Active=Yes + Shadow=No renders as a hollow 3px ring — the
-     centre stays the resting background colour, NOT a filled dot.
-   - overflow stays visible: Figma clips the 32px soft shadow to
-     the 20×20 frame, which reads as a faint square on tinted
-     surfaces (QA review) — code lets it fade out.
+   - Active=Yes + Shadow=No renders as a hollow ring
+     (radio.borderWidthActive) — the centre stays the resting
+     background colour, NOT a filled dot.
 
    State machine (driven by the native <input>):
    - Active         ← :checked
@@ -28,35 +26,47 @@
    - Disabled       ← :disabled on the input
    - Brand          ← data-brand="true" on the root
    - Shadow         ← data-shadow="true" on the root
+   - Invalid        ← data-invalid="true" on the root (not in Figma)
+   - Read-only      ← data-readonly="true" on the root (code only)
+
+   As Checkbox: keyboard focus draws the text fields' ring
+   (radio.focusShadow = text-field.shadow.focus) in every variant,
+   an error takes the text fields' error border, read-only takes
+   the text fields' read-only surface.
 
    Specificity strategy:
-   - Variants override CSS custom properties on .root.
+   - Variants override CSS custom properties on .root / .box.
    - Wrapping variant selectors with :where(...) flattens
-     specificity to 0-0-0 so the final :disabled override
-     (placed last by source order) wins without !important
-     — matches figma.md Step 4(a).
+     specificity so the final :disabled override (placed last by
+     source order) wins without !important.
    ============================================================ */
 
 .root {
-  /* Geometry tokens (Figma). */
-  --cmp-size: 20px;
-  --cmp-radius: 50%; /* Figma "Full" = 999 — radio is fully rounded */
+  /* Geometry. */
+  --cmp-size: var(--orvain-radio-size);
+  --cmp-box: var(--orvain-radio-box-size);
+  --cmp-inner: var(--orvain-radio-inner-size);
+  --cmp-dot: var(--orvain-radio-dot-size);
+  --cmp-radius: calc(var(--orvain-border-radius-full) * 1px);
+  --cmp-bw-rest: var(--orvain-radio-border-width);
+  --cmp-bw-on: var(--orvain-radio-border-width-active);
+  --cmp-bw-none: calc(var(--orvain-border-width-none) * 1px);
 
-  /* Outer (16×16) — defaults match Figma Brand?=No / Resting / Default / Shadow=No. */
+  /* Outer circle — defaults match Figma Brand?=No / Resting / Default / Shadow=No. */
   --cmp-bg: var(--orvain-color-surface-light);  /* neutrals/surface/clear */
-  --cmp-bw: 1.5px;    /* Figma Border/1-&-half — inside stroke width */
-  --cmp-bc: var(--orvain-color-border-default);  /* neutrals/border/default */
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-control);  /* border.control: the ring is the only edge, 3:1 */
   --cmp-ring: 0 0 transparent;
 
-  /* Inner elevated disc (13×13) — hidden by default. */
+  /* Inner elevated disc — hidden by default. */
   --cmp-inner-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
   --cmp-inner-display: none;
-  --cmp-inner-shadow: 0 4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent), 0 -4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent); /* Normal Shadows/Default */
+  --cmp-inner-shadow: var(--orvain-radio-inner-shadow); /* Normal Shadows/Default */
 
-  /* Floating dot (10×10) — hidden by default. Only :checked + Shadow=Yes shows it. */
+  /* Floating dot — hidden by default. Only :checked + Shadow=Yes shows it. */
   --cmp-dot-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
   --cmp-dot-display: none;
-  --cmp-dot-shadow: 0 4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent), 0 -4px 32px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent); /* Normal Shadows/Default */
+  --cmp-dot-shadow: var(--orvain-radio-inner-shadow); /* Normal Shadows/Default */
 
   position: relative;
   display: inline-flex;
@@ -70,12 +80,12 @@
   overflow: visible;
 }
 
-/* Native input overhangs the root by 2px per side (24×24 hit area) and
-   captures clicks; the visual overlays sit on top with pointer-events: none,
-   so the input naturally toggles on click/Space. */
+/* Native input overhangs the slot to radio.hitTarget and captures clicks; the
+   visual overlays sit on top with pointer-events: none, so the input
+   naturally selects on click / Space / arrow keys. */
 .input {
   position: absolute;
-  inset: -2px;
+  inset: calc((var(--cmp-size) - var(--orvain-radio-hit-target)) / 2);
   width: auto;
   height: auto;
   margin: 0;
@@ -91,7 +101,7 @@
 
 .box {
   position: absolute;
-  inset: 10%; /* 2px of 20 → 16×16 centred */
+  inset: calc((var(--cmp-size) - var(--cmp-box)) / 2);
   border-radius: var(--cmp-radius);
   background: var(--cmp-bg);
   border: 0;
@@ -107,11 +117,10 @@
 
 .inner {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 65%;  /* 13px of 20 */
-  height: 65%;
-  transform: translate(-50%, -50%); /* centred and anti-aliased like Figma */
+  inset: 0;
+  width: var(--cmp-inner);
+  height: var(--cmp-inner);
+  margin: auto; /* centred in the slot */
   border-radius: var(--cmp-radius);
   background: var(--cmp-inner-bg);
   box-shadow: var(--cmp-inner-shadow);
@@ -124,7 +133,7 @@
 
 .dot {
   position: absolute;
-  inset: 25%; /* 5px of 20 → 10×10 centred */
+  inset: calc((var(--cmp-size) - var(--cmp-dot)) / 2);
   border-radius: var(--cmp-radius);
   background: var(--cmp-dot-bg);
   box-shadow: var(--cmp-dot-shadow);
@@ -134,17 +143,17 @@
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
   /* Replays each time the dot is shown (it is display: none otherwise). */
-  animation: radio-dot-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
+  animation: radio-dot-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
 }
 
 @keyframes radio-dot-in {
   from {
     opacity: 0;
-    scale: 0.4;
+    scale: var(--orvain-radio-mark-enter-scale);
   }
 }
 
-/* The control gives a little while pressed, from its own box or from its
+/* The control gives a little while pressed, from its own circle or from its
    label, and settles back on release. */
 .root {
   transition: scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
@@ -167,71 +176,46 @@
 
 /* ── State overrides ─────────────────────────────────────────
    All variant selectors are wrapped in :where(...) so they keep
-   specificity 0-0-0 — source order then determines the winner. */
+   a flat specificity — source order then determines the winner. */
 
 /* Resting / Hover (neutral). */
 .input:where(:hover:not(:checked):not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-overlay-light); /* matches Checkbox hover tint */
 }
 
-/* Resting / Focused (neutral). Translucent stroke + white gap + 1px neutral ring. */
-.input:where(:focus-visible:not(:checked):not(:disabled)) ~ .box {
-  --cmp-bc: var(--orvain-color-border-focused); /* neutrals/border/focused */
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-surface-light),           /* neutrals/surface/clear (white gap) */
-    0 0 0 2px var(--orvain-color-border-focused); /* neutrals/border/focused */
-}
-
-/* Active / Default (neutral) — hollow 3px ring, centre stays the resting bg (NOT filled). */
+/* Active / Default (neutral) — hollow ring, centre stays the resting bg (NOT filled). */
 .input:where(:checked:not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear — ring centre stays visible */
-  --cmp-bw: 3px;     /* Figma border-3 */
+  --cmp-bw: var(--cmp-bw-on);
   --cmp-bc: var(--orvain-color-content-primary); /* neutrals/content/primary */
 }
 
 /* Active / Hover (neutral). */
 .input:where(:hover:checked:not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
-  --cmp-bw: 3px;
   --cmp-bc: var(--orvain-color-content-inverse); /* neutrals/content/inverse */
 }
 
-/* Active / Focused (neutral) — same ring + white gap + outer ring (additive). */
+/* Active / Focused (neutral) — the ring darkens (the focus ring is set below). */
 .input:where(:focus-visible:checked:not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-surface-light);
-  --cmp-bw: 3px;
   --cmp-bc: var(--orvain-color-surface-dark);
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-border-focused); /* neutrals/border/focused */
 }
 
 /* ── Brand palette ───────────────────────────────────────────
-   Brand only differs from neutral on Active states (ring + fill colours)
-   and the focus ring colour on Resting+Focused. */
-
-.root[data-brand='true']
-  .input:where(:focus-visible:not(:checked):not(:disabled))
-  ~ .box {
-  /* Resting + Focused (brand): translucent neutral stroke, white gap, brand-blue outer ring. */
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
-}
+   Brand only differs from neutral on the Active ring and fill colours. */
 
 .root[data-brand='true']
   .input:where(:checked:not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-surface-light);
-  --cmp-bw: 3px;
   --cmp-bc: var(--orvain-color-brand-border-default); /* brand/border/default */
 }
 
 .root[data-brand='true']
   .input:where(:hover:checked:not(:disabled))
   ~ .box {
-  --cmp-bg: var(--orvain-color-brand-surface-clear, #ebf2ff); /* brand/surface/clear */
-  --cmp-bw: 3px;
+  --cmp-bg: var(--orvain-color-brand-surface-clear); /* brand/surface/clear */
   --cmp-bc: var(--orvain-color-brand-surface-hover); /* brand/border/dark */
 }
 
@@ -239,25 +223,21 @@
   .input:where(:focus-visible:checked:not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-surface-light);
-  --cmp-bw: 3px;
   --cmp-bc: var(--orvain-color-brand-border-default);
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
 }
 
 /* ── Shadow variant (elevated disc / floating dot) ───────────
-   - Resting + Shadow=Yes: outer bg recolours, 13×13 inner disc is shown
+   - Resting + Shadow=Yes: outer bg recolours, the inner disc is shown
      (colour follows hover), no stroke on the outer circle.
-   - Active + Shadow=Yes: outer becomes a SOLID fill (no stroke, no ring),
-     and a 10×10 floating dot appears in its place — this is a different
-     technique from Active+Shadow=No's hollow ring. */
+   - Active + Shadow=Yes: outer becomes a SOLID fill (no stroke), and the
+     floating dot appears in its place — a different technique from
+     Active+Shadow=No's hollow ring. */
 
 .root[data-shadow='true']
   .input:where(:not(:checked):not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
-  --cmp-bw: 0px;
+  --cmp-bw: var(--cmp-bw-none);
 }
 
 .root[data-shadow='true']
@@ -279,34 +259,12 @@
   --cmp-inner-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
 }
 
-.root[data-shadow='true']
-  .input:where(:focus-visible:not(:checked):not(:disabled))
-  ~ .box {
-  /* Neutral shadow+resting+focused: subtle bg + standard 2-layer neutral ring. */
-  --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-bw: 0px;
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-border-focused);
-}
-
-.root[data-brand='true'][data-shadow='true']
-  .input:where(:focus-visible:not(:checked):not(:disabled))
-  ~ .box {
-  --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-bw: 0px;
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
-}
-
-/* Active + Shadow=Yes (neutral) — solid fill, no stroke/ring; dot carries the shadow. */
+/* Active + Shadow=Yes (neutral) — solid fill, no stroke; the dot carries the shadow. */
 .root[data-shadow='true']
   .input:where(:checked:not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-surface-dark); /* neutrals/surface/dark */
-  --cmp-bw: 0px;
-  --cmp-ring: 0 0 transparent;
+  --cmp-bw: var(--cmp-bw-none);
 }
 
 .root[data-shadow='true']
@@ -320,18 +278,6 @@
   .input:where(:hover:checked:not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-content-inverse); /* neutrals/content/inverse */
-}
-
-/* Active + Shadow=Yes + Focused — the full 16px disc stays solid; the 1px white
-   gap and 1px ring sit OUTSIDE it (20px overall), like Figma. */
-.root[data-shadow='true']
-  .input:where(:focus-visible:checked:not(:disabled))
-  ~ .box {
-  --cmp-bg: var(--orvain-color-surface-dark);
-  --cmp-bw: 0px;
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-border-focused); /* neutrals/border/focused */
 }
 
 /* Active + Shadow=Yes (brand) — the floating dot diverges to a light-blue fill on Hover only. */
@@ -350,33 +296,42 @@
 .root[data-brand='true'][data-shadow='true']
   .input:where(:hover:checked:not(:disabled))
   ~ .dot {
-  --cmp-dot-bg: var(--orvain-color-brand-surface-clear, #ebf2ff); /* brand/surface/clear — diverges from the white dot used elsewhere */
+  --cmp-dot-bg: var(--orvain-color-brand-surface-clear); /* brand/surface/clear — diverges from the white dot used elsewhere */
 }
 
-.root[data-brand='true'][data-shadow='true']
-  .input:where(:focus-visible:checked:not(:disabled))
-  ~ .box {
-  --cmp-bg: var(--orvain-color-brand-surface-base);
-  --cmp-bw: 0px;
-  --cmp-ring:
-    0 0 0 1px var(--orvain-color-focus-gap),
-    0 0 0 2px var(--orvain-color-brand-border-focused, #1a6ef8); /* brand/border/focused */
+/* ── Invalid (error) ─────────────────────────────────────────
+   Not in Figma — a required choice needs an error state. The Resting
+   ring takes the text fields' error border (radio.color.error, as
+   Checkbox); a chosen radio keeps its own ring. Placed after the shadow
+   block so source order wins at equal specificity. */
+
+.root[data-invalid='true'] .input:where(:not(:checked):not(:disabled)) ~ .box {
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-radio-color-error);
+}
+
+/* ── Focus ring ──────────────────────────────────────────────
+   Keyboard focus draws the text fields' ring in every variant; the fill
+   and ring keep their own state. */
+
+.root .input:focus-visible:not(:disabled) ~ .box {
+  --cmp-ring: var(--orvain-radio-focus-shadow);
 }
 
 /* ── Disabled (placed LAST so source order wins) ─────────────
-   Flat #f2f2f2 surface, no ring; stroke collapses to disabled tone. */
+   Flat disabled surface, no focus ring; stroke collapses to the disabled tone. */
 
 .input:disabled ~ .box {
   --cmp-bg: var(--orvain-color-surface-disabled); /* neutrals/surface/disabled */
-  --cmp-bw: 1.5px;
+  --cmp-bw: var(--cmp-bw-rest);
   --cmp-bc: var(--orvain-color-border-disabled); /* neutrals/border/disabled */
   --cmp-ring: 0 0 transparent;
 }
 
 .input:disabled:checked ~ .box {
-  /* Active + Disabled + Shadow=No: collapse the 3px ring to disabled tone, centre stays white. */
+  /* Active + Disabled + Shadow=No: collapse the ring to the disabled tone, centre stays white. */
   --cmp-bg: var(--orvain-color-surface-light);
-  --cmp-bw: 3px;
+  --cmp-bw: var(--cmp-bw-on);
   --cmp-bc: var(--orvain-color-border-subtle);
 }
 
@@ -384,22 +339,22 @@
   --cmp-inner-display: none;
 }
 
-/* Resting + Disabled + Shadow=Yes: Figma keeps a raised #f2f2f2 disc on the
-   #f2f2f2 base, with a soft drop shadow (0 8px 10px rgba(7,7,7,.12)). */
+/* Resting + Disabled + Shadow=Yes: Figma keeps a raised disabled disc on the
+   disabled base, with a soft drop shadow. */
 .root[data-shadow='true'] .input:disabled:not(:checked) ~ .box {
-  --cmp-bw: 0px;
+  --cmp-bw: var(--cmp-bw-none);
 }
 
 .root[data-shadow='true'] .input:disabled:not(:checked) ~ .inner {
   --cmp-inner-display: block;
   --cmp-inner-bg: var(--orvain-color-surface-subtle);
-  --cmp-inner-shadow: 0 8px 10px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 12%, transparent);
+  --cmp-inner-shadow: var(--orvain-radio-inner-shadow-disabled);
 }
 
 .root[data-shadow='true'] .input:disabled:checked ~ .box {
   /* Active + Disabled + Shadow=Yes: flat disabled fill, no stroke (matches the solid-fill technique). */
   --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-bw: 0px;
+  --cmp-bw: var(--cmp-bw-none);
 }
 
 .root[data-shadow='true'] .input:disabled:checked ~ .dot {
@@ -409,5 +364,332 @@
 }
 
 .root:has(.input:disabled) {
+  cursor: not-allowed;
+}
+
+/* ── Decorative mark (`decorative`) ──────────────────────────
+   Only the mark: no input, aria-hidden. The row or card around it carries
+   role="radio" (or menuitemradio); state comes from data-checked /
+   data-disabled / data-invalid / data-readonly, hover and press from that
+   ancestor. Specificity is kept flat with :where(...), so source order
+   decides, as above. */
+.root[data-decorative] {
+  cursor: inherit;
+  border-radius: var(--cmp-radius);
+}
+
+.root[data-decorative]:where(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *):where(:not([data-checked], [data-disabled], [data-readonly])) .box {
+  --cmp-bg: var(--orvain-color-overlay-light);
+}
+
+.root[data-decorative]:where([data-checked]) .box {
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-bw: var(--cmp-bw-on);
+  --cmp-bc: var(--orvain-color-content-primary);
+}
+
+.root[data-decorative]:where([data-checked]):where(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *) .box {
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-bc: var(--orvain-color-content-inverse);
+}
+
+.root[data-decorative]:where([data-brand='true'][data-checked]) .box {
+  --cmp-bc: var(--orvain-color-brand-border-default);
+}
+
+.root[data-decorative]:where([data-brand='true'][data-checked]):where(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *) .box {
+  --cmp-bg: var(--orvain-color-brand-surface-clear);
+  --cmp-bc: var(--orvain-color-brand-surface-hover);
+}
+
+/* Shadow=Yes, decorative: the raised disc when resting, the solid fill + floating dot when chosen. */
+.root[data-decorative]:where([data-shadow='true']:not([data-checked])) .box {
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-bw: var(--cmp-bw-none);
+}
+
+.root[data-decorative]:where([data-shadow='true']:not([data-checked], [data-disabled])) .inner {
+  --cmp-inner-display: block;
+}
+
+.root[data-decorative]:where([data-shadow='true'][data-checked]) .box {
+  --cmp-bg: var(--orvain-color-surface-dark);
+  --cmp-bw: var(--cmp-bw-none);
+}
+
+.root[data-decorative]:where([data-shadow='true'][data-brand='true'][data-checked]) .box {
+  --cmp-bg: var(--orvain-color-brand-surface-base);
+}
+
+.root[data-decorative]:where([data-shadow='true'][data-checked]) .dot {
+  --cmp-dot-display: block;
+}
+
+.root[data-decorative]:where([data-invalid='true']:not([data-checked], [data-disabled])) .box {
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-radio-color-error);
+}
+
+.root[data-decorative]:where([data-disabled]) .box {
+  --cmp-bg: var(--orvain-color-surface-disabled);
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-disabled);
+}
+
+.root[data-decorative]:where([data-disabled][data-checked]) .box {
+  --cmp-bg: var(--orvain-color-surface-light);
+  --cmp-bw: var(--cmp-bw-on);
+  --cmp-bc: var(--orvain-color-border-subtle);
+}
+
+.root[data-decorative]:where([data-shadow='true'][data-disabled]) .box {
+  --cmp-bg: var(--orvain-color-surface-subtle);
+  --cmp-bw: var(--cmp-bw-none);
+}
+
+.root[data-decorative]:where([data-shadow='true'][data-disabled][data-checked]) .dot {
+  --cmp-dot-shadow: none;
+}
+
+/* ── Size 18 (`size={18}`): the blocks' filled mark ─────────
+   Drawn as the radio blocks drew it: an 18×18 circle (no 20px slot), an
+   inset ring at 46% ink (3:1 on the card, 64% on hover); chosen = a solid
+   fill (brand: brand.surface.base, pressed tone on hover) with a dot that
+   settles in; disabled = the subtle grey with a soft ring. The input still
+   overhangs it to the 24px target. `shadow` does not apply at this size. */
+.root[data-size='18'] {
+  --cmp-size: var(--orvain-radio-size18-size);
+  --cmp-box: var(--orvain-radio-size18-size);
+  --cmp-dot: var(--orvain-radio-size18-dot-size);
+  --r18-ring: var(--orvain-radio-color-size18-ring);
+  --r18-ring-h: var(--orvain-radio-color-size18-ring-hover);
+  --r18-fill: var(--orvain-color-content-primary);
+  --r18-fill-h: var(--orvain-radio-color-size18-fill-hover);
+  --r18-on: var(--orvain-color-surface-light);
+  --r18-bg: var(--orvain-color-surface-light);
+  --r18-line: var(--r18-ring);
+
+  transition: scale var(--orvain-motion-duration-fast);
+}
+
+.root[data-size='18'][data-brand='true'] {
+  --r18-fill: var(--orvain-color-brand-surface-base);
+  --r18-fill-h: var(--orvain-color-brand-surface-pressed);
+  --r18-on: var(--orvain-color-brand-content-on-solid);
+}
+
+.root[data-size='18'] .box {
+  background: var(--r18-bg);
+  box-shadow: inset 0 0 0 var(--orvain-radio-size18-ring-width) var(--r18-line), var(--cmp-ring);
+  transition:
+    background-color var(--orvain-motion-duration-exit),
+    box-shadow var(--orvain-motion-duration-exit);
+}
+
+.root[data-size='18'] .inner {
+  display: none;
+}
+
+.root[data-size='18'] .dot {
+  display: block;
+  inset: 0;
+  width: var(--cmp-dot);
+  height: var(--cmp-dot);
+  margin: auto;
+  background: var(--r18-on);
+  box-shadow: none;
+  animation: none;
+  transform: scale(0);
+  transition: transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Hover (enabled): the ring darkens; chosen, the fill takes its hover tone. */
+.root[data-size='18']:where(:has(> .input:hover:not(:disabled)), [data-decorative]:not([data-disabled]):is(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *)) {
+  --r18-line: var(--r18-ring-h);
+}
+
+.root[data-size='18']:where([data-checked], :has(> .input:checked)) {
+  --r18-bg: var(--r18-fill);
+  --r18-line: transparent;
+}
+
+.root[data-size='18']:where([data-checked], :has(> .input:checked)):where(:has(> .input:hover:not(:disabled)), [data-decorative]:not([data-disabled]):is(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *)) {
+  --r18-bg: var(--r18-fill-h);
+}
+
+.root[data-size='18']:where([data-checked], :has(> .input:checked)) .dot {
+  transform: scale(1);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--orvain-radio-size18-dot-delay);
+}
+
+/* Invalid (unchosen): the ring takes the error colour. */
+.root[data-size='18'][data-invalid='true']:where(:not([data-checked], [data-disabled], :has(> .input:checked), :has(> .input:disabled))) {
+  --r18-line: var(--orvain-radio-color-error);
+}
+
+/* Disabled (last): subtle grey with a soft ring, chosen or not. */
+.root[data-size='18']:where([data-disabled], :has(> .input:disabled)) {
+  --r18-bg: var(--orvain-color-surface-subtle);
+  --r18-line: var(--orvain-color-overlay-soft);
+  --r18-on: var(--orvain-color-border-subtle); /* the chosen dot: the same grey as the 16px disabled ring */
+}
+
+/* Press: the mark gives a little (from its input or its row). */
+.root[data-size='18']:has(> .input:active:not(:disabled)),
+.root[data-size='18'][data-decorative]:not([data-disabled]):is(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):active *) {
+  scale: var(--orvain-radio-size18-press-scale);
+  transition-duration: var(--orvain-motion-duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-size='18'],
+  .root[data-size='18'] .box,
+  .root[data-size='18'] .dot {
+    transition: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: readOnly (code only)
+   As the text fields' (and Checkbox's) read-only state: the read-only
+   surface with the control ring when unchosen, the read-only fill as the
+   ring (16) or the fill (18) when chosen. Focusable (the focus ring
+   still shows), never selects, no hover, no press. Doubled selectors so
+   it wins over the brand / shadow / size hover rules above without
+   !important.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-readonly='true'][data-readonly] .box.box {
+  --cmp-bg: var(--orvain-radio-color-read-only-bg);
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-control);
+  --cmp-ring: 0 0 transparent;
+}
+
+.root[data-readonly='true'][data-readonly] .input:checked ~ .box.box,
+.root[data-readonly='true'][data-readonly][data-checked] .box.box {
+  --cmp-bw: var(--cmp-bw-on);
+  --cmp-bc: var(--orvain-radio-color-read-only-fill);
+}
+
+.root[data-readonly='true'][data-readonly] .input:focus-visible ~ .box.box {
+  --cmp-ring: var(--orvain-radio-focus-shadow);
+}
+
+.root[data-readonly='true'] .inner,
+.root[data-readonly='true']:not([data-size='18']) .dot {
+  display: none;
+}
+
+.root[data-readonly='true'][data-readonly][data-size='18'] {
+  --r18-bg: var(--orvain-radio-color-read-only-bg);
+  --r18-line: var(--orvain-color-border-control);
+}
+
+.root[data-readonly='true'][data-readonly][data-size='18']:where([data-checked], :has(> .input:checked)) {
+  --r18-bg: var(--orvain-radio-color-read-only-fill);
+  --r18-line: transparent;
+  --r18-on: var(--orvain-color-surface-light);
+}
+
+.root[data-readonly='true'] {
+  cursor: default;
+}
+
+.root[data-readonly='true']:has(> .input:active) {
+  scale: none;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: hitArea="container" (code only)
+   The input covers the nearest positioned ancestor (a selectable card:
+   RadioCard), so the whole card is the click target and hovering it
+   hovers the circle. The root stays in flow (static) and stacks the
+   circle, inner disc and dot in one grid cell, each centred.
+   ════════════════════════════════════════════════════════════ */
+
+.root[data-hit-area='container'] {
+  position: static;
+  display: inline-grid;
+  isolation: auto;
+}
+
+.root[data-hit-area='container'] :is(.box, .inner, .dot) {
+  position: static;
+  grid-area: 1 / 1;
+  place-self: center;
+  margin: 0;
+  transform: none;
+}
+
+.root[data-hit-area='container'] .box {
+  width: var(--cmp-box);
+  height: var(--cmp-box);
+}
+
+.root[data-hit-area='container'] .dot {
+  width: var(--cmp-dot);
+  height: var(--cmp-dot);
+}
+
+.root[data-hit-area='container'][data-size='18'] .dot {
+  transform: scale(0);
+}
+
+.root[data-hit-area='container'][data-size='18']:where(:has(> .input:checked)) .dot {
+  transform: scale(1);
+}
+
+.root[data-hit-area='container'] .input {
+  inset: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Option: label / labelPlacement / description / errorText (code only)
+   As Checkbox: the circle and a FieldLabel (title, required / optional
+   marker, description as its hint line) as one row, then a FieldHintText
+   error line — the same header and footer the text fields draw. The
+   title is a <label for>, so clicking it selects.
+   ════════════════════════════════════════════════════════════ */
+
+.field {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  max-width: 100%;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.field[data-label-placement='start'] {
+  flex-direction: row-reverse;
+}
+
+/* The title line (text-field.label.lineHeight) centres on the radio slot. */
+.fieldText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  padding-block-start: calc((var(--orvain-radio-size) - var(--orvain-text-field-label-line-height)) / 2);
+}
+
+.field:has(> .root[data-size='18']) .fieldText {
+  padding-block-start: calc((var(--orvain-radio-size18-size) - var(--orvain-text-field-label-line-height)) / 2);
+}
+
+.fieldText label {
+  cursor: pointer;
+}
+
+.field:has(> .root[data-readonly='true']) .fieldText label {
+  cursor: default;
+}
+
+/* Disabled dims the title and its hint line, as the circle. */
+.field[data-disabled='true'] .fieldText label,
+.field[data-disabled='true'] .fieldText label *,
+.field[data-disabled='true'] .fieldText p {
+  color: var(--orvain-color-content-disabled);
   cursor: not-allowed;
 }

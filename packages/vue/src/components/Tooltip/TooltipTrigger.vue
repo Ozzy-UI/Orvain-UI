@@ -23,7 +23,7 @@ import {
 import type { IconSource } from '@orvain/icons';
 import Tooltip from './Tooltip.vue';
 import type { IconProps } from '../Icon/Icon.vue';
-import type { TooltipPlacement, TooltipSize, TooltipTheme } from './Tooltip.vue';
+import type { TooltipPlacement, TooltipSize, TooltipTheme, TooltipAppearance } from './Tooltip.vue';
 import {
   resolveTooltipPlacement,
   tooltipFloatingOptions,
@@ -70,6 +70,10 @@ export interface TooltipTriggerProps {
   align?: TooltipAlign;
   size?: TooltipSize;
   theme?: TooltipTheme;
+  /** Surface look: `outline` (default), `solid` or `flat` (the rich editor's looks). `flat` draws no tail. */
+  appearance?: TooltipAppearance;
+  /** Fully rounded bubble. */
+  pill?: boolean;
   tail?: boolean;
   title?: string;
   description?: string;
@@ -78,6 +82,15 @@ export interface TooltipTriggerProps {
   dismissLabel?: string;
   /** Overrides forwarded to the bubble's inner `<Icon>` (Large card). */
   iconProps?: Partial<IconProps>;
+  /** Show the bubble only while the trigger's text is cut off (an ellipsis or a line clamp on the
+   *  trigger or on its first element). For a tip that repeats a text in full. Default off. */
+  onlyWhenCut?: boolean;
+  /** A selector inside the trigger for what the bubble hangs from (a bar inside a table cell).
+   *  Default: the trigger itself. */
+  anchor?: string;
+  /** Escape hides the bubble and still reaches the dialog or popover around it, so one press closes
+   *  both (a tip on a control inside a card). Default off: Escape only hides the bubble. */
+  shareEscape?: boolean;
 }
 
 const props = withDefaults(defineProps<TooltipTriggerProps>(), {
@@ -92,7 +105,12 @@ const props = withDefaults(defineProps<TooltipTriggerProps>(), {
   size: '2xs',
   // `theme` and `dismissLabel` stay unset: Tooltip applies its own defaults.
   tail: true,
+  // `appearance` and `pill` stay unset too: Tooltip applies its own defaults.
+  pill: undefined,
   dismissible: false,
+  onlyWhenCut: false,
+  anchor: undefined,
+  shareEscape: false,
 });
 
 const emit = defineEmits<{
@@ -113,6 +131,8 @@ defineSlots<{
   title?(): unknown;
   /** Large card — replaces `description`. */
   description?(): unknown;
+  /** A key hint after the single-line label (a `KbdKey`). */
+  shortcut?(): unknown;
 }>();
 
 // Preferred placement; the resolved (flipped) one is fed back to the bubble.
@@ -142,8 +162,16 @@ const { present } = usePresence(() => isOpen.value, tooltipCmp);
 const tooltipEl = () => (tooltipCmp.value?.$el as HTMLElement | undefined) ?? null;
 const getTrigger = () => wrapperEl.value?.firstElementChild as HTMLElement | null;
 
+const getAnchor = () => (props.anchor ? getTrigger()?.querySelector<HTMLElement>(props.anchor) ?? getTrigger() : getTrigger());
+/** True when the element, or its first element, shows less text than it holds. */
+function isCut(el: HTMLElement | null): boolean {
+  const cut = (n: Element | null | undefined) => !!n && (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1);
+  return cut(el) || cut(el?.firstElementChild);
+}
+
 function setOpen(next: boolean) {
   clearTimeout(timer);
+  if (next && props.onlyWhenCut && !isCut(getTrigger())) return;
   setOpenValue(next);
 }
 
@@ -179,13 +207,13 @@ function readPx(style: ReturnType<typeof getComputedStyle>, name: string): numbe
 
 const { layout } = useFloating({
   open: () => present.value,
-  anchor: getTrigger,
+  anchor: getAnchor,
   floating: tooltipEl,
   options: () => tooltipFloatingOptions(placement.value, { gap: props.gap, padding: props.collisionPadding }),
   measure: (root) => {
     const cs = getComputedStyle(root);
     return tooltipTailOptions({
-      tail: props.tail,
+      tail: props.tail && props.appearance !== 'flat',
       tailWidth: readPx(cs, '--tt-tail-w'),
       tailHeight: readPx(cs, '--tt-tail-h'),
       tailOffset: readPx(cs, '--tt-tail-offset'),
@@ -195,8 +223,9 @@ const { layout } = useFloating({
 });
 
 // Escape closes both kinds; a press outside closes the toggletip only.
+// (`shareEscape` leaves the stack of open surfaces alone: the bubble hides on its own listener below)
 useDismiss({
-  open: isOpen,
+  open: () => isOpen.value && !(props.shareEscape && !isToggletip.value),
   ignore: [wrapperEl],
   outsidePress: isToggletip,
   onDismiss: (reason) => {
@@ -204,6 +233,20 @@ useDismiss({
     if (reason === 'escape' && isToggletip.value) getTrigger()?.focus();
   },
 });
+
+// `shareEscape`: hide on Escape without taking the key from the surface around the trigger.
+function onSharedEscape(e: KeyboardEvent) {
+  if (e.key === 'Escape') setOpen(false);
+}
+watch(
+  () => isOpen.value && props.shareEscape && !isToggletip.value,
+  (on, _prev, onCleanup) => {
+    if (!on) return;
+    document.addEventListener('keydown', onSharedEscape);
+    onCleanup(() => document.removeEventListener('keydown', onSharedEscape));
+  },
+  { immediate: true },
+);
 
 watch(
   isOpen,
@@ -291,6 +334,8 @@ const resolvedPlacement = computed(() =>
       :placement="resolvedPlacement"
       :size="size"
       :theme="theme"
+      :appearance="appearance"
+      :pill="pill"
       :tail="tail"
       :title="title"
       :description="description"
@@ -306,6 +351,7 @@ const resolvedPlacement = computed(() =>
       </template>
       <template v-if="$slots.title" #title><slot name="title" /></template>
       <template v-if="$slots.description" #description><slot name="description" /></template>
+      <template v-if="$slots.shortcut" #shortcut><slot name="shortcut" /></template>
     </Tooltip>
   </span>
 </template>

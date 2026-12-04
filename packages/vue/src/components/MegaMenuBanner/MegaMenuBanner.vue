@@ -2,9 +2,10 @@
 import { useId } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
+import Image from '../Image/Image.vue';
 import { iconArrowRightSm, iconLink } from '@orvain/icons';
 import FlatButton from '../FlatButton/FlatButton.vue';
-import LinkButton from '../LinkButton/LinkButton.vue';
+import Link from '../Link/Link.vue';
 import MegaMenuLink from '../MegaMenuLink/MegaMenuLink.vue';
 import styles from '@orvain/styles/components/MegaMenuBanner/MegaMenuBanner.module.css';
 
@@ -88,58 +89,60 @@ const glowId = `ods-menu-banner-glow-${useId()}`;
     <!-- Sub List -->
     <div v-if="heading || headingLink" :class="styles.header">
       <p v-if="heading" :class="styles.heading">{{ heading }}</p>
-      <LinkButton
+      <Link
         v-if="headingLink"
+        variant="standalone"
         :href="headingLink.href"
-        :label="headingLink.label"
-        :right-icon="false"
+        trailing-icon="none"
         :class="clsx(styles.link, styles.linkNeutral, styles.headerLink)"
         @click="headingLink.onClick?.($event)"
       >
+        {{ headingLink.label }}
         <!-- Figma Icons/link 16px: 12-unit glyph, 0.8 stroke → 1.07px; registry `link` is 24-unit. -->
-        <template #swapLeftIcon><IconBase :icon="iconLink" :size="16" :stroke-width="1.6" /></template>
-      </LinkButton>
+        <template #leadingIcon><IconBase :icon="iconLink" :size="16" :stroke-width="1.6" /></template>
+      </Link>
     </div>
     <ul v-if="items.length" :class="styles.items">
       <li v-for="(item, i) in items" :key="`${item.label}-${i}`">
         <MegaMenuLink type="image" :label="item.label" :description="item.description" :image-src="item.imageSrc" :href="item.href" />
       </li>
     </ul>
-    <LinkButton
+    <Link
       v-if="footerLink"
+      variant="standalone"
       :href="footerLink.href"
-      :label="footerLink.label"
-      intent="success"
-      :left-icon="false"
+      tone="success"
+      leading-icon="none"
       :class="clsx(styles.link, styles.footerLink)"
       @click="footerLink.onClick?.($event)"
     >
+      {{ footerLink.label }}
       <!-- Figma Icons/arrow-right 24px: 12-unit glyph, 0.8 stroke → 1.6px (= 1.07 in the 16-grid glyph). -->
-      <template #swapRightIcon><IconBase :icon="iconArrowRightSm" :size="24" :stroke-width="1.067" /></template>
-    </LinkButton>
+      <template #trailingIcon><IconBase :icon="iconArrowRightSm" :size="24" :stroke-width="1.067" /></template>
+    </Link>
   </div>
 
   <div v-else-if="type === 'blogContent'" :class="clsx(styles.root, styles.blogContent)">
     <!-- Blog Content -->
     <span :class="styles.figure" aria-hidden="true">
-      <span :class="styles.image"><img v-if="imageSrc" :class="styles.imageImg" :src="imageSrc" alt="" /></span>
+      <span :class="styles.image"><Image v-if="imageSrc" :class="styles.imageImg" :src="imageSrc" alt="" fill loading="eager" /></span>
     </span>
     <div :class="styles.content">
       <p v-if="title" :class="styles.title">{{ title }}</p>
       <p v-if="description" :class="styles.description">{{ description }}</p>
     </div>
     <div v-if="links.length" :class="styles.links">
-      <LinkButton
+      <Link
         v-for="l in links"
         :key="l.label"
+        variant="standalone"
         :href="l.href"
-        :label="l.label"
-        :intent="l.tone === 'brand' ? 'brand' : 'neutral'"
-        :left-icon="false"
-        :right-icon="false"
+        :tone="l.tone === 'brand' ? 'brand' : 'muted'"
+        leading-icon="none"
+        trailing-icon="none"
         :class="clsx(styles.link, l.tone !== 'brand' && styles.linkNeutral)"
         @click="l.onClick?.($event)"
-      />
+      >{{ l.label }}</Link>
     </div>
   </div>
 
@@ -150,7 +153,7 @@ const glowId = `ods-menu-banner-glow-${useId()}`;
     <div :class="styles.content">
       <p v-if="title" :class="styles.title">{{ title }}</p>
       <span v-if="showImage" :class="styles.figure" aria-hidden="true">
-        <span :class="styles.image"><img v-if="imageSrc" :class="styles.imageImg" :src="imageSrc" alt="" /></span>
+        <span :class="styles.image"><Image v-if="imageSrc" :class="styles.imageImg" :src="imageSrc" alt="" fill loading="eager" /></span>
       </span>
       <p v-if="description" :class="styles.description">{{ description }}</p>
     </div>
@@ -197,7 +200,7 @@ const glowId = `ods-menu-banner-glow-${useId()}`;
       </svg>
     </div>
     <div v-else :class="styles.media" aria-hidden="true">
-      <span :class="styles.image"><img v-if="imageSrc" :class="styles.imageImg" :src="imageSrc" alt="" /></span>
+      <span :class="styles.image"><Image v-if="imageSrc" :class="styles.imageImg" :src="imageSrc" alt="" fill loading="eager" /></span>
       <div v-if="overlay" :class="styles.overlay" />
     </div>
     <p v-if="title" :class="styles.title">{{ title }}</p>

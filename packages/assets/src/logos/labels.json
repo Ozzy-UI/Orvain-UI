@@ -463,6 +463,10 @@
     "figma": "11001:61772",
     "category": "Banking & Finance"
   },
+  "claude": {
+    "label": "Claude",
+    "category": "Technology"
+  },
   "clickup": {
     "label": "ClickUp",
     "figma": "11001:63119",
@@ -748,6 +752,10 @@
     "figma": "11001:61633",
     "category": "Google Products"
   },
+  "google-gemini": {
+    "label": "Google Gemini",
+    "category": "Technology"
+  },
   "google-maps": {
     "label": "Google Maps",
     "figma": "11001:61653",
@@ -807,6 +815,10 @@
     "label": "Huawei Store",
     "figma": "11001:63272",
     "category": "Other Logos"
+  },
+  "hubspot": {
+    "label": "HubSpot",
+    "category": "Technology"
   },
   "hulu": {
     "label": "Hulu",
@@ -1192,6 +1204,10 @@
     "figma": "11001:62587",
     "category": "Cryptocurrencies"
   },
+  "okta": {
+    "label": "Okta",
+    "category": "Technology"
+  },
   "okx": {
     "label": "OKX",
     "figma": "11001:62671",
@@ -1226,6 +1242,10 @@
     "label": "Opera",
     "figma": "11001:61917",
     "category": "Browsers"
+  },
+  "orvain": {
+    "label": "Orvain",
+    "category": "Other Logos"
   },
   "outlook": {
     "label": "Outlook",
@@ -1286,6 +1306,10 @@
     "label": "Product Hunt",
     "figma": "11001:63176",
     "category": "Technology"
+  },
+  "proton-calendar": {
+    "label": "Proton Calendar",
+    "category": "Collaboration & Meeting"
   },
   "python": {
     "label": "Python",
@@ -1429,6 +1453,10 @@
   "stripe": {
     "label": "Stripe",
     "figma": "11001:61813",
+    "category": "Banking & Finance"
+  },
+  "stripe-glass": {
+    "label": "Stripe (glass tile)",
     "category": "Banking & Finance"
   },
   "sublime-text": {
@@ -1586,6 +1614,10 @@
     "figma": "11001:62792",
     "category": "Digital Wallets"
   },
+  "vercel": {
+    "label": "Vercel",
+    "category": "Development"
+  },
   "viber": {
     "label": "Viber",
     "figma": "11001:63068",
@@ -1599,6 +1631,10 @@
   "visa": {
     "label": "Visa",
     "figma": "11001:61823",
+    "category": "Banking & Finance"
+  },
+  "visa-wordmark": {
+    "label": "Visa wordmark",
     "category": "Banking & Finance"
   },
   "visual-studio-code": {

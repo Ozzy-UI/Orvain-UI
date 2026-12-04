@@ -1,0 +1,76 @@
+/* BranchRail — the neutral lines that join an agent's steps, branches and
+   sub-agents (code only). Mark nodes with `data-rail-node="id"` (and a branch
+   with `data-rail-parent="id"`); the rail measures them and draws 1.5px lines
+   with 10px rounded elbows behind them. Colour only says something: the
+   accent while a link is working, amber when it waits on you, red dashed
+   when it failed, dashed and faint when it is only planned. */
+.root { position: relative; }
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.path {
+  fill: none;
+  stroke: var(--orvain-color-border-soft);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.path[data-state='muted'] { stroke-dasharray: 3 4; opacity: 0.7; }
+.path[data-state='active'] { stroke: var(--orvain-agent-accent-default); }
+.path[data-state='waiting'] { stroke: var(--orvain-agent-wait-default); }
+.path[data-state='error'] { stroke: var(--orvain-color-error-content-on-tint); stroke-dasharray: 3 4; }
+.path[data-state='done'] { stroke: var(--orvain-color-content-muted); }
+.path[data-state='reached'] { stroke: var(--orvain-canvas-wire-reached); }
+.path[data-state='skipped'] { stroke-dasharray: 2 5; opacity: 0.7; }
+.path[data-emphasis='hover'] { stroke: var(--orvain-canvas-wire-reached); }
+.path[data-emphasis='selected'] { stroke: var(--orvain-color-content-primary); stroke-width: 2; }
+.path[data-emphasis='dim'] { opacity: 0.25; }
+/* on a canvas: the wire colour comes from the canvas tokens */
+.root[data-surface='canvas'] .path[data-state='default'] { stroke: var(--orvain-canvas-wire-default); }
+.root[data-surface='canvas'] .path[data-state='error'] { stroke-dasharray: 4 4; opacity: 0.7; }
+/* the comet and the line inking in behind it */
+.ink { fill: none; stroke: var(--orvain-canvas-wire-reached); stroke-width: 1.5; stroke-linecap: round; }
+.comet { fill: var(--orvain-canvas-sky); }
+.comet[data-tone='done'] { fill: var(--orvain-color-success-content-on-tint); }
+.comet[data-tone='error'] { fill: var(--orvain-color-error-content-on-tint); }
+/* hover and click targets, only when the rail is interactive */
+.hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+/* a Tag on the line ("Over $500") */
+.label {
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-canvas-node-surface);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-canvas-node-edge);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-none);
+  color: var(--orvain-color-content-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.label[data-state='reached'] { color: var(--orvain-color-content-primary); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-disabled); }
+.label[data-state='skipped'] { opacity: 0.55; }
+/* anything the consumer anchors to a link (a + to insert, a payload) */
+.anchored { position: absolute; left: 0; top: 0; }
+.pulse { fill: var(--orvain-agent-accent-default); }
+.pulse[data-state='done'] { fill: var(--orvain-color-success-content-on-tint); }
+.pulse[data-state='error'] { fill: var(--orvain-color-error-content-on-tint); }
+.pulse[data-state='waiting'] { fill: var(--orvain-agent-wait-default); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse { display: none; }
+  .path { transition: none; }
+}

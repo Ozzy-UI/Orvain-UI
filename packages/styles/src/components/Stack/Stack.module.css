@@ -1,0 +1,38 @@
+/* Stack — children in a column with a gap from the spacing scale.
+   One shared item for the column flex rules blocks write by hand. Gaps on
+   the scale (4, 8, 12 …) use the spacing tokens; the half steps blocks also
+   use (1, 2, 6, 10, 14) are kept as drawn. */
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.inline { display: inline-flex; }
+
+.gap-0 { gap: 0; }
+.gap-1 { gap: calc(var(--orvain-global-spacing-px) * 1px); }  /* half step, kept as blocks draw it */
+.gap-2 { gap: calc(var(--orvain-global-spacing-0-5) * 1px); }  /* half step, kept as blocks draw it */
+.gap-4 { gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.gap-6 { gap: calc(var(--orvain-global-spacing-1-5) * 1px); }  /* half step, kept as blocks draw it */
+.gap-8 { gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.gap-10 { gap: calc(var(--orvain-global-spacing-2-5) * 1px); }  /* half step, kept as blocks draw it */
+.gap-12 { gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.gap-14 { gap: calc(var(--orvain-global-spacing-3-5) * 1px); }  /* half step, kept as blocks draw it */
+.gap-16 { gap: calc(var(--orvain-global-spacing-4) * 1px); }
+.gap-20 { gap: calc(var(--orvain-global-spacing-5) * 1px); }
+.gap-24 { gap: calc(var(--orvain-global-spacing-6) * 1px); }
+.gap-32 { gap: calc(var(--orvain-global-spacing-8) * 1px); }
+.gap-40 { gap: calc(var(--orvain-global-spacing-10) * 1px); }
+.gap-48 { gap: calc(var(--orvain-global-spacing-12) * 1px); }
+.gap-64 { gap: calc(var(--orvain-global-spacing-16) * 1px); }
+
+.align-start    { align-items: flex-start; }
+.align-center   { align-items: center; }
+.align-end      { align-items: flex-end; }
+.align-stretch  { align-items: stretch; }
+.align-baseline { align-items: baseline; }
+
+.justify-start   { justify-content: flex-start; }
+.justify-center  { justify-content: center; }
+.justify-end     { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }

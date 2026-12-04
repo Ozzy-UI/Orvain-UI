@@ -1,0 +1,19 @@
+{
+  "card": {
+    "accent": {
+      "surface": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Card variant=\"accent\" fill, the one tinted card of a page. A style recolours it with --card-accent." },
+      "border":  { "value": "{color.brand.border.subtle}", "type": "color", "description": "Card variant=\"accent\" edge. A style recolours it with --card-accent-border." }
+    },
+    "selected": {
+      "surface": { "value": "{color.surface.inverse}", "type": "color", "description": "Card selected fill, the chosen card of a list: the inverse surface in light; a raised dark fill in dark, so a large card does not glare." },
+      "content": { "value": "{color.content.inverted}", "type": "color", "description": "Card selected text on card.selected.surface." },
+      "border":  { "value": "transparent", "type": "color", "description": "Card selected edge: none in light; a strong ring in dark marks the choice on the dark fill." }
+    },
+    "footer": {
+      "tinted": {
+        "surface": { "value": "{color.surface.muted}", "type": "color", "description": "CardFooter tone=\"tinted\" strip fill" },
+        "border":  { "value": "{color.border.subtle}", "type": "color", "description": "CardFooter tone=\"tinted\" hairline above the strip" }
+      }
+    }
+  }
+}

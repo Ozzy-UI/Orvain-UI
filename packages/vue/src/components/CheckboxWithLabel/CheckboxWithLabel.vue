@@ -2,6 +2,10 @@
 import { computed, useId } from 'vue';
 import { clsx } from 'clsx';
 import Checkbox from '../Checkbox/Checkbox.vue';
+import FieldLabel from '../FieldLabel/FieldLabel.vue';
+import FieldHintText from '../FieldHintText/FieldHintText.vue';
+import Badge from '../Badge/Badge.vue';
+import LinkButton from '../LinkButton/LinkButton.vue';
 import type { CheckboxProps } from '../Checkbox/Checkbox.vue';
 import styles from '@orvain/styles/components/CheckboxWithLabel/CheckboxWithLabel.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
@@ -11,17 +15,27 @@ export interface CheckboxWithLabelProps {
   label?: string;
   /** Parenthetical sublabel — Figma "editSubLabel". */
   subLabel?: string;
-  /** Inline pill text rendered next to the sublabel (Figma "New"). */
+  /** Inline pill (a Badge, Figma "New") at the end of the title row. */
   badge?: string;
-  /** Description paragraph beneath the title — Figma "editDescription". */
+  /** Description beneath the title (FieldLabel's hint line) — Figma "editDescription". */
   description?: string;
-  /** Error message below the description. When set, the checkbox is marked
-   *  `invalid` (red border + aria-invalid) and the message is linked through
+  /** Error message below the description (a FieldHintText). When set, the checkbox is marked
+   *  `invalid` (error border + aria-invalid) and the message is linked through
    *  `aria-describedby`. Not in Figma — QA review (required consent boxes). */
   errorText?: string;
   /** Error state without a message — forwarded to the underlying Checkbox. */
   invalid?: boolean;
-  /** Link label rendered under the description (Figma "Link Label"). */
+  /** Alias of `invalid`, as on the text fields. */
+  error?: boolean;
+  /** Red asterisk after the title (FieldLabel); also sets `required` on the input. */
+  required?: boolean;
+  /** Muted "(Optional)" after the title (FieldLabel). Ignored when `required`. */
+  optional?: boolean;
+  /** Replaces the "(Optional)" word. */
+  optionalText?: string;
+  /** Read-only: focusable, announces `aria-readonly`, never toggles. */
+  readOnly?: boolean;
+  /** Link (a LinkButton) rendered under the description (Figma "Link Label"). */
   linkLabel?: string;
   /** When set, the link renders as an <a> with this href. */
   linkHref?: string;
@@ -35,6 +49,10 @@ export interface CheckboxWithLabelProps {
   indeterminate?: boolean;
   /** Figma "Brand?=Yes" — recolour Active states with brand blue. */
   brand?: boolean;
+  /** `round` draws a circle instead of the 4px-radius square. Default `square`. */
+  shape?: 'square' | 'round';
+  /** Green fill when checked, in place of the neutral (or `brand`) one. Not in Figma. */
+  success?: boolean;
   /** Figma "Shadow=Yes" — show the elevated inner tile on Resting. */
   shadow?: boolean;
   disabled?: boolean;
@@ -55,8 +73,14 @@ const props = withDefaults(defineProps<CheckboxWithLabelProps>(), {
   defaultChecked: false,
   indeterminate: false,
   brand: false,
+  shape: undefined,
+  success: false,
   shadow: false,
   invalid: false,
+  error: false,
+  required: false,
+  optional: false,
+  readOnly: false,
   disabled: false,
 });
 const { ariaLabel, restAttrs } = useAriaLabel();
@@ -106,10 +130,14 @@ const checkboxBindings = computed(() => {
     defaultChecked: props.defaultChecked,
     indeterminate: props.indeterminate,
     brand: props.brand,
+    success: props.success,
     shadow: props.shadow,
-    invalid: props.invalid || hasError.value,
+    invalid: props.invalid || props.error || hasError.value,
+    required: props.required,
+    readOnly: props.readOnly,
     disabled: props.disabled,
   };
+  if (props.shape !== undefined) bag.shape = props.shape;
   if (props.checked !== undefined) bag.checked = props.checked;
   if (props.name !== undefined) bag.name = props.name;
   if (props.value !== undefined) bag.value = props.value;
@@ -153,44 +181,47 @@ function onLinkClick(event: MouseEvent) {
       />
     </span>
     <div :class="styles.content">
-      <div :class="styles.text">
-        <!-- htmlFor ties the title row click → toggles checkbox via native
-             label semantics. Description sits outside so clicks on body
-             text don't double-toggle. -->
-        <label :for="inputId" :class="styles.title">
-          <span :class="styles.label"><slot name="label">{{ label }}</slot></span>
-          <span v-if="subLabel != null || $slots.subLabel" :class="styles.subLabel">
-            <slot name="subLabel">{{ subLabel }}</slot>
-          </span>
-          <span v-if="badge != null || $slots.badge" :class="styles.badge">
-            <slot name="badge">{{ badge }}</slot>
-          </span>
-        </label>
-        <p v-if="hasDescription" :id="descriptionId" :class="styles.description">
-          <slot name="description">{{ description }}</slot>
-        </p>
-        <p v-if="hasError" :id="errorId" :class="styles.errorText">
-          <slot name="errorText">{{ errorText }}</slot>
-        </p>
-      </div>
-      <template v-if="linkLabel != null || $slots.linkLabel">
-        <!-- A disabled link is not a link (APG): render the same box as plain text. -->
-        <span v-if="linkHref != null && disabled" :class="clsx(styles.link, styles.disabledLink)">
-          <slot name="linkLabel">{{ linkLabel }}</slot>
-        </span>
-        <a v-else-if="linkHref != null" :class="styles.link" :href="linkHref" @click="onLinkClick">
-          <slot name="linkLabel">{{ linkLabel }}</slot>
-        </a>
-        <button
-          v-else
-          type="button"
-          :class="clsx(styles.link, disabled && styles.disabledLink)"
-          :disabled="disabled || undefined"
-          @click="onLinkClick"
+      <!-- The title is a <label for> (clicking it toggles); the description is
+           FieldLabel's hint line, outside the <label>, so clicks on long body
+           text don't toggle. -->
+      <FieldLabel
+        :class="styles.header"
+        :html-for="inputId"
+        :required="required"
+        :optional="optional"
+        v-bind="optionalText != null ? { optionalText } : {}"
+        :hint-id="descriptionId"
+      >
+        <template #label
+          ><slot name="label">{{ label }}</slot
+          ><span v-if="subLabel != null || $slots.subLabel" :class="styles.subLabel"
+            ><slot name="subLabel">{{ subLabel }}</slot></span
+          ></template
         >
-          <slot name="linkLabel">{{ linkLabel }}</slot>
-        </button>
-      </template>
+        <template v-if="badge != null || $slots.badge" #action>
+          <Badge :intent="disabled ? 'disabled' : 'brand'" appearance="lighter" size="2xs" pill>
+            <slot name="badge">{{ badge }}</slot>
+          </Badge>
+        </template>
+        <template v-if="hasDescription" #hint><slot name="description">{{ description }}</slot></template>
+      </FieldLabel>
+      <FieldHintText v-if="hasError" :id="errorId" state="error">
+        <template #hint><slot name="errorText">{{ errorText }}</slot></template>
+      </FieldHintText>
+      <!-- A disabled link is not a link (APG): it renders as a disabled LinkButton (no href). -->
+      <LinkButton
+        v-if="linkLabel != null || $slots.linkLabel"
+        :class="styles.link"
+        intent="neutral"
+        default-underline
+        :left-icon="false"
+        :right-icon="false"
+        :disabled="disabled"
+        v-bind="linkHref != null && !disabled ? { href: linkHref } : {}"
+        @click="onLinkClick"
+      >
+        <slot name="linkLabel">{{ linkLabel }}</slot>
+      </LinkButton>
     </div>
   </div>
 </template>

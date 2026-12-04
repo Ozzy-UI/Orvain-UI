@@ -63,17 +63,17 @@
 }
 
 .button:hover:not(:disabled) {
-  --_bg: var(--orvain-field-edge-button-color-hover-bg, rgba(7, 7, 7, 0.06)); /* fieldEdgeButton.color.hoverBg */
+  --_bg: var(--orvain-field-edge-button-color-hover-bg, var(--orvain-color-overlay-soft)); /* fieldEdgeButton.color.hoverBg */
 }
 
 .button:active:not(:disabled) {
-  --_bg: var(--orvain-field-edge-button-color-pressed-bg, rgba(7, 7, 7, 0.08)); /* fieldEdgeButton.color.pressedBg */
+  --_bg: var(--orvain-field-edge-button-color-pressed-bg, var(--orvain-color-overlay-soft)); /* fieldEdgeButton.color.pressedBg */
 }
 
 /* Inset, so the field's clipping and rounded edge never cut it off. */
 .button:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  box-shadow: var(--orvain-shadow-focus-inside); /* neutral button ring */
 }
 
 .button:disabled {
@@ -83,10 +83,10 @@
 /* ── Segment ─────────────────────────────────────────────── */
 
 .segment {
-  --_pad-outer: var(--field-edge-pad, 12px);
+  --_pad-outer: var(--field-edge-pad, calc(var(--orvain-global-spacing-3) * 1px));
   --_pad-inner: var(--field-edge-gap, 0px);
   --_pad-block: var(--field-edge-pad-block, 0px);
-  --_radius: var(--field-edge-radius, 15px);
+  --_radius: var(--field-edge-radius, calc(var(--orvain-border-radius-xl) * 1px));
 
   align-self: stretch;
   min-width: calc(var(--_size) + var(--_pad-inner) + var(--_pad-outer));
@@ -99,11 +99,11 @@
 }
 
 .segment:hover:not(:disabled) {
-  --_bg: var(--orvain-field-edge-button-color-segment-hover-bg, rgba(7, 7, 7, 0.1)); /* fieldEdgeButton.color.segmentHoverBg */
+  --_bg: var(--orvain-field-edge-button-color-segment-hover-bg, var(--orvain-color-overlay-soft)); /* fieldEdgeButton.color.segmentHoverBg */
 }
 
 .segment:active:not(:disabled) {
-  --_bg: var(--orvain-field-edge-button-color-segment-pressed-bg, rgba(7, 7, 7, 0.14)); /* fieldEdgeButton.color.segmentPressedBg */
+  --_bg: var(--orvain-field-edge-button-color-segment-pressed-bg, var(--orvain-color-overlay-medium)); /* fieldEdgeButton.color.segmentPressedBg */
 }
 
 .segment.start {
@@ -121,7 +121,7 @@
   width: var(--_size);
   height: var(--_size);
   margin: calc((var(--field-edge-box, var(--_size)) - var(--_size)) / 2);
-  border-radius: var(--field-edge-chip-radius, 12px); /* Button/Radius/Radius-Box */
+  border-radius: var(--field-edge-chip-radius, calc(var(--orvain-border-radius-lg) * 1px)); /* Button/Radius/Radius-Box */
 }
 
 /* Outlined: the field's box is the frame. */
@@ -143,6 +143,6 @@
 }
 
 .inline:focus-visible > [data-edge-box] {
-  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* neutral button ring */
   outline-offset: -2px;
 }

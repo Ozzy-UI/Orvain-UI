@@ -1,0 +1,99 @@
+/* ============================================================
+   TableSortHeader — a clickable column header: a label + sort arrow.
+   The sort trigger is the library FlatButton (tertiary, pill, 28): its hover,
+   press and focus ring are the button's own. This sheet only sets the muted
+   ink, the sorted ink, the arrow that fades in on hover / focus and stays on
+   when sorted (turning for descending), and the hang that lines the label up
+   with the column. Labels are sentence case (no caps, no tracking).
+
+   Semantics: <th scope="col" aria-sort> inside <Table>; the button inside names
+   the column. Without `sort` the header is a plain label.
+   ============================================================ */
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  inline-size: var(--tsh-width, calc(var(--orvain-global-spacing-20) * 3.2px)); /* same column width as TableHeaderCell */
+  block-size: calc(var(--orvain-global-spacing-10) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular); /* <th> UA default is bold */
+  text-align: start;
+  color: var(--orvain-color-content-muted);
+}
+
+.root[data-align='end'] {
+  justify-content: flex-end;
+}
+
+/* The label: as authored, 12px semibold. `overline` is the bold step of the same size. */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  color: inherit;
+}
+.button[data-case='overline'] .label,
+.root[data-case='overline'] .label {
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+
+/* The FlatButton: muted ink at rest, primary ink on hover and while sorted. The three-part selector wins over the button's intent colour. */
+.button[data-dir][data-size] {
+  --btn-text: var(--orvain-color-content-muted);
+  min-width: 0;
+  max-inline-size: 100%;
+  margin-inline-start: calc(var(--btn-pill-padding) * -1); /* the pill button hangs out by its own padding so the label lines up with the column */
+}
+.button[data-dir][data-size]:hover,
+.button[data-dir][data-size].sorted {
+  --btn-text: var(--orvain-color-content-primary);
+}
+
+/* Numeric columns: the arrow leads and the button hangs out on the right edge. */
+.button[data-dir][data-size][data-align='end'] {
+  margin-inline-start: 0;
+  margin-inline-end: calc(var(--btn-pill-padding) * -1);
+}
+
+.arrow {
+  flex-shrink: 0;
+  display: inline-flex;
+  opacity: 0;
+  transition:
+    opacity var(--orvain-motion-duration-fast),
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.button:hover .arrow,
+.button:focus-visible .arrow {
+  opacity: 0.55;
+}
+
+/* Sorted: the arrow fully on; descending turns it. */
+.sorted .arrow {
+  opacity: 1;
+}
+.button[data-dir='descending'] .arrow {
+  transform: rotate(180deg);
+}
+
+/* bare: the label may run its full width inside a grid's header cell
+   (a narrow column such as a switch keeps its whole word; the arrow slot may run into the gap). */
+.button.bare[data-dir][data-size] {
+  flex-shrink: 0;
+  max-inline-size: none;
+}
+.bare .label {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
+}

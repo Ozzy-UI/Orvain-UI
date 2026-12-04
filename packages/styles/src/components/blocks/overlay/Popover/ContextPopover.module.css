@@ -2,9 +2,8 @@
    text + close (header), step count + Back / Next (footer).
    Footer types / Fancy: "Popover Footer [1.0]" (5275:7328).
    Icon tile + title: Onboarding Tour "Popover [1.0]" (8249:33423).
-   Figma strokes are inside and take no space; CSS borders do. Paddings are
-   Figma's value - 1px panel stroke, so text and buttons sit exactly where
-   Figma puts them (outer box 320 × 148). */
+   Paddings are Figma's values on the spacing scale; the panel's 1px stroke sits
+   outside them. */
 
 /* 320px card on top/bottom, 312px on left/right (Figma's side variants).
    Flipping only swaps to the opposite side, so the width never changes. */
@@ -20,22 +19,22 @@
 
 .content {
   display: flex;
-  gap: 20px;
+  gap: calc(var(--orvain-global-spacing-5) * 1px);
   align-items: flex-start;
-  padding: 19px 19px 20px;
+  padding: calc(var(--orvain-global-spacing-5) * 1px);
 }
-.withFooter .content { border-bottom: 1px solid var(--orvain-color-border-subtle); } /* Figma Neutrals/Border/Subtle divider */
+.withFooter .content { border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); } /* Figma Neutrals/Border/Subtle divider */
 
 /* Icon tile + title: a column (gap 16), close pinned 16px from the corner. */
 .rich .content {
   position: relative;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
 }
 .rich .close {
   position: absolute;
-  top: 15px;                                         /* Figma 16 - 1px panel stroke */
-  right: 15px;
+  top: calc(var(--orvain-global-spacing-4) * 1px);                                         /* Figma 16 */
+  inset-inline-end: calc(var(--orvain-global-spacing-4) * 1px);
 }
 
 /* Figma "Key Icons [1.0]" tile: rendered by IconTile (Stroke × Large). */
@@ -48,8 +47,8 @@
   width: 48px;
   height: 48px;
   overflow: hidden;
-  border: 1px solid var(--orvain-color-border-subtle);
-  border-radius: 9999px;
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-brand-surface-clear);
 }
 .keyImage > img {
@@ -62,7 +61,7 @@
 .textBlock {
   display: flex;
   flex-direction: column;
-  gap: 8px;                                          /* Figma xs */
+  gap: calc(var(--orvain-global-spacing-2) * 1px);                                          /* Figma xs */
   align-self: stretch;
   min-width: 0;
 }
@@ -70,14 +69,9 @@
    absolutely placed close button (Figma 16px inset + 28px box = 44px from the
    edge vs the 20px content padding, + 8px gap = 32px). The description starts
    below the button, so it keeps Figma's full 280px. */
-.besideClose > .title { padding-right: 32px; }
+.besideClose > .title { padding-inline-end: calc(var(--orvain-global-spacing-8) * 1px); }
 
-.title {
-  margin: 0;
-  color: var(--orvain-color-content-primary, #2a2a2a); /* Neutrals/Content/Primary */
-  font: 500 16px/1.3 var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif; /* TypeScale/H6 */
-  font-feature-settings: 'calt' 0, 'liga' 0;
-  overflow-wrap: anywhere;
+.title { margin: 0; overflow-wrap: anywhere;
 }
 
 .text {
@@ -85,69 +79,56 @@
   min-width: 0;
   margin: 0;
   color: var(--orvain-color-content-secondary);                                  /* Figma Neutrals/Content/Secondary */
-  font: 500 14px/1.4 var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/1.4 var(--orvain-typography-font-family-primary);
   letter-spacing: -0.21px;
   overflow-wrap: anywhere;
 }
 /* Under a title the description is Body/Small (Regular, -0.6%). */
 .textBody {
-  font-weight: 400;
+  font-weight: var(--orvain-typography-font-weight-regular);
   letter-spacing: -0.084px;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
-/* ── Footer — Popover Footer [1.0]. Heights are Figma's minus the 1px
-      divider the content draws above it. ── */
+/* ── Footer — Popover Footer [1.0]. ── */
 .footer {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 67px;                                      /* Figma 68 */
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  height: 68px;                                      /* Figma 68 */
   box-sizing: border-box;
-  padding: 16px 19px 15px;
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
 }
-.footerInformation { gap: 24px; }                    /* website: 24 (Figma xxl 48) */
-.footerBasicStretch { height: 71px; }                /* Figma 72 */
-.footerLinkOnly { height: 47px; padding: 0 31px; }   /* Figma 48, px 32 */
+.footerInformation { gap: calc(var(--orvain-global-spacing-6) * 1px); }                    /* website: 24 (Figma xxl 48) */
+.footerBasicStretch { height: 72px; }                /* Figma 72 */
+.footerLinkOnly { height: 48px; padding: 0 calc(var(--orvain-global-spacing-8) * 1px); }   /* Figma 48, px 32 */
 
 .count {
-  color: var(--orvain-color-content-primary, #2a2a2a);
-  font: 500 14px/1.4 var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif;
+  color: var(--orvain-color-content-primary);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/1.4 var(--orvain-typography-font-family-primary);
   letter-spacing: -0.21px;
   white-space: nowrap;
 }
 
-/* Stepper footer (website look): 6px Border/Soft dots 6px apart, the
-   current one a 20px brand pill; "2 of 4" (12px secondary) 10px after them,
+/* Stepper footer (website look): the base Dot Picker (read-only, pill: 6px
+   Border/Soft dots 6px apart, the current one a 20px brand pill); "2 of 4" (12px secondary) 10px after them,
    hidden below 480px like the site's phone preview. */
 .stepper {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-.dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--orvain-color-border-soft);
-  transition: width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
-}
-.dotActive {
-  width: 20px;
-  background: var(--orvain-color-brand-surface-base);
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
 }
 .stepText {
   color: var(--orvain-color-content-secondary);
-  font: 400 12px/1 var(--orvain-typography-font-family-primary, Satoshi), system-ui, sans-serif;
+  font: var(--orvain-typography-font-weight-regular) calc(var(--orvain-typography-font-size-xs) * 1px)/1 var(--orvain-typography-font-family-primary);
   white-space: nowrap;
 }
-@media (max-width: 479px) {
+/* was 479px, a breakpoint docs/responsive.md does not allow */
+@media (max-width: 767px) /* breakpoint.mobile.max */ {
+  .stepText { display: none; }
+}
+@container (max-width: 767px) /* breakpoint.mobile.max */ {
   .stepText { display: none; }
 }
 /* Checkbox Label [1.0] hugs its text here (its own frame is 300px). */
@@ -159,7 +140,7 @@
      buttons spilling left over it. */
   flex: 1 0 auto;
   display: flex;
-  gap: 12px;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
   justify-content: flex-end;
 }
 
@@ -170,23 +151,36 @@
 .footerInformation .btn,
 .footerBasicStretch .btn { flex: 1 1 auto; }
 
-/* Footer link — Figma "Link Based Buttons" at the footer's 13px scale;
+/* Link Only footer's Next and the image tour step's action: a brand tertiary
+   Flat Button with the 40px ghost box these footers have always drawn
+   (10px sides, 12px corners). */
+.btn.tertiaryLink[data-size] {
+  --btn-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --btn-radius: calc(var(--orvain-border-radius-lg) * 1px);
+}
+
+/* Footer link — Figma "Link Based Buttons" at the 14px text size;
    underlined on Link Button. */
 .footer .link {
   --lb-icon-size: 16px;
   flex: none;
-  font-size: 13px;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
 }
 
-/* Website phone look: the rich (onboarding) panel tightens to a 15px
-   inset with 15 / 13px type and 15px buttons below 480px. */
-@media (max-width: 479px) {
-  .rich .content { padding: 14px 14px 15px; }
-  .rich .close { top: 14px; right: 14px; }
-  .rich .footer { padding-inline: 14px; }
-  .rich .title { font-size: 15px; }
-  .rich .text { font-size: 13px; }
+/* Website phone look: the rich (onboarding) panel tightens to a 14px
+   inset with 14px type on a phone. */
+/* was 479px, a breakpoint docs/responsive.md does not allow */
+@media (max-width: 767px) /* breakpoint.mobile.max */ {
+  .rich .content { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .rich .close { top: calc(var(--orvain-global-spacing-3-5) * 1px); right: calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .rich .footer { padding-inline: calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .rich .title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+  .rich .text { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .dot { transition: none; }
+@container (max-width: 767px) /* breakpoint.mobile.max */ {
+  .rich .content { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .rich .close { top: calc(var(--orvain-global-spacing-3-5) * 1px); right: calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .rich .footer { padding-inline: calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .rich .title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+  .rich .text { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
 }

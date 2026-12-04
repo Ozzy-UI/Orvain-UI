@@ -1,5 +1,9 @@
 # @orvain/assets
 
+[Orvain UI](https://orvain.dev) is the React and Vue design system your AI coding tools can read, with a matching Figma library and a hosted MCP server.
+
+[Website](https://orvain.dev) · [Docs](https://orvain.dev/docs) · [Components](https://orvain.dev/docs/components) · [MCP server](https://orvain.dev/docs/mcp) · [GitHub](https://github.com/Ozzy-UI/Orvain-UI)
+
 The multi-colour artwork of the Orvain Design System, kept apart from the
 one-colour icons in [`@orvain/icons`](../icons):
 
@@ -9,7 +13,7 @@ one-colour icons in [`@orvain/icons`](../icons):
 | Country flags | 250 | every ISO 3166-1 alpha-2 code (`us`, `br`, …) plus `eu` | 13 from Figma "Rounded Flags", the rest from [circle-flags](https://github.com/HatScripts/circle-flags) (MIT) |
 | Emoji | 9 | `red-heart`, `grinning`, … | vector redraws (Figma has emoji only as raster images) |
 | File-type badges | 1 | `fig` | |
-| Illustrations | 135 | `search-filled-floor`, `locked-brand-grid`, … | Figma "Illustration/…" sets (20 × Style Filled/Outlined/Brand × Background Floor/Grid), plus 5 earlier sets with variants A, B, C (`success-a`, …) |
+| Illustrations | 150 | `search-filled-floor`, `locked-brand-grid`, … | Isometric sets (25 × Style Filled/Outlined/Brand × Background Floor/Grid): 20 from Figma "Illustration/…", plus processing, session expired, something went wrong, success and under maintenance drawn in code to match |
 
 > Commercial software. See [LICENSE](./LICENSE); third-party notices in [NOTICE](./NOTICE).
 
@@ -32,9 +36,9 @@ import { logoGoogle } from '@orvain/assets';
 
 | Export | What it is |
 |---|---|
-| `logoGoogle`, `flagUs`, `emojiRedHeart`, `fileTypeFig`, `illustrationSearchFilledFloor`, … | one `AssetDefinition` per asset (`{ name, label, viewBox, width, height, body }`). Only the ones you import are bundled. |
-| `logoNames`, `flagNames`, `emojiNames`, `fileTypeNames`, `illustrationNames` | every name of a kind |
-| `LogoName`, `FlagCode`, `EmojiName`, `FileTypeName`, `IllustrationName` | string-literal unions of those names |
+| `logoGoogle`, `flagUs`, `emojiRedHeart`, `illustrationSearchFilledFloor`, … | one `AssetDefinition` per asset (`{ name, label, viewBox, width, height, body }`). Only the ones you import are bundled. |
+| `logoNames`, `flagNames`, `emojiNames`, `illustrationNames` | every name of a kind |
+| `LogoName`, `FlagCode`, `EmojiName`, `IllustrationName` | string-literal unions of those names |
 | `logoLabels`, `flagLabels`, … | human names (`Google Maps`, `United States`) |
 | `logoLoaders`, `flagLoaders`, … | `() => import(…)` per asset: rendering by name downloads just that file |
 | `logoCategories` | the Figma Brand page grouping (Banking & Finance, Browsers, …) |

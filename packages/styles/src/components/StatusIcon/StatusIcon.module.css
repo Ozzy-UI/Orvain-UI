@@ -1,0 +1,135 @@
+/* StatusIcon — the small mark that says where a task is (code only).
+   icon (16px): a ring, a spinner, or a disc with a glyph. A finished check
+                draws itself once.
+   badge (15px): the same disc on a tile's corner, with a ring in the
+                surface colour so it cuts out of the tile.
+   outline: a ring around a tile (concentric with it) that fills clockwise
+            from 12 o'clock with `progress`, plus the corner badge once the
+            task is done, failed or skipped, and the warm dot when it needs you.
+   Colours: running = the warm accent, waiting = amber, failed and critical =
+   red, done = ink, the rest neutral. */
+
+.root {
+  --si-size: 16px;
+  --si-ring: var(--orvain-color-surface-default);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--si-size);
+  height: var(--si-size);
+  line-height: 0;
+  color: var(--orvain-color-content-muted);
+}
+.svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* the disc and its glyph */
+.disc { fill: currentColor; }
+.glyph {
+  fill: none;
+  stroke: var(--orvain-color-surface-default);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glyphFill { fill: var(--orvain-color-surface-default); }
+.ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+/* running: the library Spinner (arc + track), sized by the icon box */
+.root .spinner { --spinner-size: 100%; --spinner-track: var(--orvain-color-border-soft); }
+.dashed { stroke-dasharray: 2 2.4; }
+.check { stroke-dasharray: 10; stroke-dashoffset: 0; animation: si-draw var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both; }
+
+.root[data-status='pending'] { color: var(--orvain-color-content-disabled); }
+.root[data-status='running'] { color: var(--orvain-agent-accent-default); }
+.root[data-status='waiting'],
+.root[data-status='warning'] { color: var(--orvain-agent-wait-default); }
+/* --si-done: hook for a block that marks done in its own colour (a green receipt, an agent's tint). */
+.root[data-status='done'] { color: var(--si-done, var(--orvain-color-content-primary)); }
+.root[data-status='failed'],
+.root[data-status='critical'] { color: var(--orvain-color-error-content-on-tint); }
+.root[data-status='paused'],
+.root[data-status='skipped'],
+.root[data-status='note'] { color: var(--orvain-color-content-muted); }
+
+/* badge: the disc on a tile's corner, cut out by a ring */
+.badge {
+  --si-size: 15px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                          /* radius-full */
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--si-ring);
+  background: var(--si-ring);
+}
+
+/* outline: wraps a tile */
+.outline {
+  --si-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  width: auto;
+  height: auto;
+  isolation: isolate;
+}
+.outlineSvg {
+  position: absolute;
+  inset: calc(var(--si-gap) * -1);
+  width: calc(100% + var(--si-gap) * 2);
+  height: calc(100% + var(--si-gap) * 2);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.outlineSvg path { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.outlineTrack { stroke: var(--orvain-color-border-soft); }
+.outlineFill {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  transition: stroke-dashoffset var(--orvain-motion-duration-slow) linear, stroke var(--orvain-motion-duration-slow);
+}
+.outline:is([data-status='running'], [data-status='waiting'], [data-status='paused']) .outlineSvg,
+.outline[data-progress] .outlineSvg { opacity: 1; }
+.outline[data-status='paused'] .outlineFill { stroke: var(--orvain-color-content-muted); }
+
+/* the corner mark on an outline */
+.corner {
+  position: absolute;
+  inset-inline-end: -5px;
+  bottom: -5px;
+  z-index: var(--orvain-z-index-raised);
+  transform: scale(0);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
+}
+.outline:is([data-status='done'], [data-status='failed'], [data-status='skipped'], [data-status='critical'], [data-status='warning'], [data-status='note']) .corner {
+  transform: scale(1);
+}
+.dot {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  z-index: var(--orvain-z-index-raised);
+  width: 10px;
+  height: 10px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                          /* radius-full */
+  background: var(--orvain-agent-wait-default);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--si-ring);
+  transform: scale(0);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
+}
+.outline[data-status='waiting'] .dot { transform: scale(1); }
+
+.srOnly {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+@keyframes si-draw { from { stroke-dashoffset: 10; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .check { animation: none; }
+  .outlineFill, .corner, .dot, .outlineSvg { transition: none; }
+}
+
+/* a ring glyph ("note") draws its mark in the status colour */
+.svg[data-base='ring'] .glyph { stroke: currentColor; stroke-width: 1.5; }
+.svg[data-base='ring'] .glyphFill { fill: currentColor; }

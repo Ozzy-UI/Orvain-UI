@@ -1,16 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
-import { clsx } from 'clsx';
-import { IconBase } from '../Icon/IconBase';
-import { Asset } from '../Asset';
-import { iconRatingHeart, iconRatingStar } from '@orvain/icons';
-import { emojiAngry, emojiFrowning, emojiGrinningSmilingEyes, emojiNeutral, emojiSmiling } from '@orvain/assets';
-import { ratingHeartFilled, ratingStarFilled } from '../../internal/ratingArtwork';
-
-/* Emoji faces by score, angry (1) → grinning (5): the website's rating faces
-   (design-approved website-blocks change; Figma repeats the grinning face). */
-const FACES = [emojiAngry, emojiFrowning, emojiNeutral, emojiSmiling, emojiGrinningSmilingEyes];
-const faceFor = (value: number) => FACES[Math.min(Math.max(Math.round(value), 1), FACES.length) - 1]!;
-import styles from '@orvain/styles/components/RatingBarOption/RatingBarOption.module.css';
+import { RatingCell } from '../RatingCell';
 
 /** Figma "Rating Bar Items [1.0]" (5288:271) Type axis. */
 export type RatingBarOptionType = 'emoji' | 'number' | 'star' | 'heart';
@@ -36,57 +25,32 @@ export interface RatingBarOptionProps
   readOnly?: boolean;
 }
 
-const typeClass: Record<RatingBarOptionType, string> = {
-  emoji: styles.typeEmoji!,
-  number: styles.typeNumber!,
-  star: styles.typeStar!,
-  heart: styles.typeHeart!,
-};
-
 /**
+ * @deprecated Use RatingBar: this cell is its internal part (the grid look), kept
+ * exported so existing imports still work.
+ *
  * RatingBarOption — Figma "Rating Bar Items [1.0]" (5288:271), one cell of
- * RatingBar ("Rating Bar [1.0]"). A plain `<button>`: give it an
+ * RatingBar ("Rating Bar [1.0]"). It is RatingCell in its bar shape (outline
+ * glyph, no toggle state of its own): a plain `<button>`, so give it an
  * accessible name (`aria-label`) and, inside a group, the role and checked
  * state of its pattern (RatingBar uses `role="radio"` + `aria-checked`).
  */
 export const RatingBarOption = forwardRef<HTMLButtonElement, RatingBarOptionProps>(
-  ({ type = 'emoji', state = 'default', value = 1, emoji, readOnly = false, className, ...rest }, ref) => {
-    const glyph = type === 'heart' ? iconRatingHeart : iconRatingStar;
-    const filled = type === 'heart' ? ratingHeartFilled : ratingStarFilled;
-    return (
-      <button
-        ref={ref}
-        type="button"
-        className={clsx(
-          styles.root,
-          typeClass[type],
-          state === 'hover' && styles.stateHover,
-          state === 'selected' && styles.stateSelected,
-          readOnly && styles.readOnly,
-          className,
-        )}
-        {...rest}
-      >
-        {type === 'emoji' &&
-          (emoji ? (
-            <img className={styles.emoji} src={emoji} alt="" />
-          ) : (
-            <Asset className={styles.emoji} asset={faceFor(value)} size={20} />
-          ))}
-        {type === 'number' && (
-          <span className={styles.label} aria-hidden="true">
-            {value}
-          </span>
-        )}
-        {(type === 'star' || type === 'heart') && (
-          <>
-            <IconBase className={styles.glyphOutline} icon={glyph} size={20} />
-            <IconBase className={styles.glyphSolid} icon={filled} size={20} />
-          </>
-        )}
-      </button>
-    );
-  },
+  ({ type = 'emoji', state = 'default', value = 1, emoji, readOnly = false, ...rest }, ref) => (
+    <RatingCell
+      ref={ref}
+      shape="bar"
+      glyph="outline"
+      toggle={false}
+      type={type}
+      active={state === 'selected'}
+      state={state === 'hover' ? 'hover' : 'default'}
+      value={value}
+      emoji={emoji}
+      readOnly={readOnly}
+      {...rest}
+    />
+  ),
 );
 
 RatingBarOption.displayName = 'RatingBarOption';

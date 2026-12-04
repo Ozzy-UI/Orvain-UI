@@ -1,0 +1,38 @@
+.root {
+  display: inline-block;
+  flex-shrink: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Isometric set (Figma "Illustration/…", Style × Background) ──────
+   The artwork carries no colours: every shape names its role in a class
+   (odsa-<fill|stroke|stop>-<role>) and each role reads a color.illustration.*
+   token, which aliases a system token (surface / border / content / brand), so
+   light and dark both follow the system palette. Each role can be overridden
+   per instance with --orvain-illustration-<role>.
+     paper       surface.light       face-soft   surface.default   brand        brand.content.default
+     line        content.subtle      floor       surface.default   brand-line   brand.content.subtle
+     line-soft   border.default      shade       surface.soft      brand-shade  brand.surface.soft
+     detail      content.primary     grid        surface.subtle    brand-tint   brand.surface.tintOpaque
+     face        surface.subtle */
+.root :global(.odsa-fill-paper) { fill: var(--orvain-illustration-paper, var(--orvain-color-illustration-paper)); }
+.root :global(.odsa-stroke-paper) { stroke: var(--orvain-illustration-paper, var(--orvain-color-illustration-paper)); }
+.root :global(.odsa-stroke-line) { stroke: var(--orvain-illustration-line, var(--orvain-color-illustration-line)); }
+.root :global(.odsa-fill-line-soft) { fill: var(--orvain-illustration-line-soft, var(--orvain-color-illustration-line-soft)); }
+.root :global(.odsa-stroke-line-soft) { stroke: var(--orvain-illustration-line-soft, var(--orvain-color-illustration-line-soft)); }
+.root :global(.odsa-stroke-detail) { stroke: var(--orvain-illustration-detail, var(--orvain-color-illustration-detail)); }
+.root :global(.odsa-fill-grid) { fill: var(--orvain-illustration-grid, var(--orvain-color-illustration-grid)); }
+.root :global(.odsa-stroke-grid) { stroke: var(--orvain-illustration-grid, var(--orvain-color-illustration-grid)); }
+.root :global(.odsa-fill-face) { fill: var(--orvain-illustration-face, var(--orvain-color-illustration-face)); }
+.root :global(.odsa-stroke-face) { stroke: var(--orvain-illustration-face, var(--orvain-color-illustration-face)); }
+.root :global(.odsa-fill-face-soft) { fill: var(--orvain-illustration-face-soft, var(--orvain-color-illustration-face-soft)); }
+.root :global(.odsa-fill-floor) { fill: var(--orvain-illustration-floor, var(--orvain-color-illustration-floor)); }
+.root :global(.odsa-fill-shade) { fill: var(--orvain-illustration-shade, var(--orvain-color-illustration-shade)); }
+.root :global(.odsa-stop-shade) { stop-color: var(--orvain-illustration-shade, var(--orvain-color-illustration-shade)); }
+.root :global(.odsa-stroke-brand) { stroke: var(--orvain-illustration-brand, var(--orvain-color-illustration-brand)); }
+.root :global(.odsa-stroke-brand-line) { stroke: var(--orvain-illustration-brand-line, var(--orvain-color-illustration-brand-line)); }
+.root :global(.odsa-fill-brand-shade) { fill: var(--orvain-illustration-brand-shade, var(--orvain-color-illustration-brand-shade)); }
+.root :global(.odsa-stop-brand-shade) { stop-color: var(--orvain-illustration-brand-shade, var(--orvain-color-illustration-brand-shade)); }
+.root :global(.odsa-fill-brand-tint) { fill: var(--orvain-illustration-brand-tint, var(--orvain-color-illustration-brand-tint)); }
+.root :global(.odsa-stroke-brand-tint) { stroke: var(--orvain-illustration-brand-tint, var(--orvain-color-illustration-brand-tint)); }

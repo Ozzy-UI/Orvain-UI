@@ -7,10 +7,10 @@
    ============================================================ */
 
 .root {
-  --kbd-height: 32px;       /* Button/Scale-Primary+Secondary/Fixed Height */
-  --kbd-h-padding: 12px;    /* Button/Scale-Primary+Secondary/H-Padding (Pill) */
-  --kbd-gap: 4px;           /* Button/Scale-Primary+Secondary/Content Spacing */
-  --kbd-radius: 8px;        /* Button/Radius/Radius-Box */
+  --kbd-height: calc(var(--orvain-global-spacing-8) * 1px);    /* Button/Scale-Primary+Secondary/Fixed Height (32) */
+  --kbd-h-padding: calc(var(--orvain-global-spacing-3) * 1px); /* Button/Scale-Primary+Secondary/H-Padding (Pill) */
+  --kbd-gap: calc(var(--orvain-global-spacing-1) * 1px);       /* Button/Scale-Primary+Secondary/Content Spacing */
+  --kbd-radius: calc(var(--orvain-border-radius-md) * 1px);    /* Button/Radius/Radius-Box */
   --kbd-bg: var(--orvain-color-surface-light);        /* Neutrals/Surface/Clear */
   --kbd-border: var(--orvain-color-border-default);    /* Neutrals/Border/Default */
   --kbd-ink: var(--orvain-color-content-secondary);       /* Neutrals/Content/Secondary */
@@ -20,30 +20,23 @@
      edge and blend into a single soft edge — otherwise the light ring sits on
      top of the drops and reads as a doubled bottom border. Matches the rest of
      the DS skeuo stacks (e.g. AccordionV2). Same Figma values, just ordered. */
-  --kbd-shadow:
-    0 16px 8px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),            /* #07070705 */
-    0 12px 6px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),            /* #0707070A */
-    0 4px 4px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),             /* #0707070F */
-    0 1.5px 3px 0 color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent),           /* #07070714 */
-    0 0 0 0.8px var(--orvain-color-border-subtle),                          /* Neutrals/Border/Subtle spread ring */
-    inset 0 1px 2px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 12%, transparent); /* #FFFFFF1F top highlight */
-
-  box-sizing: border-box;
+  --kbd-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-raised);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--kbd-gap);
   height: var(--kbd-height);
   padding-inline: var(--kbd-h-padding);
-  border: 1px solid var(--kbd-border);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--kbd-border);
   border-radius: var(--kbd-radius);
   background: var(--kbd-bg);
   color: var(--kbd-ink);
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
-  font-size: 14px;          /* TypeScale/Label-md-Medium/Size */
-  font-weight: 500;         /* TypeScale/Label-md-Medium/Weight (Medium) */
-  line-height: 1.4;         /* Label/Medium Medium lineHeight */
-  letter-spacing: -0.21px;  /* -1.5% of 14px */
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);    /* TypeScale/Label-md-Medium/Size (14) */
+  font-weight: var(--orvain-typography-font-weight-medium);        /* TypeScale/Label-md-Medium/Weight */
+  line-height: var(--orvain-typography-line-height-ratio140);      /* Label/Medium Medium lineHeight */
+  letter-spacing: calc(var(--orvain-type-scale-desktop-caption-md-letter-spacing) * 0.01em); /* -1.5% (the 14px caption tracking) */
+  max-width: 100%; /* never wider than its container; siblings don't squeeze it */
   white-space: nowrap;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
@@ -53,8 +46,11 @@
 }
 
 .label {
-  display: inline-flex;
-  align-items: center;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Shadow=Yes — the skeuomorphic depth stack. Figma has no stroke on this
@@ -79,15 +75,7 @@
    hidden idiom. Replaces aria-label on <kbd>, whose generic role may not be
    named (ARIA 1.2); screen readers read this as a plain text node. */
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
 /* Interactive cap (`interactive`): the <kbd> sits inside a <button>. Press
@@ -95,7 +83,7 @@
 .button {
   all: unset;
   display: inline-flex;
-  border-radius: 8px;       /* Button/Radius/Radius-Box (matches the cap) */
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);       /* Button/Radius/Radius-Box (matches the cap) */
   cursor: pointer;
   transition: transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
@@ -117,8 +105,8 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--orvain-button-skeuomorphic-focus-ring-neutral, #070707); /* neutral button ring */
-  outline-offset: 1px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* neutral button ring */
+  outline-offset: calc(var(--orvain-border-width-sm) * 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,4 +118,74 @@
   .button:active {
     transform: none;
   }
+}
+
+/* ══ Small caps (code only): size xs (20px) and 2xs (18px) ═══════════════
+   The keycaps of menu rows and keyboard-hint footers: a tag-radius cap with
+   a hairline, 600 weight at 11px (10.5px at 2xs), tabular figures and a
+   little tracking, at least as wide as it is tall. The label never clips
+   (a ⌘ or an arrow draws past an 11px line box). First used by the account
+   blocks. */
+.sizeXs,
+.size2xs {
+  --kbd-height: calc(var(--orvain-global-spacing-5) * 1px);
+  --kbd-h-padding: calc(var(--orvain-global-spacing-1) * 1px); /* no token: between global.spacing.1 (4) and .2 (8) */
+  --kbd-radius: calc(var(--orvain-border-radius-tag) * 1px);
+
+  min-width: var(--kbd-height);
+  border-width: calc(var(--orvain-border-width-sm) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--orvain-typography-font-family-primary); /* no token: 11px (typography.font.size.xs is 12), line-height 1 */
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px; /* no token */
+  font-feature-settings: normal;
+}
+
+.size2xs {
+  --kbd-height: 18px; /* no token: between global.spacing.4 (16) and .5 (20) */
+  --kbd-h-padding: calc(var(--orvain-global-spacing-1) * 1px);
+
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+
+.sizeXs > .label,
+.size2xs > .label {
+  overflow: visible;
+}
+
+/* ══ Quiet (code only) ═══════════════════════════════════════════════════
+   A cap that steps back: no hairline, a faint grey wash and the muted ink.
+   The keycaps of dropdown rows and keyboard-hint footers, usually with the
+   small sizes. First used by the dropdown blocks. */
+.quiet {
+  --kbd-bg: var(--orvain-color-overlay-light);
+  --kbd-border: transparent;
+  --kbd-ink: var(--orvain-color-content-muted-on-fill);
+}
+
+/* ══ Ink surface (`surface="ink"`) ═══════════════════════════════════════
+   A cap for a dark surface: a primary or ink FlatButton, a dark tooltip, an
+   ink panel. The cap takes the surface's own on-dark content colour (its
+   text), with a light wash of it as the face and a stronger one as the
+   hairline, so it reads on any dark fill and still follows a fill that turns
+   light in dark mode (the neutral and ink primary buttons). The wash and
+   hairline amounts are color.overlay.onColor.hover (16%) and
+   color.overlay.white (24%). */
+.surfaceInk {
+  --kbd-ink: currentColor;
+  --kbd-bg: color-mix(in srgb, currentColor 16%, transparent);
+  --kbd-border: color-mix(in srgb, currentColor 24%, transparent);
+  --kbd-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--kbd-border);
+}
+
+/* Quiet on ink: the wash alone, no hairline. */
+.quiet.surfaceInk {
+  --kbd-border: transparent;
+}
+
+.button:hover > .surfaceInk {
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
+}
+
+.button:active > .surfaceInk {
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
 }

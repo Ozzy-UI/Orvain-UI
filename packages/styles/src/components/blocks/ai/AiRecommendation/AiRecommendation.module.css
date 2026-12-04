@@ -1,0 +1,68 @@
+/* AiRecommendation (code only) — a smart recommendation on an AiSuggestion
+   card: the evidence well (the estimate in large light numerals, bars with
+   the deciding ones lit in ink, a caption that reads a bar out), the basis
+   (source tile, tiny month bars), Other ways as one quiet list with schedule
+   strips, Not now answers, and the outcome ticks under the receipt. */
+
+.root {
+  --rc-ease: var(--orvain-motion-easing-standard);
+  --rc-hair: var(--orvain-color-border-muted);
+  --rc-ink: var(--orvain-color-content-primary);
+  --rc-ink-2: var(--orvain-color-content-secondary);
+  --rc-muted: var(--orvain-color-content-muted);
+  --rc-faint: var(--orvain-color-content-disabled);
+  --rc-bar: var(--orvain-color-border-soft);
+}
+
+/* the evidence well */
+.evidence { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: calc(var(--orvain-global-spacing-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3-5) * 1px); padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--orvain-color-surface-softer); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--rc-hair); }
+.figure { min-inline-size: 112px; padding-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.number { display: block; font-size: calc(var(--orvain-typography-font-size-3xl) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-none); letter-spacing: -1.1px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.number i { margin-inline-end: calc(var(--orvain-global-spacing-px) * 1px); font-style: normal; font-weight: var(--orvain-typography-font-weight-regular); color: var(--rc-muted); }
+.numberCaption { overflow-wrap: anywhere; display: block; max-inline-size: 120px; margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); color: var(--rc-muted); }
+.chart { position: relative; min-width: 0; }
+.bars { cursor: crosshair; }
+.axis { position: relative; display: block; block-size: 16px; margin-top: calc(var(--orvain-global-spacing-1) * 1px); font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--rc-muted); }
+.axis > span { position: absolute; top: 0; white-space: nowrap; }
+.caption { grid-column: 1 / -1; min-block-size: 18px; margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0; padding-top: calc(var(--orvain-global-spacing-2) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--rc-hair); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--rc-muted); }
+.caption b { font-weight: var(--orvain-typography-font-weight-medium); color: var(--rc-ink); }
+
+/* the basis line */
+.basisTile { flex-shrink: 0; }
+.dot { --divider-color: var(--rc-faint); }
+.months { display: inline-flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); block-size: 12px; }
+.months i { inline-size: 3px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--rc-ink-2); }
+
+/* Other ways: one quiet list */
+.waysBtn .chev { transition: transform var(--orvain-motion-duration-slow) var(--rc-ease); }
+.waysBtn[aria-expanded='true'] { background: var(--orvain-color-surface-softer); }
+.waysBtn[aria-expanded='true'] .chev { transform: rotate(180deg); }
+.ways { display: grid; gap: calc(var(--orvain-global-spacing-0-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--rc-hair); background: var(--orvain-color-surface-default); animation: rc-enter var(--orvain-motion-duration-slow) var(--rc-ease) both; }
+.suggested { margin-inline-start: calc(var(--orvain-global-spacing-1-5) * 1px); vertical-align: middle; }
+.wayValue { display: flex; flex-direction: column; align-items: flex-end; min-inline-size: 64px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wayValue b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); }
+.wayValue span { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); color: var(--rc-muted); }
+.strip { inline-size: 100%; display: flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); block-size: 10px; max-inline-size: 280px; margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
+.strip i { flex: 1; block-size: 4px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--rc-bar); transition: background-color var(--orvain-motion-duration-slow) var(--rc-ease), block-size var(--orvain-motion-duration-slow) var(--rc-ease); }
+.strip i[data-lit] { block-size: 10px; background: var(--rc-muted); }
+.way:has(input:checked) .strip i[data-lit] { background: var(--rc-ink); }
+
+/* Not now: the AiFeedback well */
+.notNow { margin-top: calc(var(--orvain-global-spacing-2-5) * 1px); }
+
+/* the outcome: one tick per item, the ones that went through green */
+.ticks { display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); max-inline-size: 260px; margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
+.ticks i { flex: 1; block-size: 6px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--rc-bar); transition: background-color var(--orvain-motion-duration-slow) var(--rc-ease); }
+.ticks i[data-ok] { background: var(--orvain-color-success-content-on-tint); }
+
+@keyframes rc-enter { from { opacity: 0; transform: translateY(3px); } }
+
+@container (max-width: 440px) {
+  .evidence { grid-template-columns: minmax(0, 1fr); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+  .figure { display: flex; align-items: baseline; gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+  .number { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); }
+  .numberCaption { max-inline-size: none; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ways, .strip i, .ticks i, .waysBtn .chev { animation: none; transition: none; }
+}

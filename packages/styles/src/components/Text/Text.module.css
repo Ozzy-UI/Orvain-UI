@@ -1,0 +1,196 @@
+/* Text — body copy, captions, overlines and the small fixed UI sizes blocks
+   use for rows, meta and labels.
+
+   Size model. Every size class only sets three private steps (--_text-m /
+   --_text-t / --_text-d: Mobile / Tablet / Desktop). `.root` picks one:
+   - by the window (as the Figma Responsive Tokens do), and then
+   - by the nearest container when that container is narrower (a block
+     preview narrowed to a phone width, a side panel), so text follows the
+     space it is in, not only the window. With no container the window wins.
+   Fixed sizes set the same value three times, so they never change. */
+.root {
+  margin: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+  /* Figma Responsive Tokens TypeScale/Body-md size: 16 / 18 / 20 at Mobile / Tablet / Desktop. */
+  --_text-m: var(--orvain-type-scale-mobile-body-md-font-size);
+  --_text-t: var(--orvain-type-scale-tablet-body-md-font-size);
+  --_text-d: var(--orvain-type-scale-desktop-body-md-font-size);
+  font-size: var(--_text-m);
+}
+
+@media (min-width: 768px) { /* breakpoint.tablet.min */
+  .root { font-size: var(--_text-t); }
+}
+@media (min-width: 1024px) { /* breakpoint.desktop.min */
+  .root { font-size: var(--_text-d); }
+}
+@container (max-width: 1023px) { /* breakpoint.tablet.max */
+  .root { font-size: var(--_text-t); }
+}
+@container (max-width: 767px) { /* breakpoint.mobile.max */
+  .root { font-size: var(--_text-m); }
+}
+
+.pretty { text-wrap: pretty; }
+
+/* Lead is one step above Body on the responsive scale (Body-l: 18 / 22 / 24);
+   Caption a fixed 13px step under it. Line height stays with `leading`. */
+.variant-lead {
+  --_text-m: var(--orvain-type-scale-mobile-body-l-font-size);
+  --_text-t: var(--orvain-type-scale-tablet-body-l-font-size);
+  --_text-d: var(--orvain-type-scale-desktop-body-l-font-size);
+}
+.variant-caption {
+  --_text-m: var(--orvain-text-caption-font-size);
+  --_text-t: var(--orvain-text-caption-font-size);
+  --_text-d: var(--orvain-text-caption-font-size);
+}
+
+.variant-overline {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Overline at UI size: the small uppercase label above a group, a card or a
+   list (blocks' majority: 12px, bold, 0.7px tracking, 14px line). */
+.variant-overlineUi {
+  --_text-m: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_text-t: calc(var(--orvain-typography-font-size-xs) * 1px);
+  --_text-d: calc(var(--orvain-typography-font-size-xs) * 1px);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+/* ── Fixed UI sizes ──────────────────────────────────────────
+   The sizes blocks set by hand for rows, meta, labels and small titles. They
+   stay the same at every width (docs/responsive.md: component text doesn't
+   use the responsive scale). They sit on the type scale (12, 14, 16, 18). */
+.size-12 { --_text-m: calc(var(--orvain-typography-font-size-xs) * 1px); --_text-t: calc(var(--orvain-typography-font-size-xs) * 1px); --_text-d: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.size-14 { --_text-m: calc(var(--orvain-typography-font-size-sm) * 1px); --_text-t: calc(var(--orvain-typography-font-size-sm) * 1px); --_text-d: calc(var(--orvain-typography-font-size-sm) * 1px); }
+.size-14-5 { --_text-m: 14.5px; --_text-t: 14.5px; --_text-d: 14.5px; }
+.size-16 { --_text-m: calc(var(--orvain-typography-font-size-md) * 1px); --_text-t: calc(var(--orvain-typography-font-size-md) * 1px); --_text-d: calc(var(--orvain-typography-font-size-md) * 1px); }
+.size-18 { --_text-m: calc(var(--orvain-typography-font-size-lg) * 1px); --_text-t: calc(var(--orvain-typography-font-size-lg) * 1px); --_text-d: calc(var(--orvain-typography-font-size-lg) * 1px); }
+/* inherit: the size of the surrounding text. */
+.size-inherit { --_text-m: inherit; --_text-t: inherit; --_text-d: inherit; font-size: inherit; }
+
+.weight-light    { font-weight: var(--orvain-typography-font-weight-light); }
+.weight-regular  { font-weight: var(--orvain-typography-font-weight-regular); }
+.weight-medium   { font-weight: var(--orvain-typography-font-weight-medium); }
+.weight-semiBold { font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.weight-bold     { font-weight: var(--orvain-typography-font-weight-bold); }
+.weight-inherit  { font-weight: inherit; }
+
+.tone-primary   { color: var(--orvain-color-content-primary); }
+.tone-secondary { color: var(--orvain-color-content-secondary); }
+.tone-muted     { color: var(--orvain-color-content-muted); }
+.tone-subtle    { color: var(--orvain-color-content-subtle); }
+.tone-faint     { color: var(--orvain-color-content-faint); }
+.tone-inverted  { color: var(--orvain-color-content-inverted); }
+.tone-onFill    { color: var(--orvain-color-content-on-solid); }
+.tone-brand     { color: var(--orvain-color-brand-content-default); }
+.tone-success   { color: var(--orvain-color-success-content-default); }
+.tone-warning   { color: var(--orvain-color-warning-content-default); }
+.tone-error     { color: var(--orvain-color-error-content-default); }
+.tone-inherit   { /* no colour set here: the parent, or the block's own class, decides */ }
+
+.leading-tight   { line-height: var(--orvain-typography-line-height-tight); }
+.leading-snug    { line-height: var(--orvain-typography-line-height-snug); }
+.leading-normal  { line-height: var(--orvain-typography-line-height-normal); }
+.leading-relaxed { line-height: var(--orvain-typography-line-height-relaxed); }
+.leading-none    { line-height: var(--orvain-typography-line-height-none); }
+.leading-inherit { line-height: inherit; }
+/* auto: the browser's own `normal`, as a bare `font:` shorthand leaves it. */
+.leading-auto    { line-height: normal; }
+/* Fixed line boxes (px), as rows and labels set them. */
+.leading-14 { line-height: 14px; }
+.leading-15 { line-height: 15px; }
+.leading-16 { line-height: 16px; }
+.leading-17 { line-height: 17px; }
+.leading-18 { line-height: 18px; }
+.leading-19 { line-height: 19px; }
+.leading-20 { line-height: 20px; }
+.leading-21 { line-height: 21px; }
+.leading-22 { line-height: 22px; }
+.leading-24 { line-height: 24px; }
+
+/* More block tones: content on a fill, a tint or a dark surface. */
+.tone-mutedOnFill { color: var(--orvain-color-content-muted-on-fill); }
+.tone-onDark { color: var(--orvain-color-content-on-dark); }
+.tone-brandOnSolid { color: var(--orvain-color-brand-content-on-solid); }
+.tone-brandOnTint { color: var(--orvain-color-brand-content-on-tint); }
+.tone-successOnTint { color: var(--orvain-color-success-content-on-tint); }
+.tone-warningOnTint { color: var(--orvain-color-warning-content-on-tint); }
+.tone-errorOnTint { color: var(--orvain-color-error-content-on-tint); }
+.tone-disabled { color: var(--orvain-color-content-disabled); }
+
+/* Ratio line heights blocks set by hand (unitless). */
+.leading-r1 { line-height: var(--orvain-typography-line-height-none); }
+.leading-r1_05 { line-height: 1.05; }
+.leading-r1_1 { line-height: 1.1; }
+.leading-r1_2 { line-height: var(--orvain-typography-line-height-ratio120); }
+.leading-r1_3 { line-height: var(--orvain-typography-line-height-ratio130); }
+.leading-r1_35 { line-height: 1.35; }
+.leading-r1_4 { line-height: var(--orvain-typography-line-height-ratio140); }
+.leading-r1_45 { line-height: 1.45; }
+.leading-r1_5 { line-height: var(--orvain-typography-line-height-normal); }
+.leading-r1_55 { line-height: 1.55; }
+.leading-r1_6 { line-height: 1.6; }
+
+/* Letter spacing in px, as blocks set it for titles, numbers and small labels. */
+.tracking-n1_2 { letter-spacing: -1.2px; }
+.tracking-n1 { letter-spacing: -1px; }
+.tracking-n0_8 { letter-spacing: -0.8px; }
+.tracking-n0_7 { letter-spacing: -0.7px; }
+.tracking-n0_6 { letter-spacing: -0.6px; }
+.tracking-n0_5 { letter-spacing: -0.5px; }
+.tracking-n0_4 { letter-spacing: -0.4px; }
+.tracking-n0_35 { letter-spacing: -0.35px; }
+.tracking-n0_3 { letter-spacing: -0.3px; }
+.tracking-n0_25 { letter-spacing: -0.25px; }
+.tracking-n0_2 { letter-spacing: -0.2px; }
+.tracking-n0_15 { letter-spacing: -0.15px; }
+.tracking-n0_1 { letter-spacing: -0.1px; }
+.tracking-0 { letter-spacing: 0; }
+.tracking-0_1 { letter-spacing: 0.1px; }
+.tracking-0_2 { letter-spacing: 0.2px; }
+.tracking-0_3 { letter-spacing: 0.3px; }
+.tracking-0_4 { letter-spacing: 0.4px; }
+.tracking-0_5 { letter-spacing: 0.5px; }
+.tracking-0_6 { letter-spacing: 0.6px; }
+.tracking-0_7 { letter-spacing: 0.7px; }
+.tracking-0_8 { letter-spacing: 0.8px; }
+.tracking-inherit { letter-spacing: inherit; }
+
+.family-primary { font-family: var(--orvain-typography-font-family-primary); }
+.family-mono    { font-family: var(--orvain-typography-font-family-mono); }
+.family-inherit { font-family: inherit; }
+
+/* Contextual alternates and ligatures off, as titles and descriptions in popovers, menus and settings set them. */
+.ligatures-off { font-feature-settings: 'calt' 0, 'liga' 0; }
+
+/* Figures that line up in columns and don't jump while they change. */
+.numeric { font-variant-numeric: tabular-nums; }
+
+/* One line, cut with an ellipsis. */
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A few lines, cut with an ellipsis on the last one (`lines`). */
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_text-lines);
+  line-clamp: var(--_text-lines);
+  overflow: hidden;
+}
+.lines-2 { --_text-lines: 2; }
+.lines-3 { --_text-lines: 3; }
+.lines-4 { --_text-lines: 4; }
+
+.align-left   { text-align: start; }
+.align-center { text-align: center; }
+.align-right  { text-align: end; }

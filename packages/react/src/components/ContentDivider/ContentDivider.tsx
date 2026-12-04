@@ -16,6 +16,11 @@ export type ContentDividerType =
 /** Figma "Solid/Dashed" axis. */
 export type ContentDividerPattern = 'solid' | 'dashed';
 
+/** Label size of `leftLabelDivider`: `md` (default, 14px) or `sm`, the 12px bold overline for a day line in a feed. */
+export type ContentDividerLabelSize = 'md' | 'sm';
+/** `brand` draws the label and the line in the brand colour (a "New" line in a feed). Default `default`. */
+export type ContentDividerTone = 'default' | 'brand';
+
 /** Item descriptor for the `groupedIconButtons` / `groupedTextButtons` types — one per cell. */
 export interface ContentDividerGroupItem {
   /** React key — must be unique within the group. */
@@ -39,6 +44,10 @@ export interface ContentDividerProps extends HTMLAttributes<HTMLDivElement> {
   pattern?: ContentDividerPattern;
   /** Figma "Show Dash" — renders the trailing line on `leftLabelDivider` / `solidTextDivider`. */
   showDash?: boolean;
+  /** Label size of `leftLabelDivider`. Default `md`; `sm` is the 12px bold overline. */
+  labelSize?: ContentDividerLabelSize;
+  /** Colour of the label and the line. Default `default`; `brand` for a "New" line. */
+  tone?: ContentDividerTone;
   /** Label / icon / button-text content. Used by `centerLabelDivider`, `leftLabelDivider`, `solidTextDivider`, `iconButton`, `textButton`. */
   children?: ReactNode;
   /** Click handler for the centred button — honoured when `type="iconButton"` or `"textButton"`. */
@@ -79,6 +88,8 @@ export const ContentDivider = forwardRef<HTMLDivElement, ContentDividerProps>(
       type = 'sectionDivider',
       pattern = 'solid',
       showDash = true,
+      labelSize = 'md',
+      tone = 'default',
       children,
       className,
       onButtonClick,
@@ -110,10 +121,13 @@ export const ContentDivider = forwardRef<HTMLDivElement, ContentDividerProps>(
           styles.root,
           TYPE_CLASS[type],
           pattern === 'dashed' && styles['pattern-dashed'],
+          labelSize === 'sm' && styles.labelSm,
+          tone === 'brand' && styles.toneBrand,
           className,
         )}
         data-type={type}
         data-pattern={pattern}
+        data-tone={tone === 'brand' ? tone : undefined}
         {...rest}
       >
         {/* leftLabelDivider / solidTextDivider: label first, then an optional trailing line. */}

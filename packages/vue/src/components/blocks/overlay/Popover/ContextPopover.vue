@@ -3,15 +3,18 @@ import { computed, getCurrentInstance, ref, useAttrs, useId } from 'vue';
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import IconTile from '../../../IconTile/IconTile.vue';
+import DotPicker from '../../../DotPicker/DotPicker.vue';
+import Image from '../../../Image/Image.vue';
 import CheckboxWithLabel from '../../../CheckboxWithLabel/CheckboxWithLabel.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
-import FlatTertiaryButton from '../../../FlatTertiaryButton/FlatTertiaryButton.vue';
-import LinkButton from '../../../LinkButton/LinkButton.vue';
-import SkeuomorphicButton from '../../../SkeuomorphicButton/SkeuomorphicButton.vue';
+import Link from '../../../Link/Link.vue';
 import CloseButton from '../../../../internal/CloseButton.vue';
+import { enCommon, enNavigationContextPopover } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
 import Popover from './Popover.vue';
 import type { PopoverAlign, PopoverPlacement } from './popoverContext';
 import type { OverlayOpenChangeDetails } from '@orvain/utils';
+import Text from '../../../Text/Text.vue';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
 
 /** Figma "Popover Footer [1.0]" (5275:7328) 🧩 Type axis.
@@ -35,6 +38,8 @@ export interface ContextPopoverProps {
   offset?: number;
   arrow?: boolean;
   collision?: boolean;
+  /** What the panel keeps inside: the viewport (default), or also a phone-narrow block frame around the trigger. */
+  boundary?: 'viewport' | 'container';
   focusOnOpen?: boolean;
   /** CSS selector inside the panel that takes focus on open instead of the panel. */
   initialFocus?: string;
@@ -62,7 +67,7 @@ export interface ContextPopoverProps {
   imageAlt?: string;
   /** Show the 28 × 28 close button — Figma `dismissIcon`. Defaults to true. */
   dismissible?: boolean;
-  /** Accessible name of the close button. Defaults to "Close". */
+  /** Accessible name of the close button. Default `common.close` ("Close"). */
   closeLabel?: string;
   /** Show the footer — Figma `buttons`.
    *  Defaults to true when a `@back` or `@next` listener is set. */
@@ -80,7 +85,7 @@ export interface ContextPopoverProps {
   stepCount?: number;
   /** Current dot in the `stepper` footer, 1-based. Defaults to 1. */
   currentStep?: number;
-  /** `checkbox` footer label. Defaults to "Don't show it again". */
+  /** `checkbox` footer label. Default `navigation.contextPopover.dontShowAgain` ("Don't show it again"). */
   checkboxLabel?: string;
   /** `checkbox` footer: controlled checked state (v-model:checked). */
   checked?: boolean;
@@ -90,15 +95,17 @@ export interface ContextPopoverProps {
   linkLabel?: string;
   /** Renders the footer link as an `<a href>`; otherwise it is a button. */
   linkHref?: string;
-  /** Defaults to "Back". */
+  /** Default `common.back` ("Back"). */
   backLabel?: string;
-  /** Defaults to "Next". */
+  /** Default `common.next` ("Next"). */
   nextLabel?: string;
   /** Disable Back (e.g. on the first step). */
   backDisabled?: boolean;
   /** Disable Next (e.g. on the last step). */
   nextDisabled?: boolean;
 }
+
+const t = useMessages(enCommon, enNavigationContextPopover);
 
 const props = withDefaults(defineProps<ContextPopoverProps>(), {
   open: undefined,
@@ -111,18 +118,18 @@ const props = withDefaults(defineProps<ContextPopoverProps>(), {
   focusOnOpen: true,
   imageAlt: '',
   dismissible: true,
-  closeLabel: 'Close',
+  closeLabel: undefined,
   buttons: undefined,
   footer: 'information',
   fancy: false,
   showBack: true,
   stepCount: 4,
   currentStep: 1,
-  checkboxLabel: "Don't show it again",
+  checkboxLabel: undefined,
   checked: undefined,
   defaultChecked: false,
-  backLabel: 'Back',
-  nextLabel: 'Next',
+  backLabel: undefined,
+  nextLabel: undefined,
 });
 
 const emit = defineEmits<{
@@ -215,6 +222,7 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
     :offset="offset"
     :arrow="arrow"
     :collision="collision"
+    :boundary="boundary"
     :focus-on-open="focusOnOpen"
     :initial-focus="initialFocus"
     :haspopup="haspopup"
@@ -230,11 +238,11 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
     <div :class="styles.content">
       <template v-if="rich">
         <!-- Figma Key Icons [1.0] Stroke × Large (48px circle, 24px glyph at 1.5px), via IconTile. -->
-        <span v-if="image" :class="styles.keyImage"><img :src="image" :alt="imageAlt" /></span>
-        <IconTile v-else-if="$slots.icon" appearance="stroke" size="lg" :class="styles.keyIcon"><slot name="icon" /></IconTile>
-        <IconTile v-else-if="icon" :icon="icon" appearance="stroke" size="lg" :class="styles.keyIcon" />
+        <span v-if="image" :class="styles.keyImage"><Image :src="image" :alt="imageAlt" loading="eager" /></span>
+        <IconTile v-else-if="$slots.icon" appearance="outline" size="lg" :class="styles.keyIcon"><slot name="icon" /></IconTile>
+        <IconTile v-else-if="icon" :icon="icon" appearance="outline" size="lg" :class="styles.keyIcon" />
         <div :class="clsx(styles.textBlock, !hasIcon && dismissible && styles.besideClose)">
-          <p v-if="hasTitle" :id="titleId" :class="styles.title"><slot name="title">{{ title }}</slot></p>
+          <Text v-if="hasTitle" :id="titleId" :size="16" weight="medium" tone="primary" :leading="1.3" tracking="inherit" :ligatures="false" :class="styles.title"><slot name="title">{{ title }}</slot></Text>
           <p :id="textId" :class="clsx(styles.text, hasTitle && styles.textBody)"><slot name="description">{{ description }}</slot></p>
         </div>
       </template>
@@ -251,35 +259,34 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
       <span v-if="footer === 'information'" :class="styles.count"><slot name="step">{{ step }}</slot></span>
       <!-- Website look: 6px dots, the current one a 20px brand pill,
            optional "2 of 4" text after them; one name for AT. -->
-      <span v-else-if="footer === 'stepper'" :class="styles.stepper" role="group" :aria-label="`Step ${dotCurrent} of ${dotTotal}`">
-        <span :class="styles.dots" aria-hidden="true">
-          <span v-for="i in dotTotal" :key="i" :class="clsx(styles.dot, i === dotCurrent && styles.dotActive)" />
-        </span>
+      <span v-else-if="footer === 'stepper'" :class="styles.stepper" role="group" :aria-label="t('common.stepOf', { current: dotCurrent, total: dotTotal })">
+        <DotPicker read-only shape="pill" :labels="Array.from({ length: dotTotal }, () => '')" :value="dotCurrent - 1" aria-hidden="true" />
         <span v-if="step || $slots.step" :class="styles.stepText" aria-hidden="true"><slot name="step">{{ step }}</slot></span>
       </span>
       <CheckboxWithLabel
         v-else-if="footer === 'checkbox'"
         :class="styles.checkbox"
-        :label="checkboxLabel"
+        :label="checkboxLabel ?? t('navigation.contextPopover.dontShowAgain')"
         v-bind="checkboxBind"
         @update:checked="(v: boolean) => { emit('update:checked', v); emit('checkedChange', v); }"
       >
         <template v-if="$slots.checkboxLabel" #label><slot name="checkboxLabel" /></template>
       </CheckboxWithLabel>
-      <LinkButton
+      <Link
         v-else-if="isLink"
+        variant="standalone"
         :class="styles.link"
         :href="linkHref ?? undefined"
-        :default-underline="footer === 'linkButton'"
-        :left-icon="false"
-        :right-icon="false"
+        :underline="footer === 'linkButton' ? 'always' : 'hover'"
+        leading-icon="none"
+        trailing-icon="none"
         data-action="link"
         @click="(e: MouseEvent) => emit('linkClick', e)"
-      ><slot name="linkLabel">{{ linkLabel }}</slot></LinkButton>
+      ><slot name="linkLabel">{{ linkLabel }}</slot></Link>
       <div :class="styles.actions">
-        <component
-          :is="fancy ? SkeuomorphicButton : FlatButton"
+        <FlatButton
           v-if="showBackBtn"
+          :depth="fancy ? 'raised' : 'flat'"
           :class="styles.btn"
           variant="secondary"
           intent="neutral"
@@ -289,31 +296,32 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
           data-action="back"
           :disabled="backDisabled"
           @click="emit('back')"
-        ><slot name="backLabel">{{ backLabel }}</slot></component>
-        <FlatTertiaryButton
+        ><slot name="backLabel">{{ backLabel ?? t('common.back') }}</slot></FlatButton>
+        <FlatButton
           v-if="footer === 'linkOnly'"
-          :class="styles.btn"
-          intent="brand"
+          :class="[styles.btn, styles.tertiaryLink]"
+          variant="tertiary"
+          intent="neutral"
           size="sm"
           :left-icon="false"
           :right-icon="false"
           data-action="next"
           :disabled="nextDisabled"
           @click="emit('next')"
-        ><slot name="nextLabel">{{ nextLabel }}</slot></FlatTertiaryButton>
-        <component
-          :is="fancy ? SkeuomorphicButton : FlatButton"
+        ><slot name="nextLabel">{{ nextLabel ?? t('common.next') }}</slot></FlatButton>
+        <FlatButton
           v-else
+          :depth="fancy ? 'raised' : 'flat'"
           :class="styles.btn"
           variant="primary"
-          intent="brand"
+          intent="neutral"
           size="sm"
           :left-icon="false"
           :right-icon="false"
           data-action="next"
           :disabled="nextDisabled"
           @click="emit('next')"
-        ><slot name="nextLabel">{{ nextLabel }}</slot></component>
+        ><slot name="nextLabel">{{ nextLabel ?? t('common.next') }}</slot></FlatButton>
       </div>
     </div>
   </Popover>

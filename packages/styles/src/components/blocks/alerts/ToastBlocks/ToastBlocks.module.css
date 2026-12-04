@@ -1,0 +1,1618 @@
+/* ToastBlocks: toasts, attachment toasts and insight banners (nine blocks). Same status language as AlertBlocks. */
+
+/* File icons are the shared tone tiles of the list blocks (ListParts/FileIcon). */
+
+/* ── mock shell ───────────────────────────────────────────────────── */
+.mock {
+  max-width: 880px;
+}
+.mock [tabindex]:focus-visible {
+  box-shadow: var(--orvain-shadow-focus);
+}
+.ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.fireDot { display: block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.fires {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.hint {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  color: var(--ab-t-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  flex-wrap: wrap;
+}
+.hint kbd {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+i.d-info {
+  background: var(--ab-info-solid);
+}
+i.d-warning {
+  background: var(--ab-warn-solid);
+}
+i.d-success {
+  background: var(--ab-ok-solid);
+}
+i.d-error {
+  background: var(--ab-err-solid);
+}
+i.d-update {
+  background: var(--ab-neu-solid);
+}
+
+/* the app screen the toasts land on */
+.screen {
+  container: sc / inline-size;
+  position: relative;
+  min-height: 440px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.appbar {
+  flex-shrink: 0;
+}
+.crumbs .fold {
+  color: var(--ab-t-muted);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  flex-shrink: 0;
+  transition: color var(--orvain-motion-duration-slow);
+}
+.crumbs .fold.flash {
+  color: var(--ab-t-ink);
+}
+.body {
+  flex: 1 1 auto;
+  padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc((var(--orvain-global-spacing-20) + var(--orvain-global-spacing-10)) * 1px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+@container sc (max-width: 520px) {
+  .body {
+    padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-20) * 2px);
+  }
+}
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  background: var(--ab-card);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  box-shadow:
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+    var(--ab-rest);
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.sh-top {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+}
+.sh-t {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-px) * 1px);
+  min-width: 0;
+}
+.sh-t b {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+.sh-t span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  color: var(--ab-t-muted);
+  font-variant-numeric: tabular-nums;
+}
+.grid {
+  display: flex;
+  flex-direction: column;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  font-variant-numeric: tabular-nums;
+}
+.gr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(56px, 22%));
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  align-items: center;
+  min-height: 34px;
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  transition: background var(--orvain-motion-duration-slower);
+}
+.gr > span {
+  min-width: 0;
+  white-space: nowrap;
+}
+.gr > span:first-child {
+  white-space: normal;
+  overflow-wrap: break-word;
+  padding-block: calc(var(--orvain-global-spacing-1-5) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio130);
+}
+.gr.hd > span:first-child {
+  padding-block: 0;
+}
+.gr > span:not(:first-child) {
+  text-align: right;
+}
+.gr.hd {
+  min-height: 28px;
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ab-t-muted);
+}
+.gr + .gr:not(.hd) {
+  box-shadow: inset 0 calc(var(--orvain-border-width-hair) * 1px) 0 var(--ab-app-line);
+}
+.gr.flag {
+  background: var(--ab-warn-surface);
+  box-shadow: none !important;
+}
+.gr.flag .gap {
+  color: var(--ab-warn-content);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+.gr .gap {
+  color: var(--ab-t-faint);
+}
+.sheet.fresh {
+  animation: fresh var(--orvain-motion-duration-slowest) var(--ab-ease);
+}
+@keyframes fresh {
+  0% {
+    box-shadow:
+      var(--ab-hi),
+      0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+      var(--ab-rest),
+      0 0 0 0 var(--ab-info-focused);
+  }
+  30% {
+    box-shadow:
+      var(--ab-hi),
+      0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+      var(--ab-rest),
+      0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--ab-info-focused);
+  }
+}
+
+/* ── shared parts: status square, buttons, close ─────────────────── */
+.sq {
+  width: 36px;
+  height: 36px;
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  display: grid;
+  place-items: center;
+  color: var(--ab-on-solid);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  transition: background var(--orvain-motion-duration-slow);
+}
+.sq svg {
+  width: 18px;
+  height: 18px;
+  position: relative;
+}
+/* status squares on Icon Tile (tone look): 8px corners, 18px glyph, the status colour from .q-* */
+.sqt {
+  --icon-tile-tone-radius: calc(var(--orvain-border-radius-md) * 1px);
+  --icon-tile-tone-glyph: calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-md)) * 1px);
+  --icon-tile-tone-fg: var(--ab-on-solid);
+  transition: background var(--orvain-motion-duration-slow);
+}
+.sq.pop svg,
+.sqt.pop svg {
+  animation: pop var(--orvain-motion-duration-slower) var(--ab-spring);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.q-info {
+  --icon-tile-tone-bg: var(--ab-info-solid);
+}
+.q-warning {
+  --icon-tile-tone-bg: var(--ab-warn-solid);
+}
+.q-success {
+  --icon-tile-tone-bg: var(--ab-ok-solid);
+}
+.q-error {
+  --icon-tile-tone-bg: var(--ab-err-solid);
+}
+.q-update {
+  --icon-tile-tone-bg: var(--ab-neu-solid);
+}
+.q-busy {
+  --icon-tile-tone-bg: var(--ab-chip);
+  --icon-tile-tone-fg: var(--ab-t-ink2);
+}
+.x {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ab-t-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast);
+  position: relative;
+}
+.x svg {
+  width: 16px;
+  height: 16px;
+}
+.x:hover {
+  background: var(--ab-wash-2);
+  color: var(--ab-t-ink);
+}
+.x:active {
+  background: var(--ab-wash-3);
+}
+
+/* rolling digits: RollText's digits look, one digit window per line (--lh) */
+.roll {
+  --orvain-roll-text-height: var(--lh, 1.25em);
+  --orvain-roll-text-align: top;
+  --orvain-roll-text-duration: var(--orvain-motion-duration-slowest);
+  --orvain-roll-text-easing: var(--ab-ease);
+  overflow: hidden;
+}
+
+/* ── toaster: stack, newest in front, older tucked behind ─────────── */
+.tray {
+  position: absolute;
+  z-index: var(--orvain-z-index-toast);
+  right: 16px;
+  bottom: 16px;
+  width: min(var(--tw, 372px), calc(100% - 32px));
+  transition: height var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.tray:focus {
+  outline: none;
+}
+@container sc (max-width: 520px) {
+  .tray {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
+.tt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform-origin: 50% 0;
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    transform var(--orvain-motion-duration-slower) var(--ab-ease),
+    opacity var(--orvain-motion-duration-slow) var(--ab-ease),
+    translate var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.tt.drag {
+  transition: none;
+}
+.tt.enter {
+  transform: translateY(110%) !important;
+  opacity: 0 !important;
+}
+.tt.out {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.tt .card > :not(.tb) {
+  transition: opacity var(--orvain-motion-duration-base);
+}
+.tt.behind .card > * {
+  opacity: 0;
+}
+.card.nt .tb {
+  display: none;
+}
+.tt.hide {
+  pointer-events: none;
+}
+.tt:focus-visible {
+  box-shadow: none !important;
+}
+.tt:focus-visible > .card {
+  box-shadow:
+    var(--orvain-shadow-focus),
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+    var(--ab-lift);
+}
+
+/* T0 card toast */
+.card {
+  position: relative;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--ab-pop);
+  box-shadow:
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+    var(--ab-lift);
+  overflow: hidden;
+}
+.tt .card {
+  height: 100%;
+}
+.tin {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  min-height: 52px;
+}
+.tlab {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--ab-font);
+  letter-spacing: -0.1px;
+  overflow-wrap: anywhere;
+  padding-block: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.tlab small {
+  display: block;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  color: var(--ab-t-muted);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tacts {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.tacts .btn {
+  margin-right: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+/* the countdown line: a 2px Progress Bar driven by the block's clock through --p */
+.tb {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  --progress-bar-track: transparent;
+  --progress-bar-fill: var(--ab-wash-3);
+}
+.tt[data-k='error'] .tb {
+  display: none;
+}
+@container sc (max-width: 400px) {
+  .tin {
+    grid-template-columns: 36px minmax(0, 1fr) 32px;
+    grid-template-areas: 's l x' '. a a';
+    row-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  }
+  .tin .sq,
+  .tin .sqt {
+    grid-area: s;
+  }
+  .tin .tlab {
+    grid-area: l;
+  }
+  .tin .tacts {
+    display: contents;
+  }
+  .tin .tacts .btn {
+    grid-area: a;
+    justify-self: start;
+    margin: 0 0 calc(var(--orvain-global-spacing-0-5) * 1px);
+  }
+  .tin .tacts .x {
+    grid-area: x;
+    align-self: start;
+  }
+}
+
+/* T1 island: ink pill, one at a time, morphs between messages */
+.isl-host {
+  position: absolute;
+  z-index: var(--orvain-z-index-toast);
+  left: 12px;
+  right: 12px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  pointer-events: none;
+}
+.isl-host > * {
+  pointer-events: auto;
+}
+.isl-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  max-width: 100%;
+}
+.isl-list:empty {
+  display: none;
+}
+.isl-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  max-width: 100%;
+  position: relative;
+}
+.pill {
+  composes: island from '../../overlay/Toast/Toast.module.css'; /* the ink pill face is the Toast's island appearance */
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    translate var(--orvain-motion-duration-slow) var(--ab-ease),
+    opacity var(--orvain-motion-duration-base);
+}
+.pill.drag {
+  transition: none;
+}
+.pill.no-act {
+  padding-right: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.tx {
+  composes: islandText from '../../overlay/Toast/Toast.module.css';
+}
+.pill .tx.sw {
+  animation: txIn var(--orvain-motion-duration-slower) var(--ab-ease);
+}
+@keyframes txIn {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(3px);
+  }
+}
+.pill .px {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ab-toast-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--orvain-motion-duration-fast),
+    color var(--orvain-motion-duration-fast);
+}
+.pill .px:hover {
+  background: var(--ab-toast-wash);
+  color: var(--ab-toast-ink);
+}
+.pill .px svg {
+  width: 15px;
+  height: 15px;
+}
+.mock .pill button:focus-visible,
+.mock .pill:focus-visible,
+.mock .more:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-on-color);
+}
+.mock .pill:focus-visible {
+  box-shadow: var(--orvain-shadow-focus);
+}
+.tring {
+  composes: islandRing from '../../overlay/Toast/Toast.module.css';
+}
+.pill[data-k='error'] .tring svg circle:last-of-type {
+  stroke-dashoffset: 0;
+}
+.pill.mini {
+  min-height: 36px;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+}
+.pill.mini .tx {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+.pill.mini .px {
+  width: 30px;
+  height: 30px;
+}
+.pill.mini i.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+}
+.isl-list .pill {
+  animation: miniIn var(--orvain-motion-duration-slow) var(--ab-ease) both;
+  animation-delay: calc(var(--n, 0) * 40ms);
+}
+@keyframes miniIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.more {
+  flex-shrink: 0;
+  --lh: 18px;
+}
+.mi {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.more svg {
+  width: 13px;
+  height: 13px;
+  transition: transform var(--orvain-motion-duration-base) var(--ab-ease);
+}
+.more[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.more[hidden] {
+  display: none;
+}
+
+/* T2 lifecycle: the status square fills like a gauge */
+.gauge {
+  background: var(--ab-chip);
+  color: var(--ab-t-ink2);
+}
+.gauge .fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--g, 0) * 100%);
+  background: var(--ab-info-solid);
+  transition:
+    height var(--orvain-motion-duration-slow) var(--ab-ease),
+    background var(--orvain-motion-duration-slow);
+}
+.gauge .g1,
+.gauge .g2 {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.gauge .g2 {
+  color: var(--ab-on-solid);
+  clip-path: inset(calc((1 - var(--g, 0)) * 100%) 0 0 0);
+  transition: clip-path var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.gauge.done {
+  background: var(--ab-ok-solid);
+}
+.gauge.fail {
+  background: var(--ab-err-solid);
+}
+.gauge.done .fill,
+.gauge.fail .fill,
+.gauge.done .g1,
+.gauge.fail .g1 {
+  opacity: 0;
+}
+.gauge.done .g2,
+.gauge.fail .g2 {
+  clip-path: none;
+}
+.tlab .pct {
+  --lh: 17px;
+}
+
+/* attachment toast A0 / A2 */
+.at {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 32px;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px);
+  align-items: start;
+}
+.tt .card.at-card {
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+}
+.at > :first-child {
+  margin-top: calc(var(--orvain-global-spacing-px) * 1px);
+}
+.at-t {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  padding-top: calc(var(--orvain-global-spacing-px) * 1px);
+}
+.at-t b {
+  overflow-wrap: anywhere;
+}
+.at-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+}
+.at-t .at-b {
+  margin: calc(var(--orvain-global-spacing-1) * 1px) 0 0;
+  overflow-wrap: anywhere;
+}
+.at-a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin-top: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.at .x {
+  margin: calc(var(--orvain-global-spacing-0-5) * -1px) calc(var(--orvain-global-spacing-0-5) * -1px) 0 0;
+}
+.at-card .tb {
+  left: 20px;
+  right: 20px;
+}
+@container sc (max-width: 400px) {
+  .at {
+    grid-template-columns: 40px minmax(0, 1fr) 32px;
+    gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  }
+  .at-a {
+    margin-left: calc(var(--orvain-global-spacing-12) * -1px);
+  }
+}
+
+/* A1 upload tray */
+.up {
+  position: absolute;
+  z-index: var(--orvain-z-index-toast);
+  right: 16px;
+  bottom: 16px;
+  width: min(392px, calc(100% - 32px));
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--ab-pop);
+  box-shadow:
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+    var(--ab-lift);
+  overflow: hidden;
+  transition:
+    opacity var(--orvain-motion-duration-base),
+    transform var(--orvain-motion-duration-slow) var(--ab-ease);
+  touch-action: pan-y;
+}
+.up.out {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  pointer-events: none;
+}
+@container sc (max-width: 520px) {
+  .up {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
+.up-h {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.up-h .tlab {
+  padding: 0;
+}
+/* the tray's file list folds in a shared Fold */
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  height: 54px;
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--ab-tile);
+  min-width: 0;
+  transition:
+    background var(--orvain-motion-duration-fast),
+    opacity var(--orvain-motion-duration-base),
+    transform var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.tile:hover {
+  background: var(--ab-tile-h);
+}
+.tile.gone {
+  opacity: 0;
+  transform: translateX(16px);
+}
+.tile .tt2 {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-px) * 1px);
+  min-width: 0;
+  flex: 1 1 auto;
+  transition: padding-right var(--orvain-motion-duration-fast) var(--ab-ease);
+}
+.tile .tt2 b {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile .tt2 span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--ab-font);
+  color: var(--ab-t-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile.bad .tt2 span {
+  color: var(--ab-err-content);
+}
+/* the per-file bar is a Progress Bar (2px) in the tray's ink */
+.tile .pbar {
+  --progress-bar-track: var(--ab-wash-3);
+  --progress-bar-fill: var(--ab-t-ink);
+  --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  --progress-bar-transition: width var(--orvain-motion-duration-slow) linear;
+  position: absolute;
+  left: 56px;
+  right: 14px;
+  bottom: 7px;
+  width: auto;
+  transition: opacity var(--orvain-motion-duration-slow);
+}
+.tile.ok .pbar,
+.tile.bad .pbar {
+  opacity: 0;
+}
+.tile .st {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ab-on-solid);
+  flex-shrink: 0;
+  margin-right: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.tile .st svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+}
+.tile.ok .st {
+  background: var(--ab-ok-solid);
+  animation: pop var(--orvain-motion-duration-slower) var(--ab-spring);
+}
+.tile .vx {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  margin-top: calc(var(--orvain-global-spacing-3) * -1px);
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--ab-card);
+  color: var(--ab-t-ink2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity var(--orvain-motion-duration-fast),
+    transform var(--orvain-motion-duration-fast),
+    background var(--orvain-motion-duration-fast);
+}
+.tile .vx svg {
+  width: 13px;
+  height: 13px;
+}
+.tile .vx:hover {
+  background: var(--ab-btn);
+  color: var(--ab-btn-ink);
+}
+.tile:hover .vx,
+.tile:focus-within .vx {
+  opacity: 1;
+  transform: none;
+}
+.tile:hover .tt2,
+.tile:focus-within .tt2 {
+  padding-right: calc(var(--orvain-global-spacing-8) * 1px);
+}
+.tile:hover .st,
+.tile:focus-within .st {
+  opacity: 0;
+}
+.tile .rt {
+  margin-right: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-height: 28px;
+  padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+.tile:hover .rt,
+.tile:focus-within .rt {
+  margin-right: calc(var(--orvain-global-spacing-8) * 1px);
+}
+@media (hover: none) {
+  .tile .vx {
+    opacity: 1;
+    transform: none;
+  }
+  .tile .tt2 {
+    padding-right: calc(var(--orvain-global-spacing-8) * 1px);
+  }
+  .tile .st {
+    display: none;
+  }
+  .tile .rt {
+    margin-right: calc(var(--orvain-global-spacing-8) * 1px);
+  }
+}
+.up .tb {
+  left: 20px;
+  right: 20px;
+}
+.up:not(.timed) .tb {
+  opacity: 0;
+}
+
+/* A2 preview */
+/* the preview opens in a shared Fold */
+.pv-in {
+  margin: 0 calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--ab-tile);
+}
+.pv .gr {
+  min-height: 30px;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.pv .gr.hd {
+  min-height: 24px;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+}
+.pv .gr.cut {
+  opacity: 0.38;
+}
+.pv-note {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio130) var(--ab-font);
+  color: var(--ab-t-muted);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.pv-note.e {
+  color: var(--ab-err-content);
+}
+.tog svg {
+  transition: transform var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.tog[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* ── insight banners ─────────────────────────────────────────────── */
+.ins-col {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  position: relative;
+}
+.ib {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  transition:
+    opacity var(--orvain-motion-duration-base),
+    transform var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.ib.out,
+.ins-col > .ins-out {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.99);
+}
+.ib-acts {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  flex-shrink: 0;
+}
+.ib-light {
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--ab-info-surface);
+  color: var(--ab-t-ink);
+  min-height: 48px;
+}
+.ib-light > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ab-info-content);
+  flex-shrink: 0;
+}
+.ib-light .ib-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  overflow-wrap: anywhere;
+}
+.ib-light .ib-tx b {
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+.ib-light .x {
+  color: var(--ab-t-ink2);
+}
+.ib-light .x:hover {
+  background: var(--ab-brand-wash-2);
+  color: var(--ab-t-ink);
+}
+.ib-solid {
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--ab-info-solid);
+  color: var(--ab-on-solid);
+  min-height: 48px;
+}
+.ib-solid > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.ib-solid .ib-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  overflow-wrap: anywhere;
+}
+.ib-solid .x {
+  color: color-mix(in srgb, var(--ab-on-solid) 86%, transparent);
+}
+.ib-solid .x:hover {
+  background: var(--ab-on-wash);
+  color: var(--ab-on-solid);
+}
+.ib-solid .x:active {
+  background: var(--ab-on-wash-2);
+}
+.mock .ib-solid button:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-on-color);
+}
+.arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--ab-btn);
+  color: var(--ab-btn-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--orvain-motion-duration-fast);
+}
+.arrow:hover {
+  background: var(--ab-btn-h);
+}
+.arrow svg {
+  width: 17px;
+  height: 17px;
+}
+@container st (max-width: 560px) {
+  .ib-light,
+  .ib-solid {
+    flex-wrap: wrap;
+    row-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+    padding-left: calc(var(--orvain-global-spacing-3-5) * 1px);
+  }
+  .ib-light .ib-tx,
+  .ib-solid .ib-tx {
+    flex: 1 1 calc(100% - 80px);
+    padding-block: calc(var(--orvain-global-spacing-1-5) * 1px);
+  }
+  .ib-light .ib-acts,
+  .ib-solid .ib-acts {
+    margin-left: calc(var(--orvain-global-spacing-5) * 1px);
+    width: calc(100% - 22px);
+    justify-content: space-between;
+  }
+}
+/* ink pill note for undo */
+.nslot {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+}
+.nslot .pill {
+  animation: miniIn var(--orvain-motion-duration-slow) var(--ab-ease);
+}
+.nslot .pill.out {
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-base);
+}
+.ib[hidden] {
+  display: none;
+}
+.readout {
+  min-height: 16px;
+  white-space: nowrap;
+}
+.readout b {
+  color: var(--ab-t-ink);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+
+/* I1 volume dial */
+.vol {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  align-items: center;
+}
+.vbox {
+  width: 100%;
+  position: relative;
+  border-radius: var(--vr, calc(var(--orvain-border-radius-xl-plus) * 1px));
+  background: var(--vbg, var(--ab-card));
+  color: var(--vink, var(--ab-t-ink));
+  box-shadow: var(--vsh, var(--ab-hi), 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line), var(--ab-rest));
+  transition:
+    height var(--orvain-motion-duration-slower) var(--ab-ease),
+    border-radius var(--orvain-motion-duration-slower) var(--ab-ease),
+    background var(--orvain-motion-duration-slow),
+    color var(--orvain-motion-duration-slow);
+  overflow: hidden;
+}
+.vbox[data-v='strip'] {
+  --vr: calc(var(--orvain-border-radius-xl) * 1px);
+  --vbg: var(--ab-info-surface);
+  --vsh: none;
+}
+.vbox[data-v='solid'] {
+  --vr: calc(var(--orvain-border-radius-xl) * 1px);
+  --vbg: var(--ab-info-solid);
+  --vink: var(--ab-on-solid);
+  --vsh: none;
+}
+.vin {
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+.vin.sw {
+  animation: txIn var(--orvain-motion-duration-slower) var(--ab-ease);
+}
+.v-top {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-width: 0;
+}
+.v-top .ovl {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.v-mid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-6) * 1px);
+  flex-wrap: wrap;
+}
+.fig {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.fig .big {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-5xl) * 1px)/var(--orvain-typography-line-height-none) var(--ab-font);
+  letter-spacing: -1.6px;
+  --lh: 52px;
+  color: var(--ab-t-ink);
+  display: inline-flex;
+  align-items: baseline;
+}
+.fig .big .u {
+  font-size: calc(var(--orvain-typography-font-size-3xl) * 1px);
+  letter-spacing: -0.6px;
+  margin-left: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.fig p {
+  max-width: 44ch;
+  overflow-wrap: anywhere;
+}
+.fig p b {
+  color: var(--ab-t-ink);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: 72px;
+  flex: 0 0 auto;
+  padding-top: calc(var(--orvain-global-spacing-1) * 1px);
+}
+/* each column is a Chart Bar without a track; the block gives it its slot, colours and focus ring */
+.bars .bar {
+  --ab-bar: var(--ab-chip);
+  inline-size: 22px;
+  cursor: pointer;
+  outline: none;
+}
+.bars .bar > span {
+  transition:
+    background-color var(--orvain-motion-duration-fast),
+    block-size var(--orvain-motion-duration-slowest) var(--ab-ease);
+}
+.bars .bar.we {
+  --ab-bar: var(--ab-info-solid);
+}
+.bars .bar:hover {
+  --ab-bar: var(--ab-wash-3);
+}
+.bars .bar.we:hover {
+  --ab-bar: var(--ab-info-solid-h);
+}
+.bars-x {
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  letter-spacing: 0.4px;
+  color: var(--ab-t-muted);
+}
+.bars-x span {
+  width: 22px;
+  text-align: center;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  position: relative;
+}
+.v-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.v-acts .sp {
+  flex: 1 1 auto;
+}
+.fb {
+  display: inline-flex;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.fb button[aria-pressed='true'] {
+  background: var(--ab-chip);
+  color: var(--ab-t-ink);
+}
+.vin.strip {
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  flex-direction: row;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  flex-wrap: wrap;
+  min-height: 48px;
+}
+.vin.strip > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ab-info-content);
+  flex-shrink: 0;
+}
+.vin.solid > svg {
+  color: var(--ab-on-solid);
+}
+.vin.strip .stx {
+  flex: 1 1 260px;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  overflow-wrap: anywhere;
+  padding-block: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.vin.strip .stx b {
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+/* the "+18%" chip is a Badge; the block only spaces it from the sentence */
+.chipnum {
+  margin-right: calc(var(--orvain-global-spacing-1-5) * 1px);
+  vertical-align: 1px;
+}
+/* the seven-bar strip is a Sparkline (bars); the block only keeps it from shrinking */
+.spark {
+  flex-shrink: 0;
+}
+.vin.strip .ib-acts {
+  margin-left: auto;
+}
+@container st (max-width: 520px) {
+  .vin.strip .spark {
+    display: none;
+  }
+  .vin.strip .ib-acts {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: calc(var(--orvain-global-spacing-8) * 1px);
+    width: calc(100% - 30px);
+  }
+  .bars button {
+    width: 18px;
+  }
+  .bars-x span {
+    width: 18px;
+  }
+  .bars,
+  .bars-x {
+    gap: calc(var(--orvain-global-spacing-1) * 1px);
+  }
+  .fig .big {
+    font-size: calc(var(--orvain-typography-font-size-4xl) * 1px);
+    --lh: calc(var(--orvain-global-spacing-12) * 1px);
+    line-height: calc(var(--orvain-global-spacing-12) * 1px);
+  }
+}
+
+/* I2 queue strip */
+.q {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-3-5) * 1px);
+}
+.qs {
+  position: relative;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  transition:
+    background var(--orvain-motion-duration-slower) var(--ab-ease),
+    color var(--orvain-motion-duration-slower);
+  background: var(--qbg);
+  color: var(--qink);
+  --qbg: var(--ab-card);
+  --qink: var(--ab-t-ink);
+  --qc: var(--ab-t-ink2);
+  --qbt: var(--ab-wash-2);
+  --qbth: var(--ab-wash-3);
+  box-shadow: var(--qsh, var(--ab-hi), 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line), var(--ab-rest));
+}
+.qs[data-w='2'] {
+  --qbg: var(--ab-info-surface);
+  --qc: var(--ab-info-content);
+  --qsh: none;
+  --qbt: var(--ab-brand-wash);
+  --qbth: var(--ab-brand-wash-2);
+}
+.qs[data-w='3'] {
+  --qbg: var(--ab-info-solid);
+  --qink: var(--ab-on-solid);
+  --qc: var(--ab-on-solid);
+  --qsh: none;
+  --qbt: var(--ab-on-wash);
+  --qbth: var(--ab-on-wash-2);
+}
+.qs .qg {
+  width: 18px;
+  height: 18px;
+  color: var(--qc);
+  flex-shrink: 0;
+  transition: color var(--orvain-motion-duration-slower);
+}
+.qs .qtx {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  overflow-wrap: anywhere;
+  padding-block: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.qs .qtx b {
+  font-weight: var(--orvain-typography-font-weight-bold);
+}
+.qs .qtx.sw {
+  animation: qIn var(--orvain-motion-duration-slower) var(--ab-ease);
+}
+.qs .qtx.swb {
+  animation: qInB var(--orvain-motion-duration-slower) var(--ab-ease);
+}
+@keyframes qIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes qInB {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.qs .qb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--qink);
+  opacity: 0.78;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--orvain-motion-duration-fast),
+    opacity var(--orvain-motion-duration-fast);
+}
+.qs .qb:hover {
+  background: var(--qbt);
+  opacity: 1;
+}
+.qs .qb svg {
+  width: 16px;
+  height: 16px;
+}
+.qs .qb .pz {
+  display: grid;
+  grid-auto-flow: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.qs .qb .pz i {
+  width: 3px;
+  height: 11px;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: currentColor;
+}
+.mock .qs[data-w='3'] button:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-on-color);
+}
+.qnav {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  flex-shrink: 0;
+}
+.qcount {
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  color: var(--qink);
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
+  --lh: 17px;
+  display: inline-flex;
+  gap: 0;
+  white-space: nowrap;
+}
+/* the queue steps: Segmented Progress, the current step's fill driven by the block's clock through --p */
+.segs {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 5px;
+  pointer-events: none;
+  --sp-seg-height: 2px;
+  --sp-seg-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --sp-seg-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  --sp-seg-track: color-mix(in srgb, var(--qink) 16%, transparent);
+  --sp-seg-done: color-mix(in srgb, var(--qink) 70%, transparent);
+}
+.qdone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  flex-wrap: wrap;
+  min-height: 52px;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--ab-tile);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--ab-font);
+  color: var(--ab-t-ink2);
+}
+.qdone svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ab-ok-content);
+}
+.qdone span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.dash {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.kpi {
+  background: var(--ab-card);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px);
+  box-shadow:
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+    var(--ab-rest);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+}
+.kpi b {
+  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-ratio140) var(--ab-font);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kpi span {
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  color: var(--ab-t-muted);
+}
+.kpi.hl {
+  box-shadow:
+    var(--ab-hi),
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ab-card-line),
+    var(--ab-rest),
+    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--ab-info-focused);
+}
+@container st (max-width: 560px) {
+  .qs {
+    flex-wrap: wrap;
+    padding-bottom: calc(var(--orvain-global-spacing-3-5) * 1px);
+  }
+  .qs .qtx {
+    flex: 1 1 calc(100% - 40px);
+  }
+  .qs .qnav {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  .qs .qnav [data-a='go'] {
+    margin-right: auto;
+    margin-left: calc(var(--orvain-global-spacing-5) * 1px);
+  }
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mock *,
+  .mock *::before,
+  .mock *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .tt,
+  .pill,
+  .vbox,
+  .gauge .fill,
+  .gauge .g2,
+  .tile,
+  .ib,
+  .bars button {
+    transition-property: opacity, background, color !important;
+  }
+}
+.tring .spin {
+  color: var(--ab-toast-ink);
+}
+
+.mock > .ins-col,
+.mock > .vol,
+.mock > .q {
+  align-self: center;
+}
+.tile.bad {
+  height: auto;
+  min-height: 54px;
+}
+.tile.bad .tt2 span {
+  white-space: normal;
+}
+@container sc (max-width: 520px) {
+  .isl-row {
+    flex-direction: column;
+    width: 100%;
+  }
+  .gr {
+    grid-template-columns: minmax(84px, 1fr) repeat(3, max-content);
+    gap: calc(var(--orvain-global-spacing-2) * 1px);
+  }
+}
+
+.vin.solid .x {
+  color: color-mix(in srgb, var(--ab-on-solid) 86%, transparent);
+}
+.vin.solid .x:hover {
+  background: var(--ab-on-wash);
+  color: var(--ab-on-solid);
+}
+.vin.solid .x:active {
+  background: var(--ab-on-wash-2);
+}
+.mock .vin.solid button:focus-visible {
+  box-shadow: var(--orvain-shadow-focus-on-color);
+}
+.vin.strip:not(.solid) .x:hover {
+  background: var(--ab-brand-wash-2);
+}
+
+@container sc (max-width: 400px) {
+  .tin .sq,
+  .tin .sqt {
+    align-self: start;
+  }
+}
+
+.sr {
+  composes: root from '../../../VisuallyHidden/VisuallyHidden.module.css';
+}
+/* The hint's keys are KbdKey size="xs", at their own line height; this keeps the shell's chip and type. */
+.mock kbd {
+  --kbd-height: auto;
+  border: 0;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
+  letter-spacing: 0.3px;
+  padding: calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  background: var(--ab-surface);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ab-border);
+  color: var(--ab-t-ink2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+

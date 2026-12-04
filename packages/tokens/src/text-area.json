@@ -1,0 +1,248 @@
+{
+  "textArea": {
+    "fileTone": {
+      "pdf": {
+        "top": {
+          "value": "#d73e53",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the pdf family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#cd2a40",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the pdf family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#901d2d",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the pdf family's large glyph."
+        },
+        "deep": {
+          "value": "#771825",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the pdf family's small glyph (16-24px)."
+        }
+      },
+      "doc": {
+        "top": {
+          "value": "#4b78e0",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the doc family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#3164dc",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the doc family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#22469a",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the doc family's large glyph."
+        },
+        "deep": {
+          "value": "#1c3a80",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the doc family's small glyph (16-24px)."
+        }
+      },
+      "sheet": {
+        "top": {
+          "value": "#199655",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the sheet family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#157c46",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the sheet family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#0f5731",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the sheet family's large glyph."
+        },
+        "deep": {
+          "value": "#0c4829",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the sheet family's small glyph (16-24px)."
+        }
+      },
+      "slides": {
+        "top": {
+          "value": "#d85018",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slides family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#bc4615",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slides family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#84310f",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slides family's large glyph."
+        },
+        "deep": {
+          "value": "#6d290c",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slides family's small glyph (16-24px)."
+        }
+      },
+      "image": {
+        "top": {
+          "value": "#0e958e",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the image family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#0b7973",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the image family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#085550",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the image family's large glyph."
+        },
+        "deep": {
+          "value": "#064643",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the image family's small glyph (16-24px)."
+        }
+      },
+      "audio": {
+        "top": {
+          "value": "#bf6e00",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the audio family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#a05c00",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the audio family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#704000",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the audio family's large glyph."
+        },
+        "deep": {
+          "value": "#5d3500",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the audio family's small glyph (16-24px)."
+        }
+      },
+      "video": {
+        "top": {
+          "value": "#7a73e1",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the video family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#625adc",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the video family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#453f9a",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the video family's large glyph."
+        },
+        "deep": {
+          "value": "#393480",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the video family's small glyph (16-24px)."
+        }
+      },
+      "archive": {
+        "top": {
+          "value": "#7f7c75",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the archive family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#6f6c66",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the archive family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#4e4c47",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the archive family's large glyph."
+        },
+        "deep": {
+          "value": "#403f3b",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the archive family's small glyph (16-24px)."
+        }
+      },
+      "design": {
+        "top": {
+          "value": "#a05ed9",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the design family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#9145d3",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the design family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#663094",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the design family's large glyph."
+        },
+        "deep": {
+          "value": "#54287a",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the design family's small glyph (16-24px)."
+        }
+      },
+      "slate": {
+        "top": {
+          "value": "#667d9e",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slate family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#596e8d",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slate family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#3e4d63",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slate family's large glyph."
+        },
+        "deep": {
+          "value": "#344052",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the slate family's small glyph (16-24px)."
+        }
+      },
+      "code": {
+        "top": {
+          "value": "#45454c",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the code family's top of the tile gradient."
+        },
+        "base": {
+          "value": "#323238",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the code family's base of the tile gradient."
+        },
+        "glyph": {
+          "value": "#141416",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the code family's large glyph."
+        },
+        "deep": {
+          "value": "#0d0d0e",
+          "type": "color",
+          "description": "File art tile (text-area blocks, Nov 2026): the code family's small glyph (16-24px)."
+        }
+      }
+    }
+  }
+}

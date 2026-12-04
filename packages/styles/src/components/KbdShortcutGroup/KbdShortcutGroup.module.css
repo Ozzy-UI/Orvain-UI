@@ -6,52 +6,102 @@
    ============================================================ */
 
 .root {
-  --kbdgroup-gap: var(--spacing-3, 12px);
-  --kbdgroup-font-size: 14px;
+  --kbdgroup-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --kbdgroup-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
 
   box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   /* Wrap instead of squeezing: below ~430px the items would shrink and their nowrap
      labels would run under the next item's keys. */
   flex-wrap: wrap;
   gap: var(--kbdgroup-gap);
-  row-gap: var(--spacing-2, 8px);
-  font-family: 'Satoshi', var(--orvain-global-font-family-sans, system-ui, sans-serif);
+  row-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  font-family: var(--orvain-typography-font-family-primary);
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 @media (min-width: 768px) { /* breakpoint.tablet.min */
   .root {
-    --kbdgroup-gap: var(--spacing-4, 16px);
+    --kbdgroup-gap: calc(var(--orvain-global-spacing-4) * 1px);
   }
 }
 
 .item {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-2, 8px);
+  gap: var(--kbdgroup-item-gap, calc(var(--orvain-global-spacing-2) * 1px));
   min-width: 0;
 }
 
 .keys {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-2, 8px);
+  gap: var(--kbdgroup-keys-gap, calc(var(--orvain-global-spacing-2) * 1px));
   flex-shrink: 0;
 }
 
 .label {
-  color: var(--color-content-secondary, var(--orvain-color-content-secondary));
+  color: var(--orvain-color-content-secondary);
   font-size: var(--kbdgroup-font-size);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.21px;
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  letter-spacing: calc(var(--orvain-type-scale-desktop-caption-md-letter-spacing) * 0.01em); /* -1.5% (the 14px caption tracking) */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .separator {
   color: var(--orvain-color-border-default);
   flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   user-select: none;
+}
+
+/* Ink surface (`surface="ink"`): the separator and labels take the dark
+   surface's own content colour, muted like the keys' hairline. */
+.surfaceInk .separator {
+  color: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.surfaceInk .label,
+.surfaceInk.sizeXs .label,
+.surfaceInk.size2xs .label {
+  color: inherit;
+}
+
+/* ══ Small sizes (code only): size xs (20px keys) and 2xs (18px keys) ════
+   The keyboard-hint strip of a menu or popover footer: keys and their label
+   4px apart, groups 12px apart, a 500 12px muted label. A block matches its
+   own footer by setting these on the group (className):
+     --kbdgroup-gap / --kbdgroup-row-gap   space between groups
+     --kbdgroup-item-gap                   keys to label (and key to key)
+     --kbdgroup-label-font / -label-color  the label text
+   and colours its keys through kbdProps.className (see KbdKey). */
+.sizeXs,
+.size2xs {
+  --kbdgroup-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --kbdgroup-row-gap: calc(var(--orvain-global-spacing-1-5) * 1px); /* no token: between global.spacing.1 (4) and .2 (8) */
+  --kbdgroup-item-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --kbdgroup-keys-gap: var(--kbdgroup-item-gap);
+  --kbdgroup-label-font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary);
+  --kbdgroup-label-color: var(--orvain-color-content-muted);
+
+  row-gap: var(--kbdgroup-row-gap);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-feature-settings: normal;
+}
+
+.sizeXs .label,
+.size2xs .label {
+  font: var(--kbdgroup-label-font);
+  letter-spacing: normal;
+  color: var(--kbdgroup-label-color);
 }

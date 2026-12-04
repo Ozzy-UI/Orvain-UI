@@ -10,6 +10,7 @@ export { TextArea as TextAreaV1 } from './TextArea';
 export type {
   TextAreaProps as TextAreaV1Props,
   TextAreaState as TextAreaV1State,
+  TextAreaRadius,
 } from './TextArea';
 
 // The same components with the icon-name lookup installed (see ./*.public.ts);

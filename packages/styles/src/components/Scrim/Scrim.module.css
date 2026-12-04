@@ -1,0 +1,26 @@
+/* Scrim: the dim behind a modal surface. Figma Modal Overlay [1.0]
+   (5245:26106): Neutrals/Overlays/Heavy + 5px background blur. It fills its
+   positioned parent (a block's screen, a phone stage, a contained Modal or
+   Drawer), never the window: the device toggle narrows the stage, not the
+   viewport. */
+.root {
+  position: absolute;
+  inset: 0;
+  background: var(--orvain-color-overlay-heavy);
+  -webkit-backdrop-filter: blur(calc(var(--orvain-modal-geometry-backdrop-blur) * 1px));
+  backdrop-filter: blur(calc(var(--orvain-modal-geometry-backdrop-blur) * 1px));
+  animation: ods-scrim-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
+}
+
+/* Leaving: fades out, quicker than it came in. */
+.root[data-closing] {
+  animation: ods-scrim-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard) both;
+}
+
+@keyframes ods-scrim-in { from { opacity: 0; } }
+@keyframes ods-scrim-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root[data-closing] { animation: none; }
+}

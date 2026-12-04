@@ -40,6 +40,6 @@
       "iconDisabled":     { "value": "#cbcbcb", "type": "color", "description": "Neutrals/Content/Disabled — icon color when disabled." },
       "shadow":           { "value": "0 8px 10px 0 rgba(7, 7, 7, 0.12)", "type": "boxShadow", "description": "Figma Normal Shadows/Soft — DROP_SHADOW color #0707071F (12% black) offset (0, 8) radius 10 spread 0." }
     },
-    "focusRing":         { "value": "0 0 0 3px {color.brand.border.focused}", "type": "boxShadow", "description": "Brand focus ring — matches Slider.focusRing (Brand/Surface/Default @ 0.36)." }
+    "focusRing":         { "value": "{shadow.focus}", "type": "boxShadow", "description": "Brand focus ring — matches Slider.focusRing (Brand/Surface/Default @ 0.36)." }
   }
 }

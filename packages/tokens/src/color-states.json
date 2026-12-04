@@ -239,7 +239,7 @@
                 "description": "Fixed dark surface for components with an explicit theme=\"dark\" prop (Tooltip dark). Same in dark: the prop wins over the page theme."
             },
             "softer": {
-                "value": "{color.neutral.50}",
+                "value": "{color.primitive.zinc.25}",
                 "type": "color",
                 "description": "Code-only (#f8f9fa): soft section / hover fill in Examples blocks."
             },
@@ -266,17 +266,17 @@
                 "description": "Fixed stroke of controls drawn for dark backgrounds (Inverse On Dark secondary). Same in dark."
             },
             "muted": {
-                "value": "{color.neutral.200}",
+                "value": "{color.primitive.zinc.175}",
                 "type": "color",
                 "description": "Code-only (#e9ecef): card / pill outlines in Examples blocks."
             },
             "faint": {
-                "value": "{color.neutral.100}",
+                "value": "{color.primitive.zinc.125}",
                 "type": "color",
                 "description": "Code-only (#f1f3f5): faint top rules in Examples blocks."
             },
             "mutedStrong": {
-                "value": "{color.neutral.300}",
+                "value": "{color.primitive.zinc.250}",
                 "type": "color",
                 "description": "Code-only (#dee2e6): hover outline / empty rating star in Examples blocks."
             }

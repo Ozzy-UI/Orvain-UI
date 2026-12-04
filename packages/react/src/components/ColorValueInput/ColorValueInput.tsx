@@ -9,21 +9,30 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react';
 import { clsx } from 'clsx';
 import type { IconProps } from '../Icon';
 import { IconBase } from '../Icon/IconBase';
 import { iconChevronDown } from '@orvain/icons';
 import { SelectOption } from '../SelectOption';
+import { FlatButton } from '../FlatButton';
+import { Input, type InputProps } from '../Input';
 import { usePresence } from '../../internal/usePresence';
 import { floatingClass, useFloating } from '../../internal/useFloating';
 import { useControllableState } from '../../internal/useControllableState';
 import { useDismiss } from '../../internal/useDismiss';
 import { useListNavigation } from '../../internal/useListNavigation';
+import { enFormsColorValueInput } from '@orvain/utils';
+import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/ColorValueInput/ColorValueInput.module.css';
 
-/** Figma "Type" axis — the colour-value format the field expects. */
-export type ColorInputFormat = 'Hex' | 'RGB' | 'CSS';
+/** Figma "Type" axis — the colour-value format the field expects (`HSL` is
+ *  offered only when `formats` lists it). */
+export type ColorInputFormat = 'Hex' | 'RGB' | 'CSS' | 'HSL';
+
+/** Look of the control. */
+export type ColorValueInputLook = 'default' | 'field';
 
 export interface ColorValueInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'value' | 'defaultValue'> {
@@ -37,7 +46,7 @@ export interface ColorValueInputProps
   defaultType?: ColorInputFormat;
   /** Called when the user picks a format from the dropdown. */
   onTypeChange?: (type: ColorInputFormat) => void;
-  /** Accessible label for the format-selector trigger. */
+  /** Accessible label for the format-selector trigger. Default `forms.colorValueInput.format` ("Color format"). */
   typeLabel?: string;
   /** Disabled state — locks both the selector and the input. */
   disabled?: boolean;
@@ -49,10 +58,28 @@ export interface ColorValueInputProps
   iconProps?: Partial<IconProps>;
   /** Fires with the field's new text on every edit, after the native `onChange`. */
   onValueChange?: (value: string) => void;
+  /** `field`: the look of the colour blocks. One field box (the Input field)
+   *  with the format picker as a small chip inside it, and room for a swatch
+   *  before the text and for controls after it. It fills its container and
+   *  shows no sample text. @default 'default' */
+  look?: ColorValueInputLook;
+  /** Field look only: the field height in px. @default 40 */
+  size?: 36 | 40;
+  /** The formats the picker offers, in order. @default ['Hex', 'RGB', 'CSS'] */
+  formats?: ColorInputFormat[];
+  /** Field look only: `false` leaves the format picker out. @default true */
+  showFormat?: boolean;
+  /** Field look only: the full accessible name of the format button. Default:
+   *  the visible format followed by `typeLabel` ("Hex Color format"). */
+  formatButtonLabel?: string;
+  /** Field look only: drawn before the text (a swatch of the colour, a button). */
+  leading?: ReactNode;
+  /** Field look only: drawn at the end of the box (an opacity field, a copy button). */
+  trailing?: ReactNode;
 }
 
 /** Figma symbol order: Hex → RGB → CSS. */
-const FORMATS: ColorInputFormat[] = ['Hex', 'RGB', 'CSS'];
+const DEFAULT_FORMATS: ColorInputFormat[] = ['Hex', 'RGB', 'CSS'];
 
 /** Per-format example value (Figma sample text) — used as the placeholder and as
  *  the per-format seed so switching format reflects that format's value. */
@@ -60,6 +87,7 @@ const SAMPLE: Record<ColorInputFormat, string> = {
   Hex: '#335CFF',
   RGB: '0',
   CSS: 'rgba (0, 92, 248, 1)',
+  HSL: 'hsl(228, 100%, 60%)',
 };
 
 export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps>(
@@ -68,7 +96,7 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
       type,
       defaultType = 'Hex',
       onTypeChange,
-      typeLabel = 'Color format',
+      typeLabel: typeLabelProp,
       disabled = false,
       invalid = false,
       id,
@@ -80,10 +108,20 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
       onChange,
       onValueChange,
       iconProps,
+      look = 'default',
+      size = 40,
+      formats: FORMATS = DEFAULT_FORMATS,
+      showFormat = true,
+      formatButtonLabel,
+      leading,
+      trailing,
       ...rest
     },
     ref,
   ) => {
+    const fieldLook = look === 'field';
+    const t = useMessages(enFormsColorValueInput);
+    const typeLabel = typeLabelProp ?? t('forms.colorValueInput.format');
     const generatedId = useId();
     const inputId = id ?? `${generatedId}-cit`;
     const listId = `${inputId}-list`;
@@ -129,9 +167,11 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
        (runs on open only; activeType is read through a ref, not tracked). */
     const activeTypeRef = useRef(activeType);
     activeTypeRef.current = activeType;
+    const formatsRef = useRef(FORMATS);
+    formatsRef.current = FORMATS;
     useEffect(() => {
       if (!isOpen) return;
-      optionRefs.current[Math.max(0, FORMATS.indexOf(activeTypeRef.current))]?.focus();
+      optionRefs.current[Math.max(0, formatsRef.current.indexOf(activeTypeRef.current))]?.focus();
     }, [isOpen]);
 
     // 6px under the type selector; flips above it when there's no room below.
@@ -187,6 +227,14 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
     const handleListKeyDown = (e: ReactKeyboardEvent<HTMLUListElement>) => {
       if (nav.onKeyDown(e)) return;
       switch (e.key) {
+        case 'Escape':
+          // Field look: the field often sits in a popover; Escape closes the list only.
+          if (!fieldLook) return;
+          e.preventDefault();
+          e.stopPropagation();
+          closeList();
+          triggerRef.current?.focus();
+          return;
         case 'Tab':
           closeList();
           return;
@@ -202,6 +250,85 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
           return;
       }
     };
+
+    const list = listPresent ? (
+      <ul
+        ref={listRef}
+        id={listId}
+        role="listbox"
+        aria-label={typeLabel}
+        className={clsx(floatingClass, styles.list)}
+        onKeyDown={handleListKeyDown}
+      >
+        {FORMATS.map((format, index) => {
+          const item = nav.getItemProps(index);
+          return (
+            <SelectOption
+              key={format}
+              ref={(node) => {
+                optionRefs.current[index] = node;
+                item.ref?.(node);
+              }}
+              className={styles.listItem}
+              value={format}
+              label={format}
+              selected={format === activeType}
+              active={nav.activeIndex === index}
+              tabIndex={-1}
+              onFocus={item.onFocus}
+              onBlur={() => nav.setActiveIndex(-1)}
+              onClick={() => handleSelect(format)}
+            />
+          );
+        })}
+      </ul>
+    ) : null;
+
+    if (fieldLook) {
+      const picker = showFormat ? (
+        // Its own control: keep the field's press-to-focus off the button and the list.
+        <span className={styles.fieldSelector} onPointerDown={(e) => e.stopPropagation()}>
+          <FlatButton
+            ref={triggerRef}
+            variant="soft"
+            intent="neutral"
+            size="3xs"
+            leftIcon={false}
+            chevron
+            expanded={isOpen}
+            disabled={disabled}
+            aria-haspopup="listbox"
+            aria-controls={isOpen ? listId : undefined}
+            aria-label={formatButtonLabel ?? `${activeType} ${typeLabel}`}
+            onClick={handleTriggerClick}
+            onKeyDown={handleTriggerKeyDown}
+          >
+            {activeType}
+          </FlatButton>
+          {list}
+        </span>
+      ) : null;
+      const hasLead = picker != null || (leading != null && leading !== false);
+      return (
+        <Input
+          ref={ref}
+          id={inputId}
+          size={size}
+          textSize="sm"
+          state={invalid ? 'error' : 'default'}
+          type="text"
+          {...(className !== undefined ? { className } : null)}
+          {...(hasLead ? { chips: <>{picker}{leading}</> } : null)}
+          {...(trailing != null && trailing !== false ? { endAdornment: trailing } : null)}
+          value={fieldValue}
+          onChange={handleInputChange}
+          {...(placeholder !== undefined ? { placeholder } : null)}
+          disabled={disabled}
+          aria-label={ariaLabel ?? t('forms.colorValueInput.value')}
+          {...(rest as Partial<InputProps>)}
+        />
+      );
+    }
 
     return (
       <div className={clsx(styles.root, disabled && styles.disabled, className)}>
@@ -229,38 +356,7 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
             </span>
           </button>
 
-          {listPresent && (
-            <ul
-              ref={listRef}
-              id={listId}
-              role="listbox"
-              aria-label={typeLabel}
-              className={clsx(floatingClass, styles.list)}
-              onKeyDown={handleListKeyDown}
-            >
-              {FORMATS.map((format, index) => {
-                const item = nav.getItemProps(index);
-                return (
-                  <SelectOption
-                    key={format}
-                    ref={(node) => {
-                      optionRefs.current[index] = node;
-                      item.ref?.(node);
-                    }}
-                    className={styles.listItem}
-                    value={format}
-                    label={format}
-                    selected={format === activeType}
-                    active={nav.activeIndex === index}
-                    tabIndex={-1}
-                    onFocus={item.onFocus}
-                    onBlur={() => nav.setActiveIndex(-1)}
-                    onClick={() => handleSelect(format)}
-                  />
-                );
-              })}
-            </ul>
-          )}
+          {list}
         </div>
 
         <div className={clsx(styles.field, invalid && styles.fieldInvalid)}>
@@ -273,7 +369,7 @@ export const ColorValueInput = forwardRef<HTMLInputElement, ColorValueInputProps
             onChange={handleInputChange}
             placeholder={placeholder ?? SAMPLE[activeType]}
             disabled={disabled}
-            aria-label={ariaLabel ?? 'Color value'}
+            aria-label={ariaLabel ?? t('forms.colorValueInput.value')}
             aria-invalid={invalid || undefined}
             {...rest}
           />

@@ -33,6 +33,16 @@ export function toPercent(value: number, total: number): number {
 }
 
 /**
+ * The change from `previous` to `value` as a signed percentage, one decimal at
+ * most ("+18.4%", "−3%", "0%"); empty when there is no previous value to compare.
+ */
+export function chartChange(value: number, previous: number): string {
+  if (!previous || !Number.isFinite(value) || !Number.isFinite(previous)) return '';
+  const pct = Math.round(((value - previous) / Math.abs(previous)) * 1000) / 10;
+  return `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}%`;
+}
+
+/**
  * A "nice" axis maximum ≥ `value`: 1, 2, 2.5 or 5 × 10ⁿ (87 → 100, 7496 → 10000).
  * Returns 1 for 0 or negative input so scales never divide by zero.
  */

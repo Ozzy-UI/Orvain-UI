@@ -1,7 +1,7 @@
 {
   "menuBanner": {
     "color": {
-      "focusRingNeutral": { "value": "{button.skeuomorphic.focusRing.neutral}", "type": "color", "description": "Shared neutral ring (#070707, white in dark) for the Neutral-tone links and the white action button on the Brand Content card, as on Neutral buttons" },
+      "focusRingNeutral": { "value": "{color.focus.ring}", "type": "color", "description": "Shared neutral ring (#070707, white in dark) for the Neutral-tone links and the white action button on the Brand Content card, as on Neutral buttons" },
       "focusRingOnImage": { "value": "{button.skeuomorphic.focusRing.inverseOnDark}", "type": "color", "description": "Shared Inverse On Dark white ring for the Catalogue Preview action, which sits on the dark end of the photo gradient" },
       "focusGapOnImage":  { "value": "{button.skeuomorphic.focusRing.inverseOnDarkGap}", "type": "color", "description": "Dark gap between the white Catalogue Preview action and its white ring, as on Inverse On Dark buttons" }
     }

@@ -33,6 +33,53 @@ describe(c.name, () => {
     expect(root).toHaveAttribute('data-size', 'xs');
   });
 
+  it(c.size2xs, () => {
+    const { container, rerender } = render(<Badge label="3" intent="error" appearance="soft" pill size="2xs" />);
+    const root = () => container.firstElementChild!;
+    expect(root()).toHaveClass(cls(styles, 'size2xs'), cls(styles, 'pill'));
+    expect(root()).not.toHaveClass(cls(styles, 'sizeXs'), cls(styles, 'sizeSm'), cls(styles, 'sizeLg'));
+    expect(root()).toHaveAttribute('data-size', '2xs');
+    rerender(<Badge label="Draft" size="2xs" />);
+    expect(root()).toHaveClass(cls(styles, 'size2xs'));
+    expect(root()).not.toHaveClass(cls(styles, 'pill'));
+  });
+
+  it(c.statusDot, () => {
+    const { container, rerender } = render(<Badge label="Live" intent="success" appearance="soft" pill statusDot />);
+    const root = () => container.firstElementChild!;
+    const dot = () => root().querySelector(`.${cls(styles, 'statusDot')}`);
+    expect(dot()).toHaveAttribute('aria-hidden', 'true');
+    expect(root()).toHaveClass(cls(styles, 'hasStatusDot'));
+    expect(root()).toHaveAttribute('data-status-dot', 'true');
+    // The dot comes before the label, and the label is still the badge's text.
+    expect(root().firstElementChild).toBe(dot());
+    expect(root()).toHaveTextContent('Live');
+    rerender(<Badge label="Live" intent="success" appearance="soft" pill />);
+    expect(dot()).toBeNull();
+    expect(root()).not.toHaveClass(cls(styles, 'hasStatusDot'));
+    expect(root()).not.toHaveAttribute('data-status-dot');
+  });
+
+  it(c.statusDotColor, () => {
+    const { container, rerender } = render(<Badge label="Live" statusDot dotColor="success" />);
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--bdg-dot')).toContain('success');
+    // Types that draw their own slot, and the label-less squares, keep a single dot.
+    rerender(<Badge label="Live" type="withDot" statusDot />);
+    expect(container.querySelector(`.${cls(styles, 'statusDot')}`)).toBeNull();
+    rerender(<Badge label="3" type="numberOnly" statusDot />);
+    expect(container.querySelector(`.${cls(styles, 'statusDot')}`)).toBeNull();
+    expect(container.firstElementChild).not.toHaveClass(cls(styles, 'hasStatusDot'));
+  });
+
+  it(c.onPhoto, () => {
+    const { container } = render(<Badge label="$650 night" appearance="onPhoto" size="md" />);
+    const root = container.firstElementChild!;
+    expect(root).toHaveClass(cls(styles, 'appOnPhoto'));
+    expect(root).toHaveAttribute('data-appearance', 'onPhoto');
+    expect(root).not.toHaveClass(cls(styles, 'outlineBorder'));
+    expect(screen.getByText('$650 night')).toBeInTheDocument();
+  });
+
   it(c.iconOnlyNamed, () => {
     render(<Badge type="iconOnly" aria-label="Verified" leadingIcon={<svg />} />);
     expect(screen.getByRole('img', { name: 'Verified' })).toBeInTheDocument();
@@ -54,6 +101,47 @@ describe(c.name, () => {
     expect(screen.getByText('New').parentElement).not.toHaveAttribute('aria-disabled');
   });
 
+  it(c.onDark, () => {
+    render(
+      <>
+        <Badge appearance="onDark" intent="warning" statusDot>Waiting</Badge>
+        <Badge appearance="onDark" intent="neutral">04:12</Badge>
+      </>,
+    );
+    const waiting = screen.getByText('Waiting').parentElement!;
+    expect(waiting).toHaveClass(cls(styles, 'appOnDark'), cls(styles, 'intentWarning'), cls(styles, 'hasStatusDot'));
+    expect(waiting).toHaveAttribute('data-appearance', 'onDark');
+    expect(screen.getByText('04:12').parentElement).not.toHaveClass(cls(styles, 'hasStatusDot'));
+  });
+
+  it(c.count, () => {
+    const { container } = render(
+      <>
+        <Badge count={5} />
+        <Badge count={128} rollCount />
+        <Badge count={9} label="New" />
+      </>,
+    );
+    const [still, rolling, labelled] = [...container.children] as HTMLElement[];
+    expect(still).toHaveTextContent('5');
+    expect(still!.querySelector(`.${cls(styles, 'roll')}`)).toBeNull();
+    expect(rolling!.querySelector(`.${cls(styles, 'roll')}`)).toHaveAttribute('data-value', '128');
+    expect(rolling!.querySelector(`.${cls(styles, 'roll')} > :not([aria-hidden])`)).toHaveTextContent('128');
+    expect(labelled).toHaveTextContent('New');
+  });
+
+  it(c.hideZero, () => {
+    const { container, rerender } = render(<Badge count={0} rollCount hideZero />);
+    const root = container.firstElementChild!;
+    expect(root).toHaveClass(cls(styles, 'hidesZero'), cls(styles, 'zero'));
+    expect(root).toHaveAttribute('aria-hidden', 'true');
+    rerender(<Badge count={3} rollCount hideZero />);
+    expect(root).not.toHaveClass(cls(styles, 'zero'));
+    expect(root).not.toHaveAttribute('aria-hidden');
+    rerender(<Badge count={0} />);
+    expect(root).not.toHaveClass(cls(styles, 'zero'));
+  });
+
   it(c.axe, async () => {
     const { container } = render(
       <div>
@@ -61,6 +149,8 @@ describe(c.name, () => {
         <Badge label="Archived" intent="disabled" />
         <Badge type="iconOnly" aria-label="Verified" leadingIcon={<svg />} />
         <Badge type="withDot" label="Online" />
+        <Badge label="Live" appearance="soft" pill statusDot size="2xs" />
+        <Badge label="$650 night" appearance="onPhoto" />
       </div>,
     );
     expect(await axe(container)).toHaveNoViolations();
@@ -87,13 +177,13 @@ describe(t.name, () => {
 
   it(t.dismissDisabled, () => {
     const { rerender } = render(
-      <Tag dismissible state="disabled">
+      <Tag dismissible disabled>
         Design
       </Tag>,
     );
     expect(screen.getByRole('button', { name: 'Remove Design' })).toBeDisabled();
     rerender(
-      <Tag dismissible state="readOnly">
+      <Tag variant="v1" dismissible state="disabled">
         Design
       </Tag>,
     );
@@ -130,7 +220,7 @@ describe(t.name, () => {
   it(t.toggleDisabled, () => {
     const onSelectedChange = vi.fn();
     render(
-      <Tag selected={false} state="disabled" onSelectedChange={onSelectedChange}>
+      <Tag selected={false} disabled onSelectedChange={onSelectedChange}>
         Design
       </Tag>,
     );
@@ -164,7 +254,7 @@ describe(a.name, () => {
 
   it(a.initials, () => {
     render(<Avatar variant="text" name="Jane Cooper" />);
-    expect(screen.getByRole('img', { name: 'Jane Cooper' })).toHaveTextContent('JC');
+    expect(screen.getByRole('img', { name: 'Jane Cooper' }).querySelector('[data-initials="JC"]')).not.toBeNull();
   });
 
   it(a.status, () => {

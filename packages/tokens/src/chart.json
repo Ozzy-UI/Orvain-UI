@@ -93,7 +93,24 @@
     },
     "hatch": {
       "color": { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Legend Dots v2 Fancy Grids lines — Neutrals/Overlays/Soft; the line layer itself is at 80% opacity." },
-      "surface": { "value": "{color.surface.light}", "type": "color", "description": "Legend Dots v2 swatch background under ghost fills — Neutrals/Surface/Clear (#ffffff)." }
+      "surface": { "value": "{color.surface.light}", "type": "color", "description": "Legend Dots v2 swatch background under ghost fills — Neutrals/Surface/Clear (#ffffff)." },
+      "angle": { "value": "45", "type": "number", "description": "texture=\"hatch\": line angle in degrees, as a CSS gradient angle (45 draws \\ lines). Bar Chart Item v2 'Stylish' (7433:81605)." },
+      "line": { "value": "7.4", "type": "dimension", "description": "texture=\"hatch\": line thickness (px). Bar Chart Item v2 'Stylish'." },
+      "pitch": { "value": "12.5", "type": "dimension", "description": "texture=\"hatch\": distance from one line to the next (px). Bar Chart Item v2 'Stylish'." },
+      "opacity": { "value": "0.8", "type": "number", "description": "texture=\"hatch\": opacity of the line layer ('Vector Lines' layer opacity 80%)." }
+    },
+    "stripes": {
+      "angle": { "value": "135", "type": "number", "description": "texture=\"stripes\": stripe angle in degrees, as a CSS gradient angle (135 draws / stripes)." },
+      "line": { "value": "2", "type": "dimension", "description": "texture=\"stripes\": stripe thickness in the series colour (px)." },
+      "pitch": { "value": "6", "type": "dimension", "description": "texture=\"stripes\": distance from one stripe to the next (px); the gap shows the soft tint." }
+    },
+    "dots": {
+      "size": { "value": "3", "type": "dimension", "description": "texture=\"dots\": dot diameter (px)." },
+      "gap": { "value": "3", "type": "dimension", "description": "texture=\"dots\": space between two dots (px); the grid pitch is size + gap." }
+    },
+    "gradient": {
+      "from-opacity": { "value": "0.4", "type": "number", "description": "texture=\"gradient\": opacity of the series colour where the fill is strongest (top of a column or area)." },
+      "to-opacity": { "value": "0", "type": "number", "description": "texture=\"gradient\": opacity of the series colour where the fill fades out (the baseline)." }
     },
     "text": {
       "primary": { "value": "{color.content.primary}", "type": "color", "description": "Neutrals/Content/Primary (#2a2a2a)." },

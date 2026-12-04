@@ -75,7 +75,7 @@ export function keyToMove(
 }
 
 /** Typed characters are joined while keys arrive less than this far apart (APG). */
-export const TYPEAHEAD_TIMEOUT_MS = 500;
+const TYPEAHEAD_TIMEOUT_MS = 500;
 
 export interface Typeahead {
   /**

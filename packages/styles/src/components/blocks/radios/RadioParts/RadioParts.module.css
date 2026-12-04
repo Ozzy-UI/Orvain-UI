@@ -1,0 +1,276 @@
+/* ============================================================
+   RadioParts: the pieces and layouts shared by the fifteen radio-group
+   blocks (email frequency, plan pickers, workspace defaults, payment
+   methods, radio cards). Same card language as the checkbox blocks: one
+   panel (a Card), choice cards inside it are the public RadioCard with
+   appearance="soft" (a quiet grey fill, a flat brand tint for the chosen
+   one, the 18px filled-dot Radio). Tags are Badges, small choice groups
+   are SegmentedControls. The --cb-* names come from CheckboxParts' root,
+   which wraps every block. Values are Orvain tokens only; the sizes with
+   no global step are radioBlocks.parts tokens.
+   ============================================================ */
+
+.sw { animation: rdSwap var(--orvain-motion-duration-slow) var(--cb-ease); }
+@keyframes rdSwap { from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)); } }
+
+/* ─── frame ─── */
+.hd { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px) 0; }
+.hdTx { flex: 1 1 var(--orvain-radio-blocks-parts-size-200); min-width: 0; }
+.hdT { overflow-wrap: anywhere; }
+.hdD { margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); overflow-wrap: anywhere; }
+.hdM { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio130); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.bd { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px); }
+.bdTop { padding-top: calc(var(--orvain-global-spacing-5) * 1px); }
+.ft { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); }
+.ftL { flex: 1 1 var(--orvain-radio-blocks-parts-size-180); min-width: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); overflow-wrap: anywhere; }
+.ftL b { color: var(--cb-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.ftA { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); margin-inline-start: auto; }
+.ftFull { width: 100%; margin: 0; }
+.ftFull > * { flex: 1 1 auto; }
+
+.lab { display: inline-block; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 560px) {
+  .hd { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) 0; }
+  .bd { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+  .ft { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+}
+@container (max-width: 420px) {
+  .ftA { width: 100%; margin-inline-start: 0; }
+  .ftA > * { flex: 1 1 0; min-width: 0; }
+}
+
+/* ─── choice card: the public RadioCard (appearance soft). .cardWrap only carries the press of a disabled card. ─── */
+.cardWrap { display: contents; }
+.card.card { width: 100%; min-width: 0; }
+.card.mid { align-items: center; }
+.nudge { animation: rdNudge var(--orvain-motion-duration-slow) var(--cb-ease); }
+@keyframes rdNudge { 20% { transform: translateX(calc(var(--orvain-global-spacing-0-5) * -1px)); } 45% { transform: translateX(calc(var(--orvain-global-spacing-0-5) * 1px)); } 70% { transform: translateX(calc(var(--orvain-global-spacing-px) * -1px)); } }
+/* the second line of a card (a role, an email) and its description, inside the card's hint line */
+.card .mt, .card .cd { display: block; }
+/* after the title: the muted timing, then the Badges, spaced like the card's own sub-label and badge */
+.meta { margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); font-weight: var(--orvain-typography-font-weight-regular); color: var(--orvain-color-content-secondary); }
+.tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px); vertical-align: middle; }
+.card .mt + .cd { margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.mt { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-snug); color: var(--cb-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cd { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); overflow-wrap: anywhere; }
+.cdErr { color: var(--cb-err-ink); }
+.stack { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-2) * 1px); }
+@container (max-width: 560px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 600px) { .cmp.grid3 { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 520px) { .grid3.c1 { grid-template-columns: minmax(0, 1fr); } }
+
+/* the option fold is the shared Fold (shared pace); its content rises in once open */
+.moreIn { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-1) * -1px)); transition: opacity var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-slow) var(--cb-ease); }
+.more[data-open] .moreIn { opacity: 1; transform: none; transition-delay: var(--orvain-motion-duration-instant); }
+
+/* small choice groups (time, day, dates): SegmentedControls */
+.chips { max-width: 100%; }
+
+/* the header and email capsules: a SegmentedControl; the saving after "Yearly" is its tag */
+.lg { max-width: 100%; }
+.period { flex-shrink: 0; margin-inline-start: auto; }
+
+/* ─── avatars and mark tiles ─── */
+/* .av is the Avatar of RadioAvatar: a photo, or the initials; .tile the Logo tile of MarkTile */
+.tile { flex-shrink: 0; }
+
+/* ─── Email frequency ─── */
+.eList { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.eRow.eRow[data-appearance] { --cmp-bg: transparent; padding: calc(var(--orvain-global-spacing-3) * 1px); }
+/* "Choose topics" sits inside the chosen card, under a hairline divider in the card's text column */
+.eSub { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px); width: 100%; margin-top: calc(var(--orvain-global-spacing-2) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); padding: calc(var(--orvain-global-spacing-2) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); }
+.eSub a, .eSub button { position: relative; z-index: var(--orvain-z-index-raised); } /* above the card's whole-card hit area */
+
+/* the week strip sits in the panel under a hairline divider (no grey box of its own) */
+.wk { margin-top: calc(var(--orvain-global-spacing-4) * 1px); padding-top: calc(var(--orvain-global-spacing-4) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); }
+.wkH { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px); margin-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+.wkH .big { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); color: var(--cb-ink); }
+.wkG { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.wkD { display: flex; flex-direction: column; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
+.wkC { display: flex; flex-direction: column-reverse; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); width: 100%; height: calc(var(--orvain-global-spacing-20) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) 0; border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--cb-fill); overflow: hidden; }
+.env { flex-shrink: 0; width: min(calc(var(--orvain-global-spacing-6) * 1px), 64%); height: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--cb-acc); opacity: var(--orvain-radio-blocks-parts-opacity-envelope); transform-origin: 50% 100%; }
+.envBig { height: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+.envIn { animation: rdEnv var(--orvain-motion-duration-slower) var(--cb-spring) backwards; animation-delay: calc(var(--rd-day, 0) * var(--orvain-radio-blocks-parts-stagger-day) + var(--rd-bar, 0) * var(--orvain-radio-blocks-parts-stagger-bar)); }
+@keyframes rdEnv { from { transform: scale(var(--orvain-radio-blocks-parts-scale-envelope)); opacity: 0; } }
+.wkL { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-radio-blocks-parts-line-height-solid); color: var(--cb-muted); }
+.wkT { min-height: calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio120); color: var(--cb-muted); font-variant-numeric: tabular-nums; text-align: center; }
+
+.e2 { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+/* the next email is a Card (flat, no padding) */
+.nmCard.nmCard { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(var(--orvain-global-spacing-3) * 1px); min-height: var(--orvain-radio-blocks-parts-size-86); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--cb-fill); box-shadow: none; }
+.nmCard.nmOff { background: transparent; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--cb-line2); }
+.nmIn { display: flex; flex: 1 1 100%; gap: calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; }
+.nmArrive { animation: rdArrive var(--orvain-motion-duration-slower) var(--cb-ease); }
+@keyframes rdArrive { from { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-2) * -1px)) scale(var(--orvain-motion-enter-scale)); } }
+.nmB { flex: 1; min-width: 0; }
+.nmFrom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--cb-ink); }
+.nmWhen { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.nmSubj { margin-top: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-snug); overflow-wrap: anywhere; }
+.nmPrev { margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); overflow-wrap: anywhere; }
+/* the setting sits inside the preview card, under a hairline divider that starts at the text edge (icon 32 + gap 12) */
+.e2Set { flex: 1 1 100%; margin-inline-start: calc(var(--orvain-global-spacing-8) * 1px + var(--orvain-global-spacing-3) * 1px); padding-top: calc(var(--orvain-global-spacing-3) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+/* a setting's name (a FieldLabel) */
+.k { flex: 0 0 auto; }
+
+/* ─── Plan pickers ─── */
+.pl.pl { padding: calc(var(--orvain-global-spacing-4) * 1px); }
+.feat { list-style: none; margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.feat li { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); overflow-wrap: anywhere; }
+.fi { display: inline-flex; flex-shrink: 0; margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); color: var(--cb-faint); transition: color var(--orvain-motion-duration-base); }
+.card:has(input:checked) .feat li { color: var(--cb-ink2); }
+.card:has(input:checked) .fi { color: var(--cb-acc); }
+.pr { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); text-align: end; }
+.prN { font-size: calc(var(--orvain-typography-font-size-xl) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio120); color: var(--cb-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prN small { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); }
+.prB { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.steps { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.steps i { display: block; width: calc(var(--orvain-global-spacing-4) * 1px); height: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--cb-wash3); }
+.steps i.stepOn { background: var(--cb-ink); }
+.stepsTx { margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* columns: RadioCards side by side on one grey tray, clear until hovered or chosen */
+.pcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-1) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--cb-fill); }
+.pc.pc[data-appearance] { --cmp-bg: transparent; --cmp-radius: calc(var(--orvain-border-radius-lg) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px); }
+.pcBig { display: block; margin-top: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-3xl) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-radio-blocks-parts-line-height-solid); color: var(--cb-ink); font-variant-numeric: tabular-nums; }
+.pcBig small { margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); }
+.pcBl { display: block; min-height: calc(var(--orvain-global-spacing-4) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.pcDs { display: block; margin-top: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); overflow-wrap: anywhere; }
+.pc .feat { margin: calc(var(--orvain-global-spacing-3) * 1px) 0 0; padding: calc(var(--orvain-global-spacing-3) * 1px) 0 0; border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.pc .feat li.no, .card:has(input:checked) .feat li.no { color: var(--orvain-color-content-muted-on-fill); }
+.pc .feat li.no .fi { color: var(--cb-faint); opacity: var(--orvain-radio-blocks-parts-opacity-excluded); }
+@container (max-width: 600px) { .pcs { grid-template-columns: minmax(0, 1fr); } .pcBig { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); } }
+
+.p2 .card.card { align-items: center; padding: calc(var(--orvain-global-spacing-3) * 1px); }
+.p2 .prN { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
+/* the summary is a Card (flat, no padding) */
+.sum.sum { display: flex; flex-direction: row; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--cb-fill); box-shadow: none; }
+.df { flex: 1 1 var(--orvain-radio-blocks-parts-size-220); min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.df .ovl { margin-bottom: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.dl { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-ink2); overflow-wrap: anywhere; }
+.fiOk { display: inline-flex; flex-shrink: 0; color: var(--cb-ok-ink); }
+.sg { display: grid; place-items: center; flex-shrink: 0; width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-tag) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-radio-blocks-parts-line-height-solid); }
+.dlAdd .sg { background: var(--cb-ok-wash); color: var(--cb-ok-ink); }
+.dlRem { color: var(--cb-muted); }
+.dlRem .t { text-decoration: line-through; text-decoration-color: var(--cb-line2); }
+.dlRem .sg { background: var(--cb-err-wash); color: var(--cb-err-ink); }
+.dlIn { animation: rdLi var(--orvain-motion-duration-slow) var(--cb-spring) backwards; animation-delay: calc(var(--rd-step, 0) * var(--orvain-radio-blocks-parts-stagger-line)); }
+@keyframes rdLi { from { opacity: 0; transform: translateX(calc(var(--orvain-global-spacing-1) * -1px)); } }
+.tot { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); margin-inline-start: auto; text-align: end; }
+.totBig { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio120); }
+.totS { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-snug); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+@container (max-width: 460px) { .tot { margin-inline-start: 0; align-items: flex-start; text-align: start; } }
+
+/* ─── Workspace defaults ─── */
+.sec { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.sec + .sec { margin-top: calc(var(--orvain-global-spacing-5) * 1px); padding-top: calc(var(--orvain-global-spacing-5) * 1px); border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--cb-line); }
+/* a group's title and line: a FieldLabel */
+.secHd { min-width: 0; }
+.sent { margin: 0 0 calc(var(--orvain-global-spacing-4) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--cb-fill); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-radio-blocks-parts-line-height-loose); color: var(--cb-muted); }
+.tok { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); vertical-align: middle; max-width: 100%; height: calc(var(--orvain-global-spacing-8) * 1px); padding: 0 calc(var(--orvain-global-spacing-3) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--cb-surface); color: var(--cb-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-radio-blocks-parts-line-height-solid); }
+.tokNm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tokIn { animation: rdTok var(--orvain-motion-duration-slower) var(--cb-spring); }
+@keyframes rdTok { from { opacity: 0; transform: scale(var(--orvain-motion-exit-scale)); } }
+.sentEnd { margin-inline-start: calc(var(--orvain-global-spacing-0-5) * -1px); }
+.cmp .card.card { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* tiles: the radio in the top corner, the picture, name and line centred under it */
+.tl3 .tile3.tile3 { flex-direction: column; align-items: stretch; gap: 0; padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); text-align: center; }
+.tl3 .tile3 > :last-child { order: -1; align-self: flex-end; }
+.tl3 .tile3 > :first-child { flex-direction: column; align-items: center; }
+.tl3 .tile3 > :first-child > :last-child { align-items: center; }
+.tl3 .tile3.tile3 > :first-child > :first-child { width: auto; height: auto; }
+.ico { position: relative; display: grid; place-items: center; width: var(--orvain-radio-blocks-parts-size-56); height: var(--orvain-radio-blocks-parts-size-56); }
+.ico .av.av { --avatar-size: var(--orvain-radio-blocks-parts-size-52); --avatar-text-size: calc(var(--orvain-typography-font-size-md) * 1px); }
+.tile52.tile52 { --lt-size: var(--orvain-radio-blocks-parts-size-52); --lt-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); }
+.ring { position: absolute; inset: calc(var(--orvain-global-spacing-1) * -1px); width: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); height: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); overflow: visible; pointer-events: none; visibility: hidden; transition: visibility 0s var(--orvain-motion-duration-fast); }
+/* hidden until chosen, so the round cap of the undrawn ring does not show as a dot */
+.card:has(input:checked) .ring { visibility: visible; transition: none; }
+.ring circle, .ring rect { fill: none; stroke: var(--cb-acc); stroke-width: var(--orvain-border-width-md); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--orvain-motion-duration-fast); }
+.card:has(input:checked) .ring circle, .card:has(input:checked) .ring rect { stroke-dashoffset: 0; transition: stroke-dashoffset var(--orvain-radio-blocks-parts-duration-ring) var(--cb-ease) var(--orvain-motion-duration-instant); }
+.tTag { display: flex; justify-content: center; margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
+@container (max-width: 460px) { .tl3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl3 .tile3.tile3 { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); } }
+
+/* ─── Payment methods ─── */
+.pm .card.card { align-items: center; padding: calc(var(--orvain-global-spacing-3) * 1px); }
+.pm.cmp .card.card { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+.dots { margin: 0 calc(var(--orvain-global-spacing-px) * 1px); color: var(--cb-muted); }
+.wal { position: relative; width: 100%; max-width: var(--orvain-radio-blocks-parts-size-300); aspect-ratio: var(--orvain-radio-blocks-parts-wallet-ratio); margin: calc(var(--orvain-global-spacing-1) * 1px) auto calc(var(--orvain-global-spacing-4) * 1px); }
+.face { --rd-depth: 0; position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: var(--orvain-radio-blocks-parts-wallet-card-ratio); margin: 0 auto; padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); color: var(--orvain-color-brand-content-on-solid); transform: translateY(calc(var(--rd-depth) * -1 * var(--orvain-radio-blocks-parts-wallet-step))) scale(calc(1 - var(--rd-depth) * var(--orvain-radio-blocks-parts-wallet-shrink))); filter: brightness(calc(1 - var(--rd-depth) * var(--orvain-radio-blocks-parts-wallet-dim))); transform-origin: 50% 100%; transition: transform var(--orvain-motion-duration-slower) var(--cb-ease), opacity var(--orvain-motion-duration-slower), filter var(--orvain-motion-duration-slower); }
+.faceR1 { display: flex; justify-content: space-between; align-items: flex-start; }
+.faceR1 svg { width: auto; height: calc(var(--orvain-global-spacing-6) * 1px); }
+.faceR1 .faceWordmark { height: calc(var(--orvain-global-spacing-3) * 1px); margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
+.chipm { width: calc(var(--orvain-global-spacing-8) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--orvain-color-overlay-white); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-white-medium); }
+.defTag { display: inline-flex; } /* the Default Badge's flight box (Vue) */
+.chipmOff { visibility: hidden; }
+.faceNum { font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); font-variant-numeric: tabular-nums; }
+.faceR3 { display: flex; justify-content: space-between; align-items: flex-end; gap: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-ratio130); color: var(--orvain-color-brand-content-on-solid); }
+.faceR3 b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-brand-content-on-solid); }
+.faceL { min-width: 0; }
+.faceE { text-align: end; }
+.faceVisa { background: #1a3bd1; } /* Visa card colour */
+.faceMc { background: var(--orvain-color-surface-static-dark); } /* Mastercard face: the static dark surface */
+.facePp { background: var(--orvain-color-brand-content-on-solid); color: #003087; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-soft), inset 0 calc(var(--orvain-border-width-hair) * 1px) 0 var(--orvain-color-elevation-highlight); } /* PayPal card colours: a white face, PayPal navy ink */
+.facePp .faceR3 { color: color-mix(in srgb, #003087 64%, var(--orvain-color-brand-content-on-solid)); } .facePp .faceR3 b { color: #003087; }
+.faceAx { background: #1f72cd; } /* American Express card colour */
+.walN { margin: calc(var(--orvain-global-spacing-1) * -1px) 0 calc(var(--orvain-global-spacing-3) * 1px); text-align: center; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.walN b, .nx b { color: var(--cb-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.nx { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin: 0 0 calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.nx svg { width: calc(var(--orvain-global-spacing-4) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); }
+.undoBar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); overflow: hidden; background: var(--cb-bar); color: var(--cb-bar-ink); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); animation: rdSwap var(--orvain-motion-duration-slow) var(--cb-ease); }
+.undoBar .m { flex: 1 1 var(--orvain-radio-blocks-parts-size-180); min-width: 0; overflow-wrap: anywhere; }
+.drain { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--orvain-border-width-md) * 1px); background: currentColor; opacity: var(--orvain-radio-blocks-parts-opacity-drain); transform-origin: left; animation: rdDrain var(--rd-undo, var(--orvain-radio-blocks-parts-duration-undo)) linear forwards; }
+@keyframes rdDrain { to { transform: scaleX(0); } }
+
+/* ─── Radio card ─── */
+.one { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); width: 100%; max-width: var(--orvain-radio-blocks-parts-size-420); }
+.oneW { max-width: var(--orvain-radio-blocks-parts-size-460); }
+.solo.solo[data-appearance] { --cmp-bg: var(--cb-surface); padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); align-items: center; }
+.solo.solo[data-appearance]:not(:has(input:focus-visible)) { box-shadow: var(--cb-sh); }
+.soloTop.soloTop { align-items: flex-start; }
+/* the hand-off: a Card that holds the person's RadioCard and, once chosen, how long and for what */
+.grow.grow { width: 100%; border: 0; border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--cb-surface); box-shadow: var(--cb-sh); transition: background-color var(--orvain-motion-duration-exit), box-shadow var(--orvain-motion-duration-exit); }
+.growOn.growOn { background: var(--orvain-radio-card-color-soft-checked-bg); }
+.growCard.growCard { align-items: center; padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: inherit; background: transparent !important; }
+.grow.grow:has(.growCard input:focus-visible) { box-shadow: var(--orvain-shadow-focus), var(--cb-sh); }
+.growCard.growCard:has(input:focus-visible) { box-shadow: none; }
+.grow.grow:has(.growCard:hover):not(.growOn) { background: var(--orvain-radio-card-color-soft-bg-hover); }
+.growOn.growOn:has(.growCard:hover) { background: var(--orvain-radio-card-color-soft-checked-bg-hover); }
+.grow .moreIn { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: 0 calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-20) * 1px); }
+@container (max-width: 420px) { .grow .moreIn { padding-inline-start: calc(var(--orvain-global-spacing-4) * 1px); } }
+.kv { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* faces: AvatarButtons that grow when chosen, with a tick (an AvatarStatusBadge) */
+.faces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) 0; }
+.fc { position: relative; display: inline-flex; flex-shrink: 0; }
+/* the face's diameter: 64 when chosen, 44 otherwise; the button and its Avatar follow it */
+.fc .fcBtn { --rd-face: calc(var(--orvain-global-spacing-16) * 1px); width: var(--rd-face); height: var(--rd-face); transition: width var(--orvain-motion-duration-slower) var(--cb-ease), height var(--orvain-motion-duration-slower) var(--cb-ease); }
+.fc .fcBtn[aria-checked='false'] { --rd-face: var(--orvain-radio-blocks-parts-size-44); }
+.fc .fcBtn > [data-size] { --avatar-size: var(--rd-face); width: var(--rd-face); height: var(--rd-face); transition: width var(--orvain-motion-duration-slower) var(--cb-ease), height var(--orvain-motion-duration-slower) var(--cb-ease), opacity var(--orvain-motion-duration-base); }
+/* unpicked faces keep their fade on the photo */
+.fc .fcBtn[aria-checked='false'] > [data-size] { opacity: var(--orvain-radio-blocks-parts-opacity-face); }
+.fc .fcBtn[aria-checked='false']:hover > [data-size] { opacity: 1; }
+.fc .fcBtn[aria-checked='true'] > [data-size] { box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cb-surface), 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--cb-acc); }
+.fc .fcBtn:focus-visible > [data-size] { box-shadow: var(--orvain-shadow-focus); }
+/* a chosen face that has focus keeps its brand ring, drawn just outside the focus ring */
+.fc .fcBtn[aria-checked='true']:focus-visible > [data-size] { box-shadow: var(--orvain-shadow-focus); outline: calc(var(--orvain-border-width-md) * 1px) solid var(--cb-acc); outline-offset: calc(var(--orvain-focus-gap-width) + var(--orvain-focus-ring-width)); }
+/* the tick: an AvatarStatusBadge (20px) on the chosen face's corner, cut out by a ring of the surface */
+.fc .fcOk { position: absolute; right: calc(var(--orvain-global-spacing-0-5) * -1px); bottom: calc(var(--orvain-global-spacing-0-5) * -1px); width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cb-surface); pointer-events: none; transform: scale(0); transition: transform var(--orvain-motion-duration-base) var(--cb-ease); }
+.fc:has([aria-checked='true']) .fcOk { transform: scale(1); transition: transform var(--orvain-motion-duration-slower) var(--cb-spring) var(--orvain-motion-duration-fast); }
+.who { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px); text-align: center; }
+.whoN { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio130); overflow-wrap: anywhere; }
+.whoR { margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); overflow-wrap: anywhere; }
+.whoD { max-width: var(--orvain-radio-blocks-parts-measure-note); margin: calc(var(--orvain-global-spacing-2) * 1px) auto 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--cb-muted); overflow-wrap: anywhere; }
+.whoX { animation: rdSwap var(--orvain-motion-duration-slow) var(--cb-ease); }
+.cen { text-align: center; margin-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+
+/* nested surfaces: panel 24 corner minus its 16-24 inset, snapped to md; the plan tray cards take sm when narrow */
+.nmCard.nmCard, .sum.sum, .sent, .pcs { border-radius: calc(var(--orvain-border-radius-md) * 1px); }
+@container (max-width: 560px) {
+  .pc.pc[data-appearance] { --cmp-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face, .moreIn, .more, .envIn, .nmArrive, .dlIn, .tokIn, .sw, .whoX, .undoBar, .drain, .ring circle, .ring rect, .fcBtn, .fcBtn > [data-size], .fcOk, .nudge { animation-duration: calc(var(--orvain-motion-duration-instant) / 80) !important; transition-duration: calc(var(--orvain-motion-duration-instant) / 80) !important; transition-delay: 0s !important; }
+}

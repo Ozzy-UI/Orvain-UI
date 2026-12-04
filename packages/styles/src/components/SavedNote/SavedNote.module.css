@@ -1,0 +1,90 @@
+/* SavedNote — the quiet "Saved" tick that settles beside a heading or a row
+   after a change is stored. It can fade away by itself. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-success-content-default);
+  white-space: nowrap;
+  animation: orvain-saved-note-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.root svg {
+  width: 14px;
+  height: 14px;
+}
+.out {
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-slower);
+}
+@keyframes orvain-saved-note-in {
+  from { opacity: 0; transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root { animation-duration: 0s; }
+  .out { transition-duration: 0s; }
+}
+
+/* ── chip (begin) ──────────────────────────────────────────────
+   chip: a raised pill under a field that says what was just set ("Location
+   set to **Lisbon**") in the secondary ink, the tick in green, the thing
+   that was set in the primary ink, and room for one action (Undo). It rises
+   in with a little spring and fades on its way out (`leaving`). First used
+   by the place blocks. */
+.chip {
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  max-width: 100%;
+  min-height: 34px;
+  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-light);
+  box-shadow:
+    var(--orvain-shadow-lift);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  color: var(--orvain-color-content-secondary);
+  white-space: normal;
+  animation: orvain-saved-note-chip-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring) both;
+}
+.chip svg { flex-shrink: 0; width: 16px; height: 16px; color: var(--orvain-color-success-content-default); }
+.chip b { color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.msg { min-width: 0; overflow-wrap: anywhere; }
+.leaving { animation: orvain-saved-note-chip-out var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both; }
+@keyframes orvain-saved-note-chip-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
+@keyframes orvain-saved-note-chip-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chip, .leaving { animation: none; }
+  .leaving { opacity: 0; }
+}
+/* ── chip (end) ── */
+
+/* ── saving + dot (begin) ──────────────────────────────────────
+   saving: the step before "Saved": the mark is a grey dot that breathes.
+   dot: a 7px status dot and the word, in the type and colour of the text
+   around it (a settings footer, a form header, an editor status bar). The
+   block's own surface sets the colours with --saved-note-dot and
+   --saved-note-dot-saving, its size with --saved-note-dot-size
+   and the gap with --saved-note-gap. */
+.mark {
+  flex-shrink: 0;
+  width: var(--saved-note-dot-size, 7px);
+  height: var(--saved-note-dot-size, 7px);
+  border-radius: 50%;
+  background: var(--saved-note-dot, var(--orvain-color-success-surface-solid));
+}
+/* Zero specificity, so the block's own class on the same element (its type,
+   colour, a capsule) always wins. */
+:where(.dot) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--saved-note-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+  white-space: nowrap;
+}
+.saving .mark {
+  background: var(--saved-note-dot-saving, var(--orvain-color-content-faint));
+  animation: orvain-saved-note-breathe var(--orvain-motion-duration-slowest) ease-in-out infinite;
+}
+@keyframes orvain-saved-note-breathe { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .saving .mark { animation: none; }
+}
+/* ── saving + dot (end) ── */

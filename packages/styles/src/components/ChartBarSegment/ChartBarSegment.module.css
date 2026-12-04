@@ -1,0 +1,86 @@
+/* ChartBarSegment — Figma "Bar Chart Item v2 [1.0]" (7433:81605).
+ *
+ * A filled block (no label): a #F2F2F2 base, optional hatch ("Stylish"), the
+ * series colour at 100% / 20% / 8% ("Theme"), and an optional 4px accent
+ * border on the top or bottom edge ("Border"). Stacked/Grouped items and the
+ * v2 interaction column are built from it.
+ */
+
+.root {
+  --segment-radius: calc(var(--orvain-border-radius-lg) * 1px); /* sm 12 */
+  --segment-opacity: 1;
+
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 60px;  /* Figma item frame 60×136 */
+  block-size: 136px;
+  overflow: clip;
+  border-radius: var(--segment-radius);
+  border: 0 solid var(--chart-accent, var(--orvain-color-brand-border-subtle)); /* Brand/Border/Subtle #3582FF */
+}
+
+/* ↕️ Border (only drawn on the "Border" states) */
+.accentTop {
+  border-block-start-width: 4px; /* spacing.xxl (4) */
+}
+
+.accentBottom {
+  border-block-end-width: 4px;
+}
+
+.base,
+.color {
+  position: absolute;
+  inset: 0;
+}
+
+.base {
+  background: var(--segment-base, var(--orvain-color-surface-subtle)); /* Neutrals/Surface/Subtle #F2F2F2; hook: --segment-base */
+}
+
+/* "Stylish": Neutrals/Overlays/Soft rgba(7,7,7,.08), layer opacity 80%, 45°
+   lines 7.4px every 12.5px: the shared hatch texture at its token defaults
+   (internal ChartTexture.module.css). */
+.pattern .base {
+  --chart-hatch-ink: var(--orvain-color-overlay-soft);
+}
+
+/* shape="round": a pill, or a dot on a square block. */
+.round {
+  --segment-radius: 999px; /* radius.999 */
+}
+
+.color {
+  background: var(--chart-color);
+  opacity: var(--segment-opacity);
+  /* Selecting a bar re-tints its segments; the change settles, not snaps. */
+  transition:
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* 🎨 Theme */
+/* Website match: extra single-hue heatmap steps between Ghost 20% and Solid. */
+.ghost64 {
+  --segment-opacity: 0.64;
+}
+
+.ghost40 {
+  --segment-opacity: 0.4;
+}
+
+.ghost20 {
+  --segment-opacity: 0.2; /* Ghost 20% */
+}
+
+.ghost8 {
+  --segment-opacity: 0.08; /* Ghost 8% */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color {
+    transition: none;
+  }
+}
