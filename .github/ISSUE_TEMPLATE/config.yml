@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Ozzy-UI/Orvain-UI/security/policy
+    about: Please do not open a public issue. Follow the security policy instead.
+  - name: Documentation and live blocks
+    url: https://orvain.dev
+    about: Guides, components and blocks, with live examples.

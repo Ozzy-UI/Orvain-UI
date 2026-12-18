@@ -1,0 +1,30 @@
+name: Accessibility barrier
+description: Something cannot be used with a keyboard, screen reader or other assistive technology.
+labels: [accessibility]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: FlatButton
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser and assistive technology
+      placeholder: Safari 18 with VoiceOver on macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What happened?
+      description: What you tried to do, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package and version
+      placeholder: '@orvain/react 1.0.0'
