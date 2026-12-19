@@ -1,24 +1,89 @@
 /// Orvain UI for Flutter: the foundations (colours in light and dark,
-/// spacing, corner radius, the soft shadow, text styles and motion) and the
-/// first components: button, text field, checkbox, switch, segmented
-/// control, badge, card, avatar, dialog and toast.
+/// spacing, corner radius, the soft shadow, text styles and motion), the 40
+/// free components built on them, and 35 ready-made blocks (AI, forms, data,
+/// lists and navigation) built from those components.
 ///
 /// Works with any Flutter app, with no Material dependency. For a Material
 /// `ThemeData`, import `package:orvain/material.dart` as well.
 library;
 
+export 'src/blocks/accordion_items_block.dart';
+export 'src/blocks/agent_monitor_lite.dart';
+export 'src/blocks/agent_plan_lite.dart';
+export 'src/blocks/ai_context.dart';
+export 'src/blocks/ai_feedback.dart';
+export 'src/blocks/ai_recommendation.dart';
+export 'src/blocks/ai_thinking.dart';
+export 'src/blocks/ai_tool_calls.dart';
+export 'src/blocks/area_trend_block.dart';
+export 'src/blocks/button_group.dart';
+export 'src/blocks/chevron_ends.dart';
+export 'src/blocks/color_picker_block.dart';
+export 'src/blocks/command_menus_suggested.dart';
+export 'src/blocks/compact_rows_block.dart';
+export 'src/blocks/contact_form_block.dart';
+export 'src/blocks/data_parts.dart';
+export 'src/blocks/dropdown_field_block.dart';
+export 'src/blocks/dropzone_block.dart';
+export 'src/blocks/event_rows_block.dart';
+export 'src/blocks/flow_connector_lite.dart';
+export 'src/blocks/gauge_block.dart';
+export 'src/blocks/getting_started_block.dart';
+export 'src/blocks/interactive_map_lite.dart';
+export 'src/blocks/kpi_card_row_metric.dart';
+export 'src/blocks/marketing_navbar.dart';
+export 'src/blocks/model_picker_block.dart';
+export 'src/blocks/phone_sign_in_block.dart';
+export 'src/blocks/radio_card_choice_block.dart';
+export 'src/blocks/simple_alert.dart';
+export 'src/blocks/status_modal.dart';
+export 'src/blocks/tabbed_inbox_block.dart';
+export 'src/blocks/task_board_block.dart';
+export 'src/blocks/tour_spotlight.dart';
+export 'src/blocks/upload_field_block.dart';
+export 'src/blocks/usage_target_block.dart';
+export 'src/blocks/workspace_settings_block.dart';
+export 'src/components/alert.dart';
 export 'src/components/avatar.dart';
+export 'src/components/avatar_button.dart';
+export 'src/components/avatar_group.dart';
 export 'src/components/badge.dart';
+export 'src/components/breadcrumbs.dart';
 export 'src/components/button.dart';
 export 'src/components/card.dart';
 export 'src/components/checkbox.dart';
+export 'src/components/content_divider.dart';
+export 'src/components/content_label.dart';
+export 'src/components/context_popover.dart';
+export 'src/components/date_picker.dart';
 export 'src/components/dialog.dart';
+export 'src/components/field_hint_text.dart';
+export 'src/components/field_label.dart';
+export 'src/components/file_drop_zone.dart';
+export 'src/components/file_type_icon.dart';
+export 'src/components/horizontal_tab_menu.dart';
 export 'src/components/icons.dart';
 export 'src/components/interactive.dart';
+export 'src/components/kbd_key.dart';
+export 'src/components/kbd_shortcut_group.dart';
+export 'src/components/link.dart';
+export 'src/components/otp_input.dart';
+export 'src/components/radio.dart';
+export 'src/components/radio_group.dart';
+export 'src/components/range_picker.dart';
+export 'src/components/rating_bar.dart';
 export 'src/components/segmented_control.dart';
+export 'src/components/select_option.dart';
+export 'src/components/slider.dart';
+export 'src/components/step_indicator.dart';
 export 'src/components/switch.dart';
+export 'src/components/table_sort_header.dart';
+export 'src/components/tag.dart';
+export 'src/components/text_area.dart';
 export 'src/components/text_field.dart';
 export 'src/components/toast.dart';
+export 'src/components/tooltip.dart';
+export 'src/components/vertical_tab_menu.dart';
 export 'src/generated/colors.g.dart';
 export 'src/generated/foundations.g.dart';
 export 'src/generated/shadows.g.dart';

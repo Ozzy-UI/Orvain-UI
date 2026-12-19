@@ -2,7 +2,8 @@
 
 [Orvain UI](https://orvain.dev) for Flutter: the same colours, spacing, corner
 radius, soft shadow, text styles and motion as the Orvain React and Vue
-libraries, in light and dark, and the first ten components built on them.
+libraries, in light and dark, the 40 free components built on them, and 35 ready-made
+blocks built from those components.
 
 [Website](https://orvain.dev) · [Docs](https://orvain.dev/docs) · [Icons for Flutter](https://pub.dev/packages/orvain_icons)
 
@@ -65,8 +66,13 @@ sets the page colour, the text styles and the hairline divider.
 
 ## Components
 
-Button, text field, checkbox, switch, segmented control, badge, card, avatar,
-dialog and toast. They follow the Orvain web look: pill shapes, hairline
+All 40 free Orvain components: button, link, segmented control, badge, tag,
+avatar, avatar group, avatar button, divider, content label, keyboard key and
+shortcut group, table sort header, rating bar, card, tooltip, alert, toast,
+dialog, context popover, text field, text area, field label, hint text, code
+input, checkbox, radio and radio group, switch, slider and range slider, date
+picker, range picker, select option, file type icon, file drop zone,
+breadcrumbs, horizontal and vertical tab menus, and step indicator. They follow the Orvain web look: pill shapes, hairline
 borders, one soft shadow and calm motion. Each one has hover, press, keyboard
 focus and disabled states, follows light and dark, and turns its animation off
 when the phone asks for reduced motion.
@@ -132,6 +138,34 @@ OrvainToast.show(context, title: 'Saved', intent: OrvainToastIntent.success);
 | `OrvainDialog` | title, description, status tile, scrolling body, actions; closes on Escape or a tap outside |
 | `OrvainToast` | info, success, warning, error; action button; timer that pauses on hover; up to five at once |
 
+The table covers the first ten; every component has a doc comment with its
+options.
+
+## Blocks
+
+35 ready-made pieces of a screen, built from the components. Each one shows its
+demo when you add it with no arguments, takes your own content as plain Dart
+data, reports every action through a callback, and fits a phone and a desktop.
+
+```dart
+OrvainAiThinking()
+
+OrvainKpiCardRowMetric(onPeriodChange: (period) => load(period))
+
+OrvainTaskBoardBlock(columns: columns, tasks: tasks, onMove: save)
+```
+
+| Group | Blocks |
+|---|---|
+| AI | `OrvainAiThinking`, `OrvainAiFeedback`, `OrvainAiContext`, `OrvainAiToolCalls`, `OrvainAiRecommendation`, `OrvainAgentMonitorLite`, `OrvainAgentPlanLite`, `OrvainFlowConnectorLite`, `OrvainModelPickerBlock` |
+| Forms | `OrvainPhoneSignInBlock`, `OrvainContactFormBlock`, `OrvainDropdownFieldBlock`, `OrvainRadioCardChoiceBlock`, `OrvainDropzoneBlock`, `OrvainUploadFieldBlock`, `OrvainColorPickerBlock`, `OrvainButtonGroupBlock` |
+| Data | `OrvainKpiCardRowMetric`, `OrvainAreaTrendBlock`, `OrvainGaugeBlock`, `OrvainUsageTargetBlock`, `OrvainCompactRowsBlock`, `OrvainInteractiveMapLite` |
+| Lists | `OrvainAccordionItemsBlock`, `OrvainWorkspaceSettingsBlock`, `OrvainGettingStartedBlock`, `OrvainTabbedInboxBlock`, `OrvainEventRowsBlock`, `OrvainTaskBoardBlock` |
+| Navigation | `OrvainMarketingNavbarBlock`, `OrvainChevronEndsBlock`, `OrvainCommandMenusSuggestedBlock`, `OrvainStatusModalBlock`, `OrvainSimpleAlertBlock`, `OrvainTourSpotlightBlock` |
+
+`OrvainTaskBoardBlock` drags cards, so it needs an `Overlay` above it (any
+`WidgetsApp`, `MaterialApp` or `CupertinoApp` has one).
+
 Run the example app to see them all, in light and dark side by side:
 
 ```bash
@@ -195,6 +229,6 @@ Check the font's licence at [fontshare.com](https://www.fontshare.com) for your 
 
 ## Licence
 
-The foundations are MIT. The components are under the Orvain UI Free Components
+The foundations are MIT. The components and blocks are under the Orvain UI Free Components
 Licence: free in personal and commercial apps; you may not resell them or
 publish them as your own UI kit. Both are in [LICENSE](LICENSE).

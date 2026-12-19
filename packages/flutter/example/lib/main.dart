@@ -1,25 +1,48 @@
-// A gallery of the Orvain components on one screen: buttons, text fields,
-// checkboxes, switches, a segmented control, badges, cards, avatars, a dialog
-// and toasts. It uses WidgetsApp, so it needs no Material import. On a wide
-// screen it shows the light and dark themes side by side.
+// A gallery of Orvain for Flutter: every component, with a few states and
+// variants each, and every block with its built-in demo. A switch in the
+// header flips between the light and dark themes. It uses WidgetsApp, so it
+// needs no Material import.
 
 import 'package:flutter/widgets.dart';
 import 'package:orvain/orvain.dart';
 
+import 'block_demos.dart';
+import 'component_demos.dart';
+
 void main() => runApp(const ExampleApp());
 
 /// The example app.
-class ExampleApp extends StatelessWidget {
+class ExampleApp extends StatefulWidget {
   /// Creates the example app.
   const ExampleApp({super.key});
 
   @override
+  State<ExampleApp> createState() => _ExampleAppState();
+}
+
+class _ExampleAppState extends State<ExampleApp> {
+  bool _dark = false;
+
+  @override
   Widget build(BuildContext context) {
+    final theme = _dark ? OrvainThemeData.dark : OrvainThemeData.light;
     return WidgetsApp(
       title: 'Orvain for Flutter',
-      color: OrvainColors.light.brandSurfaceBase,
+      color: theme.colors.brandSurfaceBase,
       debugShowCheckedModeBanner: false,
-      home: const _Home(),
+      // The theme sits above the navigator, so dialogs and other routes get
+      // it too.
+      builder: (context, child) => OrvainTheme(
+        data: theme,
+        child: DefaultTextStyle(
+          style: theme.text.bodyMd.copyWith(color: theme.colors.contentPrimary),
+          child: child!,
+        ),
+      ),
+      home: Gallery(
+        dark: _dark,
+        onDarkChanged: (v) => setState(() => _dark = v),
+      ),
       pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
           PageRouteBuilder<T>(
         settings: settings,
@@ -29,382 +52,182 @@ class ExampleApp extends StatelessWidget {
   }
 }
 
-class _Home extends StatelessWidget {
-  const _Home();
+enum _Section { components, blocks }
 
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        if (box.maxWidth < 760) {
-          return OrvainTheme(data: context.orvain, child: const Gallery());
-        }
-        return const Row(
-          children: [
-            Expanded(
-              child: OrvainTheme(data: OrvainThemeData.light, child: Gallery()),
-            ),
-            Expanded(
-              child: OrvainTheme(data: OrvainThemeData.dark, child: Gallery()),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Every component, grouped in sections.
+/// The gallery page: a header with the section and theme controls, then
+/// every component or every block, grouped.
 class Gallery extends StatefulWidget {
   /// Creates the gallery.
-  const Gallery({super.key});
+  const Gallery({super.key, required this.dark, required this.onDarkChanged});
+
+  /// Whether the dark theme is on.
+  final bool dark;
+
+  /// Called when the theme switch flips.
+  final ValueChanged<bool> onDarkChanged;
 
   @override
   State<Gallery> createState() => _GalleryState();
 }
 
 class _GalleryState extends State<Gallery> {
-  String _view = 'week';
-  bool _updates = true;
-  bool _sync = false;
-  bool? _all;
-  bool _terms = true;
-  bool _news = false;
+  _Section _section = _Section.components;
 
   @override
   Widget build(BuildContext context) {
     final o = context.orvain;
     final c = o.colors;
-    const gap = OrvainSpacing.space2;
+    final blocks = _section == _Section.blocks;
+    final entries = blocks
+        ? [
+            for (final b in blockDemos)
+              (b.group, b.title, b.widget, b.id, b.builder),
+          ]
+        : [
+            for (final d in componentDemos)
+              (d.group, d.title, d.widget, d.id, d.builder),
+          ];
     return ColoredBox(
       color: c.surfacePage,
-      child: DefaultTextStyle(
-        style: o.text.bodyMd.copyWith(color: c.contentPrimary),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(OrvainSpacing.space6),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: OrvainSpacing.space8,
-                children: [
-                  Text(
-                    o.brightness == Brightness.dark ? 'DARK' : 'LIGHT',
-                    style: o.text.overlineSm.copyWith(color: c.contentMuted),
-                  ),
-                  _section(context, 'Button', [
-                    Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        OrvainButton(label: 'Primary', onPressed: () {}),
-                        OrvainButton(
-                          label: 'Secondary',
-                          variant: OrvainButtonVariant.secondary,
-                          onPressed: () {},
-                        ),
-                        OrvainButton(
-                          label: 'Tertiary',
-                          variant: OrvainButtonVariant.tertiary,
-                          onPressed: () {},
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        OrvainButton(
-                          label: 'Neutral',
-                          intent: OrvainButtonIntent.neutral,
-                          pill: true,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                        OrvainButton(
-                          label: 'Soft',
-                          variant: OrvainButtonVariant.soft,
-                          pill: true,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                        OrvainButton(
-                          label: 'White',
-                          variant: OrvainButtonVariant.white,
-                          pill: true,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                        OrvainButton.icon(
-                          icon: const OrvainGlyphIcon(OrvainGlyph.check),
-                          semanticLabel: 'Done',
-                          intent: OrvainButtonIntent.neutral,
-                          pill: true,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        OrvainButton(
-                          label: 'Confirm',
-                          intent: OrvainButtonIntent.success,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                        OrvainButton(
-                          label: 'Delete',
-                          intent: OrvainButtonIntent.error,
-                          variant: OrvainButtonVariant.secondary,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                        OrvainButton(
-                          label: 'Saving',
-                          loading: true,
-                          size: OrvainButtonSize.sm,
-                          onPressed: () {},
-                        ),
-                        const OrvainButton(
-                          label: 'Disabled',
-                          size: OrvainButtonSize.sm,
-                          onPressed: null,
-                        ),
-                      ],
-                    ),
-                  ]),
-                  _section(context, 'Text field', [
-                    const OrvainTextField(
-                      label: 'Email',
-                      placeholder: 'you@example.com',
-                      message: 'We never share it.',
-                    ),
-                    OrvainTextField(
-                      label: 'Password',
-                      controller: TextEditingController(text: 'secret'),
-                      obscureText: true,
-                      state: OrvainFieldState.error,
-                      message: 'Use at least 8 characters.',
-                    ),
-                  ]),
-                  _section(context, 'Checkbox and switch', [
-                    OrvainCheckbox(
-                      value: _all,
-                      label: 'Select all',
-                      onChanged: (v) => setState(() => _all = v),
-                    ),
-                    OrvainCheckbox(
-                      value: _terms,
-                      label: 'I agree to the terms',
-                      description: 'You can read them at any time.',
-                      brand: true,
-                      onChanged: (v) => setState(() => _terms = v),
-                    ),
-                    OrvainCheckbox(
-                      value: _news,
-                      label: 'Send me product news',
-                      onChanged: (v) => setState(() => _news = v),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.borderSubtle)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: OrvainSpacing.space6,
+                  vertical: OrvainSpacing.space3,
+                ),
+                child: Wrap(
+                  spacing: OrvainSpacing.space6,
+                  runSpacing: OrvainSpacing.space3,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Orvain for Flutter',
+                      style: o.text.h6.copyWith(color: c.contentPrimary),
                     ),
                     Wrap(
                       spacing: OrvainSpacing.space6,
                       runSpacing: OrvainSpacing.space3,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        OrvainSwitch(
-                          value: _updates,
-                          label: 'Updates',
-                          onChanged: (v) => setState(() => _updates = v),
-                        ),
-                        OrvainSwitch(
-                          value: _sync,
-                          intent: OrvainSwitchIntent.brand,
-                          label: 'Sync',
-                          onChanged: (v) => setState(() => _sync = v),
-                        ),
-                      ],
-                    ),
-                  ]),
-                  _section(context, 'Segmented control', [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: OrvainSegmentedControl<String>(
-                        value: _view,
-                        onChanged: (v) => setState(() => _view = v),
-                        segments: const [
-                          OrvainSegment(value: 'day', label: 'Day'),
-                          OrvainSegment(value: 'week', label: 'Week'),
-                          OrvainSegment(value: 'month', label: 'Month'),
-                        ],
-                      ),
-                    ),
-                  ]),
-                  _section(context, 'Badge', [
-                    const Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        OrvainBadge(label: 'New'),
-                        OrvainBadge(
-                          label: 'Paid',
-                          intent: OrvainBadgeIntent.success,
-                        ),
-                        OrvainBadge(
-                          label: 'Pending',
-                          intent: OrvainBadgeIntent.warning,
-                        ),
-                        OrvainBadge(
-                          label: 'Failed',
-                          intent: OrvainBadgeIntent.error,
-                        ),
-                        OrvainBadge(
-                          label: 'Draft',
-                          intent: OrvainBadgeIntent.neutral,
-                          appearance: OrvainBadgeAppearance.outline,
-                        ),
-                        OrvainBadge(
-                          label: 'Pro',
-                          intent: OrvainBadgeIntent.black,
-                          appearance: OrvainBadgeAppearance.fill,
-                        ),
-                      ],
-                    ),
-                  ]),
-                  _section(context, 'Card and avatar', [
-                    OrvainCard(
-                      onPressed: () {},
-                      semanticLabel: 'Ada Lovelace, Owner',
-                      padding: const EdgeInsets.all(OrvainSpacing.space4),
-                      child: Row(
-                        spacing: OrvainSpacing.space3,
-                        children: [
-                          const OrvainAvatar(
-                            name: 'Ada Lovelace',
-                            tone: OrvainAvatarTone.brand,
-                            presence: OrvainPresence.online,
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Ada Lovelace',
-                                  style: o.text.labelMdMedium.copyWith(
-                                    color: c.contentPrimary,
-                                  ),
-                                ),
-                                Text(
-                                  'ada@example.com',
-                                  style: o.text.bodySm.copyWith(
-                                    color: c.contentMuted,
-                                  ),
-                                ),
-                              ],
+                        OrvainSegmentedControl<_Section>(
+                          value: _section,
+                          size: OrvainSegmentedSize.sm,
+                          onChanged: (v) => setState(() => _section = v),
+                          segments: [
+                            OrvainSegment(
+                              value: _Section.components,
+                              label: 'Components',
                             ),
-                          ),
-                          const OrvainBadge(
-                            label: 'Owner',
-                            size: OrvainBadgeSize.sm,
-                            intent: OrvainBadgeIntent.neutral,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Row(
-                      spacing: gap,
-                      children: [
-                        OrvainAvatar(name: 'Grace Hopper', size: 32),
-                        OrvainAvatar(
-                          name: 'Alan Turing',
-                          size: 32,
-                          tone: OrvainAvatarTone.success,
-                          presence: OrvainPresence.away,
+                            OrvainSegment(
+                              value: _Section.blocks,
+                              label: 'Blocks',
+                            ),
+                          ],
                         ),
-                        OrvainAvatar(
-                          name: 'Katherine Johnson',
-                          size: 32,
-                          tone: OrvainAvatarTone.warning,
-                          presence: OrvainPresence.busy,
+                        OrvainSwitch(
+                          value: widget.dark,
+                          size: OrvainSwitchSize.sm,
+                          label: 'Dark',
+                          onChanged: widget.onDarkChanged,
                         ),
                       ],
                     ),
-                  ]),
-                  _section(context, 'Dialog and toast', [
-                    Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        OrvainButton(
-                          label: 'Open dialog',
-                          variant: OrvainButtonVariant.white,
-                          size: OrvainButtonSize.sm,
-                          pill: true,
-                          onPressed: () => openSampleDialog(context),
-                        ),
-                        OrvainButton(
-                          label: 'Show toast',
-                          variant: OrvainButtonVariant.white,
-                          size: OrvainButtonSize.sm,
-                          pill: true,
-                          onPressed: () => OrvainToast.show(
-                            context,
-                            title: 'Changes saved',
-                            description: 'Your profile is up to date.',
-                            intent: OrvainToastIntent.success,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ]),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+            Expanded(
+              child: ListView.builder(
+                key: PageStorageKey(_section),
+                padding: const EdgeInsets.all(OrvainSpacing.space6),
+                itemCount: entries.length,
+                itemBuilder: (context, i) {
+                  final (group, title, name, id, builder) = entries[i];
+                  final newGroup = i == 0 || entries[i - 1].$1 != group;
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: blocks ? 1120 : 760,
+                      ),
+                      child: _Entry(
+                        key: ValueKey(id),
+                        group: newGroup ? group : null,
+                        title: title,
+                        name: name,
+                        // Components keep their docs widths, so on a narrow
+                        // screen they scroll sideways.
+                        child: blocks
+                            ? Builder(builder: builder)
+                            : SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Builder(builder: builder),
+                              ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-
-  Widget _section(BuildContext context, String title, List<Widget> children) {
-    final o = context.orvain;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: OrvainSpacing.space3,
-      children: [
-        Text(title, style: o.text.h6.copyWith(color: o.colors.contentPrimary)),
-        ...children,
-      ],
-    );
-  }
 }
 
-/// Opens the sample "Delete project?" dialog.
-void openSampleDialog(BuildContext context) {
-  showOrvainDialog<void>(
-    context: context,
-    builder: (dialogContext) => OrvainDialog(
-      title: 'Delete project?',
-      description: 'The project and its files will be removed for everyone.',
-      tone: OrvainDialogTone.error,
-      actions: [
-        OrvainButton(
-          label: 'Cancel',
-          variant: OrvainButtonVariant.secondary,
-          intent: OrvainButtonIntent.neutral,
-          size: OrvainButtonSize.sm,
-          pill: true,
-          onPressed: () => Navigator.pop(dialogContext),
-        ),
-        OrvainButton(
-          label: 'Delete',
-          intent: OrvainButtonIntent.error,
-          size: OrvainButtonSize.sm,
-          pill: true,
-          onPressed: () => Navigator.pop(dialogContext),
-        ),
-      ],
-    ),
-  );
+/// One component or block: its group heading (for the first of a group),
+/// title, class name and demo.
+class _Entry extends StatelessWidget {
+  const _Entry({
+    super.key,
+    required this.group,
+    required this.title,
+    required this.name,
+    required this.child,
+  });
+
+  final String? group;
+  final String title;
+  final String name;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = context.orvain;
+    final c = o.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: OrvainSpacing.space10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: OrvainSpacing.space4,
+        children: [
+          if (group != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: OrvainSpacing.space2),
+              child: Text(
+                group!.toUpperCase(),
+                style: o.text.overlineSm.copyWith(color: c.contentMuted),
+              ),
+            ),
+          Wrap(
+            spacing: OrvainSpacing.space2,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              Text(title, style: o.text.h6.copyWith(color: c.contentPrimary)),
+              Text(name, style: o.text.bodySm.copyWith(color: c.contentMuted)),
+            ],
+          ),
+          Align(alignment: AlignmentDirectional.centerStart, child: child),
+        ],
+      ),
+    );
+  }
 }
