@@ -109,7 +109,7 @@ const camel = (s) =>
 
 // Semantic colour roles only: primitives (color.primitive.*, the brand ramp)
 // never change between themes and are not meant to be used directly.
-const COLOR_ROLE = /^--orvain-color-((?:surface|content|border|overlay|focus)-[\w-]+|(?:brand|success|warning|error)-(?:surface|content|border)-[\w-]+)$/;
+const COLOR_ROLE = /^--orvain-color-((?:surface|content|border|overlay|focus|interaction)-[\w-]+|(?:brand|success|warning|error)-(?:surface|content|border)-[\w-]+)$/;
 const colorNames = [...LIGHT.keys()].filter((n) => COLOR_ROLE.test(n)).sort();
 const colorFields = colorNames.map((name) => ({
   name,

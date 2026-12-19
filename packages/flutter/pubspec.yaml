@@ -1,8 +1,9 @@
 name: orvain
 description: >-
-  Orvain UI foundations for Flutter: colours (light and dark), spacing, corner
-  radius, the soft shadow, text styles and motion, plus a ready ThemeData.
-version: 0.1.0
+  Orvain UI for Flutter: buttons, text fields, checkboxes, switches, tabs,
+  badges, cards, avatars, dialogs and toasts, plus the colours, spacing, text
+  styles and motion behind them. Light and dark, no Material needed.
+version: 0.2.0
 homepage: https://orvain.dev
 repository: https://github.com/Ozzy-UI/Orvain-UI/tree/main/packages/flutter
 issue_tracker: https://github.com/Ozzy-UI/Orvain-UI/issues
@@ -10,6 +11,7 @@ topics:
   - design-system
   - theme
   - design-tokens
+  - widget
   - ui
 
 environment:

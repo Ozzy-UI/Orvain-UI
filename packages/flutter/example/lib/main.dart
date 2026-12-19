@@ -1,7 +1,7 @@
-// A sample screen built with the Orvain foundations only (no components yet):
-// colours, spacing, radius, the soft shadow and text styles. It uses
-// WidgetsApp, so it needs no Material import. On a wide screen it shows the
-// light and dark themes side by side.
+// A gallery of the Orvain components on one screen: buttons, text fields,
+// checkboxes, switches, a segmented control, badges, cards, avatars, a dialog
+// and toasts. It uses WidgetsApp, so it needs no Material import. On a wide
+// screen it shows the light and dark themes side by side.
 
 import 'package:flutter/widgets.dart';
 import 'package:orvain/orvain.dart';
@@ -19,84 +19,345 @@ class ExampleApp extends StatelessWidget {
       title: 'Orvain for Flutter',
       color: OrvainColors.light.brandSurfaceBase,
       debugShowCheckedModeBanner: false,
-      builder: (context, _) => LayoutBuilder(
-        builder: (context, box) {
-          if (box.maxWidth < 760) {
-            return OrvainTheme(
-              data: context.orvain,
-              child: const SampleScreen(),
-            );
-          }
-          return const Row(
-            children: [
-              Expanded(
-                child: OrvainTheme(
-                  data: OrvainThemeData.light,
-                  child: SampleScreen(),
-                ),
-              ),
-              Expanded(
-                child: OrvainTheme(
-                  data: OrvainThemeData.dark,
-                  child: SampleScreen(),
-                ),
-              ),
-            ],
-          );
-        },
+      home: const _Home(),
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+          PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, animation, secondary) => builder(context),
       ),
     );
   }
 }
 
-/// A settings screen plus a strip of the foundations.
-class SampleScreen extends StatelessWidget {
-  /// Creates the sample screen.
-  const SampleScreen({super.key});
+class _Home extends StatelessWidget {
+  const _Home();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 760) {
+          return OrvainTheme(data: context.orvain, child: const Gallery());
+        }
+        return const Row(
+          children: [
+            Expanded(
+              child: OrvainTheme(data: OrvainThemeData.light, child: Gallery()),
+            ),
+            Expanded(
+              child: OrvainTheme(data: OrvainThemeData.dark, child: Gallery()),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Every component, grouped in sections.
+class Gallery extends StatefulWidget {
+  /// Creates the gallery.
+  const Gallery({super.key});
+
+  @override
+  State<Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<Gallery> {
+  String _view = 'week';
+  bool _updates = true;
+  bool _sync = false;
+  bool? _all;
+  bool _terms = true;
+  bool _news = false;
 
   @override
   Widget build(BuildContext context) {
     final o = context.orvain;
     final c = o.colors;
+    const gap = OrvainSpacing.space2;
     return ColoredBox(
       color: c.surfacePage,
       child: DefaultTextStyle(
         style: o.text.bodyMd.copyWith(color: c.contentPrimary),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(OrvainSpacing.space6),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(OrvainSpacing.space6),
+          child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 380),
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: OrvainSpacing.space8,
                 children: [
-                  Text(o.brightness == Brightness.dark ? 'Dark' : 'Light',
-                      style: o.text.overlineSm.copyWith(color: c.contentMuted)),
-                  const SizedBox(height: OrvainSpacing.space2),
-                  Text('Settings', style: o.text.h3),
-                  const SizedBox(height: OrvainSpacing.space1),
-                  Text('Manage your project and team.',
-                      style: o.text.bodySm.copyWith(color: c.contentMuted)),
-                  const SizedBox(height: OrvainSpacing.space5),
-                  const _Segmented(labels: ['Overview', 'Team', 'Billing']),
-                  const SizedBox(height: OrvainSpacing.space4),
-                  const _ProjectCard(),
-                  const SizedBox(height: OrvainSpacing.space4),
-                  const Row(
-                    children: [
-                      _PillButton(label: 'Cancel'),
-                      SizedBox(width: OrvainSpacing.space2),
-                      Expanded(
-                          child: _PillButton(
-                              label: 'Save changes', primary: true)),
-                    ],
+                  Text(
+                    o.brightness == Brightness.dark ? 'DARK' : 'LIGHT',
+                    style: o.text.overlineSm.copyWith(color: c.contentMuted),
                   ),
-                  const SizedBox(height: OrvainSpacing.space8),
-                  Text('Foundations', style: o.text.h6),
-                  const SizedBox(height: OrvainSpacing.space3),
-                  const _Swatches(),
-                  const SizedBox(height: OrvainSpacing.space4),
-                  const _Radii(),
+                  _section(context, 'Button', [
+                    Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        OrvainButton(label: 'Primary', onPressed: () {}),
+                        OrvainButton(
+                          label: 'Secondary',
+                          variant: OrvainButtonVariant.secondary,
+                          onPressed: () {},
+                        ),
+                        OrvainButton(
+                          label: 'Tertiary',
+                          variant: OrvainButtonVariant.tertiary,
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        OrvainButton(
+                          label: 'Neutral',
+                          intent: OrvainButtonIntent.neutral,
+                          pill: true,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                        OrvainButton(
+                          label: 'Soft',
+                          variant: OrvainButtonVariant.soft,
+                          pill: true,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                        OrvainButton(
+                          label: 'White',
+                          variant: OrvainButtonVariant.white,
+                          pill: true,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                        OrvainButton.icon(
+                          icon: const OrvainGlyphIcon(OrvainGlyph.check),
+                          semanticLabel: 'Done',
+                          intent: OrvainButtonIntent.neutral,
+                          pill: true,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        OrvainButton(
+                          label: 'Confirm',
+                          intent: OrvainButtonIntent.success,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                        OrvainButton(
+                          label: 'Delete',
+                          intent: OrvainButtonIntent.error,
+                          variant: OrvainButtonVariant.secondary,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                        OrvainButton(
+                          label: 'Saving',
+                          loading: true,
+                          size: OrvainButtonSize.sm,
+                          onPressed: () {},
+                        ),
+                        const OrvainButton(
+                          label: 'Disabled',
+                          size: OrvainButtonSize.sm,
+                          onPressed: null,
+                        ),
+                      ],
+                    ),
+                  ]),
+                  _section(context, 'Text field', [
+                    const OrvainTextField(
+                      label: 'Email',
+                      placeholder: 'you@example.com',
+                      message: 'We never share it.',
+                    ),
+                    OrvainTextField(
+                      label: 'Password',
+                      controller: TextEditingController(text: 'secret'),
+                      obscureText: true,
+                      state: OrvainFieldState.error,
+                      message: 'Use at least 8 characters.',
+                    ),
+                  ]),
+                  _section(context, 'Checkbox and switch', [
+                    OrvainCheckbox(
+                      value: _all,
+                      label: 'Select all',
+                      onChanged: (v) => setState(() => _all = v),
+                    ),
+                    OrvainCheckbox(
+                      value: _terms,
+                      label: 'I agree to the terms',
+                      description: 'You can read them at any time.',
+                      brand: true,
+                      onChanged: (v) => setState(() => _terms = v),
+                    ),
+                    OrvainCheckbox(
+                      value: _news,
+                      label: 'Send me product news',
+                      onChanged: (v) => setState(() => _news = v),
+                    ),
+                    Wrap(
+                      spacing: OrvainSpacing.space6,
+                      runSpacing: OrvainSpacing.space3,
+                      children: [
+                        OrvainSwitch(
+                          value: _updates,
+                          label: 'Updates',
+                          onChanged: (v) => setState(() => _updates = v),
+                        ),
+                        OrvainSwitch(
+                          value: _sync,
+                          intent: OrvainSwitchIntent.brand,
+                          label: 'Sync',
+                          onChanged: (v) => setState(() => _sync = v),
+                        ),
+                      ],
+                    ),
+                  ]),
+                  _section(context, 'Segmented control', [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OrvainSegmentedControl<String>(
+                        value: _view,
+                        onChanged: (v) => setState(() => _view = v),
+                        segments: const [
+                          OrvainSegment(value: 'day', label: 'Day'),
+                          OrvainSegment(value: 'week', label: 'Week'),
+                          OrvainSegment(value: 'month', label: 'Month'),
+                        ],
+                      ),
+                    ),
+                  ]),
+                  _section(context, 'Badge', [
+                    const Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        OrvainBadge(label: 'New'),
+                        OrvainBadge(
+                          label: 'Paid',
+                          intent: OrvainBadgeIntent.success,
+                        ),
+                        OrvainBadge(
+                          label: 'Pending',
+                          intent: OrvainBadgeIntent.warning,
+                        ),
+                        OrvainBadge(
+                          label: 'Failed',
+                          intent: OrvainBadgeIntent.error,
+                        ),
+                        OrvainBadge(
+                          label: 'Draft',
+                          intent: OrvainBadgeIntent.neutral,
+                          appearance: OrvainBadgeAppearance.outline,
+                        ),
+                        OrvainBadge(
+                          label: 'Pro',
+                          intent: OrvainBadgeIntent.black,
+                          appearance: OrvainBadgeAppearance.fill,
+                        ),
+                      ],
+                    ),
+                  ]),
+                  _section(context, 'Card and avatar', [
+                    OrvainCard(
+                      onPressed: () {},
+                      semanticLabel: 'Ada Lovelace, Owner',
+                      padding: const EdgeInsets.all(OrvainSpacing.space4),
+                      child: Row(
+                        spacing: OrvainSpacing.space3,
+                        children: [
+                          const OrvainAvatar(
+                            name: 'Ada Lovelace',
+                            tone: OrvainAvatarTone.brand,
+                            presence: OrvainPresence.online,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Ada Lovelace',
+                                  style: o.text.labelMdMedium.copyWith(
+                                    color: c.contentPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  'ada@example.com',
+                                  style: o.text.bodySm.copyWith(
+                                    color: c.contentMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const OrvainBadge(
+                            label: 'Owner',
+                            size: OrvainBadgeSize.sm,
+                            intent: OrvainBadgeIntent.neutral,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Row(
+                      spacing: gap,
+                      children: [
+                        OrvainAvatar(name: 'Grace Hopper', size: 32),
+                        OrvainAvatar(
+                          name: 'Alan Turing',
+                          size: 32,
+                          tone: OrvainAvatarTone.success,
+                          presence: OrvainPresence.away,
+                        ),
+                        OrvainAvatar(
+                          name: 'Katherine Johnson',
+                          size: 32,
+                          tone: OrvainAvatarTone.warning,
+                          presence: OrvainPresence.busy,
+                        ),
+                      ],
+                    ),
+                  ]),
+                  _section(context, 'Dialog and toast', [
+                    Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        OrvainButton(
+                          label: 'Open dialog',
+                          variant: OrvainButtonVariant.white,
+                          size: OrvainButtonSize.sm,
+                          pill: true,
+                          onPressed: () => openSampleDialog(context),
+                        ),
+                        OrvainButton(
+                          label: 'Show toast',
+                          variant: OrvainButtonVariant.white,
+                          size: OrvainButtonSize.sm,
+                          pill: true,
+                          onPressed: () => OrvainToast.show(
+                            context,
+                            title: 'Changes saved',
+                            description: 'Your profile is up to date.',
+                            intent: OrvainToastIntent.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ]),
                 ],
               ),
             ),
@@ -105,291 +366,45 @@ class SampleScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-/// Card: raised surface, hairline stroke, the one soft shadow.
-BoxDecoration _card(OrvainThemeData o) => BoxDecoration(
-      color: o.colors.surfaceRaised,
-      borderRadius: BorderRadius.circular(OrvainRadius.xlPlus),
-      border:
-          Border.all(color: o.colors.borderSubtle, width: OrvainBorderWidth.sm),
-      boxShadow: o.shadows.soft,
-    );
-
-class _Segmented extends StatelessWidget {
-  const _Segmented({required this.labels});
-
-  final List<String> labels;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _section(BuildContext context, String title, List<Widget> children) {
     final o = context.orvain;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.all(OrvainSpacing.space0p5 + 1),
-        decoration: ShapeDecoration(
-          color: o.colors.surfaceMuted,
-          shape: StadiumBorder(side: BorderSide(color: o.colors.borderSubtle)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (i, label) in labels.indexed)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: OrvainSpacing.space3,
-                    vertical: OrvainSpacing.space1p5),
-                decoration: i == 0
-                    ? ShapeDecoration(
-                        color: o.colors.surfaceRaised,
-                        shape: const StadiumBorder(),
-                        shadows: o.shadows.soft,
-                      )
-                    : null,
-                child: Text(
-                  label,
-                  style: o.text.labelSmMedium.copyWith(
-                      color: i == 0
-                          ? o.colors.contentPrimary
-                          : o.colors.contentMuted),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ProjectCard extends StatelessWidget {
-  const _ProjectCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final o = context.orvain;
-    final c = o.colors;
-    return Container(
-      padding: const EdgeInsets.all(OrvainSpacing.space4),
-      decoration: _card(o),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: ShapeDecoration(
-                  color: c.brandSurfaceTint,
-                  shape: CircleBorder(side: BorderSide(color: c.borderSubtle)),
-                ),
-                child: Text('OA',
-                    style: o.text.labelSmSemiBold
-                        .copyWith(color: c.brandContentDefault)),
-              ),
-              const SizedBox(width: OrvainSpacing.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Project Atlas', style: o.text.labelMdBold),
-                    Text('Updated 2h ago',
-                        style:
-                            o.text.captionSm.copyWith(color: c.contentMuted)),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: OrvainSpacing.space2,
-                    vertical: OrvainSpacing.space0p5),
-                decoration: ShapeDecoration(
-                    color: c.successSurfaceTint, shape: const StadiumBorder()),
-                child: Text('Active',
-                    style: o.text.labelSmMedium
-                        .copyWith(color: c.successContentOnTint)),
-              ),
-            ],
-          ),
-          const SizedBox(height: OrvainSpacing.space4),
-          Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: OrvainSpacing.space4,
-                vertical: OrvainSpacing.space2p5),
-            decoration: ShapeDecoration(
-              color: c.surfaceSofter,
-              shape: StadiumBorder(side: BorderSide(color: c.borderDefault)),
-            ),
-            child: Text('Search members…',
-                style: o.text.bodySm.copyWith(color: c.contentMuted)),
-          ),
-          const SizedBox(height: OrvainSpacing.space3),
-          for (final (label, on) in [
-            ('Email alerts', true),
-            ('Weekly digest', false)
-          ])
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(vertical: OrvainSpacing.space3),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: c.borderSubtle)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(child: Text(label, style: o.text.bodySm)),
-                  _Switch(on: on),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Switch extends StatelessWidget {
-  const _Switch({required this.on});
-
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.orvain.colors;
-    return Container(
-      width: 36,
-      height: 20,
-      padding: const EdgeInsets.all(2),
-      alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-      decoration: ShapeDecoration(
-        color: on ? c.brandSurfaceBase : c.surfaceChip,
-        shape: const StadiumBorder(),
-      ),
-      child: Container(
-        width: 16,
-        height: 16,
-        decoration: BoxDecoration(
-          color: c.brandContentOnSolid,
-          shape: BoxShape.circle,
-          boxShadow: context.orvain.shadows.soft,
-        ),
-      ),
-    );
-  }
-}
-
-class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, this.primary = false});
-
-  final String label;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final o = context.orvain;
-    final c = o.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: OrvainSpacing.space5, vertical: OrvainSpacing.space3),
-      alignment: Alignment.center,
-      decoration: ShapeDecoration(
-        color: primary ? c.brandSurfaceBase : c.surfaceRaised,
-        shape: StadiumBorder(
-            side:
-                primary ? BorderSide.none : BorderSide(color: c.borderDefault)),
-        shadows: primary ? null : o.shadows.soft,
-      ),
-      child: Text(label,
-          style: o.text.labelMdMedium.copyWith(
-              color: primary ? c.brandContentOnSolid : c.contentPrimary)),
-    );
-  }
-}
-
-class _Swatches extends StatelessWidget {
-  const _Swatches();
-
-  @override
-  Widget build(BuildContext context) {
-    final o = context.orvain;
-    final c = o.colors;
-    final swatches = [
-      ('page', c.surfacePage),
-      ('softer', c.surfaceSofter),
-      ('raised', c.surfaceRaised),
-      ('brand', c.brandSurfaceBase),
-      ('success', c.successSurfaceSolid),
-      ('warning', c.warningSurfaceBase),
-      ('error', c.errorSurfaceSolid),
-      ('text', c.contentPrimary),
-    ];
-    return Wrap(
-      spacing: OrvainSpacing.space2,
-      runSpacing: OrvainSpacing.space3,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: OrvainSpacing.space3,
       children: [
-        for (final (name, color) in swatches)
-          SizedBox(
-            width: 40,
-            child: Column(
-              children: [
-                Container(
-                  height: 40,
-                  decoration: ShapeDecoration(
-                    color: color,
-                    shape:
-                        CircleBorder(side: BorderSide(color: c.borderDefault)),
-                  ),
-                ),
-                const SizedBox(height: OrvainSpacing.space1),
-                Text(name,
-                    style: o.text.captionXs.copyWith(color: c.contentMuted)),
-              ],
-            ),
-          ),
+        Text(title, style: o.text.h6.copyWith(color: o.colors.contentPrimary)),
+        ...children,
       ],
     );
   }
 }
 
-class _Radii extends StatelessWidget {
-  const _Radii();
-
-  @override
-  Widget build(BuildContext context) {
-    final o = context.orvain;
-    final c = o.colors;
-    final radii = [
-      ('sm', OrvainRadius.sm),
-      ('md', OrvainRadius.md),
-      ('lg', OrvainRadius.lg),
-      ('xl', OrvainRadius.xl),
-      ('2xl', OrvainRadius.xxl),
-      ('pill', OrvainRadius.full),
-    ];
-    return Row(
-      children: [
-        for (final (name, r) in radii)
-          Expanded(
-            child: Column(
-              children: [
-                Container(
-                  height: 36,
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: OrvainSpacing.space1),
-                  decoration: BoxDecoration(
-                    color: c.surfaceSofter,
-                    border: Border.all(color: c.borderDefault),
-                    borderRadius: BorderRadius.circular(r.clamp(0, 18)),
-                  ),
-                ),
-                const SizedBox(height: OrvainSpacing.space1),
-                Text(name,
-                    style: o.text.captionXs.copyWith(color: c.contentMuted)),
-              ],
-            ),
-          ),
+/// Opens the sample "Delete project?" dialog.
+void openSampleDialog(BuildContext context) {
+  showOrvainDialog<void>(
+    context: context,
+    builder: (dialogContext) => OrvainDialog(
+      title: 'Delete project?',
+      description: 'The project and its files will be removed for everyone.',
+      tone: OrvainDialogTone.error,
+      actions: [
+        OrvainButton(
+          label: 'Cancel',
+          variant: OrvainButtonVariant.secondary,
+          intent: OrvainButtonIntent.neutral,
+          size: OrvainButtonSize.sm,
+          pill: true,
+          onPressed: () => Navigator.pop(dialogContext),
+        ),
+        OrvainButton(
+          label: 'Delete',
+          intent: OrvainButtonIntent.error,
+          size: OrvainButtonSize.sm,
+          pill: true,
+          onPressed: () => Navigator.pop(dialogContext),
+        ),
       ],
-    );
-  }
+    ),
+  );
 }

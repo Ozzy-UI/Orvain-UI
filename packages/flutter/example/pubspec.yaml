@@ -1,5 +1,5 @@
 name: orvain_example
-description: A sample screen built with the Orvain foundations only.
+description: A gallery of the Orvain components and foundations.
 publish_to: none
 
 environment:
@@ -12,6 +12,8 @@ dependencies:
     path: ../
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   flutter_lints: ^5.0.0
 
 flutter:

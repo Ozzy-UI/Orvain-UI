@@ -108,6 +108,14 @@ class OrvainColors {
     required this.focusRing,
     required this.focusSuccess,
     required this.focusWarning,
+    required this.interactionHoverBrandSecondary,
+    required this.interactionHoverBrandTertiary,
+    required this.interactionHoverErrorPrimary,
+    required this.interactionHoverNeutral,
+    required this.interactionHoverSuccessSecondary,
+    required this.interactionHoverWarningSecondary,
+    required this.interactionPressedSuccessSecondary,
+    required this.interactionPressedWarningSecondary,
     required this.overlayBold,
     required this.overlayGlass,
     required this.overlayHeavy,
@@ -479,6 +487,30 @@ class OrvainColors {
   /// `--orvain-color-focus-warning`
   final Color focusWarning;
 
+  /// `--orvain-color-interaction-hover-brand-secondary`
+  final Color interactionHoverBrandSecondary;
+
+  /// `--orvain-color-interaction-hover-brand-tertiary`
+  final Color interactionHoverBrandTertiary;
+
+  /// `--orvain-color-interaction-hover-error-primary`
+  final Color interactionHoverErrorPrimary;
+
+  /// `--orvain-color-interaction-hover-neutral`
+  final Color interactionHoverNeutral;
+
+  /// `--orvain-color-interaction-hover-success-secondary`
+  final Color interactionHoverSuccessSecondary;
+
+  /// `--orvain-color-interaction-hover-warning-secondary`
+  final Color interactionHoverWarningSecondary;
+
+  /// `--orvain-color-interaction-pressed-success-secondary`
+  final Color interactionPressedSuccessSecondary;
+
+  /// `--orvain-color-interaction-pressed-warning-secondary`
+  final Color interactionPressedWarningSecondary;
+
   /// `--orvain-color-overlay-bold`
   final Color overlayBold;
 
@@ -820,6 +852,14 @@ class OrvainColors {
     focusRing: Color(0xFF3582FF),
     focusSuccess: Color(0xFF229A14),
     focusWarning: Color(0xFFBE6A00),
+    interactionHoverBrandSecondary: Color(0xFFEBF2FF),
+    interactionHoverBrandTertiary: Color(0xFFEBF2FF),
+    interactionHoverErrorPrimary: Color(0xFFB30A26),
+    interactionHoverNeutral: Color(0xFFF7F7F7),
+    interactionHoverSuccessSecondary: Color(0xFFE2FCDC),
+    interactionHoverWarningSecondary: Color(0xFFFFEFDF),
+    interactionPressedSuccessSecondary: Color(0xFF85F371),
+    interactionPressedWarningSecondary: Color(0xFFFFBE71),
     overlayBold: Color(0x3D070707),
     overlayGlass: Color(0x4DF0F0F0),
     overlayHeavy: Color(0x66070707),
@@ -1001,6 +1041,14 @@ class OrvainColors {
     focusRing: Color(0xFF629DFF),
     focusSuccess: Color(0xFF2ED714),
     focusWarning: Color(0xFFFF9000),
+    interactionHoverBrandSecondary: Color(0x293582FF),
+    interactionHoverBrandTertiary: Color(0x293582FF),
+    interactionHoverErrorPrimary: Color(0xFFB30A26),
+    interactionHoverNeutral: Color(0x0AFCFCFC),
+    interactionHoverSuccessSecondary: Color(0x2E2ED714),
+    interactionHoverWarningSecondary: Color(0x2EFF9000),
+    interactionPressedSuccessSecondary: Color(0x522ED714),
+    interactionPressedWarningSecondary: Color(0x52FF9000),
     overlayBold: Color(0x3DFCFCFC),
     overlayGlass: Color(0x14FCFCFC),
     overlayHeavy: Color(0xA3000000),
@@ -1182,6 +1230,14 @@ class OrvainColors {
     Color? focusRing,
     Color? focusSuccess,
     Color? focusWarning,
+    Color? interactionHoverBrandSecondary,
+    Color? interactionHoverBrandTertiary,
+    Color? interactionHoverErrorPrimary,
+    Color? interactionHoverNeutral,
+    Color? interactionHoverSuccessSecondary,
+    Color? interactionHoverWarningSecondary,
+    Color? interactionPressedSuccessSecondary,
+    Color? interactionPressedWarningSecondary,
     Color? overlayBold,
     Color? overlayGlass,
     Color? overlayHeavy,
@@ -1368,6 +1424,22 @@ class OrvainColors {
       focusRing: focusRing ?? this.focusRing,
       focusSuccess: focusSuccess ?? this.focusSuccess,
       focusWarning: focusWarning ?? this.focusWarning,
+      interactionHoverBrandSecondary:
+          interactionHoverBrandSecondary ?? this.interactionHoverBrandSecondary,
+      interactionHoverBrandTertiary:
+          interactionHoverBrandTertiary ?? this.interactionHoverBrandTertiary,
+      interactionHoverErrorPrimary:
+          interactionHoverErrorPrimary ?? this.interactionHoverErrorPrimary,
+      interactionHoverNeutral:
+          interactionHoverNeutral ?? this.interactionHoverNeutral,
+      interactionHoverSuccessSecondary: interactionHoverSuccessSecondary ??
+          this.interactionHoverSuccessSecondary,
+      interactionHoverWarningSecondary: interactionHoverWarningSecondary ??
+          this.interactionHoverWarningSecondary,
+      interactionPressedSuccessSecondary: interactionPressedSuccessSecondary ??
+          this.interactionPressedSuccessSecondary,
+      interactionPressedWarningSecondary: interactionPressedWarningSecondary ??
+          this.interactionPressedWarningSecondary,
       overlayBold: overlayBold ?? this.overlayBold,
       overlayGlass: overlayGlass ?? this.overlayGlass,
       overlayHeavy: overlayHeavy ?? this.overlayHeavy,
@@ -1621,6 +1693,30 @@ class OrvainColors {
       focusRing: Color.lerp(focusRing, other.focusRing, t)!,
       focusSuccess: Color.lerp(focusSuccess, other.focusSuccess, t)!,
       focusWarning: Color.lerp(focusWarning, other.focusWarning, t)!,
+      interactionHoverBrandSecondary: Color.lerp(interactionHoverBrandSecondary,
+          other.interactionHoverBrandSecondary, t)!,
+      interactionHoverBrandTertiary: Color.lerp(interactionHoverBrandTertiary,
+          other.interactionHoverBrandTertiary, t)!,
+      interactionHoverErrorPrimary: Color.lerp(
+          interactionHoverErrorPrimary, other.interactionHoverErrorPrimary, t)!,
+      interactionHoverNeutral: Color.lerp(
+          interactionHoverNeutral, other.interactionHoverNeutral, t)!,
+      interactionHoverSuccessSecondary: Color.lerp(
+          interactionHoverSuccessSecondary,
+          other.interactionHoverSuccessSecondary,
+          t)!,
+      interactionHoverWarningSecondary: Color.lerp(
+          interactionHoverWarningSecondary,
+          other.interactionHoverWarningSecondary,
+          t)!,
+      interactionPressedSuccessSecondary: Color.lerp(
+          interactionPressedSuccessSecondary,
+          other.interactionPressedSuccessSecondary,
+          t)!,
+      interactionPressedWarningSecondary: Color.lerp(
+          interactionPressedWarningSecondary,
+          other.interactionPressedWarningSecondary,
+          t)!,
       overlayBold: Color.lerp(overlayBold, other.overlayBold, t)!,
       overlayGlass: Color.lerp(overlayGlass, other.overlayGlass, t)!,
       overlayHeavy: Color.lerp(overlayHeavy, other.overlayHeavy, t)!,

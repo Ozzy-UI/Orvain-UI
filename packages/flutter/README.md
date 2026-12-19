@@ -1,13 +1,14 @@
 # orvain
 
-[Orvain UI](https://orvain.dev) foundations for Flutter: the same colours, spacing,
-corner radius, soft shadow, text styles and motion as the Orvain React and Vue
-libraries, in light and dark.
+[Orvain UI](https://orvain.dev) for Flutter: the same colours, spacing, corner
+radius, soft shadow, text styles and motion as the Orvain React and Vue
+libraries, in light and dark, and the first ten components built on them.
 
 [Website](https://orvain.dev) · [Docs](https://orvain.dev/docs) · [Icons for Flutter](https://pub.dev/packages/orvain_icons)
 
 Every value is generated from `@orvain/tokens`, so web and Flutter never drift apart.
-Works with any Flutter app: Material, Cupertino or plain widgets.
+Works with any Flutter app: Material, Cupertino or plain widgets. The components
+are built from plain widgets, with no Material dependency.
 
 ## Install
 
@@ -62,7 +63,82 @@ MaterialApp(
 `toMaterialTheme()` maps the Orvain colours onto the Material colour scheme and
 sets the page colour, the text styles and the hairline divider.
 
-## What's inside
+## Components
+
+Button, text field, checkbox, switch, segmented control, badge, card, avatar,
+dialog and toast. They follow the Orvain web look: pill shapes, hairline
+borders, one soft shadow and calm motion. Each one has hover, press, keyboard
+focus and disabled states, follows light and dark, and turns its animation off
+when the phone asks for reduced motion.
+
+```dart
+OrvainButton(label: 'Save', onPressed: save)
+
+OrvainButton(
+  label: 'Delete',
+  variant: OrvainButtonVariant.secondary,
+  intent: OrvainButtonIntent.error,
+  onPressed: delete,
+)
+
+OrvainTextField(
+  label: 'Email',
+  placeholder: 'you@example.com',
+  keyboardType: TextInputType.emailAddress,
+  onChanged: (v) => email = v,
+)
+
+OrvainCheckbox(value: agreed, label: 'I agree', onChanged: (v) => setState(() => agreed = v))
+
+OrvainSwitch(value: wifi, label: 'Wi-Fi', onChanged: (v) => setState(() => wifi = v))
+
+OrvainSegmentedControl<String>(
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  segments: const [
+    OrvainSegment(value: 'day', label: 'Day'),
+    OrvainSegment(value: 'week', label: 'Week'),
+  ],
+)
+
+OrvainBadge(label: 'Paid', intent: OrvainBadgeIntent.success)
+
+OrvainCard(onPressed: open, child: Text('Plan: Pro'))
+
+OrvainAvatar(name: 'Ada Lovelace', presence: OrvainPresence.online)
+
+showOrvainDialog(
+  context: context,
+  builder: (context) => OrvainDialog(
+    title: 'Delete project?',
+    tone: OrvainDialogTone.error,
+    actions: [/* buttons */],
+  ),
+);
+
+OrvainToast.show(context, title: 'Saved', intent: OrvainToastIntent.success);
+```
+
+| Component | Options |
+|---|---|
+| `OrvainButton`, `OrvainButton.icon` | variants primary, secondary, tertiary, soft, quiet, white; intents brand, neutral, success, warning, error; sizes xxs to xl (default md, 48 high); pill, loading, leading and trailing icons |
+| `OrvainTextField` | label, placeholder, message, error and success states, leading and trailing widgets, sizes xs to lg (default md, 44 high), password, read-only |
+| `OrvainCheckbox` | checked, unchecked or partly checked; label and description; brand fill; invalid |
+| `OrvainSwitch` | grey or brand; md or sm; label |
+| `OrvainSegmentedControl` | text or icon segments; sliding pill; sm, md, lg; full width |
+| `OrvainBadge` | six intents; tint, fill, lighter, outline; four sizes; icon |
+| `OrvainCard` | bordered, elevated, soft, flat, ink; tappable; selected |
+| `OrvainAvatar` | picture or initials; any size; four tones; presence dot |
+| `OrvainDialog` | title, description, status tile, scrolling body, actions; closes on Escape or a tap outside |
+| `OrvainToast` | info, success, warning, error; action button; timer that pauses on hover; up to five at once |
+
+Run the example app to see them all, in light and dark side by side:
+
+```bash
+cd example && flutter run
+```
+
+## Foundations
 
 | Part | Example | Light and dark |
 |---|---|---|
@@ -119,4 +195,6 @@ Check the font's licence at [fontshare.com](https://www.fontshare.com) for your 
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+The foundations are MIT. The components are under the Orvain UI Free Components
+Licence: free in personal and commercial apps; you may not resell them or
+publish them as your own UI kit. Both are in [LICENSE](LICENSE).
