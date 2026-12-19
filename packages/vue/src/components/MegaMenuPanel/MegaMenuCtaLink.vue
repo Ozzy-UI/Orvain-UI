@@ -18,8 +18,8 @@ export interface MegaMenuCtaLinkProps {
 }
 
 /*
- * MegaMenuCtaLink — the blue links at the end of a panel footer ("▷ Watch
- * now"): Link Based Buttons at the bar's 16px bold label size.
+ * MegaMenuCtaLink — the ink links at the end of a panel footer ("▷ Watch
+ * now"): standalone Links.
  */
 defineProps<MegaMenuCtaLinkProps>();
 </script>
@@ -31,15 +31,13 @@ defineProps<MegaMenuCtaLinkProps>();
       :key="l.label"
       variant="standalone"
       :href="l.href"
-      tone="brand"
+      tone="ink"
       leading-icon="none"
       trailing-icon="none"
-      :class="styles.ctaLink"
       @click="l.onSelect?.()"
     >
       {{ l.label }}
-      <!-- Icons/link: 12-unit glyph, 0.8 stroke → 1.07px; registry `link` is 24-unit. -->
-      <template #leadingIcon><IconBase :icon="l.icon ?? iconLink" :size="16" :stroke-width="l.icon ? 1.5 : 1.6" /></template>
+      <template #leadingIcon><IconBase :icon="l.icon ?? iconLink" /></template>
     </Link>
   </div>
 </template>

@@ -15,6 +15,7 @@ import { enDataPopoverContext } from './popoverContext';
 import { enPopoversLinks } from './popoversLinks';
 import { enDataPopoverData } from './popoverData';
 import { enDataMetricPopover } from './metricPopover';
+import { enDataKpiMetricBlocksB } from './kpiMetricBlocksB';
 import { enPopoverPassword } from './popoverPassword';
 import { enDataTables } from './tablesShared';
 import { enDataTablesTb } from './tablesTb';
@@ -126,6 +127,7 @@ import {
   enDataTaskBoard,
   enDataMaintenanceState,
   enDataMetricCard,
+  enDataKpiMetricBlocks,
   enDataMetricBlocks,
   enDataMetricParts,
   enDataNotFoundState,
@@ -215,7 +217,6 @@ import {
   enGeneralAiPromptBox,
   enGeneralShared,
   enGeneralCommentBase,
-  enGeneralContentLabel,
   enGeneralFlightInfoCard,
   enGeneralIntegrationCard,
   enGeneralMessageComposer,
@@ -229,7 +230,6 @@ import {
   enGeneralLogoCloud,
   enGeneralMarketingFooter,
   enGeneralDocumentList,
-  enGeneralProfileForm,
   enGeneralDangerZone,
   enGeneralTeamMembersList,
   enGeneralInviteForm,
@@ -255,7 +255,8 @@ import {
 import { enGeneralMap } from './map';
 import { enGeneralPriceTag, enGeneralQuantityStepper, enGeneralBilling, enGeneralPricingTable, enGeneralPricingCard, enGeneralPlanComparison, enGeneralUpgradeCard, enGeneralSubscriptionPanel, enGeneralUsageBilling, enGeneralInvoices, enGeneralCheckout } from './billing';
 import { enGeneralMarketing } from './marketing';
-import { enGeneralAgentInbox, enGeneralAiCodeReview, enGeneralAiFileParse, enGeneralAiFeedback, enGeneralAiMemory, enGeneralAiMemoryNote, enGeneralAiModelPicker, enGeneralAiModelUsage, enGeneralAiUsage, enGeneralAiToolCall, enGeneralAiVoiceAgent, enGeneralAiWebSearch, enGeneralAiImageGen, enGeneralAgentGates, enGeneralAgentAutonomy, enGeneralAiContext, enGeneralCostWaterfall, enGeneralAiRun, enGeneralAgentSteering, enGeneralAgentAttempts, enGeneralAiSuggestion, enGeneralAiBuilder } from './aiBlocks';
+import { enGeneralAgentInbox, enGeneralAiCodeReview, enGeneralAiFileParse, enGeneralAiFeedback, enGeneralAiMemory, enGeneralAiMemoryNote, enGeneralAiModelPicker, enGeneralAiModelUsage, enGeneralAiUsage, enGeneralAiToolCall, enGeneralAiVoiceAgent, enGeneralAiWebSearch, enGeneralAiImageGen, enGeneralAgentGates, enGeneralAgentAutonomy, enGeneralAiContext, enGeneralCostWaterfall, enGeneralAiRun, enGeneralAgentSteering, enGeneralAgentAttempts, enGeneralAiSuggestion, enGeneralAiBuilder, enGeneralAgentState, enGeneralAiState } from './aiBlocks';
+import { enGeneralAiPanelState } from './aiPanelState';
 import { enGeneralMedia, enGeneralVoiceNote, enGeneralGallery, enGeneralLightbox } from './media';
 
 /**
@@ -383,7 +384,9 @@ export const orvainMessagesEn = {
   ...enDataTaskBoard,
   ...enDataMaintenanceState,
   ...enDataMetricCard,
+  ...enDataKpiMetricBlocks,
   ...enDataMetricBlocks,
+  ...enDataKpiMetricBlocksB,
   ...enDataMetricParts,
   ...enDataNotFoundState,
   ...enDataNotificationBell,
@@ -469,7 +472,6 @@ export const orvainMessagesEn = {
   ...enGeneralAiPromptBox,
   ...enGeneralShared,
   ...enGeneralCommentBase,
-  ...enGeneralContentLabel,
   ...enGeneralFlightInfoCard,
   ...enGeneralIntegrationCard,
   ...enGeneralMessageComposer,
@@ -483,7 +485,6 @@ export const orvainMessagesEn = {
   ...enGeneralLogoCloud,
   ...enGeneralMarketingFooter,
   ...enGeneralDocumentList,
-  ...enGeneralProfileForm,
   ...enGeneralDangerZone,
   ...enGeneralTeamMembersList,
   ...enGeneralInviteForm,
@@ -519,6 +520,7 @@ export const orvainMessagesEn = {
   ...enGeneralAiVoiceAgent,
   ...enGeneralAiImageGen,
   ...enGeneralAgentGates,
+  ...enGeneralAgentState,
   ...enGeneralAgentAutonomy,
   ...enGeneralAiContext,
   ...enGeneralPriceTag,
@@ -540,6 +542,8 @@ export const orvainMessagesEn = {
   ...enGeneralAssistant,
   ...enDataSignIn,
   ...enGeneralAiBuilder,
+  ...enGeneralAiState,
+  ...enGeneralAiPanelState,
   ...enGeneralMedia,
   ...enGeneralVoiceNote,
   ...enGeneralGallery,

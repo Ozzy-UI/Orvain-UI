@@ -1,8 +1,9 @@
-import { forwardRef, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { RadioCard } from '../../../RadioCard';
 import { Badge } from '../../../Badge';
-import { iconArrowRight, iconArrowUpRight, iconCheckCircle, iconChevronDown, iconClock, iconCloseCircle } from '@orvain/icons';
+import { Alert } from '../../../Alert';
+import { iconArrowRight, iconArrowUpRight, iconCheckCircle, iconClock, iconCloseCircle } from '@orvain/icons';
 import { enGeneralAiSuggestion } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import { useMessages } from '../../../../internal/useMessages';
@@ -11,10 +12,14 @@ import { AiSuggestion, type AiSuggestionReceipt } from './AiSuggestion';
 import { AnimatedNumber } from '../../../AnimatedNumber';
 import { Logo } from '../../../Asset';
 import { FlatButton } from '../../../FlatButton';
+import { Heading } from '../../../Heading';
 import { IconBase } from '../../../Icon/IconBase';
+import { SegmentedProgress } from '../../../SegmentedProgress';
 import { Sparkline } from '../../../Sparkline';
+import { Text } from '../../../Text';
 import { AiFeedback, type AiFeedbackReason } from '../AiFeedback';
 import { Divider } from '../../../Divider';
+import type { BlockBodyStateName } from '../../state/BlockBodyState';
 import styles from '@orvain/styles/components/blocks/ai/AiRecommendation/AiRecommendation.module.css';
 
 /** `open`: the suggestion. `busy`: the action is being done. `done`: the
@@ -114,6 +119,8 @@ export interface AiRecommendationProps extends Omit<HTMLAttributes<HTMLDivElemen
   defaultNotNowOpen?: boolean;
   /** Other ways starts open. */
   defaultWaysOpen?: boolean;
+  /** The language of the numbers ("en-GB", "ar"). Default: the page's `lang`, then the browser's. */
+  locale?: string;
   onNotNowOpenChange?: (open: boolean) => void;
   /** The ink action, with the picked way. */
   onAccept?: (way: string | undefined) => void;
@@ -123,6 +130,12 @@ export interface AiRecommendationProps extends Omit<HTMLAttributes<HTMLDivElemen
   onUndo?: () => void;
   /** `done`: Open in the app. */
   onOpen?: () => void;
+  /** The action failed: this message shows in an error Alert above the buttons, and the action stays to try again. */
+  error?: string;
+  /** Loading, nothing to show, or failed: the header stays, the body becomes the shared state. */
+  state?: BlockBodyStateName;
+  /** The error state's Retry. */
+  onRetry?: () => void;
 }
 
 /** `a **b** c` → text with the marked part bold. */
@@ -170,11 +183,15 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
       notNowOpen: notNowProp,
       defaultNotNowOpen = false,
       defaultWaysOpen = false,
+      locale,
       onNotNowOpenChange,
       onAccept,
       onAnswer,
       onUndo,
       onOpen,
+      error,
+      state,
+      onRetry,
       className,
       ...rest
     },
@@ -194,7 +211,8 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
     const shownValue = isOwn ? value : picked.value;
     const shownLit = isOwn ? chart.lit : picked.lit ?? picked.schedule;
     const shownAction = isOwn ? actionLabel : picked.actionLabel ?? actionLabel;
-    const fmt = (n: number) => Math.round(n).toLocaleString('en-GB');
+    const lang = locale ?? ((typeof document !== 'undefined' && document.documentElement.lang) || undefined);
+    const fmt = (n: number) => Math.round(n).toLocaleString(lang);
     const reasons: AiFeedbackReason[] = answers ?? [
       { key: 'remind', label: t('general.aiSuggestion.remind'), icon: iconClock },
       { key: 'notForUs', label: t('general.aiSuggestion.notForUs'), icon: iconCloseCircle },
@@ -207,13 +225,15 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
       <AiSuggestion
         ref={ref}
         className={clsx(styles.root, className)}
-        {...(app ? { app } : {})}
-        {...(source != null ? { source } : {})}
-        {...(index != null ? { index } : {})}
-        {...(total != null ? { total } : {})}
-        {...(onPrev ? { onPrev } : {})}
-        {...(onNext ? { onNext } : {})}
+        {...(!state && app ? { app } : {})}
+        {...(!state && source != null ? { source } : {})}
+        {...(!state && index != null ? { index } : {})}
+        {...(!state && total != null ? { total } : {})}
+        {...(!state && onPrev ? { onPrev } : {})}
+        {...(!state && onNext ? { onNext } : {})}
         onDismiss={() => setNotNow(true)}
+        {...(state ? { state } : {})}
+        {...(onRetry ? { onRetry } : {})}
         title={shownTitle}
         {...(reason != null ? { reason: bold(reason) } : {})}
         actionLabel={shownAction}
@@ -225,17 +245,17 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
         receiptActions={
           <>
             {onUndo && (
-              <FlatButton variant="secondary" intent="neutral" size="xs" leftIcon={false} rightIcon={false} onClick={onUndo}>
+              <FlatButton variant="secondary" intent="neutral" size="xs" pill leftIcon={false} rightIcon={false} onClick={onUndo}>
                 {t('general.aiSuggestion.undo')}
               </FlatButton>
             )}
             {status === 'done' && onOpen && (
-              <FlatButton variant="secondary" intent="neutral" size="xs" leftIcon={false} swapRightIcon={<IconBase icon={iconArrowUpRight} size={12} aria-hidden="true" />} onClick={onOpen}>
+              <FlatButton variant="secondary" intent="neutral" size="xs" pill leftIcon={false} swapRightIcon={<IconBase icon={iconArrowUpRight} size={12} aria-hidden="true" />} onClick={onOpen}>
                 {t('general.aiSuggestion.open')}
               </FlatButton>
             )}
             {status === 'snoozed' && onNext && (
-              <FlatButton variant="secondary" intent="neutral" size="xs" leftIcon={false} swapRightIcon={<IconBase icon={iconArrowRight} size={12} aria-hidden="true" />} onClick={onNext}>
+              <FlatButton variant="secondary" intent="neutral" size="xs" pill leftIcon={false} swapRightIcon={<IconBase icon={iconArrowRight} size={12} aria-hidden="true" />} onClick={onNext}>
                 {t('general.aiSuggestion.nextOne')}
               </FlatButton>
             )}
@@ -243,25 +263,18 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
         }
         receiptExtra={
           outcome ? (
-            <span className={styles.ticks} role="img" aria-label={t('general.aiSuggestion.outcome', { done: outcome.done, total: outcome.total })}>
-              {Array.from({ length: outcome.total }, (_, i) => (
-                <i key={i} data-ok={i < outcome.done ? '' : undefined} style={{ transitionDelay: `${i * 70}ms` }} />
-              ))}
-            </span>
+            <SegmentedProgress
+              className={styles.ticks}
+              size="sm"
+              intent="success"
+              label={t('general.aiSuggestion.outcome', { done: outcome.done, total: outcome.total })}
+              segments={Array.from({ length: outcome.total }, (_, i) => ({ key: `o${i}`, status: i < outcome.done ? ('done' as const) : ('pending' as const) }))}
+            />
           ) : undefined
         }
         secondary={
           ways && ways.length > 1 ? (
-            <FlatButton
-              className={styles.waysBtn}
-              variant="tertiary"
-              intent="neutral"
-              size="sm"
-              leftIcon={false}
-              aria-expanded={waysOpen}
-              swapRightIcon={<IconBase className={styles.chev} icon={iconChevronDown} size={12} aria-hidden="true" />}
-              onClick={() => setWaysOpen(!waysOpen)}
-            >
+            <FlatButton variant="tertiary" intent="neutral" size="sm" pill leftIcon={false} chevron expanded={waysOpen} onClick={() => setWaysOpen(!waysOpen)}>
               {t('general.aiSuggestion.otherWays')}
             </FlatButton>
           ) : undefined
@@ -269,29 +282,50 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
         basis={
           basis ? (
             <>
-              {app && <Logo name={app} appearance="tile" tileSize="xs" className={styles.basisTile} />}
-              <span>{basis.text}</span>
-              {(basis.months || basis.pattern) && <Divider orientation="dot" className={styles.dot} />}
-              {basis.months && (
-                <span className={styles.months} aria-hidden="true">
-                  {basis.months.map((m, i) => (
-                    <i key={i} style={{ blockSize: `${Math.max(0.25, m / Math.max(...basis.months!)) * 100}%` }} />
-                  ))}
+              <span className={styles.basisLead}>
+                {app && <Logo name={app} appearance="tile" tileSize="xs" className={styles.basisTile} />}
+                <span>{basis.text}</span>
+              </span>
+              {(basis.months || basis.pattern) && (
+                // The dot, the month bars and the pattern wrap as one unit, so the bars never sit alone on a line.
+                <span className={styles.basisTail}>
+                  <span className={styles.basisMark}>
+                    <Divider orientation="dot" />
+                    {basis.months && (
+                      <Sparkline
+                        className={styles.months}
+                        style={{ '--rc-months': basis.months.length } as CSSProperties}
+                        type="bars"
+                        data={basis.months}
+                        highlight={null}
+                        track={false}
+                        minHeight={0}
+                        color="var(--orvain-color-content-secondary)"
+                      />
+                    )}
+                  </span>
+                  {basis.pattern != null && <span className={styles.basisText}>{bold(basis.pattern)}</span>}
                 </span>
               )}
-              {basis.pattern != null && <span>{bold(basis.pattern)}</span>}
             </>
           ) : undefined
         }
         extra={
-          waysOpen && ways ? (
+          (error != null || (waysOpen && ways)) ? (
+            <>
+              {error != null && (
+                <div className={styles.error}>
+                  <Alert look="bar" intent="error" title={error} linkButton={false} dismissIcon={false} />
+                </div>
+              )}
+              {waysOpen && ways && (
             <div className={styles.ways} role="radiogroup" aria-label={t('general.aiSuggestion.ways')}>
               {ways.map((w) => (
                 <RadioCard
                   key={w.key}
                   appearance="row"
+                  chosen="neutral"
                   radioPlacement="start"
-                  className={styles.way}
                   name={waysName}
                   value={w.key}
                   checked={w.key === way}
@@ -299,34 +333,41 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
                     if (on) setWay(w.key);
                   }}
                   label={
-                    <>
+                    <span className={styles.wayTitle}>
                       {w.title}
                       {w.suggested && (
-                        <Badge className={styles.suggested} size="2xs" intent="neutral" appearance="outlineColored">
+                        <Badge size="2xs" intent="neutral" appearance="soft" pill>
                           {t('general.aiSuggestion.suggested')}
                         </Badge>
                       )}
-                    </>
+                    </span>
                   }
                   description={w.detail}
                   trailing={
                     <span className={styles.wayValue}>
-                      <b>
+                      <Text as="span" size={14} weight="medium" numeric>
                         {unit}
                         {fmt(w.value)}
-                      </b>
-                      {w.valueLabel != null && <span>{w.valueLabel}</span>}
+                      </Text>
+                      {w.valueLabel != null && <Text as="span" variant="caption" size={12}>{w.valueLabel}</Text>}
                     </span>
                   }
                 >
-                  <span className={styles.strip} aria-hidden="true">
-                    {Array.from({ length: n }, (_, i) => (
-                      <i key={i} data-lit={w.schedule.includes(i) ? '' : undefined} />
-                    ))}
-                  </span>
+                  <Sparkline
+                    className={styles.strip}
+                    type="bars"
+                    data={Array.from({ length: n }, (_, i) => (w.schedule.includes(i) ? 1 : 0.4))}
+                    lit={w.schedule}
+                    highlight={null}
+                    track={false}
+                    minHeight={0}
+                    color={w.key === way ? 'var(--orvain-color-content-primary)' : 'var(--orvain-color-content-secondary)'}
+                  />
                 </RadioCard>
               ))}
             </div>
+              )}
+            </>
           ) : undefined
         }
         after={
@@ -346,38 +387,35 @@ export const AiRecommendation = forwardRef<HTMLDivElement, AiRecommendationProps
       >
         <div className={styles.evidence}>
           <div className={styles.figure}>
-            <span className={styles.number}>
-              {unit != null && <i>{unit}</i>}
+            <Heading as="p" size={24} weight="medium" tracking="none" leading="none" className={styles.number}>
+              {unit ? (
+                <Text as="span" size="inherit" weight="regular" tone="muted" leading="inherit" family="inherit">
+                  {unit}
+                </Text>
+              ) : null}
               <AnimatedNumber value={shownValue} format={fmt} />
-            </span>
-            {valueCaption != null && <span className={styles.numberCaption}>{valueCaption}</span>}
+            </Heading>
+            {valueCaption != null && (
+              <Text as="span" variant="caption" size={12} className={styles.numberCaption}>
+                {valueCaption}
+              </Text>
+            )}
           </div>
           <div className={styles.chart}>
-            <Sparkline
-              className={styles.bars}
-              type="bars"
-              data={chart.data}
-              lit={shownLit}
-              color="var(--orvain-color-content-primary)"
-              height={64}
-              onActiveChange={setActive}
-            />
+            <Sparkline className={styles.bars} type="bars" data={chart.data} lit={shownLit} color="var(--orvain-color-content-primary)" onActiveChange={setActive} />
             {chart.ticks && (
-              <span className={styles.axis} aria-hidden="true">
+              <Text as="span" variant="caption" size={12} numeric className={styles.axis} aria-hidden="true">
                 {chart.ticks.map((tk) => (
-                  <span
-                    key={tk.at}
-                    style={tk.at >= n - 1 ? { insetInlineEnd: 0 } : { insetInlineStart: `${(tk.at / n) * 100}%` }}
-                  >
+                  <span key={tk.at} style={tk.at >= n - 1 ? { insetInlineEnd: 0 } : { insetInlineStart: `${(tk.at / n) * 100}%` }}>
                     {tk.label}
                   </span>
                 ))}
-              </span>
+              </Text>
             )}
           </div>
-          <p className={styles.caption} aria-live="polite">
+          <Text as="p" variant="caption" size={12} className={styles.caption} aria-live="polite">
             {active != null && chart.reads?.[active] != null ? bold(chart.reads[active]!) : chart.caption}
-          </p>
+          </Text>
         </div>
       </AiSuggestion>
     );

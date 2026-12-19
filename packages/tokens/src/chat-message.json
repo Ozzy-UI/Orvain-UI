@@ -1,7 +1,10 @@
 {
   "chatMessage": {
     "layout": {
-      "bubble": { "value": "460", "type": "dimension", "description": "Chat Message — widest message column (bubble, reactions, meta)" }
+      "bubble": { "value": "460", "type": "dimension", "description": "Chat Message — widest message column (bubble, reactions, meta)" },
+      "fileTileWidth": { "value": "240", "type": "dimension", "description": "File attachment tile width in a chat bubble." },
+      "reactionPillHeight": { "value": "28", "type": "dimension", "description": "Height of a reaction pill." },
+      "reactionEmojiSize": { "value": "18", "type": "dimension", "description": "Size of the emoji in a reaction pill." }
     }
   }
 }

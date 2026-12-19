@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { ChatMessage } from '../ChatMessage';
 import { StatusIcon } from '../StatusIcon';
 import styles from '@orvain/styles/components/StepRow/StepRow.module.css';
 
@@ -44,6 +45,8 @@ export interface StepRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title' 
   size?: 'md' | 'sm';
   /** The tile's size: `md` 30px (default) or `sm` 24px (a compact trail). */
   tileSize?: 'md' | 'sm';
+  /** Draws the tile's ring dashed and shows it before the step starts: a step that is ahead and asks first. */
+  dashed?: boolean;
   /** Rings the tile: the checkpoint you are on. */
   current?: boolean;
   /** Fades the row: a step a rewind would fold away. */
@@ -69,13 +72,19 @@ export interface StepRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title' 
  */
 export const StepRow = forwardRef<HTMLElement, StepRowProps>(
   (
-    { tile, title, meta, time, aside, action, kind = 'step', density = 'default', size = 'md', tileSize = 'md', current, dimmed, quiet, status = 'done', progress, typing, open, lit, onToggle, railNode, railParent, as = 'li', children, className, ...rest },
+    { tile, title, meta, time, aside, action, kind = 'step', density = 'default', size = 'md', tileSize = 'md', current, dashed, dimmed, quiet, status = 'done', progress, typing, open, lit, onToggle, railNode, railParent, as = 'li', children, className, ...rest },
     ref,
   ) => {
     const Tag = as;
     const text = (
       <>
-        <span className={clsx(styles.title, typing && styles.typing)}>{title}</span>
+        {kind === 'note' ? (
+          <ChatMessage size="sm" status={status === 'pending' ? 'sending' : 'sent'} className={styles.noteBubble}>
+            {title}
+          </ChatMessage>
+        ) : (
+          <span className={clsx(styles.title, typing && styles.typing)}>{title}</span>
+        )}
         {meta != null && <span className={styles.meta}>{meta}</span>}
       </>
     );
@@ -109,6 +118,7 @@ export const StepRow = forwardRef<HTMLElement, StepRowProps>(
               appearance="outline"
               status={status}
               {...(progress != null ? { progress } : {})}
+              {...(dashed ? { dashed: true } : {})}
               {...(tileSize === 'sm' ? { tileSize: 24, tileRadius: 7.5 } : {})}
             >
               {tile}

@@ -35,19 +35,19 @@
    mirror the Avatar size ladder; --ag-overlap / --ag-counter-* are the group's.
    ───────────────────────────────────────────────────────────── */
 
-.root[data-size='16']  { --ag-avatar: 16px;  --ag-avatar-text: 8px;  --ag-avatar-border: 1px; --ag-overlap: 6px;  --ag-counter-size: 20px;  --ag-counter-text: 8px;  --ag-badge-top: 0px; --ag-badge-bottom: 0px; }
-.root[data-size='20']  { --ag-avatar: 20px;  --ag-avatar-text: 8px;  --ag-avatar-border: 1px; --ag-overlap: 6px;  --ag-counter-size: 24px;  --ag-counter-text: 8px;  --ag-badge-top: 0px; --ag-badge-bottom: 0px; }
-.root[data-size='24']  { --ag-avatar: 24px;  --ag-avatar-text: 10px; --ag-avatar-border: 1px; --ag-overlap: 4px;  --ag-counter-size: 28px;  --ag-counter-text: 10px; --ag-badge-top: 12px; --ag-badge-bottom: 12px; }
-.root[data-size='28']  { --ag-avatar: 28px;  --ag-avatar-text: 11px; --ag-avatar-border: 1px; --ag-overlap: 4px;  --ag-counter-size: 32px;  --ag-counter-text: 11px; --ag-badge-top: 14px; --ag-badge-bottom: 0px; }
-.root[data-size='32']  { --ag-avatar: 32px;  --ag-avatar-text: 12px; --ag-avatar-border: 1px; --ag-overlap: 4px;  --ag-counter-size: 36px;  --ag-counter-text: 12px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
-.root[data-size='36']  { --ag-avatar: 36px;  --ag-avatar-text: 12px; --ag-avatar-border: 1px; --ag-overlap: 4px;  --ag-counter-size: 40px;  --ag-counter-text: 12px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
-.root[data-size='40']  { --ag-avatar: 40px;  --ag-avatar-text: 14px; --ag-avatar-border: 1px; --ag-overlap: 8px;  --ag-counter-size: 44px;  --ag-counter-text: 14px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
-.root[data-size='48']  { --ag-avatar: 48px;  --ag-avatar-text: 16px; --ag-avatar-border: 1px; --ag-overlap: 8px;  --ag-counter-size: 52px;  --ag-counter-text: 14px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
-.root[data-size='56']  { --ag-avatar: 56px;  --ag-avatar-text: 18px; --ag-avatar-border: 2px; --ag-overlap: 12px; --ag-counter-size: 60px;  --ag-counter-text: 16px; --ag-badge-top: 20px; --ag-badge-bottom: 20px; }
-.root[data-size='64']  { --ag-avatar: 64px;  --ag-avatar-text: 20px; --ag-avatar-border: 2px; --ag-overlap: 16px; --ag-counter-size: 68px;  --ag-counter-text: 18px; --ag-badge-top: 20px; --ag-badge-bottom: 20px; }
-.root[data-size='72']  { --ag-avatar: 72px;  --ag-avatar-text: 24px; --ag-avatar-border: 2px; --ag-overlap: 16px; --ag-counter-size: 76px;  --ag-counter-text: 24px; --ag-badge-top: 24px; --ag-badge-bottom: 20px; }
-.root[data-size='80']  { --ag-avatar: 80px;  --ag-avatar-text: 28px; --ag-avatar-border: 2px; --ag-overlap: 20px; --ag-counter-size: 84px;  --ag-counter-text: 24px; --ag-badge-top: 24px; --ag-badge-bottom: 24px; }
-.root[data-size='100'] { --ag-avatar: 100px; --ag-avatar-text: 32px; --ag-avatar-border: 2px; --ag-overlap: 20px; --ag-counter-size: 104px; --ag-counter-text: 24px; --ag-badge-top: 32px; --ag-badge-bottom: 32px; }
+.root[data-size='16']  { --ag-avatar: calc(var(--orvain-global-spacing-4) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-2) * 1px);  --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-1-5) * 1px);  --ag-counter-size: calc(var(--orvain-global-spacing-5) * 1px);  --ag-counter-text: calc(var(--orvain-global-spacing-2) * 1px);  --ag-badge-top: 0px; --ag-badge-bottom: 0px; }
+.root[data-size='20']  { --ag-avatar: calc(var(--orvain-global-spacing-5) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-2) * 1px);  --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-1-5) * 1px);  --ag-counter-size: calc(var(--orvain-global-spacing-6) * 1px);  --ag-counter-text: calc(var(--orvain-global-spacing-2) * 1px);  --ag-badge-top: 0px; --ag-badge-bottom: 0px; }
+.root[data-size='24']  { --ag-avatar: calc(var(--orvain-global-spacing-6) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-2-5) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-1) * 1px);  --ag-counter-size: 28px;  --ag-counter-text: calc(var(--orvain-global-spacing-2-5) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-3) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+.root[data-size='28']  { --ag-avatar: 28px;  --ag-avatar-text: 11px; --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-1) * 1px);  --ag-counter-size: calc(var(--orvain-global-spacing-8) * 1px);  --ag-counter-text: 11px; --ag-badge-top: calc(var(--orvain-global-spacing-3-5) * 1px); --ag-badge-bottom: 0px; }
+.root[data-size='32']  { --ag-avatar: calc(var(--orvain-global-spacing-8) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-3) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-1) * 1px);  --ag-counter-size: 36px;  --ag-counter-text: calc(var(--orvain-global-spacing-3) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='36']  { --ag-avatar: 36px;  --ag-avatar-text: calc(var(--orvain-global-spacing-3) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-1) * 1px);  --ag-counter-size: calc(var(--orvain-global-spacing-10) * 1px);  --ag-counter-text: calc(var(--orvain-global-spacing-3) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='40']  { --ag-avatar: calc(var(--orvain-global-spacing-10) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-3-5) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-2) * 1px);  --ag-counter-size: 44px;  --ag-counter-text: calc(var(--orvain-global-spacing-3-5) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='48']  { --ag-avatar: calc(var(--orvain-global-spacing-12) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-4) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-2) * 1px);  --ag-counter-size: 52px;  --ag-counter-text: calc(var(--orvain-global-spacing-3-5) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='56']  { --ag-avatar: 56px;  --ag-avatar-text: 18px; --ag-avatar-border: calc(var(--orvain-global-spacing-0-5) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-3) * 1px); --ag-counter-size: 60px;  --ag-counter-text: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-5) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-size='64']  { --ag-avatar: calc(var(--orvain-global-spacing-16) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-5) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-0-5) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-4) * 1px); --ag-counter-size: 68px;  --ag-counter-text: 18px; --ag-badge-top: calc(var(--orvain-global-spacing-5) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-size='72']  { --ag-avatar: 72px;  --ag-avatar-text: calc(var(--orvain-global-spacing-6) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-0-5) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-4) * 1px); --ag-counter-size: 76px;  --ag-counter-text: calc(var(--orvain-global-spacing-6) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-6) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-size='80']  { --ag-avatar: calc(var(--orvain-global-spacing-20) * 1px);  --ag-avatar-text: 28px; --ag-avatar-border: calc(var(--orvain-global-spacing-0-5) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-5) * 1px); --ag-counter-size: 84px;  --ag-counter-text: calc(var(--orvain-global-spacing-6) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-6) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-6) * 1px); }
+.root[data-size='100'] { --ag-avatar: 100px; --ag-avatar-text: calc(var(--orvain-global-spacing-8) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-0-5) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-5) * 1px); --ag-counter-size: 104px; --ag-counter-text: calc(var(--orvain-global-spacing-6) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-8) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-8) * 1px); }
 
 /* ── 2. No size prop: responsive fallback ────────────────────
    Figma breakpoints only: 40 on mobile (<768), 48 on tablet,
@@ -55,16 +55,18 @@
    ───────────────────────────────────────────────────────────── */
 
 .root:not([data-size]) {
-  --ag-avatar: 40px; --ag-avatar-text: 14px; --ag-avatar-border: 1px;
-  --ag-overlap: 8px; --ag-counter-size: 44px; --ag-counter-text: 14px;
-  --ag-badge-top: 16px; --ag-badge-bottom: 16px;
+  --ag-avatar: calc(var(--orvain-global-spacing-10) * 1px); --ag-avatar-text: calc(var(--orvain-global-spacing-3-5) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px);
+  --ag-overlap: calc(var(--orvain-global-spacing-2) * 1px); --ag-counter-size: 44px; --ag-counter-text: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --ag-badge-top: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-4) * 1px);
 }
 
-@media (min-width: 768px) { /* breakpoint.tablet.min */
-  .root:not([data-size]) { --ag-avatar: 48px;  --ag-avatar-text: 16px; --ag-avatar-border: 1px; --ag-overlap: 8px;  --ag-counter-size: 52px;  --ag-counter-text: 14px; --ag-badge-top: 16px; --ag-badge-bottom: 16px; }
+@media (min-width: 768px) {
+  /* breakpoint.tablet.min */
+  .root:not([data-size]) { --ag-avatar: calc(var(--orvain-global-spacing-12) * 1px);  --ag-avatar-text: calc(var(--orvain-global-spacing-4) * 1px); --ag-avatar-border: calc(var(--orvain-global-spacing-px) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-2) * 1px);  --ag-counter-size: 52px;  --ag-counter-text: calc(var(--orvain-global-spacing-3-5) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
 }
-@media (min-width: 1024px) { /* breakpoint.desktop.min */
-  .root:not([data-size]) { --ag-avatar: 56px;  --ag-avatar-text: 18px; --ag-avatar-border: 2px; --ag-overlap: 12px; --ag-counter-size: 60px;  --ag-counter-text: 16px; --ag-badge-top: 20px; --ag-badge-bottom: 20px; }
+@media (min-width: 1024px) {
+  /* breakpoint.desktop.min */
+  .root:not([data-size]) { --ag-avatar: 56px;  --ag-avatar-text: 18px; --ag-avatar-border: calc(var(--orvain-global-spacing-0-5) * 1px); --ag-overlap: calc(var(--orvain-global-spacing-3) * 1px); --ag-counter-size: 60px;  --ag-counter-text: calc(var(--orvain-global-spacing-4) * 1px); --ag-badge-top: calc(var(--orvain-global-spacing-5) * 1px); --ag-badge-bottom: calc(var(--orvain-global-spacing-5) * 1px); }
 }
 
 /* ── Avatar slot ──────────────────────────────────────────── */
@@ -75,6 +77,18 @@
   margin-inline-end: calc(-1 * var(--ag-overlap));
   flex-shrink: 0;
   position: relative;
+}
+
+/* The presence dot of a face is drawn above the next face and its cut-out ring,
+   so the overlap never bites it. The seats and the avatars give up their own
+   stacking contexts for this; the dot rises inside the group's. */
+
+.root .item > [class] {
+  isolation: auto;
+}
+
+.root .item [data-presence] {
+  z-index: var(--orvain-z-index-raised);
 }
 
 .item:last-child {
@@ -113,7 +127,9 @@
   border: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-surface-default);
   box-sizing: border-box;
   position: relative;
-  z-index: var(--orvain-z-index-base);
+  /* The disc tucks under the last face (as the tight pill does), so that face stays whole: a cut-out only shows
+     where something is drawn over a face. The face counter is a seat of its own and sits on top (below). */
+  z-index: calc(var(--orvain-z-index-raised) * -1);
 }
 
 .counterLabel {
@@ -145,6 +161,12 @@
 
 .ring .item > * {
   box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--avatar-cutout, var(--orvain-color-surface-light));
+}
+
+.ring .item:last-child > *,
+.tight .item:last-child > * {
+  /* Nothing overlaps the last face: no cut-out ring around it. */
+  box-shadow: none;
 }
 
 .counterText .counter {
@@ -212,6 +234,7 @@
 }
 
 .counterFace .counter {
+  z-index: var(--orvain-z-index-base);
   inline-size: var(--ag-avatar);
   min-width: var(--ag-avatar);
   height: var(--ag-avatar);
@@ -235,8 +258,7 @@
 
 /* ── Seat states (code only) (begin) ───────────────────────────
    An item's `state`: `out` folds the seat to nothing, `empty` is a dashed
-   seat nobody holds, `leaving` greys the face, `waiting` fades it inside a
-   warm ring a small gap after the others. A seat with a state is as big as
+   seat nobody holds (fill-only, hairline ring), `leaving` greys the face, `waiting` fades it on a soft warning fill a small gap after the others. A seat with a state is as big as
    the group's `size`. First used by the billing blocks' rows of faces.
    ───────────────────────────────────────────────────────────── */
 
@@ -256,17 +278,27 @@
   padding-inline: 0;
   border-inline-width: 0;
   opacity: 0;
-  transform: scale(0.6);
   pointer-events: none;
 }
 
-.item[data-state='empty']::before {
+/* Empty and waiting seats are fill-only: a soft fill with a 1px hairline ring. */
+.item[data-state='empty'],
+.item[data-state='waiting'] {
+  position: relative;
+}
+
+.item[data-state='empty']::after,
+.item[data-state='waiting']::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: var(--avatar-cutout, var(--orvain-color-surface-light));
-  border: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-color-content-disabled);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+  pointer-events: none;
+}
+
+.item[data-state='empty'] {
+  background: var(--orvain-color-surface-softer);
 }
 
 .item[data-state='leaving'] {
@@ -280,9 +312,11 @@
 
 .item[data-state='waiting'] > * {
   opacity: 0.55;
-  box-shadow:
-    0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--avatar-cutout, var(--orvain-color-surface-light)),
-    0 0 0 calc(var(--orvain-border-width-md) * 2px) var(--orvain-color-warning-surface-meter);
+  box-shadow: none;
+}
+
+.item[data-state='waiting'] {
+  background: var(--orvain-color-warning-surface-subtle);
 }
 /* ── Seat states (end) ── */
 
@@ -325,30 +359,26 @@
     inline-size var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
     min-width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
     margin var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
-    opacity var(--orvain-motion-duration-base) ease,
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
     transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 
 .motion .item[data-state] > * {
   transition:
-    opacity var(--orvain-motion-duration-slow) ease,
-    box-shadow var(--orvain-motion-duration-slow) ease;
+    opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 
-.motion .pop {
-  animation: agPop var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+.pop {
+  composes: settle from '../../internal/Motion.module.css';
 }
 
 .motion .nudge {
   animation: agNudge var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 
-@keyframes agPop {
-  from { opacity: 0; transform: scale(0.6); }
-}
-
 @keyframes agNudge {
-  40% { transform: translateY(-3px); }
+  40% { transform: translateY(calc(var(--orvain-global-spacing-0-5) * -1.5px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -385,7 +415,7 @@
   padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
   border: 0;
   border-radius: calc(var(--orvain-border-radius-xl) * 1px);
-  background: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-content-primary) 4%);
+  background: var(--orvain-color-surface-softer);
   box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--avatar-cutout, var(--orvain-color-surface-light));
 }
 
@@ -396,10 +426,9 @@
   color: var(--orvain-color-content-secondary);
 }
 
-
 /* ── Pill (begin) ─────────────────────────────────────────────
    variant="pill": Figma "Compact Avatar Group [1.0]" (4906:23754), formerly the
-   CompactAvatarGroup component (now a deprecated wrapper of this look).
+   CompactAvatarGroup component (now removed).
    A pill-shaped row on the surface: padding 4px 16px 4px 4px, the faces overlap
    by 2px, first face on top, a "+N" label in Satoshi Medium on the right. Sizes
    40 / 32 / 24 (default 40). Appearance solid | outline (1px inside stroke);
@@ -409,7 +438,7 @@
 .pill {
   --agp-text-color: var(--orvain-color-content-secondary);
   --agp-surface: var(--orvain-color-surface-light);
-  --agp-shadow: var(--orvain-shadow-default);
+  --agp-shadow: var(--orvain-shadow-lift-soft);
 
   display: inline-flex;
   align-items: center;
@@ -435,19 +464,19 @@
 
 .pill,
 .pill[data-size='40'] {
-  --agp-avatar: 40px; --agp-avatar-text: 14px; --agp-avatar-border: 1px;
-  --agp-gap: calc(var(--orvain-global-spacing-2-5) * 1px); --agp-text-size: 16px; --agp-text-tracking: -0.176px;
-  --agp-badge: 16px;
+  --agp-avatar: calc(var(--orvain-global-spacing-10) * 1px); --agp-avatar-text: calc(var(--orvain-global-spacing-3-5) * 1px); --agp-avatar-border: calc(var(--orvain-global-spacing-px) * 1px);
+  --agp-gap: calc(var(--orvain-global-spacing-2-5) * 1px); --agp-text-size: calc(var(--orvain-global-spacing-4) * 1px);
+  --agp-badge: calc(var(--orvain-global-spacing-4) * 1px);
 }
 .pill[data-size='32'] {
-  --agp-avatar: 32px; --agp-avatar-text: 12px; --agp-avatar-border: 1px;
-  --agp-gap: calc(var(--orvain-global-spacing-2) * 1px); --agp-text-size: 14px; --agp-text-tracking: -0.154px;
-  --agp-badge: 16px;
+  --agp-avatar: calc(var(--orvain-global-spacing-8) * 1px); --agp-avatar-text: calc(var(--orvain-global-spacing-3) * 1px); --agp-avatar-border: calc(var(--orvain-global-spacing-px) * 1px);
+  --agp-gap: calc(var(--orvain-global-spacing-2) * 1px); --agp-text-size: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --agp-badge: calc(var(--orvain-global-spacing-4) * 1px);
 }
 .pill[data-size='24'] {
-  --agp-avatar: 24px; --agp-avatar-text: 10px; --agp-avatar-border: 1px;
-  --agp-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --agp-text-size: 12px; --agp-text-tracking: -0.132px;
-  --agp-badge: 12px;
+  --agp-avatar: calc(var(--orvain-global-spacing-6) * 1px); --agp-avatar-text: calc(var(--orvain-global-spacing-2-5) * 1px); --agp-avatar-border: calc(var(--orvain-global-spacing-px) * 1px);
+  --agp-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --agp-text-size: calc(var(--orvain-global-spacing-3) * 1px);
+  --agp-badge: calc(var(--orvain-global-spacing-3) * 1px);
 }
 
 /* ── Appearance ─────────────────────────────────────────────────────────── */
@@ -467,7 +496,7 @@
 }
 
 .pillFlat.pillSolid {
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-default); /* Neutrals/Border/Default */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
 }
 
 /* ── Avatars row ────────────────────────────────────────────────────────── */
@@ -512,7 +541,6 @@
   font-weight: var(--orvain-typography-font-weight-medium);
   font-size: var(--agp-text-size);
   line-height: 24px;
-  letter-spacing: var(--agp-text-tracking);
   color: var(--agp-text-color);
   text-align: center;
   white-space: nowrap;
@@ -527,7 +555,7 @@
 /* At size 24 the "+N" ink sits 1.3px high (Chromium/Satoshi
    metrics). 40 and 32 already land within 0.25px, so only 24 needs the nudge. */
 .pill[data-size='24'] .pillLabel {
-  transform: translateY(1px);
+  transform: translateY(calc(var(--orvain-global-spacing-0-5) * 0.5px));
 }
 
 /* ── Code-only cases (not in Figma) ─────────────────────────────────────── */

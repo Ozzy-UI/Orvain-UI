@@ -94,6 +94,8 @@ export const enGeneralMap = {
   'general.map.zones.usedOf': '{value} of {capacity}',
   'general.map.zones.nearFull': '{count} near full',
   'general.map.zones.closed': 'Closed',
+  'general.map.zones.empty': 'No zones to show',
+  'general.map.sales.empty': 'No places to show',
   'general.map.zones.steady': 'steady',
   'general.map.zones.rising': 'rising',
   'general.map.zones.easing': 'easing',

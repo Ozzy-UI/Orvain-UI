@@ -1,8 +1,16 @@
 import { fmtInt, fmtPct, measure, niceTicks, type ChartKit } from './kit';
-import { aspect, type ChartSpec } from './spec';
-import type { ChartMarkFill, ChartNode, ChartTipRow, ChartTone } from './scene';
+import { aspect, type ChartBuildContext, type ChartSpec } from './spec';
+import type { ChartLegendEntry, ChartMarkFill, ChartNode, ChartTable, ChartTipRow, ChartTone } from './scene';
 import { MINUS } from './kit';
+import { DASH_STYLE, INK_HATCH, STAGGER, TEXT_SIZE, stagger } from './constants';
+import { catAxis, polyBoxes, rectBox, textBox, type LabelBox } from './sceneLabels';
 import { MON, trim, ab, addD, areaD, curveD, day, fD, fDW, fM, fMs, gauss, iso, lin, money, pad, parse, r2, rng, spread, sw, tcount, type P } from './trendlib';
+
+/** Draw-in delays shared by the trend scenes: the fill under a line, a forecast, the called-out marks. */
+export const REVEAL = { area: stagger(5, { step: 'wide' }), forecast: stagger(8, { step: 'wide' }), late: STAGGER.late } as const;
+
+/** Draw-in delay of the i-th of n marks in a long row: spread over the late reveal, never slower than the token step. */
+export const rowDelay = (i: number, n: number): number => stagger(i * Math.min(1, STAGGER.late / (n * STAGGER.tight)), { step: 'tight' });
 
 /* ---------- line ---------- */
 export interface LineData {
@@ -36,7 +44,7 @@ function lineDemo(): LineData {
     }),
   };
 }
-export const line: ChartSpec<LineData> = {
+const lineSingle: ChartSpec<LineData> = {
   id: 'line',
   name: 'Line',
   use: 'Use it for one measure over time, with its high and low called out.',
@@ -69,46 +77,60 @@ export const line: ChartSpec<LineData> = {
     const base = f.y(nt.lo);
     const sp = (f.x1 - f.x0) / (D.length - 1);
     const tkw = sp >= 5 ? 2 : 1.5;
-    if (d.area) k.bg.push({ t: 'path', d: `${curveD(pts)}L${r2(pts[pts.length - 1]![0])},${r2(base)}L${r2(pts[0]![0])},${r2(base)}Z`, fill: 'acc', fillOpacity: 0.14, fade: true, dl: 300 });
+    if (d.area) k.piece.fillPath(k.bg, `${curveD(pts)}L${r2(pts[pts.length - 1]![0])},${r2(base)}L${r2(pts[0]![0])},${r2(base)}Z`, { fill: 'acc', opacity: 'area', fade: true, dl: REVEAL.area });
+    // the drop bars under the line: the rule label keeps off them too (text never sits on marks)
+    const barBoxes: LabelBox[] = [];
     D.forEach((_p, i) => {
       if (d.area || i === D.length - 1) return;
       const top = pts[i]![1] + 5;
       if (base - top < 2) return;
-      k.bg.push({ t: 'rect', x: r2(pts[i]![0] - tkw / 2), y: r2(top), w: tkw, h: r2(base - top), r: tkw / 2, fill: 't1', grow: 'y', dl: i * 6 });
+      barBoxes.push(rectBox(pts[i]![0] - tkw / 2, top, pts[i]![0] + tkw / 2, base));
+      k.piece.bar(k.bg, pts[i]![0] - tkw / 2, top, pts[i]![0] + tkw / 2, base, { tone: 't1', radius: 'xs', grow: 'y', dl: rowDelay(i, D.length) });
     });
-    if (d.reference) {
-      const rv = d.reference.value ?? vs.reduce((a, b) => a + b, 0) / vs.length;
-      k.rule(f.y(rv), f.x0, f.x1, `${d.reference.label} ${ab(rv)}`);
-    }
     if (d.strip) {
       const sv = d.strip.values;
       const smax = Math.max(...sv);
       const sy = base + 28 + SH;
-      k.text(k.bg, f.x0, base + 22, d.strip.label);
+      k.piece.axisLabel(k.bg, f.x0, base + 22, d.strip.label);
       sv.forEach((v, i) => {
         const th = Math.max(3, (v / smax) * SH);
-        k.bg.push({ t: 'rect', x: r2(pts[i]![0] - tkw / 2), y: r2(sy - th), w: tkw, h: r2(th), r: tkw / 2, fill: i === sv.length - 1 ? 'acc' : 't2', grow: 'y', dl: i * 6 });
+        k.piece.bar(k.bg, pts[i]![0] - tkw / 2, sy - th, pts[i]![0] + tkw / 2, sy, { tone: i === sv.length - 1 ? 'acc' : 't2', radius: 'xs', grow: 'y', dl: rowDelay(i, sv.length) });
       });
     }
-    k.bg.push({ t: 'path', d: curveD(pts), stroke: 'acc', sw: 2, draw: true });
+    k.piece.seriesLine(k.bg, curveD(pts));
     const iMax = vs.indexOf(hi);
     const iMin = vs.indexOf(lo);
     const an: ChartNode[] = [];
+    // boxes the rule label and the end label keep clear of: the line and its high / low labels
+    const taken: LabelBox[] = polyBoxes(pts);
     ([[iMax, 'High', -12], [iMin, 'Low', 20]] as const).forEach(([i, l, dy]) => {
       // the latest point has its own label: no second one on top of it
       if (i === D.length - 1) return;
       const px = x(i);
       const py = f.y(vs[i]!);
-      k.circle(an, px, py, 3, 'ink', { ring: true });
+      k.piece.point(an, px, py, { tone: 'ink', kind: 'ring' });
       const s1 = `${l} ${ab(vs[i]!)}`;
       const s2 = ` · ${fD(D[i]!.d)}`;
-      const wd = measure(s1, 12, 600) + measure(s2, 12);
+      const wd = measure(s1, TEXT_SIZE.tick, 600) + measure(s2, TEXT_SIZE.tick);
       const tx = Math.max(f.x0, Math.min(w - wd, px - wd / 2));
-      k.text(an, tx, py + dy, s1, { kind: 'cat', strong: true, halo: true, suffix: s2 });
+      k.piece.valueLabel(an, tx, py + dy, s1, { size: 'tick', halo: true, suffix: s2 });
+      taken.push(textBox(tx, py + dy, wd, { size: TEXT_SIZE.tick, weight: 600 }));
     });
-    k.fg.push({ t: 'g', children: an, fade: true, dl: 550 });
+    k.fg.push({ t: 'g', children: an, fade: true, dl: REVEAL.forecast });
     const L = D.length - 1;
-    k.latest(pts[L]![0], pts[L]![1], { base, label: ab(vs[L]!) });
+    const rv = d.reference ? d.reference.value ?? vs.reduce((a, b) => a + b, 0) / vs.length : 0;
+    // the end label keeps off the limit / average line too
+    const ruleBox = rectBox(f.x0, f.y(rv) - 3, f.x1, f.y(rv) + 3);
+    if (d.reference) taken.push(ruleBox);
+    const endBox = k.latest(pts[L]![0], pts[L]![1], { base, label: ab(vs[L]!), avoid: taken });
+    if (endBox) taken.push(endBox);
+    // ... and the end marker with its dotted drop line
+    taken.push(rectBox(pts[L]![0] - 5, pts[L]![1] - 6, pts[L]![0] + 5, base));
+    if (d.reference) {
+      // a long name is cut until it finds a spot no line crosses (the full text stays in the legend note and the title)
+      // (the rule's own box is not an obstacle for its own label)
+      k.rule(f.y(rv), f.x0, f.x1, d.reference.label, { value: ab(rv), avoid: [...taken.filter((b) => b !== ruleBox), ...barBoxes] });
+    }
     D.forEach((p, i) => {
       const rows: ChartTipRow[] = [sw('acc', d.measure, fmtInt(p.v))];
       if (d.strip) rows.push(sw('t2', d.strip.label, `${fmtInt(d.strip.values[i]!)}${d.strip.unit ?? ''}`));
@@ -131,7 +153,7 @@ export const line: ChartSpec<LineData> = {
       });
       return bi;
     };
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.start = L;
   },
 };
@@ -154,26 +176,22 @@ function buildYear(k: ChartKit, d: LineData, D: { d: Date; v: number }[], h: num
   const pts: P[] = D.map((p, i) => [x(i), f.y(p.v)]);
   const act = pts.slice(0, A);
   const fc = pts.slice(A - 1);
-  const crowded = (f.x1 - f.x0) / (D.length - 1) < 30;
-  D.forEach((p, i) => {
-    if (crowded && ((i % 2 && i !== A - 1) || i === A - 2)) return;
-    k.text(k.bg, x(i), h - 6, MON[p.d.getUTCMonth()]!, { anchor: i === 0 ? 'start' : i === D.length - 1 ? 'end' : 'middle', strong: i === A - 1 });
-  });
+  catAxis(k, D.map((p, i) => ({ cx: x(i), s: MON[p.d.getUTCMonth()]!, strong: i === A - 1 })), h - 6, { slot: (f.x1 - f.x0) / (D.length - 1), W: k.W, keep: A - 1 });
   const lineA = curveD(act);
-  k.bg.push({ t: 'path', d: `${lineA}L${r2(act[A - 1]![0])},${r2(base)}L${r2(act[0]![0])},${r2(base)}Z`, fill: k.hatch('acc', 5, 1.4, 0.07), fade: true, dl: 300 });
-  k.bg.push({ t: 'path', d: lineA, stroke: 'acc', sw: 2, draw: true });
+  k.piece.fillPath(k.bg, `${lineA}L${r2(act[A - 1]![0])},${r2(base)}L${r2(act[0]![0])},${r2(base)}Z`, { fill: k.piece.texture('hatch', 'acc', INK_HATCH), fade: true, dl: REVEAL.area });
+  k.piece.seriesLine(k.bg, lineA);
   if (fc.length > 1) {
     const lineF = curveD(fc);
-    k.bg.push({ t: 'path', d: `${lineF}L${r2(fc[fc.length - 1]![0])},${r2(base)}L${r2(fc[0]![0])},${r2(base)}Z`, fill: k.hatch('acc', 7, 1, 0.07, { op: 0.55 }), fade: true, dl: 450 });
-    k.bg.push({ t: 'path', d: lineF, stroke: 'acc', sw: 2, dash: '2 5', fade: true, dl: 700 });
+    k.piece.fillPath(k.bg, `${lineF}L${r2(fc[fc.length - 1]![0])},${r2(base)}L${r2(fc[0]![0])},${r2(base)}Z`, { fill: k.piece.texture('hatch', 'acc', { strength: 'soft', look: 'fine' }), fade: true, dl: REVEAL.forecast });
+    k.piece.seriesLine(k.bg, lineF, { forecast: true, fade: true, dl: REVEAL.late });
     const dx = Math.round(x(A - 1));
     const tg: ChartNode[] = [];
-    k.line(tg, dx, mt - 14, dx, base, 'drop');
-    k.text(tg, dx + 6, mt - 6, y.forecastLabel);
-    k.fg.push({ t: 'g', children: tg, fade: true, dl: 300 });
+    k.piece.rule(tg, { kind: 'forecast', x1: dx, y1: mt - 14, x2: dx, y2: base });
+    k.piece.axisLabel(tg, dx + 6, mt - 6, y.forecastLabel);
+    k.fg.push({ t: 'g', children: tg, fade: true, dl: REVEAL.area });
   }
   const L = pts[A - 1]!;
-  k.latest(L[0], L[1], { drop: false, label: ab(D[A - 1]!.v, pre), lx: L[0] - 8, ly: L[1] - 12, dl: 800 });
+  k.latest(L[0], L[1], { drop: false, label: ab(D[A - 1]!.v, pre), lx: L[0] - 8, ly: L[1] - 12 });
   D.forEach((p, i) => {
     const fcst = i >= A;
     const prev = i ? D[i - 1]!.v : null;
@@ -198,7 +216,7 @@ function buildYear(k: ChartKit, d: LineData, D: { d: Date; v: number }[], h: num
     });
     return bi;
   };
-  k.crosshair = { top: mt, bottom: h - mb };
+  k.piece.crosshair(mt, h - mb);
   k.start = A - 1;
 }
 
@@ -221,9 +239,9 @@ function multiLineDemo(): MultiLineData {
   ];
   const meta: { key: string; name: string; tone: ChartTone; dash?: string }[] = [
     { key: 'org', name: 'Organic', tone: 'acc' },
-    { key: 'paid', name: 'Paid social', tone: 'purple', dash: '6 4' },
-    { key: 'ref', name: 'Referral', tone: 'orange', dash: '.5 4.5' },
-    { key: 'par', name: 'Partners', tone: 'green', dash: '10 3 .5 3' },
+    { key: 'paid', name: 'Paid social', tone: 'purple', dash: DASH_STYLE.dashed },
+    { key: 'ref', name: 'Referral', tone: 'orange', dash: DASH_STYLE.dotted },
+    { key: 'par', name: 'Partners', tone: 'green', dash: DASH_STYLE.dashDot },
   ];
   return {
     caption: 'Weekly signups by channel, 26 weeks from 4 May 2026',
@@ -249,21 +267,21 @@ const multiLine: ChartSpec<MultiLineData> = {
     const S = d.series;
     const all = S.flatMap((s) => s.values);
     const nt = niceTicks(0, Math.max(...all), tcount(h - mt - mb));
-    const lw = Math.max(...S.map((s) => measure(`${s.name} 0.0k`, 12, 500)));
+    const lw = Math.max(...S.map((s) => measure(`${s.name} 0.0k`, TEXT_SIZE.tick, 500)));
     const f = k.vframe({ max: nt.hi, fmt: (v) => ab(v), top: mt, bottom: mb, right: Math.ceil(lw) + 22, ticks: nt });
     const x = lin(0, N - 1, f.x0, f.x1);
     k.xLabels(W.map((dd, i) => ({ x: x(i), s: fD(dd) })), h - 6, f.x1 + 10);
     const labs = spread(S.map((s, j) => ({ j, y: f.y(s.values[N - 1]!) })), 15, mt, h - mb);
     S.forEach((s, j) => {
       const pts: P[] = s.values.map((v, i) => [x(i), f.y(v)]);
-      if (s.dash) k.bg.push({ t: 'path', d: curveD(pts), stroke: s.tone, sw: 2, dash: s.dash, fade: true, dl: 150 + j * 120, series: s.key });
-      else k.bg.push({ t: 'path', d: curveD(pts), stroke: s.tone, sw: 2.25, draw: true, series: s.key });
+      if (s.dash) k.piece.seriesLine(k.bg, curveD(pts), { tone: s.tone, dash: s.dash, draw: false, fade: true, dl: stagger(j, { step: 'wide', from: STAGGER.base * 4 }), series: s.key });
+      else k.piece.seriesLine(k.bg, curveD(pts), { tone: s.tone, width: 'bold', series: s.key });
       const lb = labs.find((o) => o.j === j)!;
       const lg: ChartNode[] = [];
-      if (j === 0) k.circle(lg, f.x1, pts[N - 1]![1], 6, s.tone, { halo: true });
-      k.circle(lg, f.x1, pts[N - 1]![1], j === 0 ? 3 : 2.5, s.tone);
-      k.text(lg, f.x1 + 10, lb.y + 4, `${s.name} `, { kind: 'cat', strong: j === 0, suffix: ab(s.values[N - 1]!) });
-      k.fg.push({ t: 'g', children: lg, fade: true, dl: 600, series: s.key });
+      k.piece.point(lg, f.x1, pts[N - 1]![1], { tone: s.tone, size: j === 0 ? 'md' : 'sm' });
+      if (j === 0) k.piece.valueLabel(lg, f.x1 + 10, lb.y + 4, `${s.name} `, { size: 'tick', suffix: ab(s.values[N - 1]!) });
+      else k.piece.axisLabel(lg, f.x1 + 10, lb.y + 4, `${s.name} `, { kind: 'cat', suffix: ab(s.values[N - 1]!) });
+      k.fg.push({ t: 'g', children: lg, fade: true, dl: REVEAL.forecast, series: s.key });
     });
     S.forEach((s, j) => {
       s.values.forEach((v, i) => {
@@ -288,7 +306,7 @@ const multiLine: ChartSpec<MultiLineData> = {
       });
       return bj * N + i;
     };
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.columns = N;
     k.start = N - 1;
     k.dim = true;
@@ -333,12 +351,8 @@ export const area: ChartSpec<AreaData> = {
   summary: 'Monthly revenue by region, Nov 2024 to Oct 2026. Total grows from $0.90M to $1.49M; Asia Pacific’s share rises fastest, from 16% to 22%.',
   height: aspect(0.625),
   demo: areaDemo(),
-  legend: () => [
-    { key: 'na', label: 'North America', tone: 'acc', texture: 'hatch' },
-    { key: 'eu', label: 'Europe', tone: 'purple', texture: 'dot' },
-    { key: 'ap', label: 'Asia Pacific', tone: 'orange', texture: 'tick' },
-    { key: 'la', label: 'Latin America', tone: 'green' },
-  ],
+  // one legend entry per series, each with its own colour and texture
+  legend: (_v, d) => d.regions.map((s) => ({ key: s.key, label: s.name, tone: s.tone, ...(s.texture ? { texture: s.texture } : {}) })),
   table: (d) => ({
     caption: d.caption,
     columns: ['Month', ...d.regions.map((s) => s.name), 'Total'],
@@ -373,24 +387,27 @@ export const area: ChartSpec<AreaData> = {
       const T_: P[] = top[j]!.map((v, i) => [x(i), f.y(v)]);
       const B_: P[] = bot[j]!.map((v, i) => [x(i), f.y(v)]);
       if (stk) {
-        const fill: ChartMarkFill = s.texture === 'hatch' ? k.hatch(s.tone, 5, 1.2, 0.08, { op: 0.8 }) : s.texture === 'dot' ? k.dotPat(s.tone, 5, 1.3, { op: 0.8, ground: 0.08 }) : s.texture === 'tick' ? k.tickPat(s.tone, 1.5, 2.5, { op: 0.55, ground: 0.08 }) : s.tone;
-        k.bg.push({ t: 'path', d: areaD(T_, B_), fill, fillOpacity: s.texture ? undefined : 0.18, grow: 'y', series: s.key });
+        const fill: ChartMarkFill = s.texture ? k.piece.texture(s.texture, s.tone, { strength: s.texture === 'tick' ? 'soft' : 'strong', look: 'light' }) : s.tone;
+        k.piece.fillPath(k.bg, areaD(T_, B_), { fill, opacity: s.texture ? undefined : 'area', grow: 'y', series: s.key });
       } else if (j === 0) {
-        k.bg.push({ t: 'path', d: areaD(T_, B_), fill: k.hatch(s.tone, 7, 1, 0.08, { op: 0.45 }), grow: 'y', series: s.key });
+        k.piece.fillPath(k.bg, areaD(T_, B_), { fill: k.piece.texture('hatch', s.tone, { strength: 'faint', look: 'fine' }), grow: 'y', series: s.key });
       }
     });
+    // series that share a colour (more series than tones) differ by dash, so every line reads on its own
+    const tones = new Set(R.map((s) => s.tone)).size;
+    const lines: P[][] = R.map((_s, j) => top[j]!.map((v, i): P => [x(i), f.y(v)]));
     R.forEach((s, j) => {
-      const T_: P[] = top[j]!.map((v, i) => [x(i), f.y(v)]);
-      k.bg.push({ t: 'path', d: curveD(T_), stroke: s.tone, sw: 2, draw: true, dl: j * 80, series: s.key });
+      const dash = !stk && R.length > tones ? ([undefined, DASH_STYLE.dashed, DASH_STYLE.dotted] as const)[Math.floor(j / tones) % 3] : undefined;
+      k.piece.seriesLine(k.bg, curveD(lines[j]!), { tone: s.tone, dl: stagger(j, { step: 'wide', max: STAGGER.late }), series: s.key, ...(dash ? { dash, draw: false, fade: true } : {}) });
     });
     if (!pct) {
       const jj = stk ? R.length - 1 : 0;
       const Lx = N - 1;
-      k.latest(x(Lx), f.y(top[jj]![Lx]!), { base: f.y(0), tone: stk ? 'ink' : R[0]!.tone, label: money(stk ? tot[Lx]! : R[0]!.values[Lx]!), sub: stk ? `Total, ${fMs(M[Lx]!)}` : R[0]!.name, ly: f.y(top[jj]![Lx]!) - 26, drop: false, anchor: 'end' });
+      k.latest(x(Lx), f.y(top[jj]![Lx]!), { base: f.y(0), tone: stk ? 'ink' : R[0]!.tone, label: money(stk ? tot[Lx]! : R[0]!.values[Lx]!), sub: stk ? `Total, ${fMs(M[Lx]!)}` : R[0]!.name, ly: f.y(top[jj]![Lx]!) - 26, drop: false, anchor: 'end', avoid: lines.flatMap((l) => polyBoxes(l)) });
     }
     M.forEach((dd, i) => {
       const rows: ChartTipRow[] = R.map((s) => sw(s.tone, s.name, pct ? `${((s.values[i]! / tot[i]!) * 100).toFixed(1)}%` : money(s.values[i]!)));
-      if (stk) rows.push({ label: 'Total', value: money(tot[i]!) });
+      if (stk) rows.push({ label: 'Total', value: money(tot[i]!), total: true });
       const m = k.mark('m', { title: fM(dd), rows });
       m.x = x(i);
       m.y = f.y(top[stk ? R.length - 1 : 0]![i]!);
@@ -410,7 +427,7 @@ export const area: ChartSpec<AreaData> = {
       });
       return bi;
     };
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.start = N - 1;
   },
 };
@@ -449,7 +466,7 @@ function stepDemo(): StepData {
   return { caption: 'Active server instances on 28 Oct, every 15 minutes', measure: 'Instances', reserved: 12, date: 'Wed 28 Oct', values: V };
 }
 const tl = (i: number) => `${pad(Math.floor(i / 4))}:${pad((i % 4) * 15)}`;
-export const step: ChartSpec<StepData> = {
+const step: ChartSpec<StepData> = {
   id: 'step',
   name: 'Step line',
   use: 'Use it for values that hold, then jump: capacity, prices, plan limits, headcount.',
@@ -475,13 +492,15 @@ export const step: ChartSpec<StepData> = {
     const ad = `${dd}V${r2(y(0))}H${r2(x(0))}Z`;
     const cA = k.clip(f.x0, ry, f.x1 - f.x0, y(0) - ry);
     const cB = k.clip(f.x0, 0, f.x1 - f.x0, ry);
-    k.bg.push({ t: 'path', d: ad, fill: k.tickPat('t2', 1.5, 2.5), clip: cA, grow: 'y' });
-    k.bg.push({ t: 'path', d: ad, fill: k.hatch('acc', 5, 1.4, 0.07), clip: cB, grow: 'y' });
+    const below = k.piece.fillPath(k.bg, ad, { fill: k.piece.texture('tick', 't2', { strength: 'full', ground: false, look: 'light' }), grow: 'y' });
+    below.clip = cA;
+    const above = k.piece.fillPath(k.bg, ad, { fill: k.piece.texture('hatch', 'acc', INK_HATCH), grow: 'y' });
+    above.clip = cB;
     const rg: ChartNode[] = [];
-    k.line(rg, f.x0, ry, f.x1, ry, 'drop');
-    k.text(rg, f.x0 + 6, ry - 6, `Reserved capacity ${d.reserved}`, { halo: true });
-    k.fg.push({ t: 'g', children: rg, fade: true, dl: 500 });
-    k.bg.push({ t: 'path', d: dd, stroke: 'acc', sw: 2, draw: true });
+    k.piece.rule(rg, { kind: 'target', x1: f.x0, y1: ry, x2: f.x1, y2: ry });
+    k.piece.axisLabel(rg, f.x0 + 6, ry - 6, `Reserved capacity ${d.reserved}`, { halo: true });
+    k.fg.push({ t: 'g', children: rg, fade: true, dl: REVEAL.forecast });
+    k.piece.seriesLine(k.bg, dd);
     const pk = Math.max(...V);
     const ip = V.indexOf(pk);
     const ip2 = V.lastIndexOf(pk);
@@ -510,14 +529,34 @@ export const step: ChartSpec<StepData> = {
       });
       return bi;
     };
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.start = 60;
   },
 };
 
+/* ---------- line: one chart, three drawings (a line, several lines, a step line) ---------- */
+/** What the line chart draws: the data's shape picks the drawing, the variant picks the sample data. */
+export type LineChartData = LineData | MultiLineData | StepData;
+const lineFor = (d: LineChartData): ChartSpec<never> => ((('series' in d ? multiLine : 'values' in d ? step : lineSingle) as unknown) as ChartSpec<never>);
+export const line: ChartSpec<LineChartData> = {
+  id: 'line',
+  name: 'Line',
+  use: 'Use it for one measure over time with its high and low called out; as several lines to compare a few series (labels at the line ends); or as a step line for values that hold, then jump (capacity, prices, plan limits).',
+  accent: 'blue',
+  variants: [['line', 'Line'], ['multi', 'Multi-line'], ['step', 'Step']],
+  summary: lineSingle.summary,
+  variantDemos: {
+    multi: { data: multiLine.demo, summary: multiLine.summary },
+    step: { data: step.demo, summary: step.summary },
+  },
+  height: (w, d, v) => (lineFor(d).height as (w: number, d: LineChartData, v: string) => number)(w, d, v),
+  legend: (v, d, w) => (lineFor(d).legend as ((v: string, d: LineChartData, w: number) => ChartLegendEntry[]) | undefined)?.(v, d, w) ?? [],
+  demo: lineSingle.demo,
+  table: (d) => (lineFor(d).table as (d: LineChartData) => ChartTable)(d),
+  build: (k, ctx) => (lineFor(ctx.data).build as (k: ChartKit, ctx: ChartBuildContext<LineChartData>) => void)(k, ctx),
+};
+
 export const trendCharts = {
   line,
-  multiline: multiLine,
   area,
-  step,
 } as const;

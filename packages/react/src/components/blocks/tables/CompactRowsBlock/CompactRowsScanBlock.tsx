@@ -26,12 +26,14 @@ import { TableSelectionBar } from '../TableParts/TableSelectionBar';
 import { TableSkeleton } from '../TableParts/TableSkeleton';
 import { TableBarButton } from '../TableParts/TableBarButton';
 import { flipRows, rowTops } from '../TableParts/flipRows';
+import { Text } from '../../../Text';
 import parts from '@orvain/styles/components/blocks/tables/TableParts/TableParts.module.css';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
 import { CompactBlank } from './CompactBlank';
 import { CompactTip } from './CompactTip';
 import type { CompactProject, CompactRowsScanBlockProps } from './types';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const DONE_MS = 900;
 
 const SORT_NAME = { name: 'data.tablesTb.crSortProject', due: 'data.tablesTb.crSortDeadline', owner: 'data.tablesTb.crSortOwner' } as const;
 type SortKey = keyof typeof SORT_NAME;
@@ -52,7 +54,7 @@ const ownerKey = (r: CompactProject) => (r.owner ? r.owner.toLowerCase() : r.own
  * blue for this week, faint for later. Select anything and the ink bar rises
  * with Mark done, Share link and Delete (a toast with Undo).
  */
-export function CompactRowsScanBlock({ rows, title, today: todayProp, loading = false, className, ...events }: CompactRowsScanBlockProps) {
+export function CompactRowsScanBlock({ rows, title, today: todayProp, loading = false, error = false, onRetry, className, ...events }: CompactRowsScanBlockProps) {
   const t = useMessages(enDataTablesTb);
   const uid = useId();
   const heading = title ?? t('data.tablesTb.crProjects');
@@ -180,7 +182,7 @@ export function CompactRowsScanBlock({ rows, title, today: todayProp, loading = 
     doneTimer.current = window.setTimeout(() => {
       setDone(null);
       after?.();
-    }, 900);
+    }, DONE_MS);
   };
 
   const dueCell = (r: CompactProject) => {
@@ -240,10 +242,12 @@ export function CompactRowsScanBlock({ rows, title, today: todayProp, loading = 
               tri={tri}
               onToggleAll={() => setSel((s) => (keys.every((k) => s.keys.has(k)) ? { keys: new Set(), anchor: null } : { keys: new Set(keys), anchor: null }))}
             />
-            {loading ? (
+            {error ? (
+              <TableEmpty tone="error" onRetry={onRetry} />
+            ) : loading ? (
               <TableSkeleton cells={5} passiveAt={[1, 2]} />
             ) : shown.length === 0 ? (
-              <TableEmpty title={t('data.tablesTb.crNoneHere')} hint="" />
+              <TableEmpty />
             ) : (
             <div
               ref={bodyRef}
@@ -292,8 +296,8 @@ export function CompactRowsScanBlock({ rows, title, today: todayProp, loading = 
                         <Checkbox decorative size={18} brand checked={on} />
                       </span>
                     </div>
-                    <div className={clsx(parts.c, styles.cName)} role="gridcell"><span className={clsx(styles.cellTxt, styles.leadName)}>{r.name}</span></div>
-                    <div className={clsx(parts.c, parts.passive, styles.mut)} role="gridcell"><span className={styles.cellTxt}>{r.description}</span></div>
+                    <div className={clsx(parts.c, styles.cName)} role="gridcell"><Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover className={styles.leadName}>{r.name}</Text></div>
+                    <div className={clsx(parts.c, parts.passive, styles.mut)} role="gridcell"><Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover>{r.description}</Text></div>
                     <div className={clsx(parts.c, parts.passive, styles.mut, parts.num)} role="gridcell">{t('data.tablesTb.crPersonMany', { count: r.team })}</div>
                     <div className={clsx(parts.c, styles.cDue)} role="gridcell">{dueCell(r)}</div>
                     <div className={clsx(parts.c, styles.cOwn)} role="gridcell"><CompactBlank value={r.owner} what={t('data.tablesTb.crColOwner')} /></div>

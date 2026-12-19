@@ -1,7 +1,8 @@
 import { useNavbarEnv } from './context';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 import type { NavbarPerson } from '@orvain/utils';
-import { Av } from './Av';
+import { Avatar } from '../../../Avatar';
+import { ListRow } from '../../../ListRow';
 import { GlideBox } from './GlideBox';
 import { Ic } from './Ic';
 import { DropdownMenuItem } from '../../../DropdownMenuItem';
@@ -22,7 +23,8 @@ export interface AccountMenuBodyProps {
 }
 
 export function AccountMenuBody({ person, showRole }: AccountMenuBodyProps) {
-  const { t } = useNavbarEnv();
+  const { t, src } = useNavbarEnv();
+  const url = src(person.image);
   const item = (act: string, icon: string, text: string, keys?: readonly string[]) => (
     <DropdownMenuItem
       key={act}
@@ -43,14 +45,24 @@ export function AccountMenuBody({ person, showRole }: AccountMenuBodyProps) {
   );
   return (
     <>
-      <div className={styles.popH}>
-        <Av image={person.image} name={person.name} size="lg" />
-        <span className={styles.who}>
-          <b>{person.name}</b>
-          <span>{person.email}</span>
-          {showRole && person.role ? <span>{person.role}</span> : null}
-        </span>
-      </div>
+      <ListRow
+        as="div"
+        size="lg"
+        className={styles.acctHead}
+        leading={<Avatar size={40} variant={url ? 'imageWithBg' : 'text'} name={person.name} {...(url ? { src: url, alt: '' } : {})} />}
+        title={person.name}
+        description={
+          <>
+            {person.email}
+            {showRole && person.role ? (
+              <>
+                <br />
+                {person.role}
+              </>
+            ) : null}
+          </>
+        }
+      />
       <Divider className={styles.sep} />
       <GlideBox className={`${styles.ml} ${styles.mlAcct} ${glideHostClass}`} role="menu" aria-label={t('data.navbar.account')}>
         {MENU_ITEMS.map((m) => item(m.act, m.icon, t(m.key), m.keys))}

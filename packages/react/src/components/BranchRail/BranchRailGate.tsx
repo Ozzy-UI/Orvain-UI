@@ -2,13 +2,9 @@ import { forwardRef, type ButtonHTMLAttributes, type CSSProperties } from 'react
 import { clsx } from 'clsx';
 import { enGeneralAgent } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
-import { Avatar } from '../Avatar';
+import { AvatarGroup } from '../AvatarGroup';
 import type { PersonaId } from '../Avatar/personas';
-import { AvatarStatusBadge } from '../AvatarStatusBadge';
 import styles from '@orvain/styles/components/BranchRail/BranchRailGate.module.css';
-
-/** The tick on a signed face, drawn in the status badge's 32px frame. */
-const SIGNED_TICK = 'M12.5 16.6 L15.125 19 L19.5 13';
 
 /** `ahead`: the run hasn't got there. `waiting`: waits on someone else.
  *  `yours`: waits on you (amber). `auto`: goes ahead on its own unless stopped.
@@ -23,7 +19,7 @@ export interface BranchRailGateSigner {
   src?: string;
   initials?: string;
   persona?: PersonaId;
-  /** Signed: a green check on the face. */
+  /** Signed: a status dot (Avatar presence) on the face. */
   signed?: boolean;
 }
 
@@ -45,8 +41,8 @@ export interface BranchRailGateProps extends Omit<ButtonHTMLAttributes<HTMLButto
 
 /**
  * BranchRailGate — a gate on a BranchRail run line (code only): two posts
- * across the line, the signers' faces above, a short status below. Amber with
- * a soft wash when it waits on you, grey when it waits on someone else, faint
+ * across the line, the signers' faces above, a short status below. Amber
+ * text when it waits on you, grey when it waits on someone else, faint
  * when the run hasn't got there; when it opens the posts part and the line
  * runs through. Click it to open that gate.
  */
@@ -66,34 +62,32 @@ export const BranchRailGate = forwardRef<HTMLButtonElement, BranchRailGateProps>
         {...rest}
       >
         <span className={styles.plate} aria-hidden="true" />
-        <span className={styles.faces}>
-          {signers?.map((s) => (
-            <span key={s.key} className={styles.face} data-signed={s.signed || undefined}>
-              <Avatar
-                size={24}
-                variant={s.src || s.persona ? 'imageWithBg' : 'text'}
-                name={s.name}
-                alt={s.name}
-                {...(s.src ? { src: s.src } : {})}
-                {...(s.persona ? { persona: s.persona } : {})}
-                {...(s.initials ? { initials: s.initials } : {})}
-              />
-              {s.signed && (
-                <AvatarStatusBadge
-                  type="rating"
-                  className={styles.check}
-                  aria-label={t('general.agent.signedCheck')}
-                  swapIcon={<path d={SIGNED_TICK} fill="none" stroke="var(--orvain-color-content-on-dark)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
-                />
-              )}
-            </span>
-          ))}
-        </span>
+        {signers && signers.length > 0 ? (
+          <AvatarGroup
+            className={styles.faces}
+            size={24}
+            ring={false}
+            max={signers.length}
+            avatars={signers.map((s) => ({
+              id: s.key,
+              variant: s.src || s.persona ? ('imageWithBg' as const) : ('text' as const),
+              name: s.name,
+              alt: s.name,
+              'aria-label': s.signed ? `${s.name}, ${t('general.agent.signedCheck')}` : s.name,
+              ...(s.signed ? { presence: 'online' as const } : {}),
+              ...(s.src ? { src: s.src } : {}),
+              ...(s.persona ? { persona: s.persona } : {}),
+              ...(s.initials ? { initials: s.initials } : {}),
+            }))}
+          />
+        ) : (
+          <span className={styles.faces} />
+        )}
         <span className={styles.posts} data-rail-node={node}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect data-post="1" x="7" y="4" width="2.4" height="16" rx="1.2" />
             <rect data-post="2" x="14.6" y="4" width="2.4" height="16" rx="1.2" />
-            <path d="M9.4 12h5.2" />
+            <path d="M7.4 12h9.2" />
           </svg>
         </span>
         <span className={styles.label}>{label}</span>

@@ -2,13 +2,14 @@
 import BareInput from '../../../BareInput/BareInput.vue';
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
-import { EMAIL_PATTERN, cssRect } from '@orvain/utils';
+import { EMAIL_PATTERN, cssRect, focusQuietly } from '@orvain/utils';
 import Ic from './Ic.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
 import { iconCancel01 } from '@orvain/icons';
 import { useNavbarEnv } from './context';
-import { usePrefersReducedMotion } from './hooks';
+import { NAV_MS, usePrefersReducedMotion } from './hooks';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 import { VisuallyHidden } from '../../../VisuallyHidden';
 
@@ -27,6 +28,7 @@ const value = ref('');
 const w0 = ref(96);
 const width = ref(96);
 const su = ref<HTMLElement | null>(null);
+const bubble = ref<HTMLElement | null>(null);
 const goC = ref<InstanceType<typeof FlatButton> | null>(null);
 const go = computed(() => (goC.value?.$el as HTMLButtonElement | undefined) ?? null);
 const input = ref<InstanceType<typeof BareInput> | null>(null);
@@ -35,13 +37,15 @@ const errId = useId();
 const inputId = useId();
 const mk = computed(() => env.content.marketing);
 onBeforeUnmount(() => timers.forEach(clearTimeout));
+// The error bubble hangs 10px under the pill, 8px in from its right edge.
+useFloating({ open: () => !!err.value, anchor: () => su.value, floating: () => bubble.value, options: () => ({ side: 'bottom', align: 'end', offset: 10, crossOffset: -8, flip: false, padding: 0 }) });
 
 watch(bad, async (n) => {
   const e = su.value;
   if (!n || !e) return;
-  e.classList.remove(styles.bad!);
+  e.classList.remove(...styles.bad!.split(" "));
   void e.offsetWidth;
-  e.classList.add(styles.bad!);
+  e.classList.add(...styles.bad!.split(" "));
 });
 // The pill's own width is the field's width when closed.
 watch(
@@ -83,7 +87,7 @@ const openF = () => {
   width.value = Math.max(w0.value, sr.right - leftBound);
   sigining(true);
   if (narrow) rootEl.dataset.hideBrand = 'true';
-  timers.push(setTimeout(() => input.value?.focus(), rm.value ? 0 : 120));
+  timers.push(setTimeout(() => focusQuietly(input.value?.input, { preventScroll: true }), rm.value ? 0 : NAV_MS.signupFocus));
   env.say(env.t('data.navbar.signupPrompt'));
 };
 const submit = () => {
@@ -100,8 +104,8 @@ const submit = () => {
   timers.push(
     setTimeout(() => {
       closeF(false);
-      timers.push(setTimeout(() => emit('done'), rm.value ? 0 : 320));
-    }, 900),
+      timers.push(setTimeout(() => emit('done'), rm.value ? 0 : NAV_MS.signupDone));
+    }, NAV_MS.signupBusy),
   );
 };
 const onKeydown = (e: KeyboardEvent) => {
@@ -134,6 +138,6 @@ defineExpose({ go });
       </form>
     </div>
     <VisuallyHidden :id="errId">{{ err }}</VisuallyHidden>
-    <div v-if="err" :class="styles.suErr" aria-hidden="true">{{ err }}</div>
+    <div v-if="err" ref="bubble" :class="clsx(floatingClass, styles.suErr)" aria-hidden="true">{{ err }}</div>
   </div>
 </template>

@@ -1,16 +1,16 @@
-import { forwardRef, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { forwardRef, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { clsx } from 'clsx';
 import { iconChevronRight } from '@orvain/icons';
 import { IconBase } from '../Icon/IconBase';
 import { Text } from '../Text';
 import styles from '@orvain/styles/components/ListRow/ListRow.module.css';
 
-/** Row height: `sm` 40 (menus), `md` 48, `lg` 56 (cards and sheets). */
+/** Row height: `sm` 40 (compact menus), `md` 44 (the menu row), `lg` 56 (cards and sheets). */
 export type ListRowSize = 'sm' | 'md' | 'lg';
-/** `plain`: clear until hover. `filled`: a soft fill at rest. `raised`: a white card with a soft shadow. */
-export type ListRowLook = 'plain' | 'filled' | 'raised';
-/** `brand` tints a selected row blue; `danger` draws the row in the error ink. */
-export type ListRowTone = 'default' | 'brand' | 'danger';
+/** `plain`: clear until hover. `filled`: a soft fill at rest. */
+export type ListRowLook = 'plain' | 'filled';
+/** `danger` draws the row in the error ink. */
+export type ListRowTone = 'default' | 'danger';
 
 export interface ListRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
   /** The words of the row. */
@@ -25,6 +25,11 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title' 
   trailing?: ReactNode;
   /** A chevron at the very end: the row leads somewhere. */
   chevron?: boolean | undefined;
+  /**
+   * `div`: a static row that only displays (no hover, no press, no pointer, no button).
+   * Ignores `href`, `onClick` and `selected`.
+   */
+  as?: 'div' | undefined;
   /** Makes the row a link. */
   href?: string | undefined;
   /** With `href`. */
@@ -47,8 +52,6 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title' 
   disabled?: boolean | undefined;
   /** No padding and no hover tint: the row sits inside a table cell or a card that has its own. */
   flush?: boolean | undefined;
-  /** Top-aligns the leading and trailing slots with the first line. Default `center`. */
-  align?: 'center' | 'start' | undefined;
   /** Keeps each line of text on one line, cut with an ellipsis. */
   truncate?: boolean | undefined;
 }
@@ -78,6 +81,7 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
     meta,
     trailing,
     chevron = false,
+    as,
     href,
     target,
     rel,
@@ -87,7 +91,6 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
     selected,
     disabled = false,
     flush = false,
-    align = 'center',
     truncate = false,
     role,
     className,
@@ -97,14 +100,17 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
   ref,
 ) {
   const s = styles as Record<string, string | undefined>;
-  const link = href != null;
+  const isStatic = as === 'div';
+  const link = !isStatic && href != null;
+  /** A switch or checkbox row is the one control: a div, so a decorative Switch or Checkbox inside is valid. */
+  const control = !isStatic && (role === 'switch' || role === 'checkbox');
   const classes = clsx(
     styles.root,
     s[`size-${size}`],
     s[`look-${look}`],
     tone !== 'default' && s[`tone-${tone}`],
     flush && styles.flush,
-    align === 'start' && styles.alignStart,
+    isStatic && styles.static,
     className,
   );
   const press = (event: MouseEvent<HTMLElement>) => {
@@ -118,11 +124,11 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
     <>
       {leading != null && <span className={styles.leading}>{leading}</span>}
       <span className={styles.text}>
-        <Text as="span" size={14} weight={description != null ? 'semiBold' : 'medium'} tone="inherit" truncate={truncate} className={styles.title}>
+        <Text as="span" size={14} weight={description != null ? 'semiBold' : 'medium'} tone="inherit" truncate={truncate} fullTextOnHover={truncate} className={styles.title}>
           {title}
         </Text>
         {description != null && (
-          <Text as="span" size={12} tone="muted" truncate={truncate} className={styles.description}>
+          <Text as="span" size={12} tone="muted" truncate={truncate} fullTextOnHover={truncate} className={styles.description}>
             {description}
           </Text>
         )}
@@ -135,11 +141,19 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
       {trailing != null && <span className={styles.trailing}>{trailing}</span>}
       {chevron && (
         <span className={styles.chevron} aria-hidden="true">
-          <IconBase icon={iconChevronRight} size={16} strokeWidth={1.6} />
+          <IconBase icon={iconChevronRight} size="md" />
         </span>
       )}
     </>
   );
+  const keyPress = (event: KeyboardEvent<HTMLElement>) => {
+    rest.onKeyDown?.(event);
+    if (event.defaultPrevented || disabled) return;
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      event.currentTarget.click();
+    }
+  };
   const shared = {
     ...rest,
     role,
@@ -149,6 +163,22 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
     onClick: press,
   };
 
+  if (isStatic) {
+    return (
+      <div {...rest} ref={ref as Ref<HTMLDivElement>} role={role} className={classes}>
+        {body}
+      </div>
+    );
+  }
+  if (control) {
+    return (
+      // role is `switch` or `checkbox`, set by the caller: the row is one focusable control with Space and Enter.
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+      <div {...shared} ref={ref as Ref<HTMLDivElement>} tabIndex={disabled ? -1 : 0} aria-disabled={disabled ? true : undefined} onKeyDown={keyPress}>
+        {body}
+      </div>
+    );
+  }
   if (link) {
     return (
       <a {...shared} ref={ref as Ref<HTMLAnchorElement>} href={disabled ? undefined : href} target={target} rel={rel} aria-disabled={disabled ? true : undefined}>

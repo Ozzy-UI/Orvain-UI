@@ -1,7 +1,7 @@
 /* ============================================================
    MegaMenuPanel — the Navbar's mega-menu panel, drawn as the orvain.dev
-   navbar block panels: a white card with a 1px border, 32px
-   radius and the floating overlay shadow.
+   navbar block panels: a white card with a subtle 1px border, 32px
+   radius and the soft lift shadow.
 
    Layouts follow the content:
      grid      — columns split by dividers, inset footer (20px padding)
@@ -10,16 +10,13 @@
                  the footer then runs full-bleed
 
    Composition: rows → MegaMenuLink (IconTile), banner → MegaMenuBanner,
-   footer buttons → SkeuomorphicButton, footer links → LinkButton.
-   Selectors that reach into those are 0-2-0 or more so they beat
-   the components' own rules regardless of stylesheet order.
+   footer buttons → FlatButton, footer links → Link.
    Container queries cannot read custom properties, so the
    breakpoint literals carry their token name.
    ============================================================ */
 
 .menu {
   --mm-col-gap: calc(var(--orvain-global-spacing-16) * 1px);                   /* 32 + 1px divider + 32 */
-  --mm-ease: var(--orvain-mega-menu-motion-easing, cubic-bezier(0.22, 1, 0.36, 1));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -28,12 +25,11 @@
   padding: calc(var(--orvain-global-spacing-5) * 1px);                        /* md-20 */
   overflow: hidden;
   background: var(--orvain-color-surface-light);                     /* Neutrals/Surface/Clear */
-  border: var(--orvain-mega-menu-border-width, calc(var(--orvain-border-width-sm) * 1px)) solid var(--orvain-color-border-default);          /* Neutrals/Border/Default */
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
   border-radius: var(--orvain-mega-menu-radius, calc(var(--orvain-border-radius-2xl) * 1px));
   font-family: var(--orvain-typography-font-family-primary);
   text-align: start;
-  /* Overlay - Floating Actions/Overlay */
-  box-shadow: var(--orvain-shadow-hover);
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 
 /* List + banner panels: the footer runs full-bleed. Sub List banner:
@@ -96,8 +92,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  inset-inline-start: calc(var(--mm-col-gap) / -2 - 0.5px);
-  width: 1px;
+  inset-inline-start: calc(var(--mm-col-gap) / -2 - var(--orvain-border-width-sm) * 0.5px);
+  width: calc(var(--orvain-border-width-sm) * 1px);
   background: var(--orvain-color-border-subtle);                  /* Neutrals/Border/Subtle */
 }
 
@@ -112,7 +108,7 @@
 
 .headingSpacer {
   display: block;
-  height: 1.3em;                        /* an empty header keeps its row */
+  height: calc(var(--orvain-typography-font-size-md) * var(--orvain-typography-line-height-ratio130) * 1px);  /* an empty header keeps its row */
 }
 
 .list {
@@ -142,13 +138,13 @@
 }
 
 .aside > * {
-  width: 400px;
+  width: calc(var(--orvain-global-spacing-10) * 10 * 1px);
 }
 
 /* Sub List banner (customer stories): a 300px boxed list. Below 840px
    it runs full width under the columns. */
 .withAside:not(.flushAside) .aside > * {
-  width: 300px;
+  width: calc(var(--orvain-global-spacing-10) * 7.5 * 1px);
 }
 
 @container orvain-mega-menu (max-width: 839.98px) { /* megaMenu.breakpoint.asideStack */
@@ -175,7 +171,8 @@
   gap: calc(var(--orvain-global-spacing-3) * 1px);                            /* sm */
   padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-8) * 1px);                   /* md / xl */
   font-family: var(--orvain-typography-font-family-primary);
-  background: var(--orvain-color-overlay-light-x2);      /* Neutrals/Overlays/Light x2 */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-softer);
 }
 
 /* Inset: 20px padding, ends pushed apart. */
@@ -183,6 +180,20 @@
   justify-content: space-between;
   padding: calc(var(--orvain-global-spacing-5) * 1px);                        /* md-20 */
   border-radius: calc(var(--orvain-border-radius-xl) * 1px);                  /* md */
+}
+
+/* List + banner panels: the strip is an inset box like the Sub List card
+   above it (32px in, 24px corners, 12px under the body), never an
+   edge-to-edge band with rounded top corners. */
+.withAside > .footer:not(.footerInset):not(.footerCompact) {
+  margin: 0 calc(var(--orvain-global-spacing-8) * 1px) calc(var(--orvain-global-spacing-8) * 1px);   /* xl */
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);                                        /* Radius/24 */
+}
+.flushAside > .footer:not(.footerInset):not(.footerCompact) {
+  margin: 0 calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px);   /* md-20, the flush columns' inset */
+}
+.withAside:not(.flushAside) .body:has(+ .footer:not(.footerCompact)) {
+  padding-bottom: calc(var(--orvain-global-spacing-3) * 1px);                                        /* sm */
 }
 
 /* The label sits over the muted line ("Want the tour?"). */
@@ -196,7 +207,6 @@
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                      /* TypeScale/Label-md-Medium/Size */
   font-weight: var(--orvain-typography-font-weight-medium);
   line-height: var(--orvain-typography-line-height-ratio140);
-  letter-spacing: -0.21px;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
@@ -209,22 +219,6 @@
   color: var(--orvain-color-content-muted-on-fill);                       /* Neutrals/Content/Muted */
 }
 
-/* Footer buttons: the bar's Skeuomorphic pills at 40px. */
-.footer .button.button {
-  --skb-height: 40px;
-  --skb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
-  --skb-content-spacing: 4px;
-  --skb-radius: var(--orvain-navbar-action-radius, calc(var(--orvain-border-radius-full) * 1px));
-  --skb-font-size: var(--orvain-navbar-item-font-size, calc(var(--orvain-typography-font-size-md) * 1px));
-  --skb-icon-size: 28px;
-  --skb-ring-width: var(--orvain-navbar-action-ring-width, 1.5px);
-  flex-shrink: 0;
-}
-
-.footer .buttonLead {
-  padding-inline-start: calc(var(--orvain-global-spacing-3) * 1px);           /* pl-3: icon side */
-}
-
 /* ---------- Group CTA (MegaMenuCtaLink) ---------- */
 
 .cta {
@@ -233,40 +227,11 @@
   align-items: center;
 }
 
-/* Link Based Buttons at the bar's label size (16px bold). */
-.cta .ctaLink {
-  --lb-focus-ring: var(--orvain-color-focus-ring);
-  font-size: var(--orvain-navbar-item-font-size, calc(var(--orvain-typography-font-size-md) * 1px));
-  font-weight: var(--orvain-button-typography-font-weight);
-}
-
-/* Icons/link is a 16px box (LinkButton's slot is 28). */
-.cta .ctaLink > span[aria-hidden='true'] {
-  width: 16px;
-  height: 16px;
-}
-
 /* ---------- Motion ----------
-   Enter: fade + 6px rise (380ms), rows following 40ms apart. */
+   Enter / exit: the menu recipe. */
 
-@keyframes orvain-mega-menu-in {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .menu,
-  .list > li {
-    animation: orvain-mega-menu-in var(--orvain-mega-menu-motion-enter-duration, 380ms) var(--mm-ease) both;
-  }
-  .list > li:nth-child(2) { animation-delay: calc(1 * var(--orvain-mega-menu-motion-stagger, 40ms)); }
-  .list > li:nth-child(3) { animation-delay: calc(2 * var(--orvain-mega-menu-motion-stagger, 40ms)); }
-  .list > li:nth-child(4) { animation-delay: calc(3 * var(--orvain-mega-menu-motion-stagger, 40ms)); }
-  .list > li:nth-child(5) { animation-delay: calc(4 * var(--orvain-mega-menu-motion-stagger, 40ms)); }
-  .list > li:nth-child(6) { animation-delay: calc(5 * var(--orvain-mega-menu-motion-stagger, 40ms)); }
-  .list > li:nth-child(n + 7) { animation-delay: calc(6 * var(--orvain-mega-menu-motion-stagger, 40ms)); }
+.menu {
+  composes: menu from '../../internal/Motion.module.css';
 }
 
 /* Narrow containers: columns wrap two to a row, the banner moves under the list. */
@@ -301,8 +266,7 @@
    size="compact": the navbar mega panels (Marketing and Compact navbar
    blocks). Panel: 780px, columns 6px apart with no dividers, 14px in
    (10px at the bottom), a 20px radius. Column (MegaMenuLinkColumn):
-   an 11px bold caps overline, header and rows 2px apart, no enter
-   stagger (the host popover moves the pane). Footer (MegaMenuFooterBar):
+   a quiet heading (the same type as the big one), header and rows 2px apart. Footer (MegaMenuFooterBar):
    a hairline strip 16px in from the panel edges, 11px / 13px padding,
    quiet links passed as children.
    bare: no card at all (border, fill, radius, shadow, padding, enter
@@ -311,7 +275,7 @@
 .menuCompact {
   --mm-col-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
   gap: 0;
-  inline-size: 780px;
+  inline-size: calc(var(--orvain-global-spacing-10) * 19.5 * 1px);
   padding: 0;
   border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
 }
@@ -329,24 +293,12 @@
 }
 
 .columnCompact > .heading {
-  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
-  color: var(--orvain-color-content-muted-on-fill);
-  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/14px var(--orvain-typography-font-family-primary);
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  font-feature-settings: inherit;
-}
-
-.columnCompact > .headingSpacer {
-  height: calc(14px + var(--orvain-global-spacing-1) * 1px + 6px);
+  padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
 }
 
 .columnCompact > .list {
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
-}
-
-.columnCompact > .list > li {
-  animation: none;
 }
 
 .footerCompact {
@@ -354,7 +306,7 @@
   gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
   margin: 0 calc(var(--orvain-global-spacing-4) * 1px);
   padding: calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px);
-  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-overlay-soft);
+  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
   background: none;
   font-family: inherit;
 }

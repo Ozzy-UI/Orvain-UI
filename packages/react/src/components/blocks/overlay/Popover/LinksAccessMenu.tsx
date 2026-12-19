@@ -1,19 +1,13 @@
-import { type ReactNode, type Ref } from 'react';
+import { type ReactNode } from 'react';
 import { useControllableState } from '../../../../internal/useControllableState';
 import { IconBase } from '../../../Icon/IconBase';
-import { iconCheck, iconPopoverChevronDown } from '@orvain/icons';
-import { DropdownMenuItem } from '../../../DropdownMenuItem';
-import { Link } from '../../../Link';
-import { clsx } from 'clsx';
-import { useMenuButton } from '../ProfileMenu/useMenuButton';
-import { floatingClass } from '../../../../internal/useFloating';
-import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
-import styles from '@orvain/styles/components/blocks/overlay/Popover/PopoverContent.module.css';
+import { iconChevronDown, iconGlobe } from '@orvain/icons';
+import { IconTile } from '../../../IconTile';
+import { ListRow } from '../../../ListRow';
+import { DropdownMenuButton } from '../DropdownMenuButton';
+import { linksStyles as lk } from '../LinksParts';
 
-/** Opens upward, 8px above the link, start-aligned. */
-const MENU_PLACEMENT = { side: 'top', align: 'start', offset: 8 } as const;
-
-/** One choice of the Links Popover access menu, e.g. "Anyone with this link". */
+/** One choice of the Links Popover access menu, e.g. "Anyone with the link". */
 export interface LinksPopoverAccessOption {
   /** Passed back to `onAccessValueChange`. */
   id: string;
@@ -34,79 +28,43 @@ interface LinksAccessMenuProps {
   menuLabel: string;
 }
 
+/** The access setting as the Links blocks draw it: one Card-style row, an icon square, the setting and a chevron. */
+export function LinksAccessRow({ label, ...rest }: { label: ReactNode } & Record<string, unknown>) {
+  return (
+    <ListRow
+      className={lk.acc}
+      leading={<IconTile appearance="tone" intent="brand" size={28}><IconBase icon={iconGlobe} size={15} /></IconTile>}
+      title={label}
+      trailing={<IconBase icon={iconChevronDown} size={16} className={lk.chev} />}
+      data-action="access"
+      {...rest}
+    />
+  );
+}
+
 /**
- * The Links Popover footer link as a WAI-ARIA APG menu button:
- * Enter / Space / ↓ open the menu on the first item, ↑ on the last;
- * ↑ ↓ Home End and type-ahead move inside it; Enter / Space pick a
- * `menuitemradio`, which closes the menu and returns focus to the link;
- * Escape closes it without leaving the popover. Built on the shared menu
- * button logic (ProfileMenu) and Selection List DropdownMenuItem rows.
+ * The Links Popover access setting as a menu button: the shared DropdownMenuButton
+ * (WAI-ARIA APG keys, Selection List rows) with the access row as the trigger and a
+ * check on the chosen `menuitemradio`. Opens below the row.
  */
 export function LinksAccessMenu({ options, value: valueProp, defaultValue, onValueChange, fallbackLabel, menuLabel }: LinksAccessMenuProps) {
-    const [value, setValue] = useControllableState<string | undefined>({
-      value: valueProp,
-      defaultValue: defaultValue ?? undefined,
-      onChange: (next) => {
-        if (next !== undefined) onValueChange?.(next);
-      },
-      name: 'LinksAccessMenu value',
-    });
-  const mb = useMenuButton({ placement: MENU_PLACEMENT });
+  const [value, setValue] = useControllableState<string | undefined>({
+    value: valueProp,
+    defaultValue: defaultValue ?? undefined,
+    onChange: (next) => {
+      if (next !== undefined) onValueChange?.(next);
+    },
+    name: 'LinksAccessMenu value',
+  });
   const current = options.find((o) => o.id === value);
-
-  const pick = (id: string) => {
-    setValue(id);
-    mb.close(true);
-  };
-
   return (
-    <div ref={mb.rootRef} className={styles.accessWrap}>
-      <Link
-        variant="standalone"
-        ref={mb.triggerRef as unknown as Ref<HTMLButtonElement | HTMLAnchorElement>}
-        className={cp.link!}
-        leadingIcon="none"
-        trailingIcon={<IconBase icon={iconPopoverChevronDown} size={16} />}
-        data-action="access"
-        aria-haspopup="menu"
-        aria-expanded={mb.isOpen}
-        aria-controls={mb.isOpen ? mb.menuId : undefined}
-        onClick={mb.onTriggerClick}
-        onKeyDown={mb.onTriggerKeyDown}
-      >
-        {current?.label ?? fallbackLabel}
-      </Link>
-      {mb.present ? (
-        <div
-          ref={mb.menuRef}
-          id={mb.menuId}
-          role="menu"
-          tabIndex={-1}
-          aria-label={menuLabel}
-          className={clsx(floatingClass, styles.accessMenu)}
-          onKeyDown={mb.onMenuKeyDown}
-        >
-          {options.map((o) => {
-            const checked = o.id === value;
-            return (
-              <DropdownMenuItem
-                key={o.id}
-                role="menuitemradio"
-                aria-checked={checked}
-                label={o.label}
-                spacing="sm"
-                application="secondary"
-                showLeading={false}
-                showSubLabel={false}
-                showCheckbox={false}
-                showArrow={checked}
-                swapArrow={<IconBase icon={iconCheck} size={16} strokeWidth={1.5} className={styles.accessCheck ?? ''} />}
-                onClick={() => pick(o.id)}
-              />
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
+    <DropdownMenuButton
+      placement="bottom"
+      popoverProps={{ align: 'start', 'aria-label': menuLabel }}
+      trigger={
+        <LinksAccessRow label={current?.label ?? fallbackLabel} />
+      }
+      items={options.map((o) => ({ key: o.id, label: o.label, checked: o.id === value, onSelect: () => setValue(o.id) }))}
+    />
   );
 }

@@ -1,46 +1,58 @@
 <script setup lang="ts" generic="K extends ChartKind">
-import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from 'vue';
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from 'vue';
 import {
   buildChart,
+  chartConstants,
   chartSpecs,
-  brushDrag,
-  brushGrab,
-  brushKey,
-  brushPress,
   describeMark,
   markBounds,
-  nextChartIndex,
-  nextGridCell,
-  placeChartTip,
-  type ChartBrushDrag,
+  enDataDateRangeFilter,
   type ChartData,
   type ChartFilters,
   type ChartKind,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import ChartDataTable from '../../internal/ChartDataTable.vue';
+import { useChartInteraction } from '../../internal/useChartInteraction';
+import { useMessages } from '../../internal/useMessages';
+import { cssLengthPx } from '../../internal/cssLength';
 import FlatButton from '../FlatButton/FlatButton.vue';
+import { clsx } from 'clsx';
+import Slider from '../Slider/Slider.vue';
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue';
 import ChartLegend from './ChartLegend.vue';
 import ChartSceneView from './ChartSceneView.vue';
-import ChartValueCard from './ChartValueCard.vue';
+import ChartState from './ChartState.vue';
+import ChartValueCard, { type ChartTipAnchor } from './ChartValueCard.vue';
 import type { ChartProps } from './types';
 import styles from '@orvain/styles/components/Chart/Chart.module.css';
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<ChartProps<K>>(), { legend: true });
-const emit = defineEmits<{ activeChange: [index: number | null, title: string | null] }>();
+const props = withDefaults(defineProps<ChartProps<K>>(), { legend: true, state: 'ready' });
+const emit = defineEmits<{ activeChange: [index: number | null, title: string | null]; retry: [] }>();
+const inst = getCurrentInstance();
+// The retry button shows only when the parent listens (read on every render, so a listener added later counts).
+const canRetry = () => !!inst?.vnode.props?.onRetry;
+const t = useMessages(enDataDateRangeFilter);
 const attrs = useAttrs();
 
-const DEFAULT_WIDTH = 560;
+const DEFAULT_WIDTH = chartConstants.CHART_SIZE.defaultWidth;
 const uid = `chart-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 const plotRef = ref<HTMLDivElement | null>(null);
-const tipRef = ref<InstanceType<typeof ChartValueCard> | null>(null);
 const measured = ref<number | null>(null);
 const w = computed(() => props.width ?? measured.value ?? DEFAULT_WIDTH);
+// a CSS length (a layout token) is read in px where the chart sits, once mounted
+const heightPx = ref<number | undefined>(undefined);
+const readHeight = () => {
+  if (typeof props.height === 'string') heightPx.value = cssLengthPx(plotRef.value, props.height);
+};
+onMounted(readHeight);
+watch(() => props.height, readHeight);
+const h = computed(() => (typeof props.height === 'string' ? heightPx.value : props.height));
 
 let ro: ResizeObserver | undefined;
-let io: IntersectionObserver | undefined;
+let raf = 0;
 const motion = ref<'' | 'pre' | 'anim'>('');
 onMounted(() => {
   const el = plotRef.value;
@@ -55,72 +67,65 @@ onMounted(() => {
       ro.observe(el);
     }
   }
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return;
+  // draw-in only when on screen at mount; otherwise drawn at rest (never hidden waiting for a scroll)
+  if (prefersReducedMotion()) return;
+  const r = el.getBoundingClientRect();
+  if (r.height <= 0 || r.bottom <= 0 || r.top >= window.innerHeight) return;
   motion.value = 'pre';
-  io = new IntersectionObserver((entries) => {
-    if (entries.some((en) => en.isIntersecting)) {
-      io?.disconnect();
-      requestAnimationFrame(() => {
-        motion.value = 'anim';
-      });
-    }
-  }, { threshold: 0.2 });
-  io.observe(el);
+  raf = requestAnimationFrame(() => {
+    motion.value = 'anim';
+  });
 });
 onBeforeUnmount(() => {
   ro?.disconnect();
-  io?.disconnect();
+  cancelAnimationFrame(raf);
 });
 
 // brush charts: the window the reader chose (null: the chart's own)
 const win = ref<readonly [number, number] | null>(null);
-let drag: ChartBrushDrag | null = null;
 
 // ranges kept on brushable axes
 const filters = ref<ChartFilters>({});
 const folded = ref<ReadonlySet<string>>(new Set());
 const model = computed(() =>
-  buildChart(props.kind, { uid, width: w.value, height: props.height, variant: props.variant, folded: folded.value, data: props.data as ChartData<K> | undefined, summary: props.summary, window: win.value ?? undefined, filters: filters.value }),
+  buildChart(props.kind, { uid, width: w.value, height: h.value, variant: props.variant, folded: folded.value, data: props.data as ChartData<K> | undefined, summary: props.summary, window: win.value ?? undefined, filters: filters.value }),
 );
 const scene = computed(() => model.value.scene);
 const spec = computed(() => chartSpecs[props.kind]);
 
-const hidden = ref<ReadonlySet<string>>(new Set());
-function toggle(key: string) {
-  const next = new Set(hidden.value);
-  if (next.has(key)) next.delete(key);
-  else next.add(key);
-  hidden.value = next;
-}
-
-const active = ref<number | null>(null);
-const via = ref<'pointer' | 'keyboard' | null>(null);
-const tipPos = ref<{ left: number; top: number } | null>(null);
+// one controller for hover, keyboard and the legend's hidden series
 const announce = ref('');
-watch(active, (i) => emit('activeChange', i, i != null ? (scene.value.marks[i]?.tip.title ?? null) : null));
+const tipAt = ref<ChartTipAnchor | null>(null);
+const ctl = useChartInteraction({
+  count: () => scene.value.marks.length,
+  columns: () => scene.value.columns,
+  virtual: true,
+  nav: () => scene.value.nav,
+  start: () => scene.value.start,
+  onActivate: (index) => foldMark(index),
+  onNavigate: (index) => showMark(index, 'keyboard'),
+});
+const { active, via, hidden, show, clear: clearMark } = ctl;
+const toggle = ctl.toggleSeries;
+const activeTitle = computed(() => (active.value != null ? (scene.value.marks[active.value]?.tip.title ?? null) : null));
+watch([active, activeTitle], ([i, title]) => emit('activeChange', i, title));
+// another chart or variant: nothing is focused any more
 watch(() => [props.kind, props.variant], () => {
-  active.value = null;
-  tipPos.value = null;
+  clearMark();
+  tipAt.value = null;
 });
 
 // the plot changed width under a card: its spot is stale, so it hides until the next pointer move or key
 watch(measured, () => {
-  tipPos.value = null;
+  tipAt.value = null;
 });
 
-function place(x: number, y: number, anchored: boolean, below?: number) {
-  const plot = plotRef.value;
-  const tip = tipRef.value?.el;
-  if (!plot || !tip) return;
-  tipPos.value = placeChartTip({ x, y, tipW: tip.offsetWidth, tipH: tip.offsetHeight, plotW: Math.max(plot.clientWidth, scene.value.w), plotH: plot.clientHeight, anchored, below });
-}
 function showMark(index: number, how: 'pointer' | 'keyboard', e?: PointerEvent) {
-  active.value = index;
-  via.value = how;
+  show(index, how);
   const plot = plotRef.value;
   if (how === 'pointer' && e && plot) {
     const r = plot.getBoundingClientRect();
-    requestAnimationFrame(() => place(e.clientX - r.left + plot.scrollLeft, e.clientY - r.top, false));
+    tipAt.value = { x: e.clientX - r.left + plot.scrollLeft, y: e.clientY - r.top, w: 0, h: 0, mark: false };
   } else {
     const mk = scene.value.marks[index]!;
     const b = markBounds(mk);
@@ -129,23 +134,20 @@ function showMark(index: number, how: 'pointer' | 'keyboard', e?: PointerEvent) 
       if (b.x < plot.scrollLeft + 8) plot.scrollLeft = Math.max(0, b.x - 16);
       else if (b.x + b.w > plot.scrollLeft + plot.clientWidth - 8) plot.scrollLeft = b.x + b.w - plot.clientWidth + 16;
     }
-    requestAnimationFrame(() => place(b.x + b.w / 2, b.y, true, b.y + b.h));
+    tipAt.value = { x: b.x, y: b.y, w: b.w, h: b.h, mark: true };
     announce.value = describeMark(mk);
   }
 }
-function clearMark() {
-  active.value = null;
-  via.value = null;
-}
 let refocus: string | null = null;
-function foldMark(index: number) {
+function foldMark(index: number): boolean {
   const key = scene.value.marks[index]?.toggle;
-  if (key == null) return;
+  if (key == null) return false;
   refocus = key;
   const next = new Set(folded.value);
   if (next.has(key)) next.delete(key);
   else next.add(key);
   folded.value = next;
+  return true;
 }
 // after a fold the chart is redrawn: keep the folded mark active and say what happened
 watch(scene, (sc) => {
@@ -157,79 +159,40 @@ watch(scene, (sc) => {
   showMark(i, 'keyboard');
   announce.value = `${sc.marks[i]!.tip.title} ${folded.value.has(key) ? 'folded' : 'unfolded'}`;
 });
+function pointAt(e: PointerEvent) {
+  const plot = plotRef.value;
+  const r = plot?.getBoundingClientRect();
+  return plot && r ? { x: e.clientX - r.left + plot.scrollLeft, y: e.clientY - r.top } : null;
+}
 function onMove(e: PointerEvent) {
   if (scene.value.pick) return;
-  const r = plotRef.value?.getBoundingClientRect();
-  if (r && via.value === 'pointer') place(e.clientX - r.left + (plotRef.value?.scrollLeft ?? 0), e.clientY - r.top, false);
+  const at = pointAt(e);
+  if (at && via.value === 'pointer') tipAt.value = { ...at, w: 0, h: 0, mark: false };
 }
 function onPlotMove(e: PointerEvent) {
   const pick = scene.value.pick;
   if (!pick) return;
-  const r = plotRef.value?.getBoundingClientRect();
-  if (!r) return;
-  const sx = plotRef.value?.scrollLeft ?? 0;
-  const i = pick(e.clientX - r.left + sx, e.clientY - r.top, hidden.value);
+  const at = pointAt(e);
+  if (!at) return;
+  const i = pick(at.x, at.y, hidden.value);
   if (i < 0) clearMark();
   else if (i !== active.value || via.value !== 'pointer') showMark(i, 'pointer', e);
-  else place(e.clientX - r.left + sx, e.clientY - r.top, false);
-}
-function onKeyDown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    clearMark();
-    return;
-  }
-  const sc = scene.value;
-  if ((e.key === 'Enter' || e.key === ' ') && active.value != null && sc.marks[active.value]?.toggle != null) {
-    e.preventDefault();
-    foldMark(active.value);
-    return;
-  }
-  if (active.value == null && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key) && sc.start != null) {
-    e.preventDefault();
-    showMark(sc.start, 'keyboard');
-    return;
-  }
-  const own = sc.nav && active.value != null ? sc.nav(e.key, active.value) : null;
-  const next = own != null
-    ? own
-    : sc.columns
-      ? nextGridCell(e.key, active.value ?? 0, sc.columns, sc.marks.length, e.ctrlKey)
-      : nextChartIndex(e.key, active.value ?? -1, sc.marks.length);
-  if (next == null) return;
-  e.preventDefault();
-  showMark(active.value == null && (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 0 : next, 'keyboard');
+  else tipAt.value = { ...at, w: 0, h: 0, mark: false };
 }
 
+// the overview strip: a DS Slider (brush look); its cells are `step` items wide, the window is [a, b) items
 const brush = computed(() => scene.value.brush);
-function brushPoint(e: PointerEvent) {
-  const r = plotRef.value?.getBoundingClientRect();
-  return r ? { px: e.clientX - r.left, py: e.clientY - r.top } : null;
-}
-function onBrushDown(e: PointerEvent) {
+const cell = computed(() => Math.max(1, brush.value?.step ?? 1));
+const brushCells = computed(() => (brush.value ? Math.max(1, Math.round(brush.value.n / cell.value)) : 1));
+const brushValue = computed<[number, number]>(() => {
   const br = brush.value;
-  const pt = brushPoint(e);
-  const grab = br && pt && brushGrab(br, pt.px, pt.py);
-  if (!br || !grab) return;
-  e.preventDefault();
-  (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-  drag = grab;
-  win.value = brushPress(br, grab);
-}
-function onBrushMove(e: PointerEvent) {
-  e.stopPropagation();
+  if (!br) return [0, 0];
+  const lo = Math.round(br.a / cell.value);
+  return [lo, Math.max(lo, Math.round(br.b / cell.value) - 1)];
+});
+function setBrushCells([lo, hi]: readonly [number, number]) {
   const br = brush.value;
-  const pt = brushPoint(e);
-  if (br && pt && drag) win.value = brushDrag(br, drag, pt.px);
-}
-function onBrushKey(e: KeyboardEvent) {
-  const br = brush.value;
-  if (!br || e.key === 'Escape') return;
-  const next = brushKey(br, e.key, e.shiftKey);
-  e.stopPropagation();
-  if (next) {
-    e.preventDefault();
-    win.value = next;
-  }
+  if (br) win.value = [Math.min(br.n, lo * cell.value), Math.min(br.n, (hi + 1) * cell.value)];
 }
 
 // brushing: drag on an axis to keep a range
@@ -252,6 +215,19 @@ function onBrush(axis: string, y: number, phase: 'start' | 'move' | 'end') {
     } else filters.value = { ...filters.value, [axis]: [Math.min(from, f), Math.max(from, f)] };
   }
 }
+// the same ranges from the keyboard: a range slider under each axis
+function setAxisRange(axis: string, [lo, hi]: readonly [number, number]) {
+  if (lo <= 0 && hi >= 100) {
+    const { [axis]: _gone, ...rest } = filters.value;
+    filters.value = rest;
+  } else filters.value = { ...filters.value, [axis]: [lo / 100, hi / 100] };
+}
+// An axis's kept range as 0-100 slider values (the whole axis when none).
+const axisRange = (axis: string): [number, number] => {
+  const r = filters.value[axis];
+  const pct = (v: number | undefined, whole: number) => (v != null && Number.isFinite(v) ? Math.round(Math.max(0, Math.min(1, v)) * 100) : whole);
+  return [pct(r?.[0], 0), pct(r?.[1], 100)];
+};
 
 // charts wider than their container start where the first mark is
 const wide = computed(() => scene.value.w > (measured.value ?? w.value) + 1);
@@ -279,50 +255,84 @@ const rootAttrs = computed(() => {
 </script>
 
 <template>
-  <figure :class="[styles.root, accentClass]" v-bind="rootAttrs">
+  <figure :class="[styles.root, accentClass]" v-bind="state === 'ready' ? rootAttrs : { ...rootAttrs, 'aria-label': name }">
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- the data layer is one tab stop that the arrow keys walk (APG) -->
     <div
       ref="plotRef"
-      :class="[styles.plot, wide && styles.plotWide, motion === 'pre' && styles.pre, motion === 'anim' && styles.anim]"
-      role="application"
-      aria-roledescription="chart"
-      tabindex="0"
-      :aria-label="`${name} Use the arrow keys to move between values.`"
-      :aria-describedby="tableId"
-      @keydown="onKeyDown"
+      :class="[styles.plot, state === 'ready' && wide && styles.plotWide, state === 'ready' && motion === 'pre' && styles.pre, state === 'ready' && motion === 'anim' && styles.anim]"
+      :data-via="state === 'ready' ? (via ?? undefined) : undefined"
+      :role="state === 'ready' ? 'application' : undefined"
+      :aria-roledescription="state === 'ready' ? 'chart' : undefined"
+      :tabindex="state === 'ready' ? 0 : undefined"
+      :aria-label="state === 'ready' ? `${name} Use the arrow keys to move between values.` : undefined"
+      :aria-describedby="state === 'ready' ? tableId : undefined"
+      @keydown="state === 'ready' && ctl.onKeydown($event)"
       @blur="clearMark"
       @pointerleave="clearMark"
-      @pointermove="onPlotMove"
+      @pointermove="state === 'ready' && onPlotMove($event)"
     >
-      <ChartSceneView :scene="scene" :active="active" :hidden="hidden" @mark-enter="(i, e) => showMark(i, 'pointer', e)" @mark-move="onMove" @mark-click="foldMark" @brush="onBrush" />
-      <div
-        v-if="brush"
-        role="slider"
-        tabindex="0"
-        :class="styles.brushBar"
-        :style="{ left: `${brush.x0}px`, top: `${brush.y0 - 6}px`, width: `${brush.x1 - brush.x0}px`, height: `${brush.y1 - brush.y0 + 12}px` }"
-        aria-label="Visible window on the overview. Left and right arrows move it, up and down arrows zoom."
-        aria-orientation="horizontal"
-        :aria-valuemin="0"
-        :aria-valuemax="brush.n"
-        :aria-valuenow="Math.round(brush.a)"
-        :aria-valuetext="brush.text"
-        @pointerdown="onBrushDown"
-        @pointermove="onBrushMove"
-        @pointerup="drag = null"
-        @pointercancel="drag = null"
-        @dblclick="win = null"
-        @keydown="onBrushKey"
-      />
-      <ChartValueCard ref="tipRef" :tip="activeTip" :pos="tipPos" />
-      <VisuallyHidden as="p" live>{{ announce }}</VisuallyHidden>
+      <ChartState v-if="state !== 'ready'" :state="state" :kind="kind" :name="spec.name" :height="scene.h" :style="width != null ? { inlineSize: `${width}px`, maxInlineSize: '100%' } : undefined" :empty-title="emptyTitle" :empty-text="emptyText" :error-title="errorTitle" :error-text="errorText" :retry="canRetry()" @retry="emit('retry')" />
+      <template v-else>
+        <ChartSceneView :scene="scene" :active="active" :hidden="hidden" @mark-enter="(i, e) => showMark(i, 'pointer', e)" @mark-move="onMove" @mark-click="foldMark" @brush="onBrush" />
+        <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- a double press resets the window; the slider inside is the keyboard control -->
+        <div
+          v-if="brush"
+          :class="styles.brushBar"
+          :style="{ '--chart-brush-x': `${brush.x0}px`, '--chart-brush-y': `${brush.y0 - chartConstants.CHART_SIZE.brushNudge}px`, '--chart-brush-w': `${brush.x1 - brush.x0}px`, '--chart-brush-h': `${brush.y1 - brush.y0 + chartConstants.CHART_SIZE.brushNudge * 2}px` }"
+          @dblclick="win = null"
+          @pointermove.stop
+          @keydown="(e: KeyboardEvent) => e.key !== 'Escape' && e.stopPropagation()"
+        >
+          <Slider
+            look="brush"
+            draw
+            band
+            :min="0"
+            :max="brushCells - 1"
+            :step="1"
+            :min-distance="Math.max(0, Math.round(brush.min / cell) - 1)"
+            :model-value="brushValue"
+            :aria-label="brush.text"
+            :lower-aria-label="t('data.dateRangeFilter.start')"
+            :upper-aria-label="t('data.dateRangeFilter.end')"
+            :format-thumb-value="() => brush!.text"
+            @value-change="setBrushCells"
+          />
+        </div>
+        <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- keeps the slider's pointer and keys off the plot; the slider inside is the control -->
+        <div
+          v-for="(a, i) in scene.filter?.axes ?? []"
+          :key="a.id"
+          :class="clsx(styles.axisRange, axisRange(a.id)[0] <= 0 && axisRange(a.id)[1] >= 100 && styles.axisRangeFull)"
+          :style="{ '--chart-range-x': `${a.x}px`, '--chart-range-y': `${a.top}px`, '--chart-range-h': `${a.bottom - a.top}px` }"
+          @pointermove.stop
+          @keydown="(e: KeyboardEvent) => e.key !== 'Escape' && e.stopPropagation()"
+        >
+          <Slider
+            look="thin"
+            orientation="vertical"
+            :min="0"
+            :max="100"
+            :step="5"
+            :show-value="false"
+            :model-value="axisRange(a.id)"
+            :lower-aria-label="`${i + 1} ${t('data.dateRangeFilter.start')}`"
+            :upper-aria-label="`${i + 1} ${t('data.dateRangeFilter.end')}`"
+            @value-change="(r: [number, number]) => setAxisRange(a.id, r)"
+          />
+        </div>
+        <ChartValueCard :tip="activeTip" :at="tipAt" :plot="plotRef" />
+        <VisuallyHidden as="p" live>{{ announce }}</VisuallyHidden>
+      </template>
     </div>
-    <p v-if="scene.caption" :class="styles.caption">{{ scene.caption }}</p>
-    <ChartLegend v-if="legend && model.legend.length > 0" :entries="model.legend" :hidden="hidden" @toggle="toggle" />
-    <div v-if="scene.filter" :class="styles.filterBar">
-      <span role="status" aria-live="polite">{{ scene.filter.status }}</span>
-      <FlatButton v-if="scene.filter.active" variant="secondary" intent="neutral" size="3xs" pill :left-icon="false" :right-icon="false" :label="scene.filter.clear" @click="filters = {}" />
-    </div>
-    <ChartDataTable :id="tableId" :caption="model.table.caption" :headers="model.table.columns" :rows="model.table.rows" />
+    <template v-if="state === 'ready'">
+      <p v-if="scene.caption" :class="styles.caption">{{ scene.caption }}</p>
+      <ChartLegend v-if="legend && model.legend.length > 0" :entries="model.legend" :hidden="hidden" @toggle="toggle" />
+      <div v-if="scene.filter" :class="styles.filterBar">
+        <span role="status" aria-live="polite">{{ scene.filter.status }}</span>
+        <FlatButton v-if="scene.filter.active" variant="secondary" intent="neutral" size="3xs" pill :left-icon="false" :right-icon="false" :label="scene.filter.clear" @click="filters = {}" />
+      </div>
+      <ChartDataTable :id="tableId" :caption="model.table.caption" :headers="model.table.columns" :rows="model.table.rows" />
+    </template>
   </figure>
 </template>

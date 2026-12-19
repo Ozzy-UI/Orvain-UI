@@ -1,6 +1,6 @@
 /* ============================================================
    CommandMenu: the ⌘K palette on the one menu chrome: radius 24, surface-light,
-   an inset 1px border-subtle hairline, the one floating shadow. A search header
+   a hairline border-subtle border, the one floating shadow. A search header
    and a listbox of labelled groups whose options are DropdownMenuItem rows with
    role="option" (row geometry from the row itself: padding 12, gap 12, radius 16,
    44 high), and a full-bleed footer strip of keyboard hints (KbdShortcutGroup xs, quiet).
@@ -16,19 +16,18 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(580px, 100%);
+  width: min(calc(var(--orvain-global-spacing-1) * 145px), 100%);
   overflow: hidden;
   background: var(--orvain-color-surface-light);
   color: var(--cm-ink);
   border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
-  box-shadow:
-    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle),
-    var(--orvain-shadow-lift-soft);
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  box-shadow: var(--orvain-shadow-lift-soft);
   font-family: var(--cm-font);
 }
 
 .wide {
-  width: min(760px, 100%);
+  width: min(calc(var(--orvain-global-spacing-1) * 190px), 100%);
 }
 
 /* ── search header ─────────────────────────────────────────── */
@@ -38,16 +37,16 @@
   align-items: center;
   flex-wrap: wrap;
   gap: calc(var(--orvain-global-spacing-2) * 1px);
-  min-height: 54px;
+  min-height: calc(var(--orvain-global-spacing-1) * 13.5px);
   padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
-  border-bottom: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
 }
 
 .searchIcon {
   display: inline-flex;
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--orvain-global-spacing-1) * 4.5px);
+  height: calc(var(--orvain-global-spacing-1) * 4.5px);
   color: var(--cm-muted);
   --cm-gl: var(--cm-muted);
 }
@@ -58,21 +57,23 @@
 }
 
 .search .input {
-  flex: 1 1 120px;
+  flex: 1 1 calc(var(--orvain-global-spacing-1) * 30px);
   min-width: 0;
-  height: 38px;
+  height: calc(var(--orvain-global-spacing-1) * 9.5px);
 }
 
 .search .input input {
-  flex: 1 1 120px;
+  flex: 1 1 calc(var(--orvain-global-spacing-1) * 30px);
   min-width: 0;
-  height: 38px;
+  height: calc(var(--orvain-global-spacing-1) * 9.5px);
   border: 0;
   background: none;
   padding: 0;
   outline: none;
   color: var(--cm-ink, var(--orvain-color-content-primary));
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-md) * 1px) var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-family: var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
 }
 
 .search .input input::placeholder {
@@ -118,6 +119,12 @@
 /* The row is the shared DropdownMenuItem: pad 12, gap 12, radius 16, surface-softer on hover / active, focus-inside, disabled.
    Only the type is set here. */
 .option.option {
+  /* the compact Selection List row (DropdownMenuItem rowSize44): 44 high, pad 12 across, 20px glyph */
+  --cmp-min-h: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* 44: the Selection List compact row */
+  --cmp-pb: 0px;
+  --cmp-px: calc(var(--orvain-global-spacing-3) * 1px);
+  --cmp-main-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  --cmp-leading-size: calc(var(--orvain-global-spacing-5) * 1px);
   --cmp-label: var(--cm-ink);
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium);
@@ -136,12 +143,18 @@
   justify-content: center;
 }
 
-.twoLine.twoLine {
+.option.twoLine.twoLine {
   --cmp-h: auto;
+  --cmp-min-h: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* 44: the Selection List compact row */
+  --cmp-pb: calc(var(--orvain-global-spacing-2) * 1px);
+  height: auto;
+  padding-block: calc(var(--orvain-global-spacing-2) * 1px);
+  align-items: center;
 }
 
 .text {
   display: block;
+  flex: 1 1 auto;
   min-width: 0;
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   line-height: var(--orvain-typography-line-height-snug);
@@ -158,9 +171,18 @@
   display: block;
 }
 
+/* the text column fills the row, so a full-width part under the title (a read bar) spans to the end slot */
+.option :where(:has(> .text), :has(> * > .text)) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .subtitle {
   display: block;
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-family: var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
   color: var(--orvain-color-content-muted);
   overflow-wrap: anywhere;
 }
@@ -173,7 +195,9 @@
 }
 
 .meta {
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-family: var(--cm-font, var(--orvain-typography-font-family-primary));
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
   font-variant-numeric: tabular-nums;
   color: var(--cm-muted);
   white-space: nowrap;
@@ -184,6 +208,13 @@
   display: inline-flex;
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   flex-shrink: 0;
+}
+
+/* The quiet caps are surface-softer, the same grey as the active / hovered row,
+   so on that row they step to surface-light and keep their chip. */
+.option[aria-selected='true'] .keys > *,
+.option:hover .keys > * {
+  --kbd-bg: var(--orvain-color-surface-light);
 }
 
 /* ── empty state ───────────────────────────────────────────── */
@@ -203,8 +234,11 @@
   gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
   margin: 0;
   padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
-  border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--cm-font);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  font-family: var(--cm-font);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
   color: var(--cm-muted);
 }
 

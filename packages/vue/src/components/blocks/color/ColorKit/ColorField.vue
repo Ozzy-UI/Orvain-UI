@@ -17,6 +17,7 @@ import type { ColorModel } from './useColorModel';
 import styles from '@orvain/styles/components/blocks/color/ColorKit/ColorKit.module.css';
 import ColorSwatch from '../../../ColorSwatch/ColorSwatch.vue';
 import { NONE_FILL, checkerFill } from './swatchTypes';
+const BAD_MS = 450;
 
 /** The value field of a colour model: Color Value Input in its field look, with live validation (red after a pause, Esc restores) and the opacity field. */
 const props = withDefaults(
@@ -81,7 +82,7 @@ const onInput = (e: Event) => {
     props.model.setRgb(r.rgb, r.a, 'field', r.h);
   } else {
     clearTimeout(errTimer);
-    if (v.trim()) errTimer = setTimeout(() => (bad.value = true), 450);
+    if (v.trim()) errTimer = setTimeout(() => (bad.value = true), BAD_MS);
   }
 };
 const onKeydown = (e: KeyboardEvent) => {
@@ -126,7 +127,6 @@ defineSlots<{ leadButton?: () => unknown; trailing?: () => unknown }>();
   <div :class="styles.fld">
     <ColorValueInput
       ref="input"
-      look="field"
       pill
       :size="small ? 36 : 40"
       :invalid="bad"

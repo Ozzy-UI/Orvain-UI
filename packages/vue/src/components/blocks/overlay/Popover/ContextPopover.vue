@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, useAttrs, useId } from 'vue';
+import { computed, getCurrentInstance, useAttrs, useId } from 'vue';
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import IconTile from '../../../IconTile/IconTile.vue';
@@ -8,10 +8,10 @@ import Image from '../../../Image/Image.vue';
 import CheckboxWithLabel from '../../../CheckboxWithLabel/CheckboxWithLabel.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import Link from '../../../Link/Link.vue';
-import CloseButton from '../../../../internal/CloseButton.vue';
 import { enCommon, enNavigationContextPopover } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import Popover from './Popover.vue';
+import { PopoverCloseButton } from './popoverParts';
 import type { PopoverAlign, PopoverPlacement } from './popoverContext';
 import type { OverlayOpenChangeDetails } from '@orvain/utils';
 import Text from '../../../Text/Text.vue';
@@ -74,8 +74,6 @@ export interface ContextPopoverProps {
   buttons?: boolean;
   /** Footer layout — Popover Footer [1.0] 🧩 Type. Defaults to `information`. */
   footer?: ContextPopoverFooter;
-  /** Popover Footer [1.0] ✨ Fancy: skeuomorphic Back / Next. Defaults to false. */
-  fancy?: boolean;
   /** Show Back — Popover Footer [1.0] `secondaryButton`. Defaults to true.
    *  (The `linkOnly` footer has no Back.) */
   showBack?: boolean;
@@ -85,7 +83,7 @@ export interface ContextPopoverProps {
   stepCount?: number;
   /** Current dot in the `stepper` footer, 1-based. Defaults to 1. */
   currentStep?: number;
-  /** `checkbox` footer label. Default `navigation.contextPopover.dontShowAgain` ("Don't show it again"). */
+  /** `checkbox` footer label. Default `navigation.contextPopover.dontShowAgain` ("Don't show again"). */
   checkboxLabel?: string;
   /** `checkbox` footer: controlled checked state (v-model:checked). */
   checked?: boolean;
@@ -121,7 +119,6 @@ const props = withDefaults(defineProps<ContextPopoverProps>(), {
   closeLabel: undefined,
   buttons: undefined,
   footer: 'information',
-  fancy: false,
   showBack: true,
   stepCount: 4,
   currentStep: 1,
@@ -200,7 +197,6 @@ const checkboxBind = computed(() =>
 );
 const isLink = computed(() => props.footer === 'linkButton' || props.footer === 'linkOnly');
 
-const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
 </script>
 
 <!--
@@ -214,7 +210,6 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
 -->
 <template>
   <Popover
-    ref="popoverRef"
     :open="open"
     :default-open="defaultOpen"
     :placement="placement"
@@ -247,13 +242,7 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
         </div>
       </template>
       <p v-else :id="textId" :class="styles.text"><slot name="description">{{ description }}</slot></p>
-      <CloseButton
-        v-if="dismissible"
-        :class="styles.close"
-        data-action="close"
-        :label="closeLabel"
-        @click="popoverRef?.close(true)"
-      />
+      <PopoverCloseButton v-if="dismissible" :class="styles.close" :label="closeLabel" />
     </div>
     <div v-if="showFooter()" :class="clsx(styles.footer, FOOTER_CLASS[footer])" :data-footer="footer">
       <span v-if="footer === 'information'" :class="styles.count"><slot name="step">{{ step }}</slot></span>
@@ -286,11 +275,11 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
       <div :class="styles.actions">
         <FlatButton
           v-if="showBackBtn"
-          :depth="fancy ? 'raised' : 'flat'"
           :class="styles.btn"
           variant="secondary"
           intent="neutral"
-          size="sm"
+          size="xs"
+          pill
           :left-icon="false"
           :right-icon="false"
           data-action="back"
@@ -299,10 +288,11 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
         ><slot name="backLabel">{{ backLabel ?? t('common.back') }}</slot></FlatButton>
         <FlatButton
           v-if="footer === 'linkOnly'"
-          :class="[styles.btn, styles.tertiaryLink]"
+          :class="styles.btn"
           variant="tertiary"
           intent="neutral"
           size="sm"
+          pill
           :left-icon="false"
           :right-icon="false"
           data-action="next"
@@ -311,11 +301,11 @@ const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
         ><slot name="nextLabel">{{ nextLabel ?? t('common.next') }}</slot></FlatButton>
         <FlatButton
           v-else
-          :depth="fancy ? 'raised' : 'flat'"
           :class="styles.btn"
           variant="primary"
           intent="neutral"
-          size="sm"
+          size="xs"
+          pill
           :left-icon="false"
           :right-icon="false"
           data-action="next"

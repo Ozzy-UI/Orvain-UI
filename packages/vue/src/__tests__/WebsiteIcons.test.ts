@@ -1,6 +1,6 @@
 import { render } from '@testing-library/vue';
 import { describe, expect, it } from 'vitest';
-import { iconArrowRightLong, iconFlatChevronDown, iconRocket, registerIcons, type IconDefinition } from '@orvain/icons';
+import { iconBreadcrumbSepArrow, iconMegaChevronRight, iconRocket, registerIcons, type IconDefinition } from '@orvain/icons';
 import BreadcrumbSeparator from '../components/BreadcrumbSeparator/BreadcrumbSeparator.vue';
 import { websiteIcons as c } from '../../../../tests/cases/WebsiteIcons';
 
@@ -14,12 +14,12 @@ registerIcons(iconRocket);
 describe(c.name, () => {
   it(c.separatorChevron, () => {
     const { container } = render(BreadcrumbSeparator, { props: { type: 'chevron' } });
-    expect(has(container, iconFlatChevronDown)).toBe(true);
+    expect(has(container, iconMegaChevronRight)).toBe(true);
   });
 
   it(c.separatorArrow, () => {
-    const { container } = render(BreadcrumbSeparator, { props: { type: 'rightArrowHead' } });
-    expect(has(container, iconArrowRightLong)).toBe(true);
+    const { container } = render(BreadcrumbSeparator, { props: { type: 'arrow' } });
+    expect(has(container, iconBreadcrumbSepArrow)).toBe(true);
   });
 
 });

@@ -1,0 +1,324 @@
+/* ============================================================
+   Motion recipes: the ONE place where the library's movements are defined.
+
+   Every component and block takes its motion from here with `composes:`
+   (`.panel { composes: menu from '../../internal/Motion.module.css'; }`),
+   never with its own @keyframes, durations or curves. Every value reads a
+   motion token (packages/tokens/src/motion.json). The rules, in plain words,
+   are in docs/motion.md and on Storybook › Foundations › Motion.
+
+   Conventions
+   - Entrances play when the element mounts.
+   - Exits play when the component sets [data-closing] (or [data-leaving])
+     and wait for `animationend` (playExit / usePresence) before unmounting.
+   - In-place state changes are transitions (travel, resize, collapse, turn).
+   - Small knobs a host may set: --motion-origin (where a menu grows from),
+     --motion-dir (1 = rises / moves forward, -1 = falls / moves back),
+     --motion-index (position in a staggered group), --motion-path (an SVG
+     path's length for the draw recipe).
+   - Under reduced motion everything lands on its end state at once.
+
+   Spring (the soft bounce) is used only by the small-win recipes: pop,
+   success, thumb, snap. Never on surfaces, menus, text or layout.
+   ============================================================ */
+
+/* ── Surfaces: open and close ─────────────────────────────── */
+
+/* Menu, dropdown, listbox, popover, context menu: grows from its trigger
+   (set --motion-origin from the placement), opens slower than it closes. */
+.menu {
+  transform-origin: var(--motion-origin, top center);
+  animation: menu-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
+}
+.menu:is([data-closing], [data-leaving]) {
+  pointer-events: none;
+  animation: menu-out var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes menu-in { from { opacity: 0; transform: scale(var(--orvain-motion-scale-menu)); } }
+@keyframes menu-out { to { opacity: 0; transform: scale(var(--orvain-motion-scale-closing)); } }
+
+/* Modal, dialog, centered sheet: scales up from the centre. */
+.modal {
+  transform-origin: center;
+  animation: modal-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
+}
+.modal:is([data-closing], [data-leaving]),
+:is([data-closing], [data-leaving]) > .modal {
+  pointer-events: none;
+  animation: modal-out var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes modal-in { from { opacity: 0; transform: scale(var(--orvain-motion-scale-modal)); } }
+@keyframes modal-out { to { opacity: 0; transform: scale(var(--orvain-motion-scale-modal)); } }
+
+/* The dim layer behind a modal or drawer. */
+.scrim { animation: fade-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both; }
+.scrim:is([data-closing], [data-leaving]),
+:is([data-closing], [data-leaving]) > .scrim { animation: fade-out var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) forwards; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Tooltip: a short hover-intent wait, then a quick fade and scale; leaves
+   almost at once. When it moves to the next trigger of a group the host sets
+   [data-moving]: no wait, no re-entry, it glides (left / top). */
+.tooltip {
+  transform-origin: var(--motion-origin, bottom center);
+  animation: tooltip-in var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) var(--orvain-motion-delay-tooltip) both;
+}
+.tooltip[data-moving] {
+  animation: none;
+  transition: left var(--orvain-motion-delay-tooltip-move) var(--orvain-motion-easing-standard), top var(--orvain-motion-delay-tooltip-move) var(--orvain-motion-easing-standard);
+}
+.tooltip:is([data-closing], [data-leaving]) {
+  pointer-events: none;
+  animation: fade-out var(--orvain-motion-delay-tooltip-out) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes tooltip-in { from { opacity: 0; transform: scale(var(--orvain-motion-scale-tooltip)); } }
+
+/* Toast, snackbar, banner in a stack: rises from the edge with a soft
+   cross-blur, slower in than out. --motion-dir -1 drops from the top edge. */
+.toast { animation: toast-in var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both; }
+.toast:is([data-closing], [data-leaving]) {
+  pointer-events: none;
+  animation: toast-out var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes toast-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translateY(calc(var(--orvain-motion-distance-xl) * var(--motion-dir, 1))) scale(var(--orvain-motion-scale-menu)); }
+}
+@keyframes toast-out {
+  to { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translateY(calc(var(--orvain-motion-distance-xl) * var(--motion-dir, 1))) scale(var(--orvain-motion-scale-menu)); }
+}
+
+/* Panel, drawer, inline detail, side sheet content: slides a short way into
+   its region with a cross-blur. --motion-x / --motion-y pick the direction
+   (default: 8px from below). A full-height drawer that travels its own
+   width uses `sheet` instead. */
+.panel { animation: panel-in var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both; }
+.panel:is([data-closing], [data-leaving]),
+:is([data-closing], [data-leaving]) > .panel {
+  pointer-events: none;
+  animation: panel-out var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes panel-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translate(var(--motion-x, 0px), var(--motion-y, var(--orvain-motion-distance-md))); }
+}
+@keyframes panel-out {
+  to { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translate(var(--motion-x, 0px), var(--motion-y, var(--orvain-motion-distance-md))); }
+}
+
+/* Drawer / bottom sheet that travels its full size from an edge.
+   --motion-from: the start transform (default: from the right edge). */
+.sheet { animation: sheet-in var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both; }
+.sheet:is([data-closing], [data-leaving]),
+:is([data-closing], [data-leaving]) > .sheet {
+  pointer-events: none;
+  animation: sheet-out var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes sheet-in { from { transform: var(--motion-from, translateX(100%)); } }
+@keyframes sheet-out { to { transform: var(--motion-from, translateX(100%)); } }
+
+/* Page side by side (list ↔ detail, step 1 ↔ step 2): the new page slides
+   8px in its direction with a blur. --motion-dir 1 = forward, -1 = back. */
+.page { animation: page-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both; }
+.page:is([data-closing], [data-leaving]) {
+  pointer-events: none;
+  animation: page-out var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) forwards;
+}
+@keyframes page-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-md)); transform: translateX(calc(var(--orvain-motion-distance-md) * var(--motion-dir, 1))); }
+}
+@keyframes page-out {
+  to { opacity: 0; filter: blur(var(--orvain-motion-blur-md)); transform: translateX(calc(var(--orvain-motion-distance-md) * var(--motion-dir, 1) * -1)); }
+}
+
+/* ── Swaps: one thing replaces another in the same slot ───── */
+
+/* Text and labels ("Save" → "Saving…" → "Saved", status lines): the new text
+   rises 4px out of a soft blur, the old one leaves upward. --motion-dir -1
+   reverses it (a value going down). */
+.swapIn { display: inline-block; animation: swap-in var(--orvain-motion-duration-fast) var(--orvain-motion-easing-swap) both; }
+.swapOut { display: inline-block; pointer-events: none; animation: swap-out var(--orvain-motion-duration-fast) var(--orvain-motion-easing-swap) forwards; }
+@keyframes swap-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translateY(calc(var(--orvain-motion-distance-xs) * var(--motion-dir, 1))); }
+}
+@keyframes swap-out {
+  to { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translateY(calc(var(--orvain-motion-distance-xs) * var(--motion-dir, 1) * -1)); }
+}
+
+/* A value that changes without moving (chart totals, legends when the period
+   changes): a soft cross-blur in place. */
+.fadeSwap { animation: fade-swap var(--orvain-motion-duration-fast) var(--orvain-motion-easing-swap) both; }
+@keyframes fade-swap { from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); } }
+
+/* Two icons in one slot (copy → check, play ↔ pause, menu ↔ close): both
+   stay stacked; the hidden one carries [data-hidden]. */
+.icon {
+  transition:
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-swap),
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-swap),
+    filter var(--orvain-motion-duration-base) var(--orvain-motion-easing-swap);
+}
+.icon[data-hidden] { opacity: 0; transform: scale(var(--orvain-motion-scale-icon)); filter: blur(var(--orvain-motion-blur-sm)); }
+/* The same, played on mount, for an icon rendered fresh in the slot. */
+.iconIn { animation: icon-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-swap) both; }
+@keyframes icon-in { from { opacity: 0; transform: scale(var(--orvain-motion-scale-icon)); filter: blur(var(--orvain-motion-blur-sm)); } }
+
+/* Skeleton → loaded content: the content comes into focus while the
+   placeholder (contentOut) leaves the same way. No sweep, no pulse. */
+.contentIn { animation: content-in var(--orvain-motion-duration-slower) var(--orvain-motion-easing-swap) both; }
+.contentOut { pointer-events: none; animation: content-out var(--orvain-motion-duration-slower) var(--orvain-motion-easing-swap) forwards; }
+@keyframes content-in { from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); } }
+@keyframes content-out { to { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); } }
+
+/* One changed digit of a number that updates often (live stats, dashboards):
+   it rises (or falls, --motion-dir -1) a hair out of a blur. Only changed
+   digits carry it, so the figure never jumps. */
+.digit { display: inline-block; animation: digit-in var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) both; }
+@keyframes digit-in {
+  from { opacity: 0; filter: blur(calc(var(--orvain-motion-blur-sm) / 2)); transform: translateY(calc(0.14em * var(--motion-dir, 1))); }
+}
+
+/* ── Reveals: content arriving ────────────────────────────── */
+
+/* Stacked lines (headline + support line, empty states, onboarding steps):
+   each rises 12px out of a blur, one after another (--motion-index). */
+.reveal {
+  animation: reveal-in var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) both;
+  animation-delay: calc(var(--orvain-motion-stagger-tight) * var(--motion-index, 0));
+}
+@keyframes reveal-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-md)); transform: translateY(var(--orvain-motion-distance-lg)); }
+}
+
+/* A small item settling into a list (a new row, chip, message, slot):
+   6px up and a fade, staggered by --motion-index. */
+.settle {
+  animation: settle-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
+  animation-delay: calc(var(--orvain-motion-stagger-tight) * var(--motion-index, 0));
+}
+@keyframes settle-in { from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)); } }
+
+/* A removed item (a dismissed tag or chip): shrinks a little and fades. */
+.remove { pointer-events: none; animation: remove-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards; }
+@keyframes remove-out { to { opacity: 0; transform: scale(var(--orvain-motion-exit-scale)); } }
+
+/* ── Small wins: the only place the soft spring is allowed ── */
+
+/* A badge, dot or count arriving on its trigger: a short diagonal slide and
+   a soft bounce. popOut takes it away quickly. */
+.pop { animation: pop-in var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-spring) both; }
+.pop:is([data-closing], [data-leaving]),
+.popOut { pointer-events: none; animation: pop-out var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) forwards; }
+@keyframes pop-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); transform: translate(calc(var(--orvain-motion-distance-md) * -1), var(--orvain-motion-distance-md)) scale(var(--orvain-motion-scale-pop)); }
+}
+@keyframes pop-out { to { opacity: 0; transform: scale(var(--orvain-motion-scale-pop)); } }
+
+/* A success mark (payment done, file uploaded): turns upright out of a blur
+   with a soft bounce. Pair its tick path with `draw`. */
+.success { animation: success-in var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-spring) both; }
+@keyframes success-in {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-lg)); transform: rotate(-45deg) scale(var(--orvain-motion-scale-pop)); }
+}
+
+/* A tick or line that draws itself (checkbox, radio dot path, success).
+   The box fills first (fast), then the stroke draws (slow). Set
+   --motion-path to the path's length. */
+.draw {
+  stroke-dasharray: var(--motion-path, 24);
+  animation: draw-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-instant) both;
+}
+@keyframes draw-in { from { stroke-dashoffset: var(--motion-path, 24); } }
+
+/* A switch thumb or a slider thumb landing on a stop: travels with a soft
+   bounce (transition, so it follows the state). */
+.thumb {
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring),
+    inset-inline-start var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring),
+    left var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.thumb[data-dragging] { transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.thumb[data-dragging] { transform: scale(var(--orvain-motion-scale-grab)); }
+
+/* A like, reaction or favourite turning on: a soft pop of the icon. */
+.like { animation: like-in var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-spring) both; }
+@keyframes like-in { from { transform: scale(var(--orvain-motion-press-scale-small)); } 40% { transform: scale(var(--orvain-motion-scale-grab)); } }
+
+/* ── Feedback ─────────────────────────────────────────────── */
+
+/* A wrong value (invalid email, wrong code): a short sideways shake. */
+.shake { animation: shake var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+@keyframes shake {
+  20% { transform: translateX(calc(var(--orvain-motion-distance-sm) * -1)); }
+  40% { transform: translateX(var(--orvain-motion-distance-md)); }
+  60% { transform: translateX(calc(var(--orvain-motion-distance-sm) * -1)); }
+  80% { transform: translateX(calc(var(--orvain-motion-distance-xs) * 0.75)); }
+}
+
+/* ── In-place state changes (transitions) ─────────────────── */
+
+/* A sliding indicator (tabs, segmented control, nav highlight). */
+.travel {
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    translate var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    left var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    top var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    height var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* A box whose width or height follows its content (card resize, a label
+   growing to its new text). JS-measured sizes use morphSize() instead. */
+.resize {
+  transition:
+    width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    height var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    inline-size var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    block-size var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+/* Accordion / disclosure body: real height, no measuring. The body is a
+   grid whose single child clips; [data-open] (or aria-expanded on the
+   trigger, via the host) opens it. */
+.collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.collapse > * { min-height: 0; overflow: hidden; }
+.collapse[data-open] { grid-template-rows: 1fr; }
+
+/* A chevron or plus turning with its section: [data-open] on itself, or the
+   host sets the open rotation (`.mark[data-open] .turn`). */
+.turn { transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.turn[data-open] { transform: rotate(180deg); }
+
+/* Hover and focus colour changes. */
+.tint {
+  transition:
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* Press feedback: buttons and clickable cards (press), small controls
+   (pressSmall). Composes tint, so a button needs only one recipe. */
+.press { composes: tint; transition-property: color, background-color, border-color, box-shadow, opacity, transform; }
+.press:active:not(:disabled, [aria-disabled='true']) { transform: scale(var(--orvain-motion-press-scale)); transition-duration: var(--orvain-motion-duration-instant); }
+.pressSmall { composes: tint; transition-property: color, background-color, border-color, box-shadow, opacity, transform; }
+.pressSmall:active:not(:disabled, [aria-disabled='true']) { transform: scale(var(--orvain-motion-press-scale-small)); transition-duration: var(--orvain-motion-duration-instant); }
+
+/* ── Reduced motion: land on the end state at once ────────── */
+@media (prefers-reduced-motion: reduce) {
+  .menu, .modal, .scrim, .tooltip, .toast, .panel, .sheet, .page,
+  .swapIn, .fadeSwap, .iconIn, .contentIn, .digit, .reveal, .settle,
+  .pop, .success, .draw, .like, .shake { animation: none; }
+  .menu:is([data-closing], [data-leaving]), .modal:is([data-closing], [data-leaving]),
+  .scrim:is([data-closing], [data-leaving]), .tooltip:is([data-closing], [data-leaving]),
+  .toast:is([data-closing], [data-leaving]), .panel:is([data-closing], [data-leaving]),
+  .sheet:is([data-closing], [data-leaving]), .page:is([data-closing], [data-leaving]),
+  .pop:is([data-closing], [data-leaving]),
+  .swapOut, .contentOut, .popOut, .remove { animation: none; opacity: 0; }
+  .icon, .thumb, .travel, .resize, .collapse, .turn, .tint, .press, .pressSmall, .tooltip[data-moving] { transition: none; }
+}

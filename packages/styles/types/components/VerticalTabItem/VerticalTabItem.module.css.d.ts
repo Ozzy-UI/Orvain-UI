@@ -1,0 +1,32 @@
+// Generated from src/components/VerticalTabItem/VerticalTabItem.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly active: string;
+  readonly badge: string;
+  readonly badgeDot: string;
+  readonly badgeDotMuted: string;
+  readonly centered: string;
+  readonly collapsed: string;
+  readonly grey: string;
+  readonly hasProgress: string;
+  readonly iconOnly: string;
+  readonly inverse: string;
+  readonly label: string;
+  readonly labelPrimary: string;
+  readonly leadingIcon: string;
+  readonly light: string;
+  readonly "ods-tmv-surface-slide": string;
+  readonly onDark: string;
+  readonly pill: string;
+  readonly progress: string;
+  readonly root: string;
+  readonly rowSidebar: string;
+  readonly rowSidebarSm: string;
+  readonly sharedHighlight: string;
+  readonly sizeLg: string;
+  readonly srOnly: string;
+  readonly surface: string;
+  readonly tooltipTrigger: string;
+  readonly trailing: string;
+  readonly trailingCollapsed: string;
+};
+export default styles;

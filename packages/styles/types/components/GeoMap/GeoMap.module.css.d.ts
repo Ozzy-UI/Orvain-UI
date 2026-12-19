@@ -1,0 +1,34 @@
+// Generated from src/components/GeoMap/GeoMap.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly areaBlock: string;
+  readonly areaBridge: string;
+  readonly areaBridgeCase: string;
+  readonly areaBridgeTie: string;
+  readonly areaDepth: string;
+  readonly areaLand: string;
+  readonly areaPark: string;
+  readonly areaRoad: string;
+  readonly areaRoadCase: string;
+  readonly areaShore: string;
+  readonly areaVeil: string;
+  readonly areaWater: string;
+  readonly atmosphere: string;
+  readonly back: string;
+  readonly backLine: string;
+  readonly base: string;
+  readonly dots: string;
+  readonly flatGraticule: string;
+  readonly flatLand: string;
+  readonly graticule: string;
+  readonly land: string;
+  readonly layer: string;
+  readonly plan: string;
+  readonly planDecor: string;
+  readonly planLand: string;
+  readonly planOver: string;
+  readonly planStipple: string;
+  readonly root: string;
+  readonly sphere: string;
+  readonly stipple: string;
+};
+export default styles;

@@ -12,7 +12,7 @@ export interface FormFieldDef {
 export interface FormSummaryItem {
   key: string;
   short: string;
-  /** Fixed since the summary opened: the chip ticks green, then drops out. */
+  /** Fixed since the summary opened: its segment turns green and stays. */
   fixed: boolean;
 }
 
@@ -60,13 +60,12 @@ export const formSummaryTitle = (s: FormSummary) =>
 
 /**
  * Errors show after you leave a field you typed in, or after Send; a summary lists every field
- * that failed, ticks each as it is fixed, drops fixed chips and folds away when the last one is
+ * that failed, turns each green as it is fixed and folds away when the last one is
  * fixed. Nothing typed is ever cleared. Plain TypeScript: React and Vue render the snapshot.
  */
 export class FormEngine extends TaStore<FormSnapshot> {
   private had = new Set<string>();
   private timers = new Set<ReturnType<typeof setTimeout>>();
-  private dropped = new Set<string>();
   private gen = 0;
 
   constructor(
@@ -94,7 +93,6 @@ export class FormEngine extends TaStore<FormSnapshot> {
       if (!(f.key in values)) values[f.key] = '';
     });
     const errors = Object.fromEntries(Object.entries(this.state.errors).filter(([k]) => keep.has(k)));
-    this.dropped.clear();
     this.gen += 1;
     this.dispose();
     this.set({ values, errors, summary: null });
@@ -151,7 +149,6 @@ export class FormEngine extends TaStore<FormSnapshot> {
     }
     const keys = Object.keys(errors);
     this.gen += 1;
-    this.dropped.clear();
     this.dispose();
     if (!keys.length) {
       this.set({ errors, submitted: true, summary: null });
@@ -162,31 +159,16 @@ export class FormEngine extends TaStore<FormSnapshot> {
     return false;
   }
 
-  /** Keeps the summary in step with the errors: ticks, drops and folds. */
+  /** Keeps the summary in step with the errors: turns fixed fields green and folds when all are. */
   private sync() {
     const s = this.state.summary;
     if (!s) return;
     const reduced = taReducedMotion();
     const gen = this.gen;
-    const items = s.items.map((it) => {
-      const bad = !!this.state.errors[it.key];
-      if (bad && this.dropped.has(it.key)) this.dropped.delete(it.key);
-      return { ...it, fixed: !bad };
-    });
-    // a field that broke again after being dropped comes back as a chip
+    const items = s.items.map((it) => ({ ...it, fixed: !this.state.errors[it.key] }));
     const left = items.filter((i) => !i.fixed).length;
     const done = left === 0;
     this.set({ summary: { total: s.total, items, left, done } });
-    items.forEach((it) => {
-      if (it.fixed && !this.dropped.has(it.key)) {
-        this.dropped.add(it.key);
-        this.later(() => {
-          if (gen !== this.gen || !this.state.summary || !this.dropped.has(it.key) || this.state.errors[it.key]) return;
-          const cur = this.state.summary;
-          this.set({ summary: { ...cur, items: cur.items.filter((x) => x.key !== it.key) } });
-        }, reduced ? 400 : 900);
-      }
-    });
     if (done) {
       this.later(() => {
         if (gen !== this.gen || this.state.summary?.left) return;
@@ -205,7 +187,6 @@ export class FormEngine extends TaStore<FormSnapshot> {
   reset(initial: Record<string, string> = {}) {
     this.dispose();
     this.had.clear();
-    this.dropped.clear();
     this.gen += 1;
     this.fields.forEach((f) => (initial[f.key] ?? '').trim() && this.had.add(f.key));
     this.set({ values: Object.fromEntries(this.fields.map((f) => [f.key, initial[f.key] ?? ''])), errors: {}, submitted: false, summary: null, status: 'idle' });

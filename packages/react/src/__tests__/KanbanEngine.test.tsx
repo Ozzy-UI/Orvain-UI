@@ -12,16 +12,15 @@ describe(c.name, () => {
     const card = container.firstElementChild!;
     expect(card.tagName).toBe('DIV');
     expect(card).toHaveClass(kc.card!);
-    expect(card).not.toHaveClass(kc.radiusLgPlus!);
     expect(card).not.toHaveClass(kc.tinted!);
     expect(card).toHaveAttribute('data-tb-card', 't1');
     expect(card).toHaveTextContent('Write the spec');
     rerender(
-      <KanbanCard radius="lgPlus" surface="tinted" className="mine">
+      <KanbanCard surface="tinted" className="mine">
         Write the spec
       </KanbanCard>,
     );
-    expect(card).toHaveClass(kc.radiusLgPlus!, kc.tinted!, 'mine');
+    expect(card).toHaveClass(kc.tinted!, 'mine');
     expect(card).not.toHaveAttribute('data-tb-card');
   });
 
@@ -157,7 +156,7 @@ describe(c.name, () => {
     const empty = container.querySelector(`.${kcol.empty}`)!;
     expect(empty).toHaveTextContent('2 hidden by filters');
     expect(empty.parentElement).toBe(screen.getByRole('list', { name: 'Done' }));
-    expect(screen.getByRole('button', { name: 'Show all' }).parentElement).toHaveClass(kcol.emptyAction!);
+    expect(empty).toContainElement(screen.getByRole('button', { name: 'Show all' }));
   });
 
   it(c.columnLooks, () => {
@@ -166,11 +165,12 @@ describe(c.name, () => {
     expect(column).toHaveClass(kcol.column!);
     for (const look of ['filled', 'outlined', 'divided'] as const) {
       expect(column).not.toHaveClass(kcol[look]!);
-      rerender(<KanbanColumn title="To do" look={look} cardRadius="lgPlus" className="mine" />);
-      expect(column).toHaveClass(kcol[look]!, kcol.radiusLgPlus!, 'mine');
+      rerender(<KanbanColumn title="To do" look={look} className="mine" />);
+      expect(column).toHaveClass(kcol[look]!, 'mine');
       rerender(<KanbanColumn title="To do" />);
     }
-    expect(column).not.toHaveClass(kcol.radiusLgPlus!);
+    rerender(<KanbanColumn title="To do" count={3} />);
+    expect(screen.getByText('3')).toBeInTheDocument();
   });
 
   it(c.columnSlots, () => {
@@ -198,7 +198,7 @@ describe(c.name, () => {
   });
 
   it(c.dragClasses, () => {
-    expect(kanbanCardDragClasses).toEqual({ layer: kc.layer, ghost: kc.ghost, tilt: kc.tilt, small: kc.small, source: kc.source, dragging: kc.dragging });
+    expect(kanbanCardDragClasses).toEqual({ layer: kc.layer, ghost: kc.ghost, small: kc.small, source: kc.source, dragging: kc.dragging });
     expect(kanbanColumnDragClasses).toEqual({ placeholder: kcol.placeholder, over: kcol.over, hot: kcol.hot });
     for (const name of Object.values({ ...kanbanCardDragClasses, ...kanbanColumnDragClasses })) expect(name).toMatch(/\S/);
   });

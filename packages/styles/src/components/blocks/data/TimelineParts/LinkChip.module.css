@@ -1,0 +1,11 @@
+/* ============================================================
+   LinkChip — a clickable chip in running text: the DS FlatButton (soft,
+   pill, sm) with a leading icon, the label and a trailing arrow. The button
+   draws its own hover (surface-soft), focus ring and press; this module only
+   keeps it on the text line. No shadow, no outline.
+   ============================================================ */
+
+.root {
+  vertical-align: middle;
+  max-inline-size: 100%;
+}

@@ -24,10 +24,10 @@
   --ck-ring-w: calc(var(--orvain-border-width-sm) * 1.5px); /* ... then a ring in the brand border colour */
   --ck-err: var(--orvain-color-error-content-default);
   --ck-white: var(--orvain-color-content-on-dark); /* knobs and chips on colour stay white in both themes */
-  --ck-chip: color-mix(in srgb, var(--orvain-color-surface-static-dark) 62%, transparent); /* a chip on a gradient preview */
-  --ck-chka: color-mix(in srgb, var(--orvain-color-content-primary) 11%, var(--orvain-color-surface-light));
+  --ck-chip: var(--orvain-color-overlay-heavy); /* a chip on a gradient preview */
+  --ck-chka: var(--orvain-color-surface-softer);
   --ck-chkb: var(--orvain-color-surface-light);
-  --ck-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ck-ease: var(--orvain-motion-easing-standard);
   container-type: inline-size;
   container-name: ck;
   position: relative;
@@ -47,13 +47,10 @@
 
 .tn { font-variant-numeric: tabular-nums; }
 .lbl { margin: 0; }
+.lblInk { color: var(--ck-ink); }
 .hint { margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); font-weight: var(--orvain-typography-font-weight-medium); color: var(--ck-muted); overflow-wrap: anywhere; }
-.swIn { animation: ckIn var(--orvain-motion-duration-slow) var(--ck-ease); }
-@keyframes ckIn { from { opacity: 0; transform: translateY(4px); } }
-.nudge { animation: ckNudge var(--orvain-motion-duration-slow) var(--ck-ease); }
-@keyframes ckNudge { 25% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
-@keyframes ckPop { from { transform: scale(0.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .root *, .root *::before, .root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; /* reduced motion: finish at once, the end events still fire */ } }
+.swIn { composes: settle from '../../../../internal/Motion.module.css';}
+.nudge { composes: shake from '../../../../internal/Motion.module.css';}
 
 /* ─── outer panel ─── */
 .panel {
@@ -69,7 +66,7 @@
   background: var(--ck-card);
   box-shadow:
     inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ck-hair), /* the edge that shows the panel on a dark page */
-    var(--orvain-shadow-lift);
+    var(--orvain-shadow-lift-soft);
 }
 /* Hr: ContentDivider (sectionDivider) in the card's line colour, run out over the card's padding to both edges. */
 .hr { --div-line: var(--ck-hair); flex-shrink: 0; width: auto; max-width: none; height: calc(var(--orvain-global-spacing-px) * 1px); margin: 0 calc(var(--orvain-global-spacing-4) * -1px); }
@@ -107,7 +104,7 @@
 .lead { margin-left: calc(var(--orvain-global-spacing-0-5) * 1px); }
 
 /* ─── swatches: circles, the picked one ringed ─── */
-.swNew { animation: ckPop var(--orvain-motion-duration-slow) var(--ck-ease); }
+.swNew { composes: settle from '../../../../internal/Motion.module.css';}
 .ramps { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); }
 .ramp { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
 .rampRow { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-1) * 1px); justify-items: center; }
@@ -124,9 +121,9 @@
 .sbar { position: relative; flex-shrink: 0; height: calc(var(--orvain-global-spacing-6) * 1px); touch-action: none; cursor: copy; user-select: none; } /* the 24px handle sets the height; the 12px track runs through its middle */
 .sbarBg { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--orvain-global-spacing-3) * 1px); margin-top: calc(var(--orvain-global-spacing-1-5) * -1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); overflow: hidden; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ck-edge); }
 .sbarBg > i { position: absolute; inset: 0; }
-.sbar .stp { position: absolute; top: 0; margin-left: calc(var(--orvain-global-spacing-3) * -1px); transition: box-shadow var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-exit) var(--ck-ease); }
-.sbarDrag .stp[aria-current='true'] { transform: scale(1.12); cursor: grabbing; }
-.stpNew { animation: ckPop var(--orvain-motion-duration-slow) var(--ck-ease); }
+.sbar .stp { position: absolute; top: 0; left: calc(var(--orvain-global-spacing-3) * 1px + var(--ck-at, 0) * (100% - var(--orvain-global-spacing-6) * 1px)); margin-left: calc(var(--orvain-global-spacing-3) * -1px); transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-exit) var(--ck-ease); }
+.sbarDrag .stp[aria-current='true'] { cursor: grabbing; }
+.stpNew { composes: settle from '../../../../internal/Motion.module.css';}
 
 /* ─── contrast readout ─── */
 .con { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; padding: calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--ck-inner); }
@@ -137,9 +134,8 @@
 .bdgs { display: flex; flex-shrink: 0; gap: calc(var(--orvain-global-spacing-1) * 1px); }
 
 /* ─── popover card, tip, listbox ─── */
-.pop { z-index: var(--orvain-z-index-popover); display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); width: var(--ck-pw, 272px); max-width: calc(100vw - calc(var(--orvain-global-spacing-4) * 1px)); padding: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--ck-card); color: var(--ck-ink); white-space: normal; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ck-hair), var(--orvain-shadow-lift-raised); animation: ckPopIn var(--orvain-motion-duration-base) var(--ck-ease); } /* the floating base (position, top layer) comes from useFloating */
-@keyframes ckPopIn { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
-.tip { position: absolute; z-index: var(--orvain-z-index-tooltip); max-width: min(240px, calc(100% - calc(var(--orvain-global-spacing-4) * 1px))); pointer-events: none; opacity: 0; transform: translateY(3px); transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--ck-ease); } /* only the place and the fade: the bubble is the Tooltip */
+.pop { composes: menu from '../../../../internal/Motion.module.css'; z-index: var(--orvain-z-index-popover); display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); width: var(--ck-pw, 272px); max-width: calc(100vw - calc(var(--orvain-global-spacing-4) * 1px)); padding: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--ck-card); color: var(--ck-ink); white-space: normal; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--ck-hair), var(--orvain-shadow-lift-soft);} /* the floating base (position, top layer) comes from useFloating */
+.tip { position: absolute; z-index: var(--orvain-z-index-tooltip); max-width: min(240px, calc(100% - calc(var(--orvain-global-spacing-4) * 1px))); pointer-events: none; opacity: 0; transform: translateY(calc((var(--orvain-global-spacing-0-5) + var(--orvain-global-spacing-px)) * 1px)); transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-base) var(--ck-ease); } /* only the place and the fade: the bubble is the Tooltip */
 .tipOn { opacity: 1; transform: none; }
 
 .inC { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; padding: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--ck-inner); }
@@ -154,6 +150,9 @@
 .gHd .hdTitle { flex-basis: 90px; }
 .gCtl { flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
 .gPrev { position: relative; flex-shrink: 0; height: var(--ck-prev-h, 190px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); overflow: hidden; touch-action: none; }
+.gPrevTall { --ck-prev-h: calc(var(--orvain-global-spacing-10) * 5px + var(--orvain-global-spacing-2-5) * 1px); } /* 210 */
+/* the Smooth block's two segmented controls share one line, half each (shape tabs are icons with tips) */
+.segShape, .segSpace { flex: 1 1 0; min-width: 0; }
 .gLay, .gPrev > i, .gCv > i { position: absolute; inset: 0; }
 .gPrev::after, .gCv::after { content: ''; position: absolute; inset: 0; z-index: var(--orvain-z-index-raised); border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ck-edge); pointer-events: none; }
 .gPrev > .cmp { position: absolute; top: calc(var(--orvain-global-spacing-2-5) * 1px); left: calc(var(--orvain-global-spacing-2-5) * 1px); z-index: var(--orvain-z-index-raised); pointer-events: none; }
@@ -163,12 +162,12 @@
 .gChipBr { right: calc(var(--orvain-global-spacing-2-5) * 1px); bottom: calc(var(--orvain-global-spacing-2-5) * 1px); padding-left: calc(var(--orvain-global-spacing-1-5) * 1px); }
 .gChip:has(input:focus-visible) { box-shadow: var(--orvain-shadow-focus); }
 [data-snap] .gSnap { display: inline; }
-.gSnap { display: none; margin-left: calc(var(--orvain-global-spacing-2) * 1px); padding-left: calc(var(--orvain-global-spacing-2) * 1px); border-left: calc(var(--orvain-border-width-sm) * 1px) solid color-mix(in srgb, var(--ck-white) 35%, transparent); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); opacity: 0.85; }
-.gAh { position: absolute; left: 50%; top: 50%; z-index: var(--orvain-z-index-raised); width: calc(var(--orvain-global-spacing-6) * 1px); height: calc(var(--orvain-global-spacing-6) * 1px); margin: calc(var(--orvain-global-spacing-3) * -1px) 0 0 calc(var(--orvain-global-spacing-3) * -1px); border: calc(var(--orvain-border-width-md) * 1px) solid var(--ck-white); border-radius: 50%; background: color-mix(in srgb, var(--orvain-color-surface-static-dark) 22%, transparent); box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ck-chip); cursor: grab; touch-action: none; }
+.gSnap { display: none; margin-left: calc(var(--orvain-global-spacing-2) * 1px); padding-left: calc(var(--orvain-global-spacing-2) * 1px); border-left: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); opacity: 0.85; }
+.gAh { position: absolute; left: 50%; top: 50%; z-index: var(--orvain-z-index-raised); width: calc(var(--orvain-global-spacing-6) * 1px); height: calc(var(--orvain-global-spacing-6) * 1px); margin: calc(var(--orvain-global-spacing-3) * -1px) 0 0 calc(var(--orvain-global-spacing-3) * -1px); border: calc(var(--orvain-border-width-md) * 1px) solid var(--ck-white); border-radius: 50%; background: var(--orvain-color-overlay-heavy); box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ck-chip); cursor: grab; touch-action: none; }
 .gAh::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; }
 .gAh::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--orvain-global-spacing-1) * 1px); height: calc(var(--orvain-global-spacing-1) * 1px); margin: calc(var(--orvain-global-spacing-0-5) * -1px) 0 0 calc(var(--orvain-global-spacing-0-5) * -1px); border-radius: 50%; background: var(--ck-white); }
 .gAh i { position: absolute; left: 50%; bottom: 50%; width: calc(var(--orvain-global-spacing-0-5) * 1px); height: calc(var(--orvain-global-spacing-2) * 1px); margin-left: calc(var(--orvain-global-spacing-px) * -1px); border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--ck-white); transform-origin: 50% 100%; }
-.gAhSm { position: relative; left: auto; top: auto; width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); margin: 0 calc(var(--orvain-global-spacing-1-5) * 1px) 0 0; border-width: calc(var(--orvain-border-width-sm) * 1px); background: color-mix(in srgb, var(--ck-white) 14%, transparent); box-shadow: none; }
+.gAhSm { position: relative; left: auto; top: auto; width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); margin: 0 calc(var(--orvain-global-spacing-1-5) * 1px) 0 0; border-width: calc(var(--orvain-border-width-sm) * 1px); background: var(--orvain-color-overlay-white-soft); box-shadow: none; }
 .gAhSm i { height: calc(var(--orvain-global-spacing-1-5) * 1px); }
 .gAh:focus-visible { box-shadow: var(--orvain-shadow-focus); }
 .gAhSm:focus-visible { box-shadow: var(--orvain-shadow-focus); }
@@ -183,16 +182,16 @@
 .gTrk { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--orvain-global-spacing-3) * 1px); margin-top: calc(var(--orvain-global-spacing-1-5) * -1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); overflow: hidden; }
 .gTrk > i { position: absolute; inset: 0; }
 .gTrk::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--ck-edge); }
-.gBar .gPin { position: absolute; top: 0; margin-left: calc(var(--orvain-global-spacing-3) * -1px); transition: box-shadow var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-fast) var(--ck-ease), opacity var(--orvain-motion-duration-fast); }
-.gone { opacity: 0.3; transform: translateY(8px) scale(0.85); }
+.gBar .gPin { position: absolute; top: 0; left: calc(var(--orvain-global-spacing-3) * 1px + var(--ck-at, 0) * (100% - var(--orvain-global-spacing-6) * 1px)); margin-left: calc(var(--orvain-global-spacing-3) * -1px); transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-fast) var(--ck-ease), opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.gone { opacity: 0.3; transform: translateY(calc(var(--orvain-global-spacing-0-5) * 1px)); }
 .gBarDrag .gPin[aria-current='true'] { cursor: grabbing; }
-.gRow { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); transition: background-color var(--orvain-motion-duration-fast); }
+.gRow { composes: tint from '../../../../internal/Motion.module.css'; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); }
 .gRow > :first-child { flex: 1 1 auto; min-width: 0; }
 .gRowCur { background: var(--ck-inner); }
 .gRow .gTrash { flex-shrink: 0; visibility: hidden; } /* kept in the layout; shown on the picked row, on hover and on focus inside it */
 .gRowCur .gTrash, .gRow:hover .gTrash, .gRow:focus-within .gTrash { visibility: visible; }
 .gRows { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
-.gRowNew { animation: ckIn var(--orvain-motion-duration-slow) var(--ck-ease); }
+.gRowNew { composes: settle from '../../../../internal/Motion.module.css';}
 .gCap { margin: 0; }
 /* the footer under the stops: a hairline across the whole panel, the add button at the start, the tools at the end */
 .gTools { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin: 0 calc(var(--orvain-global-spacing-4) * -1px); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) 0; border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--ck-hair); }
@@ -206,7 +205,7 @@
 .gAxH { stroke: var(--ck-chip); stroke-width: 3.5; }
 .gAxW { stroke: var(--ck-white); stroke-width: 1.5; }
 .gHit { --ck-hit-h: 22px; position: absolute; height: var(--ck-hit-h); margin-top: calc(var(--ck-hit-h) / -2); transform-origin: 0 50%; cursor: copy; }
-.gCv .gDot { position: absolute; z-index: var(--orvain-z-index-raised); margin: calc(var(--orvain-global-spacing-2-5) * -1px) 0 0 calc(var(--orvain-global-spacing-2-5) * -1px); transition: box-shadow var(--orvain-motion-duration-fast), opacity var(--orvain-motion-duration-fast); }
+.gCv .gDot { position: absolute; z-index: var(--orvain-z-index-raised); margin: calc(var(--orvain-global-spacing-2-5) * -1px) 0 0 calc(var(--orvain-global-spacing-2-5) * -1px); transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
 .gCv .gDot[aria-current='true'] { margin: calc(var(--orvain-global-spacing-3) * -1px) 0 0 calc(var(--orvain-global-spacing-3) * -1px); }
 .gLab { position: absolute; z-index: var(--orvain-z-index-raised); display: flex; align-items: center; height: 22px; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--ck-chip); color: var(--ck-white); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio130); font-weight: var(--orvain-typography-font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .gHintrow { flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); }
@@ -219,9 +218,8 @@
 
 /* ─── choose colour ─── */
 .dHex { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.toneWaveA { animation: ckPop var(--orvain-motion-duration-slow) var(--ck-ease) both; }
-.toneWaveB { animation: ckPopB var(--orvain-motion-duration-slow) var(--ck-ease) both; }
-@keyframes ckPopB { from { transform: scale(0.6); opacity: 0; } }
+.toneWaveA { composes: settle from '../../../../internal/Motion.module.css';}
+.toneWaveB { composes: settle from '../../../../internal/Motion.module.css';}
 .toneN { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin-top: calc(var(--orvain-global-spacing-1) * -1px); }
 .toneN span { text-align: center; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; }
 .toneN .on { color: var(--ck-ink); }
@@ -230,12 +228,12 @@
 
 /* ─── change colour ─── */
 .lst { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
-.lrow { position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; min-height: calc(var(--orvain-global-spacing-12) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); transition: background-color var(--orvain-motion-duration-fast); }
+.lrow { composes: tint from '../../../../internal/Motion.module.css'; position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; min-height: calc(var(--orvain-global-spacing-12) * 1px); padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
 .lrow:hover, .lrowOpen { background: var(--ck-inner); }
 .lmeta { margin-left: auto; flex-shrink: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--ck-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nm { display: flex; flex: 1 1 auto; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
-.pal { display: grid; grid-template-columns: repeat(6, 24px); justify-content: space-between; gap: calc(var(--orvain-global-spacing-2) * 1px); }
-.inl { display: flex; flex: 1 1 auto; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; animation: ckIn var(--orvain-motion-duration-base) var(--ck-ease); }
+.pal { display: grid; grid-template-columns: repeat(6, calc(var(--orvain-global-spacing-6) * 1px)); justify-content: space-between; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.inl { composes: settle from '../../../../internal/Motion.module.css'; display: flex; flex: 1 1 auto; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0;}
 .inl .inlTrack { flex: 1 1 0; }
 .lrowEx { background: var(--ck-inner); }
 
@@ -255,5 +253,5 @@
   box-shadow:
     0 0 0 var(--ck-ring-gap) var(--ck-card),
     0 0 0 calc(var(--ck-ring-gap) + var(--ck-ring-w)) var(--orvain-color-brand-border-default),
-    var(--orvain-shadow-light);
+    var(--orvain-shadow-lift-soft);
 }

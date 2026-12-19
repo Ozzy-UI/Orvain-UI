@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { NfItem, NfOptions, NfVariant } from '@orvain/utils';
+import type { FeedBlockState } from '../../activityFeed/FeedParts/types';
 
 export interface NotificationInboxProps {
   variant: Exclude<NfVariant, 'needs'>;
@@ -9,29 +10,30 @@ export interface NotificationInboxProps {
   now?: Date | undefined;
   /** What the Simulate button sends, one after another (the live look). */
   incoming?: NfOptions['incoming'];
-  /** The heading. */
-  title?: string | undefined;
-  /** The line under it (the tabbed looks). */
-  subtitle?: string | undefined;
+  /** The row that starts open (the open-in-place look). */
+  defaultOpenId?: string | undefined;
   /** Shows the Simulate / Skip control under the block (stories and showcases). */
   controls?: boolean | undefined;
+  /** `loading` (Skeleton rows), `empty` or `error` (with Try again, emits `retry`) instead of the rows. Default `ready`. */
+  state?: FeedBlockState;
 }
 </script>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { iconAlarm, iconArrowUp, iconAt, iconInbox, iconMailOpen, iconUserAdd } from '@orvain/icons';
-import { NF_TABS, enDataNotifications, nfFeedKey, nfFlip, nfFly, nfGroups, nfPool, nfTabCount, type NfEventType } from '@orvain/utils';
+import { NF_TABS, enDataNotifications, nfFeedKey, nfFlip, nfFly, nfGroups, nfPool, nfTabCount, type NfEventType, motionMs } from '@orvain/utils';
 import AvatarGroup from '../../../AvatarGroup/AvatarGroup.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconBase from '../../../Icon/IconBase.vue';
 import SegmentedControl from '../../../SegmentedControl/SegmentedControl.vue';
 import { useMessages } from '../../../../internal/useMessages';
+import DayLabel from '../../activityFeed/FeedParts/DayLabel.vue';
+import ListState from '../../lists/ListParts/ListState.vue';
 import ListZero from '../../lists/ListParts/ListZero.vue';
 import NfHeader from './NfHeader.vue';
 import NfRow, { type NfActs } from './NfRow.vue';
 import NfToast from './NfToast.vue';
-import NfUnderTabs from './NfUnderTabs.vue';
 import { useSayText } from './nfSay';
 import { useNotifications } from './useNotifications';
 import styles from '@orvain/styles/components/blocks/notifications/NotificationParts/NotificationParts.module.css';
@@ -44,22 +46,23 @@ import { VisuallyHidden } from '../../../VisuallyHidden';
  * (`NotificationsStore` in @orvain/utils); this draws them. Internal to the
  * notifications blocks.
  */
-const props = withDefaults(defineProps<NotificationInboxProps>(), { now: undefined, incoming: undefined, title: undefined, subtitle: undefined, controls: false });
+const props = withDefaults(defineProps<NotificationInboxProps>(), { now: undefined, incoming: undefined, controls: false, defaultOpenId: undefined, state: 'ready' });
 const emit = defineEmits<{
+  retry: [];
   /** What the person did: `open`, `read`, `unread`, `archive`, `snooze`, `unsnooze`, `markAll`, `react`, `follow`, `join`, `reply`, `handle`. */
   event: [type: NfEventType, id: string | null, value?: string];
 }>();
 const t = useMessages(enDataNotifications);
 const CFG = {
-  tabbed: { bell: true, badge: false, sub: true, cap: true, rel: false },
-  live: { bell: true, badge: true, sub: true, cap: true, rel: false },
-  open: { bell: true, badge: false, sub: true, cap: true, rel: false },
-  sorted: { bell: false, badge: false, sub: false, cap: false, rel: true },
-  later: { bell: false, badge: false, sub: false, cap: false, rel: true },
+  tabbed: { bell: true, badge: false, sub: true, rel: false },
+  live: { bell: true, badge: true, sub: true, rel: false },
+  open: { bell: true, badge: false, sub: true, rel: false },
+  sorted: { bell: false, badge: false, sub: false, rel: true },
+  later: { bell: false, badge: false, sub: false, rel: true },
 } as const;
 const TAB_KEY = { all: 'tabAll', men: 'tabMentions', fol: 'tabFollowing', unread: 'tabUnread', inbox: 'tabInbox', later: 'tabLater' } as const;
 const cfg = CFG[props.variant];
-const { store, state } = useNotifications(props.items, { variant: props.variant, now: props.now, incoming: props.incoming, onEvent: (type, id, value) => emit('event', type, id, value) });
+const { store, state } = useNotifications(props.items, { variant: props.variant, now: props.now, incoming: props.incoming, openId: props.defaultOpenId, onEvent: (type, id, value) => emit('event', type, id, value) });
 const uid = useId();
 const panelId = `${uid}-panel`;
 const tabId = (v: string) => `${uid}-tab-${v}`;
@@ -94,7 +97,8 @@ const ZERO = {
 const zero = computed(() => ZERO[state.value.tab as keyof typeof ZERO] ?? ZERO.all);
 const pend = computed(() => state.value.pending);
 const faces = computed(() => [...new Set(pend.value.map((r) => r.face).filter((f): f is string => !!f))].slice(-3));
-const tabItems = computed(() => NF_TABS[props.variant].map((v) => ({ value: v, label: t(`data.notifications.${TAB_KEY[v as keyof typeof TAB_KEY]}`), count: nfTabCount(state.value, v), id: tabId(v), panelId })));
+const tabItems = computed(() => NF_TABS[props.variant].map((v) => ({ value: v, label: t(`data.notifications.${TAB_KEY[v as keyof typeof TAB_KEY]}`), ...(props.state !== 'loading' && (cfg.bell || nfTabCount(state.value, v) > 0) ? { count: nfTabCount(state.value, v) } : {}), id: tabId(v), panelId, dataset: { 'nf-tab': v } })));
+const tabsLabel = computed(() => (props.variant === 'later' ? t('data.notifications.inboxOrLater') : props.variant === 'sorted' ? t('data.notifications.sortLabel') : t('data.notifications.filterLabel')));
 const actsFor = (r: NfItemLike): NfActs => (props.variant === 'open' ? 'expand' : props.variant === 'later' && r.snooze ? 'unsnooze-archive' : 'snooze-archive');
 type NfItemLike = { snooze?: string | null | undefined };
 const dayLabel = (k: string) => t(`data.notifications.${k === 'today' ? 'today' : k === 'yesterday' ? 'yesterday' : k === 'new' ? 'groupNew' : k === 'earlier' ? 'groupEarlier' : k === 'later' ? 'snoozeLater' : k === 'tomorrow' ? 'snoozeTomorrow' : 'snoozeWeek'}`);
@@ -106,7 +110,7 @@ const focusAfter = (id: string) => {
   const all = [...host.querySelectorAll<HTMLElement>('[data-nf-row]')].filter((r) => r.tabIndex >= 0);
   const i = all.indexOf(row);
   const next = all[i + 1] ?? all[i - 1];
-  timer = window.setTimeout(() => (next?.isConnected ? next.focus({ preventScroll: true }) : root.value?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus()), 320);
+  timer = window.setTimeout(() => (next?.isConnected ? next.focus({ preventScroll: true }) : root.value?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus()), motionMs(undefined, 'slow'));
 };
 let timer = 0;
 onBeforeUnmount(() => clearTimeout(timer));
@@ -149,24 +153,24 @@ const onFeedClickCapture = (e: MouseEvent) => {
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- the N key reaches the card from anything inside it -->
   <section ref="root" :class="styles.root" data-nf-root="" @keydown="onCardKey">
     <div :class="styles.card">
-      <NfHeader :state="state" :store="store" :title="props.title ?? t('data.notifications.title')" :subtitle="props.subtitle ?? (cfg.sub ? t('data.notifications.subtitle') : undefined)" :bell="cfg.bell" :badge="cfg.badge" :sub="cfg.sub" />
-      <div v-if="cfg.cap" :class="styles.tabsCap">
-        <SegmentedControl tabs pill full-width size="xs" roll-count :aria-label="t('data.notifications.filterLabel')" :items="tabItems" :model-value="state.tab" @update:model-value="(v: string) => store.setTab(v)" />
+      <NfHeader :state="state" :store="store" :title="t('data.notifications.title')" :subtitle="cfg.sub ? t('data.notifications.subtitle') : undefined" :bell="cfg.bell" :badge="cfg.badge" :sub="cfg.sub" :loading="props.state === 'loading'" />
+      <div :class="styles.tabs">
+        <SegmentedControl tabs full-width size="xs" :aria-label="tabsLabel" :items="tabItems" :model-value="state.tab" @update:model-value="(v: string) => store.setTab(v)" />
       </div>
-      <NfUnderTabs v-else :state="state" :store="store" :label="props.variant === 'later' ? t('data.notifications.inboxOrLater') : t('data.notifications.sortLabel')" :panel-id="panelId" :tab-id="tabId" />
       <div :id="panelId" role="tabpanel" :aria-labelledby="tabId(state.tab)">
+        <ListState v-if="props.state !== 'ready'" :state="props.state" :name="t('data.notifications.title')" :error-title="t('data.notifications.errorTitle')" :error-text="t('data.notifications.errorHint')" :title="t(`data.notifications.${zero[1]}`)" :hint="t(`data.notifications.${zero[2]}`)" @retry="emit('retry')" />
         <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- keys bubble up from the focusable rows inside the feed -->
-        <div :key="state.tab" ref="feed" :class="[styles.feed, styles.swap]" role="region" :aria-label="t('data.notifications.feedLabel')" @keydown="onFeedKey" @click.capture="onFeedClickCapture">
+        <div v-else :key="state.tab" ref="feed" :class="[styles.feed, styles.swap]" role="region" :aria-label="t('data.notifications.feedLabel')" @keydown="onFeedKey" @click.capture="onFeedClickCapture">
           <div v-if="pend.length" :class="styles.newpW">
-            <FlatButton variant="primary" intent="neutral" size="xs" pill :right-icon="false" :class="styles.newp" data-newp="" :aria-label="t('data.notifications.showNew', { count: pend.length })" aria-keyshortcuts="N" @click="store.showNew()">
+            <FlatButton variant="white" size="xs" pill :right-icon="false" :class="styles.newp" data-newp="" :aria-label="t('data.notifications.showNew', { count: pend.length })" aria-keyshortcuts="N" @click="store.showNew()">
               <template #swapLeftIcon><IconBase :icon="iconArrowUp" :size="14" /></template>
-              <AvatarGroup :class="styles.newpFaces" :size="16" ring :overlap="6" :max="3" :avatars="faces.map((f) => ({ variant: 'memoji' as const, src: f }))" aria-hidden="true" />
+              <AvatarGroup :size="16" ring :max="3" :show-more="false" :avatars="faces.map((f) => ({ id: f, variant: 'memoji' as const, src: f }))" aria-hidden="true" />
               {{ t('data.notifications.newPill', { count: pend.length }) }}
             </FlatButton>
           </div>
-          <ListZero v-if="!rows.length" :icon="zero[0]" :title="t(`data.notifications.${zero[1]}`)" :hint="t(`data.notifications.${zero[2]}`)" />
+          <ListZero v-if="!rows.length" :title="t(`data.notifications.${zero[1]}`)" :hint="t(`data.notifications.${zero[2]}`)" />
           <div v-for="g in groups" :key="g.key" role="group" :aria-label="dayLabel(g.key)">
-            <div :class="styles.day"><span :class="styles.ovl">{{ dayLabel(g.key) }}</span></div>
+            <div :class="styles.day"><DayLabel :label="dayLabel(g.key)" /></div>
             <div :class="[styles.grp, g.key === 'new' && styles.grpNew]">
               <Fold v-for="r in g.rows" :key="r.id" :open="!state.leaving.includes(r.id)" fade :class="styles.clp" :data-w="r.id">
                 <NfRow :store="store" :item="r" :variant="props.variant" :now="state.now" :rel="cfg.rel" :acts="actsFor(r)" :selected="state.selected === r.id" :open="state.openId === r.id" :tab-index="state.leaving.includes(r.id) ? -1 : 0" :fresh="state.fresh.includes(r.id)" />

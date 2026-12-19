@@ -13,5 +13,5 @@ const emit = defineEmits<{ change: [value: string] }>();
 </script>
 
 <template>
-  <SegmentedControl :full-width="false" size="36" :aria-label="props.label" :items="props.options.map((o) => ({ value: o.value, label: o.text }))" :model-value="props.value" @value-change="(v: string) => emit('change', v)" />
+  <SegmentedControl :full-width="false" pill size="36" :aria-label="props.label" :items="props.options.map((o) => ({ value: o.value, label: o.text }))" :model-value="props.value" @value-change="(v: string) => emit('change', v)" />
 </template>

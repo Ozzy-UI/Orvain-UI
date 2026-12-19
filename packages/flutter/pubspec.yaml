@@ -1,0 +1,26 @@
+name: orvain
+description: >-
+  Orvain UI foundations for Flutter: colours (light and dark), spacing, corner
+  radius, the soft shadow, text styles and motion, plus a ready ThemeData.
+version: 0.1.0
+homepage: https://orvain.dev
+repository: https://github.com/Ozzy-UI/Orvain-UI/tree/main/packages/flutter
+issue_tracker: https://github.com/Ozzy-UI/Orvain-UI/issues
+topics:
+  - design-system
+  - theme
+  - design-tokens
+  - ui
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter

@@ -7,6 +7,26 @@
 // the head by 4.5% of the trip on an in-out cubic, fading in over the first
 // eighth and out over the last sixth.
 import { prefersReducedMotion } from './progress/core';
+import {
+  MOTION_FALLBACK,
+  motionEasing,
+  motionMs,
+  motionStagger,
+  motionTiming,
+  type MotionDuration,
+  type MotionEasing,
+  type MotionTimingOptions,
+} from './motion';
+
+/** Motion timing for `el` with an optional caller override (`ms`, a public `duration` argument). */
+const tm = (
+  el: Element | null | undefined,
+  step: MotionDuration,
+  curve: MotionEasing = 'standard',
+  ms?: number | undefined,
+  extra: MotionTimingOptions = {},
+): MotionTimingOptions =>
+  motionTiming(el, step, curve, ms == null ? extra : { ...extra, duration: ms });
 
 /** The approved Agent graph comet: radius and opacity, head first. */
 export const GRAPH_COMET: ReadonlyArray<readonly [r: number, opacity: number]> = [
@@ -17,10 +37,10 @@ export const GRAPH_COMET: ReadonlyArray<readonly [r: number, opacity: number]> =
   [1.2, 0.09],
 ];
 
-/** The agent blocks' landing curve (`--orvain-motion-easing-standard`). */
-export const AGENT_EASE = 'cubic-bezier(.22,1,.36,1)';
-/** A small overshoot: nodes arriving, a tile taking a call. */
-export const AGENT_SOFT = 'cubic-bezier(.3,1.22,.5,1)';
+/** The agent blocks' landing curve (`--orvain-motion-easing-standard`; the helpers here read the live token). */
+export const AGENT_EASE: string = MOTION_FALLBACK['easing-standard'];
+/** Nodes arriving, a tile taking a call: the same standard curve, no overshoot (kept so older imports compile). */
+export const AGENT_SOFT = AGENT_EASE;
 
 export function easeInOutCubic(p: number): number {
   return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
@@ -31,7 +51,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export interface GraphCometOptions {
   /** Travels from the link's end back to its start (an answer coming back). */
   back?: boolean | undefined;
-  /** Trip time in ms. Default 620. */
+  /** Trip time in ms. Default: the `slowest` motion token. */
   duration?: number | undefined;
   /** Set as `data-tone` on each circle, for its colour. */
   tone?: string | undefined;
@@ -46,7 +66,7 @@ export function graphComet(
   path: SVGPathElement,
   o: GraphCometOptions = {},
 ): { done: Promise<void>; cancel: () => void } {
-  const d = o.duration ?? 620;
+  const d = o.duration ?? (motionMs(layer, 'slowest') || 1);
   let raf = 0;
   let finish: () => void = () => {};
   const circles = GRAPH_COMET.map(([r], i) => {
@@ -93,7 +113,7 @@ export function graphComet(
 }
 
 /** A new link draws itself in from its start (stroke-dashoffset). */
-export function drawPathIn(path: SVGPathElement, duration = 560): void {
+export function drawPathIn(path: SVGPathElement, duration?: number): void {
   if (
     prefersReducedMotion() ||
     typeof path.getTotalLength !== 'function' ||
@@ -103,38 +123,34 @@ export function drawPathIn(path: SVGPathElement, duration = 560): void {
   const len = path.getTotalLength();
   if (!len) return;
   path.style.strokeDasharray = String(len);
-  const a = path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
-    duration,
-    easing: AGENT_EASE,
-  });
+  const a = path.animate(
+    [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+    tm(path, 'slowest', 'standard', duration),
+  );
   const clear = () => {
     path.style.strokeDasharray = '';
   };
   a.finished.then(clear, clear);
 }
 
-/** A node arriving: from scale .92, 4px blur and opacity 0 to rest, 560ms on the soft overshoot. */
+/** A node arriving: a fade in place on the standard curve. */
 export function enterNode(el: Element, delay = 0): void {
   if (prefersReducedMotion() || typeof (el as HTMLElement).animate !== 'function') return;
   (el as HTMLElement).animate(
     [
-      { opacity: 0, transform: 'scale(.92)', filter: 'blur(4px)' },
-      { opacity: 1, transform: 'none', filter: 'blur(0)' },
+      { opacity: 0, transform: 'none' },
+      { opacity: 1, transform: 'none' },
     ],
-    { duration: 560, delay, easing: AGENT_SOFT, fill: 'backwards' },
+    motionTiming(el as HTMLElement, 'slowest', 'standard', { delay, fill: 'backwards' }),
   );
 }
 
-/** An app tile taking a call: up to 1.09 at 35% and back, 420ms on the soft overshoot. */
+/** An app tile taking a call: no scale pop any more; the tile stays still (kept so callers compile). */
 export function bumpTile(el: Element): void {
   if (prefersReducedMotion() || typeof (el as HTMLElement).animate !== 'function') return;
   (el as HTMLElement).animate(
-    [
-      { transform: 'scale(1)' },
-      { transform: 'scale(1.09)', offset: 0.35 },
-      { transform: 'scale(1)' },
-    ],
-    { duration: 420, easing: AGENT_SOFT },
+    [{ transform: 'none' }, { transform: 'none', offset: 0.35 }, { transform: 'none' }],
+    motionTiming(el as HTMLElement, 'slower', 'standard'),
   );
 }
 
@@ -147,10 +163,10 @@ export function graphLinkWeight(callsIn20s: number): number {
 // place and its height follows; finished steps fold up into receipts above it;
 // sub-task rows grow in one by one; the result's timeline and figures fill in.
 
-/** For things that travel from one place to another (a tile flying into a stack). */
-export const AGENT_GLIDE = 'cubic-bezier(.65,0,.25,1)';
-/** The overshoot for things that arrive or confirm (a receipt, a tick, the result's tile). */
-export const AGENT_POP = 'cubic-bezier(.34,1.45,.64,1)';
+/** For things that travel from one place to another (a tile flying into a stack): the standard curve. */
+export const AGENT_GLIDE = AGENT_EASE;
+/** Things that arrive or confirm (a receipt, a tick, the result's tile): the standard curve, no overshoot. */
+export const AGENT_POP = AGENT_EASE;
 
 const can = (el: Element | null | undefined): el is HTMLElement =>
   !!el && typeof (el as HTMLElement).animate === 'function' && !prefersReducedMotion();
@@ -158,9 +174,11 @@ const can = (el: Element | null | undefined): el is HTMLElement =>
 export interface RiseOptions {
   /** Start this far below, in px. Default 12. */
   y?: number | undefined;
-  /** Default 520. */
+  /** Speed step. Default `slowest`. */
+  step?: MotionDuration | undefined;
+  /** Overrides the step with a plain ms value (kept for callers that passed one). */
   duration?: number | undefined;
-  /** Default 0. */
+  /** In ms. Default 0. */
   delay?: number | undefined;
 }
 
@@ -172,12 +190,12 @@ export function riseIn(el: Element | null | undefined, o: RiseOptions = {}): voi
       { opacity: 0, transform: `translateY(${o.y ?? 12}px)` },
       { opacity: 1, transform: 'none' },
     ],
-    { duration: o.duration ?? 520, delay: o.delay ?? 0, easing: AGENT_EASE, fill: 'backwards' },
+    tm(el, o.step ?? 'slowest', 'standard', o.duration, { delay: o.delay ?? 0, fill: 'backwards' }),
   );
 }
 
 /** A box whose content just changed eases from the height it had to the one it has. */
-export function morphHeight(el: Element | null | undefined, from: number, duration = 520): void {
+export function morphHeight(el: Element | null | undefined, from: number, duration?: number): void {
   if (!can(el)) return;
   const to = el.offsetHeight;
   if (Math.abs(to - from) < 1) return;
@@ -186,24 +204,24 @@ export function morphHeight(el: Element | null | undefined, from: number, durati
       { height: `${from}px`, overflow: 'hidden' },
       { height: `${to}px`, overflow: 'hidden' },
     ],
-    { duration, easing: AGENT_EASE },
+    tm(el, 'slowest', 'standard', duration),
   );
 }
 
 /** A box that was pushed down (or up) by `dy` px glides there instead of jumping. */
-export function glideFrom(el: Element | null | undefined, dy: number, duration = 520): void {
+export function glideFrom(el: Element | null | undefined, dy: number, duration?: number): void {
   if (!can(el) || Math.abs(dy) < 1) return;
-  el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
-    duration,
-    easing: AGENT_EASE,
-    composite: 'add',
-  });
+  el.animate(
+    [{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+    tm(el, 'slowest', 'standard', duration, { composite: 'add' }),
+  );
 }
 
-/** Counts every whole number in `el`'s text up from 0 (900ms, easing out, after 480ms).
+/** Counts every whole number in `el`'s text up from 0 (the `slowest` step, easing out, after one more step).
  *  A clock (a number next to a colon) and every number after the first in a text are left as they are. */
-export function countUp(el: Element | null | undefined, duration = 900, delay = 480): void {
+export function countUp(el: Element | null | undefined, duration?: number, delay?: number): void {
   if (!can(el)) return;
+  const span = duration ?? (motionMs(el, 'slowest') || 1);
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const nodes: Array<{ node: Text; pre: string; n: number; post: string }> = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -213,7 +231,7 @@ export function countUp(el: Element | null | undefined, duration = 900, delay = 
     if (m && +m[2]! > 0) nodes.push({ node: n as Text, pre: m[1]!, n: +m[2]!, post: m[3]! });
   }
   if (!nodes.length) return;
-  const start = performance.now() + delay;
+  const start = performance.now() + (delay ?? motionMs(el, 'slowest'));
   const paint = (p: number) =>
     nodes.forEach(
       (x) =>
@@ -221,7 +239,7 @@ export function countUp(el: Element | null | undefined, duration = 900, delay = 
     );
   paint(0);
   const frame = (now: number) => {
-    const p = Math.min(1, Math.max(0, (now - start) / duration));
+    const p = Math.min(1, Math.max(0, (now - start) / span));
     paint(p);
     if (p < 1 && el.isConnected) requestAnimationFrame(frame);
   };
@@ -268,55 +286,60 @@ export class AgentPlanMotion {
       if (can(pill))
         pill.animate(
           [
-            { opacity: 0, transform: 'translateY(16px) scale(.9)', filter: 'blur(3px)' },
-            { opacity: 1, transform: 'none', filter: 'blur(0)' },
+            { opacity: 0, transform: 'translateY(16px)' },
+            { opacity: 1, transform: 'none' },
           ],
-          { duration: 560, easing: AGENT_POP, fill: 'backwards' },
+          motionTiming(pill, 'slowest', 'standard', { fill: 'backwards' }),
         );
     }
     if (top !== prev.top) glideFrom(card, prev.top - top);
 
     if (s.status !== prev.status)
-      riseIn(root.querySelector('[data-plan-footer]'), { y: 4, duration: 360 });
+      riseIn(root.querySelector('[data-plan-footer]'), { y: 4, step: 'slow' });
 
     if (s.phase !== prev.phase) {
       const finished = s.status === 'done' || s.status === 'stopped';
-      morphHeight(card, prev.h, finished ? 620 : 520);
+      morphHeight(card, prev.h);
       if (finished) {
         const rise = q('[data-plan-rise]');
-        rise.forEach((el, k) => riseIn(el, { y: 12, delay: 60 + k * 55 }));
+        rise.forEach((el, k) => riseIn(el, { y: 12, delay: motionStagger(el) * (2 + k) }));
         const ok = card.querySelector('[data-plan-ok]');
         if (can(ok))
-          ok.animate([{ transform: 'scale(.6) rotate(-10deg)' }, { transform: 'none' }], {
-            duration: 620,
-            easing: AGENT_POP,
-            composite: 'add',
-          });
+          ok.animate(
+            [{ transform: 'none' }, { transform: 'none' }],
+            motionTiming(ok, 'slowest', 'standard', { composite: 'add' }),
+          );
         q('[data-plan-tl] > *').forEach((seg, k) => {
           const bar = seg.firstElementChild;
           if (can(bar))
-            bar.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], {
-              duration: 640,
-              delay: 320 + k * 110,
-              easing: AGENT_EASE,
-              fill: 'backwards',
-            });
+            bar.animate(
+              [{ transform: 'scaleX(0)' }, { transform: 'none' }],
+              motionTiming(bar, 'slowest', 'standard', {
+                delay: motionStagger(bar) * (8 + k * 3),
+                fill: 'backwards',
+              }),
+            );
           const label = seg.lastElementChild;
-          if (label !== bar) riseIn(label, { y: -4, duration: 420, delay: 420 + k * 110 });
+          if (label !== bar)
+            riseIn(label, { y: -4, step: 'slower', delay: motionStagger(label) * (10 + k) });
         });
         q('[data-plan-stat] > :last-child').forEach((el) => countUp(el));
       } else if (s.status === 'draft') {
-        q('[data-plan-rise]').forEach((el, k) => riseIn(el, { y: 8, delay: 120 + k * 55 }));
+        q('[data-plan-rise]').forEach((el, k) =>
+          riseIn(el, { y: 8, delay: motionStagger(el) * (3 + k) }),
+        );
       } else if (s.status === 'waiting') {
-        q('[data-plan-ask]').forEach((el, k) => riseIn(el, { y: 8, delay: 40 + k * 55 }));
+        q('[data-plan-ask]').forEach((el, k) =>
+          riseIn(el, { y: 8, delay: motionStagger(el) * (1 + k) }),
+        );
       } else if (prev.status === 'waiting' && s.phase.split('|')[1] === prev.phase.split('|')[1]) {
         // the OK came: the same step carries on, only its work comes back
         q('[data-plan-rows], [data-plan-bar]').forEach((el, k) =>
-          riseIn(el, { y: 6, delay: k * 55 }),
+          riseIn(el, { y: 6, delay: motionStagger(el) * k }),
         );
       } else {
         q('[data-plan-rise]').forEach((el, k) =>
-          riseIn(el, { y: prev.status === 'draft' ? 6 : 16, delay: 80 + k * 55 }),
+          riseIn(el, { y: prev.status === 'draft' ? 6 : 16, delay: motionStagger(el) * (2 + k) }),
         );
       }
       return;
@@ -326,8 +349,8 @@ export class AgentPlanMotion {
     const rows = card.querySelector('[data-plan-rows]');
     if (rows && s.rows > prev.rows) {
       if (prev.rows === 0) {
-        riseIn(rows, { y: 6, duration: 420 });
-        morphHeight(card, prev.h, 460);
+        riseIn(rows, { y: 6, step: 'slower' });
+        morphHeight(card, prev.h);
       } else {
         const row = rows.lastElementChild;
         if (can(row)) {
@@ -338,7 +361,7 @@ export class AgentPlanMotion {
               { height: `${rh}px`, marginTop: '6px', opacity: 0, offset: 0.45, overflow: 'hidden' },
               { height: `${rh}px`, marginTop: '6px', opacity: 1, overflow: 'hidden' },
             ],
-            { duration: 520, easing: AGENT_EASE },
+            motionTiming(row, 'slowest', 'standard'),
           );
         }
       }
@@ -349,10 +372,10 @@ export class AgentPlanMotion {
       if (can(mark))
         mark.animate(
           [
-            { transform: 'scale(.4)', opacity: 0 },
+            { transform: 'none', opacity: 0 },
             { transform: 'none', opacity: 1 },
           ],
-          { duration: 380, easing: AGENT_POP },
+          motionTiming(mark, 'slower', 'standard'),
         );
     }
   }
@@ -363,32 +386,32 @@ export class AgentPlanMotion {
 // focus, a finished tile gives a small press, the corner badge pops on, and a
 // label that changes swaps in place.
 
-/** Text changing in place: the new line rises 4px into view (380ms). */
-export function swapIn(el: Element | null | undefined, duration = 380): void {
+/** Text changing in place: the new line rises 4px into view (the swap recipe's speed). */
+export function swapIn(el: Element | null | undefined, duration?: number): void {
   if (!can(el)) return;
   el.animate(
     [
       { opacity: 0, transform: 'translateY(4px)' },
       { opacity: 1, transform: 'none' },
     ],
-    { duration, easing: AGENT_EASE },
+    tm(el, 'fast', 'swap', duration),
   );
 }
 
-/** Something arriving with a small overshoot: from `scale` and transparent (520ms SOFT). */
+/** Something arriving: a fade in place (`_scale` is ignored; kept so callers compile). */
 export function popIn(
   el: Element | null | undefined,
-  scale = 0.5,
-  duration = 520,
+  _scale = 0.5,
+  duration?: number,
   delay = 0,
 ): void {
   if (!can(el)) return;
   el.animate(
     [
-      { opacity: 0, transform: `scale(${scale})` },
+      { opacity: 0, transform: 'none' },
       { opacity: 1, transform: 'none' },
     ],
-    { duration, delay, easing: AGENT_SOFT, fill: 'backwards' },
+    tm(el, 'slowest', 'standard', duration, { delay, fill: 'backwards' }),
   );
 }
 
@@ -435,33 +458,40 @@ export class StepListMotion {
               { height: '0px', overflow: 'hidden' },
               { height: `${h}px`, overflow: 'hidden' },
             ],
-            { duration: 480, easing: AGENT_EASE },
+            motionTiming(row, 'slowest', 'standard'),
           );
         }
         if (can(node))
           node.animate(
             [
-              { opacity: 0, transform: 'scale(.72)', filter: 'blur(3px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'none' },
+              { opacity: 1, transform: 'none' },
             ],
-            { duration: 620, delay: 120, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(node, 'slowest', 'standard', {
+              delay: motionStagger(node) * 3,
+              fill: 'backwards',
+            }),
           );
         if (can(main))
           main.animate(
             [
-              { opacity: 0, transform: 'translateY(6px)', filter: 'blur(2px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'translateY(6px)' },
+              { opacity: 1, transform: 'none' },
             ],
-            { duration: 520, delay: 200, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(main, 'slowest', 'standard', {
+              delay: motionStagger(main) * 5,
+              fill: 'backwards',
+            }),
           );
         const end = row.children[2];
         if (can(end))
-          end.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 400,
-            delay: 300,
-            easing: AGENT_EASE,
-            fill: 'backwards',
-          });
+          end.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            motionTiming(end, 'slower', 'standard', {
+              delay: motionStagger(end) * 8,
+              fill: 'backwards',
+            }),
+          );
         continue;
       }
       if (!was) {
@@ -474,16 +504,19 @@ export class StepListMotion {
               { height: `${h}px`, opacity: 0, offset: 0.45, overflow: 'hidden' },
               { height: `${h}px`, opacity: 1, overflow: 'hidden' },
             ],
-            { duration: 620, easing: AGENT_EASE },
+            motionTiming(row, 'slowest', 'standard'),
           );
         }
         if (can(node))
           node.animate(
             [
-              { opacity: 0, transform: 'scale(.7)', filter: 'blur(3px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'none' },
+              { opacity: 1, transform: 'none' },
             ],
-            { duration: 620, delay: 200, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(node, 'slowest', 'standard', {
+              delay: motionStagger(node) * 5,
+              fill: 'backwards',
+            }),
           );
         continue;
       }
@@ -493,10 +526,10 @@ export class StepListMotion {
             status === 'waiting' ? '[data-si="dot"]' : '[data-si="corner"]',
           );
           if (can(badge))
-            badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
-              duration: 520,
-              easing: AGENT_SOFT,
-            });
+            badge.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              motionTiming(badge, 'slowest', 'standard'),
+            );
         }
         if (was.status === 'running' && status === 'done' && cp) {
           // saved: the tile gives a press, the past-tense label, the chip and the time come into focus
@@ -505,21 +538,20 @@ export class StepListMotion {
           const tile = wrap?.matches('[data-appearance="outline"]') ? wrap.firstElementChild : wrap;
           if (can(tile))
             tile.animate(
-              [
-                { transform: 'none' },
-                { transform: 'scale(.93)', offset: 0.3 },
-                { transform: 'none' },
-              ],
-              { duration: 620, delay: 180, easing: AGENT_SOFT },
+              [{ transform: 'none' }, { transform: 'none', offset: 0.3 }, { transform: 'none' }],
+              motionTiming(tile, 'slowest', 'standard', { delay: motionStagger(tile) * 4 }),
             );
           const label = main?.children[0];
           if (can(label))
             label.animate(
               [
-                { opacity: 0, filter: 'blur(3px)', transform: 'translateY(4px)' },
-                { opacity: 1, filter: 'blur(0)', transform: 'none' },
+                { opacity: 0, transform: 'translateY(4px)' },
+                { opacity: 1, transform: 'none' },
               ],
-              { duration: 460, delay: 80, easing: AGENT_EASE, fill: 'backwards' },
+              motionTiming(label, 'slowest', 'standard', {
+                delay: motionStagger(label) * 2,
+                fill: 'backwards',
+              }),
             );
           const end = row.children[2];
           const chip =
@@ -527,10 +559,13 @@ export class StepListMotion {
           if (can(chip))
             chip.animate(
               [
-                { opacity: 0, transform: 'translateX(8px)', filter: 'blur(2px)' },
-                { opacity: 1, transform: 'none', filter: 'blur(0)' },
+                { opacity: 0, transform: 'translateX(8px)' },
+                { opacity: 1, transform: 'none' },
               ],
-              { duration: 500, delay: 180, easing: AGENT_EASE, fill: 'backwards' },
+              motionTiming(chip, 'slowest', 'standard', {
+                delay: motionStagger(chip) * 4,
+                fill: 'backwards',
+              }),
             );
           const time = end?.lastElementChild;
           if (can(time))
@@ -539,7 +574,10 @@ export class StepListMotion {
                 { opacity: 0, transform: 'translateY(3px)' },
                 { opacity: 1, transform: 'none' },
               ],
-              { duration: 400, delay: 240, easing: AGENT_EASE, fill: 'backwards' },
+              motionTiming(time, 'slower', 'standard', {
+                delay: motionStagger(time) * 6,
+                fill: 'backwards',
+              }),
             );
           continue;
         }
@@ -547,12 +585,8 @@ export class StepListMotion {
           const tile = node?.firstElementChild?.firstElementChild;
           if (can(tile))
             tile.animate(
-              [
-                { transform: 'none' },
-                { transform: 'scale(.92)', offset: 0.3 },
-                { transform: 'none' },
-              ],
-              { duration: 600, easing: AGENT_SOFT },
+              [{ transform: 'none' }, { transform: 'none', offset: 0.3 }, { transform: 'none' }],
+              motionTiming(tile, 'slowest', 'standard'),
             );
         }
         if (meta !== was.meta) swapIn(main?.children[1]);
@@ -588,10 +622,10 @@ export class AgentMonitorMotion {
       if (can(pill))
         pill.animate(
           [
-            { opacity: 0, transform: 'scale(.94)' },
+            { opacity: 0, transform: 'none' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 420, easing: AGENT_SOFT },
+          motionTiming(pill, 'slower', 'standard'),
         );
     }
     if (s.now !== prev.now) {
@@ -609,20 +643,16 @@ export class AgentMonitorMotion {
 /**
  * The Agent checkpoints' motion around its StepRows (cp.js). When steps fold
  * into a branch card, the card takes the room the rows left, growing or
- * shrinking from their height to its own, and their tiles fly into its stack.
- * Marks: the rows' list `data-step-list`, each row `data-step` and its tile
- * under `[data-rail-node]`, each branch card `data-branch` with its stack's
- * tiles under `[data-branch-stack]` and its steps' keys in `data-branch-steps`
- * (comma separated), the footer line `data-footer-text`.
+ * shrinking from their height to its own, and the tiles in its stack settle
+ * in with a short fade. Calm: the standard easing, no overshoot, no flying copy
+ * of a tile, no scale. Marks: the rows' list `data-step-list`, each row
+ * `data-step`, each branch card `data-branch` with its stack under
+ * `[data-branch-stack]` and its steps' keys in `data-branch-steps` (comma
+ * separated), the footer line `data-footer-text`.
  */
 export class AgentCheckpointsMotion {
   private rows = new StepListMotion({ look: 'checkpoint' });
-  private last: {
-    rows: Map<string, { h: number; tile: DOMRect | null }>;
-    branches: Set<string>;
-    note: string;
-    at: DOMRect;
-  } | null = null;
+  private last: { rows: Map<string, number>; branches: Set<string>; note: string } | null = null;
 
   sync(root: HTMLElement | null | undefined, s: { note: string }): void {
     const list = root?.querySelector<HTMLElement>('[data-step-list]');
@@ -632,21 +662,11 @@ export class AgentCheckpointsMotion {
     const keys = new Set(rowEls.map((r) => r.dataset.step ?? ''));
     // rows that are about to be marked new because they came back from a branch still grow in
     this.rows.sync(list);
-    const at = list.getBoundingClientRect();
     const branchEls = Array.from(list.querySelectorAll<HTMLElement>('[data-branch]'));
     this.last = {
-      rows: new Map(
-        rowEls.map((r) => [
-          r.dataset.step ?? '',
-          {
-            h: r.offsetHeight,
-            tile: r.querySelector('[data-rail-node]')?.getBoundingClientRect() ?? null,
-          },
-        ]),
-      ),
+      rows: new Map(rowEls.map((r) => [r.dataset.step ?? '', r.offsetHeight])),
       branches: new Set(branchEls.map((b) => b.dataset.branch ?? '')),
       note: s.note,
-      at,
     };
     if (!prev || prefersReducedMotion()) return;
     if (s.note !== prev.note) {
@@ -657,7 +677,7 @@ export class AgentCheckpointsMotion {
             { opacity: 0, transform: 'translateY(4px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 340, easing: AGENT_EASE },
+          motionTiming(text, 'slow', 'standard'),
         );
     }
     for (const card of branchEls) {
@@ -666,76 +686,27 @@ export class AgentCheckpointsMotion {
       const gone = (card.dataset.branchSteps ?? '')
         .split(',')
         .filter((k) => prev.rows.has(k) && !keys.has(k));
-      const from = gone.reduce((sum, k) => sum + (prev.rows.get(k)?.h ?? 0), 0);
+      const from = gone.reduce((sum, k) => sum + (prev.rows.get(k) ?? 0), 0);
       if (can(card)) {
         const h = card.offsetHeight;
         card.animate(
-          from
-            ? [
-                { height: `${from}px`, overflow: 'hidden' },
-                { height: `${h}px`, overflow: 'hidden' },
-              ]
-            : [
-                { height: '0px', opacity: 0, overflow: 'hidden' },
-                { height: `${h}px`, opacity: 0.2, offset: 0.3, overflow: 'hidden' },
-                { height: `${h}px`, opacity: 1, overflow: 'hidden' },
-              ],
-          { duration: from ? 560 : 520, easing: AGENT_EASE },
+          [
+            { height: `${from}px`, opacity: from ? 1 : 0, overflow: 'hidden' },
+            { height: `${h}px`, opacity: 1, overflow: 'hidden' },
+          ],
+          motionTiming(card, 'slowest', 'standard'),
         );
       }
-      // each kept step's tile flies from its row into the card's stack
-      const stack = Array.from(card.querySelector('[data-branch-stack]')?.children ?? []);
-      gone.slice(0, stack.length).forEach((k, i) => {
-        const fromBox = prev.rows.get(k)?.tile;
-        const to = stack[i] as HTMLElement | undefined;
-        if (!fromBox || !can(to)) return;
-        const box = to.getBoundingClientRect();
-        const ghost = to.cloneNode(true) as HTMLElement;
-        const host = list.offsetParent instanceof HTMLElement ? list.offsetParent : list;
-        const hb = host.getBoundingClientRect();
-        // the rows were where they were before this render; the list may have moved since
-        const dxList = at.left - prev.at.left;
-        const dyList = at.top - prev.at.top;
-        const fx = fromBox.left + dxList - hb.left + (fromBox.width - box.width) / 2;
-        const fy = fromBox.top + dyList - hb.top + (fromBox.height - box.height) / 2;
-        Object.assign(ghost.style, {
-          position: 'absolute',
-          left: `${fx}px`,
-          top: `${fy}px`,
-          width: `${box.width}px`,
-          height: `${box.height}px`,
-          margin: '0',
-          zIndex: '3',
-          pointerEvents: 'none',
-        });
-        host.append(ghost);
-        to.style.opacity = '0';
-        const k0 = fromBox.width / box.width;
-        const dx = box.left - hb.left - fx;
-        const dy = box.top - hb.top - fy;
-        const done = () => {
-          ghost.remove();
-          to.style.opacity = '';
-          if (can(to))
-            to.animate([{ transform: 'scale(.9)' }, { transform: 'none' }], {
-              duration: 380,
-              easing: AGENT_SOFT,
-            });
-        };
-        ghost
-          .animate(
-            [
-              { transform: `scale(${k0})`, opacity: 0.55 },
-              {
-                transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 6}px) scale(${(1 + k0) / 2})`,
-                opacity: 1,
-                offset: 0.5,
-              },
-              { transform: `translate(${dx}px, ${dy}px)`, opacity: 1 },
-            ],
-            { duration: 680, delay: 60 + i * 70, easing: AGENT_GLIDE, fill: 'both' },
-          )
-          .finished.then(done, done);
+      // the kept steps' tiles settle into the card's stack
+      Array.from(card.querySelector('[data-branch-stack]')?.children ?? []).forEach((tile, i) => {
+        if (!can(tile)) return;
+        tile.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          motionTiming(tile, 'slower', 'standard', {
+            delay: motionStagger(tile) * (3 + i * 2),
+            fill: 'backwards',
+          }),
+        );
       });
     }
   }
@@ -819,12 +790,8 @@ export class AgentFindingsMotion {
         const tile = markOf(a)?.firstElementChild;
         if (can(tile))
           tile.animate(
-            [
-              { transform: 'none' },
-              { transform: 'scale(.9)', offset: 0.35 },
-              { transform: 'none' },
-            ],
-            { duration: 520, delay: i * 80, easing: AGENT_SOFT },
+            [{ transform: 'none' }, { transform: 'none', offset: 0.35 }, { transform: 'none' }],
+            motionTiming(tile, 'slowest', 'standard', { delay: motionStagger(tile) * i * 2 }),
           );
       });
     }
@@ -842,49 +809,54 @@ export class AgentFindingsMotion {
               { height: '0px', overflow: 'hidden' },
               { height: `${h}px`, overflow: 'hidden' },
             ],
-            { duration: 450, easing: AGENT_EASE },
+            motionTiming(row, 'slowest', 'standard'),
           );
-          row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: AGENT_EASE });
+          row.animate([{ opacity: 0 }, { opacity: 1 }], motionTiming(row, 'slow', 'standard'));
         }
         if (prev.found.has(key)) continue; // shown again by a filter, not new
         const tile = tileOf(node);
         if (can(tile))
           tile.animate(
             [
-              { opacity: 0, transform: 'scale(.72)', filter: 'blur(3px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'none' },
+              { opacity: 1, transform: 'none' },
             ],
-            { duration: 620, delay: 180, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(tile, 'slowest', 'standard', {
+              delay: motionStagger(tile) * 4,
+              fill: 'backwards',
+            }),
           );
         const badge = row.querySelector('[data-si="corner"]');
         if (can(badge))
           badge.animate(
             [
-              { opacity: 0, transform: 'scale(.4)' },
+              { opacity: 0, transform: 'none' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 380, delay: 560, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(badge, 'slower', 'standard', {
+              delay: motionStagger(badge) * 14,
+              fill: 'backwards',
+            }),
           );
         const title = main?.children[0];
         if (can(title))
           title.animate(
             [
-              { opacity: 0, transform: 'translateY(4px)', filter: 'blur(2px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'translateY(4px)' },
+              { opacity: 1, transform: 'none' },
             ],
-            { duration: 460, delay: 160, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(title, 'slowest', 'standard', {
+              delay: motionStagger(title) * 4,
+              fill: 'backwards',
+            }),
           );
         // the agent that found it reacts in its place
         const src = agents.get(agentOf.get(key) ?? '');
         const srcTile = markOf(src)?.firstElementChild;
         if (can(srcTile))
           srcTile.animate(
-            [
-              { transform: 'none' },
-              { transform: 'scale(.94)', offset: 0.35 },
-              { transform: 'none' },
-            ],
-            { duration: 520, delay: 60, easing: AGENT_SOFT },
+            [{ transform: 'none' }, { transform: 'none', offset: 0.35 }, { transform: 'none' }],
+            motionTiming(srcTile, 'slowest', 'standard', { delay: motionStagger(srcTile) * 2 }),
           );
         const btn = src?.querySelector('button');
         if (can(btn) && src?.dataset.selected == null)
@@ -895,7 +867,7 @@ export class AgentFindingsMotion {
               { backgroundColor: 'var(--orvain-color-surface-subtle)', offset: 0.6 },
               { backgroundColor: 'rgba(0,0,0,0)' },
             ],
-            { duration: 1300, easing: 'ease-in-out' },
+            motionTiming(btn, 'slowest', 'swap'),
           );
         continue;
       }
@@ -906,10 +878,13 @@ export class AgentFindingsMotion {
         if (can(badge))
           badge.animate(
             [
-              { opacity: 0, transform: 'scale(.5)' },
+              { opacity: 0, transform: 'none' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 420, delay: 120, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(badge, 'slower', 'standard', {
+              delay: motionStagger(badge) * 3,
+              fill: 'backwards',
+            }),
           );
         const meta = main?.children[1];
         if (can(meta))
@@ -918,7 +893,10 @@ export class AgentFindingsMotion {
               { opacity: 0, transform: 'translateX(6px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 360, delay: 140, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(meta, 'slow', 'standard', {
+              delay: motionStagger(meta) * 4,
+              fill: 'backwards',
+            }),
           );
       }
     }
@@ -935,7 +913,7 @@ export class AgentFindingsMotion {
             { opacity: 0, transform: 'translateY(3px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 360, easing: AGENT_EASE },
+          motionTiming(line, 'slow', 'standard'),
         );
       // the count badge follows the finding by 560ms: pops on, or bumps when it changes
       const count = a.querySelector('[data-agent-count]');
@@ -943,18 +921,18 @@ export class AgentFindingsMotion {
       const has = count?.textContent ?? '';
       if (can(count) && has !== had) {
         if (!had)
-          count.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
-            duration: 320,
-            delay: 560,
-            easing: 'cubic-bezier(.3,1.4,.5,1)',
-            fill: 'backwards',
-          });
+          count.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            motionTiming(count, 'slow', 'standard', {
+              delay: motionStagger(count) * 14,
+              fill: 'backwards',
+            }),
+          );
         else
-          count.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
-            duration: 380,
-            delay: 560,
-            easing: AGENT_SOFT,
-          });
+          count.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            motionTiming(count, 'slower', 'standard', { delay: motionStagger(count) * 14 }),
+          );
       }
     }
     if (s.note !== prev.note) {
@@ -965,18 +943,18 @@ export class AgentFindingsMotion {
             { opacity: 0, transform: 'translateY(4px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 340, easing: AGENT_EASE },
+          motionTiming(ft, 'slow', 'standard'),
         );
     }
   }
 }
 
 /** A sub-agent or step that turns up later: it grows open, then its tile comes
- *  into focus (fleet.js `grow`, 560ms, and the node's blur-to-focus spring). */
+ *  into focus (fleet.js `grow`, the `slowest` step, and the node's blur-to-focus spring). */
 export function growIn(
   row: Element | null | undefined,
   tile?: Element | null,
-  duration = 560,
+  duration?: number,
 ): void {
   if (can(row)) {
     const h = row.offsetHeight;
@@ -986,16 +964,19 @@ export function growIn(
         { height: `${h}px`, opacity: 0.2, offset: 0.35, overflow: 'hidden' },
         { height: `${h}px`, opacity: 1, overflow: 'hidden' },
       ],
-      { duration, easing: AGENT_EASE },
+      tm(row, 'slowest', 'standard', duration),
     );
   }
   if (can(tile))
     tile.animate(
       [
-        { opacity: 0, transform: 'scale(.7)', filter: 'blur(3px)' },
-        { opacity: 1, transform: 'none', filter: 'blur(0)' },
+        { opacity: 0, transform: 'none' },
+        { opacity: 1, transform: 'none' },
       ],
-      { duration: 620, delay: 180, easing: AGENT_SOFT, fill: 'backwards' },
+      motionTiming(tile, 'slowest', 'standard', {
+        delay: motionStagger(tile) * 4,
+        fill: 'backwards',
+      }),
     );
 }
 
@@ -1065,10 +1046,10 @@ export class AgentFleetMotion {
       if (can(pill))
         pill.animate(
           [
-            { opacity: 0, transform: 'scale(.94)' },
+            { opacity: 0, transform: 'none' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 420, easing: AGENT_SOFT },
+          motionTiming(pill, 'slower', 'standard'),
         );
     }
     if (now.now !== prev.now) {
@@ -1087,7 +1068,7 @@ export class AgentFleetMotion {
               { opacity: 0, transform: 'translateY(3px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 380, easing: AGENT_EASE },
+            motionTiming(el, 'slower', 'standard'),
           );
       }
     }
@@ -1095,7 +1076,7 @@ export class AgentFleetMotion {
       // another lead: its rows settle in where they belong, top to bottom
       const head = card?.querySelector('[data-tree-head]');
       if (can(head))
-        head.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: AGENT_EASE });
+        head.animate([{ opacity: 0 }, { opacity: 1 }], motionTiming(head, 'slow', 'standard'));
       subs.forEach((row, i) => {
         if (can(row))
           row.animate(
@@ -1103,7 +1084,10 @@ export class AgentFleetMotion {
               { opacity: 0, transform: 'translateY(8px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 480, delay: 60 + i * 55, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(row, 'slowest', 'standard', {
+              delay: motionStagger(row) * (2 + i * 1),
+              fill: 'backwards',
+            }),
           );
       });
       if (card && prev.height) morphHeight(card, prev.height, 480);
@@ -1121,33 +1105,23 @@ export class AgentFleetMotion {
       if (cur.status !== was.status) {
         const word = row.querySelector('[data-row-status]');
         if (can(word))
-          word.animate(
-            [
-              { opacity: 0, filter: 'blur(2px)' },
-              { opacity: 1, filter: 'blur(0)' },
-            ],
-            { duration: 380, easing: AGENT_EASE },
-          );
+          word.animate([{ opacity: 0 }, { opacity: 1 }], motionTiming(word, 'slower', 'standard'));
         if (BADGE_ON.has(cur.status)) {
           const badge = mark?.querySelector(
             cur.status === 'waiting' ? '[data-si="dot"]' : '[data-si="corner"]',
           );
           if (can(badge))
-            badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
-              duration: 520,
-              easing: AGENT_SOFT,
-            });
+            badge.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              motionTiming(badge, 'slowest', 'standard'),
+            );
         }
         if (cur.status === 'done') {
           const tile = tileOf(mark);
           if (can(tile))
             tile.animate(
-              [
-                { transform: 'none' },
-                { transform: 'scale(.92)', offset: 0.3 },
-                { transform: 'none' },
-              ],
-              { duration: 600, easing: AGENT_SOFT },
+              [{ transform: 'none' }, { transform: 'none', offset: 0.3 }, { transform: 'none' }],
+              motionTiming(tile, 'slowest', 'standard'),
             );
         }
       }
@@ -1159,44 +1133,26 @@ export class AgentFleetMotion {
               { opacity: 0, transform: 'translateY(4px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 420, easing: AGENT_EASE },
+            motionTiming(line, 'slower', 'standard'),
           );
       }
     }
   }
 }
 
-interface CursorBody {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  fx: number;
-  fy: number;
-  fvx: number;
-  fvy: number;
-  rot: number;
-  clicks: string;
-}
-
 /**
- * The Agent cursors' motion (ac.js). Each pointer rides a light spring to
- * where its agent works and leans a little into the way it moves; its flag
- * trails on a stiffer spring of its own. Pointers come in from the page's
- * edges. A click presses the pointer in and opens one ring from its tip. A
- * new margin tile comes into focus, a row's line swaps in place, and at review
- * the rows' tiles glide up into the faces. The change window opens from just
- * above. Marks: each cursor `data-cursor` (its key) with its target in
- * `data-x` / `data-y` and a click counter in `data-clicks`, its pointer
+ * The Agent cursors' motion (ac.js). Each pointer glides straight to where its
+ * agent works on the standard curve (no spring, no lean, no click ring), and a
+ * new pointer comes in from the page's edge. A new margin tile fades in, a
+ * row's line swaps in place, and at review the rows' tiles glide up into the
+ * faces. The change window opens from just above. Marks: each cursor
+ * `data-cursor` (its key) with its target in `data-x` / `data-y`, its pointer
  * `data-cursor-pointer` and flag `data-cursor-flag`; each margin tile
  * `data-cursor-mark`; each header row `data-who` (with AgentRow's parts) and
  * each face `data-face` (keys); the window `data-cursor-pop` (the change).
  */
 export class AgentCursorsMotion {
-  private bodies = new Map<string, CursorBody>();
-  private raf = 0;
-  private last = 0;
-  private root: HTMLElement | null = null;
+  private placed = new Set<string>();
   private seen: {
     marks: Set<string>;
     who: Map<string, string>;
@@ -1207,7 +1163,6 @@ export class AgentCursorsMotion {
 
   sync(root: HTMLElement | null | undefined, s: { status: string }): void {
     if (!root) return;
-    this.root = root;
     const reduce = prefersReducedMotion();
     const cursors = Array.from(root.querySelectorAll<HTMLElement>('[data-cursor]'));
     const layer = cursors[0]?.offsetParent as HTMLElement | null | undefined;
@@ -1219,48 +1174,36 @@ export class AgentCursorsMotion {
       keys.add(key);
       const tx = Number(el.dataset.x ?? 0);
       const ty = Number(el.dataset.y ?? 0);
-      let b = this.bodies.get(key);
-      if (!b) {
-        // they come in from the page's edges: below, the left, the right
-        const [x, y] =
-          reduce || !this.seen
-            ? [tx, ty]
-            : ([
-                [W * 0.5, H + 30],
-                [-30, H * 0.2],
-                [W + 30, H * 0.45],
-              ][i % 3] as [number, number]);
-        b = {
-          x,
-          y,
-          vx: 0,
-          vy: 0,
-          fx: x,
-          fy: y,
-          fvx: 0,
-          fvy: 0,
-          rot: 0,
-          clicks: el.dataset.clicks ?? '',
-        };
-        this.bodies.set(key, b);
-      }
+      const target = `translate(${tx}px, ${ty}px)`;
       if (reduce) {
-        el.style.transform = `translate(${tx}px, ${ty}px)`;
+        el.style.transition = 'none';
+        el.style.transform = target;
+        this.placed.add(key);
         return;
       }
-      el.style.transition = `opacity 0.4s ${AGENT_EASE}`;
-      this.paint(el, b);
-      const clicks = el.dataset.clicks ?? '';
-      if (clicks !== b.clicks) {
-        b.clicks = clicks;
-        this.press(el);
+      if (!this.placed.has(key)) {
+        this.placed.add(key);
+        if (this.seen) {
+          // a new pointer comes in from the page's edges: below, the left, the right
+          const [x, y] = [
+            [W * 0.5, H + 30],
+            [-30, H * 0.2],
+            [W + 30, H * 0.45],
+          ][i % 3] as [number, number];
+          el.style.transition = 'none';
+          el.style.transform = `translate(${x}px, ${y}px)`;
+          void el.offsetWidth;
+        } else {
+          el.style.transition = 'none';
+          el.style.transform = target;
+          void el.offsetWidth;
+        }
       }
+      const ease = motionEasing(el, 'standard');
+      el.style.transition = `transform ${motionMs(el, 'slowest')}ms ${ease}, opacity ${motionMs(el, 'slower')}ms ${ease}`;
+      el.style.transform = target;
     });
-    for (const k of Array.from(this.bodies.keys())) if (!keys.has(k)) this.bodies.delete(k);
-    if (!reduce && cursors.length && !this.raf) {
-      this.last = performance.now();
-      this.raf = requestAnimationFrame(this.frame);
-    }
+    for (const k of Array.from(this.placed)) if (!keys.has(k)) this.placed.delete(k);
 
     // margin tiles, rows, faces and the window
     const marks = new Set(
@@ -1295,13 +1238,7 @@ export class AgentCursorsMotion {
     if (!prev || reduce) return;
     root.querySelectorAll<HTMLElement>('[data-cursor-mark]').forEach((m) => {
       if (!prev.marks.has(m.dataset.cursorMark ?? '') && can(m))
-        m.animate(
-          [
-            { opacity: 0, transform: 'scale(.6)', filter: 'blur(2px)' },
-            { opacity: 1, transform: 'none', filter: 'blur(0)' },
-          ],
-          { duration: 520, easing: AGENT_SOFT },
-        );
+        m.animate([{ opacity: 0 }, { opacity: 1 }], motionTiming(m, 'slowest', 'standard'));
     });
     whoEls.forEach((row) => {
       const key = row.dataset.who ?? '';
@@ -1312,17 +1249,11 @@ export class AgentCursorsMotion {
               { opacity: 0, transform: 'translateY(6px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 480, easing: AGENT_EASE },
+            motionTiming(row, 'slowest', 'standard'),
           );
         const tile = row.querySelector('[data-row-mark]');
         if (can(tile))
-          tile.animate(
-            [
-              { opacity: 0, transform: 'scale(.7)', filter: 'blur(3px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
-            ],
-            { duration: 560, easing: AGENT_SOFT },
-          );
+          tile.animate([{ opacity: 0 }, { opacity: 1 }], motionTiming(tile, 'slowest', 'standard'));
         return;
       }
       if (prev.who.get(key) !== who.get(key)) {
@@ -1330,10 +1261,10 @@ export class AgentCursorsMotion {
         if (can(word))
           word.animate(
             [
-              { opacity: 0, transform: 'translateY(5px)', filter: 'blur(2px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'translateY(5px)' },
+              { opacity: 1, transform: 'none' },
             ],
-            { duration: 380, easing: AGENT_EASE },
+            motionTiming(word, 'slower', 'standard'),
           );
       }
     });
@@ -1350,105 +1281,22 @@ export class AgentCursorsMotion {
             },
             { transform: 'none' },
           ],
-          {
-            duration: 640,
-            delay: i * 60,
-            easing: AGENT_GLIDE,
+          motionTiming(face, 'slowest', 'standard', {
+            delay: motionStagger(face) * i * 2,
             fill: 'backwards',
-          },
+          }),
         );
       });
     }
     if (now.pop && now.pop !== prev.pop && can(popEl))
       popEl.animate(
         [
-          { opacity: 0, transform: 'translateY(-4px) scale(.97)' },
+          { opacity: 0, transform: 'translateY(-4px)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: 300, easing: AGENT_EASE },
+        motionTiming(popEl, 'slow', 'standard'),
       );
   }
-
-  private paint(el: HTMLElement, b: CursorBody): void {
-    el.style.transform = `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px)`;
-    const ptr = el.querySelector<HTMLElement>('[data-cursor-pointer]');
-    if (ptr) {
-      ptr.style.transformOrigin = '4px 3px';
-      ptr.style.rotate = `${b.rot.toFixed(2)}deg`;
-    }
-    const flag = el.querySelector<HTMLElement>('[data-cursor-flag]');
-    if (flag) flag.style.translate = `${(b.fx - b.x).toFixed(1)}px ${(b.fy - b.y).toFixed(1)}px`;
-  }
-
-  /** A click: the pointer presses in and one ring opens from its tip. */
-  private press(el: HTMLElement): void {
-    const ptr = el.querySelector('[data-cursor-pointer]');
-    if (can(ptr))
-      ptr.animate([{ scale: '1' }, { scale: '.8', offset: 0.35 }, { scale: '1' }], {
-        duration: 380,
-        easing: AGENT_SOFT,
-      });
-    if (!can(el)) return;
-    const ring = document.createElement('span');
-    ring.setAttribute('aria-hidden', 'true');
-    Object.assign(ring.style, {
-      position: 'absolute',
-      left: '-10px',
-      top: '-10px',
-      width: '20px',
-      height: '20px',
-      borderRadius: '999px',
-      boxShadow: '0 0 0 1.5px var(--orvain-agent-ink-surface)',
-      opacity: '0',
-      pointerEvents: 'none',
-    });
-    el.append(ring);
-    ring
-      .animate(
-        [
-          { opacity: 0.55, transform: 'scale(.3)' },
-          { opacity: 0, transform: 'scale(1.7)' },
-        ],
-        { duration: 560, easing: AGENT_EASE },
-      )
-      .finished.then(
-        () => ring.remove(),
-        () => ring.remove(),
-      );
-  }
-
-  private frame = (now: number): void => {
-    const root = this.root;
-    const cursors = root?.isConnected
-      ? Array.from(root.querySelectorAll<HTMLElement>('[data-cursor]'))
-      : [];
-    if (!cursors.length || prefersReducedMotion()) {
-      this.raf = 0;
-      return;
-    }
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
-    for (const el of cursors) {
-      const b = this.bodies.get(el.dataset.cursor ?? '');
-      if (!b) continue;
-      const tx = Number(el.dataset.x ?? 0);
-      const ty = Number(el.dataset.y ?? 0);
-      b.vx += ((tx - b.x) * 150 - b.vx * 23) * dt;
-      b.vy += ((ty - b.y) * 150 - b.vy * 23) * dt;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      // the pointer leans a little into the way it moves
-      const lean = Math.max(-14, Math.min(14, b.vx * 0.03));
-      b.rot += (lean - b.rot) * Math.min(1, dt * 10);
-      // the flag trails on its own, stiffer spring
-      b.fvx += ((b.x - b.fx) * 210 - b.fvx * 25) * dt;
-      b.fvy += ((b.y - b.fy) * 210 - b.fvy * 25) * dt;
-      b.fx += b.fvx * dt;
-      b.fy += b.fvy * dt;
-      this.paint(el, b);
-    }
-    this.raf = requestAnimationFrame(this.frame);
-  };
 }
 
 /**
@@ -1506,10 +1354,10 @@ export class AgentLanesMotion {
         if (can(mark))
           mark.animate(
             [
-              { opacity: 0, transform: 'scale(.6)' },
+              { opacity: 0, transform: 'none' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 380, easing: AGENT_SOFT },
+            motionTiming(mark, 'slower', 'standard'),
           );
       }
     }
@@ -1532,14 +1380,14 @@ export class AgentLanesMotion {
             { backgroundColor: 'var(--orvain-color-surface-subtle)', offset: 0.6 },
             { backgroundColor: 'rgba(0,0,0,0)' },
           ],
-          { duration: 1300, delay: 500, easing: 'ease-in-out' },
+          motionTiming(gutter, 'slowest', 'swap', { delay: motionStagger(gutter) * 12 }),
         );
     }
     for (const l of lanes) {
       const key = l.dataset.lane ?? '';
       const word = l.querySelector('[data-row-status]');
       if (prev.words.has(key) && prev.words.get(key) !== (word?.textContent ?? '') && can(word))
-        word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: AGENT_EASE });
+        word.animate([{ opacity: 0 }, { opacity: 1 }], motionTiming(word, 'slow', 'standard'));
     }
     if (s.now !== prev.now) {
       const had = new Set(prev.now.split(','));
@@ -1549,10 +1397,13 @@ export class AgentLanesMotion {
         if (!had.has(apps[i] ?? '') && can(tile))
           tile.animate(
             [
-              { opacity: 0, transform: 'scale(.6)' },
+              { opacity: 0, transform: 'none' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 420, delay: n++ * 40, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(tile, 'slower', 'standard', {
+              delay: n++ * motionStagger(tile),
+              fill: 'backwards',
+            }),
           );
       });
     }
@@ -1564,7 +1415,7 @@ export class AgentLanesMotion {
             { opacity: 0, transform: 'translateY(4px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 340, easing: AGENT_EASE },
+          motionTiming(ft, 'slow', 'standard'),
         );
     }
   }
@@ -1608,21 +1459,21 @@ export class AgentTrailMotion {
         if (BADGED.has(status) && status !== 'waiting') {
           const badge = node?.querySelector('[data-si="corner"]');
           if (can(badge))
-            badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
-              duration: 520,
-              easing: AGENT_SOFT,
-            });
+            badge.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              motionTiming(badge, 'slowest', 'standard'),
+            );
         }
         if (was.status === 'running' && status === 'done' && can(tile))
           tile.animate(
             [{ transform: 'none' }, { transform: 'scale(.9)', offset: 0.3 }, { transform: 'none' }],
-            { duration: 600, easing: AGENT_SOFT },
+            motionTiming(tile, 'slowest', 'standard'),
           );
         if (was.status === 'pending' && can(tile))
-          tile.animate([{ transform: 'scale(.86)' }, { transform: 'none' }], {
-            duration: 560,
-            easing: AGENT_SOFT,
-          });
+          tile.animate(
+            [{ transform: 'none' }, { transform: 'none' }],
+            motionTiming(tile, 'slowest', 'standard'),
+          );
       }
       if (title !== was.title) swapIn(main?.children[0]);
       if (meta !== was.meta && meta) swapIn(main?.children[1]);
@@ -1644,7 +1495,10 @@ export class AgentTrailMotion {
               { opacity: 0, transform: 'translateY(-3px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 460, delay: 120, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(sub, 'slowest', 'standard', {
+              delay: motionStagger(sub) * 3,
+              fill: 'backwards',
+            }),
           );
         continue;
       }
@@ -1652,17 +1506,17 @@ export class AgentTrailMotion {
       if (was.status !== status && (status === 'done' || status === 'failed')) {
         const dot = sub.firstElementChild;
         if (can(dot))
-          dot.animate([{ transform: 'scale(.6)' }, { transform: 'none' }], {
-            duration: 480,
-            easing: AGENT_SOFT,
-          });
+          dot.animate(
+            [{ transform: 'none' }, { transform: 'none' }],
+            motionTiming(dot, 'slowest', 'standard'),
+          );
         if (end && can(receipt))
           receipt.animate(
             [
               { opacity: 0, transform: 'translateX(-4px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 420, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(receipt, 'slower', 'standard', { fill: 'backwards' }),
           );
       }
     }
@@ -1700,10 +1554,13 @@ export class AgentRecapMotion {
         if (can(pin))
           pin.animate(
             [
-              { opacity: 0, transform: 'translateY(4px) scale(.7)' },
+              { opacity: 0, transform: 'translateY(4px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 560, delay: 680 + i * 90, easing: AGENT_SOFT, fill: 'backwards' },
+            motionTiming(pin, 'slowest', 'standard', {
+              delay: motionStagger(pin) * (17 + i * 2),
+              fill: 'backwards',
+            }),
           );
       });
       root.querySelectorAll('[data-step]').forEach((row, i) => {
@@ -1713,11 +1570,16 @@ export class AgentRecapMotion {
               { opacity: 0, transform: 'translateY(6px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 480, delay: 200 + i * 45, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(row, 'slowest', 'standard', {
+              delay: motionStagger(row) * (5 + i * 1),
+              fill: 'backwards',
+            }),
           );
       });
       // the brief writes itself in, two letters every 22ms, into the node the framework owns
-      const text = brief?.firstChild;
+      // (Vue puts an empty anchor text node before and after a slot's text: the one that holds the words is the one to type into)
+      const nodes = brief ? Array.from(brief.childNodes).filter((x) => x.nodeType === 3) : [];
+      const text = nodes.find((x) => x.nodeValue) ?? brief?.firstChild;
       if (text && text.nodeType === 3 && briefText) {
         let n = 0;
         text.nodeValue = '';
@@ -1757,10 +1619,10 @@ export class AgentRecapMotion {
       if (k === 'pill')
         el.animate(
           [
-            { opacity: 0, transform: 'scale(.94)' },
+            { opacity: 0, transform: 'none' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 420, easing: AGENT_SOFT },
+          motionTiming(el, 'slower', 'standard'),
         );
       else swapIn(el);
     }
@@ -1795,19 +1657,15 @@ export class AgentRecapMotion {
         if (status === 'done' || status === 'failed' || status === 'skipped') {
           const badge = node?.querySelector('[data-si="corner"]');
           if (can(badge))
-            badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
-              duration: 520,
-              easing: AGENT_SOFT,
-            });
+            badge.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              motionTiming(badge, 'slowest', 'standard'),
+            );
           const tile = node?.firstElementChild?.firstElementChild;
           if (can(tile))
             tile.animate(
-              [
-                { transform: 'none' },
-                { transform: 'scale(.92)', offset: 0.3 },
-                { transform: 'none' },
-              ],
-              { duration: 600, easing: AGENT_SOFT },
+              [{ transform: 'none' }, { transform: 'none', offset: 0.3 }, { transform: 'none' }],
+              motionTiming(tile, 'slowest', 'standard'),
             );
         }
         // a row that keeps running updates its line as it goes; any other change swaps in
@@ -1832,8 +1690,8 @@ export class TraceWaterfallMotion {
   private foot: string | null = null;
   private arrived = new Set<string>();
 
-  /** `footer`: how the footer's line comes in, 4px over 340ms (tw.js) or 3px over 420ms (cw.js). */
-  constructor(private o: { footer?: { y: number; duration: number } } = {}) {}
+  /** `footer`: how far the footer's line rises as it comes in (4px, tw.js, or 3px, cw.js). `duration` overrides the `slow` step. */
+  constructor(private o: { footer?: { y: number; duration?: number } } = {}) {}
 
   sync(root: Element | null | undefined): void {
     if (!root) return;
@@ -1851,7 +1709,7 @@ export class TraceWaterfallMotion {
           { height: `${h}px`, opacity: 1, overflow: 'hidden', offset: 0.67 },
           { height: `${h}px`, opacity: 1, overflow: 'hidden' },
         ],
-        { duration: 450, easing: AGENT_EASE },
+        motionTiming(row, 'slowest', 'standard'),
       );
     }
     const tag = root.querySelector<HTMLElement>('[data-slowest]');
@@ -1862,19 +1720,19 @@ export class TraceWaterfallMotion {
           { opacity: 0, transform: 'translateX(-4px)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: 380, easing: AGENT_EASE },
+        motionTiming(tag, 'slower', 'standard'),
       );
     this.slowest = slow;
     const foot = root.querySelector('[data-footer-text]');
     const text = foot?.textContent ?? '';
-    const f = this.o.footer ?? { y: 4, duration: 340 };
+    const f = this.o.footer ?? { y: 4 };
     if (this.foot !== null && text && text !== this.foot && !reduced && can(foot))
       foot.animate(
         [
           { opacity: 0, transform: `translateY(${f.y}px)` },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: f.duration, easing: AGENT_EASE },
+        tm(foot, 'slow', 'standard', f.duration),
       );
     this.foot = text;
     const now = new Set<string>();
@@ -1887,7 +1745,7 @@ export class TraceWaterfallMotion {
             { opacity: 0, transform: 'translateY(3px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 420, easing: AGENT_EASE },
+          motionTiming(el, 'slower', 'standard'),
         );
     });
     this.arrived = now;
@@ -1931,7 +1789,10 @@ export class AgentInboxMotion {
               { opacity: 0, transform: 'translateY(6px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 480, delay: 100 + i * 40, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(row, 'slowest', 'standard', {
+              delay: motionStagger(row) * (2 + i * 1),
+              fill: 'backwards',
+            }),
           );
         return;
       }
@@ -1944,13 +1805,20 @@ export class AgentInboxMotion {
               { opacity: 0, transform: 'translateY(-4px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 520, delay: 120, easing: AGENT_EASE, fill: 'backwards' },
+            motionTiming(row, 'slowest', 'standard', {
+              delay: motionStagger(row) * 3,
+              fill: 'backwards',
+            }),
           );
         const pill = root.querySelector(`[data-agent-pill="${row.dataset.agent ?? ''}"]`);
         if (can(pill))
           pill.animate(
-            [{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.35 }, { transform: 'scale(1)' }],
-            { duration: 520, easing: AGENT_SOFT },
+            [
+              { transform: 'none' },
+              { transform: 'scale(1.15)', offset: 0.35 },
+              { transform: 'scale(1)' },
+            ],
+            motionTiming(pill, 'slowest', 'standard'),
           );
         return;
       }
@@ -1959,10 +1827,10 @@ export class AgentInboxMotion {
         if (can(mark))
           mark.animate(
             [
-              { opacity: 0, transform: 'scale(.4)' },
+              { opacity: 0, transform: 'none' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 520, easing: AGENT_SOFT },
+            motionTiming(mark, 'slowest', 'standard'),
           );
       }
       if (title !== prev.get(`t:${key}`)) swapIn(main?.children[0]);
@@ -1981,7 +1849,7 @@ export class AgentInboxMotion {
             { opacity: 0, transform: moved ? 'translateY(6px)' : 'none' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: moved ? 420 : 300, easing: AGENT_EASE },
+          motionTiming(pane, moved ? 'slower' : 'base'),
         );
     }
     const texts = Array.from(
@@ -1994,4 +1862,85 @@ export class AgentInboxMotion {
         swapIn(el);
     });
   }
+}
+
+/** Where an anchor sits in a document: the end of its last line (the pointer) and the top of its first (the margin tile), in the page's own units. */
+export interface CursorSpot {
+  x: number;
+  y: number;
+  top: number;
+  /** Near the right edge: the flag opens to the left of the pointer. */
+  flip: boolean;
+  /** A non-text anchor (a table, a chart): the pointer sits on its last edge, and its flag drops below it instead of beside it. */
+  below: boolean;
+  /** A narrow page with no room for the name beside the pointer: the flag closes to the face and stays on the pointer's row. */
+  compact: boolean;
+}
+
+/**
+ * Reads where the `data-cursor-anchor` elements of `page` are, for AgentCursors to put
+ * pointers and margin tiles on them. The pointer sits where the anchor's text ends (the end of
+ * its last line, in the reading direction), so its flag opens on the empty side of the line and
+ * covers no text; a table or chart takes the pointer on its last edge and the flag below it.
+ * This measures document text for an overlay that scrolls with it; it places no pop-up
+ * (the change window is placed with `useFloating`).
+ */
+export function measureCursorSpots(page: HTMLElement, ids: string[]): Record<string, CursorSpot> {
+  const base = page.getBoundingClientRect();
+  // a scaled ancestor (a zoomed preview) shrinks the boxes but not the layout the layer is placed in
+  const w = page.offsetWidth || base.width;
+  const k = base.width && page.offsetWidth ? base.width / page.offsetWidth : 1;
+  const out: Record<string, CursorSpot> = {};
+  // right to left text ends at its left edge: the pointer sits there and the flag opens the other way near that edge
+  const rtl = typeof getComputedStyle === 'function' && getComputedStyle(page).direction === 'rtl';
+  for (const id of ids) {
+    const el = page.querySelector<HTMLElement>(`[data-cursor-anchor="${CSS.escape(id)}"]`);
+    if (!el) continue;
+    const box = el.getBoundingClientRect();
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    const rects =
+      typeof range.getClientRects === 'function'
+        ? Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0)
+        : [];
+    const tall = !!el.querySelector(
+      'table, [role="table"], [role="grid"], [role="img"], svg, canvas',
+    );
+    const lastBottom = rects.length ? Math.max(...rects.map((r) => r.bottom)) : box.bottom;
+    // the last line: the smallest rects (text, a cell) that end on the lowest edge; a wrapping box that ends there too is not a line
+    const leaf = rects.length ? Math.min(...rects.map((r) => r.height)) : 0;
+    const line = rects.filter((r) => r.bottom >= lastBottom - 3 && r.height <= leaf * 1.5 + 2);
+    const first = rects.length ? Math.min(...rects.map((r) => r.top)) : box.top;
+    const edge = line.length
+      ? rtl
+        ? Math.min(...line.map((r) => r.left))
+        : Math.max(...line.map((r) => r.right))
+      : rtl
+        ? box.left
+        : box.right;
+    const lineTop = line.length ? Math.min(...line.map((r) => r.top)) : box.top;
+    const x = (edge - base.left) / k;
+    // a narrow page: the flag (face and name) needs about 112px on the free side of the line; with less (or under a
+    // table, at the page's foot) it closes to the face and stays on the pointer's row, so it covers no text below and
+    // never hangs off the page; it opens the other way only when even the face has no room
+    const narrow = w < 480;
+    const crowded = narrow && (rtl ? x < 112 : x > w - 112);
+    const compact = crowded || (narrow && tall);
+    const tight = rtl ? x < 48 : x > w - 48;
+    out[id] = {
+      x,
+      y: ((tall ? lastBottom - 4 : (lineTop + lastBottom) / 2) - base.top) / k,
+      top: (first - base.top) / k,
+      flip: compact
+        ? tight
+        : narrow
+          ? false
+          : rtl
+            ? x < Math.min(260, w / 2)
+            : x > w - Math.min(260, w / 2), // a wide page flips past its middle
+      below: tall && !narrow,
+      compact,
+    };
+  }
+  return out;
 }

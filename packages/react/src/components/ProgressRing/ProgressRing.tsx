@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode, SVGAttributes } from 'react';
+import type { CSSProperties, ReactElement, ReactNode, SVGAttributes } from 'react';
 import { progressRingFraction } from '@orvain/utils';
 import styles from '@orvain/styles/components/ProgressRing/ProgressRing.module.css';
 import { Text } from '../Text';
@@ -47,17 +47,23 @@ export function ProgressRing({ value, max = 100, size = 16, radius, strokeWidth 
   const f = progressRingFraction(value, max);
   const cx = size / 2;
   const tw = trackWidth ?? strokeWidth;
+  /** The inner hole as a fraction of the box: the value text is sized to fit it. */
+  const hole = Math.max(0, (2 * r - Math.max(strokeWidth, tw)) / size);
   const a11y = label
     ? { role: 'progressbar', 'aria-label': label, 'aria-valuenow': Math.max(0, Math.min(max, value)), 'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuetext': valueText }
     : { 'aria-hidden': true as const };
   const tone = intent === 'ink' ? { 'data-intent': 'ink' } : {};
   const withValue = (svg: ReactElement): ReactElement =>
     showValue ? (
-      <span className={styles.withValue}>
+      <span className={styles.withValue} style={{ '--progress-ring-hole': hole } as CSSProperties}>
         {svg}
-        <Text as="span" size={12} weight="medium" numeric tone="primary" leading="none" aria-hidden="true">
-          {Math.round(f * 100)}%
-        </Text>
+        <span className={styles.valueBox} aria-hidden="true">
+          <span className={styles.valueFit}>
+            <Text as="span" size="inherit" weight="medium" numeric tone="primary" leading="none">
+              {Math.round(f * 100)}%
+            </Text>
+          </span>
+        </span>
       </span>
     ) : (
       svg

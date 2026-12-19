@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, h, type FunctionalComponent } from 'vue';
 import styles from '@orvain/styles/components/ProgressRing/ProgressRing.module.css';
 import { progressRingFraction } from '@orvain/utils';
 import Text from '../Text/Text.vue';
 
 defineOptions({ inheritAttrs: false });
+
+/** Wraps its content in `tag` with `attrs` when `active`, else renders the content bare (one template, no duplicated markup). */
+const Wrap: FunctionalComponent<{ tag: unknown; attrs?: Record<string, unknown>; active: boolean }> = (p, { slots }) =>
+  p.active ? h(p.tag as string, p.attrs, slots.default?.()) : slots.default?.();
+Wrap.props = ['tag', 'attrs', 'active'];
 
 /** Arc colour: `brand` (default, ProgressBar's fill) or `ink` (the primary content colour). */
 export type ProgressRingIntent = 'brand' | 'ink';
@@ -55,6 +60,8 @@ const tw = computed(() => props.trackWidth ?? props.strokeWidth);
 const len = computed(() => (props.half ? Math.PI : 2 * Math.PI) * r.value);
 const d = computed(() => `M ${cx.value - r.value} ${cx.value} A ${r.value} ${r.value} 0 0 1 ${cx.value + r.value} ${cx.value}`);
 const viewBox = computed(() => (props.half ? `0 0 ${props.size} ${cx.value + Math.max(props.strokeWidth, tw.value) / 2}` : `0 0 ${props.size} ${props.size}`));
+/** The inner hole as a fraction of the box: the value text is sized to fit it. */
+const hole = computed(() => Math.max(0, (2 * r.value - Math.max(props.strokeWidth, tw.value)) / props.size));
 const percent = computed(() => Math.round(f.value * 100));
 const a11y = computed(() =>
   props.label
@@ -64,8 +71,8 @@ const a11y = computed(() =>
 </script>
 
 <template>
-  <span v-if="props.showValue" :class="styles.withValue">
-    <svg :viewBox="viewBox" :data-half="props.half ? '' : undefined" :data-intent="props.intent === 'ink' ? 'ink' : undefined" v-bind="{ ...$attrs, ...a11y }">
+  <Wrap tag="span" :attrs="{ class: styles.withValue, style: { '--progress-ring-hole': hole } }" :active="props.showValue">
+    <svg :viewBox="viewBox" :data-half="props.half ? '' : undefined" :data-intent="props.intent === 'ink' ? 'ink' : undefined" v-bind="{ ...a11y, ...$attrs }">
       <template v-if="props.half">
         <path :class="styles.track" :d="d" fill="none" :stroke-width="tw" stroke-linecap="round" />
         <path
@@ -96,37 +103,10 @@ const a11y = computed(() =>
       </template>
       <slot />
     </svg>
-    <Text as="span" :size="12" weight="medium" numeric tone="primary" leading="none" aria-hidden="true">{{ percent }}%</Text>
-  </span>
-  <svg v-else :viewBox="viewBox" :data-half="props.half ? '' : undefined" :data-intent="props.intent === 'ink' ? 'ink' : undefined" v-bind="{ ...$attrs, ...a11y }">
-    <template v-if="props.half">
-      <path :class="styles.track" :d="d" fill="none" :stroke-width="tw" stroke-linecap="round" />
-      <path
-        :class="styles.value"
-        :data-complete="f >= 1 ? '' : undefined"
-        :d="d"
-        fill="none"
-        :stroke-width="props.strokeWidth"
-        stroke-linecap="round"
-        :stroke-dasharray="len"
-        :stroke-dashoffset="len * (1 - f)"
-      />
-    </template>
-    <template v-else>
-      <circle :class="styles.track" :cx="cx" :cy="cx" :r="r" fill="none" :stroke-width="tw" />
-      <circle
-        :class="styles.value"
-        :data-complete="f >= 1 ? '' : undefined"
-        :cx="cx"
-        :cy="cx"
-        :r="r"
-        fill="none"
-        :stroke-width="props.strokeWidth"
-        stroke-linecap="round"
-        :stroke-dasharray="len"
-        :stroke-dashoffset="len * (1 - f)"
-      />
-    </template>
-    <slot />
-  </svg>
+    <span v-if="props.showValue" :class="styles.valueBox" aria-hidden="true">
+      <span :class="styles.valueFit">
+        <Text as="span" size="inherit" weight="medium" numeric tone="primary" leading="none">{{ percent }}%</Text>
+      </span>
+    </span>
+  </Wrap>
 </template>

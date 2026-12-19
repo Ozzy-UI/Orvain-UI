@@ -5,6 +5,8 @@
  * the links and call these with the elements they own.
  */
 
+import { motionEasing, motionMs } from '../motion';
+
 export interface NavBox {
   x: number;
   y: number;
@@ -75,7 +77,9 @@ export function placeIndicatorElastic(g: HTMLElement, r: NavBox, reducedMotion: 
   }
   const x = Math.min(p.x, r.x);
   const w = Math.max(p.x + p.w, r.x + r.w) - x;
-  g.style.transition = 'transform 200ms cubic-bezier(.55,0,.75,.2), width 200ms cubic-bezier(.55,0,.75,.2)';
+  const tail = motionMs(g, 'fast');
+  const exit = motionEasing(g, 'exit');
+  g.style.transition = `transform ${tail}ms ${exit}, width ${tail}ms ${exit}`;
   g.style.width = `${w}px`;
   g.style.height = `${r.h}px`;
   g.style.transform = `translate(${x}px, ${r.y}px)`;
@@ -83,10 +87,12 @@ export function placeIndicatorElastic(g: HTMLElement, r: NavBox, reducedMotion: 
   timers.set(
     g,
     window.setTimeout(() => {
-      g.style.transition = 'transform 340ms cubic-bezier(.22,1,.36,1), width 340ms cubic-bezier(.22,1,.36,1)';
+      const settle = motionMs(g, 'slow');
+      const std = motionEasing(g, 'standard');
+      g.style.transition = `transform ${settle}ms ${std}, width ${settle}ms ${std}`;
       g.style.width = `${r.w}px`;
       g.style.transform = `translate(${r.x}px, ${r.y}px)`;
-    }, 190),
+    }, tail),
   );
 }
 

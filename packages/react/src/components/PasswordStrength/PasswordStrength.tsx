@@ -67,8 +67,6 @@ export interface PasswordStrengthProps
   columns?: 1 | 2 | undefined;
   /** Code only: `md` sets the rules at 14px with a wider icon gap, for forms that read at 14px. Default `sm`. */
   textSize?: 'sm' | 'md' | undefined;
-  /** @deprecated Use `textSize` (the same values). */
-  size?: 'sm' | 'md' | undefined;
 }
 
 type CriterionState = 'idle' | 'success' | 'warning' | 'error';
@@ -177,7 +175,6 @@ export const PasswordStrength = forwardRef<HTMLDivElement, PasswordStrengthProps
       score,
       columns = 1,
       textSize,
-      size,
       'aria-label': ariaLabelProp,
       className,
       ...rest
@@ -209,7 +206,7 @@ export const PasswordStrength = forwardRef<HTMLDivElement, PasswordStrengthProps
         role="group"
         aria-label={ariaLabel}
         aria-live="polite"
-        className={clsx(styles.root, TYPE_CLASS[type], (textSize ?? size) === 'md' && styles.sizeMd, className)}
+        className={clsx(styles.root, TYPE_CLASS[type], textSize === 'md' && styles.sizeMd, className)}
         data-type={type}
         data-strength={strength}
         {...rest}

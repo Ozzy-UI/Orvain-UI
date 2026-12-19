@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
 import { focusDialogInitial, trapFocus, type OverlayOpenChangeDetails } from '@orvain/utils';
-import CloseButton from '../../../../internal/CloseButton.vue';
+import DialogHeader from '../../../../internal/DialogHeader.vue';
 import DialogFooter from '../../../../internal/DialogFooter.vue';
 import ModalStatusIcon from '../ModalStatusIcon/ModalStatusIcon.vue';
 import Scrim from '../../../Scrim/Scrim.vue';
@@ -13,7 +13,7 @@ import { playExit } from '../../../../internal/exitAnimation';
 import { useOverlayOpen } from '../../../../internal/useOverlayOpen';
 
 
-/** Figma "Status Modals" Type axis — drives the 40×40 icon tile in the header. */
+/** Figma "Status Modals" Type axis — drives the 44×44 icon tile in the header. */
 export type ModalTone = 'error' | 'warning' | 'success' | 'info';
 
 
@@ -29,11 +29,6 @@ export type ModalFooterLayout = 'fit' | 'stretch';
 /** Card width: sm 400 · md 480 · lg 640 · xl 880 (two-column record). Omitted: Figma's 440. */
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
-/** 'default' (Figma Status Modals: white card, 20px padding, ruled 72px footer that sizes its
- *  buttons) or 'status' (the blocks' status dialog: lifted card, 24px padding, 17/700 title,
- *  44px status tile, auto-height footer that leaves its buttons as they are). */
-export type ModalLook = 'default' | 'status';
-
 /** Where a dialog puts focus when it opens: an element (a template ref), or a CSS selector inside the dialog. */
 export type InitialFocus = HTMLElement | string | null;
 
@@ -46,7 +41,7 @@ export interface ModalProps {
   title: string;
   /** Optional description below the title. Linked to the dialog via aria-describedby. */
   description?: string;
-  /** Status tone — renders Figma's 40×40 icon tile before the title. No tile when omitted. */
+  /** Status tone — renders the 44×44 icon tile before the title. No tile when omitted. */
   tone?: ModalTone;
   /** Card width: 'sm' 400px, 'md' 480px, 'lg' 640px, 'xl' 880px (two-column record),
    *  always capped at the viewport minus 32px. Omitted: Figma's 440px. Set the width
@@ -79,9 +74,7 @@ export interface ModalProps {
    *  instead of over the window: the Scrim and the card fill and size by that box. Focus is
    *  kept inside, Escape and a press on the scrim still ask to close. */
   contained?: boolean;
-  /** Card look: 'default' (Figma Status Modals) or 'status' (the blocks' status dialog). */
-  look?: ModalLook;
-  /** With `contained`: under 520px of its container the card becomes a floating bottom sheet
+  /** With `contained`: under 560px of its container the card becomes a floating bottom sheet
    *  (8px from the edges, full width). */
   sheet?: boolean;
 }
@@ -95,7 +88,6 @@ const props = withDefaults(defineProps<ModalProps>(), {
   showCloseButton: true,
   dismissOnBackdrop: true,
   contained: false,
-  look: 'default',
   sheet: false,
 });
 
@@ -230,14 +222,23 @@ onMounted(() => {
 let cancelExit: (() => void) | null = null;
 function onLeave(el: Element, done: () => void) {
   const dialog = el as HTMLElement;
-  cancelExit = playExit(dialog, 'data-closing', done, dialog.querySelector('[data-part="surface"]'));
+  // The surface carries [data-closing] itself too: the modal recipe keys on it
+  // (a contained dialog nests its card in a wrapper).
+  const surface = dialog.querySelector<HTMLElement>('[data-part="surface"]');
+  surface?.setAttribute('data-closing', '');
+  cancelExit = playExit(dialog, 'data-closing', done, surface);
+}
+function clearSurfaceClosing() {
+  dialogRef.value?.querySelector('[data-part="surface"]')?.removeAttribute('data-closing');
 }
 function onLeaveCancelled() {
   cancelExit?.();
   cancelExit = null;
+  clearSurfaceClosing();
 }
 function onAfterLeave() {
   closeNative();
+  clearSurfaceClosing();
 }
 
 // A press that starts and ends on the backdrop closes (Escape is the keyboard way).
@@ -260,9 +261,7 @@ function handleCancel(event: Event) {
       :class="clsx(
         styles.root,
         contained && styles.contained,
-        look === 'status' && styles.status,
         contained && sheet && styles.sheet,
-        align === 'center' && styles.centered,
         headerSize === 'md' && styles.headerMedium,
         headerSize === 'sm' && styles.headerSmall,
         size && styles[`size-${size}` as keyof typeof styles],
@@ -273,55 +272,46 @@ function handleCancel(event: Event) {
       @cancel="handleCancel"
       @keydown="handleKeydown"
     >
-      <Scrim v-if="contained" :class="styles.scrim" />
+      <Scrim v-if="contained" />
       <!-- Contained: .place centres the card in the container; otherwise it takes no box. -->
       <div :class="contained ? styles.place : styles.placeInline">
       <div :class="styles.surface" data-part="surface">
         <div v-if="$slots.lead" :class="styles.lead" data-part="lead"><slot name="lead" /></div>
-        <header :class="styles.header" data-part="header">
-          <!-- Modal Header [1.0]: Modal Icons — 40px circle (Medium) or bare 24px glyph (Small). -->
-          <ModalStatusIcon
-            v-if="headerSize && (tone || $slots.icon)"
-            :type="tone ?? 'default'"
-            :container="headerSize === 'md'"
-          >
-            <template v-if="$slots.icon" #icon><slot name="icon" /></template>
-          </ModalStatusIcon>
-          <!-- Status Modals tone tile (40px r12, or the status look's 44px r13). -->
-          <ModalStatusIcon v-else-if="tone" :type="tone" container shape="tile" :look="look" data-part="icon">
-            <template v-if="$slots.icon" #icon><slot name="icon" /></template>
-          </ModalStatusIcon>
-          <!-- Neutral Left Icon (Modal Icons Type=Default, Container=Yes). -->
-          <ModalStatusIcon v-else-if="$slots.icon" type="default" container>
-            <template #icon><slot name="icon" /></template>
-          </ModalStatusIcon>
-          <div :class="styles.text">
-            <p v-if="hasHeaderContext()" :class="styles.context"><slot name="headerContext">{{ headerContext }}</slot></p>
-            <h2 :id="titleId" :class="styles.title" data-part="title"><slot name="title">{{ title }}</slot></h2>
-            <p v-if="description || $slots.description" :id="descId" :class="styles.desc" data-part="description">
-              <slot name="description">{{ description }}</slot>
-            </p>
-          </div>
-          <div v-if="$slots.headerActions" :class="styles.headerActions">
-            <slot name="headerActions" />
-            <CloseButton
-              v-if="showCloseButton"
-              :class="styles.closeBtn"
-              :size="headerSize ? '2xs' : 'xs'"
-              :glyph="16"
-              data-dialog-close=""
-              @click="requestClose('close')"
-            />
-          </div>
-          <CloseButton
-            v-else-if="showCloseButton"
-            :class="styles.closeBtn"
-            :size="headerSize ? '2xs' : 'xs'"
-            :glyph="16"
-            data-dialog-close=""
-            @click="requestClose('close')"
-          />
-        </header>
+        <DialogHeader
+          :title-id="titleId"
+          :desc-id="descId"
+          :align="align"
+          :ruled="headerSize"
+          :closable="showCloseButton"
+          :has-lead="Boolean((headerSize && (tone || $slots.icon)) || tone || $slots.icon)"
+          :has-context="hasHeaderContext()"
+          :has-description="Boolean(description || $slots.description)"
+          :has-actions="Boolean($slots.headerActions)"
+          @close="requestClose('close')"
+        >
+          <template #lead>
+            <!-- Modal Header [1.0]: Modal Icons — 40px circle (Medium) or bare 24px glyph (Small). -->
+            <ModalStatusIcon
+              v-if="headerSize && (tone || $slots.icon)"
+              :type="tone ?? 'default'"
+              :container="headerSize === 'md'"
+            >
+              <template v-if="$slots.icon" #icon><slot name="icon" /></template>
+            </ModalStatusIcon>
+            <!-- Status Modals tone tile (44px, radius lg, notice tints). -->
+            <ModalStatusIcon v-else-if="tone" :type="tone" container data-part="icon">
+              <template v-if="$slots.icon" #icon><slot name="icon" /></template>
+            </ModalStatusIcon>
+            <!-- Neutral Left Icon (Modal Icons Type=Default, Container=Yes). -->
+            <ModalStatusIcon v-else-if="$slots.icon" type="default" container>
+              <template #icon><slot name="icon" /></template>
+            </ModalStatusIcon>
+          </template>
+          <template #context><slot name="headerContext">{{ headerContext }}</slot></template>
+          <template #title><slot name="title">{{ title }}</slot></template>
+          <template #description><slot name="description">{{ description }}</slot></template>
+          <template #actions><slot name="headerActions" /></template>
+        </DialogHeader>
         <div v-if="$slots.default" :class="styles.body" data-part="body"><slot /></div>
         <DialogFooter
           v-if="$slots.footer || $slots.footerStart || hasFooterNote()"
@@ -329,9 +319,7 @@ function handleCancel(event: Event) {
           :has-note="hasFooterNote()"
           :has-actions="Boolean($slots.footer)"
           :layout="footerLayout"
-          rule
           stack
-          :look="look"
           :sheet="contained && sheet"
         >
           <template #note><slot name="footerNote">{{ footerNote }}</slot></template>

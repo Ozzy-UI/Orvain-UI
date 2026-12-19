@@ -7,7 +7,7 @@ import Gl from './Gl.vue';
 import { useStore } from './useStore';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import ProgressBar from '../../../ProgressBar/ProgressBar.vue';
-import ProgressRing from '../../../ProgressRing/ProgressRing.vue';
+import TimerBar from '../ToastParts/TimerBar.vue';
 import SpinnerInline from '../../../Spinner/SpinnerInline.vue';
 import KeyValueList from '../../../KeyValueList/KeyValueList.vue';
 import KeyValueItem from '../../../KeyValueList/KeyValueItem.vue';
@@ -17,7 +17,7 @@ import Badge from '../../../Badge/Badge.vue';
 
 /**
  * Internal. The alert of the nine alert blocks, drawn with the shared Alert (`card` look for refined and ring,
- * `wash` for wash). What stays here is the blocks' own content: the countdown line, the timer bar, ring and wipe,
+ * `wash` for wash). What stays here is the blocks' own content: the countdown line, the timer bar and wipe,
  * the job progress, the facts and the timeline.
  */
 const props = defineProps<{
@@ -79,8 +79,6 @@ const onBlur = (e: FocusEvent) => {
   const to = e.relatedTarget as Node | null;
   props.machine.setFocus(!!to && (e.currentTarget as Element).contains(to) && to !== e.currentTarget);
 };
-/* Ring: the × carries the countdown (left for the Progress family) */
-const ring = computed(() => dir.value === 'g' && timed.value);
 const placement = computed(() =>
   props.kind === 'actions' ? (dir.value === 'r' ? 'footer' : dir.value === 'g' ? 'inline' : 'below') : 'below',
 );
@@ -101,7 +99,6 @@ const hasActions = computed(() => props.kind !== 'actions' || busy.value || !pha
     :show-details-label="L.showDetails"
     :hide-details-label="L.hideDetails"
     :dismiss-aria-label="L.dismiss"
-    :dismiss-class-name="ring ? styles.rx : undefined"
     :content-key="snap.inner"
     :class="rootClass"
     :role="role"
@@ -135,7 +132,7 @@ const hasActions = computed(() => props.kind !== 'actions' || busy.value || !pha
       <Badge :class="styles.pintag" intent="neutral" appearance="soft" pill size="2xs" type="leftIcon" aria-hidden="true"><template #leadingIcon><Gl n="pin" :size="12" /></template>{{ L.pinned }}</Badge>
     </template>
     <template v-if="kind === 'expandable' && dir !== 'r'" #details>
-      <KeyValueList v-if="dir === 'g'" :class="styles.facts" label-style="eyebrow" size="sm" :columns="3">
+      <KeyValueList v-if="dir === 'g'" :class="styles.facts" size="sm" :columns="3">
         <KeyValueItem v-for="[k, v] in exp.f" :key="k" :label="k">{{ v }}</KeyValueItem>
       </KeyValueList>
       <ol v-else :class="styles.tl">
@@ -167,9 +164,6 @@ const hasActions = computed(() => props.kind !== 'actions' || busy.value || !pha
         <FlatButton :variant="secVariant" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" :class="styles.btn" @click="machine.secondary('secondary')">{{ long ? act.Ls : act.s }}</FlatButton>
       </template>
     </template>
-    <template v-if="ring" #dismissAdornment>
-      <ProgressRing :class="styles.ring" :value="1" :max="1" :size="32" :radius="15" />
-    </template>
-    <template v-if="dir === 'r' && timed" #after><span :class="styles.tbar" aria-hidden="true"><ProgressBar as="span" size="3" :value="100" value-var="--f" aria-hidden="true" /></span></template>
+    <template v-if="dir === 'r' && timed" #after><TimerBar as="span" size="3" value-var="--f" :class-name="styles.tbar" /></template>
   </Alert>
 </template>

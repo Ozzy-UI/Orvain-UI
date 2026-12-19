@@ -1,5 +1,7 @@
 import { forwardRef, type HTMLAttributes, type MouseEventHandler, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { FlatButton } from '../FlatButton';
+import { IconButton } from '../IconButton';
 import styles from '@orvain/styles/components/ContentDivider/ContentDivider.module.css';
 
 /** Figma "Type" axis — one value per Figma variant, camelCased from the Figma name. */
@@ -13,7 +15,7 @@ export type ContentDividerType =
   | 'textButton'
   | 'groupedIconButtons'
   | 'groupedTextButtons';
-/** Figma "Solid/Dashed" axis. */
+/** @deprecated The line is always solid; `dashed` is ignored. */
 export type ContentDividerPattern = 'solid' | 'dashed';
 
 /** Label size of `leftLabelDivider`: `md` (default, 14px) or `sm`, the 12px bold overline for a day line in a feed. */
@@ -40,7 +42,7 @@ export interface ContentDividerGroupItem {
 export interface ContentDividerProps extends HTMLAttributes<HTMLDivElement> {
   /** Figma "Type" axis — content layout (line only, centred label, orb, buttons, etc). */
   type?: ContentDividerType;
-  /** Figma "Solid/Dashed" axis. */
+  /** @deprecated The line is always solid; this is ignored. */
   pattern?: ContentDividerPattern;
   /** Figma "Show Dash" — renders the trailing line on `leftLabelDivider` / `solidTextDivider`. */
   showDash?: boolean;
@@ -86,7 +88,6 @@ export const ContentDivider = forwardRef<HTMLDivElement, ContentDividerProps>(
   (
     {
       type = 'sectionDivider',
-      pattern = 'solid',
       showDash = true,
       labelSize = 'md',
       tone = 'default',
@@ -120,13 +121,11 @@ export const ContentDivider = forwardRef<HTMLDivElement, ContentDividerProps>(
         className={clsx(
           styles.root,
           TYPE_CLASS[type],
-          pattern === 'dashed' && styles['pattern-dashed'],
           labelSize === 'sm' && styles.labelSm,
           tone === 'brand' && styles.toneBrand,
           className,
         )}
         data-type={type}
-        data-pattern={pattern}
         data-tone={tone === 'brand' ? tone : undefined}
         {...rest}
       >
@@ -143,28 +142,46 @@ export const ContentDivider = forwardRef<HTMLDivElement, ContentDividerProps>(
             )}
             {type === 'orbDivider' && <span className={styles.orb} aria-hidden="true" />}
             {(type === 'iconButton' || type === 'textButton') && (
-              <button
-                type="button"
-                className={type === 'iconButton' ? styles.iconButton : styles.textButton}
-                onClick={onButtonClick}
-                aria-label={buttonAriaLabel}
-              >
-                {children}
-              </button>
+              type === 'iconButton' ? (
+                <IconButton look="secondary" intent="neutral" size="sm" shape="round" onClick={onButtonClick} aria-label={buttonAriaLabel}>
+                  {children}
+                </IconButton>
+              ) : (
+                <FlatButton variant="secondary" intent="neutral" size="xs" pill onClick={onButtonClick} aria-label={buttonAriaLabel}>
+                  {children}
+                </FlatButton>
+              )
             )}
             {isGrouped && (
               <div className={styles.groupContainer} role="group" aria-label={groupAriaLabel}>
                 {(groupItems ?? []).map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    className={type === 'groupedIconButtons' ? styles.groupButton : styles.groupTextButton}
-                    onClick={item.onClick}
-                    aria-label={item['aria-label']}
-                    disabled={item.disabled}
-                  >
-                    {type === 'groupedIconButtons' ? item.icon : item.text}
-                  </button>
+                  type === 'groupedIconButtons' ? (
+                    <IconButton
+                      key={item.key}
+                      look="secondary"
+                      intent="neutral"
+                      size="sm"
+                      shape="round"
+                      onClick={item.onClick}
+                      aria-label={item['aria-label']}
+                      disabled={item.disabled}
+                    >
+                      {item.icon}
+                    </IconButton>
+                  ) : (
+                    <FlatButton
+                      key={item.key}
+                      variant="secondary"
+                      intent="neutral"
+                      size="xs"
+                      pill
+                      onClick={item.onClick}
+                      aria-label={item['aria-label']}
+                      disabled={item.disabled}
+                    >
+                      {item.text}
+                    </FlatButton>
+                  )
                 ))}
               </div>
             )}

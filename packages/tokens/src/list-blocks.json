@@ -2,9 +2,7 @@
   "listBlocks": {
     "chip": {
       "brand": {
-        "surface": { "value": "{color.brand.surface.clear}", "type": "color", "description": "Brand icon chip fill (orvain.dev #ebf2ff)" },
-        "content": { "value": "{color.brand.content.default}", "type": "color", "description": "Brand icon chip glyph (#005cf8)" },
-        "ring":    { "value": "#d9e6ff", "type": "color", "description": "Brand icon chip 1px inset ring (orvain.dev, code-only)" }
+        "content": { "value": "{color.brand.content.default}", "type": "color", "description": "Brand icon chip glyph (#005cf8)" }
       },
       "danger": {
         "surface": { "value": "#fdeaea", "type": "color", "description": "Destructive icon chip fill (orvain.dev, code-only)" },
@@ -21,6 +19,16 @@
       "dangerHover":   { "value": "rgba(212, 47, 47, 0.06)", "type": "color", "description": "Hover wash of a destructive list row (orvain.dev, code-only)" },
       "dangerPressed": { "value": "rgba(212, 47, 47, 0.12)", "type": "color", "description": "Pressed wash of a destructive list row (orvain.dev, code-only)" }
     },
-    "unreadHalo": { "value": "{color.brand.border.soft}", "type": "color", "description": "1px halo around the unread dot (orvain.dev Brand/Border/Focused, decorative)" }
+    "unreadHalo": { "value": "{color.brand.border.soft}", "type": "color", "description": "1px halo around the unread dot (orvain.dev Brand/Border/Focused, decorative)" },
+    "layout": {
+      "listMaxWidth": { "value": "480", "type": "dimension", "description": "Widest a list block grows." },
+      "gettingStartedMaxWidth": { "value": "520", "type": "dimension", "description": "Widest the getting started blocks grow." },
+      "fileBasis": { "value": "168", "type": "dimension", "description": "Flex basis of a file tile in a list." },
+      "fileMaxWidth": { "value": "232", "type": "dimension", "description": "Widest a file tile in a list grows." },
+      "rowMinHeight": { "value": "44", "type": "dimension", "description": "Shortest a list row grows." },
+      "rowMinHeightLarge": { "value": "56", "type": "dimension", "description": "Shortest a large list row grows." },
+      "valueMaxWidth": { "value": "150", "type": "dimension", "description": "Widest a list row value grows." },
+      "valueMaxWidthNarrow": { "value": "92", "type": "dimension", "description": "Widest a list row value grows, narrow." }
+    }
   }
 }

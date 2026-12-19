@@ -114,6 +114,7 @@ export const FieldHintText = forwardRef<HTMLDivElement, FieldHintTextProps>(
         {counter ? (
           <p
             id={countId}
+            dir="auto"
             className={clsx(styles.info, styles.count, counter.warn && styles.countWarn, counter.over && styles.countOver, counter.hidden && styles.countHidden)}
             aria-live={counter.over ? 'polite' : 'off'}
           >

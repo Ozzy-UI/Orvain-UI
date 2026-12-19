@@ -116,6 +116,13 @@
 .size8  { --pb-size: 8px; }
 .size24 { --pb-size: 24px; }
 
+/* trackStyle="striped": the stripes below across the whole track, first in the bar so the fill,
+   band, parts and marks draw over it. */
+.trackStripes {
+  inset-inline-start: 0;
+  border-radius: inherit;
+}
+
 /* remainderTexture: the unfilled part, textured (internal ChartTexture.module.css)
    in the fill colour over the track. */
 .remainder {
@@ -208,7 +215,7 @@
 .indeterminate {
   width: 40%;
   background: linear-gradient(90deg, transparent, var(--pb-fill), transparent);
-  animation: ods-progress-bar-slide var(--orvain-motion-shimmer-duration) ease-in-out infinite;
+  animation: ods-progress-bar-slide var(--orvain-motion-shimmer-duration) var(--orvain-motion-easing-swap) infinite;
 }
 
 @keyframes ods-progress-bar-slide {
@@ -360,7 +367,7 @@
   .timer .fill { animation-timing-function: steps(var(--pb-steps), end); }
 }
 
-/* ── from, pending, mark, grow: limit parts (the former LimitBar) ─────────────
+/* ── from, pending, mark, grow: limit parts (plan limits) ─────────────
    `from` (what you have now) over the start of the fill in a faint tone; the
    fill grows out of it once with `grow` (600ms after 140ms). `pending` past the
    fill in a lighter fill; below the value it is the part that leaves, striped.
@@ -387,7 +394,7 @@
 }
 
 .pending[data-leaving] {
-  background: repeating-linear-gradient(-45deg, var(--progress-bar-from, var(--orvain-color-content-faint)) 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(-45deg, var(--progress-bar-from, var(--orvain-color-content-faint)) 0 calc(var(--orvain-global-spacing-0-5) * 1px), transparent calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-1) * 1px));
 }
 
 .mark {
@@ -402,6 +409,69 @@
   box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--progress-bar-mark-ring, var(--orvain-color-surface-light));
   transition: inset-inline-start var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
+
+/* markStyle="dotted": the mark as a dotted line across the bar, like the target's height. */
+.mark[data-look='dotted'] {
+  top: var(--progress-bar-target-inset, -4px);
+  bottom: var(--progress-bar-target-inset, -4px);
+  block-size: auto;
+  inline-size: 0;
+  margin-inline-start: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-inline-start: calc(var(--orvain-border-width-md) * 1px) dotted var(--progress-bar-mark, var(--orvain-color-content-secondary));
+}
+
+/* markStyle="ring": the mark as a small hollow dot on the bar's centre line (a previous reading). */
+.mark[data-look='ring'] {
+  top: 50%;
+  inline-size: calc(var(--orvain-global-spacing-2) * 1px);
+  block-size: calc(var(--orvain-global-spacing-2) * 1px);
+  margin-block-start: calc(var(--orvain-global-spacing-1) * -1px);
+  margin-inline-start: calc(var(--orvain-global-spacing-1) * -1px);
+  border-radius: 50%;
+  background: var(--progress-bar-mark-ring, var(--orvain-color-surface-light));
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--progress-bar-mark, var(--orvain-color-content-faint));
+}
+
+/* ghostStyle="line": the ghost as a 2px line on the bar's centre line (the way from a mark to the value). */
+.ghost[data-look='line'] {
+  inset-block: auto;
+  top: 50%;
+  block-size: calc(var(--orvain-global-spacing-0-5) * 1px);
+  margin-block-start: calc(var(--orvain-global-spacing-px) * -1px);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+}
+
+/* targetLabelStyle="tag": the target's label as a small ink tag over the marker. */
+.target[data-label='tag'] > .targetLabel {
+  inset-block-end: calc(100% + 4px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md) * 1px);
+  background: var(--progress-bar-target-tag, var(--orvain-color-surface-inverse));
+  color: var(--progress-bar-target-tag-ink, var(--orvain-color-content-inverted));
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* markLabel: the mark's text under the bar; an end label (data-edge) lines up with that end. */
+.markLabel {
+  position: absolute;
+  inset-block-start: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--progress-bar-mark-label-color, var(--orvain-color-content-secondary));
+}
+[data-edge='end'] > .targetLabel,
+[data-edge='end'] > .markLabel { left: auto; right: calc(var(--orvain-border-width-sm) * -1px); transform: none; }
+[data-edge='start'] > .targetLabel,
+[data-edge='start'] > .markLabel { left: calc(var(--orvain-border-width-sm) * -1px); transform: none; }
 
 .grow .fill {
   animation: ods-progress-bar-grow var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-fast) both;

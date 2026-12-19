@@ -37,10 +37,12 @@ import {
   type GeoPolygon,
   type MapHeatPoint,
   type MapPoint,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import { useIsomorphicLayoutEffect } from '../../internal/useIsomorphicLayoutEffect';
 import { GeoMapContext, type GeoMapContextValue } from './context';
 import styles from '@orvain/styles/components/GeoMap/GeoMap.module.css';
+const DWELL_900_MS = 900;
 
 export interface GeoMapProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** `globe` (orthographic, on ink), `flat` (Equal Earth), `dots` (a dot grid with heat),
@@ -62,8 +64,6 @@ export interface GeoMapProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   heat?: MapHeatPoint[] | undefined;
   /** `area`: a route kept in focus; the rest of the city sits a step back. */
   focus?: MapPoint[] | undefined;
-  /** The view to start from (see `GeoMapView`). */
-  initialView?: Partial<GeoMapView> | undefined;
   /** `globe`: where its centre sits, as shares of the width and height. Default `[0.5, 0.5]`. */
   origin?: [number, number] | undefined;
   /** Room taken by chrome over the map (a floating card): fits and follows centre on the rest. */
@@ -113,7 +113,6 @@ export const GeoMap = forwardRef<GeoMapHandle, GeoMapProps>(
       overlay,
       heat,
       focus,
-      initialView,
       origin,
       inset,
       draggable,
@@ -137,7 +136,7 @@ export const GeoMap = forwardRef<GeoMapHandle, GeoMapProps>(
     );
     const flatLand = useMemo(() => land ?? (appearance === 'globe' ? worldLand() : worldLandWithoutAntarctica()), [land, appearance]);
     const camera = useMemo(
-      () => createGeoMapCamera({ appearance, land: flatLand, size: planSize, view: initialView, origin }),
+      () => createGeoMapCamera({ appearance, land: flatLand, size: planSize, origin }),
       // a new camera only when the kind of map changes
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [appearance, flatLand, planSize[0], planSize[1]],
@@ -415,10 +414,10 @@ function DotsBase({ camera, land, heat, version, root }: { camera: GeoMapCamera;
       paintMapDots(cv, proj, W, H, {
         land,
         heat: heat ?? [],
-        dot: cssVar(cv, 'color', 'rgba(7,7,7,.16)'),
-        accent: cssVar(root, '--map-accent', '#e4572e'),
+        dot: cssVar(cv, 'color', 'currentcolor'),
+        accent: cssVar(root, '--map-accent', 'currentcolor'),
       });
-    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersReducedMotion();
     const animate = !!last && last.w === W && last.h === H && last.theme === theme && !reduced;
     const [cur, next] = front.current === 'a' ? [ca, cb] : [cb, ca];
     if (!animate) {
@@ -441,7 +440,7 @@ function DotsBase({ camera, land, heat, version, root }: { camera: GeoMapCamera;
       timer.current = setTimeout(() => {
         cur.dataset.state = 'pre';
         cur.style.transform = '';
-      }, 900);
+      }, DWELL_900_MS);
     }
     drawn.current = { view: { ...t }, heat: heatKey, w: W, h: H, theme };
   }, [version, heatKey, theme, root, land]);

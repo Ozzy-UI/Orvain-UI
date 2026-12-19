@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
 import { iconKbdChevronLeft, iconKbdChevronRight, iconSliderGrip } from '@orvain/icons';
 import { useControllableState } from '../../internal/useControllableState';
-import stepStyles from '@orvain/styles/components/SteppedSlider/SteppedSlider.module.css';
+import stepStyles from '@orvain/styles/components/Slider/SliderSteps.module.css';
 import railStyles from '@orvain/styles/components/Slider/Slider.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 import { enCommon } from '@orvain/utils';
@@ -55,7 +55,7 @@ const max = computed(() => props.max ?? min.value + (safeSteps.value - 1) * step
 const [stored, store, isControlled] = useControllableState<number>({
   value: () => props.modelValue as number | undefined,
   defaultValue: (props.defaultValue as number | undefined) ?? props.min ?? 0,
-  name: 'SteppedSlider value',
+  name: 'Slider steps value',
 });
 
 const current = computed(() => clamp(stored.value, min.value, max.value));

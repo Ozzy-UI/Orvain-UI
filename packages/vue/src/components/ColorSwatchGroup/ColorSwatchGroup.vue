@@ -4,8 +4,8 @@ import { clsx } from 'clsx';
 import { walkIndex } from '@orvain/utils';
 import styles from '@orvain/styles/components/ColorSwatchGroup/ColorSwatchGroup.module.css';
 
-/** Space between the swatches: `xs` 4px, `sm` 6px, `md` 8px, `lg` 10px. */
-export type ColorSwatchGroupGap = 'xs' | 'sm' | 'md' | 'lg';
+/** Space between the swatches: `xs` 4px, `sm` 6px, `md` 8px. */
+export type ColorSwatchGroupGap = 'xs' | 'sm' | 'md';
 
 export interface ColorSwatchGroupProps {
   /** Swatches per line. Set: a grid of equal columns with each swatch centred in
@@ -53,7 +53,6 @@ const GAP_CLASS: Record<ColorSwatchGroupGap, string | undefined> = {
   xs: styles.gapXs,
   sm: styles.gapSm,
   md: undefined,
-  lg: styles.gapLg,
 };
 
 const rootClass = computed(() =>

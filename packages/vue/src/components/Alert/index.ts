@@ -4,9 +4,6 @@ export type {
   AlertLook,
   AlertIntent,
   AlertAppearance,
-  AlertComposition,
-  AlertShape,
-  AlertAction,
   AlertActionsPlacement,
   AlertExpandable,
 } from './Alert.vue';

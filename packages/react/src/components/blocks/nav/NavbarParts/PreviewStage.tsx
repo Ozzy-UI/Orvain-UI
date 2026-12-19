@@ -2,6 +2,7 @@ import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts
 import type { NavbarPreviewKey } from '@orvain/utils';
 import { clsx } from 'clsx';
 import { useEffect, useRef, useState } from 'react';
+import { NAV_MS } from './hooks';
 import { Mini } from './Mini';
 
 export interface PreviewStageProps {
@@ -19,7 +20,7 @@ export function PreviewStage({ kind }: PreviewStageProps) {
     const id = ++seq.current;
     setLayers((l) => [...l.map((x) => ({ ...x, phase: 'out' as const })), { id, kind, phase: 'in' }]);
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setLayers((l) => l.map((x) => (x.id === id ? { ...x, phase: '' } : x)))));
-    const rm = setTimeout(() => setLayers((l) => l.filter((x) => x.id === id)), 340);
+    const rm = setTimeout(() => setLayers((l) => l.filter((x) => x.id === id)), NAV_MS.preview);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(rm);

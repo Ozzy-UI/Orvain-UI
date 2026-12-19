@@ -103,6 +103,7 @@ const rootClass = computed(() =>
     <p
       v-if="counter"
       :id="countId"
+      dir="auto"
       :class="clsx(styles.info, styles.count, counter.warn && styles.countWarn, counter.over && styles.countOver, counter.hidden && styles.countHidden)"
       :aria-live="counter.over ? 'polite' : 'off'"
     >

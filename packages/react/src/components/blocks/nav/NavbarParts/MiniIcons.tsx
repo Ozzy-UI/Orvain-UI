@@ -1,4 +1,4 @@
-import { usePrefersReducedMotion } from './hooks';
+import { NAV_MS, usePrefersReducedMotion } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
@@ -21,10 +21,10 @@ export function MiniIcons() {
         const tm = setTimeout(() => {
           setCells((c) => c.map((x, i) => (i === at ? { icon: ICON_POOL[Math.floor(Math.random() * ICON_POOL.length)]!, hot: Math.random() < 0.35, sw: false } : x)));
           timers.delete(tm);
-        }, 200);
+        }, NAV_MS.iconSwap);
         timers.add(tm);
       }
-    }, 1100);
+    }, NAV_MS.iconTick);
     return () => {
       clearInterval(id);
       timers.forEach(clearTimeout);

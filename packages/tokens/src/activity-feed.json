@@ -1,0 +1,28 @@
+{
+  "activityFeed": {
+    "description": "Layout sizes the activityFeed styles use: the widths, heights and bases that were width-magic numbers in the CSS.",
+    "layout": {
+      "fileTileWidth": { "value": "240", "type": "dimension", "description": "File attachment tile width in a feed row, thread and message." },
+      "threadMaxWidth": { "value": "640", "type": "dimension", "description": "Widest a message thread grows." },
+      "fileTileMinBasis": { "value": "160", "type": "dimension", "description": "Flex basis a file tile starts from in a file row." },
+      "repliesListMaxHeight": { "value": "400", "type": "dimension", "description": "Tallest the replies list grows before it scrolls." },
+      "mediaMinHeight": { "value": "160", "type": "dimension", "description": "Shortest a thread media preview is." },
+      "quoteCardWidth": { "value": "750", "type": "dimension", "description": "Width of the quote card feed." },
+      "feedShellWidth": { "value": "660", "type": "dimension", "description": "Width of the activity feed shell." },
+      "threadMediaTextBasis": { "value": "170", "type": "dimension", "description": "Flex basis of the text beside a media bubble in a thread." },
+      "quoteSourceWidth": { "value": "36", "type": "dimension", "description": "Width of the quote source column." },
+      "elbowHeight": { "value": "36", "type": "dimension", "description": "Height of a quote elbow." },
+      "quoteIndent": { "value": "28", "type": "dimension", "description": "Indent of a quoted card under its source." },
+      "footerMinHeight": { "value": "58", "type": "dimension", "description": "Shortest a feed footer grows." },
+      "quoteSourceWidthCompact": { "value": "28", "type": "dimension", "description": "Width of the quote source column, compact." },
+      "quoteLogoSize": { "value": "28", "type": "dimension", "description": "Size of a quote source logo tile, compact." },
+      "threadNodeWidth": { "value": "28", "type": "dimension", "description": "Width of a thread node column." },
+      "reactionMenuButtonSize": { "value": "28", "type": "dimension", "description": "Size of the reaction menu button in a message pill." },
+      "ringSize": { "value": "36", "type": "dimension", "description": "Size of a thread progress ring." },
+      "mergeSpacerBasis": { "value": "120", "type": "dimension", "description": "Flex basis of the merge box spacer." },
+      "cardMaxHeight": { "value": "520", "type": "dimension", "description": "Tallest a thread card grows before the message list scrolls inside it (the docked composer stays in view)." },
+      "sendingOpacity": { "value": "0.6", "type": "number", "description": "Opacity of the bubble of a message that is still sending." },
+      "reviewSpacerBasis": { "value": "140", "type": "dimension", "description": "Flex basis of the review row spacer." }
+    }
+  }
+}

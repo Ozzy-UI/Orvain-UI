@@ -36,9 +36,9 @@ export function RadioCard({ item, lead, leadType = 'logos', label, meta, tags, d
   const blocked = () => {
     const card = wrap.current?.firstElementChild;
     if (card) {
-      card.classList.remove(rs.nudge!);
+      card.classList.remove(...rs.nudge!.split(" "));
       void (card as HTMLElement).offsetWidth;
-      card.classList.add(rs.nudge!);
+      card.classList.add(...rs.nudge!.split(" "));
     }
     item.onBlocked();
   };
@@ -49,7 +49,7 @@ export function RadioCard({ item, lead, leadType = 'logos', label, meta, tags, d
     </>
   ) : undefined;
   return (
-    <span ref={wrap} className={rs.cardWrap} onPointerUp={item.disabled ? blocked : undefined} onAnimationEnd={(e) => (e.target as Element).classList.remove(rs.nudge!)}>
+    <span ref={wrap} className={rs.cardWrap} onPointerUp={item.disabled ? blocked : undefined} onAnimationEnd={(e) => (e.target as Element).classList.remove(...rs.nudge!.split(" "))}>
       <OrvainRadioCard
         ref={item.ref}
         type={lead ? leadType : 'basic'}

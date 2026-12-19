@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useRef, useState, type ImgHTMLAttributes, type C
 import { clsx } from 'clsx';
 import styles from '@orvain/styles/components/Image/Image.module.css';
 
-export type ImageFit = 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+export type ImageFit = 'cover' | 'contain' | 'fill' | 'none';
 export type ImageRadiusToken = 'none' | 'tag' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 /** A radius token, or a corner in px (scaled by `--orvain-corner-scale`, like token corners). */
 export type ImageRadius = ImageRadiusToken | number;
@@ -87,7 +87,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
         loading={loading}
         decoding={decoding}
         src={useFallback ? fallbackSrc : src}
-        className={clsx(styles.root, fill && styles.fill, placeholder === true && styles.placeholder, fadeIn && styles.fadeIn, className)}
+        className={clsx(styles.root, fill && styles.fill, placeholder === true && styles.placeholder, fadeIn && styles.fadeIn, fadeIn && loaded && styles.fadeInLoaded, className)}
         style={Object.keys(inline).length ? inline : undefined}
         data-loaded={fadeIn && loaded ? '' : undefined}
         data-fallback={useFallback ? '' : undefined}

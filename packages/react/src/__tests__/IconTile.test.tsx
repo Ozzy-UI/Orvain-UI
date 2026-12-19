@@ -1,16 +1,11 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { IconTile, type IconTileProps, type IconTileAppearance, type IconTileIntent } from '../components/IconTile';
+import { IconTile, type IconTileProps } from '../components/IconTile';
 import styles from '@orvain/styles/components/IconTile/IconTile.module.css';
 
-const appearances = ['outline', 'soft', 'solid', 'bare'] as const;
-const intents = ['neutral', 'brand', 'success', 'warning', 'error', 'purple', 'orange'] as const;
-const appearanceAliases = {
-  stroke: 'outline', lighter: 'soft', 'icon-only': 'bare',
-  'outline-white': 'outline', 'white-shadow': 'outline', ghost: 'soft',
-  'ghost-outline': 'outline', 'solid-outline': 'solid', fancy: 'solid',
-} as const;
-const intentAliases = { gray: 'neutral', black: 'neutral', light: 'neutral', red: 'error', green: 'success', yellow: 'warning' } as const;
+const appearances = ['outline', 'soft', 'solid', 'bare', 'tone'] as const;
+const intents = ['neutral', 'brand', 'success', 'warning', 'error', 'purple'] as const;
+const sizes = ['2xl', 'lg', 'sm', 48, 40, 36, 32, 28, 24, 20, 16] as const;
 
 function classes(props: IconTileProps) {
   const { container, unmount } = render(<IconTile {...props} />);
@@ -19,7 +14,7 @@ function classes(props: IconTileProps) {
   return value;
 }
 
-const classFor = (prefix: string, value: string) => styles[`${prefix}${value[0]!.toUpperCase()}${value.slice(1)}` as keyof typeof styles];
+const classFor = (prefix: string, value: string | number) => styles[`${prefix}${String(value)[0]!.toUpperCase()}${String(value).slice(1)}` as keyof typeof styles];
 
 describe('IconTile semantic API', () => {
   it.each(appearances)('renders every intent with %s', (appearance) => {
@@ -34,33 +29,25 @@ describe('IconTile semantic API', () => {
     expect(classes({})).toBe(classes({ appearance: 'outline', intent: 'neutral' }));
   });
 
-  it.each(Object.entries(appearanceAliases))('maps legacy appearance %s to %s', (alias, canonical) => {
+  it('has one class per size, all defined in the stylesheet', () => {
+    for (const size of sizes) {
+      const cls = classFor('size', size);
+      expect(cls).toBeTruthy();
+      expect(classes({ size }).split(' ')).toContain(cls);
+    }
+  });
+
+  it('draws tone in the same colour set as solid', () => {
     for (const intent of intents) {
-      expect(classes({ appearance: alias as IconTileAppearance, intent }))
-        .toBe(classes({ appearance: canonical, intent }));
+      const result = classes({ appearance: 'tone', intent }).split(' ');
+      expect(result).toContain(classFor('appearance', 'tone'));
+      expect(result).toContain(classFor('intent', intent));
     }
   });
 
-  it.each(Object.entries(intentAliases))('maps legacy intent %s to %s', (alias, canonical) => {
-    for (const appearance of appearances) {
-      expect(classes({ appearance, intent: alias as IconTileIntent }))
-        .toBe(classes({ appearance, intent: canonical }));
+  it('ships no class for a removed name', () => {
+    for (const name of ['appearanceFlat', 'appearanceLit', 'appearanceApp', 'intentOrange', 'intentGray', 'lookBrand', 'size60', 'size52', 'size38', 'size22', 'sizeXl', 'sizeMd', 'iconSize28']) {
+      expect(styles[name as keyof typeof styles]).toBeUndefined();
     }
-  });
-
-  it.each(['flat', 'app', 'lit', 'tone'] as const)('keeps the %s special look', (appearance) => {
-    expect(classes({ appearance }).split(' ')).toContain(classFor('appearance', appearance));
-  });
-
-  it.each(['flat', 'app', 'lit', 'tone'] as const)('keeps a face per intent name on %s', (appearance) => {
-    for (const intent of [...intents, ...Object.keys(intentAliases)] as IconTileIntent[]) {
-      expect(classes({ appearance, intent }).split(' ')).toContain(classFor('look', intent));
-    }
-    expect(classes({ appearance, intent: 'light' })).not.toBe(classes({ appearance, intent: 'neutral' }));
-    expect(classes({ appearance })).toBe(classes({ appearance, intent: 'gray' }));
-  });
-
-  it('gives the main looks no special face', () => {
-    expect(classes({ appearance: 'solid', intent: 'light' }).split(' ')).not.toContain(classFor('look', 'light'));
   });
 });

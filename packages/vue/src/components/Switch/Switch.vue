@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { useControllableState } from '../../internal/useControllableState';
 import SpinnerInline from '../Spinner/SpinnerInline.vue';
 import Badge from '../Badge/Badge.vue';
-import LinkButton from '../LinkButton/LinkButton.vue';
+import Link from '../Link/Link.vue';
 import styles from '@orvain/styles/components/Switch/Switch.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 
@@ -372,19 +372,20 @@ const glyphPaths = computed(() => (isChecked.value ? CHECK_PATHS : X_PATHS));
           <slot name="description">{{ description }}</slot>
         </p>
       </div>
-      <!-- The same parts as CheckboxWithLabel's row: a LinkButton (an `<a>` with `href`, else a button) and a 2xs pill Badge. -->
-      <LinkButton
+      <!-- The same parts as CheckboxWithLabel's row: a standalone Link (an `<a>` with `href`, else a button) and a 2xs pill Badge. -->
+      <Link
         v-if="showLink"
         :class="styles.fieldLink"
-        intent="neutral"
-        default-underline
-        :left-icon="false"
-        :right-icon="false"
+        variant="standalone"
+        tone="muted"
+        underline="always"
+        leading-icon="none"
+        trailing-icon="none"
         v-bind="linkHref != null ? { href: linkHref } : {}"
         @click="onLinkClick"
       >
         <slot name="linkLabel">{{ linkLabel }}</slot>
-      </LinkButton>
+      </Link>
     </div>
     <Badge v-if="beside && hasBadge && inline" :class="styles.fieldBadge" :intent="badgeIntent" appearance="lighter" size="2xs" pill>
       <slot name="badge">{{ badge }}</slot>

@@ -2,9 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/vue';
 import { defineComponent, h, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { iconChevronDown } from '@orvain/icons';
-import { MetricComparison, MetricFooter, MetricLegend, MetricMeta, MetricPeriod, MetricShell, MetricState, MetricValue } from '../components/MetricParts';
+import { MetricComparison, MetricFooter, MetricKey, MetricLegend, MetricPeriod, MetricShell, MetricState, MetricTile, MetricValue } from '../components/MetricParts';
+import * as parts from '../components/MetricParts';
 import { metricParts as c } from '../../../../tests/cases/MetricParts';
 import styles from '@orvain/styles/components/MetricParts/MetricParts.module.css';
+import badgeStyles from '@orvain/styles/components/Badge/Badge.module.css';
 import { axe, cls } from './utils';
 
 const periods = [
@@ -14,8 +16,8 @@ const periods = [
 ];
 
 describe(c.name, () => {
-  it(c.shell, async () => {
-    const { container, rerender } = render(MetricShell, {
+  it(c.shell, () => {
+    const { container, unmount } = render(MetricShell, {
       props: { title: 'Revenue', icon: iconChevronDown, accent: 'purple' },
       slots: { period: '<span>period</span>', footer: '<span>footer</span>', default: '<p>body</p>' },
     });
@@ -23,10 +25,37 @@ describe(c.name, () => {
     expect(screen.getByText('period')).toBeInTheDocument();
     expect(screen.getByText('footer')).toBeInTheDocument();
     expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(container.firstElementChild?.tagName).toBe('ARTICLE');
     expect(container.firstElementChild).not.toHaveAttribute('aria-busy');
-    await rerender({ title: 'Revenue', busy: true, headingLevel: 2 });
-    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'true');
+    unmount();
+    const shorthand = render(MetricShell, {
+      props: {
+        title: 'Revenue',
+        headingLevel: 2,
+        periods: { label: 'Revenue', options: periods, modelValue: '30d' },
+        footerProps: { updated: '2 min ago', linkLabel: 'View report' },
+      },
+    });
     expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Revenue period' })).toBeInTheDocument();
+    expect(shorthand.container).toHaveTextContent('Updated 2 min ago');
+    expect(screen.getByRole('button', { name: /View report/ })).toBeInTheDocument();
+  });
+
+  it(c.shellState, async () => {
+    const onAction = vi.fn();
+    const { container, rerender } = render(MetricShell, { props: { title: 'Revenue', state: 'loading' }, slots: { default: '<p>body</p>' } });
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading Revenue');
+    expect(screen.queryByText('body')).toBeNull();
+    await rerender({ title: 'Revenue', state: 'empty', stateTitle: 'No data', stateDescription: 'Try a longer range.', stateActionLabel: 'Show 30 days', onStateAction: onAction });
+    expect(container.firstElementChild).not.toHaveAttribute('aria-busy');
+    expect(screen.getByText('No data')).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('button', { name: 'Show 30 days' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    await rerender({ title: 'Revenue', state: 'error', stateTitle: 'Couldn’t load', stateActionLabel: undefined, onStateAction: onAction });
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onAction).toHaveBeenCalledTimes(2);
   });
 
   it(c.segmented, async () => {
@@ -80,11 +109,11 @@ describe(c.name, () => {
 
   it(c.roll, async () => {
     const { container, rerender } = render(MetricValue, { props: { value: 12604, roll: true } });
-    const strips = () => [...container.querySelectorAll('span[style*="translateY"]')] as HTMLElement[];
+    const strips = () => [...container.querySelectorAll('span[style*="--digit"]')] as HTMLElement[];
     expect(strips()).toHaveLength(5);
-    expect(strips()[0]!.style.transform).toBe('translateY(-1.1em)');
+    expect(strips()[0]!.style.getPropertyValue('--digit')).toBe('1');
     await rerender({ value: 12906, roll: true });
-    expect(strips()[2]!.style.transform).toBe('translateY(-9.9em)');
+    expect(strips()[2]!.style.getPropertyValue('--digit')).toBe('9');
     expect(container).toHaveTextContent('12,906');
   });
 
@@ -108,13 +137,14 @@ describe(c.name, () => {
   });
 
   it(c.ringed, async () => {
-    const { container, rerender } = render(MetricComparison, { props: { change: 12.4 }, slots: { default: 'vs last month' } });
-    expect(container.querySelector(`.${cls(styles, 'deltaRinged')}`)).toBeNull();
-    await rerender({ change: -4.8, appearance: 'ringed' });
-    const pill = container.querySelector(`.${cls(styles, 'deltaRinged')}`);
-    expect(pill).not.toBeNull();
-    expect(pill!.querySelector(`.${cls(styles, 'deltaChevron')}`)).not.toBeNull();
+    const { container, rerender } = render(MetricComparison, { props: { change: -4.8 }, slots: { default: 'vs last month' } });
+    const pill = container.querySelector(`.${cls(styles, 'delta')}`)!;
+    expect(pill).toHaveClass(cls(badgeStyles, 'appSoft'), cls(badgeStyles, 'intentError'));
+    expect(pill.querySelector(`.${cls(styles, 'deltaGlyph')}`)).not.toBeNull();
     expect(container).toHaveTextContent('down 4.8%, worse');
+    await rerender({ change: 12.4, bare: true });
+    const bare = container.querySelector(`.${cls(styles, 'delta')}`)!;
+    expect(bare).toHaveClass(cls(badgeStyles, 'appPlain'), cls(badgeStyles, 'intentSuccess'), cls(styles, 'deltaBare'));
   });
 
   it(c.text, () => {
@@ -123,15 +153,45 @@ describe(c.name, () => {
     expect(container.querySelector('b')).toHaveTextContent('99.9%');
   });
 
-  it(c.meta, async () => {
+  it(c.key, async () => {
+    const { container, rerender } = render(MetricKey, {
+      props: { facts: [{ label: 'P95', value: '0.4s' }, { label: 'P99', value: '3.6s' }] },
+      slots: { value: () => h(MetricValue, { value: 48210, currency: '$' }), comparison: () => h(MetricComparison, { change: 12.4 }, () => 'vs last month') },
+    });
+    expect(container).toHaveTextContent('$48,210');
+    expect(container).toHaveTextContent('vs last month');
+    expect(container.querySelector('dl')).not.toBeNull();
+    expect(container.querySelectorAll('dt')).toHaveLength(2);
+    expect(container).toHaveTextContent('P99');
+    expect(container).toHaveTextContent('3.6s');
+    await rerender({ facts: undefined });
+    expect(container.querySelector('dl')).toBeNull();
+  });
+
+  it(c.tile, async () => {
+    const slots = {
+      value: () => h(MetricValue, { value: 48210, currency: '$', size: 'md' }),
+      comparison: () => h(MetricComparison, { change: 12.4 }, () => 'vs last month'),
+      chart: () => h('i', { 'data-testid': 'chart' }),
+    };
+    const { container, rerender } = render(MetricTile, { props: { title: 'Revenue', icon: iconChevronDown }, slots });
+    expect(container.firstElementChild?.tagName).toBe('ARTICLE');
+    expect(screen.getByRole('heading', { level: 3, name: 'Revenue' })).toBeInTheDocument();
+    expect(screen.getByTestId('chart')).toBeInTheDocument();
+    await rerender({ title: 'Revenue', framed: false });
+    expect(container.querySelector('article')).toBeNull();
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Revenue' })).toHaveClass(cls(styles, 'tileBare'));
+    expect(container).toHaveTextContent('$48,210');
+  });
+
+  it(c.legend, async () => {
     const onToggle = vi.fn();
     const items = [
-      { key: 'files', label: 'Files', value: '842 GB', share: '59%', tone: 'orange' as const, texture: 'solid' as const },
+      { key: 'files', label: 'Files', value: '842 GB', share: '59%', tone: 'orange' as const },
       { key: 'backups', label: 'Backups', value: '412 GB', share: '29%', tone: 'orange' as const, texture: 'hatch' as const },
       { key: 'logs', label: 'Logs', value: '166 GB', share: '12%', texture: 'tick' as const },
     ];
-    const meta = render(MetricMeta, { props: { items: [{ label: 'P95', value: '0.4s' }, { label: 'P99', value: '3.6s' }] } });
-    expect(meta.container).toHaveTextContent('P99 3.6s');
     const plain = render(MetricLegend, { props: { items } });
     expect(plain.container).toHaveTextContent('Backups412 GB29%');
     expect(plain.container.querySelector('button')).toBeNull();
@@ -141,6 +201,12 @@ describe(c.name, () => {
     expect(screen.getByRole('button', { name: /Logs/ })).toHaveAttribute('aria-pressed', 'false');
     await fireEvent.click(screen.getByRole('button', { name: /Logs/ }));
     expect(onToggle).toHaveBeenCalledWith('logs');
+  });
+
+  it(c.removed, () => {
+    expect('MetricMeta' in parts).toBe(false);
+    expect('MetricKey' in parts).toBe(true);
+    expect('MetricTile' in parts).toBe(true);
   });
 
   it(c.footer, async () => {
@@ -160,6 +226,7 @@ describe(c.name, () => {
     const onAction = vi.fn();
     const { rerender } = render(MetricState, { props: { state: 'loading', label: 'Revenue' } });
     expect(screen.getByRole('status')).toHaveTextContent('Loading Revenue');
+    expect(document.querySelectorAll('[data-shape]').length).toBeGreaterThan(0);
     await rerender({ state: 'empty', label: 'Revenue', title: 'No data for this period', description: 'Try a longer range.', actionLabel: 'Show last 30 days', onAction });
     expect(screen.getByText('No data for this period')).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Show last 30 days' }));
@@ -176,9 +243,10 @@ describe(c.name, () => {
         h(MetricShell, { title: 'Revenue', icon: iconChevronDown }, {
           period: () => h(MetricPeriod, { label: 'Revenue', options: periods, modelValue: '30d' }),
           default: () => [
-            h(MetricValue, { value: 48210, currency: '$' }),
-            h(MetricComparison, { change: 12.4 }, () => 'vs previous 30 days'),
-            h(MetricMeta, { items: [{ label: 'Orders', value: '1,284' }] }),
+            h(MetricKey, { facts: [{ label: 'Orders', value: '1,284' }] }, {
+              value: () => h(MetricValue, { value: 48210, currency: '$' }),
+              comparison: () => h(MetricComparison, { change: 12.4 }, () => 'vs previous 30 days'),
+            }),
             h(MetricLegend, { items: [{ key: 'a', label: 'Organic', value: '18k', share: '55%', tone: 'blue' }] }),
           ],
           footer: () => h(MetricFooter, { updated: '2 min ago', linkLabel: 'View report' }),

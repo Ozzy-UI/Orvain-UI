@@ -1,0 +1,16 @@
+/* ============================================================
+   CardHeader: the head of a list card. A leading tile, a title, a line under
+   it and an optional end slot. Only layout; the type is Heading and Text.
+   ============================================================ */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+}
+.leading { display: flex; flex-shrink: 0; }
+.text { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); flex: 1; min-width: 0; }
+.title, .description { margin: 0; overflow-wrap: anywhere; }
+.end { display: flex; align-items: center; flex-shrink: 0; margin-inline-start: auto; }

@@ -1,19 +1,12 @@
-/* ContentLabel composes Orvain primitives; only layout and row states live here. */
+/* ContentLabel composes Orvain primitives; only layout and the row states live here.
+   The interactive row is the menu row: pad 12, gap 12, radius 16, surface-softer on hover. */
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   --cl-leading-size: calc(var(--orvain-global-spacing-10) * 1px);
   display: flex;
   align-items: center;
   gap: calc(var(--orvain-global-spacing-3) * 1px);
   box-sizing: border-box;
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-.sizeLarge { --cl-leading-size: calc(var(--orvain-global-spacing-12) * 1px); }
-.card {
-  background: var(--orvain-color-surface-light);
-  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
-  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  box-shadow: var(--orvain-shadow-lift);
-  padding: calc((var(--orvain-global-spacing-4) - var(--orvain-border-width-sm)) * 1px);
 }
 .plainVisual {
   display: inline-flex;
@@ -35,19 +28,17 @@
   justify-content: center;
   height: 100%;
 }
-.title { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); max-width: 100%; min-width: 0; }
-.label, .subLabel { flex-shrink: 1; min-width: 0; }
+.label { max-width: 100%; min-width: 0; flex-shrink: 1; }
 .description { overflow-wrap: anywhere; width: 100%; }
-.interactive { padding: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
-.interactive.sizeLarge { padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
-.interactive:hover, .interactive.hovered, .interactive:has(:focus-visible) { background: var(--orvain-color-overlay-light-x2); }
-.actions { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); flex-shrink: 0; }
-.interactive:not(.actionHoverButton):hover .action,
-.interactive.hovered:not(.actionHoverButton) .action,
-.interactive:not(.actionHoverButton):has(:focus-visible) .action,
-.actionHoverButton .action:hover {
-  background: var(--orvain-color-surface-dark);
-  color: var(--orvain-color-content-on-solid);
-  border-color: var(--orvain-color-surface-dark);
+.interactive {
+  min-block-size: var(--orvain-icon-tile-layout-content-label-row-min-height);
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
 }
-@media (prefers-reduced-motion: reduce) { .root { transition: none; } }
+/* data-state="hover" shows the hover fill without a pointer (docs, stories, a row kept lit while its menu is open) */
+.interactive:hover,
+.interactive[data-state='hover'],
+.interactive:has(:focus-visible) { background-color: var(--orvain-color-surface-softer); }
+/* A focused action wears the shared focus ring (the one Accordion and List Row use), not the button's own black/white one. */
+.actions > button:focus-visible:not(:disabled) { box-shadow: var(--orvain-shadow-focus-inside); }
+.actions { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); flex-shrink: 0; }

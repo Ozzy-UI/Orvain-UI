@@ -33,8 +33,6 @@ const onKeydown = (e: KeyboardEvent) => {
 <template>
   <ColorSpectrum
     ref="field"
-    look="panel"
-    sliders="pair"
     :height="height"
     :hue="model.c.h"
     :handle-color="hsvaCss(model.c, 1)"

@@ -1,0 +1,93 @@
+/* ============================================================
+   ProgressBase: what every progress block shares. The block frame (.root,
+   .mock with the --p-* colour / ease vars, the focus rules), the card, its head
+   row, the one small grey meta line and the rolling-digit window.
+
+   ProgressRanges and ProgressTasks add their own parts and set the per-family
+   values through hooks on .mock: --p-card-pad, --p-card-gap, --p-card-pad-sm,
+   --p-card-gap-sm, --p-hd-wrap, --p-hd-justify, --p-hd-gap.
+   Colour only through semantic tokens, so dark follows on its own.
+   ============================================================ */
+
+.root { width: 100%; min-width: 0; }
+
+.mock {
+  --p-ease: var(--orvain-motion-easing-standard);
+  --p-card: var(--orvain-color-surface-light);
+  --p-panel: var(--orvain-color-surface-softer);
+  --p-panel-h: var(--orvain-color-surface-soft);
+  --p-t-ink: var(--orvain-color-content-primary);
+  --p-t-ink2: var(--orvain-color-content-secondary);
+  --p-t-muted: var(--orvain-color-content-muted-on-fill);
+  --p-t-faint: var(--orvain-color-content-faint);
+  --p-line: var(--orvain-color-border-subtle);
+  --p-track: var(--orvain-color-surface-muted-strong);
+  --p-acc: var(--orvain-color-brand-surface-solid);
+  --p-acc-wash: var(--orvain-color-brand-surface-tint);
+  --p-ring-b: var(--orvain-color-brand-border-focused);
+  --p-warn-content: var(--orvain-color-warning-content-default);
+  --p-warn-solid: var(--orvain-color-warning-surface-base);
+  --p-warn-wash: var(--orvain-color-warning-surface-tint);
+  --p-err-content: var(--orvain-color-error-content-default);
+  --p-err-solid: var(--orvain-color-error-surface-solid);
+  --p-ok-content: var(--orvain-color-success-content-default);
+  --p-ok-solid: var(--orvain-color-success-surface-solid);
+  container: pgst / inline-size;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--p-t-ink);
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+}
+.mock :focus-visible { outline: none; }
+.mock button, .mock input { font-family: inherit; }
+.mock button { -webkit-tap-highlight-color: transparent; }
+.mock button:focus-visible, .mock [tabindex]:focus-visible, .mock input:focus-visible { box-shadow: var(--orvain-shadow-focus); }
+
+/* the card: one light card for every block */
+.card {
+  position: relative;
+  background: var(--p-card);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  box-shadow: var(--orvain-shadow-lift-soft);
+  padding: var(--p-card-pad);
+  gap: var(--p-card-gap);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+@container pgst (max-width: 440px) {
+  .card { padding: var(--p-card-pad-sm); gap: var(--p-card-gap-sm); border-radius: calc(var(--orvain-border-radius-xl) * 1px); }
+}
+
+/* the head row of a card */
+.hd {
+  display: flex;
+  flex-wrap: var(--p-hd-wrap);
+  align-items: flex-start;
+  justify-content: var(--p-hd-justify);
+  gap: var(--p-hd-gap);
+  min-width: 0;
+}
+
+/* the small grey line under a label: ProgressMeta */
+.meta {
+  font-weight: var(--orvain-typography-font-weight-medium);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--p-t-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.meta b { color: var(--p-t-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+
+/* rolling digits: RollText's digits look, one digit window per line (--lh) */
+.roll {
+  --orvain-roll-text-height: var(--lh, calc(var(--orvain-typography-line-height-tight) * 1em));
+  --orvain-roll-text-align: top;
+  --orvain-roll-text-duration: var(--orvain-motion-duration-slower);
+  --orvain-roll-text-easing: var(--p-ease);
+  overflow: hidden;
+}

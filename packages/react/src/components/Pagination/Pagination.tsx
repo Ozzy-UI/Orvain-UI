@@ -23,11 +23,6 @@ export type PaginationSize = 36 | 32 | 28;
 /**
  * Visual family.
  * - `default` — the grey pill track (white selected page, white Previous, black Next).
- * - `v2` — Figma "Pagination Group v2 / Type 02": dark square selected page,
- *   white skeuomorphic 48px Previous / Next with arrows, 16px gap.
- * - `tiles` — the orvain.dev website pager: grey 16px-radius track, white
- *   bordered 36px number tiles, dark selected tile, white Previous / Next
- *   tiles (raised with `fancy`).
  * - `plain` — the trackless pager of the pagination blocks: transparent 36px
  *   items (radius 10), the current page filled with ink and a white 14/600
  *   label, seven slots (five when the box it sits in is 460px or narrower).
@@ -37,7 +32,7 @@ export type PaginationSize = 36 | 32 | 28;
  *   once), the numbers in the numeric text style. Only `page`, `defaultPage`,
  *   `pageCount`, `range` and `tone` apply.
  */
-export type PaginationVariant = 'default' | 'v2' | 'tiles' | 'plain' | 'counter';
+export type PaginationVariant = 'default' | 'plain' | 'counter';
 
 /** Plain look: how labelled Previous / Next are drawn — a word (`ghost`), a word on the hover tint (`soft`) or raised onto white (`raised`). */
 export type PaginationNavStyle = 'ghost' | 'soft' | 'raised';
@@ -61,9 +56,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   boundaryCount?: number;
   /** Figma "Separated" — render Previous/Next as detached pills outside the page-items pill. */
   separated?: boolean;
-  /** Figma "Fancy" — apply skeuomorphic shadow to the selected page and to enabled Prev/Next. */
-  fancy?: boolean;
-  /** Visual family — `default` pill track or the Figma Group v2 / Type 02 look. Default `default`. */
+  /** Visual family — `default` pill track, `plain` or `counter`. Default `default`. */
   variant?: PaginationVariant;
   /** Figma "Size" — 36 / 32 / 28. Default: follows the width of its container. */
   size?: PaginationSize;
@@ -181,7 +174,7 @@ const SIZE_CLASS: Record<PaginationSize, string | undefined> = {
   28: styles.size28,
 };
 
-/** The grey pill, v2 and tiles looks. */
+/** The grey pill look. */
 const PaginationClassic = forwardRef<HTMLElement, PaginationProps>(
   (
     {
@@ -191,8 +184,7 @@ const PaginationClassic = forwardRef<HTMLElement, PaginationProps>(
       siblingCount = 1,
       boundaryCount = 1,
       separated = false,
-      fancy = false,
-      variant = 'default',
+      variant: _variant = 'default',
       size,
       navContent = 'both',
       edgeButtons = false,
@@ -351,9 +343,6 @@ const PaginationClassic = forwardRef<HTMLElement, PaginationProps>(
     const rootClass = clsx(
       styles.root,
       separated && styles.separated,
-      fancy && styles.fancy,
-      variant === 'v2' && styles.v2,
-      variant === 'tiles' && styles.tiles,
       navContent === 'label' && styles.navLabelOnly,
       navContent === 'icon' && styles.navIconOnly,
       size !== undefined && SIZE_CLASS[size],
@@ -384,7 +373,7 @@ const PaginationClassic = forwardRef<HTMLElement, PaginationProps>(
         : visible;
 
     // Chevron + label are always rendered; CSS decides what shows
-    // (Separated / v2 → both; < 768px → chevron only, label visually hidden).
+    // (Separated → both; < 768px → chevron only, label visually hidden).
     const prevButton =
       !hidePrevious &&
       control(
@@ -516,7 +505,6 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>((props, ref) 
     siblingCount: _siblingCount,
     boundaryCount: _boundaryCount,
     separated: _separated,
-    fancy: _fancy,
     variant: _variant,
     fixedRange: _fixedRange,
     getItemHref: _getItemHref,

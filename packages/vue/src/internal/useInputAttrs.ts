@@ -34,7 +34,7 @@ const isControlAttr = (key: string) => key.startsWith('aria-') || CONTROL_ATTRS.
  * the template (`v-bind="rootAttrs()"`, `v-bind="controlAttrs()"`):
  *   - `controlAttrs` (aria-*, name, autocomplete…) go on the `<input>` /
  *     `<textarea>`, bound after the component's own aria so a parent such as
- *     `<FormField>` can set `aria-describedby` / `aria-invalid` (React parity).
+ *     a field wrapper can set `aria-describedby` / `aria-invalid` (React parity).
  *   - `rootAttrs` (class, style, data-*, listeners, everything else) stay on
  *     the root, so existing usage keeps working.
  */

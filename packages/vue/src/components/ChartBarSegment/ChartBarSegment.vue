@@ -6,12 +6,19 @@ import tex from '@orvain/styles/internal/ChartTexture.module.css';
 import styles from '@orvain/styles/components/ChartBarSegment/ChartBarSegment.module.css';
 
 /** Figma "🎨 Theme": Solid, Ghost 20%, Ghost 8%. */
-/** `ghost-64` / `ghost-40`: website-match single-hue heatmap steps (orvain.dev Hour heatmap). */
-export type ChartBarSegmentTheme = 'solid' | 'ghost-64' | 'ghost-40' | 'ghost-20' | 'ghost-8';
+/** `ghost-40`: a website-match single-hue heatmap step (orvain.dev Hour heatmap). */
+export type ChartBarSegmentTheme = 'solid' | 'ghost-40' | 'ghost-20' | 'ghost-8';
 /** Figma "↕️ Border" (`none` = the "No Border" states). */
 export type ChartBarSegmentAccent = 'none' | 'top' | 'bottom';
 /** Corners: `square` keeps the Figma 12px radius, `round` makes a pill or, on a square block, a dot. */
 export type ChartBarSegmentShape = 'square' | 'round';
+
+/**
+ * The shared chart state vocabulary (ChartBar, ChartBarSegment and the other marks):
+ * `default`, `hover` (soft lift), `focus` (focus ring), `selected` (ink ring), `dimmed` (ghost opacity),
+ * `projected` (outlined and hatched: not yet true) and `over` (warm tone: past a limit).
+ */
+export type ChartBarSegmentState = 'default' | 'hover' | 'focus' | 'selected' | 'dimmed' | 'projected' | 'over';
 
 export interface ChartBarSegmentProps {
   /** Figma "🧩 State" colour, or a `var(--…)` paint. `neutral` = the grey states (default). */
@@ -34,6 +41,8 @@ export interface ChartBarSegmentProps {
   accentColor?: ChartPaint;
   /** Accessible name. Without it the segment is decorative (`aria-hidden`). */
   label?: string;
+  /** State of the segment (default `default`): see `ChartBarSegmentState`. `over` draws it in the warm tone, `projected` outlined and hatched. */
+  state?: ChartBarSegmentState;
 }
 
 const props = withDefaults(defineProps<ChartBarSegmentProps>(), {
@@ -45,18 +54,30 @@ const props = withDefaults(defineProps<ChartBarSegmentProps>(), {
   accent: 'none',
   accentColor: 'blue',
   label: undefined,
+  state: 'default',
 });
 
 const THEME_CLASS: Record<ChartBarSegmentTheme, string | undefined> = {
   solid: undefined,
-  'ghost-64': styles.ghost64,
   'ghost-40': styles.ghost40,
   'ghost-20': styles.ghost20,
   'ghost-8': styles.ghost8,
 };
 
+const STATE_CLASS: Record<ChartBarSegmentState, string | undefined> = {
+  default: undefined,
+  hover: styles.stateHover,
+  focus: styles.stateFocus,
+  selected: styles.stateSelected,
+  dimmed: styles.stateDimmed,
+  projected: styles.stateProjected,
+  over: undefined,
+};
+
+const paint = computed(() => (props.state === 'over' ? 'orange' : props.color));
+const projected = computed(() => props.state === 'projected');
 const vars = computed(() => ({
-  ...chartFillVars(props.color),
+  ...chartFillVars(paint.value),
   '--chart-accent': chartColorVar(props.accentColor, 'accent'),
 }));
 const TEXTURE_CLASS: Record<ChartTexture, string | undefined> = {
@@ -67,13 +88,14 @@ const TEXTURE_CLASS: Record<ChartTexture, string | undefined> = {
   gradient: tex.gradient,
 };
 const kind = computed<ChartTexture>(() => props.texture ?? (props.pattern ? 'hatch' : 'solid'));
-const onColor = computed(() => kind.value !== 'solid' && kind.value !== 'hatch');
+// an explicit `texture="hatch"` draws its lines over the colour too (a solid colour would hide the base's hatch); `pattern` keeps the Stylish hatched base only
+const onColor = computed(() => kind.value !== 'solid' && (kind.value !== 'hatch' || props.texture === 'hatch'));
 const rootClass = computed(() =>
   clsx(
     styles.root,
     THEME_CLASS[props.theme],
-    kind.value === 'hatch' && styles.pattern,
     props.shape === 'round' && styles.round,
+    STATE_CLASS[props.state],
     props.accent === 'top' && styles.accentTop,
     props.accent === 'bottom' && styles.accentBottom,
   ),
@@ -87,8 +109,12 @@ const rootClass = computed(() =>
     :aria-hidden="label ? undefined : 'true'"
     :class="rootClass"
     :style="vars"
+    :data-state="state === 'default' ? undefined : state"
   >
     <span :class="clsx(styles.base, TEXTURE_CLASS[kind === 'hatch' ? 'hatch' : 'solid'])" />
-    <span v-if="color !== 'neutral' || onColor" :class="clsx(styles.color, onColor && TEXTURE_CLASS[kind])" />
+    <span
+      v-if="paint !== 'neutral' || onColor || projected"
+      :class="clsx(styles.color, projected ? TEXTURE_CLASS.hatch : onColor && TEXTURE_CLASS[kind])"
+    />
   </div>
 </template>

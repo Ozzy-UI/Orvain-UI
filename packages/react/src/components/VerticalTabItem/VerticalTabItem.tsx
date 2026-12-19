@@ -10,20 +10,16 @@ import { clsx } from 'clsx';
 import type { IconProps } from '../Icon';
 import { IconBase } from '../Icon/IconBase';
 import { Badge } from '../Badge';
-import { iconArrowRightSm, iconDashboard } from '@orvain/icons';
-import { moduleClass } from '@orvain/utils';
+import { iconDashboard } from '@orvain/icons';
 import { TooltipTrigger } from '../Tooltip/TooltipTrigger';
 import styles from '@orvain/styles/components/VerticalTabItem/VerticalTabItem.module.css';
 
-/** Figma "🧩 Type" axis — Fill (rounded card) vs Outline (left accent rail, square). */
-export type VerticalTabItemVariant = 'fill' | 'outline';
-
-/** Figma "🎨 Appearance" axis — drives active/hover surface + raised ring colour.
+/** Figma "🎨 Appearance" axis — drives active/hover surface.
  *  `inverse` (not in Figma) fills the active item with the inverse surface:
  *  black on light themes, white in dark mode (the filled page pill). `onDark`
  *  (code-only) sits on a dark band: clear items with a faint light edge and
  *  light labels, the active one a white pill. */
-export type VerticalTabItemAppearance = 'grey' | 'light' | 'brand' | 'inverse' | 'onDark';
+export type VerticalTabItemAppearance = 'grey' | 'light' | 'inverse' | 'onDark';
 
 /** Item scale: `md` (Figma, default) or `lg` — a 40px item with a 16px label, for top page navigation. */
 export type VerticalTabItemSize = 'md' | 'lg';
@@ -40,47 +36,34 @@ export type VerticalTabItemHighlight = 'own' | 'shared';
 /** Label colour of a resting item: `secondary` (Figma, default) or `primary`. */
 export type VerticalTabItemLabelTone = 'secondary' | 'primary';
 
-/** Look of the `count`: `alert` (default) is the red badge; `muted` is a plain
- *  secondary number, for neutral totals in a sidebar. */
+/** Look of the `count`, always the soft Badge: `alert` (default) in the error intent;
+ *  `muted` neutral, for plain totals in a sidebar. */
 export type VerticalTabItemCountTone = 'alert' | 'muted';
 
 /** Figma "↔️ Alignment" axis — Left (fixed width, label grows) vs Centered (hug, centred). */
 export type VerticalTabItemAlignment = 'left' | 'centered';
-
-/** Figma "🖱️ State" axis. `hover` also fires via real `:hover` on a non-active item;
- *  `default` is the resting state. (Active is the separate `active` prop.) */
-export type VerticalTabItemState = 'default' | 'hover';
 
 export interface VerticalTabItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /** Label text (Figma "edit text"). Overridden by `children` when provided. */
   label?: string;
   children?: ReactNode;
-  /** Figma "🧩 Type" — `fill` rounded card or `outline` left-rail box. */
-  variant?: VerticalTabItemVariant;
-  /** Figma "🎨 Appearance" — grey / light / brand. */
+  /** Figma "🎨 Appearance" — grey / light, plus inverse / onDark. */
   appearance?: VerticalTabItemAppearance;
   /** Figma "↔️ Alignment" — `left` (fills width, label grows) or `centered` (hug). */
   alignment?: VerticalTabItemAlignment;
-  /** Figma "✨ Fancy Style" — adds the skeuomorphic drop shadow to hover + active. */
-  fancy?: boolean;
-  /** Figma "💊 Pill" — fully-rounded (999px) corners. */
+  /** Figma "💊 Pill" — fully-rounded corners. Only for a hugging item (`alignment="centered"`):
+   *  a full-width row keeps its default radius. */
   pill?: boolean;
   /** Figma "🟢 Active" — the currently selected item. Reflected as `aria-selected`. */
   active?: boolean;
-  /** Figma "🖱️ State" — force a transient visual state (stories / design parity). */
-  state?: VerticalTabItemState;
   /** Figma "left icon" — render the leading glyph (default true). */
   leftIcon?: boolean;
-  /** Figma "right icon" — render the trailing arrow in its white circle (default false). */
-  rightIcon?: boolean;
   /** Figma "swap left" — leading glyph override (defaults to the dashboard icon). */
   leadingIcon?: ReactNode;
-  /** Figma "swap right" — trailing glyph override (defaults to the flat arrow). */
-  trailingIcon?: ReactNode;
-  /** Figma "number" — count rendered in the red badge. Shown when provided. */
+  /** Figma "number" — count rendered in a soft Badge. Shown when provided. */
   count?: number;
-  /** Look of the `count`: `alert` red badge (default) or `muted` plain number. */
+  /** Look of the `count`: `alert` error badge (default) or `muted` neutral badge. */
   countTone?: VerticalTabItemCountTone;
   /** `md` (default) or `lg` (40px, 16px label). */
   size?: VerticalTabItemSize;
@@ -125,17 +108,12 @@ export const VerticalTabItem = forwardRef<HTMLButtonElement, VerticalTabItemProp
     {
       label,
       children,
-      variant = 'fill',
       appearance = 'grey',
       alignment = 'left',
-      fancy = false,
       pill = false,
       active = false,
-      state = 'default',
       leftIcon = true,
-      rightIcon = false,
       leadingIcon,
-      trailingIcon,
       count,
       countTone = 'alert',
       size = 'md',
@@ -159,15 +137,12 @@ export const VerticalTabItem = forwardRef<HTMLButtonElement, VerticalTabItemProp
   ) => {
     const classes = clsx(
       styles.root,
-      moduleClass(styles, variant),
       styles[appearance],
       alignment === 'centered' && styles.centered,
-      fancy && styles.fancy,
       pill && styles.pill,
       iconOnly && styles.iconOnly,
       progress != null && !iconOnly && styles.hasProgress,
       active && styles.active,
-      state === 'hover' && styles.stateHover,
       size === 'lg' && styles.sizeLg,
       row === 'sidebar' && styles.rowSidebar,
       row === 'sidebarSm' && styles.rowSidebarSm,
@@ -183,12 +158,12 @@ export const VerticalTabItem = forwardRef<HTMLButtonElement, VerticalTabItemProp
         : { role: 'tab', 'aria-selected': active };
     const content = (
       <>
-        {active && variant !== 'outline' && highlight !== 'shared' && (
+        {active && highlight !== 'shared' && (
           <span className={styles.surface} data-tab-indicator="" aria-hidden="true" />
         )}
         {leftIcon &&
           (leadingIcon ?? (
-            <IconBase icon={iconDashboard} size={20} strokeWidth={1.5} className={styles.leadingIcon} {...iconProps} />
+            <IconBase icon={iconDashboard} size={20} className={styles.leadingIcon} {...iconProps} />
           ))}
         <span
           className={styles.label}
@@ -198,21 +173,20 @@ export const VerticalTabItem = forwardRef<HTMLButtonElement, VerticalTabItemProp
         </span>
         {count != null &&
           (iconOnly ? (
-            <span className={clsx(styles.badgeDot, countTone === 'muted' && styles.badgeMuted)}>
+            <span className={clsx(styles.badgeDot, countTone === 'muted' && styles.badgeDotMuted)}>
               <span className={styles.srOnly}>{count}</span>
             </span>
           ) : (
-            countTone === 'muted' ? (
-              <span className={clsx(styles.badge, styles.badgeMuted)}>{count}</span>
-            ) : (
-              <Badge className={styles.badge} intent="error" appearance="fill" type="numberOnly" pill count={count} />
-            )
+            <Badge
+              className={styles.badge}
+              intent={countTone === 'muted' ? 'neutral' : 'error'}
+              appearance="soft"
+              type="numberOnly"
+              size="2xs"
+              pill
+              count={count}
+            />
           ))}
-        {rightIcon && (
-          <span className={styles.arrow} aria-hidden="true">
-            {trailingIcon ?? <IconBase icon={iconArrowRightSm} size={14} strokeWidth={16 / 14} {...iconProps} />}
-          </span>
-        )}
         {trailing != null && !iconOnly && <span className={styles.trailing}>{trailing}</span>}
         {trailingCollapsed != null && !iconOnly && <span className={styles.trailingCollapsed}>{trailingCollapsed}</span>}
         {progress != null && !iconOnly && <span className={styles.progress}>{progress}</span>}
@@ -236,7 +210,7 @@ export const VerticalTabItem = forwardRef<HTMLButtonElement, VerticalTabItemProp
           href={disabled ? undefined : href}
           aria-disabled={disabled || undefined}
           {...semantics}
-          data-state={active ? 'active' : state}
+          data-state={active ? 'active' : 'default'}
           className={classes}
           {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
         >
@@ -251,7 +225,7 @@ export const VerticalTabItem = forwardRef<HTMLButtonElement, VerticalTabItemProp
         type={type}
         disabled={disabled}
         {...semantics}
-        data-state={active ? 'active' : state}
+        data-state={active ? 'active' : 'default'}
         className={classes}
         {...rest}
       >

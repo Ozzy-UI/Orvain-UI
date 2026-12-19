@@ -88,7 +88,7 @@ onMounted(() => {
     },
   });
   machine.start();
-  stopWatch = alertWatchVisible(machine, root.value as Element);
+  stopWatch = alertWatchVisible(machine.clock, root.value as Element);
   stopFrame = machine.onFrame(({ f, prog }) => {
     const el = al();
     if (!el) return;
@@ -159,6 +159,7 @@ const hostClass = computed(() => clsx(shell.host, props.className));
         <SegmentedControl
           size="36"
           :full-width="false"
+          pill
           :aria-label="L.statusGroup"
           :items="ALERT_STATUSES.map((st) => ({ value: st, label: L[st], dot: STATUS_DOT[st] }))"
           :model-value="ALERT_STATUSES[startIdx]"
@@ -174,7 +175,7 @@ const hostClass = computed(() => clsx(shell.host, props.className));
             <span :class="clsx(shell.sep, styles.sep)">/</span>
             <span :class="styles.cur">{{ sc.crumb }}</span>
           </div>
-          <Avatar variant="text" :size="28" initials="CD" :class="shell.av" aria-hidden="true" />
+          <Avatar variant="text" :size="28" tone="brand" initials="CD" :class="shell.av" aria-hidden="true" />
         </div>
         <div :class="styles.sbody">
           <div ref="slot" :class="styles.slot">
@@ -195,7 +196,7 @@ const hostClass = computed(() => clsx(shell.host, props.className));
             />
           </div>
           <div :class="styles.sc">
-            <div :class="styles.row"><Text as="span" variant="overlineUi" weight="bold" tone="mutedOnFill" leading="auto">{{ sc.title }}</Text></div>
+            <div :class="styles.row"><Text as="span" variant="caption" weight="semiBold" tone="mutedOnFill" leading="auto">{{ sc.title }}</Text></div>
             <div v-for="[n, mt] in sc.rows" :key="n" :class="styles.row">
               <span :class="styles.dt" />
               <span :class="styles.nm">{{ n }}</span>

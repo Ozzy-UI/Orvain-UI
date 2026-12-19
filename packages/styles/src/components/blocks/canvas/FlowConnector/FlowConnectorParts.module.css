@@ -1,0 +1,53 @@
+/* Flow connector parts: the pieces FlowConnector and FlowConnectorLite are both built
+   from (code only). The node mark (an AiMark or an app tile, with the waiting badge while it asks first), the well
+   a node body part sits in (inset from the card edge, concentric with the card), and the
+   static wire that joins two Lite cards (the full block draws its wires with BranchRail). */
+
+/* the mark: an AiMark star or an app tile */
+.mark { position: relative; display: grid; place-items: center; }
+/* asks first: the shared waiting badge on the mark's corner (no ring) */
+.askBadge { position: absolute; inset-inline-end: calc(var(--orvain-global-spacing-1) * -1px); inset-block-end: calc(var(--orvain-global-spacing-1) * -1px); }
+
+/* wells: each part of a node's body, one inset in from the card */
+.well {
+  margin: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: var(--orvain-color-surface-softer);
+}
+.wellLabel {
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  color: var(--orvain-color-content-muted);
+}
+
+/* the wire between two Lite cards: a hairline with a port at each end */
+.wire {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 100%;
+  width: var(--flw-gap);
+  translate: 0 -50%;
+  pointer-events: none;
+  border-block-start: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-canvas-wire-default);
+}
+.wire[data-state='solid'] { border-block-start-style: solid; border-block-start-color: var(--orvain-canvas-wire-reached); }
+
+/* stacked (a narrow Lite): the wire runs down into the card, its ports at the top and bottom */
+@container (max-width: 620px) {
+  .wire {
+    top: auto;
+    bottom: 100%;
+    inset-inline-end: auto;
+    inset-inline-start: 50%;
+    width: 0;
+    height: var(--flw-gap);
+    translate: -50% 0;
+    border-block-start: 0;
+    border-inline-start: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-canvas-wire-default);
+  }
+  .wire[data-state='solid'] { border-inline-start-style: solid; border-inline-start-color: var(--orvain-canvas-wire-reached); }
+  .wire > [data-side][data-wired] { left: 50%; right: auto; margin: 0 0 0 calc(var(--orvain-global-spacing-1) * -1px); }
+  .wire > [data-side='left'][data-wired] { top: calc(var(--orvain-global-spacing-1) * -1px); }
+  .wire > [data-side='right'][data-wired] { top: auto; bottom: calc(var(--orvain-global-spacing-1) * -1px); }
+}

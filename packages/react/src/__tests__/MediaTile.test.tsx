@@ -81,6 +81,11 @@ describe(c.name, () => {
     const glass = render(<MediaTile src={PHOTO} label="Next" surface="glass" fill />).container.firstElementChild as HTMLElement;
     expect(has(glass, 'glass')).toBe(true);
     expect(has(glass, 'fill')).toBe(true);
+    // the glass surface composes the shared glass recipe, one level stronger when picked
+    expect(has(glass, 'onGlass')).toBe(true);
+    expect(has(glass, 'onGlassStrong')).toBe(false);
+    const picked = render(<MediaTile src={PHOTO} label="Next" surface="glass" selected />).container.firstElementChild as HTMLElement;
+    expect(has(picked, 'onGlassStrong')).toBe(true);
 
     const shared = render(<MediaTile label="Slack" surface="card" sharedHighlight />).container.firstElementChild as HTMLElement;
     expect(shared.hasAttribute('data-shared-highlight')).toBe(true);

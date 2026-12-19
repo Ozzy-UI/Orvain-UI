@@ -1,0 +1,35 @@
+// Generated from src/components/TourCard/TourCard.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly actions: string;
+  readonly close: string;
+  readonly count: string;
+  readonly description: string;
+  readonly eyebrow: string;
+  readonly footer: string;
+  readonly footerBare: string;
+  readonly footerRow: string;
+  readonly guide: string;
+  readonly header: string;
+  readonly inner: string;
+  readonly line: string;
+  readonly of: string;
+  readonly progress: string;
+  readonly progressText: string;
+  readonly root: string;
+  readonly section: string;
+  readonly sectionTight: string;
+  readonly segs: string;
+  readonly swap: string;
+  readonly tail: string;
+  readonly task: string;
+  readonly taskDone: string;
+  readonly taskIcon: string;
+  readonly taskOk: string;
+  readonly taskTo: string;
+  readonly text: string;
+  readonly textCenter: string;
+  readonly title: string;
+  readonly titleLg: string;
+  readonly who: string;
+};
+export default styles;

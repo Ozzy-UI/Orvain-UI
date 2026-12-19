@@ -58,8 +58,16 @@ export interface DropdownProps extends Pick<HTMLAttributes<HTMLElement>, 'aria-l
    *  hover surface (the motion of the website's pop menus). Off by default; no animation under
    *  `prefers-reduced-motion`. Keyboard focus still draws the row's ring. */
   glide?: boolean;
+  /** Opens with the checked row (`aria-checked`) focused instead of the first. */
+  focusSelected?: boolean;
+  /** The trigger's whole accessible name (for example "Role: Designer"), replacing the shown text + `aria-label` pair. `quiet` look only. */
+  triggerName?: string;
   className?: string;
 }
+
+/** Index of the checked row of a menu, or -1. */
+const checkedIndex = (menu: HTMLElement) =>
+  Array.from(menu.querySelectorAll('[role^="menuitem"]')).findIndex((el) => el.getAttribute('aria-checked') === 'true');
 
 const forcedTriggerState: Partial<Record<DropdownState, FieldTriggerForcedState>> = {
   hover: 'hover',
@@ -92,6 +100,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       open,
       defaultOpen = false,
       glide = false,
+      focusSelected = false,
+      triggerName,
       'aria-label': ariaLabel,
       className,
     },
@@ -130,7 +140,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
 
     const openWith = (focus: 'first' | 'last') => {
       if (isOpen && menuRef.current) {
-        focusMenuItem(menuRef.current, focus);
+        const at = focusSelected && focus === 'first' ? checkedIndex(menuRef.current) : -1;
+        focusMenuItem(menuRef.current, at >= 0 ? at : focus);
         return;
       }
       pendingFocus.current = focus;
@@ -142,7 +153,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       if (!isOpen || !menuRef.current) return;
       setMenuRovingItem(menuRef.current);
       if (pendingFocus.current) {
-        focusMenuItem(menuRef.current, pendingFocus.current);
+        const at = focusSelected && pendingFocus.current === 'first' ? checkedIndex(menuRef.current) : -1;
+        focusMenuItem(menuRef.current, at >= 0 ? at : pendingFocus.current);
         pendingFocus.current = null;
       }
     });
@@ -213,9 +225,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             disabled={isDisabled}
             aria-haspopup="menu"
             aria-controls={isOpen ? menuId : undefined}
-            aria-label={trigger || ariaLabel ? accessibleName : undefined}
+            aria-label={triggerName ?? (trigger || ariaLabel ? accessibleName : undefined)}
             aria-labelledby={
-              trigger || ariaLabel
+              triggerName
+                ? undefined
+                : trigger || ariaLabel
                 ? `${triggerId}-shown ${triggerId}` // what the trigger shows first, then its name (WCAG 2.5.3)
                 : label
                   ? `${triggerId}-label ${triggerId}`
@@ -232,7 +246,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         <FieldTrigger
           ref={setTriggerRef}
           id={triggerId}
-          size="sm"
+          size={48}
           className={clsx(styles.trigger, isError && styles.triggerError)}
           placeholder={placeholder}
           chevronIcon={iconChevronDown}

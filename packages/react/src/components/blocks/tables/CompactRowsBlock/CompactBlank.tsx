@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { enDataTablesTb } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
+import { Text } from '../../../Text';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
 import { CompactTip } from './CompactTip';
 
@@ -25,5 +26,5 @@ export function CompactBlank({ value, what, children }: CompactBlankProps) {
     );
   }
   if (value === undefined) return <span className={styles.unset}>{t('data.tablesTb.crNotSet')}</span>;
-  return <>{children ? children(value) : <span className={styles.cellTxt}>{value}</span>}</>;
+  return <>{children ? children(value) : <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover>{value}</Text>}</>;
 }

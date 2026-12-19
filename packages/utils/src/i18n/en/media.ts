@@ -4,6 +4,7 @@
 export const enGeneralMedia = {
   'general.media.play': 'Play',
   'general.media.pause': 'Pause',
+  'general.media.playAgain': 'Play again',
   'general.media.captions': 'Captions',
   'general.media.speed': 'Speed',
   'general.media.speedValue': 'Speed, {rate}',
@@ -31,6 +32,11 @@ export const enGeneralMedia = {
   'general.media.playFrom': 'Play from {time}',
   'general.media.speaking': '{name} is speaking',
   'general.media.hosts': 'Hosts',
+  'general.media.loading': 'Loading',
+  'general.media.error': 'This can’t be played right now',
+  'general.media.retry': 'Try again',
+  'general.media.empty': 'Nothing to play yet',
+  'general.media.emptyHint': 'The sound shows up here once it is ready.',
 } as const;
 
 export const enGeneralVoiceNote = {

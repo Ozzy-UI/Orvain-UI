@@ -9,7 +9,7 @@ import { clsx } from 'clsx';
 import { useControllableState } from '../../internal/useControllableState';
 import { SpinnerInline } from '../Spinner/SpinnerInline';
 import { Badge } from '../Badge';
-import { LinkButton } from '../LinkButton';
+import { Link } from '../Link';
 import styles from '@orvain/styles/components/Switch/Switch.module.css';
 
 /** Figma "✅ Active" axis — colour treatment when checked. `ink` (code only) is the dark track of
@@ -309,23 +309,24 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
       }
       onLinkClick?.(event);
     };
-    /* The same parts as CheckboxWithLabel's row: a LinkButton (an `<a>` with `href`, else a button)
+    /* The same parts as CheckboxWithLabel's row: a standalone Link (an `<a>` with `href`, else a button)
        and a 2xs pill Badge. */
     const linkCommon = {
-      intent: 'neutral',
-      defaultUnderline: true,
-      leftIcon: false,
-      rightIcon: false,
+      variant: 'standalone',
+      tone: 'muted',
+      underline: 'always',
+      leadingIcon: 'none',
+      trailingIcon: 'none',
       className: styles.fieldLink,
       onClick: handleLinkClick,
     } as const;
     const linkNode = showLink ? (
       linkHref != null ? (
-        <LinkButton {...linkCommon} href={linkHref}>
+        <Link {...linkCommon} href={linkHref}>
           {linkLabel}
-        </LinkButton>
+        </Link>
       ) : (
-        <LinkButton {...linkCommon}>{linkLabel}</LinkButton>
+        <Link {...linkCommon}>{linkLabel}</Link>
       )
     ) : null;
     const badgeNode = (

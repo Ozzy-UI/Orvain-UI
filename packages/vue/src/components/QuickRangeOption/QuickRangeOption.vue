@@ -19,7 +19,7 @@ export interface QuickRangeOptionProps {
   state?: QuickRangeOptionState;
   /** Figma "Pill" axis — full-radius rounding when true. */
   pill?: boolean;
-  /** Figma "Border" axis — adds a 1px stroke (1.5px bottom for `active-brand-border`). */
+  /** Figma "Border" axis — adds a 1px stroke (brand-coloured for `active-brand-border`). */
   border?: boolean;
   /** Height: `md` 36px (default) or `lg` 40px. A two-line option grows with its text. */
   size?: QuickRangeOptionSize;

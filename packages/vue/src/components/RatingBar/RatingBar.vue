@@ -6,11 +6,9 @@
  * Space / Enter select (native button activation).
  */
 import { computed, ref, useAttrs } from 'vue';
-import Asset from '../Asset/Asset.vue';
-import { ratingFaceFor } from '../../internal/ratingFaces';
 import { useControllableState } from '../../internal/useControllableState';
 import { useListNavigation } from '../../internal/useListNavigation';
-import RatingBarOption from '../RatingBarOption/RatingBarOption.vue';
+import RatingCell from '../RatingCell/RatingCell.vue';
 import FormValue from '../../internal/FormValue.vue';
 import { useFocusOut, useFormReset } from '../../internal/formField';
 import styles from '@orvain/styles/components/RatingBar/RatingBar.module.css';
@@ -59,7 +57,7 @@ const props = withDefaults(defineProps<RatingBarProps>(), {
   modelValue: undefined,
   defaultValue: 0,
   // Figma uses "Grinning Face with Smiling Eyes" in all five Emoji cells: unset
-  // cells fall back to that vector in RatingBarOption.
+  // cells fall back to that vector in RatingCell.
   emojis: undefined,
   readOnly: false,
   required: false,
@@ -167,49 +165,30 @@ const itemProps = (index: number) => {
     v-on="focusOut"
     @pointerleave="hovered = 0"
   >
-    <template v-if="tray">
-      <span v-if="!round" :class="styles.thumb" aria-hidden="true" />
-      <!-- Tray cell: a 52px button with a 30px face; the thumb under the pick is the selected look. -->
-      <button
-        v-for="(n, index) in OPTIONS"
-        :key="n"
-        v-bind="itemProps(index)"
-        type="button"
-        role="radio"
-        :aria-checked="n === current"
-        :aria-label="optionLabel(n)"
-        :class="styles.trayCell"
-        @click="select(n)"
-        @pointerenter="hoverItem(n)"
-        @pointerleave="emit('hoverChange', 0)"
-        @keydown="handleKeyDown"
-      >
-        <span :class="styles.face" aria-hidden="true">
-          <img v-if="emojis?.[index]" :src="emojis[index]" alt="" />
-          <Asset v-else :asset="ratingFaceFor(n)" :size="30" />
-        </span>
-      </button>
-    </template>
-    <template v-else>
-      <RatingBarOption
-        v-for="(n, index) in OPTIONS"
-        :key="n"
-        v-bind="itemProps(index)"
-        :type="type"
-        :state="itemState(n)"
-        :value="n"
-        :emoji="emojis?.[index]"
-        :read-only="readOnly"
-        role="radio"
-        :aria-checked="n === current"
-        :aria-label="optionLabel(n)"
-        :class="[styles.cell, !fillsUpTo && n === current && styles.cellSelected]"
-        @click="select(n)"
-        @pointerenter="hoverItem(n)"
-        @pointerleave="emit('hoverChange', 0)"
-        @keydown="handleKeyDown"
-      />
-    </template>
+    <span v-if="tray && !round" :class="styles.thumb" aria-hidden="true" />
+    <!-- One RatingCell draws every pick: the tray / round faces, and the grid's face, number, star and heart. -->
+    <RatingCell
+      v-for="(n, index) in OPTIONS"
+      :key="n"
+      v-bind="itemProps(index)"
+      :shape="tray ? (round ? 'round' : 'tray') : 'bar'"
+      :glyph="tray ? 'solid' : 'outline'"
+      :toggle="false"
+      :type="type"
+      :active="tray ? n === current : itemState(n) === 'selected'"
+      :state="!tray && itemState(n) === 'hover' ? 'hover' : 'default'"
+      :value="n"
+      :emoji="emojis?.[index]"
+      :read-only="readOnly"
+      role="radio"
+      :aria-checked="n === current"
+      :aria-label="optionLabel(n)"
+      :class="tray ? styles.trayCell : [styles.cell, (type === 'number' || type === 'emoji') && styles.cellPick]"
+      @click="select(n)"
+      @pointerenter="hoverItem(n)"
+      @pointerleave="emit('hoverChange', 0)"
+      @keydown="handleKeyDown"
+    />
     <FormValue
       :name="name"
       :form="form"

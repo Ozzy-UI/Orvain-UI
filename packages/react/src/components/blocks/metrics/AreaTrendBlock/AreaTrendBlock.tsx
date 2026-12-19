@@ -1,10 +1,9 @@
 import { forwardRef, useMemo, useState, type HTMLAttributes } from 'react';
 import { iconTrendingUp } from '@orvain/icons';
-import { AREA_TREND_DEMO, areaTrendView, enDataMetricBlocks, type AreaTrendPeriod } from '@orvain/utils';
+import { AREA_TREND_DEMO, areaTrendView, metricThousands, enDataMetricBlocks, type AreaTrendPeriod } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { Chart } from '../../../Chart';
-import { MetricComparison, MetricFooter, MetricLegend, MetricMeta, MetricPeriod, MetricShell, MetricValue } from '../../../MetricParts';
-import styles from '@orvain/styles/components/blocks/metrics/MetricBlocks.module.css';
+import { MetricComparison, MetricKey, MetricLegend, MetricShell, MetricValue } from '../../../MetricParts';
 
 export interface AreaTrendBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'onChange'> {
   /** Card title (default: "Earnings", translated). */
@@ -17,6 +16,16 @@ export interface AreaTrendBlockProps extends Omit<HTMLAttributes<HTMLElement>, '
   linkLabel?: string;
   onPeriodChange?: (id: string) => void;
   onLinkClick?: () => void;
+  /** Swap the body for a loading, empty or error state. */
+  state?: 'loading' | 'empty' | 'error';
+  /** What the empty or error state says (default: a translated message). */
+  stateTitle?: string;
+  /** A second line under the state message. */
+  stateDescription?: string;
+  /** The state's action button ("Retry" for an error). */
+  stateActionLabel?: string;
+  /** Called by the state's action button. */
+  onStateAction?: () => void;
 }
 
 /** A running level over a year, with what is forecast set apart from what is earned. */
@@ -35,37 +44,29 @@ export const AreaTrendBlock = forwardRef<HTMLElement, AreaTrendBlockProps>(
         ref={ref}
         title={title}
         icon={iconTrendingUp}
-        period={
-          <MetricPeriod
-            label={title}
-            options={periods.map((p) => ({ value: p.id, label: p.label }))}
-            value={period}
-            onValueChange={(id) => {
-              setPeriod(id);
-              onPeriodChange?.(id);
-            }}
-          />
-        }
-        footer={<MetricFooter updated={updated} linkLabel={linkLabel} onLinkClick={() => onLinkClick?.()} />}
+        periods={{
+          label: title,
+          options: periods.map((p) => ({ value: p.id, label: p.label })),
+          value: period,
+          onValueChange: (id) => {
+            setPeriod(id);
+            onPeriodChange?.(id);
+          },
+        }}
+        footerProps={{ updated, linkLabel, onLinkClick: () => onLinkClick?.() }}
         {...rest}
       >
-        <div className={styles.key}>
-          <MetricValue value={v.earned.toFixed(1)} currency="$" unit="k" />
-          <MetricComparison change={v.change}>{t('data.metricBlocks.vs', { what: current.against })}</MetricComparison>
-        </div>
-        <MetricMeta
-          items={[
-            { label: v.range },
+        <MetricKey value={<MetricValue value={v.earned.toFixed(1)} currency="$" unit="k" />} comparison={<MetricComparison change={v.change}>{t('data.metricBlocks.vs', { what: current.against })}</MetricComparison>} facts={[
+            { label: t('data.metricBlocks.period'), value: v.range },
             { label: t('data.metricBlocks.bestMonth'), value: v.best },
-            partial ? { label: t('data.metricBlocks.forecastYear'), value: `$${v.forecastTotal.toFixed(1)}k` } : { label: t('data.metricBlocks.monthlyAverage'), value: `$${(v.forecastTotal / 12).toFixed(1)}k` },
-          ]}
-        />
-        <Chart kind="line" height={210} data={v.chart} summary={v.summary} legend={false} />
+            partial ? { label: t('data.metricBlocks.forecastYear'), value: metricThousands(v.forecastTotal) } : { label: t('data.metricBlocks.monthlyAverage'), value: metricThousands(v.forecastTotal / 12) },
+          ]} />
+        <Chart accent="blue" kind="line" height="var(--orvain-metrics-layout-area-trend-chart-height)" data={v.chart} summary={v.summary} legend={false} />
         <MetricLegend
           inline
           items={[
-            { key: 'earned', label: t('data.metricBlocks.earned'), value: `$${v.earned.toFixed(1)}k`, texture: 'hatch', tone: 'blue' },
-            ...(partial ? [{ key: 'forecast', label: v.forecastLabel, value: `$${v.forecastRest.toFixed(1)}k`, texture: 'dash' as const, tone: 'blue' as const }] : []),
+            { key: 'earned', label: t('data.metricBlocks.earned'), value: metricThousands(v.earned), texture: 'hatch', tone: 'blue' },
+            ...(partial ? [{ key: 'forecast', label: v.forecastLabel, value: metricThousands(v.forecastRest), texture: 'dash' as const, tone: 'blue' as const }] : []),
           ]}
         />
       </MetricShell>

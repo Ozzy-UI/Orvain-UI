@@ -1,3 +1,4 @@
+import { CHART_SIZE } from './constants';
 import type { ChartKit } from './kit';
 import type { ChartFilters, ChartLegendEntry, ChartTable } from './scene';
 
@@ -27,8 +28,10 @@ export interface ChartSpec<D = unknown> {
   variants?: readonly (readonly [string, string])[];
   /** Plain-language summary of the demo data (the chart's accessible name). */
   summary: string;
+  /** Sample data and summary of a variant that draws other data than the default one (e.g. a multi-line series). Unlisted variants use `demo`. */
+  variantDemos?: Readonly<Record<string, { data: D; summary: string }>>;
   /** Height in px for a width. */
-  height: (w: number, data: D) => number;
+  height: (w: number, data: D, variant: string) => number;
   legend?: (variant: string, data: D, width: number) => ChartLegendEntry[];
   /** Charts wider than their container scroll inside it: the narrowest drawing in px. */
   minWidth?: number | ((data: D) => number);
@@ -37,5 +40,4 @@ export interface ChartSpec<D = unknown> {
   demo: D;
 }
 
-const MIN_CHART_HEIGHT = 220;
-export const aspect = (a: number) => (w: number) => Math.max(MIN_CHART_HEIGHT, Math.round(w * a));
+export const aspect = (a: number) => (w: number) => Math.max(CHART_SIZE.minHeight, Math.round(w * a));

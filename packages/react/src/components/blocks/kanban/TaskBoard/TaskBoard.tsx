@@ -44,14 +44,12 @@ import {
   iconArrowUp,
   iconCalendar03,
   iconCheckStraight,
-  iconChevronDown,
   iconCloseSmall,
   iconFeedUser,
   iconKanbanChatSm,
   iconKanbanLinkSm,
   iconMenuSearch,
   iconMoreHorizontal,
-  iconShield,
   iconTag,
   iconTaskStatusDoing,
   iconTaskStatusDone,
@@ -61,12 +59,11 @@ import {
   iconUserCheck,
   type IconDefinition,
 } from '@orvain/icons';
-import { Avatar, type AvatarProps } from '../../../Avatar';
 import { Badge } from '../../../Badge';
-import { Divider } from '../../../Divider';
 import { StatusIcon } from '../../../StatusIcon';
 import { DisclosureRow } from '../../../DisclosureRow';
 import { KanbanCard, kanbanCardDragClasses } from '../../../KanbanCard';
+import { ScrollFade } from '../../../ScrollFade';
 import { KanbanAddRow, KanbanColumn, kanbanColumnDragClasses } from '../../../KanbanColumn';
 import { AvatarGroup, type AvatarGroupItem, type AvatarGroupSize } from '../../../AvatarGroup';
 import { FlatButton } from '../../../FlatButton';
@@ -76,15 +73,27 @@ import { IconButton } from '../../../IconButton';
 import { KbdKey } from '../../../KbdKey';
 import { useMessages } from '../../../../internal/useMessages';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
-import { TaskBoardMenu, type TaskBoardMenuItem } from './TaskBoardMenu';
+import {
+  KanbanDraftCard,
+  KanbanFace,
+  KanbanFilterButton,
+  KanbanKeyHint,
+  KanbanMenu,
+  KanbanSkeletonCard,
+  kanbanFaceProps,
+  kanbanFilterRowClass,
+  kanbanRootClass,
+  type KanbanMenuItem,
+} from '../KanbanParts';
 import { SegmentedControl } from '../../../SegmentedControl';
 import { SegmentedProgress, type SegmentedProgressStatus } from '../../../SegmentedProgress';
 import { Input } from '../../../Input';
-import { BareTextArea } from '../../../BareTextArea';
 import { Text } from '../../../Text';
+import { ChartState } from '../../../Chart/ChartState';
 import styles from '@orvain/styles/components/blocks/kanban/TaskBoard/TaskBoard.module.css';
 import { VisuallyHidden } from '../../../VisuallyHidden';
 import { ProgressRing } from '../../../ProgressRing';
+const QUERY_MS = 500;
 
 /* ── glyphs and faces ── */
 
@@ -121,23 +130,6 @@ function PriorityBars({ priority, className }: { priority: TaskBoardPriority | n
 const priorityClass = (p: TaskBoardPriority | null | undefined) =>
   p === 'urgent' ? styles.prUrgent : p === 'high' ? styles.prHigh : undefined;
 
-/** A person as an Avatar item: their photo (or persona), else their initials. */
-function faceProps(person: TaskBoardPerson): AvatarProps {
-  return {
-    variant: person.src || person.persona ? 'image' : 'text',
-    name: person.name,
-    alt: '',
-    ...(person.src ? { src: person.src } : {}),
-    ...(person.persona ? { persona: person.persona as NonNullable<AvatarProps['persona']> } : {}),
-  };
-}
-
-/** One face (Avatar): 20 in a menu, 28 on a filter button. */
-function Face({ person, size = 24, className }: { person: TaskBoardPerson | undefined; size?: 20 | 24 | 28; className?: string | undefined }) {
-  if (!person) return null;
-  return <Avatar size={size} {...faceProps(person)} className={clsx(styles.face, className)} />;
-}
-
 /** Overlapping faces (AvatarGroup, tight) with a "+n" when there are more than `max`. */
 function Faces({
   people,
@@ -145,19 +137,16 @@ function Faces({
   size = 24,
   spread = false,
   label,
-  pop,
   className,
   icon,
 }: {
   people: (TaskBoardPerson | undefined)[];
   max?: number;
-  /** The faces' size on the Avatar ladder: 24 on a card, 20 in a corner, 28 for the team. */
+  /** The faces' size on the Avatar ladder: 20 on a card, 24 in a menu and for the team. */
   size?: AvatarGroupSize;
   /** The stack opens a little while its card is hovered or holds focus. */
   spread?: boolean;
   label: string;
-  /** Face that just joined: it pops in. */
-  pop?: string | null;
   className?: string;
   /** Shown when nobody is assigned. */
   icon?: ReactNode;
@@ -177,7 +166,7 @@ function Faces({
       spreadOnHover={spread}
       max={list.length > max ? max - 1 : max}
       total={list.length}
-      avatars={list.map((p): AvatarGroupItem => ({ ...faceProps(p), id: p.id, ...(p.id === pop ? { className: styles.pop } : {}) }))}
+      avatars={list.map((p): AvatarGroupItem => ({ ...kanbanFaceProps(p), id: p.id }))}
       role="img"
       aria-label={label}
     />
@@ -241,6 +230,12 @@ export interface TaskBoardOptions {
   /** A quick action changed a task (assignees, due date, subtasks). */
   onUpdate?: (detail: TaskBoardUpdateDetail) => void;
   onFilterChange?: (filters: TaskBoardFilters) => void;
+  /** Skeleton cards in every column while the tasks load; the board is read-only until it clears. */
+  loading?: boolean;
+  /** The block's state: loading draws skeleton cards; empty and error replace the columns (the header and filters stay). `loading` is the same as state="loading". */
+  state?: 'ready' | 'loading' | 'empty' | 'error';
+  /** Runs on the Retry button of the error state. */
+  onRetry?: () => void;
   className?: string;
 }
 
@@ -250,25 +245,16 @@ export interface TaskBoardProps extends TaskBoardOptions {
 }
 
 const NARROW = 520;
-/** The pipeline meter (Segmented Progress, labelled): each column's bar in its status colour, striped when over its limit. */
+/** The pipeline meter (Segmented Progress, labelled): each column's bar in its status colour, the warning colour when over its limit. */
 const METER_STATUS: Record<TaskBoardStatus, SegmentedProgressStatus> = { todo: 'pending', doing: 'running', review: 'waiting', done: 'done' };
 const METER_COLOR: Record<TaskBoardStatus, string> = { todo: 'var(--tb-m-todo)', doing: 'var(--tb-ink)', review: 'var(--tb-m-review)', done: 'var(--tb-ok)' };
-const METER_OVER = 'repeating-linear-gradient(-45deg, var(--tb-warn) 0 5px, var(--tb-warn-2) 5px 10px)';
+const METER_OVER = 'var(--tb-warn)';
 const icon = (def: Parameters<typeof IconBase>[0]['icon'], size = 16) => <IconBase icon={def} size={size} strokeWidth={1.6} />;
 
 /** The board engine behind TaskBoardBlock, SprintPipelineBlock and TaskBoardInkBlock. */
 
-/** The sliding thumbs follow the pressed segment's rendered box (after a render and when the board is resized). */
-function placeThumbs(root: HTMLElement) {
-  root.querySelectorAll<HTMLElement>('[data-tb-thumb]').forEach((th) => {
-    const on = th.parentElement?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!on || !th.parentElement?.offsetParent) return;
-    th.style.width = `${on.offsetWidth}px`;
-    th.style.transform = `translateX(${on.offsetLeft}px)`;
-  });
-}
-
 export function TaskBoard({ look, ...props }: TaskBoardProps) {
+  const isLoading = props.loading || props.state === 'loading';
   const t = useMessages(enDataTaskBoard);
   const uid = useId().replace(/:/g, '');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -340,9 +326,8 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
   const mode = look === 'ink' ? 'folds' : 'switcher';
   const [menu, setMenu] = useState<string | null>(null);
   /** The open card menu's items, built when it opens (they act on the board). */
-  const [cardItems, setCardItems] = useState<TaskBoardMenuItem[]>([]);
+  const [cardItems, setCardItems] = useState<KanbanMenuItem[]>([]);
   /** The face that just joined a card pops in. */
-  const [lastPop, setLastPop] = useState<{ id: string; person: string } | null>(null);
   const S = model.state;
   model.syncFocus();
 
@@ -372,7 +357,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
     if (pending.current) {
       const p = pending.current;
       pending.current = null;
-      taskBoardFlip(root, p.before, { dropId: p.dropId ?? null, from: p.from ?? null, land: look === 'ink' ? 'pill' : 'tilt', enter: p.enter ?? null });
+      taskBoardFlip(root, p.before, { dropId: p.dropId ?? null, from: p.from ?? null, enter: p.enter ?? null });
     }
     if (draftAnim.current) {
       taskBoardDraftIn(root.querySelector<HTMLElement>('[data-tb-draft]'), draftAnim.current.from);
@@ -390,7 +375,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         if (el instanceof HTMLTextAreaElement) el.setSelectionRange(el.value.length, el.value.length);
       }
     }
-    placeThumbs(root);
     motion.current?.update();
   });
 
@@ -403,7 +387,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(() => {
             model.setCompact(root.getBoundingClientRect().width < NARROW);
-            placeThumbs(root);
           })
         : null;
     ro?.observe(root);
@@ -422,19 +405,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       ...kanbanCardDragClasses,
       ...kanbanColumnDragClasses,
       layer: clsx(styles.board, styles[look], styles.layer, kanbanCardDragClasses.layer),
-      ...(look === 'ink'
-        ? {
-            pill: { root: styles.pillGhost!, card: styles.pillCard!, label: styles.pillLabel!, on: styles.pillOn!, id: styles.pillId! },
-            slot: styles.slot!,
-          }
-        : {}),
     },
-    ...(look === 'ink'
-      ? {
-          slotLabel: (col: string) => t('data.taskBoard.dropIn', { column: model.columnName(col) }),
-          pillText: (id: string) => ({ id: `#${model.state.tasks[id]?.number ?? ''}`, title: model.state.tasks[id]?.title ?? '' }),
-        }
-      : {}),
     isCompact: () => model.compact,
     canStart: () => !model.lifted,
     onStart: (id: string) => {
@@ -590,7 +561,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
   const dueChoices = taskBoardDueChoices(model.today, t, model.locale);
   const say = announce;
 
-  const columnSwitch = (col: string, el?: HTMLElement | null) => {
+  const columnSwitch = (col: string) => {
     if (model.compact) {
       model.setActive(col);
       focusSel(`[data-tb-colsel="${CSS.escape(col)}"]`);
@@ -599,17 +570,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       return;
     }
     model.setActive(col);
-    const ce = rootRef.current?.querySelector<HTMLElement>(`[data-tb-col="${CSS.escape(col)}"]`);
-    if (ce && styles.colFlash) {
-      ce.classList.remove(styles.colFlash);
-      void ce.offsetWidth;
-      ce.classList.add(styles.colFlash);
-    }
-    if (el && styles.flash) {
-      el.classList.remove(styles.flash);
-      void el.offsetWidth;
-      el.classList.add(styles.flash);
-    }
     const first = model.visible(col)[0];
     if (first) {
       model.setFocus(first);
@@ -665,11 +625,10 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
     const faces = (
       <Faces
         people={who.map((w) => model.person(w))}
-        size={done || look !== 'refined' ? 20 : 24}
+        size={20}
         spread
         label={facesLabel(who)}
         icon={icon(iconFeedUser, 13)}
-        pop={lastPop?.id === id ? lastPop.person : null}
       />
     );
     const fraction = sub && !done && (
@@ -702,27 +661,17 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       (task.tag || task.kind) && !done ? (
         <span className={styles.tags}>
           {task.tag && (
-            <Badge appearance="plain" type="withDot" size="xs" intent="neutral" dotColor="neutral" label={task.tag} />
+            <Badge appearance="soft" pill size="xs" intent="neutral" label={task.tag} />
           )}
           {task.kind && (
-            <Badge
-              appearance="plain"
-              type="withDot"
-              size="xs"
-              intent="neutral"
-              dotColor={task.kind.toLowerCase() === 'bug' ? 'black' : 'neutral'}
-              label={task.kind}
-            />
+            <Badge appearance="soft" pill size="xs" intent="neutral" label={task.kind} />
           )}
         </span>
       ) : null;
     const why =
       task.blocked && !done ? (
         <p className={styles.why}>
-          <Text as="span" size="inherit" weight="semiBold" leading="inherit" tone="inherit" family="inherit" className={styles.blk}>
-            {icon(iconShield, 13)}
-            {t('data.taskBoard.blocked')}
-          </Text>
+          <Badge appearance="soft" pill size="2xs" intent="warning" label={t('data.taskBoard.blocked')} className={styles.blk} />
           <span>{task.blocked}</span>
         </p>
       ) : null;
@@ -752,7 +701,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
           />
         )}
         <span className={styles.quickSlot} data-kanban-optional="">
-          <TaskBoardMenu
+          <KanbanMenu
             {...menuProps(`due:${id}`)}
             label={t('data.taskBoard.dueDateFor', { title: task.title })}
             heading={t('data.taskBoard.due')}
@@ -780,7 +729,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
             }
           />
         </span>
-        <TaskBoardMenu
+        <KanbanMenu
           {...menuProps(`card:${id}`)}
           label={t('data.taskBoard.actionsFor', { title: task.title })}
           heading={`#${task.number ?? ''}`}
@@ -900,14 +849,12 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
   };
 
   const toggleMe = (id: string) => {
-    const was = (S.tasks[id]?.assignees ?? []).includes(model.me ?? '');
-    setLastPop(was || !model.me ? null : { id, person: model.me });
     model.toggleMe(id);
   };
-  const cardMenu = (id: string, col: string): TaskBoardMenuItem[] => {
+  const cardMenu = (id: string, col: string): KanbanMenuItem[] => {
     const task = S.tasks[id]!;
     const mine = !!model.me && (task.assignees ?? []).includes(model.me);
-    const items: TaskBoardMenuItem[] = model.columns
+    const items: KanbanMenuItem[] = model.columns
       .filter((c) => c.id !== col)
       .map((c) => ({
         key: `to-${c.id}`,
@@ -920,7 +867,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         },
       }));
     items.push(
-      { key: 'sep1', kind: 'separator' },
       {
         key: 'top',
         label: t('data.taskBoard.moveTop'),
@@ -944,7 +890,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
     );
     if (model.me)
       items.push(
-        { key: 'sep2', kind: 'separator' },
         {
           key: 'me',
           label: t(mine ? 'data.taskBoard.unassignMe' : 'data.taskBoard.assignMe'),
@@ -974,7 +919,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
   const renderDraft = (col: TaskBoardColumn) => {
     const d = S.draft!;
     const has = !!d.title.trim();
-    const helpId = `${uid}-draft-k`;
     const pick = (k: 'pri' | 'who' | 'due' | 'tag'): { html: ReactNode; label: string; set: boolean; title: string } => {
       if (k === 'pri')
         return {
@@ -1001,7 +945,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               showMore={false}
               avatars={d.assignees.flatMap((w): AvatarGroupItem[] => {
                 const p = model.person(w);
-                return p ? [{ ...faceProps(p), id: w }] : [];
+                return p ? [{ ...kanbanFaceProps(p), id: w }] : [];
               })}
               aria-hidden="true"
             />
@@ -1023,7 +967,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         title: t('data.taskBoard.tag'),
       };
     };
-    const items = (k: 'pri' | 'who' | 'due' | 'tag'): { label: string; heading: string; items: TaskBoardMenuItem[] } => {
+    const items = (k: 'pri' | 'who' | 'due' | 'tag'): { label: string; heading: string; items: KanbanMenuItem[] } => {
       const back = () => {
         focusSel(`[data-tb-picker="${k}"]`);
         return false as const;
@@ -1115,7 +1059,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         items: model.people.map((p) => ({
           key: p.id,
           label: personLabel(p),
-          leading: <Face person={p} size={20} />,
+          leading: <KanbanFace person={p} size={24} />,
           checkbox: true,
           checked: d.assignees.includes(p.id),
           onSelect: () => model.toggleDraftAssignee(p.id),
@@ -1126,7 +1070,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       const p = pick(k);
       const m = items(k);
       return (
-        <TaskBoardMenu
+        <KanbanMenu
           key={k}
           {...menuProps(`draft:${k}`)}
           label={m.label}
@@ -1154,13 +1098,29 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
     };
     return (
       // Enter / Escape from anywhere in the draft card, and a click on its empty space puts the caret in the title.
-      <KanbanCard
-        draft
+      <KanbanDraftCard
+        columnId={col.id}
+        label={t('data.taskBoard.draftLabel', { column: col.name })}
         surface={look === 'ink' ? 'tinted' : 'raised'}
-        className={clsx(styles.card, styles.draft, has && styles.draftHas)}
-        data-tb-draft={col.id}
-        role="group"
-        aria-label={t('data.taskBoard.draftLabel', { column: col.name })}
+        className={styles.card}
+        title={d.title}
+        onTitleChange={(v) => model.editDraft({ title: v })}
+        titlePlaceholder={t('data.taskBoard.taskTitle')}
+        canAdd={has}
+        onAdd={addFromDraft}
+        onClose={() => closeDraft()}
+        addLabel={t('data.taskBoard.add')}
+        addAriaLabel={t('data.taskBoard.addTask')}
+        addKey="↵"
+        escLabel={t('data.taskBoard.keyEsc')}
+        closeLabel={t('data.taskBoard.closeDraft')}
+        tip={
+          <>
+            <KbdKey size="xs" label={`${MOD}↵`} />
+            {t('data.taskBoard.addAnother')}
+          </>
+        }
+        help={t('data.taskBoard.draftHelp', { mod: '{mod}' })}
         onKeyDown={onDraftKeyDown}
         onBlur={onDraftBlur}
         onClick={(e) => {
@@ -1168,51 +1128,10 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
           if (!el.closest('button, textarea, [role="menu"]')) rootRef.current?.querySelector<HTMLTextAreaElement>('[data-tb-draft-title]')?.focus();
         }}
       >
-        <div className={styles.body}>
-          <BareTextArea
-            className={styles.draftTitle}
-            inheritFont
-            inheritColor
-            data-tb-draft-title=""
-            minRows={1}
-            placeholder={t('data.taskBoard.taskTitle')}
-            aria-label={t('data.taskBoard.taskTitle')}
-            aria-describedby={helpId}
-            autoComplete="off"
-            spellCheck
-            value={d.title}
-            onValueChange={(v) => model.editDraft({ title: v })}
-          />
-          <div className={styles.pickers} data-tb-draft-row="">
-            {(['pri', 'who', 'due', 'tag'] as const).flatMap((k, i) => (i ? [<i key={`d${k}`} className={styles.dot} aria-hidden="true" />, picker(k)] : [picker(k)]))}
-          </div>
-          <div className={styles.draftActions} data-tb-draft-row="">
-            <span className={styles.draftTip} aria-hidden="true">
-              <KbdKey size="xs" label={`${MOD}↵`} className={styles.key} />
-              {t('data.taskBoard.addAnother')}
-            </span>
-            <KbdKey interactive label={t('data.taskBoard.keyEsc')} aria-label={t('data.taskBoard.closeDraft')} aria-keyshortcuts="Escape" onClick={() => closeDraft()} />
-            <FlatButton
-              variant="primary"
-              intent="neutral"
-              size="2xs"
-              pill
-              leftIcon={false}
-              rightIcon={false}
-              className={styles.addButton}
-              aria-disabled={!has || undefined}
-              aria-keyshortcuts="Enter"
-              aria-label={t('data.taskBoard.addTask')}
-              onClick={() => addFromDraft(false)}
-            >
-              <span aria-hidden="true">↵</span> {t('data.taskBoard.add')}
-            </FlatButton>
-          </div>
-          <VisuallyHidden as="p" id={helpId}>
-            {t('data.taskBoard.draftHelp', { mod: MAC ? 'Command' : 'Control' })}
-          </VisuallyHidden>
+        <div className={styles.pickers} data-tb-draft-row="">
+          {(['pri', 'who', 'due', 'tag'] as const).flatMap((k, i) => (i ? [<i key={`d${k}`} className={styles.dot} aria-hidden="true" />, picker(k)] : [picker(k)]))}
         </div>
-      </KanbanCard>
+      </KanbanDraftCard>
     );
   };
 
@@ -1237,6 +1156,9 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       </>
     );
   };
+  /** Loading: two or three placeholder cards per column. */
+  const renderSkeletons = (colId: string) =>
+    Array.from({ length: 2 + (model.columns.findIndex((c) => c.id === colId) % 2) }, (_, i) => <KanbanSkeletonCard key={`sk${i}`} className={styles.card} />);
   const renderColumn = (c: TaskBoardColumn) => {
     const v = model.visible(c.id);
     const status = model.status(c.id);
@@ -1245,9 +1167,6 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
     const over = look === 'pipeline' ? model.overLimit(c.id) : 0;
     const headId = `${uid}-h-${c.id}`;
     const draftHere = S.draft && S.draft.column === c.id ? S.draft : null;
-    // the count badge remounts to replay its bump when a card arrives or leaves
-    const runs = model.countChanges(c.id);
-    const bump = runs ? styles.bump : undefined;
     const addTop = (
       <IconButton
         shape="round"
@@ -1280,7 +1199,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         key={c.id}
         columnId={c.id}
         look={look === 'pipeline' ? 'outlined' : look === 'ink' ? 'divided' : 'plain'}
-        className={clsx(styles.col, c.id === S.active && styles.colOn, over > 0 && styles.overLimit, folded && styles.folded)}
+        className={clsx(styles.col, c.id === S.active && styles.colOn, folded && styles.folded)}
         {...(folded ? { 'data-tb-drop': c.id } : {})}
         title={c.name}
         titleId={headId}
@@ -1288,11 +1207,9 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         headerClassName={look === 'ink' ? styles.ikHeadCol : styles.colHead}
         glyph={look === 'ink' ? null : <StatusGlyph status={status} />}
         count={
-          look === 'ink' ? (
+          isLoading ? null : look === 'ink' ? (
             <>
-              <span key={`n${runs}`} className={clsx(styles.ikN, bump)}>
-                {countText(c)}
-              </span>
+              <Badge className={styles.ikN} size="2xs" pill intent="neutral" appearance="soft" type="numberOnly" label={countText(c)} />
               <DisclosureRow
                 className={styles.fold}
                 size="md"
@@ -1305,9 +1222,13 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               />
             </>
           ) : (
-            <span
-              key={`n${runs}`}
-              className={clsx(styles.count, bump)}
+            <Badge
+              size="2xs"
+              pill
+              intent="neutral"
+              appearance="soft"
+              type="numberOnly"
+              label={countText(c)}
               {...(look === 'pipeline' && c.limit
                 ? {
                     'aria-label': t(over ? 'data.taskBoard.columnTasksOver' : 'data.taskBoard.columnTasksLimit', {
@@ -1318,16 +1239,13 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
                     role: 'img',
                   }
                 : {})}
-            >
-              {countText(c)}
-            </span>
+            />
           )
         }
-        headerEnd={addTop}
+        headerEnd={isLoading ? null : addTop}
         summary={
           over > 0 && (
             <p className={styles.limitLine}>
-              <i />
               {t('data.taskBoard.overLimitBy', { count: over })}
             </p>
           )
@@ -1336,25 +1254,37 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
         status={status}
         listLabel={c.name}
         listClassName={styles.list}
-        empty={v.length ? null : filtering && hidden ? t('data.taskBoard.hidden', { count: hidden }) : t('data.taskBoard.noTasks')}
-        emptyAction={!v.length && filtering && hidden ? showAll : null}
+        empty={isLoading || v.length ? null : filtering && hidden ? t('data.taskBoard.hidden', { count: hidden }) : t('data.taskBoard.noTasks')}
+        emptyAction={!isLoading && !v.length && filtering && hidden ? showAll : null}
         footer={
-          draftHere?.at === 'end' ? (
+          isLoading ? null : draftHere?.at === 'end' ? (
             renderDraft(c)
           ) : (
             <KanbanAddRow className={styles.addRow} columnId={c.id} label={t('data.taskBoard.addTask')} onClick={(e) => openDraft(c.id, 'end', 'row', e.currentTarget)} />
           )
         }
       >
-        {v.map(renderCard)}
+        {isLoading ? renderSkeletons(c.id) : v.map(renderCard)}
       </KanbanColumn>
     );
   };
 
-  const cols = (
+  const boardState = props.state === 'error' || props.state === 'empty' ? props.state : null;
+  const columns = (
     <div className={styles.cols} style={{ '--tb-cols': model.columns.length } as CSSProperties}>
       {model.columns.map(renderColumn)}
     </div>
+  );
+  const cols = boardState ? (
+    <ChartState
+      family="table"
+      illustration="tasks-filled-floor"
+      state={boardState}
+      height="var(--orvain-chart-layout-state-height-xl)"
+      {...(boardState === 'error' && props.onRetry ? { retry: true, onRetry: props.onRetry } : {})}
+    />
+  ) : (
+    columns
   );
 
   /* ── filters ── */
@@ -1368,19 +1298,30 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
       k === 'priorities'
         ? TASK_BOARD_PRIORITIES.map((p) => ({ v: p, label: prLabel(p), leading: <span className={clsx(styles.pr, priorityClass(p))}><PriorityBars priority={p} /></span> }))
         : k === 'assignees'
-          ? model.people.map((p) => ({ v: p.id, label: personLabel(p), leading: <Face person={p} size={20} /> }))
+          ? model.people.map((p) => ({ v: p.id, label: personLabel(p), leading: <KanbanFace person={p} size={24} /> }))
           : model.tags.map((g) => ({ v: g, label: g }));
     const name = t(k === 'priorities' ? 'data.taskBoard.priority' : k === 'assignees' ? 'data.taskBoard.assignee' : 'data.taskBoard.tag');
     const n = list.length;
     return (
-      <TaskBoardMenu
+      <KanbanFilterButton
+        key={k}
         {...menuProps(`filter:${k}`)}
-        label={t(k === 'priorities' ? 'data.taskBoard.filterPriority' : k === 'assignees' ? 'data.taskBoard.filterAssignee' : 'data.taskBoard.filterTag')}
+        label={name}
+        count={n}
+        buttonLabel={n ? t('data.taskBoard.selected', { label: name, count: n }) : name}
+        menuLabel={t(k === 'priorities' ? 'data.taskBoard.filterPriority' : k === 'assignees' ? 'data.taskBoard.filterAssignee' : 'data.taskBoard.filterTag')}
+        icon={
+          k === 'priorities' ? (
+            <PriorityBars priority="medium" className={styles.filterIcon} />
+          ) : (
+            <IconBase icon={k === 'assignees' ? iconFeedUser : iconTag} size={16} strokeWidth={1.6} className={styles.filterIcon} />
+          )
+        }
         items={opts.map((o) => ({
           key: o.v,
           label: o.label,
           leading: o.leading,
-          trailing: <span className={styles.menuCount}>{counter(o.v)}</span>,
+          trailing: counter(o.v),
           checkbox: true,
           checked: list.includes(o.v),
           onSelect: () => {
@@ -1388,55 +1329,19 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
             model.announceShown();
           },
         }))}
-        trigger={
-          <FlatButton
-            pill
-            variant="tertiary"
-            intent="neutral"
-            size="xs"
-            leftIcon={false}
-            rightIcon={false}
-            swapLeftIcon={
-              k === 'priorities' ? (
-                <PriorityBars priority="medium" className={styles.filterIcon} />
-              ) : (
-                <IconBase icon={k === 'assignees' ? iconFeedUser : iconTag} size={16} strokeWidth={1.6} className={styles.filterIcon} />
-              )
-            }
-            swapRightIcon={<IconBase icon={iconChevronDown} size={14} strokeWidth={1.6} className={styles.filterChevron} />}
-            className={clsx(styles.filterButton, n > 0 && styles.filterOn)}
-            aria-label={n ? t('data.taskBoard.selected', { label: name, count: n }) : name}
-            onClick={() => toggleMenu(`filter:${k}`)}
-          >
-            {name}
-            {n > 0 && (
-              <Badge key={n} size="2xs" pill intent="black" appearance="fill" type="numberOnly" label={n} className={styles.filterCount} />
-            )}
-          </FlatButton>
-        }
       />
     );
   };
 
   const hint = S.lifted ? (
-    <div className={styles.hintWrap}>
-      <div className={styles.hint} aria-hidden="true">
-        <span>
-          <KbdKey size="xs" label="←" className={styles.key} />
-          <KbdKey size="xs" label="→" className={styles.key} /> {t('data.taskBoard.hintColumn')}
-        </span>
-        <span>
-          <KbdKey size="xs" label="↑" className={styles.key} />
-          <KbdKey size="xs" label="↓" className={styles.key} /> {t('data.taskBoard.hintReorder')}
-        </span>
-        <span>
-          <KbdKey size="xs" label={t('data.taskBoard.keySpace')} className={styles.key} /> {t('data.taskBoard.hintDrop')}
-        </span>
-        <span>
-          <KbdKey size="xs" label={t('data.taskBoard.keyEsc')} className={styles.key} /> {t('data.taskBoard.hintCancel')}
-        </span>
-      </div>
-    </div>
+    <KanbanKeyHint
+      column={t('data.taskBoard.hintColumn')}
+      reorder={t('data.taskBoard.hintReorder')}
+      drop={t('data.taskBoard.hintDrop')}
+      cancel={t('data.taskBoard.hintCancel')}
+      keySpace={t('data.taskBoard.keySpace')}
+      keyEsc={t('data.taskBoard.keyEsc')}
+    />
   ) : null;
 
   const teamIds = model.people.map((p) => p.id);
@@ -1454,7 +1359,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               size="2xs"
               pill
               intent="neutral"
-              appearance="lighterOutline"
+              appearance="soft"
               type="numberOnly"
               role="img"
               aria-label={shown === total ? t(total === 1 ? 'data.taskBoard.tasksOne' : 'data.taskBoard.tasksMany', { count: total }) : totalLabel}
@@ -1476,7 +1381,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
             <Faces
               people={teamIds.map((id) => model.person(id))}
               max={5}
-              size={28}
+              size={24}
               label={t('data.taskBoard.team', { names: model.names(teamIds) })}
               className={styles.team}
             />
@@ -1490,16 +1395,15 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
             rightIcon={false}
             swapLeftIcon={icon(iconAccordionPlus)}
             data-tb-new=""
+            disabled={isLoading}
             onClick={(e) => openDraft(firstCol, 'top', 'new', e.currentTarget)}
           >
             {t('data.taskBoard.newTask')}
           </FlatButton>
         </div>
-        <div className={styles.filterBar} role="toolbar" aria-label={t('data.taskBoard.filters')}>
+        <ScrollFade className={clsx(styles.filterBar, kanbanFilterRowClass)} orientation="horizontal" size={24} role="toolbar" aria-label={t('data.taskBoard.filters')}>
           {filterMenu('priorities')}
-          <Divider orientation="vertical" className={styles.vsep} />
           {filterMenu('assignees')}
-          <Divider orientation="vertical" className={styles.vsep} />
           {filterMenu('tags')}
           {filtering && (
             <FlatButton
@@ -1513,15 +1417,14 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               className={styles.clear}
               onClick={() => {
                 model.clearFilters();
-                focusSel(`.${styles.filterButton}`);
+                focusSel('[role="toolbar"] [aria-haspopup="menu"]');
               }}
             >
               {t('data.taskBoard.clear')}
             </FlatButton>
           )}
-        </div>
+        </ScrollFade>
         <SegmentedControl
-          fullWidth={false}
           className={styles.switcher}
           aria-label={t('data.taskBoard.column')}
           size="40"
@@ -1574,7 +1477,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
                     say(sel.length ? t('data.taskBoard.showingFor', { names: model.names(sel) }) : t('data.taskBoard.showingEveryone'));
                   }}
                 >
-                  <Face person={p} size={28} />
+                  <KanbanFace person={p} size={24} className={styles.face} />
                 </IconButton>
               ))}
             </div>
@@ -1585,11 +1488,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               pill
               leftIcon={false}
               rightIcon={false}
-              swapLeftIcon={
-                <span className={styles.prUrgent} style={{ display: 'contents' }}>
-                  <PriorityBars priority="urgent" />
-                </span>
-              }
+              swapLeftIcon={<PriorityBars priority="urgent" className={styles.prUrgent} />}
               pressed={S.filters.urgentOnly}
               onClick={() => {
                 model.setFilters({ urgentOnly: !S.filters.urgentOnly });
@@ -1642,7 +1541,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               ),
             };
           })}
-          onSegmentClick={(col) => columnSwitch(col, rootRef.current?.querySelector<HTMLElement>(`[data-tb-meter] [data-tb-colsel="${CSS.escape(col)}"]`))}
+          onSegmentClick={(col) => columnSwitch(col)}
         />
         {cols}
       </div>
@@ -1674,7 +1573,7 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
               setQuery(e.target.value);
               model.setFilters({ query: e.target.value.trim() });
               clearTimeout(queryTimer.current);
-              queryTimer.current = setTimeout(() => model.announceShown(), 500);
+              queryTimer.current = setTimeout(() => model.announceShown(), QUERY_MS);
             }}
             onKeyDown={(e) => {
               if (e.key === 'Escape' && query) {
@@ -1706,9 +1605,10 @@ export function TaskBoard({ look, ...props }: TaskBoardProps) {
     <div
       ref={rootRef}
       data-tb-root={uid}
-      className={clsx(styles.board, styles[look], props.className)}
+      className={clsx(styles.board, kanbanRootClass, styles[look], props.className)}
       role="region"
       aria-label={props.title ?? t('data.taskBoard.board')}
+      aria-busy={isLoading || undefined}
     >
       {shell}
       {hint}

@@ -4,143 +4,129 @@
 
    Navigation, not tabs: every item is a link in a nav landmark, the
    current one carries aria-current="page", the arrow keys move between
-   links. One indicator (.ind) slides to the current link and is
-   re-measured whenever the row wraps or resizes; a lighter wash (.gl)
-   follows the pointer; counts roll. Links that do not fit can fold into
-   a "More" disclosure whose rows are DropdownMenuItem.
+   links. The links are the library tab items (HorizontalTabItem,
+   VerticalTabItem) drawn as <a>, so hover, focus, selected and the
+   count live in one place. One indicator (.ind) slides to the current
+   link and is re-measured whenever the row wraps or resizes; counts
+   roll (Badge). Links that do not fit can fold into a "More" menu
+   (a Menu card of DropdownMenuItem rows).
 
    Parts (also the keys of the `partClasses` prop a host can restyle):
-     .tnav nav · .trk track (.v vertical) · .ind indicator · .gl glide
-     .it link (.bf brand ring, .nf neutral ring) · .lb label
-     .cnt count (.hot brand, .zero hidden) · .roll rolling digits (RollText)
-     .dot dot count · .icw/.cntp stacked icon + count · .more · .chev · .dots
-     .grpWrap/.grp/.grpl/.ovl groups
+     .tnav nav · .trk track (.v vertical) · .ind indicator
+     .it link · .lb label · .cnt count (.zero hidden) · .roll rolling digits
+     .dot dot count · .icw/.cntp stacked icon + count · .more
+     .grpWrap/.grp/.grpl groups
 
-   Hooks: --nav-item-radius (link, indicator and glide radius).
+   Hooks: --nav-item-radius (link and indicator radius).
    ============================================================ */
 
 .tnav {
   --nav-ink: var(--orvain-color-content-primary);
-  --nav-ink2: color-mix(in srgb, var(--orvain-color-content-primary) 82%, var(--orvain-color-surface-light));
-  --nav-muted: var(--orvain-color-content-muted-on-fill);
-  --nav-faint: var(--orvain-color-content-disabled);
-  --nav-card: var(--orvain-color-surface-light);
-  --nav-wash: var(--orvain-color-overlay-light-x2);
-  --nav-wash2: var(--orvain-color-overlay-light);
-  --nav-line: var(--orvain-color-overlay-soft);
-  --nav-acc: var(--orvain-color-brand-surface-base);
-  --nav-acc-wash2: var(--orvain-color-brand-surface-tint-strong);
-  --nav-acc-ink: var(--orvain-color-brand-content-on-tint);
-  --nav-err: var(--orvain-color-error-border-focused);
-  --nav-err-on: var(--orvain-color-content-on-solid);
+  --nav-muted: var(--orvain-color-content-muted);
+  --nav-hover: var(--orvain-color-surface-softer);
+  --nav-pressed: var(--orvain-color-surface-muted);
   --nav-ease: var(--orvain-motion-easing-standard);
-  --nav-spring: var(--orvain-motion-easing-spring);
 
   box-sizing: border-box;
+  min-width: 0;
   color: var(--nav-ink);
   font-family: var(--orvain-typography-font-family-primary);
 }
 .tnav *, .tnav *::before, .tnav *::after { box-sizing: border-box; }
 .tnav a { text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .tnav button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
-.tnav :focus-visible { outline: none; }
 .tnav svg { display: block; }
 .tnav [hidden] { display: none !important; }
-/* the small caps label is the Text part (overlineUi); the track only gives it its ink */
-.ovl { color: var(--nav-muted); }
 
-
-/* focus: items, rows and neutral buttons all take the shared focus ring */
-.bf:focus-visible { position: relative; z-index: calc(var(--orvain-z-index-raised) + 2); box-shadow: var(--orvain-shadow-focus) !important; }
-.nf:focus-visible { position: relative; z-index: calc(var(--orvain-z-index-raised) + 2); box-shadow: var(--orvain-shadow-focus) !important; }
-
-/* nav track + indicators */
-.tnav { min-width: 0; }
+/* nav track + indicator */
 .trk { position: relative; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
 .trk.v { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
-.trk > .it, .trk > .grp, .trk > .grpWrap, .trk > .more, .trk > .grpl { position: relative; z-index: var(--orvain-z-index-raised); }
-.ind, .gl {
+.trk > .it, .trk > .grp, .trk > .grpWrap { position: relative; z-index: var(--orvain-z-index-raised); }
+.ind {
   position: absolute; z-index: var(--orvain-z-index-base); left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0;
+  background: var(--orvain-color-surface-softer);
+  border-radius: var(--nav-item-radius, calc(var(--orvain-border-radius-lg) * 1px));
   transition: transform var(--orvain-motion-duration-slower) var(--nav-ease), width var(--orvain-motion-duration-slower) var(--nav-ease), height var(--orvain-motion-duration-slower) var(--nav-ease), opacity var(--orvain-motion-duration-exit), border-radius var(--orvain-motion-duration-slower) var(--nav-ease);
 }
-.ind[data-on='true'], .gl[data-on='true'] { opacity: 1; }
-.gl { background: var(--nav-wash); border-radius: var(--nav-item-radius, calc(var(--orvain-border-radius-lg) * 1px)); }
-.ind { background: var(--nav-wash2); border-radius: var(--nav-item-radius, calc(var(--orvain-border-radius-lg) * 1px)); }
+.ind[data-on='true'] { opacity: 1; }
 
-.it {
-  display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); min-height: 40px; padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border: 0; background: none; border-radius: var(--nav-item-radius, calc(var(--orvain-border-radius-lg) * 1px));
-  color: var(--nav-ink); font: inherit; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-ratio140); font-weight: var(--orvain-typography-font-weight-semi-bold); letter-spacing: -0.1px;
-  cursor: pointer; transition: color var(--orvain-motion-duration-base); text-align: left; max-width: 100%; min-width: 0;
+/* the link: the library item. Its own active bar / pill is replaced by the sliding .ind */
+.tnav .it {
+  --tab-item-height: auto;
+  --tab-item-pill-height: auto;
+  --tab-item-hover-wash: var(--nav-hover);
+  --tab-item-pill-hover: var(--nav-hover);
+  --tab-item-label-overflow: visible;
+  height: auto;
+  min-height: calc(var(--orvain-global-spacing-10) * 1px);
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--nav-item-radius, calc(var(--orvain-border-radius-lg) * 1px));
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  text-align: start;
 }
-.it > svg { width: 18px; height: 18px; flex-shrink: 0; }
+.tnav .it [data-tab-indicator] { display: none; }
+.tnav .it > svg, .tnav .it > span > svg { flex-shrink: 0; }
 .it .lb { min-width: 0; overflow-wrap: anywhere; }
-.it:hover, .it[aria-current='page'], .it[aria-expanded='true'] { color: var(--nav-ink); }
-.it:active { transform: scale(0.98); }
-.it.more { color: var(--nav-muted); }
-.it.more:hover, .it.more[aria-expanded='true'] { color: var(--nav-ink); }
+.more { color: var(--nav-muted); }
 
-/* counts: rolling digits in a quiet pill */
-.cnt {
-  flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); background: var(--nav-wash2); color: var(--nav-ink2);
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-relaxed); font-weight: var(--orvain-typography-font-weight-bold); display: inline-flex; justify-content: center; font-variant-numeric: tabular-nums;
-  transition: background-color var(--orvain-motion-duration-slow), color var(--orvain-motion-duration-slow), transform var(--orvain-motion-duration-slow) var(--nav-spring), opacity var(--orvain-motion-duration-base);
-}
-.cnt.hot { background: var(--nav-acc-wash2); color: var(--nav-acc-ink); }
-.cnt.err { background: var(--nav-err); color: var(--nav-err-on); }
-.cnt.zero { transform: scale(0); opacity: 0; width: 0; min-width: 0; padding: 0; margin-left: calc(var(--orvain-global-spacing-2) * -1px); }
-.dot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--nav-acc); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--nav-card); pointer-events: none; }
-.dot.err { background: var(--nav-err); }
-/* the count's rolling digits: RollText (chars look) on the nav curve */
+/* counts: the soft Badge (20px pill) with rolling digits; it closes in place at zero */
+.cnt { flex-shrink: 0; transition: opacity var(--orvain-motion-duration-base) var(--nav-ease); }
+:where(.tnav .it) .lb ~ .cnt { margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px); }
+.cnt.zero { opacity: 0; width: 0; min-width: 0; --bdg-pl: 0; --bdg-pr: 0; margin-inline-start: calc(var(--orvain-global-spacing-2) * -1px); }
+.cnt.cnt.cntQ { min-width: 0; color: var(--nav-muted); }
 .roll { --orvain-roll-text-easing: var(--nav-ease); }
+/* an unread mark on a link: one small ink dot */
+.dot {
+  position: absolute; top: calc(var(--orvain-global-spacing-2) * 1px); right: calc(var(--orvain-global-spacing-2) * 1px);
+  width: calc(var(--orvain-global-spacing-2) * 1px); height: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--nav-ink); pointer-events: none;
+}
+/* stacked: the count sits on the icon */
+.icw { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.cntp { position: absolute; z-index: calc(var(--orvain-z-index-raised) + 1); top: calc(var(--orvain-global-spacing-1) * -1px); left: calc(50% + var(--orvain-global-spacing-1-5) * 1px); }
 
-/* the More disclosure */
-.more .chev { width: 14px; height: 14px; color: var(--nav-faint); transition: transform var(--orvain-motion-duration-slow) var(--nav-spring); }
-.more[aria-expanded='true'] .chev { transform: rotate(180deg); color: var(--nav-ink); }
-.more > svg.dots { width: 18px; height: 18px; }
+/* ── appearance="underline": links on a hairline rule, a bar on the rule under the current link ── */
+.lookUnderline { --nav-line-width: calc(var(--orvain-border-width-md) * 1px); }
+.lookUnderline .trk { box-shadow: inset 0 calc(var(--orvain-border-width-hair) * -1px) 0 var(--orvain-color-border-subtle); }
+.lookUnderline .it {
+  --nav-item-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  min-height: calc(var(--orvain-global-spacing-12) * 1px);
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px) calc(var(--orvain-border-radius-md-plus) * 1px) 0 0;
+}
+.lookUnderline .ind { background: var(--nav-ink); border-radius: var(--nav-line-width) var(--nav-line-width) 0 0; }
+.line3 { --nav-line-width: calc(var(--orvain-border-width-lg) * 1px); }
 
-/* ── appearance="underline" (HorizontalTabMenu as="nav"): 52px links on a 1px rule, a bar
-   on the rule under the current link; tone and line width below ── */
-.lookUnderline { --nav-line-width: 2px; }
-.lookUnderline .trk { flex-wrap: wrap; box-shadow: inset 0 calc(var(--orvain-border-width-sm) * -1px) 0 var(--nav-line); }
-.lookUnderline .it { --nav-item-radius: calc(var(--orvain-border-radius-md-plus) * 1px); min-height: 52px; padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px) calc(var(--orvain-border-radius-md-plus) * 1px) 0 0; }
-.lookUnderline .ind { background: var(--nav-ink); border-radius: calc(var(--nav-line-width) * var(--orvain-corner-scale, 1)) calc(var(--nav-line-width) * var(--orvain-corner-scale, 1)) 0 0; }
-.lookUnderline .gl { border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); top: 0; }
-.line3 { --nav-line-width: 3px; }
-
-/* ── appearance="pill" (as="nav"): 40px links, radius 20, padding 10/16, a grey pill slides ── */
+/* ── appearance="pill" and "subtle": a soft pill slides ── */
 .lookPill { --nav-item-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); }
+.lookSubtle .it[aria-current='page']:hover { background: var(--nav-pressed); }
 .lookPill .trk { gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.lookPill .it[aria-current='page']:hover { background: var(--nav-pressed); }
 .lookPill .it { padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
 
-/* ── appearance="dashboard" (VerticalTabMenu): full-width 40px rows, 14/600, 18px glyph,
-   radius 12, a grey pill slides between rows ── */
+/* ── appearance="dashboard": full-width rows, one soft pill slides between rows ── */
 .lookDashboard { --nav-item-radius: calc(var(--orvain-border-radius-lg) * 1px); }
-.lookDashboard .it { width: 100%; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
-.lookDashboard .it .lb { flex: 1 1 auto; }
+.lookDashboard .it { width: 100%; }
+.lookDashboard .it:hover:not([aria-current='page']) { background: var(--nav-hover); }
+.lookDashboard .it[aria-current='page']:hover { background: var(--nav-pressed); }
 .lookDashboard .trk { gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+/* the count closes the row (at its end edge), not right after the label */
+.lookDashboard .it .lb ~ .cnt { margin-inline-start: auto; }
+/* groups: each heading sits a step under the previous group's last row */
+.lookDashboard .grpWrap + .grpWrap { margin-block-start: calc(var(--orvain-global-spacing-3) * 1px); }
+.lookDashboard .grpl { margin: 0 0 calc(var(--orvain-global-spacing-1) * 1px); }
 
-/* ── tone="brand": the current link and its line in brand ── */
-.toneBrand .it[aria-current='page'] { color: var(--nav-acc-ink); }
-.toneBrand .ind { background: var(--nav-acc); }
-.lookPill.toneBrand .ind, .lookSubtle.toneBrand .ind, .lookDashboard.toneBrand .ind { background: var(--nav-acc-wash2); }
-
-/* ── the "More" menu: a card of DropdownMenuItem rows under the More link ── */
-.menu {
-  display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 220px; max-height: 320px; overflow-y: auto; padding: calc(var(--orvain-global-spacing-1) * 1px);
-  background: var(--orvain-color-surface-light); border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
-  transform-origin: top right;
-  animation: navMoreIn var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
-}
+/* ── the "More" menu: the Menu card (chrome) of DropdownMenuItem rows under the More link ── */
+.menu { min-width: calc(var(--orvain-global-spacing-20) * 1px); animation: navMoreIn var(--orvain-motion-duration-fast) var(--nav-ease) both; }
 .menu[data-closing] { pointer-events: none; }
-@keyframes navMoreIn { from { opacity: 0; transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale)); } }
-@keyframes navMoreOut { to { opacity: 0; transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale)); } }
+@keyframes navMoreIn { from { opacity: 0; translate: 0 calc(var(--orvain-global-spacing-1) * 1px); } }
+@keyframes navMoreOut { to { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .menu[data-closing] { animation: navMoreOut var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards; }
+  .menu[data-closing] { animation: navMoreOut var(--orvain-motion-duration-fast) var(--nav-ease) forwards; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .it:active { transform: none; }
-  .ind, .gl { transition: opacity var(--orvain-motion-duration-exit) !important; }
+  .ind { transition: opacity var(--orvain-motion-duration-exit) !important; }
   .menu { animation: none; }
 }

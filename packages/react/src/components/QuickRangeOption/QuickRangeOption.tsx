@@ -19,7 +19,7 @@ export interface QuickRangeOptionProps
   state?: QuickRangeOptionState;
   /** Figma "Pill" axis — full-radius rounding when true. */
   pill?: boolean;
-  /** Figma "Border" axis — adds a 1px stroke (1.5px bottom for `active-brand-border`). */
+  /** Figma "Border" axis — adds a 1px stroke (brand-coloured for `active-brand-border`). */
   border?: boolean;
   /** Height: `md` 36px (default) or `lg` 40px. A two-line option grows with its text. */
   size?: QuickRangeOptionSize;
@@ -37,7 +37,9 @@ export interface QuickRangeOptionProps
   leftIcon?: ReactNode;
   /** Optional 16×16 icon rendered after the label (Figma "Swap Right Icon" slot). */
   rightIcon?: ReactNode;
-  /** Label text (Figma "Edit Text"). */
+  /** Label text (Figma "Edit Text"), as a prop. Children win when both are given. */
+  label?: string;
+  /** Label content (Figma "Edit Text"). */
   children?: ReactNode;
 }
 
@@ -70,6 +72,7 @@ export const QuickRangeOption = forwardRef<HTMLButtonElement, QuickRangeOptionPr
       description,
       leftIcon,
       rightIcon,
+      label,
       children,
       className,
       disabled,
@@ -111,11 +114,11 @@ export const QuickRangeOption = forwardRef<HTMLButtonElement, QuickRangeOptionPr
         )}
         {hasDescription ? (
           <span className={styles.text}>
-            <span className={styles.label}>{children}</span>
+            <span className={styles.label}>{children ?? label}</span>
             <span className={styles.description}>{description}</span>
           </span>
         ) : (
-          <span className={styles.label}>{children}</span>
+          <span className={styles.label}>{children ?? label}</span>
         )}
         {rightIcon != null && (
           <span className={styles.iconSlot} aria-hidden="true">

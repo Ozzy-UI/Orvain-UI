@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { clsx } from 'clsx';
 import { iconArrowUpRight, iconCheck, iconDownload, iconMessage, iconSend } from '@orvain/icons';
 import { enDataNotifications, type NfItem, type NotificationsStore } from '@orvain/utils';
+import { ChatMessage } from '../../../ChatMessage';
 import { Input } from '../../../Input';
+import { Text } from '../../../Text';
 import { FlatButton } from '../../../FlatButton';
 import { IconButton } from '../../../IconButton';
 import { IconBase } from '../../../Icon/IconBase';
 import { useMessages } from '../../../../internal/useMessages';
+import { FeedFace } from '../../activityFeed/FeedParts/FeedFace';
+import { ListCardRows } from '../../activityFeed/FeedParts/ListCardRows';
 import { ListTip } from '../../lists/ListParts/ListTip';
 import { RollText } from '../../../RollText';
 import { listRollClass } from '../../lists/ListParts/rollClass';
 import { NfEmoji } from './NfEmoji';
-import { NfFace } from './NfFace';
 import { NfFollow } from './NfFollow';
 import { nfReactionLabel } from './nfBits';
 import styles from '@orvain/styles/components/blocks/notifications/NotificationParts/NotificationParts.module.css';
@@ -36,25 +40,36 @@ export function NfPanel({ open: isOpen, store, item }: NfPanelProps) {
   const first = item.who.split(' ')[0] ?? item.who;
   if (item.kind === 'rx') {
     return (
-      <div className={styles.whoL} role="list" aria-label={t('data.notifications.whoReacted')}>
-        {(item.reactors ?? []).map(([f, e, name]) => (
-          <div className={styles.wr} role="listitem" key={`${f}${e}`}>
-            <NfFace src={f} size="sm" />
-            <b>{name}</b>
-            <VisuallyHidden>{t(`data.notifications.${nfReactionLabel(e)}`)}</VisuallyHidden>
-            <NfEmoji id={e} size={18} />
-          </div>
-        ))}
-      </div>
+      <ListCardRows
+        className={styles.panelCard}
+        label={t('data.notifications.whoReacted')}
+        rows={(item.reactors ?? []).map(([f, e, name]) => ({
+          key: `${f}${e}`,
+          lead: <FeedFace src={f} size={24} />,
+          text: (
+            <Text as="b" weight="semiBold" tone="primary">
+              {name}
+            </Text>
+          ),
+          end: (
+            <>
+              <VisuallyHidden>{t(`data.notifications.${nfReactionLabel(e)}`)}</VisuallyHidden>
+              <NfEmoji id={e} size={18} />
+            </>
+          ),
+        }))}
+      />
     );
   }
   if (item.kind === 'men' && item.full) {
     return (
       <>
-        <div className={styles.bubx}>
-          <span className={styles.ctx}>{item.where}</span>
+        <ChatMessage size="sm" surface="light">
+          <Text as="div" size={12} weight="regular" leading="snug" tone="mutedOnFill">
+            {item.where}
+          </Text>
           {item.full}
-        </div>
+        </ChatMessage>
         <div className={styles.qrx} role="group" aria-label={t('data.notifications.quickReactions')}>
           {['heart', 'grin', 'smile'].map((e) => (
             <ListTip key={e} label={t(`data.notifications.${nfReactionLabel(e)}`)}>
@@ -93,12 +108,15 @@ export function NfPanel({ open: isOpen, store, item }: NfPanelProps) {
   if (item.kind === 'fol') {
     return (
       <>
-        <div className={styles.prof}>
-          <b>{item.who}</b>
-          <span>{item.profile?.[0]}</span>
-          <span>{item.profile?.[1]}</span>
-        </div>
-        <div className={styles.ctl} style={{ marginTop: 0 }}>
+        <ListCardRows
+          className={styles.panelCard}
+          rows={[
+            { key: 'who', text: <Text as="b" weight="semiBold" tone="primary">{item.who}</Text> },
+            { key: 'a', text: item.profile?.[0] },
+            { key: 'b', text: item.profile?.[1] },
+          ]}
+        />
+        <div className={clsx(styles.ctl, styles.ctlFlat)}>
           <NfFollow store={store} item={item} />
           <FlatButton variant="white" size="xs" pill swapLeftIcon={<IconBase icon={iconMessage} size={14} />} rightIcon={false} data-act="msg" tabIndex={-1} onClick={() => store.opening(item.id, first)}>
             {t('data.notifications.message')}
@@ -110,17 +128,19 @@ export function NfPanel({ open: isOpen, store, item }: NfPanelProps) {
   if (item.kind === 'dig') {
     return (
       <>
-        <div className={styles.stats}>
-          {(item.stats ?? []).map((n, i) => (
-            <div key={i}>
-              <b>
+        <ListCardRows
+          className={styles.panelCard}
+          rows={(item.stats ?? []).map((n, i) => ({
+            key: String(i),
+            text: t(i === 0 ? 'data.notifications.statComments' : i === 1 ? 'data.notifications.statFiles' : 'data.notifications.statMentions'),
+            end: (
+              <Text as="b" size={14} weight="semiBold" tone="primary" numeric>
                 <RollText look="digits" className={listRollClass} value={String(isOpen ? n : 0)} />
-              </b>
-              <span>{t(i === 0 ? 'data.notifications.statComments' : i === 1 ? 'data.notifications.statFiles' : 'data.notifications.statMentions')}</span>
-            </div>
-          ))}
-        </div>
-        <div className={styles.ctl} style={{ marginTop: 0 }}>
+              </Text>
+            ),
+          }))}
+        />
+        <div className={clsx(styles.ctl, styles.ctlFlat)}>
           <FlatButton variant="primary" intent="neutral" size="xs" pill swapLeftIcon={<IconBase icon={iconArrowUpRight} size={14} />} rightIcon={false} data-act="digest" tabIndex={-1} onClick={() => store.opening(item.id, item.who)}>
             
             {t('data.notifications.openDigest')}
@@ -131,7 +151,7 @@ export function NfPanel({ open: isOpen, store, item }: NfPanelProps) {
   }
   if (item.kind === 'file' && item.file) {
     return (
-      <div className={styles.ctl} style={{ marginTop: 0 }}>
+      <div className={clsx(styles.ctl, styles.ctlFlat)}>
         <FlatButton variant="primary" intent="neutral" size="xs" pill swapLeftIcon={<IconBase icon={iconArrowUpRight} size={14} />} rightIcon={false} data-act="openf" tabIndex={-1} onClick={() => store.opening(item.id, item.file!.name)}>
           
           {t('data.notifications.openInFigma')}

@@ -8,7 +8,7 @@ import { logoLoaders, type LogoName } from '@orvain/assets';
 import styles from '@orvain/styles/components/Asset/LogoTile.module.css';
 import AssetBase from './AssetBase.vue';
 import { useAssetLoader } from './useAssetLoader';
-import { logoTileArt, logoTileMono, logoTileTone, type LogoAppearance, type LogoTileSize, type LogoTileTone } from './logoTile';
+import { logoTileArt, logoTileBrandInset, logoTileMono, logoTileTone, type LogoAppearance, type LogoTileSize, type LogoTileTone } from './logoTile';
 
 export type { LogoAppearance, LogoTileSize, LogoTileTone } from './logoTile';
 
@@ -64,6 +64,7 @@ const tileClass = computed(() =>
     TILE_SIZE[props.tileSize],
     tone.value === 'ink' && styles.ink,
     tone.value === 'brand' && styles.brand,
+    tone.value === 'brand' && logoTileBrandInset(props.name) && styles.brandInset,
     tone.value === 'ink' && logoTileMono(props.name) && styles.mono,
     props.muted && styles.muted,
     props.mono && styles.monoArt,

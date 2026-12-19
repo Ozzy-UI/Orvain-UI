@@ -26,20 +26,6 @@
 .fadeIn:not([data-loaded]) {
   opacity: 0;
 }
-.fadeIn[data-loaded] {
-  animation: ods-image-fade-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
-}
-
-@keyframes ods-image-fade-in {
-  from { opacity: 0; translate: 0 2px; }
-}
-
-@keyframes ods-image-fade {
-  from { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fadeIn[data-loaded] {
-    animation-name: ods-image-fade;
-  }
+.fadeInLoaded {
+  composes: contentIn from '../../internal/Motion.module.css';
 }

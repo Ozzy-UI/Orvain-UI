@@ -5,6 +5,7 @@ import type { IconSource } from '@orvain/icons';
 import { iconArchive, iconCheck, iconClose, iconDownload, iconUndo } from '@orvain/icons';
 import {
   emptySelection,
+  enCommon,
   enDataCheckboxes,
   formatMoney,
   pruneSelection,
@@ -22,6 +23,8 @@ import {
 } from '@orvain/utils';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import RollText from '../../../RollText/RollText.vue';
+import KeyValueList from '../../../KeyValueList/KeyValueList.vue';
+import KeyValueItem from '../../../KeyValueList/KeyValueItem.vue';
 import IconBase from '../../../Icon/IconBase.vue';
 import { useMessages } from '../../../../internal/useMessages';
 import SegmentedControl from '../../../SegmentedControl/SegmentedControl.vue';
@@ -30,9 +33,12 @@ import Badge from '../../../Badge/Badge.vue';
 import Checkbox from '../../../Checkbox/Checkbox.vue';
 import IconSquare from './IconSquare.vue';
 import Panel from './Panel.vue';
+import EmptyState from '../../state/EmptyState/EmptyState.vue';
 import { checkboxHandlers, checkedAttrs, markAttrs, styles } from './styles';
 import { useAnnounce, useTimers } from './useCheckboxes';
 import { LiveRegion } from '../../../LiveRegion';
+import IslandToast from '../../alerts/ToastParts/IslandToast.vue';
+const UNDO_MS = 5000;
 
 export type SelectableTableLook = 'refined' | 'bar' | 'total';
 export interface SelectableTableGroup {
@@ -62,7 +68,7 @@ const emit = defineEmits<{
   reconcile: [rows: TransactionRow<IconSource>[]];
 }>();
 
-const t = useMessages(enDataCheckboxes);
+const t = useMessages(enCommon, enDataCheckboxes);
 const refined = computed(() => props.look === 'refined');
 const bar = computed(() => props.look === 'bar');
 const total = computed(() => props.look === 'total');
@@ -109,7 +115,7 @@ async function doArchive() {
   undo.value = out;
   emit('archive', out);
   say(t('data.checkboxes.archivedCount', { count: out.length }));
-  if (bar.value) later(() => (undo.value = null), 5000);
+  if (bar.value) later(() => (undo.value = null), UNDO_MS);
 }
 function restore() {
   if (!undo.value) return;
@@ -257,7 +263,7 @@ const groupRows = (g: SelectableTableGroup) => rows.value.filter((r) => r.group 
           <span :class="[styles.c, styles.cR, styles.num, styles.amt, bar && r.amount > 0 && styles.pos]">{{ money(r.amount, bar) }}</span>
         </div>
       </template>
-      <div v-else :class="styles.empty">{{ bar && rows.length ? t('data.checkboxes.nothingHere') : t('data.checkboxes.everythingArchived') }}</div>
+      <EmptyState v-else compact illustration="search-filled-floor" :title="bar && rows.length ? t('data.checkboxes.nothingHere') : t('data.checkboxes.everythingArchived')" />
     </div>
 
     <footer v-if="refined && undo" :class="styles.ft">
@@ -273,10 +279,11 @@ const groupRows = (g: SelectableTableGroup) => rows.value.filter((r) => r.group 
     </footer>
 
     <div v-if="total" :class="styles.tot">
-      <div :class="styles.totLab">
-        <span :class="styles.ovl">{{ t('data.checkboxes.selectedTotal') }}</span>
-        <span :class="[styles.totVal, sum > 0 && styles.pos]"><RollText look="digits" :value="money(sum, true)" :class="styles.roll" /></span>
-      </div>
+      <KeyValueList :class="styles.totLab" size="xl">
+        <KeyValueItem :label="t('data.checkboxes.selectedTotal')">
+          <span :class="[sum > 0 && styles.pos]"><RollText look="digits" :value="money(sum, true)" :class="styles.roll" /></span>
+        </KeyValueItem>
+      </KeyValueList>
       <div :class="styles.totSplit">
         <span>{{ t('data.checkboxes.totalIn') }} <b>{{ money(sumRows(rowsIn(picked))) }}</b></span>
         <span>{{ t('data.checkboxes.totalOut') }} <b>{{ money(sumRows(rowsOut(picked))) }}</b></span>
@@ -304,12 +311,12 @@ const groupRows = (g: SelectableTableGroup) => rows.value.filter((r) => r.group 
           <span :class="styles.selLbl">{{ t('data.checkboxes.archive') }}</span>
         </FlatButton>
       </div>
-      <div v-if="undo && !n" :class="styles.toast" role="status">
-        <span>{{ t('data.checkboxes.archivedCount', { count: undo.length }) }}</span>
-        <FlatButton variant="secondary" intent="inverseOnDark" size="xs" pill :right-icon="false" @click="restore">
-          <template #swapLeftIcon><IconBase :icon="iconUndo" :size="14" /></template>
-          {{ t('data.checkboxes.undo') }}
-        </FlatButton>
+      <div v-if="undo && !n" :class="styles.toastSlot" role="status">
+        <IslandToast :duration="UNDO_MS" :dismiss-label="t('common.dismiss')" @action="restore" @dismiss="undo = null">
+          <template #title>{{ t('data.checkboxes.archivedCount', { count: undo.length }) }}</template>
+          <template #action>{{ t('data.checkboxes.undo') }}</template>
+          <template #actionIcon><IconBase :icon="iconUndo" :size="14" /></template>
+        </IslandToast>
       </div>
     </template>
   </Panel>

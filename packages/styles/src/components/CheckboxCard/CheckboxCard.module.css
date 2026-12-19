@@ -33,6 +33,7 @@
 /* The card draws the keyboard focus ring, so the box inside draws none. */
 .root {
   --orvain-checkbox-focus-shadow: none;
+  --cmp-border: var(--orvain-color-border-subtle); /* the lightest hairline */
 }
 
 .header {
@@ -96,17 +97,13 @@
 
 /* Hover — interactive only. */
 .root[data-interactive='true']:hover:not(:has(input:checked)) {
-  --cmp-bg: var(--orvain-color-overlay-light-x2); /* neutrals/overlays/light-x2 */
+  --cmp-bg: var(--orvain-color-surface-softer);
 }
 
-/* Active (checked or mixed) — neutral intent. */
+/* Active (checked or mixed) — the lightest grey fill; the accent stays on the checkbox. */
 .root[data-interactive='true']:has(input:is(:checked, :indeterminate)) {
-  --cmp-border: var(--orvain-color-border-strong); /* neutrals/border/strong */
-}
-
-/* Active — brand intent. */
-.root[data-intent='brand'][data-interactive='true']:has(input:is(:checked, :indeterminate)) {
-  --cmp-border: var(--orvain-color-brand-border-default); /* brand/border/default */
+  --cmp-bg: var(--orvain-color-surface-softer);
+  --cmp-border: var(--orvain-color-border-subtle);
 }
 
 /* Error — the text fields' error border, as the box. */
@@ -140,8 +137,8 @@
 /* ── Appearance: soft (code only) ──
    Fills instead of borders, for cards laid out in a grid (the Checkbox
    blocks): a soft grey card, a light brand tint when checked, a grey
-   read-only card, and a locked (disabled) card drawn as a dashed outline
-   whose text and media stay at full colour. */
+   read-only card, and a locked (disabled) card drawn as a solid hairline
+   outline whose text and media stay at full colour. */
 .root[data-appearance='soft'] {
   --cmp-bg:     var(--orvain-checkbox-card-color-soft-bg);
   --cmp-border: transparent;
@@ -171,8 +168,7 @@
 
 .root[data-appearance='soft'][data-state='disabled'] {
   --cmp-bg:     transparent;
-  --cmp-border: var(--orvain-checkbox-card-color-soft-disabled-border);
-  border-style: dashed;
+  --cmp-border: var(--orvain-color-border-subtle);
 }
 .root[data-appearance='soft'][data-state='disabled'] .media {
   filter: var(--orvain-checkbox-card-media-disabled-filter);

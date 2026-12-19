@@ -102,9 +102,22 @@ export const inpTier = (v: string): number => (v ? Math.max(1, inpMet(v)) : 0);
 export const inpMissing = (v: string): string[] => inpRules.filter((r) => !r.test(v)).map((r) => r.missing);
 export const inpListWords = (a: readonly string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const PW_CHARS = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const inpScramble = (n: number, rnd: () => number = Math.random): string => Array.from({ length: n }, () => PW_CHARS[Math.floor(rnd() * PW_CHARS.length)]).join('');
+/** A uniform random index below `n` from the platform's secure generator (rejection sampling, no modulo bias). */
+export function inpSecureIndex(n: number): number {
+  const c = globalThis.crypto;
+  if (!c?.getRandomValues) throw new Error('A secure random source (crypto.getRandomValues) is required');
+  const limit = Math.floor(0x100000000 / n) * n;
+  const buf = new Uint32Array(1);
+  do c.getRandomValues(buf);
+  while (buf[0]! >= limit);
+  return buf[0]! % n;
+}
+/** `n` characters of `chars`: secure by default; pass `rnd` (0..1) only for a seeded, repeatable run. */
+const inpPick = (chars: string, n: number, rnd?: () => number): string =>
+  Array.from({ length: n }, () => chars[rnd ? Math.floor(rnd() * chars.length) : inpSecureIndex(chars.length)]).join('');
+const inpScramble = (n: number, rnd?: () => number): string => inpPick(PW_CHARS, n, rnd);
 /** A strong, readable password: three groups of six. */
-export function inpMakePassword(rnd: () => number = Math.random): string {
+export function inpMakePassword(rnd?: () => number): string {
   let p = `${inpScramble(6, rnd)}-${inpScramble(6, rnd)}-${inpScramble(6, rnd)}`;
   if (!/\d/.test(p)) p = `${p.slice(0, 3)}7${p.slice(4)}`;
   if (!/[A-Z]/.test(p)) p = `K${p.slice(1)}`;
@@ -477,9 +490,9 @@ export const inpDayLabel = (now: Date, days: number): string =>
   });
 const SLUG = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /** The link with a new random tail of `tail` characters. */
-export function inpNewSlug(old: string, tail = 6, rnd: () => number = Math.random): string {
+export function inpNewSlug(old: string, tail = 6, rnd?: () => number): string {
   const base = old.slice(0, old.lastIndexOf('/') + 1);
-  return base + Array.from({ length: tail }, () => SLUG[Math.floor(rnd() * SLUG.length)]).join('');
+  return base + inpPick(SLUG, tail, rnd);
 }
 export const inpShareSlug = 'orvain.dev/s/9fQ2xL';
 

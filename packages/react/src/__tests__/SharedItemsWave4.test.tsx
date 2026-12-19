@@ -31,12 +31,12 @@ describe(c.name, () => {
 
   it(c.iconTileFlatPurple, () => {
     const { container } = render(
-      <IconTile appearance="flat" intent="purple" size={32} iconSize={16}>
+      <IconTile appearance="tone" intent="purple" size={32} iconSize={16}>
         <svg />
       </IconTile>,
     );
     const box = container.firstElementChild!;
-    expect(box).toHaveClass(tile.appearanceFlat as string, tile.intentPurple as string);
+    expect(box).toHaveClass(tile.appearanceTone as string, tile.intentPurple as string);
     expect(box).toHaveAttribute('aria-hidden', 'true');
   });
 });

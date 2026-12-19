@@ -1,0 +1,11 @@
+/* MediaBadge — a DS Badge on the glass recipe (internal/MediaKit). The badge
+   paints its own fill from --bdg-bg; the recipe's fill replaces it, so there
+   is one glass look. The doubled class outranks the badge's appearance rule. */
+.root.root {
+  --bdg-bg: var(--media-glass-bg);
+  --bdg-text: var(--media-on);
+  --bdg-icon: var(--media-on);
+}
+
+.glass { composes: glass from '../../internal/MediaKit.module.css'; }
+.glassStrong { composes: glassStrong from '../../internal/MediaKit.module.css'; }

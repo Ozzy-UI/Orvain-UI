@@ -86,7 +86,7 @@ export const KbdKey = forwardRef<HTMLElement, KbdKeyProps>(
           aria-label={ariaLabel}
           {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
         >
-          <kbd className={capClass}>
+          <kbd className={capClass} data-kbd="">
             {glyph}
             {hasLabel && (
               <span className={styles.label} onPointerEnter={titleWhenCut}>
@@ -99,7 +99,7 @@ export const KbdKey = forwardRef<HTMLElement, KbdKeyProps>(
     }
 
     return (
-      <kbd ref={ref} className={clsx(capClass, className)} {...rest}>
+      <kbd ref={ref} className={clsx(capClass, className)} data-kbd="" {...rest}>
         {glyph}
         {hasLabel && (
           <span

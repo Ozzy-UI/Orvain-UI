@@ -20,7 +20,6 @@ export {
   illustrationNames,
   illustrationLabels,
   illustrationLoaders,
-  illustrationAliases,
   // Former `@orvain/icons` names for the same loaders and definitions.
   illustrationLoaders as illustrationRegistry,
 } from './generated/illustrations-registry';

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ModelTile } from '../components/ModelTile';
 import styles from '@orvain/styles/components/ModelTile/ModelTile.module.css';
-import tileStyles from '@orvain/styles/components/IconTile/IconTile.module.css';
+import markStyles from '@orvain/styles/components/AiMark/AiMark.module.css';
 import logoStyles from '@orvain/styles/components/Asset/LogoTile.module.css';
 import { modelTile as c } from '../../../../tests/cases/ModelTile';
 import { axe, cls } from './utils';
@@ -43,8 +43,9 @@ describe(c.name, () => {
     const { container } = render(<ModelTile model="auto" />);
     const tile = root(container);
     const square = tile.querySelector(`.${cls(styles, 'auto')}`);
-    expect(square).toHaveClass(cls(tileStyles, 'appearanceFlat'), cls(tileStyles, 'lookBrand'));
+    expect(square).toHaveClass(cls(markStyles, 'star'));
     expect(square?.querySelector('svg')).not.toBeNull();
+    expect(square).toHaveAttribute('data-appearance', 'star');
     expect(tile.querySelector(`.${cls(logoStyles, 'tile')}`)).toBeNull();
   });
 

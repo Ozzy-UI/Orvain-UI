@@ -1,98 +1,137 @@
-/* Sparkline — a tiny trend with no axes (code-only, design-approved from the
- * style references: the soft line with its last dot, the airy "last five"
- * bars). Built from the chart marks: ChartLine for the line and area,
- * ChartBarSegment for the bars.
+/* Sparkline — a tiny trend with no axes, drawn with the chart pieces (the same
+ * marks as the Line, Area and Bar charts): ChartLine for the line and area,
+ * ChartBarSegment for the bars, ChartReference for the dotted references,
+ * ChartTooltip (tooltip B) for the hover reading.
  *
  * It fills its container by default (`width` / `height` set a size).
  */
 
 .root {
-  --chart-line-width: 1.5;
+  /* the data line of every chart: 2px, round caps and joins */
+  --chart-line-width: calc(var(--orvain-chart-canvas-stroke-line) * 1px);
 
   position: relative;
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
   block-size: 100%;
-  min-block-size: 24px;
+  min-block-size: calc(var(--orvain-global-spacing-6) * 1px);
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  outline: none;
 }
+.root path { stroke-linecap: round; stroke-linejoin: round; }
 
-/* highlight: the stressed point, a dot in the series colour ringed by the surface.
+/* highlight: the stressed point is the chart Point (kind ring): a 6px dot (dot.md) in a card-coloured ring.
    Hooks: --sparkline-dot (its colour), --sparkline-dot-size, --sparkline-ring. */
-.dot {
+.root {
+  --chart-point-color: var(--sparkline-dot, var(--chart-color));
+  --chart-point-size: var(--sparkline-dot-size, calc((var(--orvain-chart-canvas-dot-md) * 2 + var(--orvain-border-width-md) * 2) * 1px));
+  --chart-point-ring: var(--sparkline-ring, var(--orvain-color-surface-light)); /* a dark surface sets --sparkline-ring */
+}
+/* the hover Point: one step larger (dot.hover), the same look */
+.hover { --chart-point-size: calc((var(--orvain-chart-canvas-dot-hover) * 2 + var(--orvain-border-width-md) * 2) * 1px); }
+
+/* interactive: focusable, with the shared focus ring */
+.interactive { cursor: default; }
+.interactive:focus-visible { box-shadow: var(--orvain-shadow-focus); }
+
+/* the Crosshair: the vertical hairline of the active point, in the chart grid colour, under the line */
+.crosshair {
   position: absolute;
-  box-sizing: border-box;
-  inline-size: var(--sparkline-dot-size, 8px);
-  block-size: var(--sparkline-dot-size, 8px);
-  border: 1.5px solid var(--sparkline-ring, var(--orvain-color-surface-light)); /* Neutrals/Surface/Clear; a dark surface sets --sparkline-ring */
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);                                  /* radius.999 */
-  background: var(--sparkline-dot, var(--chart-color));
-  transform: translate(-50%, -50%);
+  inset-block: 0;
+  inline-size: 0;
+  border-inline-start: calc(var(--orvain-chart-canvas-stroke-hair) * 1px) solid var(--orvain-chart-canvas-grid);
   pointer-events: none;
 }
+/* the point the tooltip floats from */
+.anchor { position: absolute; inline-size: 0; block-size: 0; pointer-events: none; }
 
-/* baseline: a dotted hairline at the level of the first value, behind the line. */
+/* baseline: a dotted hairline at the level of the first value (a ChartReference), behind the line.
+   Hook: --sparkline-baseline. */
 .baseline {
-  position: absolute;
-  inset-inline: 0;
-  block-size: 0;
-  border-block-start: calc(var(--orvain-border-width-sm) * 1px) dotted var(--sparkline-baseline, var(--orvain-color-content-faint));
-  pointer-events: none;
+  --item-line-color: var(--sparkline-baseline, var(--orvain-color-border-subtle));
 }
 
-/* average: a dotted line at the mean of the values, behind the trend. Hook: --sparkline-average. */
+/* average: a dotted line at the mean of the values (a ChartReference), behind the trend.
+   Hook: --sparkline-average. */
 .average {
-  position: absolute;
-  inset-inline: 0;
-  block-size: 0;
-  border-block-start: calc(var(--orvain-border-width-sm) * 1px) dotted var(--sparkline-average, var(--orvain-color-border-default));
-  pointer-events: none;
+  --item-line-color: var(--sparkline-average, var(--orvain-color-border-subtle));
 }
 
-/* type="bars": one ChartBarSegment per value, bottom-aligned. */
+/* The reference lines sit under the trend (a ChartReference is raised over the marks by default). */
+.root > .baseline,
+.root > .average {
+  z-index: var(--orvain-z-index-base);
+}
+
+/* line and area: drawn once, calmly (the line fades in with the area; no sweep) */
+.line { animation: spark-in var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both; }
+@keyframes spark-in { from { opacity: 0; } }
+
+/* type="bars": one round ChartBarSegment (a capsule) per value, bottom-aligned, at most 8px wide. */
 .bars {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: flex-end;
+  justify-content: space-between;
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);                 /* spacing.xxxs */
 }
 
 .bars > .bar {
-  --segment-radius: calc(var(--orvain-border-radius-xs) * 1px);    /* radius.2 */
   flex: 1 1 0;
   inline-size: auto;
+  max-inline-size: calc(var(--orvain-global-spacing-2) * 1px);       /* 8: a capsule, not a block */
   min-inline-size: 0;
-  min-block-size: 1px;
+  min-block-size: calc(var(--orvain-global-spacing-1) * 1px);       /* the smallest bar is still a pill */
 }
 
-/* ghost: the strength of the pale bars; track off: no grey base under the bars. */
+/* win and loss: a hairline axis across the middle; wins stand on it, losses hang under it, a 2px gap each side. */
+.bars[data-split] { align-items: center; }
+.bars[data-split]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  border-block-start: calc(var(--orvain-chart-canvas-stroke-hair) * 1px) solid var(--orvain-color-border-subtle);
+}
+.bars[data-split] > .bar { align-self: auto; }
+.bars[data-split] > .bar:not([data-loss]) { transform: translateY(calc(-50% - var(--orvain-global-spacing-0-5) * 1px)); }
+.bars[data-split] > .bar[data-loss] { transform: translateY(calc(50% + var(--orvain-global-spacing-0-5) * 1px)); }
+
+/* ghost (a var(--…) paint): the strength of the pale bars; track off: no grey base under them. */
 .bars > .bar[data-ghost] { --segment-opacity: var(--sparkline-ghost); }
 .bars[data-track='none'] > .bar { --segment-base: transparent; }
 
-/* lit: some bars in the series colour, the rest a faint ghost; the bar under
-   the pointer softens so a caption can read it out. */
-.bars > .bar { transition: block-size var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base); }
-.bars > .bar[data-active] { opacity: 0.6; }
-@media (prefers-reduced-motion: reduce) { .bars > .bar { transition: none; } }
+/* grow once, calmly; the bar under the pointer stays, the others dim (the chart hover). */
+.bars > .bar {
+  transform-origin: center bottom;
+  animation: spark-grow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both;
+  transition: block-size var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.bars[data-split] > .bar { animation: none; }
+@keyframes spark-grow { from { transform: scaleY(0); } }
+.bars:has(> .bar[data-active]) > .bar:not([data-active]) { opacity: var(--orvain-chart-canvas-opacity-dim); }
+@media (prefers-reduced-motion: reduce) { .bars > .bar, .line { animation: none; transition: none; } }
 
 /* type="string": one string tied between two voices (Voice agent). Each voice
  * is full at its own end and thins toward the listener; when both speak the
  * middle turns warm. Colours: --sparkline-string-start (default ink) and
  * --sparkline-string-end (default the Rising star's sky). */
-.root[data-type='string'] { min-block-size: 40px; }
+.root[data-type='string'] { min-block-size: calc(var(--orvain-global-spacing-10) * 1px); }
 
 .string {
   --_start: var(--sparkline-string-start, var(--orvain-color-content-secondary));
   --_end: var(--sparkline-string-end, var(--orvain-agent-sky-default));
-  --_ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --_ease: var(--orvain-motion-easing-standard);
+  --_knot: calc((var(--orvain-global-spacing-1) + var(--orvain-border-width-sm)) * 1px); /* 5px knot; half of it overhangs each end */
   position: absolute;
-  inset: 0 2.5px;
+  inset: 0 calc(var(--_knot) / 2);
   display: block;
 }
 .string svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
 .string path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.stringRest { stroke: var(--orvain-color-border-soft, var(--orvain-color-border-default)); stroke-width: 1; stroke-dasharray: 1 4; transition: opacity var(--orvain-motion-duration-slower) var(--_ease); }
+.stringRest { stroke: var(--orvain-color-border-subtle); stroke-width: 1; stroke-dasharray: var(--orvain-chart-canvas-dash); transition: opacity var(--orvain-motion-duration-slower) var(--_ease); }
 .string[data-on-start] .stringRest, .string[data-on-end] .stringRest { opacity: 0; }
 .string [data-strand='0'] { stroke-width: 1.5; }
 .string [data-strand]:not([data-strand='0']) { stroke-width: 1; }
@@ -111,15 +150,15 @@
 .knot {
   position: absolute;
   inset-block-start: 50%;
-  inline-size: 5px;
-  block-size: 5px;
-  margin-block-start: -2.5px;
+  inline-size: var(--_knot);
+  block-size: var(--_knot);
+  margin-block-start: calc(var(--_knot) / -2);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-border-soft, var(--orvain-color-border-strong));
   transition: background-color var(--orvain-motion-duration-slower) var(--_ease);
 }
-.knot[data-side='start'] { inset-inline-start: -2.5px; }
-.knot[data-side='end'] { inset-inline-end: -2.5px; }
+.knot[data-side='start'] { inset-inline-start: calc(var(--_knot) / -2); }
+.knot[data-side='end'] { inset-inline-end: calc(var(--_knot) / -2); }
 .string[data-on-start] .knot[data-side='start'] { background: var(--_start); }
 .string[data-on-end] .knot[data-side='end'] { background: var(--_end); }
 @media (prefers-reduced-motion: reduce) { .string stop, .stringRest, .knot { transition: none; } }

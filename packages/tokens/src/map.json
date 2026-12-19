@@ -7,7 +7,7 @@
         "description": "Map blocks: a selected row, a hovered control."
       },
       "raised": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: raised map controls and the follow toggle."
       }
@@ -115,12 +115,12 @@
     },
     "flat": {
       "sea": {
-        "value": "#f3f3f5",
+        "value": "{color.primitive.zinc.75}",
         "type": "color",
         "description": "Map blocks: the flat and dot maps: the sea."
       },
       "land": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: the flat map: land."
       },
@@ -157,7 +157,7 @@
         "description": "Map blocks: the area map: city blocks."
       },
       "road": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: the area map: main roads and bridges."
       },
@@ -181,6 +181,11 @@
         "type": "color",
         "description": "Map blocks: the area map: parks."
       },
+      "parkEdge": {
+        "value": "color-mix(in srgb, color-mix(in srgb, {map.area.park} 70%, {map.area.label}) 35%, transparent)",
+        "type": "color",
+        "description": "Map blocks: the area map: a park's hairline edge."
+      },
       "label": {
         "value": "{color.border.control}",
         "type": "color",
@@ -197,9 +202,29 @@
         "description": "Map blocks: the area map: a route ridden."
       },
       "routeCase": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: the area map: the casing under a route."
+      },
+      "routeTrack": {
+        "value": "color-mix(in srgb, {map.area.route} 16%, {map.area.routeCase})",
+        "type": "color",
+        "description": "Map blocks: the area map: a route's track, the part still to ride."
+      },
+      "routeTrackNext": {
+        "value": "color-mix(in srgb, {map.area.route} 8%, {map.area.routeCase})",
+        "type": "color",
+        "description": "Map blocks: the area map: the leg that follows, waiting faint."
+      },
+      "routeTrackWait": {
+        "value": "color-mix(in srgb, {map.wait} 34%, {map.area.routeCase})",
+        "type": "color",
+        "description": "Map blocks: the area map: a stretch of slow traffic."
+      },
+      "routeLanding": {
+        "value": "color-mix(in srgb, {map.area.route} 7%, transparent)",
+        "type": "color",
+        "description": "Map blocks: the area map: the soft ring around a door."
       },
       "veil": {
         "value": "#f7f7f9",
@@ -209,7 +234,7 @@
     },
     "plan": {
       "land": {
-        "value": "#f3f3f5",
+        "value": "{color.primitive.zinc.75}",
         "type": "color",
         "description": "Map blocks: the plan: the ground around the zones."
       },
@@ -219,7 +244,7 @@
         "description": "Map blocks: the plan: the stipple on the ground."
       },
       "zone": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: the plan: a zone."
       },
@@ -284,7 +309,7 @@
         "description": "Map blocks: the plan: walls, lanes, axis."
       },
       "stage": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: the plan: a stage or a fixed fixture."
       },
@@ -294,10 +319,165 @@
         "description": "Map blocks: the plan: the hatch on a full zone."
       },
       "pill": {
-        "value": "#ffffff",
+        "value": "{color.primitive.zinc.0}",
         "type": "color",
         "description": "Map blocks: the plan: a zone label."
       }
+    },
+    "accent": {
+      "default": {
+        "value": "#e4572e",
+        "type": "color",
+        "description": "Map blocks: the one warm accent on a map: a followed route, the courier now head, a selected ring."
+      },
+      "soft": {
+        "value": "rgba(228, 87, 46, 0.13)",
+        "type": "color",
+        "description": "Map blocks: the accent's soft wash."
+      }
+    },
+    "ink": {
+      "surface": {
+        "value": "#18181b",
+        "type": "color",
+        "description": "Map blocks: the ink surface (globe, ink callout). Dark in both themes."
+      },
+      "content": {
+        "value": "{color.primitive.zinc.75}",
+        "type": "color",
+        "description": "Map blocks: titles and numerals on ink."
+      },
+      "secondary": {
+        "value": "{color.primitive.zinc.300}",
+        "type": "color",
+        "description": "Map blocks: secondary text on ink."
+      },
+      "muted": {
+        "value": "{color.primitive.zinc.450}",
+        "type": "color",
+        "description": "Map blocks: labels on ink."
+      },
+      "track": {
+        "value": "rgba(255, 255, 255, 0.12)",
+        "type": "color",
+        "description": "Map blocks: empty tracks on ink."
+      },
+      "line": {
+        "value": "rgba(255, 255, 255, 0.09)",
+        "type": "color",
+        "description": "Map blocks: hairlines on ink."
+      },
+      "hover": {
+        "value": "rgba(255, 255, 255, 0.08)",
+        "type": "color",
+        "description": "Map blocks: hover wash on ink."
+      },
+      "good": {
+        "value": "#4cc27f",
+        "type": "color",
+        "description": "Map blocks: a passed or free mark on ink."
+      },
+      "wait": {
+        "value": "#ffc14d",
+        "type": "color",
+        "description": "Map blocks: needs you, on ink."
+      },
+      "faint": {
+        "value": "rgba(243, 243, 245, 0.3)",
+        "type": "color",
+        "description": "Map blocks: a quiet region name on ink (the globe)."
+      }
+    },
+    "stroke": {
+      "hair": {
+        "value": "0.6",
+        "type": "number",
+        "description": "Map blocks: the finest map line (coastlines, plan grid)."
+      },
+      "fine": {
+        "value": "1",
+        "type": "number",
+        "description": "Map blocks: a fine map line (graticule, shore, plan lines)."
+      },
+      "line": {
+        "value": "1.5",
+        "type": "number",
+        "description": "Map blocks: a map line (shore, plan arrows)."
+      },
+      "road": {
+        "value": "7.5",
+        "type": "number",
+        "description": "Map blocks: the area map road."
+      },
+      "roadCase": {
+        "value": "10",
+        "type": "number",
+        "description": "Map blocks: the casing under an area map road."
+      },
+      "route": {
+        "value": "7",
+        "type": "number",
+        "description": "Map blocks: a route line."
+      },
+      "routeCase": {
+        "value": "12",
+        "type": "number",
+        "description": "Map blocks: the casing under a route and a bridge."
+      },
+      "zone": {
+        "value": "8",
+        "type": "number",
+        "description": "Map blocks: a zone outline."
+      },
+      "zoneEdge": {
+        "value": "9.5",
+        "type": "number",
+        "description": "Map blocks: a zone's casing."
+      }
+    },
+    "layout": {
+      "labelMaxWidth": { "value": "240", "type": "dimension", "description": "Widest a map place label grows before it wraps." },
+      "labelCompactMaxWidth": { "value": "200", "type": "dimension", "description": "Widest a compact map label grows before it wraps." },
+      "placeLabelMaxWidth": { "value": "160", "type": "dimension", "description": "Widest the place label under a marker grows." },
+      "markerCardMaxWidth": { "value": "240", "type": "dimension", "description": "Widest a marker detail card grows." },
+      "deliveryMapHeight": { "value": "640", "type": "dimension", "description": "Height of the delivery map." },
+      "interactiveMapHeight": { "value": "400", "type": "dimension", "description": "Height of the interactive map." },
+      "zoneTitlesMinWidth": { "value": "160", "type": "dimension", "description": "Narrowest the zone map titles grow." },
+      "zoneRowsMaxHeight": { "value": "320", "type": "dimension", "description": "Tallest the zone map rows grow before they scroll." },
+      "calloutWidth": { "value": "224", "type": "dimension", "description": "Default width of a map callout card." },
+      "courierCalloutWidth": { "value": "264", "type": "dimension", "description": "Width of the delivery map courier and order callout." },
+      "liteCalloutWidth": { "value": "112", "type": "dimension", "description": "Width of the small value callout on the lite interactive map." },
+      "markerLabelMaxWidth": { "value": "200", "type": "dimension", "description": "Widest a marker label grows before it wraps." },
+      "rowSparkWidth": { "value": "88", "type": "dimension", "description": "Width of the sparkline in an interactive map city row." },
+      "rowSparkHeight": { "value": "22", "type": "dimension", "description": "Height of the sparkline in an interactive map city row." },
+      "deliveryCardWidth": { "value": "324", "type": "dimension", "description": "Width of the delivery map order card." },
+      "deliveryMaxWidth": { "value": "980", "type": "dimension", "description": "Widest the delivery map block grows." },
+      "deliveryMapCompactHeight": { "value": "360", "type": "dimension", "description": "Height of the delivery map in a narrow container." },
+      "interactiveMaxWidth": { "value": "760", "type": "dimension", "description": "Widest the interactive map block grows." },
+      "interactiveMapCompactHeight": { "value": "340", "type": "dimension", "description": "Height of the interactive map in a narrow container." },
+      "interactiveLiteMaxWidth": { "value": "680", "type": "dimension", "description": "Widest the lite interactive map block grows." },
+      "zoneMaxWidth": { "value": "1060", "type": "dimension", "description": "Widest the zone map block grows." },
+      "zoneRowsWidth": { "value": "292", "type": "dimension", "description": "Width of the zone map rows column beside the map." },
+      "dotSize": { "value": "5", "type": "dimension", "description": "Size of a map dot." },
+      "hubSize": { "value": "7", "type": "dimension", "description": "Size of a map hub square." },
+      "hitSize": { "value": "26", "type": "dimension", "description": "Size of a marker's hit area." },
+      "tileSize": { "value": "28", "type": "dimension", "description": "Size of a map marker tile." },
+      "bezelSize": { "value": "44", "type": "dimension", "description": "Size of a map control bezel." },
+      "faceSize": { "value": "28", "type": "dimension", "description": "Size of a courier face on the map." },
+      "labelPillHeightSmall": { "value": "22", "type": "dimension", "description": "Height of a small pill map label." },
+      "markerStemHeight": { "value": "22", "type": "dimension", "description": "Height of a marker's stem." },
+      "pinCoreDoneSize": { "value": "18", "type": "dimension", "description": "Size of a reached pin's core." },
+      "pinCoreIconSize": { "value": "11", "type": "dimension", "description": "Size of the tick in a reached pin." },
+      "tagStemHeight": { "value": "5", "type": "dimension", "description": "Height of a flipped tag's stem." },
+      "deliveryCardInset": { "value": "18", "type": "dimension", "description": "Gap between the delivery map's edge and its floating card." },
+      "deliveryHeadMinHeight": { "value": "26", "type": "dimension", "description": "Shortest the delivery card head line grows." },
+      "deliveryFooterMinHeight": { "value": "44", "type": "dimension", "description": "Shortest the delivery card footer grows." },
+      "listHeadMinHeight": { "value": "44", "type": "dimension", "description": "Shortest the interactive map list head grows." },
+      "rankWidth": { "value": "36", "type": "dimension", "description": "Width of the rank column." },
+      "valueWidth": { "value": "72", "type": "dimension", "description": "Width of the value column." },
+      "valueWidthCompact": { "value": "56", "type": "dimension", "description": "Width of the value column, compact." },
+      "zoneDoneMinHeight": { "value": "28", "type": "dimension", "description": "Shortest the zone done line grows." },
+      "zoneMeterWidth": { "value": "52", "type": "dimension", "description": "Width of a zone row meter." }
     }
   }
 }

@@ -2,9 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/vue';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import Link from '../components/Link/Link.vue';
-import LinkButton from '../components/LinkButton/LinkButton.vue';
 import inline from '@orvain/styles/components/InlineLink/InlineLink.module.css';
-import standalone from '@orvain/styles/components/LinkButton/LinkButton.module.css';
+import standalone from '@orvain/styles/components/Link/Link.module.css';
 import { link as c } from '../../../../tests/cases/Link';
 import { axe, cls } from './utils';
 
@@ -64,11 +63,12 @@ describe(c.name, () => {
   });
 
   it(c.underline, () => {
-    render(many([{ variant: 'standalone', underline: 'always' }, 'a'], [{ underline: 'hover' }, 'b'], [{ underline: 'dotted' }, 'c']));
-    const [a, b, d] = screen.getAllByRole('button');
+    render(many([{ variant: 'standalone', underline: 'always' }, 'a'], [{ underline: 'hover' }, 'b'], [{ underline: 'menu' }, 'c'], [{ underline: 'dotted' }, 'e']));
+    const [a, b, d, e] = screen.getAllByRole('button');
     expect(a).toHaveClass(cls(standalone, 'underline'));
     expect(b).toHaveClass(cls(inline, 'underlineHover'));
-    expect(d).toHaveClass(cls(inline, 'underlineDotted'));
+    expect(d).toHaveClass(cls(inline, 'underlineMenu'));
+    expect(e).toHaveClass(cls(inline, 'underlineMenu'));
   });
 
   it(c.icons, () => {
@@ -139,17 +139,6 @@ describe(c.name, () => {
     expect(el).toHaveAttribute('tabindex', '-1');
     await fireEvent.click(el);
     expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it(c.wrappers, () => {
-    const { container: a } = render(LinkButton, {
-      props: { label: 'Go', intent: 'inverseOnDark', defaultUnderline: true, leftIcon: false },
-    });
-    const { container: b } = render(Link, {
-      props: { variant: 'standalone', tone: 'inverse', underline: 'always', leadingIcon: 'none' },
-      slots: slot('Go'),
-    });
-    expect(a.innerHTML).toBe(b.innerHTML);
   });
 
   it(c.axe, async () => {

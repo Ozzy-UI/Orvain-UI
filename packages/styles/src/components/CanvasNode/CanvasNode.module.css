@@ -1,0 +1,93 @@
+/* CanvasNode — one step on a Canvas (code only; Workflow canvas, Flow
+   connector). A radius-16 card with the lightest hairline in every state and
+   no drop shadow; a 56px header with an app tile, AiMark star or glyph tile,
+   a title, one muted line and a StatusIcon on the right. The state shows only
+   by the StatusIcon (and the Banner tab for a failed or waiting step): the
+   edge never changes, a selected card takes the subtle grey fill (the canvas is already softer) and keeps its hairline.
+   `pill` is the shape for triggers, conditions and entry points.
+   Ports are CanvasPort (see Canvas/CanvasPort.module.css). */
+.root {
+  --cn-head: calc(var(--orvain-global-spacing-10) * 1px + var(--orvain-global-spacing-4) * 1px);
+  --cn-pill: calc(var(--orvain-global-spacing-10) * 1px);
+  --cn-tab: calc(var(--orvain-global-spacing-8) * 1px);
+  --cn-width: calc(var(--orvain-global-spacing-20) * 3px + var(--orvain-global-spacing-6) * 1px);
+  --cn-dim: 0.4;
+  --cn-tab-hidden: calc(var(--orvain-global-spacing-6) * 1px);
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.root:not([data-shape='pill']) { inline-size: var(--cn-width); }
+.root[data-dimmed],
+.root[data-state='skipped'] { opacity: var(--cn-dim); }
+.root[data-dragging] { z-index: calc(var(--orvain-z-index-raised) + 4); }
+.root[data-moving] { transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), left var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard), top var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard); }
+
+.card {
+  position: relative;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-canvas-node-surface);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-canvas-node-edge);
+  transition: box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.root[data-selected] .card { background: var(--orvain-color-surface-subtle); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle); }
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--canvas-node-gap, calc(var(--orvain-global-spacing-3) * 1px));
+  height: var(--cn-head);
+  padding-block: 0;
+  padding-inline: var(--canvas-node-pad, calc(var(--orvain-global-spacing-3-5) * 1px));
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+}
+/* A time and its StatusIcon read as one group. */
+.aside + .status { margin-inline-start: calc(calc(var(--orvain-global-spacing-1-5) * 1px) - var(--canvas-node-gap, calc(var(--orvain-global-spacing-3) * 1px))); }
+.header[data-grab] { cursor: grab; }
+.root[data-dragging] .header { cursor: grabbing; }
+.header[data-open] { cursor: pointer; }
+.header:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.mark { position: relative; flex-shrink: 0; line-height: 0; }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: var(--orvain-typography-line-height-ratio130, 1.3); }
+.title { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--orvain-color-content-primary); }
+.subtitle { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; /* a line in the other script keeps its own direction, so it is cut at its end */ }
+.aside { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); flex-shrink: 0; font-family: var(--orvain-typography-font-family-primary); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.status { display: grid; place-items: center; flex-shrink: 0; }
+
+/* pill: triggers, conditions, entry points */
+.root[data-shape='pill'] .card { border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.root[data-shape='pill'] .header { height: var(--cn-pill); padding-block: 0; padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); gap: calc(var(--orvain-global-spacing-2) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); }
+.root[data-shape='pill'] .title { font-family: var(--orvain-typography-font-family-primary); font-variant-numeric: tabular-nums; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.root[data-shape='pill'] .aside { font-family: var(--orvain-typography-font-family-primary); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+
+/* the Banner tab that rises out of the top of the card: the DS Alert (bar), no washes; its icon carries the tone */
+.tab {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - var(--cn-tab-hidden));
+  z-index: calc(var(--orvain-z-index-base) - 1);
+  height: calc(var(--cn-tab) + var(--cn-tab-hidden));
+  overflow: hidden;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px) calc(var(--orvain-border-radius-xl) * 1px) 0 0;
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-canvas-node-edge);
+  composes: fadeSwap from '../../internal/Motion.module.css';
+}
+.tab .banner {
+  height: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-block: calc(var(--orvain-global-spacing-1-5) * 1px) 0;
+  padding-inline: calc(var(--orvain-global-spacing-3) * 1px);
+  box-shadow: none;
+  background: var(--orvain-color-surface-default);
+}
+/* one line, cut with an ellipsis (the tab carries the full text as its title), so it never runs under the node's port */
+.tab .banner > [class*='text'] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* with a tab the top port rises to the tab's top edge: the edge into the step ends above the tab, never on its text */
+.root[data-tab] [data-canvas-port][data-side='top'] { inset-block-start: calc(var(--cp-half) - var(--cn-tab)); }
+.body { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root, .card { transition: none; }
+}

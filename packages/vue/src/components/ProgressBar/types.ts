@@ -43,4 +43,6 @@ export interface ProgressBarValue {
 }
 
 /** Look of the `ghost` preview: a pale fill (`soft`, default) or diagonal stripes (`striped`). */
-export type ProgressBarGhostStyle = 'soft' | 'striped';
+export type ProgressBarGhostStyle = 'soft' | 'striped' | 'line';
+/** Look of the `mark`: a small ringed `tick` (default), a `dotted` line across the bar or a hollow `ring` dot. */
+export type ProgressBarMarkStyle = 'tick' | 'dotted' | 'ring';

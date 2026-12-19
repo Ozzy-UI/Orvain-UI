@@ -4,7 +4,7 @@ import { logoLoaders, type LogoName } from '@orvain/assets';
 import styles from '@orvain/styles/components/Asset/LogoTile.module.css';
 import { AssetBase, type AssetProps } from './Asset';
 import { useAssetLoader } from './useAssetLoader';
-import { logoTileArt, logoTileMono, logoTileTone, type LogoAppearance, type LogoTileSize, type LogoTileTone } from './logoTile';
+import { logoTileArt, logoTileBrandInset, logoTileMono, logoTileTone, type LogoAppearance, type LogoTileSize, type LogoTileTone } from './logoTile';
 
 export type { LogoAppearance, LogoTileSize, LogoTileTone } from './logoTile';
 
@@ -58,6 +58,7 @@ export const Logo = forwardRef<SVGSVGElement, LogoProps>(
           TILE_SIZE[tileSize],
           tone === 'ink' && styles.ink,
           tone === 'brand' && styles.brand,
+          tone === 'brand' && logoTileBrandInset(name) && styles.brandInset,
           tone === 'ink' && logoTileMono(name) && styles.mono,
           muted && styles.muted,
           mono && styles.monoArt,

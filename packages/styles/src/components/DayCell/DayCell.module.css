@@ -72,9 +72,10 @@
 
 /* ── Cell ───────────────────────────────────────────────────── */
 .cell {
+  composes: tint from '../../internal/Motion.module.css';
   /* Default custom properties (Basic/Marked/Range/Today vary below). */
   --cell-bg:           transparent;  /* dayCell.color.bgDefault */
-  --cell-bg-hover:     var(--orvain-color-brand-surface-clear); /* Brand/Surface/Clear, drawn by .cell::after at full opacity (design decision) */
+  --cell-bg-hover:     var(--orvain-color-surface-softer); /* Neutrals/Surface/Softer, drawn by .cell::after at full opacity */
   --cell-text:         var(--orvain-color-content-secondary);      /* dayCell.color.textBasicDefault — Neutrals/Content/Secondary */
   --cell-text-hover:   var(--orvain-color-content-primary);      /* dayCell.color.textBasicHover — Neutrals/Content/Primary */
   --cell-mark:         var(--orvain-color-brand-surface-base);      /* dayCell.color.markDefault — Brand/Surface/Base. Marker dots always read brand blue on light bg (Active overrides to white, Disabled to faint gray); separated from --cell-text so the dot stays blue even as the label colour shifts between Default/Hover. */
@@ -96,11 +97,6 @@
   color: var(--cell-text);
   border: var(--cell-border-width) solid var(--cell-border-color);
   border-radius: var(--cell-radius);
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .cellLabel {
@@ -138,10 +134,10 @@
 /* Figma: dot edge is exactly 6px from the OUTER cell edge. When the
    cell has a 1px border, absolute children are positioned relative to
    the padding-box, so we shave 1px to compensate. */
-.markTop    { top:    calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
-.markBottom { bottom: calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.markTop    { composes: tint from '../../internal/Motion.module.css'; top:    calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
+}
+.markBottom { composes: tint from '../../internal/Motion.module.css'; bottom: calc(var(--cell-mark-inset, calc(var(--orvain-global-spacing-1-5) * 1px)) - var(--cell-border-width));
+}
 
 /* Your own bottom mark (`bottomMark`): sits where the bottom dot sits. */
 .markOwn {
@@ -169,7 +165,7 @@
 
 /* In-range days sit on the band: hover is one step stronger than the band, so it shows. */
 :where(.typeRange) .cell {
-  --cell-bg-hover:   var(--orvain-color-brand-surface-tint-strong);
+  --cell-bg-hover:   var(--orvain-color-surface-softer);
 }
 
 :where(.typeToday) .cell {
@@ -220,6 +216,7 @@
 }
 
 .weekday {
+  composes: tint from '../../internal/Motion.module.css';
   display: block;
   max-width: 100%;
   overflow: hidden;
@@ -230,7 +227,6 @@
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   line-height: var(--orvain-typography-line-height-ratio140);
   color: var(--orvain-color-content-muted-on-fill);
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .stateActive .weekday {
@@ -265,7 +261,7 @@
   width: calc(var(--orvain-global-spacing-4) * 1px);
   height: calc(var(--orvain-global-spacing-1) * 1px);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: var(--day-cell-bar-track, var(--orvain-color-border-default));
+  background: var(--day-cell-bar-track, var(--orvain-color-border-subtle));
   overflow: hidden;
 }
 

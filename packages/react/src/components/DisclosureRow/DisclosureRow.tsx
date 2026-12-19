@@ -1,9 +1,8 @@
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { iconChevronDown, iconPlusMinus } from '@orvain/icons';
 import { useControllableState } from '../../internal/useControllableState';
-import { IconBase } from '../Icon/IconBase';
 import { Text } from '../Text';
+import { DisclosureMark } from './DisclosureMark';
 import styles from '@orvain/styles/components/DisclosureRow/DisclosureRow.module.css';
 
 /** Row height and type: `xs` an inline line of small text, `sm` 36, `md` 40, `lg` 48, `xl` a 64 card header. */
@@ -37,6 +36,8 @@ export interface DisclosureRowProps extends Omit<ButtonHTMLAttributes<HTMLButton
   size?: DisclosureRowSize | undefined;
   /** Default `chevron`. */
   mark?: DisclosureRowMark | undefined;
+  /** `soft` puts a quiet disc behind a chevron or a plain plus. Default `plain`. */
+  markFace?: 'plain' | 'soft' | undefined;
   /** Where the mark sits. At the `start` a chevron points along the line while closed and down while open. Default `end`. */
   markPosition?: 'start' | 'end' | undefined;
   /** Default `wash`. */
@@ -85,6 +86,7 @@ export const DisclosureRow = forwardRef<HTMLButtonElement, DisclosureRowProps>(f
     size = 'md',
     mark = 'chevron',
     markPosition = 'end',
+    markFace = 'plain',
     look = 'wash',
     tone = 'default',
     inline = false,
@@ -112,13 +114,14 @@ export const DisclosureRow = forwardRef<HTMLButtonElement, DisclosureRowProps>(f
 
   const markNode =
     mark === 'none' ? null : (
-      <span className={clsx(styles.mark, mark === 'plusFilled' && styles.plusFilled)} aria-hidden="true">
-        {mark === 'chevron' ? (
-          <IconBase icon={iconChevronDown} size={big ? 20 : 16} strokeWidth={1.6} className={styles.chevron} />
-        ) : (
-          <IconBase color={null} icon={iconPlusMinus} size={16} strokeWidth={1.6} className={styles.plusMinus} />
-        )}
-      </span>
+      <DisclosureMark
+        kind={mark === 'chevron' ? 'chevron' : mark === 'plusFilled' ? 'plusFilled' : 'plusMinus'}
+        face={markFace}
+        open={open}
+        disabled={disabled}
+        size={mark === 'chevron' && big ? 20 : 16}
+        along={markPosition === 'start' && mark === 'chevron'}
+      />
     );
 
   return (
@@ -135,7 +138,6 @@ export const DisclosureRow = forwardRef<HTMLButtonElement, DisclosureRowProps>(f
         flush && styles.flush,
         align === 'start' && styles.alignStart,
         justify === 'center' && styles.justifyCenter,
-        markPosition === 'start' && styles.markStart,
         className,
       )}
       data-open={open ? '' : undefined}

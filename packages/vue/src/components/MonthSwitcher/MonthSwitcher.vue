@@ -10,8 +10,6 @@ import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/MonthSwitcher/MonthSwitcher.module.css';
 
 export interface MonthSwitcherProps {
-  /** Figma "Edit Date" — the date / period label shown in the centre. */
-  label?: string;
   /** Figma "Left Icon" — render the previous (chevron-left) nav button. */
   leftIcon?: boolean;
   /** Figma "Right Icon" — render the next (chevron-right) nav button. */
@@ -20,8 +18,6 @@ export interface MonthSwitcherProps {
   fill?: boolean;
   /** Figma "Pill" — pill radius on the container. The nav buttons are always round. */
   pill?: boolean;
-  /** @deprecated No effect: the nav buttons are DS IconButtons (secondary, round) and carry their own look. */
-  shadow?: boolean;
   /** Accessible label for the previous nav button. Default `common.previous` ("Previous"). */
   previousLabel?: string;
   /** Accessible label for the next nav button. Default `common.next` ("Next"). */
@@ -40,7 +36,6 @@ const props = withDefaults(defineProps<MonthSwitcherProps>(), {
   rightIcon: false,
   fill: false,
   pill: false,
-  shadow: false,
   previousLabel: undefined,
   nextLabel: undefined,
   previousDisabled: false,
@@ -52,7 +47,7 @@ const previousText = computed(() => props.previousLabel ?? t('common.previous'))
 const nextText = computed(() => props.nextLabel ?? t('common.next'));
 
 defineSlots<{
-  /** Label override — falls back to the `label` prop. */
+  /** The date / period label shown in the centre. */
   default?(): unknown;
 }>();
 
@@ -96,7 +91,7 @@ const rootClass = computed(() =>
       />
     </IconButton>
     <p :class="styles.label">
-      <slot>{{ label }}</slot>
+      <slot />
     </p>
     <IconButton
       v-if="hasRight"

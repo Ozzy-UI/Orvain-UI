@@ -11,37 +11,29 @@ export function PanelFooter() {
   const f = content.panels.footer;
   return (
     <MegaMenuFooterBar size="sm" className={styles.pfoot2}>
-      <span className={styles.flText}>
-        <FlatButton pill variant="quiet" size="2xs" bare inherit rightIcon={false} data-pl data-go={f.changelog} swapLeftIcon={<Ic n="clock" size={14} />}>
-          {f.changelog}
-        </FlatButton>
-      </span>
-      <span className={styles.flText}>
-        <FlatButton pill variant="quiet" size="2xs" bare inherit rightIcon={false} data-pl data-go={f.status} swapLeftIcon={<i className={styles.sdot} aria-hidden="true" />}>
-          {f.status}
-        </FlatButton>
-      </span>
+      <FlatButton pill variant="quiet" size="2xs" rightIcon={false} data-pl data-go={f.changelog} swapLeftIcon={<Ic n="clock" size={14} />}>
+        {f.changelog}
+      </FlatButton>
+      <FlatButton pill variant="quiet" size="2xs" leftIcon={false} rightIcon={false} data-pl data-go={f.status}>
+        {f.status}
+      </FlatButton>
       <span className={styles.sp} />
-      <span className={styles.flText}>
-        <FlatButton pill
-          variant="quiet"
-          size="2xs"
-          bare
-          inherit
-          rightIcon={false}
-          data-pl
-          data-go={f.docs}
-          swapLeftIcon={<Ic n="book" size={14} />}
-          trailing={
-            <span className={styles.kseq} aria-hidden="true">
-              <KbdKey size="2xs" className={styles.kbd}>⌘</KbdKey>
-              <KbdKey size="2xs" className={styles.kbd}>K</KbdKey>
-            </span>
-          }
-        >
-          {f.docs}
-        </FlatButton>
-      </span>
+      <FlatButton
+        variant="quiet"
+        size="2xs"
+        rightIcon={false}
+        data-pl
+        data-go={f.docs}
+        swapLeftIcon={<Ic n="book" size={14} />}
+        trailing={
+          <span className={styles.kseq} aria-hidden="true">
+            <KbdKey size="2xs" className={styles.kbd}>⌘</KbdKey>
+            <KbdKey size="2xs" className={styles.kbd}>K</KbdKey>
+          </span>
+        }
+      >
+        {f.docs}
+      </FlatButton>
     </MegaMenuFooterBar>
   );
 }

@@ -1,24 +1,15 @@
 <script setup lang="ts">
-import Text from '../../../Text/Text.vue';
-import StatusIcon from '../../../StatusIcon/StatusIcon.vue';
-import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
+import type { IllustrationName } from '@orvain/assets';
+import EmptyState from '../../state/EmptyState/EmptyState.vue';
 
-/** The one calm line a block shows in place of its list when it has nothing to list yet. Internal. */
-withDefaults(
-  defineProps<{
-    /** `pending` (default): nothing has started yet. `done`: nothing is left to look at. */
-    status?: 'pending' | 'done';
-    /** Outside a card: no side padding, a narrower icon column. */
-    flush?: boolean;
-  }>(),
-  { status: 'pending', flush: false },
-);
+/** The one calm line a block shows in place of its list when it has nothing to list yet: the shared EmptyState `line` with its isometric picture. Internal. */
+withDefaults(defineProps<{
+  /** The isometric picture beside the line (default `tasks-filled-floor`, the one every agent block's empty line shares). */
+  illustration?: IllustrationName | undefined;
+}>(), { illustration: 'tasks-filled-floor' });
 defineSlots<{ /** The line's text. */ default(): unknown }>();
 </script>
 
 <template>
-  <Text :size="12" weight="inherit" :leading="18" tone="inherit" family="inherit" :class="shell.emptyLine" :data-flush="flush ? '' : undefined">
-    <span :class="shell.emptyIcon"><StatusIcon :status="status" aria-hidden="true" /></span>
-    <span><slot /></span>
-  </Text>
+  <EmptyState line :illustration="illustration"><template #title><slot /></template></EmptyState>
 </template>

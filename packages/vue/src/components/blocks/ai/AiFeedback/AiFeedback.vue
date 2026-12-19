@@ -2,7 +2,6 @@
 import Text from '../../../Text/Text.vue';
 import { computed, getCurrentInstance, useId } from 'vue';
 import {
-  iconCheck,
   iconClock,
   iconClose,
   iconCloseCircle,
@@ -14,21 +13,22 @@ import {
   iconText,
   type IconSource,
 } from '@orvain/icons';
-import { enGeneralAiFeedback, type OrvainMessageKey } from '@orvain/utils';
+import { enGeneralAiFeedback, type OrvainMessageKey, enGeneralAiState } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useControllableState } from '../../../../internal/useControllableState';
-import AiShimmerText from '../../../AiShimmerText/AiShimmerText.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
 import IconBase from '../../../Icon/IconBase.vue';
+import Tag from '../../../Tag/Tag.vue';
+import AiReceipt from '../AiReceipt/AiReceipt.vue';
 import TextArea from '../../../TextArea/TextArea.vue';
 import type { AiMessageFeedback } from '../AiMessageActions/AiMessageActions.vue';
-import StatusIcon from '../../../StatusIcon/StatusIcon.vue';
 import styles from '@orvain/styles/components/blocks/ai/AiFeedback/AiFeedback.module.css';
 import Fold from '../../../Fold/Fold.vue';
+import BlockBodyState from '../../state/BlockBodyState/BlockBodyState.vue';
 import { VisuallyHidden } from '../../../VisuallyHidden';
 
-/** `open`: the question and its reasons. `sending`: Send shimmers in place.
+/** `open`: the question and its reasons. `sending`: Send shows its spinner in place.
  *  `sent`: the well folds to its receipt. */
 export type AiFeedbackStatus = 'open' | 'sending' | 'sent';
 
@@ -36,7 +36,7 @@ export type AiFeedbackStatus = 'open' | 'sending' | 'sent';
 export interface AiFeedbackReason {
   key: string;
   label: string;
-  /** A quiet icon (name or definition) in the pill's 14px slot; a check takes
+  /** A quiet icon (name or definition) at the start of the tag; a check takes
    *  its place once picked. */
   icon?: IconSource;
   /** The note's placeholder once this reason is picked ("What has changed since?"). */
@@ -68,12 +68,16 @@ export interface AiFeedbackProps {
   /** The note (`v-model:note`). */
   note?: string;
   defaultNote?: string;
-  /** The passage marked as wrong in the answer: a rose quote beside Send. */
+  /** The passage marked as wrong in the answer: a dismissible tag beside Send. */
   quote?: string | null;
   /** Without a quote, a hint to select the wrong part of the answer. */
   markable?: boolean;
   /** Under the note. Default `general.aiFeedback.privacy`. */
   privacy?: string;
+  /** Send failed: an error line under the note (an AiReceipt, tone `error`); Send stays pressable to try again. */
+  error?: string;
+  /** Replaces the reasons with a loading skeleton, the empty picture or the error with a Retry pill (`@retry`). The question and Close stay. */
+  state?: 'loading' | 'empty' | 'error';
   /** `sent`: the receipt's words. Default `general.aiFeedback.sent`. */
   receipt?: string;
   /** `sent`: after the receipt, quieter. Default the picked reason. */
@@ -90,6 +94,8 @@ const props = withDefaults(defineProps<AiFeedbackProps>(), {
   defaultNote: '',
   quote: undefined,
   privacy: undefined,
+  error: undefined,
+  state: undefined,
   receipt: undefined,
   receiptMeta: undefined,
 });
@@ -105,6 +111,8 @@ const emit = defineEmits<{
   (e: 'submit', value: AiFeedbackValue): void;
   /** The ×. Shown only with this listener. */
   (e: 'close'): void;
+  /** The Retry pill of the `error` state. */
+  (e: 'retry'): void;
   /** `sent`: Undo. Shown only with this listener. */
   (e: 'undo'): void;
 }>();
@@ -114,7 +122,7 @@ defineSlots<{
   action?(): unknown;
 }>();
 
-const t = useMessages(enGeneralAiFeedback);
+const t = useMessages(enGeneralAiFeedback, enGeneralAiState);
 const instance = getCurrentInstance();
 const listens = (name: string) => !!instance?.vnode.props?.[name];
 const uid = useId();
@@ -189,16 +197,15 @@ function onNoteKey(e: KeyboardEvent) {
 
 <template>
   <div v-if="status === 'sent'" :class="styles.root" data-status="sent" :data-rating="rating">
-    <div :class="styles.receipt" role="status">
-      <StatusIcon :class="styles.ok" status="done" appearance="badge" aria-hidden="true" />
-      <span :class="styles.receiptText">
-        <b>{{ receipt ?? t('general.aiFeedback.sent') }}</b>
-        <span v-if="(receiptMeta ?? picked?.label) != null" :class="styles.receiptMeta">{{ receiptMeta ?? picked?.label }}</span>
-      </span>
-      <FlatButton v-if="listens('onUndo')" :class="styles.text" variant="tertiary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" @click="emit('undo')">
-        {{ t('general.aiFeedback.undo') }}
-      </FlatButton>
-      <slot name="action" />
+    <div :class="styles.receipt">
+      <AiReceipt
+        :detail="receiptMeta ?? picked?.label"
+        :undo-label="t('general.aiFeedback.undo')"
+        v-bind="listens('onUndo') ? { onUndo: () => emit('undo') } : {}"
+      >
+        {{ receipt ?? t('general.aiFeedback.sent') }}
+        <template v-if="$slots.action" #action><slot name="action" /></template>
+      </AiReceipt>
     </div>
   </div>
   <div
@@ -212,48 +219,39 @@ function onNoteKey(e: KeyboardEvent) {
   >
     <div :class="styles.well">
       <div :class="styles.head">
-        <span :id="`${uid}-q`" :class="styles.question">{{ question ?? t(good ? 'general.aiFeedback.questionGood' : 'general.aiFeedback.questionBad') }}</span>
+        <Text :id="`${uid}-q`" as="span" variant="body" :size="14" weight="medium">{{ question ?? t(good ? 'general.aiFeedback.questionGood' : 'general.aiFeedback.questionBad') }}</Text>
         <IconButton
           v-if="listens('onClose')"
-          :class="styles.close"
           look="tertiary"
           intent="neutral"
           size="2xs"
+          shape="round"
+          :icon="iconClose"
           :aria-label="t('general.aiFeedback.close')"
           @click="emit('close')"
-        >
-          <IconBase :icon="iconClose" :size="14" aria-hidden="true" />
-        </IconButton>
+        />
       </div>
-      <div :class="styles.reasons" role="group" :aria-label="t('general.aiFeedback.reasons')">
-        <FlatButton
+      <BlockBodyState v-if="state" :state="state"  :empty-title="t('general.aiState.feedbackTitle')" :empty-text="t('general.aiState.feedbackText')" @retry="emit('retry')" />
+      <div v-if="!state" :class="styles.reasons" role="group" :aria-label="t('general.aiFeedback.reasons')">
+        <Tag
           v-for="r in reasons"
           :key="r.key"
-          :class="styles.reason"
-          variant="secondary"
-          intent="neutral"
-          size="xs"
-          :left-icon="false"
-          :right-icon="false"
-          :aria-pressed="value === r.key"
+          size="md"
+          :selected="value === r.key"
+          selected-tone="neutral"
+          show-check
           :disabled="sending"
-          @click="pick(r.key)"
+          @selected-change="pick(r.key)"
         >
-          <template #swapLeftIcon>
-            <span :class="styles.slot" aria-hidden="true">
-              <IconBase v-if="r.icon != null" :class="styles.icon" :icon="r.icon" :size="14" />
-              <IconBase :class="styles.check" :icon="iconCheck" :size="14" />
-            </span>
-          </template>
+          <template v-if="r.icon != null" #leading><IconBase :icon="r.icon" size="sm" aria-hidden="true" /></template>
           {{ r.label }}
-        </FlatButton>
+        </Tag>
       </div>
-      <Fold v-if="!good" :open="!!picked" fade :class="styles.fold">
+      <Fold v-if="!good && !state" :open="!!picked" fade :class="styles.fold">
         <TextArea
           :class="styles.note"
           variant="v4"
           compact
-          hide-resize-handle
           :rows="1"
           :aria-label="t('general.aiFeedback.note')"
           :placeholder="placeholder"
@@ -264,24 +262,21 @@ function onNoteKey(e: KeyboardEvent) {
         >
           <template #toolbar>
             <div :class="styles.noteFoot">
-              <Text v-if="quote" as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" :class="styles.quote">
-                <IconBase :class="styles.flag" :icon="iconFlag" :size="13" aria-hidden="true" />
-                <VisuallyHidden>{{ t('general.aiFeedback.marked') }}: </VisuallyHidden>
-                <span :class="styles.quoteText">“{{ quote }}”</span>
-                  <IconButton
-                  v-if="listens('onQuoteRemove')"
-                  :class="styles.unmark"
-                    look="tertiary"
-                  intent="neutral"
-                  size="2xs"
-                  :aria-label="t('general.aiFeedback.removeMark')"
-                  @click="emit('quoteRemove')"
+              <span v-if="quote" :class="styles.quote">
+                <Tag
+                  size="sm"
+                  :class="styles.quoteTag"
+                  :dismissible="listens('onQuoteRemove')"
+                  :dismiss-aria-label="t('general.aiFeedback.removeMark')"
+                  @dismiss="emit('quoteRemove')"
                 >
-                    <IconBase :icon="iconClose" :size="12" aria-hidden="true" />
-                  </IconButton>
-              </Text>
-              <Text v-else-if="markable" as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" :class="styles.hint">
-                <IconBase :icon="iconFlag" :size="13" aria-hidden="true" />
+                  <template #leading><IconBase :icon="iconFlag" size="sm" aria-hidden="true" /></template>
+                  <VisuallyHidden>{{ t('general.aiFeedback.marked') }}: </VisuallyHidden>
+                  <span :class="styles.quoteText">“{{ quote }}”</span>
+                </Tag>
+              </span>
+              <Text v-else-if="markable" as="span" variant="caption" :size="12" :class="styles.hint">
+                <IconBase :icon="iconFlag" size="sm" aria-hidden="true" />
                 <span>{{ t('general.aiFeedback.markHint') }}</span>
               </Text>
               <span v-else :class="styles.spacer" />
@@ -290,20 +285,22 @@ function onNoteKey(e: KeyboardEvent) {
                 variant="primary"
                 intent="neutral"
                 size="xs"
+                pill
                 :left-icon="false"
                 :right-icon="false"
-                :aria-busy="sending || undefined"
+                :loading="sending"
+                :aria-label="sending ? t('general.aiFeedback.sending') : undefined"
                 :disabled="!picked"
                 @click="send"
               >
-                <AiShimmerText v-if="sending" :class="styles.shimmer">{{ t('general.aiFeedback.sending') }}</AiShimmerText>
-                <template v-else>{{ t('general.aiFeedback.send') }}</template>
+                {{ t('general.aiFeedback.send') }}
               </FlatButton>
             </div>
           </template>
         </TextArea>
-        <Text :size="12" weight="inherit" :leading="16" tone="inherit" family="inherit" :class="styles.privacy">{{ privacy ?? t('general.aiFeedback.privacy') }}</Text>
+        <Text as="p" variant="caption" :size="12" :class="styles.privacy">{{ privacy ?? t('general.aiFeedback.privacy') }}</Text>
       </Fold>
+      <AiReceipt v-if="error" tone="error" :class="styles.error">{{ error }}</AiReceipt>
     </div>
   </div>
 </template>

@@ -1,10 +1,9 @@
 import { forwardRef, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
 import type { LogoName } from '@orvain/assets';
-import { iconMagicWandRounded } from '@orvain/icons';
 import styles from '@orvain/styles/components/ModelTile/ModelTile.module.css';
 import { Logo } from '../Asset';
-import { IconTile } from '../IconTile';
+import { AiMark, type AiMarkSize } from '../AiMark/AiMark';
 
 /** The model: `auto` (Orvain picks per message), `gpt` (OpenAI), `claude` (Anthropic) or `gemini` (Google). */
 export type ModelTileModel = 'auto' | 'gpt' | 'claude' | 'gemini';
@@ -23,6 +22,9 @@ export interface ModelTileProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'c
 /** The logo set's model logos. */
 const MODEL_LOGO: Record<Exclude<ModelTileModel, 'auto'>, LogoName> = { gpt: 'openai', claude: 'claude', gemini: 'google-gemini' };
 
+/** The Star is drawn at the tile's own side: 20, 24, 28, 32px. */
+const STAR_SIZE: Record<ModelTileSize, AiMarkSize> = { xs: 'xs', sm: 'xsm', md: 'sm', lg: 'md' };
+
 const SIZE_CLASS: Record<ModelTileSize, string | undefined> = {
   xs: styles.sizeXs,
   sm: styles.sizeSm,
@@ -33,7 +35,7 @@ const SIZE_CLASS: Record<ModelTileSize, string | undefined> = {
 /**
  * ModelTile: the square that stands for an AI model in a model menu or a
  * prompt box. A provider is its logo on the logo set's tile (`Logo
- * appearance="tile"`); Auto is the magic wand on the brand-blue `IconTile`.
+ * appearance="tile"`); Auto is the Star (`AiMark`), bare.
  * Decorative by default; pass `label` when the tile is the only thing that
  * names the model.
  */
@@ -48,7 +50,7 @@ export const ModelTile = forwardRef<HTMLSpanElement, ModelTileProps>(({ model, s
     {...rest}
   >
     {model === 'auto' ? (
-      <IconTile icon={iconMagicWandRounded} appearance="flat" intent="brand" className={styles.auto} />
+      <AiMark appearance="star" shape="round" size={STAR_SIZE[size]} className={styles.auto} />
     ) : (
       <Logo name={MODEL_LOGO[model]} appearance="tile" tileSize="fill" />
     )}

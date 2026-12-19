@@ -33,7 +33,7 @@ describe('website-block icons', () => {
   it('the emoji rating bar shows five different faces, angry to grinning', () => {
     const { container } = render(<RatingBar type="emoji" aria-label="Rate" />);
     const markup = html(container);
-    for (const id of ['odsFaceAngry', 'odsFaceFrown', 'odsFaceNeutral', 'odsFaceSmile', 'odsEmojiFace']) {
+    for (const id of ['angry-odsEmojiFace', 'frowning-odsEmojiFace', 'neutral-odsEmojiFace', '-smiling-odsEmojiFace', 'grinning-smiling-eyes-odsEmojiFace']) {
       expect(markup).toContain(id);
     }
   });

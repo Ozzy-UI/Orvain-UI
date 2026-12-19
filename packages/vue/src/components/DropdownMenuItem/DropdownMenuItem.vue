@@ -61,10 +61,10 @@ export interface DropdownMenuItemProps {
   variant?: DropdownMenuItemVariant;
   /** Figma "Type" axis — leading visual. */
   type?: DropdownMenuItemType;
-  /** Compact row height in px (Basic style): `36`, `40`, `44` (room for a second
-   *  line) or `48` (a roomy context menu row: 12px inset, 8px gap, 20px glyph).
-   *  Unset keeps the standard 48px row. Hover and pressed change the fill only; focus is an
-   *  inset blue ring. */
+  /** Compact row (Basic style), one Selection List geometry: 12px inset, 12px gap,
+   *  20px glyph, 16px radius. `36`, `40` and `44` all draw the 44px row (the values
+   *  stay accepted); `48` is the 48px row. Unset keeps the standard row. Hover and
+   *  pressed change the fill only; focus is an inset blue ring. */
   rowSize?: DropdownMenuItemRowSize;
   /** Choice row (not in Figma): `single` is a `menuitemradio` (a bare check on the
    *  right of the selected row), `multiple` a `menuitemcheckbox` (the same trailing
@@ -121,8 +121,6 @@ export interface DropdownMenuItemProps {
    *  Selection List geometry: 32px icon slot, 8 / 12px padding, 16px radius,
    *  shortcuts drawn as one outlined `<KbdKey>` cap, muted chevron. */
   spacing?: DropdownMenuItemSpacing;
-  /** Figma Selection List "Shadow?" — square outlined card with a light shadow. */
-  shadow?: boolean;
   /** Directional glyph inside the Selection List `<KbdKey>` cap (e.g. `left` for "‹ ⌘R"). */
   shortcutArrow?: KbdKeyArrow;
   /** Figma "Skeuomorphic Buttons" info button (24px, before the checkbox), drawn
@@ -195,7 +193,6 @@ const props = withDefaults(defineProps<DropdownMenuItemProps>(), {
   showCheckbox: true,
   checked: false,
   showShortcut: false,
-  shadow: false,
   done: undefined,
   highlightSelected: false,
   highlightTone: 'neutral',
@@ -312,7 +309,6 @@ const rootClass = computed(() =>
     props.pill && styles.pill,
     props.spacing && spacingClassMap[props.spacing],
     props.application && applicationClassMap[props.application],
-    props.shadow && styles.shadow,
     stateClassMap[props.state],
     props.disabled && styles.disabled,
   ),
@@ -414,7 +410,7 @@ const showDone = computed(() => !showArmed.value && props.success && props.doneL
           </span>
           <template v-if="isDescription && showTitleBadge">
             <slot name="swapBadge">
-              <Badge :intent="disabled ? 'disabled' : 'brand'" appearance="fill" size="xs" :pill="pill"><slot name="badgeLabel">{{ badgeLabel }}</slot></Badge>
+              <Badge :intent="disabled ? 'disabled' : 'neutral'" appearance="soft" size="xs" :pill="pill"><slot name="badgeLabel">{{ badgeLabel }}</slot></Badge>
             </slot>
           </template>
         </span>
@@ -449,19 +445,19 @@ const showDone = computed(() => !showArmed.value && props.success && props.doneL
     </span>
 
     <!-- Shortcut chips (Selection List: one outlined Kbd cap) -->
-    <KbdKey v-if="showShortcut && spacing" :class="styles.kbd" :arrow="shortcutArrow" aria-hidden="true">
+    <KbdKey v-if="showShortcut && spacing" size="xs" quiet :class="styles.kbd" :arrow="shortcutArrow" aria-hidden="true">
       <template v-for="(key, i) in shortcuts" :key="i">
         <slot name="shortcuts" :shortcut="key" :index="i">{{ key }}</slot>
       </template>
     </KbdKey>
     <span v-if="showShortcut && !spacing" :class="styles.shortcuts" aria-hidden="true">
-      <KbdKey v-for="(key, i) in shortcuts" :key="i" :class="styles.shortcutKey">
+      <KbdKey v-for="(key, i) in shortcuts" :key="i" size="xs" quiet :class="styles.shortcutKey">
         <slot name="shortcuts" :shortcut="key" :index="i">{{ key }}</slot>
       </KbdKey>
     </span>
 
     <!-- Trailing badge -->
-    <Badge v-if="showBadge" :intent="disabled ? 'disabled' : 'brand'" appearance="fill" size="xs" :pill="pill"><slot name="badgeLabel">{{ badgeLabel }}</slot></Badge>
+    <Badge v-if="showBadge" :intent="disabled ? 'disabled' : 'neutral'" appearance="soft" size="xs" :pill="pill"><slot name="badgeLabel">{{ badgeLabel }}</slot></Badge>
 
     <!-- Trailing arrow -->
     <span v-if="showArrow || flyout" :class="[styles.arrow, flyout && !$slots.swapArrow && styles.flyoutArrow, boldChevron && !$slots.swapArrow && styles.boldArrow]" aria-hidden="true">

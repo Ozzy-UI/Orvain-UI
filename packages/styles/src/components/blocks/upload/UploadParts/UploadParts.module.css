@@ -18,21 +18,20 @@
   --u-wash-2: var(--orvain-color-surface-softer);
   --u-wash-3: var(--orvain-color-surface-softer);
   --u-ink: var(--orvain-color-content-primary);
-  --u-ink2: color-mix(in srgb, var(--orvain-color-content-primary) 70%, var(--orvain-color-content-secondary)); /* between primary and secondary ink: a step darker than the secondary token */
+  --u-ink2: var(--orvain-color-content-secondary);
   --u-muted: var(--orvain-color-content-muted-on-fill);
   --u-faint: var(--orvain-color-content-faint);
   --u-brand: var(--orvain-color-brand-surface-solid);
-  --u-brand-wash: var(--orvain-color-brand-surface-tint);
+  --u-brand-wash: var(--orvain-color-surface-softer);
   --u-brand-ink: var(--orvain-color-brand-content-on-tint);
   --u-brand-line: var(--orvain-color-brand-border-focused);
-  --u-err-surface: var(--orvain-color-error-surface-tint);
   --u-err-content: var(--orvain-color-error-content-on-tint);
   --u-err-solid: var(--orvain-color-error-surface-solid);
   --u-ok-surface: var(--orvain-color-success-surface-tint);
   --u-ok-content: var(--orvain-color-success-content-on-tint);
   --u-ok-solid: var(--orvain-color-success-surface-solid);
   --u-btn: var(--orvain-color-surface-inverse);
-  --u-btn-h: color-mix(in srgb, var(--orvain-color-surface-inverse) 86%, var(--orvain-color-content-inverted));
+  --u-btn-h: var(--orvain-color-surface-inverse);
   --u-btn-ink: var(--orvain-color-content-inverted);
   --u-ease: var(--orvain-motion-easing-standard);
   --u-spring: var(--orvain-motion-easing-standard);
@@ -66,8 +65,7 @@
   border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
   background: var(--u-card);
   box-shadow:
-    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft),
-    var(--orvain-shadow-lift); }
+    var(--orvain-shadow-lift-soft); }
 .cpad { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-4) * 1px); min-width: 0; padding: calc(var(--orvain-global-spacing-6) * 1px); }
 @container upl (max-width: 460px) { .cpad { padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); } }
 .chd { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; }
@@ -102,7 +100,7 @@
   text-underline-offset: 3px;
   text-decoration-color: var(--u-line-s);
   cursor: pointer;
-  transition: text-decoration-color var(--orvain-motion-duration-fast);
+  transition: text-decoration-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .lnk:hover { text-decoration-color: currentColor; }
 .lnk:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
@@ -118,23 +116,9 @@
 .lims { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); pointer-events: none; }
 .hint { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--u-muted); }
 
-/* ─── Refusals: a quiet callout with the reason ─── */
+/* ─── Refusals: the DS Alert (tint look, error intent, its own motion); this only bolds the file names ─── */
 
-.rej {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--orvain-global-spacing-2-5) * 1px); padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  background: var(--u-err-surface);
-  color: var(--u-err-content);
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium);
-  line-height: var(--orvain-typography-line-height-ratio140);
-  animation: uplInUp var(--orvain-motion-duration-slow) var(--u-ease) both;
-}
-.rejIcon { flex-shrink: 0; margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); }
-.rejIcon svg { width: calc(var(--orvain-global-spacing-4) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); }
-.rejText { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.rejText b { font-weight: var(--orvain-typography-font-weight-bold); }
-.rej .ibx { margin: calc(var(--orvain-global-spacing-px) * -1px) 0; color: var(--u-err-content); }
+.rej b { font-weight: var(--orvain-typography-font-weight-bold); }
 
 /* ─── File name: the stem truncates, the extension always shows ─── */
 
@@ -151,6 +135,7 @@
 .rows { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
 .rows:empty { display: none; }
 .urow {
+  composes: settle from '../../../../internal/Motion.module.css';
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -159,8 +144,7 @@
   min-width: 0;
   padding: calc(var(--orvain-global-spacing-3) * 1px);
   border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--u-sub);
-  transition: background var(--orvain-motion-duration-fast);
-  animation: uplInUp var(--orvain-motion-duration-slow) var(--u-ease) both;
+  transition: background var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .urow:hover { background: var(--u-sub-h); }
 .urowBody { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
@@ -173,13 +157,13 @@
 .urow[data-state='failed'] .urowBody { padding-top: calc(var(--orvain-global-spacing-px) * 1px); }
 .urow[data-state='failed'] .urowMeta { min-height: 17px; }
 .urow[data-state='failed'] .urowActs { order: 3; flex-basis: 100%; gap: calc(var(--orvain-global-spacing-1) * 1px); margin-top: calc(var(--orvain-global-spacing-1) * -1px); padding-left: calc(var(--ico, calc(var(--orvain-global-spacing-10) * 1px)) + calc(var(--orvain-global-spacing-3) * 1px)); }
-.urowOut { animation: uplOutDn var(--orvain-motion-duration-slow) var(--u-ease) both; }
+.urowOut { composes: remove from '../../../../internal/Motion.module.css';}
 .urowPlain, .urowPlain:hover { padding: 0; background: none; animation: none; }
 .fileIcon { flex-shrink: 0; display: block; }
 
 /* ─── Inline confirm ─── */
 
-.cfm { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); width: 100%; min-width: 0; animation: uplFade var(--orvain-motion-duration-base) var(--u-ease) both; }
+.cfm { composes: fadeSwap from '../../../../internal/Motion.module.css'; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); width: 100%; min-width: 0;}
 .cfmQ { flex: 1 1 160px; min-width: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-ratio140); color: var(--u-ink); overflow-wrap: anywhere; }
 .cfmQ span { font-weight: var(--orvain-typography-font-weight-medium); color: var(--u-muted); }
 .cfmBtns { display: flex; gap: calc(var(--orvain-global-spacing-1-5) * 1px); margin-left: auto; }
@@ -189,19 +173,19 @@
 .tiles { display: flex; flex-wrap: wrap; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; }
 .tiles:empty { display: none; }
 .tile {
+  composes: settle from '../../../../internal/Motion.module.css';
   position: relative;
   display: flex;
   align-items: center;
-  gap: calc(var(--orvain-global-spacing-2-5) * 1px); width: 232px;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px); width: var(--orvain-text-area-blocks-card-tile); /* 232: the attachment tile, as the text area composer draws it */
   max-width: 100%;
   min-width: 0;
-  height: 54px;
+  height: var(--orvain-text-area-blocks-control-lg);
   padding: calc(var(--orvain-global-spacing-2) * 1px);
   border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--u-sub);
   color: var(--u-ink);
   outline: none;
-  transition: background var(--orvain-motion-duration-fast);
-  animation: uplInUp var(--orvain-motion-duration-slow) var(--u-ease) both;
+  transition: background var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .tile:hover { background: var(--u-sub-h); }
 .tile:focus-visible { box-shadow: var(--orvain-shadow-focus); }
@@ -216,20 +200,20 @@
   top: calc(var(--orvain-global-spacing-2) * 1px);
   right: calc(var(--orvain-global-spacing-2) * 1px);
   opacity: 0;
-  transform: scale(0.85);
-  transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--u-ease);
+  transform: translateY(calc(var(--orvain-global-spacing-0-5) * 1px));
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-base) var(--u-ease);
 }
-.tileX::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+.tileX::before { content: ''; position: absolute; inset: calc(var(--orvain-global-spacing-1) * -1px); border-radius: 50%; }
 .tile:hover .tileX, .tile:focus-within .tileX { opacity: 1; transform: none; }
-@media (hover: none) { .tileX { opacity: 1; transform: none; } }
-.tileRing { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--orvain-color-elevation-shadow) 32%, transparent); transition: opacity var(--orvain-motion-duration-slow); }
+@media (hover: none) {
+  .tileX { opacity: 1; transform: none; } }
+.tileRing { position: absolute; inset: 0; display: grid; place-items: center; background: var(--orvain-color-overlay-heavy); transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
 .tileRing svg { transform: rotate(-90deg); }
 .tileDone .tileRing { opacity: 0; }
 /* ProgressBar (brand fill, size 2) pinned under the tile text: 12% track, 1px corners, no grow. */
-.tile .tileBar { position: absolute; left: 56px; right: calc(var(--orvain-global-spacing-2) * 1px); bottom: calc(var(--orvain-global-spacing-1-5) * 1px); width: auto; --progress-bar-track: var(--u-wash-3); --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px); --progress-bar-transition: none; transition: opacity var(--orvain-motion-duration-slow); }
+.tile .tileBar { position: absolute; left: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px); right: calc(var(--orvain-global-spacing-2) * 1px); bottom: calc(var(--orvain-global-spacing-1-5) * 1px); width: auto; --progress-bar-track: var(--u-wash-3); --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px); --progress-bar-transition: none; transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
 .tileDone .tileBar, .tileErr .tileBar { opacity: 0; }
-.tileErr { background: var(--u-err-surface); }
-.tileOut { animation: uplOutDn var(--orvain-motion-duration-base) var(--u-ease) both; }
+.tileOut { composes: remove from '../../../../internal/Motion.module.css';}
 .tileWide { width: 100%; }
 .tileHalf { width: calc(50% - calc(var(--orvain-global-spacing-1) * 1px)); cursor: pointer; }
 @container upl (max-width: 430px) { .tileHalf { width: 100%; } }
@@ -240,17 +224,15 @@
 
 /* UploadRing: the shared ProgressRing, its colour easing but not its fill */
 .rg { transform: rotate(-90deg); --progress-ring-track: var(--u-wash-3); --progress-ring-value: var(--u-brand); --progress-ring-complete: var(--progress-ring-value); --progress-ring-transition: stroke var(--orvain-motion-duration-base); }
-.rgOn { --progress-ring-track: color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 40%, transparent); --progress-ring-value: var(--orvain-color-brand-content-on-solid); }
+.rgOn { --progress-ring-track: var(--orvain-color-overlay-on-color-pressed); --progress-ring-value: var(--orvain-color-brand-content-on-solid); }
 
 /* ─── Slider: the ring sits on the knob ─── */
 
 /* the one Slider (look thin): a 4px rail across the full width, an 18px knob whose centre travels 9px in from
    each end (as the native range did: inset 9), a hairline ring and a drop shadow; no glide, no press scale */
 .zoom {
-  --slider-track: var(--u-wash-3); --slider-fill: var(--u-ink); --slider-fill-hover: var(--u-ink);
-  --slider-thumb: var(--orvain-color-surface-light);
-  --slider-thumb-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--u-line-s), var(--orvain-shadow-hairline);
-  --slider-thumb-ring: transparent; /* the ring is drawn first, above the drop shadow, by --slider-thumb-shadow */
+  /* the library thin Slider as is (white knob, ink fill); only the rail goes one grey step past the crop panel (surface-softer) so it shows in both themes */
+  --slider-track: var(--orvain-color-surface-chip);
   --slider-duration: 0s;
 }
 .zoomrow .zoom [role='slider'], .zoomrow .zoom [role='slider']:active { cursor: inherit; transform: none; transition: none; }
@@ -273,8 +255,8 @@
 }
 .crop:active { cursor: grabbing; }
 .crop img { position: absolute; left: 50%; top: 50%; max-width: none; transform-origin: 0 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.cropMask { position: absolute; inset: 9%; border-radius: 50%; box-shadow: 0 0 0 999px color-mix(in srgb, var(--orvain-color-elevation-shadow) 55%, transparent); pointer-events: none; }
-.cropMask::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 85%, transparent); }
+.cropMask { position: absolute; inset: 0; background: radial-gradient(circle closest-side, transparent 82%, var(--orvain-color-overlay-heavy) 82.2%); pointer-events: none; }
+.cropMask::after { content: ''; position: absolute; inset: 9%; border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-brand-content-on-solid); }
 .crop:focus-visible { outline: none; }
 .crop:focus-visible .cropMask::after { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-brand-content-on-solid); }
 .cropGrid {
@@ -283,10 +265,10 @@
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--orvain-motion-duration-base);
+  transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
   background:
-    linear-gradient(to right, transparent calc(33.33% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(33.33% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(66.66% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(33.33% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(66.66% - 0.5px), color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 35%, transparent) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+    linear-gradient(to right, transparent calc(33.33% - 0.5px), var(--orvain-color-overlay-white) calc(33.33% - 0.5px), var(--orvain-color-overlay-white) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), var(--orvain-color-overlay-white) calc(66.66% - 0.5px), var(--orvain-color-overlay-white) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), var(--orvain-color-overlay-white) calc(33.33% - 0.5px), var(--orvain-color-overlay-white) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), var(--orvain-color-overlay-white) calc(66.66% - 0.5px), var(--orvain-color-overlay-white) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
 }
 .crop[data-drag] .cropGrid, .crop:focus-visible .cropGrid { opacity: 1; }
 .cropRound { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 50%; }
@@ -304,12 +286,11 @@
 .lns { position: absolute; left: 0; bottom: 0; overflow: visible; pointer-events: none; }
 .lm { stroke: var(--u-brand); transition: stroke var(--orvain-motion-duration-slower) var(--u-ease), opacity var(--orvain-motion-duration-slower) var(--u-ease); }
 .le { stroke: var(--u-err-solid); }
-.lk { stroke: color-mix(in srgb, var(--u-brand) 30%, var(--orvain-color-brand-content-on-solid)); stroke-width: 2.6px; stroke-dasharray: 9 160; stroke-dashoffset: 9; opacity: 0; }
-.lnhLive:not(.lnhSlack) .lk { opacity: 1; animation: uplStreak var(--orvain-motion-duration-slowest) cubic-bezier(0.45, 0.05, 0.35, 1) infinite; }
-.lhd { transition: opacity var(--orvain-motion-duration-slow); }
-.ldt { fill: var(--u-brand); transition: fill var(--orvain-motion-duration-slower) var(--u-ease), opacity var(--orvain-motion-duration-slow); }
+.lk { stroke: var(--orvain-color-overlay-white); stroke-width: 2.6px; stroke-dasharray: 9 160; stroke-dashoffset: 9; opacity: 0; }
+.lnhLive:not(.lnhSlack) .lk { opacity: 1; }
+.lhd { transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+.ldt { fill: var(--u-brand); transition: fill var(--orvain-motion-duration-slower) var(--u-ease), opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
 .lha { fill: var(--u-brand); opacity: 0; transform-box: fill-box; transform-origin: center; }
-.lnhLive:not(.lnhSlack) .lha { animation: uplHalo var(--orvain-motion-shimmer-duration) ease-out infinite; }
 .lnh[data-tone='muted'] .lm { stroke: var(--u-faint); }
 .lnh[data-tone='muted'] .ldt { fill: var(--u-faint); }
 .lnhSlack .ldt { opacity: 0.8; }
@@ -319,9 +300,9 @@
 .lnh[data-tone='ok'] .lm { stroke: var(--u-ok-solid); }
 .lnh[data-tone='gone'] .lm, .lnh[data-tone='gone'] .le, .lnh[data-tone='gone'] .lk, .lnh[data-tone='gone'] .lhd { opacity: 0; }
 /* a faint track behind a per-file line */
-.lnhTrack::before { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 1.75px; border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--u-wash-2); transition: opacity var(--orvain-motion-duration-slower) var(--u-ease); }
+.lnhTrack::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * 1px); height: calc(var(--orvain-border-width-md) * 1px); border-radius: calc(var(--orvain-border-radius-xs) * 1px); background: var(--u-wash-2); transition: opacity var(--orvain-motion-duration-slower) var(--u-ease); }
 .lnhTrackOff::before { opacity: 0; }
-.lnhOn .lk { stroke: color-mix(in srgb, var(--orvain-color-brand-content-on-solid) 85%, transparent); }
+.lnhOn .lk { stroke: var(--orvain-color-brand-content-on-solid); }
 
 /* ─── Per-file line: icon, name over a full-width track, percent and time left, check ─── */
 
@@ -347,37 +328,29 @@
 /* ─── Wash: a quiet fill that grows behind a row's content ─── */
 
 .wash { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; transition: opacity var(--orvain-motion-duration-slower) var(--u-ease); }
-.washFill { position: absolute; inset: 0 auto 0 0; width: 0; background: color-mix(in srgb, var(--u-brand) 4%, var(--u-card)); }
+.washFill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--orvain-color-surface-softer); }
 .washOut { opacity: 0; }
 
 /* ─── Fanned stack of file icons ─── */
 
-.stack { position: relative; width: 104px; height: 56px; flex-shrink: 0; padding: 0; border: 0; border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: none; cursor: pointer; }
-.stackCards { position: absolute; left: calc(var(--orvain-global-spacing-0-5) * 1px); top: calc(var(--orvain-global-spacing-1-5) * 1px); display: flex; align-items: center; }
+/* The stack is a bare FlatButton, which sizes to its content (height auto) and clips it: the cards are in flow so they
+   give the button its 104 x 56 box, and [type] lifts the clip so the fanned cards and the +N keep their rings. */
+.stack { position: relative; flex-shrink: 0; padding: 0; border-radius: calc(var(--orvain-border-radius-lg) * 1px); }
+.stack[type] { overflow: visible; }
+.stackCards { position: relative; box-sizing: border-box; width: 104px; height: 56px; padding: calc(var(--orvain-global-spacing-1-5) * 1px) 0 0 calc(var(--orvain-global-spacing-0-5) * 1px); display: flex; align-items: flex-start; }
 .stackCard { position: relative; display: grid; margin-left: calc(var(--orvain-global-spacing-3) * -1px); border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--u-card); transform-origin: 50% 50%; transition: transform var(--orvain-motion-duration-slower) var(--u-spring); }
 .stackCard:first-child { margin-left: 0; }
-.stackCard0 { transform: rotate(-6deg) scale(0.9); }
-.stackCard1 { transform: rotate(0) scale(0.95); }
+.stackCard0 { transform: rotate(-6deg); }
+.stackCard1 { transform: rotate(0); }
 .stackCard2 { transform: rotate(6deg); }
-.stack:hover .stackCard0, .stack:focus-visible .stackCard0 { transform: translateX(-4px) rotate(-9deg) scale(0.9); }
-.stack:hover .stackCard2, .stack:focus-visible .stackCard2 { transform: translateX(4px) rotate(9deg); }
-.stackOpen .stackCard0 { transform: rotate(0) scale(0.9); }
-.stackOpen .stackCard1 { transform: scale(0.95); }
+.stack:hover .stackCard0, .stack:focus-visible .stackCard0 { transform: translateX(calc(var(--orvain-global-spacing-1) * -1px)) rotate(-9deg); }
+.stack:hover .stackCard2, .stack:focus-visible .stackCard2 { transform: translateX(calc(var(--orvain-global-spacing-1) * 1px)) rotate(9deg); }
+.stackOpen .stackCard0 { transform: rotate(0); }
+.stackOpen .stackCard1 { transform: none; }
 .stackOpen .stackCard2 { transform: none; }
 .stackMore { position: absolute; right: -2px; bottom: 0; box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--u-card); }
 .stack:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
 
 /* ─── Motion ─── */
 
-@keyframes uplInUp { from { opacity: 0; transform: translateY(6px); } }
-@keyframes uplOutDn { to { opacity: 0; transform: scale(0.98); } }
-@keyframes uplFade { from { opacity: 0; } }
-@keyframes uplPop { from { opacity: 0; transform: scale(0.5); } }
-@keyframes uplStreak { 0% { stroke-dashoffset: 9; } 55%, 100% { stroke-dashoffset: -100; } }
-@keyframes uplHalo { 0% { opacity: 0.35; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.9); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .root *,
-  .root *::before,
-  .root *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-}
+@keyframes uplPop { from { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-0-5) * 1px)); } }

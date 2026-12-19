@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { FeedDayData } from '../FeedParts/types';
+import type { FeedBlockState, FeedDayData } from '../FeedParts/types';
 
 export interface EventRowsBlockProps {
   /** The heading. Default "Activity". */
@@ -10,6 +10,8 @@ export interface EventRowsBlockProps {
   days: FeedDayData[];
   /** What "now" is for the relative times. Defaults to the real clock. */
   now?: Date;
+  /** `loading` (Skeleton rows), `empty` or `error` (with Try again, emits `retry`) instead of the rows. Default `ready`. */
+  state?: FeedBlockState;
 }
 </script>
 
@@ -36,8 +38,9 @@ import styles from '@orvain/styles/components/blocks/activityFeed/FeedParts/Feed
  * move between rows, the right arrow steps into the actions, Enter opens the
  * channel, U marks a row unread.
  */
-const props = withDefaults(defineProps<EventRowsBlockProps>(), { title: undefined, subtitle: undefined, now: undefined });
+const props = withDefaults(defineProps<EventRowsBlockProps>(), { title: undefined, subtitle: undefined, now: undefined, state: 'ready' });
 const emit = defineEmits<{
+  retry: [];
   readChange: [id: string, read: boolean];
   markAllRead: [];
   openChannel: [event: FeedEventData];
@@ -57,7 +60,7 @@ const heading = computed(() => props.title ?? t('data.activityFeed.activity'));
 </script>
 
 <template>
-  <FeedShell :title="heading" :subtitle="props.subtitle" :unread-count="feed.unreadCount.value" mark-all :toast="feed.toast.value" :announcement="feed.announcement.value" @mark-all-read="feed.markAll(t('data.activityFeed.allMarkedRead'))" @toast-done="feed.closeToast()">
+  <FeedShell :title="heading" :subtitle="props.subtitle" :unread-count="feed.unreadCount.value" mark-all :toast="feed.toast.value" :announcement="feed.announcement.value" :state="props.state" @mark-all-read="feed.markAll(t('data.activityFeed.allMarkedRead'))" @toast-done="feed.closeToast()" @retry="emit('retry')">
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- arrow keys bubble up from the focusable rows inside -->
     <div ref="listEl" :class="styles.list" role="region" :aria-label="heading" @keydown="feedKeys(listEl, $event)">
       <FeedDay v-for="d in props.days" :key="d.label" :label="d.label">

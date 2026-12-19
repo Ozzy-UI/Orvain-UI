@@ -39,7 +39,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     shortcut="Escape"
     shortcut-text="esc"
     tip-side="top"
-    :class="styles.recBtn"
+    on-ink :class="styles.recBtn"
     @click="() => { clip.pause(); emit('cancel'); }"
   >
     <IconBase :icon="iconClose" :size="16" />
@@ -50,7 +50,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     :name="t('data.textAreaBlocks.add')"
     shortcut-text="↵"
     tip-side="top"
-    :class="clsx(styles.recBtn, styles.recKeep)"
+    on-ink :class="clsx(styles.recBtn, styles.recKeep)"
     @click="() => { clip.pause(); emit('keep'); }"
   >
     <Gl n="check" :size="16" />

@@ -70,7 +70,7 @@ export interface DatePickerInputProps
   dialogAriaLabel?: string;
   /** Disable the field and trigger. */
   disabled?: boolean;
-  /** Shows the error state: the field takes the error border and the input gets `aria-invalid`. A FormField's `aria-invalid` has the same effect. */
+  /** Shows the error state: the field takes the error border and the input gets `aria-invalid`. A wrapping field's `aria-invalid` has the same effect. */
   invalid?: boolean;
   /** The value shows but can't be changed: the picker doesn't open (click, keys or trigger) and the input is `aria-readonly`. */
   readOnly?: boolean;

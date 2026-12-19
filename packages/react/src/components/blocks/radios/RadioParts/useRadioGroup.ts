@@ -73,9 +73,9 @@ export function useRadioGroup({ values, value, onChange, skip = () => false, onB
     if (skip(v)) {
       const el = els.current.get(v);
       if (el) {
-        el.classList.remove(rs.nudge!);
+        el.classList.remove(...rs.nudge!.split(" "));
         void el.offsetWidth;
-        el.classList.add(rs.nudge!);
+        el.classList.add(...rs.nudge!.split(" "));
       }
       onBlocked?.(v);
       return;
@@ -106,7 +106,7 @@ export function useRadioGroup({ values, value, onChange, skip = () => false, onB
       els.current.get(next)?.focus();
       pick(next);
     },
-    onAnimationEnd: () => els.current.get(v)?.classList.remove(rs.nudge!),
+    onAnimationEnd: () => els.current.get(v)?.classList.remove(...rs.nudge!.split(" ")),
   });
   return { item, focus: (v: string) => els.current.get(v)?.focus() };
 }

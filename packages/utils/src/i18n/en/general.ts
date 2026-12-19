@@ -33,10 +33,6 @@ export const enGeneralCommentBase = {
   'general.commentBase.showComments': 'Show comments',
 } as const;
 
-export const enGeneralContentLabel = {
-  'general.contentLabel.toggle': 'Toggle {label}',
-} as const;
-
 export const enGeneralFlightInfoCard = {
   'general.flightInfoCard.from': 'From',
   'general.flightInfoCard.to': 'To',
@@ -153,21 +149,6 @@ export const enGeneralMarketingFooter = {
 
 export const enGeneralDocumentList = {
   'general.documentList.empty': 'No documents yet.',
-} as const;
-
-export const enGeneralProfileForm = {
-  'general.profileForm.enterName': 'Enter your full name.',
-  'general.profileForm.enterUsername': 'Enter a username.',
-  'general.profileForm.enterEmail': 'Enter a valid email address.',
-  'general.profileForm.profilePhoto': 'Profile photo',
-  'general.profileForm.photoHelper': 'JPG, PNG, or GIF — max 2MB.',
-  'general.profileForm.fullName': 'Full name',
-  'general.profileForm.username': 'Username',
-  'general.profileForm.email': 'Email',
-  'general.profileForm.bio': 'Bio',
-  'general.profileForm.bioHelper': 'Tell people a little about yourself.',
-  'general.profileForm.saving': 'Saving…',
-  'general.profileForm.saveChanges': 'Save changes',
 } as const;
 
 export const enGeneralDangerZone = {
@@ -353,6 +334,22 @@ export const enGeneralAgent = {
   'general.agent.orTell': 'Or tell it something else',
   'general.agent.message': 'Message {name}',
   'general.agent.send': 'Send',
+  'general.agent.state.inbox.title': 'Nothing needs you',
+  'general.agent.state.inbox.text': 'Your agents are working. Anything that needs an answer shows up here.',
+  'general.agent.state.lanes.title': 'No agents yet',
+  'general.agent.state.lanes.text': 'Each agent gets a lane when it starts.',
+  'general.agent.state.monitor.title': 'No steps yet',
+  'general.agent.state.monitor.text': 'Each step lands here as the agent works.',
+  'general.agent.state.plan.title': 'No plan yet',
+  'general.agent.state.plan.text': 'Add the first step, or ask the agent to draft the plan.',
+  'general.agent.state.queue.title': 'The queue is clear',
+  'general.agent.state.queue.text': 'Nothing is waiting. New jobs show up here.',
+  'general.agent.state.recap.title': 'Nothing to recap',
+  'general.agent.state.recap.text': 'No run finished, failed or waited on you while you were away.',
+  'general.agent.state.steering.title': 'Nothing to steer',
+  'general.agent.state.steering.text': 'The next steps show up here once the agent has a plan.',
+  'general.agent.state.trail.title': 'Nothing done yet',
+  'general.agent.state.trail.text': 'Steps land here as they finish.',
   'general.agent.newAgent': 'New agent',
   'general.agent.leads': 'Lead agents',
   'general.agent.fleet': 'Fleet',
@@ -427,6 +424,7 @@ export const enGeneralAgent = {
   'general.agent.queue.more': 'and {count} more waiting',
   'general.agent.queue.empty': 'Nothing waiting. Every job is with a worker.',
   'general.agent.monitor.empty': 'No steps yet. Each step lands here as the agent works.',
+  'general.agent.trace.empty': 'No spans yet. Each call lands here as the run goes.',
   'general.agent.plan.empty': 'No steps yet. Add the first one, or ask the agent to draft the plan.',
   'general.agent.checkpoints.empty': 'No checkpoints yet. One is saved after each step, so you can rewind to it.',
   'general.agent.fleet.empty': 'No agents yet. Start one and it shows up here with its tasks.',
@@ -460,6 +458,7 @@ export const enGeneralAgent = {
   'general.agent.asksYouFirst': 'Asks you first',
   'general.agent.doneIn': 'Done in',
   'general.agent.stoppedAt': 'Stopped at',
+  'general.agent.notRun': 'Not run',
   'general.agent.recap.title': 'While you were away',
   'general.agent.recap.needYou': '{count} need you',
   'general.agent.recap.retrying': 'Retrying',
@@ -515,10 +514,12 @@ export const enGeneralCanvas = {
   'general.canvas.addStep': 'Add a step',
   'general.canvas.addStepBetween': 'Add a step between {from} and {to}',
   'general.canvas.stepDetails': 'Step details',
+  'general.canvas.noSteps': 'No steps yet',
   'general.canvas.close': 'Close',
   'general.canvas.lastSevenDays': 'Last 7 days',
   'general.canvas.runs': 'runs',
   'general.canvas.onLastWeek': '{change} on last week',
+  'general.canvas.vsLastWeek': 'on last week',
   'general.canvas.median': 'Median',
   'general.canvas.failed': 'Failed',
   'general.canvas.setUp': 'Set up',

@@ -3,6 +3,8 @@ import { clsx } from 'clsx';
 import { iconCheck } from '@orvain/icons';
 import { IconBase } from '../Icon/IconBase';
 import styles from '@orvain/styles/components/SavedNote/SavedNote.module.css';
+import { motionMs } from '@orvain/utils';
+const PHASE_MS = 1500;
 
 /** `tick` (default): the quiet green tick and word. `chip`: a raised pill
  *  under a field that says what was set ("Location set to **Lisbon**"), with
@@ -49,8 +51,8 @@ export const SavedNote = forwardRef<HTMLSpanElement, SavedNoteProps>(function Sa
   const [phase, setPhase] = useState<'in' | 'out' | 'gone'>('in');
   useEffect(() => {
     if (!autoHide) return;
-    const a = setTimeout(() => setPhase('out'), 1500);
-    const b = setTimeout(() => setPhase('gone'), 2000);
+    const a = setTimeout(() => setPhase('out'), PHASE_MS);
+    const b = setTimeout(() => setPhase('gone'), PHASE_MS + motionMs(undefined, 'slowest'));
     return () => {
       clearTimeout(a);
       clearTimeout(b);

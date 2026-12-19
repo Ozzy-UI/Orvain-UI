@@ -21,6 +21,7 @@ import {
   type Orthographic,
   type ScreenPoint,
 } from './geo';
+import { prefersReducedMotion } from '../motion';
 
 export type GeoMapAppearance = 'globe' | 'flat' | 'dots' | 'area' | 'plan';
 
@@ -81,7 +82,6 @@ const DEFAULTS: Record<GeoMapAppearance, { min: number; max: number; step: numbe
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const raf = (fn: (now: number) => void): number => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : (setTimeout(() => fn(Date.now()), 16) as unknown as number));
 const caf = (id: number) => (typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id));
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -105,6 +105,8 @@ export interface GeoMapCamera {
   /** Bumps on every change, for memoising. */
   readonly version: number;
   resize(width: number, height: number): void;
+  /** Px kept clear on each side (a panel over the map): framing, and labels sliding inward, keep out of it. */
+  readonly inset: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
   setInset(inset: GeoMapInset): void;
   setOrigin(origin: [number, number]): void;
   /** A place (lon/lat) or plan point on the screen; null on the far side of the globe. */
@@ -167,6 +169,8 @@ export function createGeoMapCamera(options: GeoMapCameraOptions): GeoMapCamera {
   let followOpts: GeoMapFitOptions = {};
   let followRaf = 0;
   let dragFrom: GeoMapView = { ...view };
+  // the view has been placed (set, flown, dragged or followed once): until then a follow starts framed, not eased in
+  let placed = false;
   const listeners = new Set<Listener>();
   const emit = () => {
     version += 1;
@@ -254,16 +258,18 @@ export function createGeoMapCamera(options: GeoMapCameraOptions): GeoMapCamera {
     anim = 0;
   }
   function set(v: Partial<GeoMapView>) {
+    placed = true;
     stopAnim();
     view = clampView({ ...view, ...v });
     target = { ...view };
     emit();
   }
   function fly(v: Partial<GeoMapView>, ms = 800, done?: () => void) {
+    placed = true;
     stopAnim();
     const to = clampView({ ...view, ...v });
     target = to;
-    if (still() || ms <= 0 || !W) {
+    if (prefersReducedMotion() || ms <= 0 || !W) {
       view = { ...to };
       emit();
       done?.();
@@ -314,10 +320,13 @@ export function createGeoMapCamera(options: GeoMapCameraOptions): GeoMapCamera {
     const dt = Math.min(0.05, (t - followLast) / 1000 || 0.016);
     followLast = t;
     const to = frame(followPts, followOpts);
-    const e = still() ? 1 : 1 - Math.pow(0.2, dt);
+    // the first frame of a map that mounts following points is already on them (no swoop in from the start view)
+    const first = !placed;
+    placed = true;
+    const e = prefersReducedMotion() || first ? 1 : 1 - Math.pow(0.2, dt);
     const nx = view.x + (to.x - view.x) * e;
     const ny = view.y + (to.y - view.y) * e;
-    const nk = view.k + (to.k - view.k) * e * 0.6;
+    const nk = view.k + (to.k - view.k) * (first ? 1 : e * 0.6);
     const moved = Math.abs(nx - view.x) + Math.abs(ny - view.y) + Math.abs(nk - view.k) * 100 > 0.01;
     view = { x: nx, y: ny, k: nk };
     target = { ...view };
@@ -341,6 +350,9 @@ export function createGeoMapCamera(options: GeoMapCameraOptions): GeoMapCamera {
     },
     get homeZoom() {
       return home.k;
+    },
+    get inset() {
+      return inset;
     },
     get canZoomIn() {
       return target.k < kMax() - 1e-3;
@@ -414,6 +426,7 @@ export function createGeoMapCamera(options: GeoMapCameraOptions): GeoMapCamera {
       fly(a === 'globe' ? { ...home } : home, ms);
     },
     dragStart() {
+      placed = true;
       stopAnim();
       stopFollow();
       dragFrom = { ...view };

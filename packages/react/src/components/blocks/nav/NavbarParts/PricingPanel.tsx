@@ -27,23 +27,16 @@ export function PricingPanel() {
   return (
     <div className={styles.prp}>
       <div className={styles.prpH}>
-        <p className={styles.ovl}>{p.label}</p>
+        <Text as="p" size={14} weight="semiBold" tone="muted">{p.label}</Text>
         <SegmentedControl
           size="36"
+          pill
+          fit="content"
           fullWidth={false}
           aria-label={t('data.navbar.billingPeriod')}
-          items={[{ value: 'm', label: p.monthly }, { value: 'y', label: p.yearly }]}
+          items={[{ value: 'm', label: p.monthly }, { value: 'y', label: p.yearly, tag: p.save }]}
           value={yearly ? 'y' : 'm'}
           onValueChange={(v) => choose(v === 'y')}
-          renderItem={(item) =>
-            item.value === 'y' ? (
-              <>
-                {p.yearly} <span className={styles.save}>{p.save}</span>
-              </>
-            ) : (
-              p.monthly
-            )
-          }
         />
       </div>
       <div className={styles.tiles}>
@@ -52,7 +45,7 @@ export function PricingPanel() {
             <Text as="span" size={14} weight="semiBold" leading={20} tone="inherit" className={styles.tt2}>
               {plan.title}
               {plan.current ? (
-                <Badge appearance="soft" intent="brand" size="2xs" pill label={p.current} />
+                <Badge appearance="soft" intent="neutral" size="2xs" pill label={p.current} />
               ) : null}
             </Text>
             <span className={styles.pr}>
@@ -73,7 +66,7 @@ export function PricingPanel() {
         ))}
       </div>
       <div className={styles.prpF}>
-        <span className={styles.lnkText}><FlatButton pill variant="quiet" size="2xs" bare inherit iconMotion="nudge" leftIcon={false} data-pl data-go={p.compare} swapRightIcon={<Ic n="arrowR" size={14} />}>{p.compare}</FlatButton></span>
+        <FlatButton pill variant="quiet" size="2xs" iconMotion="nudge" leftIcon={false} data-pl data-go={p.compare} swapRightIcon={<Ic n="arrowR" size={14} />}>{p.compare}</FlatButton>
       </div>
     </div>
   );

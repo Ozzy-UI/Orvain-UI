@@ -1,8 +1,8 @@
 export { styles } from './styles';
 export { IconSquare } from './IconSquare';
 export { AppTile } from './AppTile';
-export { DotTag } from './DotTag';
-export type { TagTone } from './DotTag';
+export { TagPill } from './TagPill';
+export type { TagTone } from './TagPill';
 export { Capsule } from './Capsule';
 export type { CapsuleOption } from './Capsule';
 export { Panel } from './Panel';

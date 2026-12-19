@@ -17,7 +17,7 @@ export function ResultNote({ toast, undoLabel, onUndo }: ResultNoteProps) {
       label={<b>{toast.message}</b>}
       action={
         toast.undo ? (
-          <FlatButton pill size="xs" variant="secondary" intent="neutral" leftIcon={false} rightIcon={false} onClick={onUndo}>
+          <FlatButton pill size="xsm" variant="soft" leftIcon={false} rightIcon={false} onClick={onUndo}>
             {undoLabel}
           </FlatButton>
         ) : null

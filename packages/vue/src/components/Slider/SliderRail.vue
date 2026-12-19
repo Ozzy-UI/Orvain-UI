@@ -129,7 +129,7 @@ function onLockedKey(event: KeyboardEvent) {
         {{ formattedValue }}
       </span>
     </div>
-    <!-- Same track structure as RangeSlider: rail + fill divs under
+    <!-- Same track structure as the range rail: rail + fill divs under
          the native input, so the fill ends exactly under the thumb. -->
     <div :class="styles.track">
       <div :class="styles.trackBg" />

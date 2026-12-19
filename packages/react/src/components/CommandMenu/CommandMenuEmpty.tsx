@@ -12,12 +12,12 @@ export interface CommandMenuEmptyProps extends Omit<HTMLAttributes<HTMLDivElemen
   icon?: ReactNode;
 }
 
-/** The empty result: an inline empty state (no artwork, menu sizes). */
+/** The empty result: an inline empty state (the compact isometric picture, menu sizes). */
 export function CommandMenuEmpty({ title, description, icon, className, ...rest }: CommandMenuEmptyProps) {
   return (
     <EmptyState
       inline
-      illustration={false}
+      compact
       title={title}
       description={description}
       icon={icon}

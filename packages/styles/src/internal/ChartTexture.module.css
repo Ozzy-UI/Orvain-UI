@@ -16,7 +16,8 @@
  * `--chart-texture-color` (default `--chart-color`) is the series colour and
  * `--chart-texture-base` (default `--chart-color-soft`) the tint under stripes,
  * dots and the gradient. SVG marks use the same tokens through the internal
- * ChartTextureDefs (the `svg*` classes below).
+ * ChartTextureDefs (the `svg*` classes below), whose numbers come from the one
+ * texture registry (utils charts/constants, kept equal to the tokens by a test).
  */
 
 .hatch::after,
@@ -102,14 +103,6 @@
 .svgHatch {
   fill: var(--chart-hatch-ink, var(--orvain-chart-hatch-color));
   opacity: var(--chart-hatch-opacity, var(--orvain-chart-hatch-opacity));
-}
-
-.svgInk {
-  fill: var(--chart-texture-color, var(--chart-color));
-}
-
-.svgBase {
-  fill: var(--chart-texture-base, var(--chart-color-soft));
 }
 
 .svgFrom {

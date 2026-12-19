@@ -1,6 +1,5 @@
 import { enDataLists, enDataNotifications, feedClock, formatAbsoluteTime, nfMinutes, nfSameDay, timeAgo } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
-import { ListTip } from '../../lists/ListParts/ListTip';
 import { VisuallyHidden } from '../../../VisuallyHidden';
 
 export interface NfTimeProps {
@@ -11,7 +10,7 @@ export interface NfTimeProps {
   id?: string;
 }
 
-/** The time of a row: relative today (or always, in `rel`), the clock on earlier days; the full date in a tooltip. Internal to the notifications blocks. */
+/** The time of a row: relative today (or always, in `rel`), the clock on earlier days; the full date comes from FeedRow's own time tooltip (`timeFull`). Internal to the notifications blocks. */
 export function NfTime({ at, now, rel, id }: NfTimeProps) {
   const t = useMessages(enDataLists, enDataNotifications);
   const text = (() => {
@@ -23,11 +22,9 @@ export function NfTime({ at, now, rel, id }: NfTimeProps) {
   })();
   const abs = formatAbsoluteTime(at);
   return (
-    <ListTip label={abs}>
-      <time dateTime={at.toISOString()} id={id}>
-        <span aria-hidden="true">{text}</span>
-        <VisuallyHidden>{abs}</VisuallyHidden>
-      </time>
-    </ListTip>
+    <span id={id}>
+      <span aria-hidden="true">{text}</span>
+      <VisuallyHidden>{abs}</VisuallyHidden>
+    </span>
   );
 }

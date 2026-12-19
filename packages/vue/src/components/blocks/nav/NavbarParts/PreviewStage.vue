@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue';
 import { clsx } from 'clsx';
 import type { NavbarPreviewKey } from '@orvain/utils';
+import { NAV_MS } from './hooks';
 import Mini from './Mini.vue';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 
@@ -23,7 +24,7 @@ watch(
     timers.push(
       setTimeout(() => {
         layers.value = layers.value.filter((x) => x.id === id);
-      }, 340),
+      }, NAV_MS.preview),
     );
   },
 );

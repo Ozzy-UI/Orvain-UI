@@ -9,7 +9,12 @@ import { Logo } from '../Asset';
 import Avatar from '../Avatar/Avatar.vue';
 import type { PersonaId } from '../Avatar/personas';
 import Badge from '../Badge/Badge.vue';
+import Card from '../Card/Card.vue';
 import CodeSnippet from '../CodeSnippet/CodeSnippet.vue';
+import Divider from '../Divider/Divider.vue';
+import InlineCode from '../InlineCode/InlineCode.vue';
+import KeyValueItem from '../KeyValueList/KeyValueItem.vue';
+import KeyValueList from '../KeyValueList/KeyValueList.vue';
 import Link from '../Link/Link.vue';
 import ProgressRing from '../ProgressRing/ProgressRing.vue';
 import SegmentedControl from '../SegmentedControl/SegmentedControl.vue';
@@ -23,6 +28,9 @@ export type AiToolCallStatus = 'pending' | 'running' | 'waiting' | 'done' | 'fai
 /** `fields` reads what was sent and what came back; `json` shows the exact request and response. */
 export type AiToolCallView = 'fields' | 'json';
 
+/** The status each field dot stands for. */
+const DOT_STATUS = { ok: 'done', open: 'pending', wait: 'waiting', bad: 'failed' } as const;
+
 /** One line of Sent or Got back. */
 export interface AiToolCallField {
   key: string;
@@ -35,7 +43,7 @@ export interface AiToolCallField {
   /** A person: their DS Avatar before the name. */
   persona?: PersonaId;
   avatar?: string;
-  /** A status dot before the value. */
+  /** A status mark (StatusIcon) before the value. */
   dot?: 'ok' | 'open' | 'wait' | 'bad';
 }
 
@@ -89,13 +97,13 @@ export interface AiToolCallProps {
   receiptTone?: 'default' | 'code';
   /** Default `pending`. */
   status?: AiToolCallStatus;
-  /** While running: how far along, 0 to 1 (the tile's outline traces it). */
+  /** While running: how far along, 0 to 1. Not drawn: a progress arc belongs only round an avatar, and an app tile is square. */
   progress?: number;
   /** On the right: its time ("1.6s"), or the live clock. */
   time?: string;
   /** Before the time, quieter ("2 tries"). */
   timeNote?: string;
-  /** Moves money or writes for good: a dashed warm ring while it is ahead. */
+  /** Moves money or writes for good: the waiting badge on its tile while it is ahead. */
   asksFirst?: boolean;
   /** The well under the row (`v-model:open`). A finished call opens on click. */
   open?: boolean;
@@ -191,7 +199,6 @@ const hasPanel = computed(() => !!slots.panel);
 const showMeta = computed(
   () => open.value || ['running', 'waiting', 'failed'].includes(props.status) || (props.status === 'pending' && !props.asksFirst),
 );
-const asksNow = computed(() => !!props.asksFirst && ['pending', 'running', 'waiting'].includes(props.status));
 const showAside = computed(() => props.time != null || props.timeNote != null || props.status === 'waiting');
 
 const tryRows = computed(() => {
@@ -216,12 +223,10 @@ const toggle = { toggle: () => setOpen(!open.value) };
 <template>
   <StepRow
     :class="styles.root"
-    :data-asks="asksNow ? '' : undefined"
     :data-one="!showMeta && !(status === 'pending' && asksFirst) ? '' : undefined"
     tile-size="sm"
     :title="title"
-    :status="status"
-    :progress="progress"
+    :status="asksFirst && status === 'pending' ? 'waiting' : status"
     :time="time"
     :open="showWell || hasPanel"
     :rail-node="railNode"
@@ -229,81 +234,76 @@ const toggle = { toggle: () => setOpen(!open.value) };
   >
     <template #tile><Logo :name="app" appearance="tile" tile-size="sm" /></template>
     <template #title>
-      {{ title }}<Badge v-if="receipt != null && status === 'done'" :class="styles.receipt" size="2xs" intent="neutral" appearance="tint" :data-tone="receiptTone">{{ receipt }}</Badge>
+      {{ title }}<Badge v-if="receipt != null && status === 'done'" :class="styles.receipt" size="2xs" intent="neutral" appearance="soft" pill :data-tone="receiptTone">{{ receipt }}</Badge>
     </template>
     <template v-if="showMeta" #meta>
-      {{ appName }}<template v-if="method != null"><span :class="styles.sep" aria-hidden="true">·</span><code :class="styles.method">{{ method }}</code></template>
+      {{ appName }}<template v-if="method != null"><Divider orientation="dot" :class="styles.sep" /><InlineCode size="sm">{{ method }}</InlineCode></template>
     </template>
     <template v-else-if="status === 'pending' && asksFirst" #meta>{{ t('general.aiToolCall.asksFirst') }}</template>
     <template v-if="showAside" #aside>
-      <span :class="styles.timeNote">{{ status === 'waiting' ? t('general.aiToolCall.asks') : timeNote }}</span>
+      <Text as="span" :size="12" :tone="status === 'waiting' ? 'warningOnTint' : status === 'failed' ? 'errorOnTint' : 'muted'" truncate :class="styles.timeNote">{{ status === 'waiting' ? t('general.aiToolCall.asks') : timeNote }}</Text>
     </template>
     <template v-if="showWell || hasPanel" #default>
-      <div v-if="showWell" :class="styles.well">
+      <Card v-if="showWell" :class="styles.well" variant="flat" radius="lg" padding="none">
         <div v-if="json" :class="styles.json">
-          <CodeSnippet v-if="request" :class="styles.snippet" :code="request.code" language="js" :file-name="request.title" :code-label="t('general.aiToolCall.request')" radius="minimal" monospace :show-line-numbers="false" wrap-lines :shadow="false" />
-          <CodeSnippet v-if="response" :class="styles.snippet" :code="response.code" language="js" :file-name="response.title" :code-label="t('general.aiToolCall.response')" radius="minimal" monospace :show-line-numbers="false" wrap-lines :shadow="false" />
+          <CodeSnippet v-if="request" :class="styles.snippet" :code="request.code" language="js" :file-name="request.title" :code-label="t('general.aiToolCall.request')" :show-line-numbers="false" wrap-lines />
+          <CodeSnippet v-if="response" :class="styles.snippet" :code="response.code" language="js" :file-name="response.title" :code-label="t('general.aiToolCall.response')" :show-line-numbers="false" wrap-lines />
         </div>
         <template v-else>
           <section v-if="sent.length > 0" :class="styles.section" :aria-label="t('general.aiToolCall.sent')">
             <Text as="h4" :size="12" weight="medium" :leading="16" tone="muted" :class="styles.heading">{{ t('general.aiToolCall.sent') }}</Text>
-            <dl :class="styles.fields">
+            <KeyValueList :class="styles.fields" layout="table" size="sm">
               <template v-for="(f, i) in sent" :key="f.key">
-                <div v-if="i < filled || (writingSent && i === filled)" :class="styles.field" :data-writing="i === filled ? '' : undefined">
-                  <dt>{{ f.label }}</dt>
-                  <dd>
-                    <AiShimmerText v-if="i === filled" :class="styles.writing">{{ t('general.aiToolCall.writing') }}</AiShimmerText>
-                    <template v-else>
-                      <span v-if="f.dot" :class="styles.dot" :data-dot="f.dot" aria-hidden="true" />
-                      <Avatar v-if="f.persona || f.avatar" :class="styles.avatar" :size="24" variant="imageWithBg" alt="" :persona="f.persona" :src="f.avatar" />
-                      <span :class="styles.value" :data-mono="f.mono ? '' : undefined">{{ f.value }}</span>
-                      <span v-if="f.aside != null" :class="styles.aside">{{ f.aside }}</span>
-                    </template>
-                  </dd>
-                </div>
+                <KeyValueItem v-if="i < filled || (writingSent && i === filled)" :label="f.label" :data-writing="i === filled ? '' : undefined">
+                  <AiShimmerText v-if="i === filled" :class="styles.writing">{{ t('general.aiToolCall.writing') }}</AiShimmerText>
+                  <template v-else>
+                    <StatusIcon v-if="f.dot" :status="DOT_STATUS[f.dot]" aria-hidden="true" />
+                    <Avatar v-if="f.persona || f.avatar" :class="styles.avatar" :size="24" variant="imageWithBg" alt="" :persona="f.persona" :src="f.avatar" />
+                    <span :class="styles.value" :data-mono="f.mono ? '' : undefined">{{ f.value }}</span>
+                    <span v-if="f.aside != null" :class="styles.aside">{{ f.aside }}</span>
+                  </template>
+                </KeyValueItem>
               </template>
-            </dl>
+            </KeyValueList>
           </section>
           <section v-if="tries.length > 0" :class="styles.section" :aria-label="t('general.aiToolCall.tries')">
             <Text as="h4" :size="12" weight="medium" :leading="16" tone="muted" :class="styles.heading">{{ t('general.aiToolCall.tries') }}</Text>
             <ol :class="styles.tries">
-              <li v-for="r in tryRows" :key="r.x.key" :class="styles.try" :data-kind="r.wait ? 'wait' : 'try'" :data-status="r.st">
+              <li v-for="(r, i) in tryRows" :key="r.x.key" :class="styles.try" :data-kind="r.wait ? 'wait' : 'try'" :data-status="r.st">
+                <Divider v-if="i > 0" orientation="vertical" :class="styles.connector" />
                 <span :class="styles.tryNode" aria-hidden="true">
-                  <ProgressRing v-if="r.wait" :class="styles.countdown" :value="r.cd" :max="1" :size="16" :radius="6.25" :stroke-width="1.5" />
+                  <span v-if="r.wait" :class="styles.countdown"><ProgressRing intent="ink" :value="r.cd" :max="1" :size="16" :radius="6.25" :stroke-width="1.5" /></span>
                   <StatusIcon v-else :status="r.icon" aria-hidden="true" />
                 </span>
-                <span :class="styles.tryLabel">{{ r.label }}</span>
+                <Text as="span" :size="12" :tone="r.wait && !r.running ? 'muted' : 'primary'">{{ r.label }}</Text>
                 <template v-if="!r.wait">
-                  <AiShimmerText v-if="r.running" :class="styles.calling">{{ t('general.aiToolCall.calling') }}</AiShimmerText>
-                  <Badge v-else-if="r.x.code != null" :class="styles.code" size="2xs" :intent="r.ok ? 'success' : 'error'" appearance="tint"><b>{{ r.x.code }}</b>{{ r.x.codeLabel }}</Badge>
-                  <span v-if="!r.running && r.x.time != null" :class="styles.tryTime">{{ r.x.time }}</span>
+                  <AiShimmerText v-if="r.running">{{ t('general.aiToolCall.calling') }}</AiShimmerText>
+                  <Badge v-else-if="r.x.code != null" :class="styles.code" size="2xs" :intent="r.ok ? 'success' : 'error'" appearance="soft" pill><Text as="b" size="inherit" weight="semiBold" leading="inherit" tone="inherit" numeric :class="styles.codeNo">{{ r.x.code }}</Text>{{ r.x.codeLabel }}</Badge>
+                  <Text v-if="!r.running && r.x.time != null" as="span" :size="12" tone="muted" numeric>{{ r.x.time }}</Text>
                 </template>
               </li>
             </ol>
           </section>
           <section v-if="ended || status === 'running'" :class="styles.section" :aria-label="t('general.aiToolCall.got')" :data-error="error ? '' : undefined">
             <Text as="h4" :size="12" weight="medium" :leading="16" tone="muted" :class="styles.heading">
-              {{ t('general.aiToolCall.got') }}<span v-if="gotFrom != null" :class="styles.from">{{ gotFrom }}</span>
+              {{ t('general.aiToolCall.got') }}<template v-if="gotFrom != null"><Divider orientation="dot" /><span :class="styles.from">{{ gotFrom }}</span></template>
             </Text>
             <div v-if="error" :class="styles.error">
               <span :class="styles.errorHead">
-                <Badge :class="styles.code" size="2xs" intent="error" appearance="tint"><b>{{ error.code }}</b>{{ error.label }}</Badge>
-                <code v-if="error.name != null" :class="styles.errorName">{{ error.name }}</code>
+                <Badge :class="styles.code" size="2xs" intent="error" appearance="soft" pill><Text as="b" size="inherit" weight="semiBold" leading="inherit" tone="inherit" numeric :class="styles.codeNo">{{ error.code }}</Text>{{ error.label }}</Badge>
+                <InlineCode v-if="error.name != null" size="sm">{{ error.name }}</InlineCode>
               </span>
-              <p>{{ error.message }}</p>
+              <Text as="p" :size="12" tone="primary" leading="relaxed" :class="styles.message">{{ error.message }}</Text>
             </div>
-            <dl v-else-if="got && got.length" :class="styles.fields">
-              <div v-for="f in got" :key="f.key" :class="styles.field">
-                <dt>{{ f.label }}</dt>
-                <dd>
-                  <span v-if="f.dot" :class="styles.dot" :data-dot="f.dot" aria-hidden="true" />
-                  <Avatar v-if="f.persona || f.avatar" :class="styles.avatar" :size="24" variant="imageWithBg" alt="" :persona="f.persona" :src="f.avatar" />
-                  <span :class="styles.value" :data-mono="f.mono ? '' : undefined">{{ f.value }}</span>
-                  <span v-if="f.aside != null" :class="styles.aside">{{ f.aside }}</span>
-                </dd>
-              </div>
-            </dl>
-            <p v-else :class="styles.waiting">{{ t('general.aiToolCall.waitingFor', { app: appName }) }}</p>
+            <KeyValueList v-else-if="got && got.length" :class="styles.fields" layout="table" size="sm">
+              <KeyValueItem v-for="f in got" :key="f.key" :label="f.label">
+                <StatusIcon v-if="f.dot" :status="DOT_STATUS[f.dot]" aria-hidden="true" />
+                <Avatar v-if="f.persona || f.avatar" :class="styles.avatar" :size="24" variant="imageWithBg" alt="" :persona="f.persona" :src="f.avatar" />
+                <span :class="styles.value" :data-mono="f.mono ? '' : undefined">{{ f.value }}</span>
+                <span v-if="f.aside != null" :class="styles.aside">{{ f.aside }}</span>
+              </KeyValueItem>
+            </KeyValueList>
+            <Text v-else as="p" :size="12" tone="disabled" :class="styles.waiting">{{ t('general.aiToolCall.waitingFor', { app: appName }) }}</Text>
           </section>
         </template>
         <div v-if="ended && (request != null || response != null || href != null)" :class="styles.foot">
@@ -311,6 +311,7 @@ const toggle = { toggle: () => setOpen(!open.value) };
             v-if="request != null || response != null"
             :class="styles.views"
             size="2xs"
+            pill
             :full-width="false"
             :aria-label="t('general.aiToolCall.view')"
             :items="[
@@ -322,7 +323,7 @@ const toggle = { toggle: () => setOpen(!open.value) };
           />
           <Link v-if="href != null" :class="styles.open" :href="href" external tone="muted" :size="12" underline="hover">{{ t('general.aiToolCall.openIn', { app: appName }) }}</Link>
         </div>
-      </div>
+      </Card>
       <div v-if="hasPanel" :class="styles.panel"><slot name="panel" /></div>
     </template>
   </StepRow>

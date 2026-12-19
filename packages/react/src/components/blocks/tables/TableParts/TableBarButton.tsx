@@ -18,7 +18,7 @@ export function TableBarButton({ icon, label, primary, done, menu, expanded, onP
   return (
     <FlatButton
       variant={done || primary ? 'primary' : 'tertiary'}
-      intent={done ? 'success' : 'inverseOnDark'}
+      intent={done ? 'success' : 'inverse'}
       size="xs"
       pill
       leftIcon={false}

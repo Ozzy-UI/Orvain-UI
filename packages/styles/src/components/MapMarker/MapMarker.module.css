@@ -1,17 +1,19 @@
 /* MapMarker — a point on a GeoMap (code only). It sits on its place and keeps
    its screen size while the map moves. Looks:
    `dot`    a crisp core in a quiet halo sized by value, a label on a hairline
-            stem (name muted 11px, value 13px, a text halo, no box), a flash
-            ("+$84") that fades in and out in place;
+            stem (name muted, value medium, the map's text halo, no box), a
+            flash ("+$84") that fades in and out in place;
    `puck`   a courier: a small round tile with a glyph, ink while busy, light
             with a green dot when free;
    `avatar` the person you follow: an avatar in a light bezel whose ring fills
             with the trip, and an ink chip above with the minutes;
    `place`  a round tile with an icon that turns into a check once reached;
-   `pin`    the destination: a landing mark and a tag; the core turns into a
-            green check on arrival;
+   `pin`    the destination: a landing mark and a pill tag; the core turns into
+            a green check on arrival;
    `hub`    a small square (a warehouse), filled in accent when in use.
-   Colours come from the GeoMap it sits on (`--map-*`). */
+   Colours and sizes come from the GeoMap it sits on (`--map-*`). Every label
+   (dot, puck, place, hub) shares one style: the name muted and small, the value
+   medium, all in the map's text halo. Motion is a fade and a small settle. */
 
 .root {
   position: absolute;
@@ -31,8 +33,8 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 26px;
-  height: 26px;
+  width: var(--map-hit);
+  height: var(--map-hit);
   margin: calc(var(--orvain-global-spacing-3-5) * -1px) 0 0 calc(var(--orvain-global-spacing-3-5) * -1px);
   padding: 0;
   border: 0;
@@ -48,20 +50,20 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--map-r, 5) * 2px);
-  height: calc(var(--map-r, 5) * 2px);
+  width: calc(var(--map-r, calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-1-5)) / 2)) * 2px);
+  height: calc(var(--map-r, calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-1-5)) / 2)) * 2px);
   transform: translate(-50%, -50%);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: color-mix(in srgb, var(--map-ink) var(--map-mark-fill), transparent);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--map-ink) var(--map-mark-edge), transparent);
+  background: var(--map-mark-fill);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-mark-edge);
   transition: width var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .core {
   position: absolute;
   left: 0;
   top: 0;
-  width: 5px;
-  height: 5px;
+  width: var(--map-dot);
+  height: var(--map-dot);
   transform: translate(-50%, -50%);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--map-ink);
@@ -69,42 +71,53 @@
   transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .root[data-hovered] .halo {
-  background: color-mix(in srgb, var(--map-ink) calc(var(--map-mark-fill) + 5%), transparent);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--map-ink) 40%, transparent);
+  background: var(--map-mark-fill-hover);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-mark-edge-hover);
 }
-.root[data-selected] .core { width: 6px; height: 6px; background: var(--map-accent); }
+.root[data-selected] .core { width: calc(var(--map-dot) + var(--orvain-global-spacing-px) * 1px); height: calc(var(--map-dot) + var(--orvain-global-spacing-px) * 1px); background: var(--map-accent); }
 .root[data-selected] .halo {
-  background: color-mix(in srgb, var(--map-accent) 16%, transparent);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--map-accent) 58%, transparent);
+  background: var(--map-accent-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-accent);
 }
 .stem {
   position: absolute;
-  left: -0.5px;
-  bottom: calc(var(--map-r, 5) * 1px + 1px);
-  width: 1px;
-  height: 22px;
-  background: color-mix(in srgb, var(--map-ink) 30%, transparent);
+  left: calc(var(--orvain-border-width-hair) * -1px);
+  bottom: calc(var(--map-r, calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-1-5)) / 2)) * 1px + var(--orvain-global-spacing-px) * 1px);
+  width: calc(var(--orvain-border-width-sm) * 1px);
+  height: var(--orvain-map-layout-marker-stem-height);
+  background: var(--map-line);
   opacity: 0;
-  transform-origin: bottom;
-  transform: scaleY(0.4);
+  transform: translateY(calc(var(--orvain-global-spacing-1) * 1px));
   transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
 .label {
   position: absolute;
   left: 0;
-  bottom: 31px;
+  bottom: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1-5) + var(--orvain-global-spacing-px)) * 1px);
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: var(--orvain-typography-line-height-ratio120);
   white-space: nowrap;
   opacity: 0;
-  transform: translate(-50%, 4px);
-  text-shadow: 0 0 3px var(--map-halo), 0 0 6px var(--map-halo), 0 0 10px var(--map-halo);
+  transform: translate(-50%, calc(var(--orvain-global-spacing-1) * 1px));
+  text-shadow: var(--map-text-halo);
   transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
-.name { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--map-muted); }
-.value { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); letter-spacing: -0.1px; color: var(--map-ink); font-variant-numeric: tabular-nums; }
+/* one label style: the name muted and small, the value medium, one text halo */
+.name, .puckLabel, .placeLabel, .hubLabel {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-regular);
+  line-height: var(--orvain-typography-line-height-ratio120);
+  color: var(--map-muted);
+  text-shadow: var(--map-text-halo);
+}
+/* a label near the frame's edge slides inward (the map sets --map-shift) */
+.label, .hubLabel, .puckLabel, .placeLabel, .chip, .tag { translate: var(--map-shift, 0px) 0; }
+/* a long place name stays on one line and ends in an ellipsis (about 200px) */
+.label { max-inline-size: var(--map-label-max, var(--orvain-map-layout-marker-label-max-width)); }
+.label .name, .label .value { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.value { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--map-ink); font-variant-numeric: tabular-nums; }
 .value small { margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-regular); color: var(--map-muted); }
 .root:is([data-labelled], [data-hovered]) .stem { opacity: 1; transform: none; }
 .root:is([data-labelled], [data-hovered]) .label { opacity: 1; transform: translate(-50%, 0); }
@@ -112,57 +125,53 @@
 .root[data-selected] :is(.stem, .label) { opacity: 0; }
 .flash {
   position: absolute;
-  left: 9px;
-  top: -7px;
+  left: calc((var(--orvain-global-spacing-2) + var(--orvain-global-spacing-px)) * 1px);
+  top: calc((var(--orvain-global-spacing-1-5) + var(--orvain-global-spacing-px)) * -1px);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium);
   color: var(--map-accent);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   opacity: 0;
-  text-shadow: 0 0 4px var(--map-halo), 0 0 8px var(--map-halo);
+  text-shadow: var(--map-text-halo);
   transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .flash[data-on] { opacity: 1; }
-.root:is([data-labelled], [data-hovered]) .flash { top: 2px; }
+.root:is([data-labelled], [data-hovered]) .flash { top: calc(var(--orvain-global-spacing-0-5) * 1px); }
 
 /* ── hub: a warehouse ── */
 .hub {
   position: absolute;
-  left: -3.5px;
-  top: -3.5px;
-  width: 7px;
-  height: 7px;
+  left: calc(var(--map-hub) / -2);
+  top: calc(var(--map-hub) / -2);
+  width: var(--map-hub);
+  height: var(--map-hub);
   border-radius: calc(var(--orvain-border-radius-xs) * 1px);
   background: var(--map-surface);
   box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-ink-2);
   transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .root[data-selected] .hub { background: var(--map-accent); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-accent); }
+.root[data-hovered] .hub { background: var(--orvain-color-surface-softer); }
+.root[data-selected][data-hovered] .hub { background: var(--map-accent); }
 .hubLabel {
   position: absolute;
   left: 0;
-  top: -21px;
+  top: calc((var(--orvain-global-spacing-5) + var(--orvain-global-spacing-px)) * -1px);
   transform: translateX(-50%);
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  font-weight: var(--orvain-typography-font-weight-semi-bold);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--map-muted);
   white-space: nowrap;
   opacity: 0;
-  text-shadow: 0 0 3px var(--map-halo), 0 0 6px var(--map-halo);
   transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
-.root[data-labelled] .hubLabel { opacity: 1; }
+.root:is([data-labelled], [data-hovered]) .hubLabel { opacity: 1; }
 
 /* ── puck: a courier ── */
 .puck {
   position: absolute;
   left: 0;
   top: 0;
-  width: 26px;
-  height: 26px;
+  width: var(--map-hit);
+  height: var(--map-hit);
   margin: calc(var(--orvain-global-spacing-3-5) * -1px) 0 0 calc(var(--orvain-global-spacing-3-5) * -1px);
   padding: 0;
   border: 0;
@@ -171,36 +180,35 @@
   place-items: center;
   cursor: pointer;
   pointer-events: auto;
+  /* the glyph draws in currentcolor: the disc's own content colour, in both themes */
+  color: var(--map-ink-2);
 }
+.root:is([data-busy], [data-strong]) .puck { color: var(--map-inverse-ink); }
 .puck::before {
   content: '';
-  width: 20px;
-  height: 20px;
+  width: var(--map-puck);
+  height: var(--map-puck);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--map-surface);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge-strong), var(--orvain-shadow-light);
-  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-base), background-color var(--orvain-motion-duration-base);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--map-line), var(--orvain-shadow-lift-soft);
+  transition: box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
-.root[data-busy] .puck::before { background: var(--map-inverse); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface), var(--orvain-shadow-light); }
-.root[data-strong] .puck::before { width: 22px; height: 22px; background: var(--map-inverse); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface), var(--orvain-shadow-light); }
-.puck:hover::before { transform: scale(1.15); }
+.root[data-busy] .puck::before { background: var(--map-inverse); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface), var(--orvain-shadow-lift-soft); }
+.root[data-strong] .puck::before { width: calc(var(--map-puck) + var(--orvain-global-spacing-0-5) * 1px); height: calc(var(--map-puck) + var(--orvain-global-spacing-0-5) * 1px); background: var(--map-inverse); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface), var(--orvain-shadow-lift-soft); }
+.puck:hover::before, .root[data-hovered] .puck::before { background: var(--orvain-color-surface-softer); }
+.root:is([data-busy], [data-strong]) .puck:hover::before, .root:is([data-busy], [data-strong])[data-hovered] .puck::before { background: var(--map-inverse); }
 .root[data-selected] .puck::before { box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface), 0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--map-ink); }
 .puck:focus-visible { outline: none; }
 .puck:focus-visible::before { box-shadow: var(--orvain-shadow-focus); }
-.glyph { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: calc(var(--orvain-global-spacing-1-5) * -1px) 0 0 calc(var(--orvain-global-spacing-1-5) * -1px); color: var(--map-ink-2); pointer-events: none; }
+.glyph { position: absolute; left: 50%; top: 50%; width: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-global-spacing-3) * 1px); margin: calc(var(--orvain-global-spacing-1-5) * -1px) 0 0 calc(var(--orvain-global-spacing-1-5) * -1px); color: var(--map-ink-2); pointer-events: none; }
 .root:is([data-busy], [data-strong]) .glyph { color: var(--map-inverse-ink); }
-.free { position: absolute; right: 2px; top: 2px; width: 6px; height: 6px; border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--map-good); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface); }
+.free { position: absolute; right: calc(var(--orvain-global-spacing-0-5) * 1px); top: calc(var(--orvain-global-spacing-0-5) * 1px); width: calc(var(--orvain-global-spacing-1-5) * 1px); height: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--map-good); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--map-surface); }
 .puckLabel {
   position: absolute;
   left: 50%;
-  bottom: calc(100% - 1px);
+  bottom: calc(100% - var(--orvain-global-spacing-px) * 1px);
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  font-weight: var(--orvain-typography-font-weight-medium);
-  line-height: var(--orvain-typography-line-height-ratio120);
-  color: var(--map-ink);
-  text-shadow: 0 0 2px var(--map-halo), 0 0 4px var(--map-halo), 0 0 6px var(--map-halo), 0 0 8px var(--map-halo);
   pointer-events: none;
 }
 
@@ -208,34 +216,35 @@
 .root[data-appearance='avatar'] { z-index: calc(var(--orvain-z-index-base) + 3); transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
 .bezel {
   position: absolute;
-  left: -22px;
-  top: -22px;
-  width: 44px;
-  height: 44px;
+  left: calc(var(--map-bezel) / -2);
+  top: calc(var(--map-bezel) / -2);
+  width: var(--map-bezel);
+  height: var(--map-bezel);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--map-surface);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge-strong), var(--orvain-shadow-light);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--map-line), var(--orvain-shadow-lift-soft);
 }
-.ring { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; overflow: visible; }
-.ring circle { fill: none; stroke-width: 2; }
+.ring { position: absolute; left: calc(var(--map-bezel) / -2); top: calc(var(--map-bezel) / -2); width: var(--map-bezel); height: var(--map-bezel); overflow: visible; }
+.ring circle { fill: none; stroke-width: var(--orvain-border-width-md); }
 .ringTrack { stroke: var(--orvain-map-tint-strong); }
 .ringFill { stroke: var(--map-accent); stroke-linecap: round; transition: stroke var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
 .root[data-tone='wait'] .ringFill { stroke: var(--map-wait); }
 .root[data-tone='done'] .ringFill { stroke: var(--map-good); }
 .face.face {
   position: absolute;
-  left: -14px;
-  top: -14px;
+  left: calc(var(--map-face) / -2);
+  top: calc(var(--map-face) / -2);
   /* the library's Avatar (photo, else two letters) on the map's inverse surface */
   --avatar-bg: var(--map-inverse);
   --avatar-fg: var(--map-inverse-ink);
 }
+/* the followed courier's chip stays ink; its arrow is a hairline stem like the callout's */
 .chip {
   position: absolute;
   left: 50%;
-  top: -52px;
+  top: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-1)) * -1px);
   transform: translateX(-50%);
-  height: 24px;
+  height: var(--map-chip);
   display: inline-flex;
   align-items: center;
   padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
@@ -245,86 +254,97 @@
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   white-space: nowrap;
-  box-shadow: var(--orvain-shadow-light);
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 .chip em { margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); font-style: normal; font-weight: var(--orvain-typography-font-weight-regular); color: var(--map-inverse-muted); font-variant-numeric: tabular-nums; }
-.chip::after { content: ''; position: absolute; left: 50%; bottom: -4px; margin-left: calc(var(--orvain-global-spacing-1) * -1px); border: calc(var(--orvain-border-width-lg) * 1px) solid transparent; border-top-color: var(--map-inverse); border-bottom: 0; }
+.chip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(var(--orvain-border-width-sm) * 1px);
+  height: calc(var(--orvain-global-spacing-1-5) * 1px);
+  background: var(--map-inverse);
+}
 
 /* ── place: a tile that takes a check ── */
 .tile {
   position: absolute;
-  left: -14px;
-  top: -14px;
-  width: 28px;
-  height: 28px;
+  left: calc(var(--map-tile) / -2);
+  top: calc(var(--map-tile) / -2);
+  width: var(--map-tile);
+  height: var(--map-tile);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   display: grid;
   place-items: center;
   color: var(--map-ink);
   background: var(--map-surface);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge-strong), var(--orvain-shadow-light);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--map-line), var(--orvain-shadow-lift-soft);
   transition: background-color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
-.tile > * { grid-area: 1 / 1; transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-slower) cubic-bezier(0.3, 1.4, 0.5, 1); }
-.tileCheck { opacity: 0; transform: scale(0.5); }
+.tile > * { grid-area: 1 / 1; transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
+.tileCheck { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-0-5) * 1px)); }
+.root[data-hovered] .tile { background: var(--orvain-color-surface-softer); }
 .root[data-reached] .tile { color: var(--map-muted); }
-.root[data-reached] .tileIcon { opacity: 0; transform: scale(0.6); }
+.root[data-reached] .tileIcon { opacity: 0; }
 .root[data-reached] .tileCheck { opacity: 1; transform: none; }
-.root[data-tone='ink'] .tile { background: var(--map-inverse); color: var(--map-inverse-ink); box-shadow: var(--orvain-shadow-light); }
+.root[data-tone='ink'] .tile, .root[data-tone='ink'][data-hovered] .tile { background: var(--map-inverse); color: var(--map-inverse-ink); box-shadow: var(--orvain-shadow-lift-soft); }
 .placeLabel {
   position: absolute;
-  left: 20px;
-  top: -8px;
+  left: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
+  top: calc(var(--orvain-global-spacing-2) * -1px);
   white-space: nowrap;
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  font-weight: var(--orvain-typography-font-weight-medium);
-  line-height: var(--orvain-typography-line-height-ratio120);
-  color: var(--map-ink-2);
-  text-shadow: 0 0 2px var(--map-halo), 0 0 4px var(--map-halo), 0 0 6px var(--map-halo), 0 0 8px var(--map-halo);
+  max-width: var(--orvain-map-layout-place-label-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.root[data-reached] .placeLabel { color: var(--map-muted); }
 
 /* ── pin: the door ── */
-.landing { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: calc(var(--orvain-border-radius-full) * 1px); background: color-mix(in srgb, var(--orvain-map-area-route) 7%, transparent); }
-.pad { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--map-surface); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge-strong), var(--orvain-shadow-light); }
+.landing { position: absolute; left: calc(var(--map-landing) / -2); top: calc(var(--map-landing) / -2); width: var(--map-landing); height: var(--map-landing); --map-landing: calc((var(--orvain-global-spacing-10) - var(--orvain-global-spacing-0-5)) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--orvain-map-area-route-landing); }
+.pad { position: absolute; left: calc(var(--map-pad) / -2); top: calc(var(--map-pad) / -2); width: var(--map-pad); height: var(--map-pad); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--map-surface); box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--map-line), var(--orvain-shadow-lift-soft); }
 .pinCore {
+  --pin-core: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --pin-core-done: var(--orvain-map-layout-pin-core-done-size);
   position: absolute;
-  left: -5px;
-  top: -5px;
-  width: 10px;
-  height: 10px;
+  left: calc(var(--pin-core) / -2);
+  top: calc(var(--pin-core) / -2);
+  width: var(--pin-core);
+  height: var(--pin-core);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   display: grid;
   place-items: center;
   background: var(--orvain-map-area-route);
   color: var(--orvain-map-area-route-case);
-  transition: left var(--orvain-motion-duration-slower) cubic-bezier(0.3, 1.3, 0.5, 1), top var(--orvain-motion-duration-slower) cubic-bezier(0.3, 1.3, 0.5, 1), width var(--orvain-motion-duration-slower) cubic-bezier(0.3, 1.3, 0.5, 1), height var(--orvain-motion-duration-slower) cubic-bezier(0.3, 1.3, 0.5, 1), background-color var(--orvain-motion-duration-slower);
+  transition: left var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), top var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), width var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
-.pinCore svg { width: 0; height: 0; transition: width var(--orvain-motion-duration-slow), height var(--orvain-motion-duration-slow); }
-.root[data-reached] .pinCore { left: -9px; top: -9px; width: 18px; height: 18px; background: var(--map-good); color: var(--orvain-color-surface-default); }
-.root[data-reached] .pinCore svg { width: 11px; height: 11px; }
+.pinCore svg { width: 0; height: 0; transition: width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+.root[data-reached] .pinCore { left: calc(var(--pin-core-done) / -2); top: calc(var(--pin-core-done) / -2); width: var(--pin-core-done); height: var(--pin-core-done); background: var(--map-good); color: var(--orvain-color-surface-default); }
+.root[data-reached] .pinCore svg { width: var(--orvain-map-layout-pin-core-icon-size); height: var(--orvain-map-layout-pin-core-icon-size); }
 .tag {
   position: absolute;
-  left: 18px;
-  top: -42px;
-  height: 30px;
+  left: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
+  top: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-0-5)) * -1px);
+  height: calc((var(--orvain-global-spacing-8) - var(--orvain-global-spacing-0-5)) * 1px);
   display: inline-flex;
   align-items: center;
   gap: calc(var(--orvain-global-spacing-1-5) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-2) * 1px);
-  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   white-space: nowrap;
+  box-sizing: border-box;
+  max-width: var(--orvain-map-layout-marker-card-max-width);
   background: var(--map-surface);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--map-edge-strong), var(--orvain-shadow-light);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--map-line), var(--orvain-shadow-lift-soft);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
-  letter-spacing: -0.1px;
   color: var(--map-ink);
 }
-.tag em { margin-inline-start: calc(var(--orvain-global-spacing-0-5) * -1px); font-style: normal; font-weight: var(--orvain-typography-font-weight-regular); color: var(--map-muted); }
-.tag::before { content: ''; position: absolute; left: -9px; bottom: -4px; width: 12px; height: 1px; background: var(--map-edge-strong); transform: rotate(-45deg); transform-origin: right; }
-.root[data-flip] .tag { left: 0; top: 24px; transform: translateX(-50%); }
-.root[data-flip] .tag::before { left: 50%; bottom: auto; top: -5px; width: 1px; height: 5px; transform: none; }
+.tag > svg { flex: none; }
+.tag b { flex: none; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+.tag em { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-inline-start: calc(var(--orvain-global-spacing-0-5) * -1px); font-style: normal; font-weight: var(--orvain-typography-font-weight-regular); color: var(--map-muted); }
+.tag::before { content: ''; position: absolute; left: calc(var(--orvain-global-spacing-2) * -1px - var(--orvain-global-spacing-px) * 1px); bottom: calc(var(--orvain-global-spacing-1) * -1px); width: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-border-width-sm) * 1px); background: var(--map-line); transform: rotate(-45deg); transform-origin: right; }
+.root[data-flip] .tag { left: 0; top: var(--map-pad); transform: translateX(-50%); }
+.root[data-flip] .tag::before { left: 50%; bottom: auto; top: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * -1px); width: calc(var(--orvain-border-width-sm) * 1px); height: var(--orvain-map-layout-tag-stem-height); transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .root, .halo, .core, .stem, .label, .flash, .hub, .hubLabel, .puck::before, .ringFill, .tile, .tile > *, .pinCore, .pinCore svg { transition: none; }

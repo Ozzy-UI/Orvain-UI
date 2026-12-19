@@ -10,7 +10,7 @@
  */
 
 .root {
-  --marker-size: 20px;                 /* Size=Medium (20) */
+  --marker-size: calc(var(--orvain-global-spacing-5) * 1px);                 /* Size=Medium (20) */
   --marker-fill: var(--orvain-chart-fill-grey);
   --marker-dot: var(--orvain-chart-dot-grey);
   --marker-line: var(--orvain-chart-line-grey);
@@ -24,9 +24,8 @@
   vertical-align: middle;
 }
 
-/* ── type="dot" (Legend Dots v1): 12px disc, 2px white inside ring, soft drop
- * shadow, centred in a 20 / 16px frame (exported SVG: r6 fill + r5 2px white
- * stroke, filter dy2 blur4 #1b1c1d 4%). ─────────────────────────────────── */
+/* ── type="dot" (Legend Dots v1): 12px disc, 2px card-coloured separation ring,
+ * no shadow, centred in a 20 / 16px frame. ──────────────────────────────── */
 .typeDot {
   inline-size: var(--marker-size);
   block-size: var(--marker-size);
@@ -38,14 +37,13 @@
   inset-block-start: 50%;
   inset-inline-start: 50%;
   box-sizing: border-box;
-  inline-size: 12px;                   /* Sizing/12 */
-  block-size: 12px;
+  inline-size: calc(var(--orvain-global-spacing-3) * 1px);                    /* Sizing/12 */
+  block-size: calc(var(--orvain-global-spacing-3) * 1px);
   margin-block: calc(var(--orvain-global-spacing-1-5) * -1px) 0;
   margin-inline: calc(var(--orvain-global-spacing-1-5) * -1px) 0;
   border: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-chart-dot-ring); /* Border/2, Neutrals/Content/On-solid */
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--marker-dot);
-  box-shadow: var(--orvain-chart-dot-shadow);
 }
 
 /* ── type="swatch" (Legend Dots v2): white tile, colour layer at the theme
@@ -91,23 +89,23 @@
 /* ── type="bar" (Legend Border): 4px rounded bar. Standalone it is drawn 38px
  * tall; inside a legend row it stretches to the row height. ─────────────── */
 .typeBar {
-  inline-size: 4px;
-  block-size: 38px;
+  inline-size: calc(var(--orvain-global-spacing-1) * 1px);
+  block-size: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1-5)) * 1px);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);                /* radius/999 */
   background: var(--marker-line);
 }
 
 /* ── Size (Figma "Size") ─────────────────────────────────────────────────── */
 .sizeMd {
-  --marker-size: 20px;                 /* Medium (20) */
+  --marker-size: calc(var(--orvain-global-spacing-5) * 1px);                /* Medium (20) */
 }
 
 .sizeSm {
-  --marker-size: 16px;                 /* Small (16) */
+  --marker-size: calc(var(--orvain-global-spacing-4) * 1px);                 /* Small (16) */
 }
 
 .sizeXs {
-  --marker-size: 12px;                 /* Extra-Small (12) — swatch only */
+  --marker-size: calc(var(--orvain-global-spacing-3) * 1px);                 /* Extra-Small (12) — swatch only */
 }
 
 /* ── Rounded (swatch) ────────────────────────────────────────────────────── */
@@ -116,12 +114,8 @@
 }
 
 /* ── Theme (swatch) ──────────────────────────────────────────────────────── */
-.themeGhost64 {
-  --marker-opacity: 0.64;              /* website heat key (ChartBarSegment ghost-64) */
-}
-
 .themeGhost40 {
-  --marker-opacity: 0.4;               /* website heat key (ChartBarSegment ghost-40) */
+  --marker-opacity: var(--orvain-chart-canvas-opacity-dim); /* website heat key (ChartBarSegment ghost-40) */
 }
 
 .themeGhost20 {
@@ -134,8 +128,9 @@
 
 /* ── Colour (ChartColor) ─────────────────────────────────────────────────── */
 .colorNeutral {
-  --marker-fill: var(--orvain-chart-fill-neutral);
-  --marker-dot: var(--orvain-chart-dot-neutral);
+  /* the next grey step up: the lightest surface grey vanishes on a white card (no ring) */
+  --marker-fill: var(--orvain-color-surface-soft);
+  --marker-dot: var(--orvain-color-surface-soft);
   --marker-line: var(--orvain-chart-line-neutral);
 }
 
@@ -230,13 +225,15 @@
  * --legend-marker-radius (flat-square, default 3px). ───────────────────── */
 .typeFlatDot,
 .typeFlatSquare {
-  inline-size: var(--legend-marker-size, 8px);
-  block-size: var(--legend-marker-size, 8px);
+  inline-size: var(--legend-marker-size, calc(var(--orvain-global-spacing-2) * 1px));
+  block-size: var(--legend-marker-size, calc(var(--orvain-global-spacing-2) * 1px));
   background: var(--marker-dot);
+  /* a hook for a legend on a plain card: a hairline keeps a very pale key visible (--legend-marker-ring, default none) */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--legend-marker-ring, transparent);
 }
 
 .typeFlatDot {
-  border-radius: 50%;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
 .typeFlatSquare {
@@ -265,8 +262,13 @@
   border-radius: calc(var(--orvain-border-radius-xs) * 1px);
 }
 
+.typeFlatBox {
+  outline: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle); /* the lightest step stays visible on the card */
+  outline-offset: calc(var(--orvain-border-width-sm) * -1px);
+}
+
 .typeFlatSoft {
-  opacity: 0.4;
+  opacity: var(--orvain-chart-canvas-opacity-dim);
 }
 
 .typeFlatLine {
@@ -285,9 +287,18 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0zM5 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0zM9 1a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
+/* The scene hatch, from the engine's pattern tokens (chart.canvas.pattern.hatch-*
+ * and opacity.ground), so the legend key and the plot draw the same lines. */
 .typeFlatHatch {
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3CclipPath id='c'%3E%3Crect width='12' height='10' rx='2'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='12' height='10' fill-opacity='.07'/%3E%3Cpath d='M-8 10L2 0M-3 10L7 0M2 10L12 0M7 10L17 0M12 10L22 0' stroke='black' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3CclipPath id='c'%3E%3Crect width='12' height='10' rx='2'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='12' height='10' fill-opacity='.07'/%3E%3Cpath d='M-8 10L2 0M-3 10L7 0M2 10L12 0M7 10L17 0M12 10L22 0' stroke='black' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  /* painted, not masked: the lines in the marker colour over its ground (the same paint as the scale key's hatch) */
+  background:
+    repeating-linear-gradient(
+      calc(90deg + var(--orvain-chart-canvas-pattern-hatch-angle) * 1deg),
+      var(--marker-dot) 0 calc(var(--orvain-chart-canvas-pattern-hatch-width) * 1px),
+      transparent calc(var(--orvain-chart-canvas-pattern-hatch-width) * 1px) calc(var(--orvain-chart-canvas-pattern-hatch-gap) * 1px)
+    ),
+    color-mix(in srgb, var(--marker-dot) calc(var(--orvain-chart-canvas-opacity-ground) * 100%), transparent);
 }
 
 .typeFlatDots {
@@ -304,3 +315,75 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='5' y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='10' y='4' width='2' height='2' rx='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='5' y='4' width='2.5' height='2' rx='1'/%3E%3Crect x='10' y='4' width='2' height='2' rx='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
+
+/* ── type="scale": a key to read a range off. Steps sit side by side on a common
+ * baseline; each is a disc and an optional label under it.
+ *   scaleSize  open circles whose diameter grows with --marker-step (0–1);
+ *   scaleRamp  filled discs from empty (surface-softer) to the full colour.
+ *   scaleWidth short round lines whose thickness grows with --marker-step (0–1)
+ *              up to 2 × the chart's data line (a flow map's lanes).
+ * Hook: --legend-scale-size (the largest circle, default 20px). ──────────── */
+.typeScale {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  inline-size: auto;
+  block-size: auto;
+}
+
+.scaleStep {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.scaleDot {
+  box-sizing: border-box;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+}
+
+.scaleSize .scaleDot {
+  --marker-scale-max: var(--legend-scale-size, calc(var(--orvain-global-spacing-5) * 1px));
+  inline-size: max(calc(var(--marker-scale-max) * var(--marker-step, 1)), calc(var(--orvain-global-spacing-1) * 1px));
+  block-size: max(calc(var(--marker-scale-max) * var(--marker-step, 1)), calc(var(--orvain-global-spacing-1) * 1px));
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--marker-line);
+}
+
+.scaleSize .scaleSolid { background: var(--marker-dot); }
+.scaleSize .scaleHatch {
+  background:
+    repeating-linear-gradient(
+      calc(90deg + var(--orvain-chart-canvas-pattern-hatch-angle) * 1deg),
+      var(--marker-dot) 0 calc(var(--orvain-chart-canvas-pattern-hatch-width) * 1px),
+      transparent calc(var(--orvain-chart-canvas-pattern-hatch-width) * 1px) calc(var(--orvain-chart-canvas-pattern-hatch-gap) * 1px)
+    ),
+    color-mix(in srgb, var(--marker-dot) calc(var(--orvain-chart-canvas-opacity-ground) * 100%), transparent);
+}
+
+.scaleRamp .scaleDot {
+  inline-size: calc(var(--orvain-global-spacing-3) * 1px);
+  block-size: calc(var(--orvain-global-spacing-3) * 1px);
+  background: color-mix(in srgb, var(--marker-dot) calc(var(--marker-step, 1) * 100%), var(--orvain-color-surface-softer));
+}
+
+.scaleWidth { align-items: center; }
+
+.scaleWidth .scaleStep { gap: calc(var(--orvain-global-spacing-1) * 1px); }
+
+.scaleWidth .scaleDot {
+  inline-size: calc(var(--orvain-global-spacing-5) * 1px);
+  block-size: max(calc(var(--orvain-chart-canvas-stroke-line) * 2px * var(--marker-step, 1)), calc(var(--orvain-chart-canvas-stroke-hair) * 1px));
+  background: var(--marker-line);
+}
+
+.scaleLabel {
+  color: var(--orvain-chart-text-muted);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-none);
+  white-space: nowrap;
+}
+
+/* an unlabelled step keeps its label line, so every disc sits on one baseline */
+.scaleLabel:empty::before { content: '\200b'; }

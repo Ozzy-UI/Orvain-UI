@@ -1,4 +1,5 @@
 /** DOM helpers of the radio blocks (a sliding pane, a tag that flies between rows). Browser only. */
+import { motionTiming } from './motion';
 
 /** Sizes a pane to the checked child of `box` and moves it there. */
 export function placePane(box: HTMLElement | null, pane: HTMLElement | null, instant = false): void {
@@ -38,5 +39,5 @@ export function flyFrom(el: HTMLElement, from: { x: number; y: number }, root: H
   const dx = from.x - to.x;
   const dy = from.y - to.y;
   if (!dx && !dy) return;
-  el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
+  el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], motionTiming(el, 'slowest', 'standard'));
 }

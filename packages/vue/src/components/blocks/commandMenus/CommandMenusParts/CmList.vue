@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef, type Ref } from 'vue';
 import type { CmRow } from '@orvain/utils';
-import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
+import { useScrollEdges } from '../../../../internal/useScrollEdges';
 import GlideHost from '../../dropdowns/DropdownParts/GlideHost.vue';
 import CommandMenuGroup from '../../../CommandMenu/CommandMenuGroup.vue';
 import CommandMenuList from '../../../CommandMenu/CommandMenuList.vue';
+import { scrollFadeRootClass } from '../../../ScrollFade/fadeClass';
+import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 
 /** A listbox of rows in labelled groups with one highlight that slides to the active row. */
 const props = withDefaults(
@@ -37,6 +39,11 @@ const groups = computed(() => {
   return out;
 });
 const cls = computed(() => [props.grid ? styles.lgrid : styles.lst, props.className]);
+// The scrolling list fades out at an edge while more rows sit past it (the
+// shared ScrollFade mask), so the last row is never hard-cut by the footer.
+const host = shallowRef<{ $el?: HTMLElement } | null>(null);
+const scroller = computed<HTMLElement | null>(() => host.value?.$el ?? null);
+const edges = useScrollEdges(scroller as Ref<HTMLElement | null>, () => 'vertical', () => props.glide);
 const style = computed(() => (props.cols ? { '--cm-cols': props.cols } : undefined));
 </script>
 
@@ -44,10 +51,13 @@ const style = computed(() => (props.cols ? { '--cm-cols': props.cols } : undefin
   <GlideHost
     v-if="glide"
     :id="lid"
+    ref="host"
     role="listbox"
     :aria-label="label"
-    :class="cls"
+    :class="[cls, scrollFadeRootClass]"
     :style="style"
+    :data-fade-start="edges.start || undefined"
+    :data-fade-end="edges.end || undefined"
     :data-r="refresh"
     item-selector='[role="option"]'
     :active-key="rows[active]?.k ?? null"
@@ -59,7 +69,7 @@ const style = computed(() => (props.cols ? { '--cm-cols': props.cols } : undefin
       :label-id="`${lid}-g${gi}`"
       :label="g.g"
       :class="groupClass?.(g.g)"
-      :label-class-name="grid ? styles.ovl : undefined"
+      :label-class-name="grid ? styles.lgLabel : undefined"
     >
       <template v-for="r in g.rows" :key="r.row.k"><slot name="row" :row="r.row" :i="r.i" /></template>
     </CommandMenuGroup>
@@ -71,7 +81,7 @@ const style = computed(() => (props.cols ? { '--cm-cols': props.cols } : undefin
       :label-id="`${lid}-g${gi}`"
       :label="g.g"
       :class="groupClass?.(g.g)"
-      :label-class-name="grid ? styles.ovl : undefined"
+      :label-class-name="grid ? styles.lgLabel : undefined"
     >
       <template v-for="r in g.rows" :key="r.row.k"><slot name="row" :row="r.row" :i="r.i" /></template>
     </CommandMenuGroup>
@@ -83,7 +93,7 @@ const style = computed(() => (props.cols ? { '--cm-cols': props.cols } : undefin
       :label-id="`${lid}-g${gi}`"
       :label="g.g"
       :class="groupClass?.(g.g)"
-      :label-class-name="grid ? styles.ovl : undefined"
+      :label-class-name="grid ? styles.lgLabel : undefined"
     >
       <template v-for="r in g.rows" :key="r.row.k"><slot name="row" :row="r.row" :i="r.i" /></template>
     </CommandMenuGroup>

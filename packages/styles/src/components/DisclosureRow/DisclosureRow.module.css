@@ -1,14 +1,14 @@
 /*
  * DisclosureRow: the button that opens and closes the content under it.
  *
- *   <button .root .size-* [.wash] [.muted] [.inline] [.flush] [.alignStart] [.justifyCenter] [.markStart] [data-open]>
- *     [<span .mark/>] <span .leading/> <span .text><span .title/><span .description/></span>
- *     <span .meta/> <span .trailing/> [<span .mark/>]
+ *   <button .root .size-* [.wash] [.muted] [.inline] [.flush] [.alignStart] [.justifyCenter] [data-open]>
+ *     [DisclosureMark] <span .leading/> <span .text><span .title/><span .description/></span>
+ *     <span .meta/> <span .trailing/> [DisclosureMark]
  *   </button>
  *
  * Every size reads the token scale. Three hooks let a block fit the row to its card without
  * a new size: --disclosure-row-pad-block, --disclosure-row-pad-inline, --disclosure-row-radius.
- * Rules sit in :where() so a block can restyle a row without a specificity fight.
+ * The mark is the shared DisclosureMark (DisclosureMark.module.css). Rules sit in :where() so a block can restyle a row without a specificity fight.
  */
 
 :where(.root) {
@@ -49,7 +49,7 @@
   --_dr-radius: calc(var(--orvain-border-radius-sm) * 1px);
 }
 :where(.size-sm) {
-  --_dr-min: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  --_dr-min: var(--orvain-accordion-layout-row-min-height-small);
   --_dr-pad-block: calc(var(--orvain-global-spacing-1) * 1px);
   --_dr-pad-inline: calc(var(--orvain-global-spacing-2) * 1px);
   --_dr-gap: calc(var(--orvain-global-spacing-2) * 1px);
@@ -75,8 +75,8 @@
 /* states */
 :where(.muted) { color: var(--orvain-color-content-secondary); }
 :where(.muted:hover, .muted[data-open]) { color: var(--orvain-color-content-primary); }
-:where(.wash:hover) { background-color: var(--orvain-color-overlay-light-x2); }
-:where(.wash:active) { background-color: var(--orvain-color-overlay-soft); }
+:where(.wash:hover) { background-color: var(--orvain-color-surface-softer); }
+:where(.wash:active) { background-color: var(--orvain-color-surface-muted); }
 :where(.root:focus-visible) {
   box-shadow: var(--orvain-shadow-focus-inside);
 }
@@ -99,41 +99,6 @@
 .root[aria-disabled='true'] .description,
 .root[aria-disabled='true'] .meta { color: inherit; }
 
-/* the mark */
-:where(.mark) {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  color: var(--orvain-color-content-muted);
-  transition: color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
-}
-:where(.root:hover .mark, .root[data-open] .mark) { color: var(--orvain-color-content-primary); }
-:where(.root[aria-disabled='true'] .mark) { color: inherit; }
-:where(.chevron) { transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
-:where(.root[data-open] .chevron) { transform: rotate(180deg); }
-:where(.markStart .chevron) { transform: rotate(-90deg); }
-:where([dir='rtl'] .markStart .chevron) { transform: rotate(90deg); }
-:where(.markStart[data-open] .chevron) { transform: none; }
-
-:where(.plusMinus) { display: grid; place-items: center; }
-:where(.plusMinus path:last-child) {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
-    opacity var(--orvain-motion-duration-base);
-}
-:where(.root[data-open] .plusMinus path:last-child) { transform: scaleY(0); opacity: 0; }
-:where(.plusFilled) {
-  inline-size: calc(var(--orvain-global-spacing-6) * 1px);
-  block-size: calc(var(--orvain-global-spacing-6) * 1px);
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: var(--orvain-color-surface-inverse);
-  color: var(--orvain-color-content-inverted);
-}
-:where(.root:hover .plusFilled, .root[data-open] .plusFilled) { color: var(--orvain-color-content-inverted); }
-:where(.root[aria-disabled='true'] .plusFilled) { background: var(--orvain-color-surface-disabled); color: var(--orvain-color-content-disabled); }
-
 @media (prefers-reduced-motion: reduce) {
-  :where(.root, .mark, .chevron, .plusMinus path:last-child) { transition: none; }
+  :where(.root) { transition: none; }
 }

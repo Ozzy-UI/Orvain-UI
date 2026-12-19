@@ -1,0 +1,41 @@
+/* ============================================================
+   AiSourceStack — CSS Module
+   Overlapping app / site tiles. Each tile sits in a slot ringed in the surface
+   colour; a tile that is read fades in (opacity only). Hover, focus within or `open` spreads the overlap shut. The +N is a DS
+   soft Badge.
+   ============================================================ */
+
+.root {
+  font-family: var(--orvain-typography-font-family-primary);
+  --ass-overlap: calc(var(--orvain-global-spacing-1) * 1px);
+  --ass-radius: calc(var(--orvain-border-radius-tag) * 1px);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.root[data-size='sm'] { --ass-overlap: calc(var(--orvain-global-spacing-1-5) * 1px); --ass-radius: calc(var(--orvain-border-radius-md) * 1px); }
+
+.slot {
+  display: inline-flex;
+  margin-inline-start: calc(var(--ass-overlap) * -1);
+  border-radius: calc(var(--ass-radius) * var(--orvain-corner-scale, 1));
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-default);
+  transition: margin var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.slot:first-child { margin-inline-start: 0; }
+.slot > * { animation: ass-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both; }
+@keyframes ass-in { from { opacity: 0; } }
+
+.more { margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); }
+
+.root:hover .slot,
+.root:focus-within .slot,
+.root[data-open] .slot { margin-inline-start: calc(var(--orvain-global-spacing-px) * 1px); }
+.root:hover .slot:first-child,
+.root:focus-within .slot:first-child,
+.root[data-open] .slot:first-child { margin-inline-start: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slot { transition: none; }
+  .slot > * { animation: none; }
+}

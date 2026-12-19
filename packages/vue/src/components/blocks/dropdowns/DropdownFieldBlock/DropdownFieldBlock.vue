@@ -22,7 +22,7 @@ import IconButton from '../../../IconButton/IconButton.vue';
 import { useMessages } from '../../../../internal/useMessages';
 import {
   DD_GLYPHS,
-  DotTag,
+  TagPill,
   Gl,
   GlideHost,
   Hint,
@@ -118,8 +118,7 @@ function onKey(e: KeyboardEvent) {
   <!-- The options are not focusable on purpose: focus stays on the combobox (aria-activedescendant, WAI-ARIA APG), which owns the keyboard; clicks are the mouse path to the same pick. -->
   <div
     ref="rootEl"
-    :class="styles.root"
-    :style="{ '--dd-stage': '580px', paddingTop: '44px' }"
+    :class="[styles.root, styles.rootField]"
     @pointerdown.capture="touch"
     @keydown.capture="touch"
   >
@@ -141,7 +140,7 @@ function onKey(e: KeyboardEvent) {
         <div ref="anchorEl" :class="styles.anchor">
           <FieldTrigger
             ref="boxEl"
-            size="xs"
+            :size="40"
             :class="styles.box"
             :state="err ? 'error' : 'default'"
             role="combobox"
@@ -205,7 +204,7 @@ function onKey(e: KeyboardEvent) {
                   <template #label
                     ><span :class="styles.t">{{ o.title }}</span></template
                   >
-                  <template v-if="o.tag" #tag><DotTag>{{ o.tag }}</DotTag></template>
+                  <template v-if="o.tag" #tag><TagPill>{{ o.tag }}</TagPill></template>
                   <template #secondLine>{{ o.description }}</template>
                   <template #leading><Gl :name="o.glyph" /></template>
                   <template v-if="i === s.sel" #trailing><Gl name="check" /></template>

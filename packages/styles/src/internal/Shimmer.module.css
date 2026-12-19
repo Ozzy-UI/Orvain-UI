@@ -1,32 +1,7 @@
-/* The loading shimmer shared by Skeleton (a light band over a shape) and
-   AiShimmerText (a glint across text): one timing, one rest, one
-   reduced-motion rule. A pass runs for 60% of
-   --orvain-motion-shimmer-duration, then rests until the next one. */
-
-/* A soft light band sweeps across the element (which must clip: position
-   relative + overflow hidden). It starts off-shape, so the resting look is
-   the plain fill; reduced motion keeps it there. */
-.sweep::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--orvain-color-surface-light) 70%, transparent),
-    transparent
-  );
-  translate: -100% 0;
-  animation: ods-shimmer-sweep var(--orvain-motion-shimmer-duration) var(--orvain-motion-easing-in-out) infinite;
-  pointer-events: none;
-}
-
-@keyframes ods-shimmer-sweep {
-  60%,
-  100% {
-    translate: 100% 0;
-  }
-}
+/* The thinking-text shimmer shared by AiShimmerText and the Spinner "Text
+   Loader": a glint across text, one timing, one rest, one reduced-motion rule.
+   A pass runs for 60% of --orvain-motion-shimmer-duration, then rests until
+   the next one. (Skeleton is a plain still fill: no sweep.) */
 
 /* A brighter glint crosses muted text, left to right. The text stays
    selectable and readable; reduced motion leaves plain muted text. */
@@ -54,9 +29,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sweep::after {
-    display: none;
-  }
   .text {
     color: var(--shimmer-ink);
     background: none;

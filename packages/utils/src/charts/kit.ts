@@ -16,6 +16,12 @@ import type {
   ChartTip,
   ChartTone,
 } from './scene';
+import { PATTERN, STAGGER, TEXT_SIZE } from './constants';
+import { ChartPieces } from './pieces';
+import { measure } from './text';
+import { placeLabel, textBox, type LabelBox, type LabelSpot } from './sceneLabels';
+
+export { measure, ellipsize, thin } from './text';
 
 export const MINUS = '−';
 
@@ -32,33 +38,6 @@ export function fmtK(v: number, digits = 1): string {
 export const fmtInt = (v: number): string => Math.round(v).toLocaleString('en-US');
 export const fmtPct = (v: number, digits = 0): string => `${trim(v.toFixed(digits))}%`;
 export const fmtTrim = trim;
-
-/** Approximate text width in px (no DOM, so charts lay out on the server too). */
-export function measure(s: string, size = 11, weight = 400): number {
-  let em = 0;
-  for (const ch of s) {
-    if (ch === ' ') em += 0.26;
-    else if ('il.,:;|\'!'.includes(ch)) em += 0.27;
-    else if ('mwMW%@'.includes(ch)) em += 0.86;
-    else if (ch >= 'A' && ch <= 'Z') em += 0.64;
-    else if (ch >= '0' && ch <= '9') em += 0.58;
-    else em += 0.52;
-  }
-  return em * size * (weight >= 600 ? 1.05 : 1);
-}
-
-export function ellipsize(s: string, max: number, size = 12): string {
-  if (measure(s, size) <= max) return s;
-  let t = s;
-  while (t.length > 1 && measure(`${t}…`, size) > max) t = t.slice(0, -1);
-  return `${t}…`;
-}
-
-/** How many labels to skip so none overlap in a slot of `slot` px. */
-export function thin(labels: readonly string[], slot: number, size = 11): number {
-  const m = Math.max(...labels.map((s) => measure(s, size)));
-  return Math.max(1, Math.ceil((m + 10) / slot));
-}
 
 export interface NiceTicks {
   lo: number;
@@ -103,31 +82,31 @@ export function barPath(x0: number, y0: number, x1: number, y1: number, end: str
 }
 
 export interface TextOpts {
-  anchor?: 'start' | 'middle' | 'end';
-  kind?: ChartTextKind;
-  strong?: boolean;
-  tone?: ChartTone;
-  series?: string;
-  fade?: boolean;
-  dl?: number;
-  suffix?: string;
-  halo?: boolean;
-  rot?: number;
+  anchor?: 'start' | 'middle' | 'end' | undefined;
+  kind?: ChartTextKind | undefined;
+  strong?: boolean | undefined;
+  tone?: ChartTone | undefined;
+  series?: string | undefined;
+  fade?: boolean | undefined;
+  dl?: number | undefined;
+  suffix?: string | undefined;
+  halo?: boolean | undefined;
+  rot?: number | undefined;
+  title?: string | undefined;
 }
 export interface BarOpts {
-  r?: number;
-  grow?: ChartGrow;
-  dl?: number;
-  series?: string;
-  ring?: boolean;
+  r?: number | undefined;
+  grow?: ChartGrow | undefined;
+  dl?: number | undefined;
+  series?: string | undefined;
+  ring?: boolean | undefined;
 }
 export interface DotOpts {
-  grow?: ChartGrow;
-  dl?: number;
-  series?: string;
-  outline?: ChartTone;
-  halo?: boolean;
-  ring?: boolean;
+  grow?: ChartGrow | undefined;
+  dl?: number | undefined;
+  series?: string | undefined;
+  outline?: ChartTone | undefined;
+  ring?: boolean | undefined;
 }
 export interface TickOpts {
   tw?: number;
@@ -167,6 +146,8 @@ export class ChartKit {
   readonly fg: ChartNode[] = [];
   readonly marks: ChartMark[] = [];
   private seq = 0;
+  /** The shared pieces (bar, point, series line, rule, labels, badge, band, texture, hover column, crosshair). */
+  readonly piece: ChartPieces = new ChartPieces(this);
 
   constructor(
     readonly uid: string,
@@ -178,19 +159,25 @@ export class ChartKit {
     return { w: this.W, h: this.H, patterns: this.patterns, clips: this.clips, bg: this.bg, marks: this.marks, fg: this.fg, pick: this.pick, crosshair: this.crosshair, columns: this.columns, start: this.start, dim: this.dim, brush: this.brush, caption: this.caption, filter: this.filter, nav: this.nav };
   }
 
-  hatch(tone: ChartTone, gap = 5, w = 1.4, ground?: number, o: { op?: number; angle?: number } = {}): ChartMarkFill {
+  hatch(tone: ChartTone, gap: number = PATTERN.hatch.gap, w: number = PATTERN.hatch.width, ground?: number, o: { op?: number | undefined; angle?: number | undefined } = {}): ChartMarkFill {
     const id = `${this.uid}-p${++this.seq}`;
-    this.patterns.push({ id, kind: 'hatch', tone, gap, w, ground, op: o.op, angle: o.angle });
+    this.patterns.push({ id, kind: 'hatch', tone, gap, w, ground, op: o.op, angle: o.angle ?? PATTERN.hatch.angle });
     return `p:${id}`;
   }
-  tickPat(tone: ChartTone, tw = 2, gap = 2, o: { op?: number; ground?: number } = {}): ChartMarkFill {
+  tickPat(tone: ChartTone, tw: number = PATTERN.tick.width, gap: number = PATTERN.tick.gap, o: { op?: number | undefined; ground?: number | undefined } = {}): ChartMarkFill {
     const id = `${this.uid}-p${++this.seq}`;
     this.patterns.push({ id, kind: 'tick', tone, gap, w: tw, op: o.op, ground: o.ground });
     return `p:${id}`;
   }
-  dotPat(tone: ChartTone, gap = 5, r = 1.35, o: { op?: number; ground?: number } = {}): ChartMarkFill {
+  dotPat(tone: ChartTone, gap: number = PATTERN.dot.gap, r: number = PATTERN.dot.radius, o: { op?: number | undefined; ground?: number | undefined } = {}): ChartMarkFill {
     const id = `${this.uid}-p${++this.seq}`;
     this.patterns.push({ id, kind: 'dot', tone, gap, w: r, op: o.op, ground: o.ground });
+    return `p:${id}`;
+  }
+  /** An opacity ramp of `tone` along the segment (x1, y1) to (x2, y2), from `from` to `to` (stroke `paint` of a flow lane). */
+  fade(tone: ChartTone, x1: number, y1: number, x2: number, y2: number, from: number, to: number): `p:${string}` {
+    const id = `${this.uid}-p${++this.seq}`;
+    this.patterns.push({ id, kind: 'fade', tone, gap: 0, w: 0, x1, y1, x2, y2, from, op: to });
     return `p:${id}`;
   }
   clip(x: number, y: number, w: number, h: number): string {
@@ -236,6 +223,7 @@ export class ChartKit {
 
   text(into: ChartNode[], x: number, y: number, s: string, o: TextOpts = {}): ChartText {
     const n: ChartText = { t: 'text', x: f2(x), y: f2(y), s, anchor: o.anchor, kind: o.kind, strong: o.strong, tone: o.tone, series: o.series, fade: o.fade, dl: o.dl, suffix: o.suffix, halo: o.halo, rot: o.rot };
+    if (o.title) n.title = o.title;
     into.push(n);
     return n;
   }
@@ -248,7 +236,7 @@ export class ChartKit {
 
   hgrid(x1: number, x2: number, y: number, base = false): void {
     const yy = Math.round(y) + 0.5;
-    this.line(this.bg, x1, yy, x2, yy, base ? 'base' : 'grid');
+    this.piece.rule(this.bg, { kind: base ? 'base' : 'grid', x1, y1: yy, x2, y2: yy });
   }
 
   mark(series: string, tip: ChartTip, hit?: [number, number, number, number]): ChartMark {
@@ -264,7 +252,7 @@ export class ChartKit {
   }
 
   circle(into: ChartNode[], cx: number, cy: number, r: number, fill: ChartMarkFill, o: DotOpts = {}): ChartCircle {
-    const n: ChartCircle = { t: 'circle', cx: f2(cx), cy: f2(cy), r, fill, grow: o.grow, dl: o.dl, series: o.series, outline: o.outline, halo: o.halo, ring: o.ring };
+    const n: ChartCircle = { t: 'circle', cx: f2(cx), cy: f2(cy), r, fill, grow: o.grow, dl: o.dl, series: o.series, outline: o.outline, ring: o.ring };
     into.push(n);
     return n;
   }
@@ -283,7 +271,7 @@ export class ChartKit {
     k.t.forEach((v, i) => {
       if (o.bare && v !== 0) return;
       this.hgrid(x0, x1, y(v), v === 0);
-      if (!o.bare) this.text(this.bg, gut - 10, Math.round(y(v)) + 4, labs[i]!, { anchor: 'end' });
+      if (!o.bare) this.piece.axisLabel(this.bg, gut - 10, Math.round(y(v)) + 4, labs[i]!, { anchor: 'end' });
     });
     const zero = Math.max(k.lo, Math.min(0, k.hi));
     return { x0, x1, y, top, yb: y(zero), k, ph };
@@ -302,19 +290,19 @@ export class ChartKit {
       let a: 'start' | 'middle' | 'end' = 'middle';
       if (i === 0 && measure(labs[i]!) / 2 > x(v)) a = 'start';
       if (i === k.t.length - 1) a = x(v) + measure(labs[i]!) / 2 > this.W ? 'end' : 'middle';
-      this.text(this.bg, x(v), yBot + 16, labs[i]!, { anchor: a });
+      this.piece.axisLabel(this.bg, x(v), yBot + 16, labs[i]!, { anchor: a });
     });
     if (k.lo <= 0 && k.hi >= 0 && !o.noBase) {
       const xx = Math.round(x(0)) + 0.5;
-      this.line(this.bg, xx, yTop, xx, yBot, 'base');
+      this.piece.rule(this.bg, { kind: 'base', x1: xx, y1: yTop, x2: xx, y2: yBot });
     }
     return { x, k };
   }
 
-  /** Latest / focused point: value label, dotted drop line, halo dot. */
-  callout(x: number, yTop: number, yPt: number, big: string, small: string | null, o: { dl?: number; half?: number; noDot?: boolean; series?: string } = {}): void {
+  /** Latest / focused point: value label, dotted drop line, dot. */
+  callout(x: number, yTop: number, yPt: number, big: string, small: string | null, o: { dl?: number; half?: number; noDot?: boolean; series?: string } = {}): LabelBox {
     const children: ChartNode[] = [];
-    const bw = Math.max(measure(big, 13, 600), small ? measure(small, 11) : 0) / 2;
+    const bw = Math.max(measure(big, TEXT_SIZE.label, 600), small ? measure(small, TEXT_SIZE.tick) : 0) / 2;
     let a: 'start' | 'middle' | 'end' = 'middle';
     let tx = x;
     if (x + bw > this.W) {
@@ -324,28 +312,22 @@ export class ChartKit {
       a = 'start';
       tx = Math.max(0, x - (o.half ?? 0));
     }
-    this.text(children, tx, yTop, big, { anchor: a, kind: 'vlab' });
+    this.piece.valueLabel(children, tx, yTop, big, { anchor: a });
     if (small) this.text(children, tx, yTop + 14, small, { anchor: a });
     const y1 = yTop + (small ? 20 : 6);
-    if (yPt - 8 > y1) this.line(children, x, y1, x, yPt - 8, 'dropAcc');
-    if (!o.noDot) {
-      this.circle(children, x, yPt, 6, 'acc', { halo: true });
-      this.circle(children, x, yPt, 3, 'acc');
-    }
-    this.fg.push({ t: 'g', children, fade: true, dl: o.dl ?? 700, series: o.series });
+    if (yPt - 8 > y1) this.piece.rule(children, { kind: 'drop', tone: 'acc', x1: x, y1, x2: x, y2: yPt - 8 });
+    if (!o.noDot) this.piece.point(children, x, yPt, { tone: 'acc', kind: 'ring' });
+    this.fg.push({ t: 'g', children, fade: true, dl: o.dl ?? STAGGER.late, series: o.series });
+    return textBox(tx, yTop, bw * 2, { anchor: a, size: TEXT_SIZE.label, weight: 600, lines: small ? 2 : 1 });
   }
 
   /**
    * A dotted reference rule (an average, a limit, a target) across [x1, x2] at
-   * height y, with its label above the right end.
+   * height y, with its label above the right end. Delegates to `piece.rule`.
    */
-  rule(y: number, x1: number, x2: number, label: string, o: { series?: string; dl?: number; into?: ChartNode[] } = {}): void {
-    const into = o.into ?? this.fg;
-    const children: ChartNode[] = [];
+  rule(y: number, x1: number, x2: number, label: string, o: { series?: string; dl?: number; into?: ChartNode[]; avoid?: readonly LabelBox[]; value?: string | undefined } = {}): void {
     const yy = Math.round(y) + 0.5;
-    this.line(children, x1, yy, x2, yy, 'ref', { stroke: 'ink', sw: 1.25 });
-    this.text(children, x2, yy - 6, label, { anchor: 'end', halo: true });
-    into.push({ t: 'g', children, fade: true, dl: o.dl ?? 600, series: o.series });
+    this.piece.rule(o.into ?? this.fg, { kind: 'average', x1, y1: yy, x2, y2: yy, label, value: o.value, series: o.series, dl: o.dl ?? STAGGER.late, avoid: o.avoid });
   }
 
   /** Labels along the bottom, thinned so none overlap and none leave the plot. */
@@ -379,23 +361,35 @@ export class ChartKit {
     }
   }
 
-  /** The live point of a series: halo dot, value label and dotted drop lines. */
-  latest(px: number, py: number, o: { base?: number; up?: number; label?: string; sub?: string; anchor?: 'start' | 'middle' | 'end'; lx?: number; ly?: number; tone?: ChartTone; drop?: boolean; dl?: number; series?: string } = {}): void {
+  /** The live point of a series: dot, value label and dotted drop lines. */
+  latest(px: number, py: number, o: { base?: number; up?: number; label?: string; sub?: string; anchor?: 'start' | 'middle' | 'end'; lx?: number; ly?: number; tone?: ChartTone; drop?: boolean; dl?: number; series?: string; avoid?: readonly LabelBox[] } = {}): LabelBox | undefined {
     const children: ChartNode[] = [];
     const tone = o.tone ?? 'acc';
     if (o.drop !== false) {
-      if (o.base != null && o.base - py > 10) this.line(children, px, py + 7, px, o.base, 'dropAcc', o.tone ? { stroke: o.tone } : {});
-      if (o.up != null && py - o.up > 12) this.line(children, px, o.up, px, py - 7, 'dropAcc');
+      if (o.base != null && o.base - py > 10) this.piece.rule(children, { kind: 'drop', tone: o.tone ?? 'acc', x1: px, y1: py + 7, x2: px, y2: o.base });
+      if (o.up != null && py - o.up > 12) this.piece.rule(children, { kind: 'drop', tone: 'acc', x1: px, y1: o.up, x2: px, y2: py - 7 });
     }
-    this.circle(children, px, py, 6, tone, { halo: true });
-    this.circle(children, px, py, 3, tone);
+    this.piece.point(children, px, py, { tone, kind: 'ring' });
+    let box: LabelBox | undefined;
     if (o.label) {
       const anchor = o.anchor ?? 'end';
       const lx = o.lx ?? px + (anchor === 'end' ? -10 : anchor === 'start' ? 10 : 0);
-      const ly = o.ly ?? py - 12;
-      this.text(children, lx, ly, o.label, { anchor, kind: 'vl', strong: true, halo: true });
+      let ly = o.ly ?? py - 12;
+      const lines = o.sub ? 2 : 1;
+      const wide = o.sub ? Math.max(measure(o.label, TEXT_SIZE.tick, 600), measure(o.sub)) : measure(o.label, TEXT_SIZE.tick, 600);
+      if (o.avoid) {
+        // the value card keeps off the data: its own spot, then higher, then under the point
+        const step = lines === 2 ? 30 : 16;
+        const below = py + (lines === 2 ? 20 : 22);
+        const all: LabelSpot[] = [ly, ly - step, ly - 2 * step, below, below + step].map((y) => ({ x: lx, y, anchor }));
+        const spots = all.filter((s) => s.y >= TEXT_SIZE.tick + 2 && s.y + 14 * (lines - 1) <= this.H - 4);
+        ly = placeLabel(spots.length ? spots : all, wide, o.avoid, { size: TEXT_SIZE.tick, weight: 600, lines, bounds: { x0: 0, x1: this.W } }).y;
+      }
+      this.piece.valueLabel(children, lx, ly, o.label, { anchor, size: 'tick', halo: true });
       if (o.sub) this.text(children, lx, ly + 14, o.sub, { anchor, halo: true });
+      box = textBox(lx, ly, wide, { anchor, size: TEXT_SIZE.tick, weight: 600, lines });
     }
-    this.fg.push({ t: 'g', children, fade: true, dl: o.dl ?? 750, series: o.series });
+    this.fg.push({ t: 'g', children, fade: true, dl: o.dl ?? STAGGER.late, series: o.series });
+    return box;
   }
 }

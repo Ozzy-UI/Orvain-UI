@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { defineComponent, h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { computeFloatingLayout, isInTopLayer, type FloatingRect } from '@orvain/utils';
+import { computeFloatingLayout, isInTopLayer, placeFloating, type FloatingRect } from '@orvain/utils';
 import DropdownMenuButton from '../components/blocks/overlay/DropdownMenuButton/DropdownMenuButton.vue';
 import Popover from '../components/blocks/overlay/Popover/Popover.vue';
 import { useFloating } from '../internal/useFloating';
@@ -16,6 +16,26 @@ const VIEW: FloatingRect = { left: 0, top: 0, width: 1000, height: 800 };
 const rect = (left: number, top: number, width: number, height: number): FloatingRect => ({ left, top, width, height });
 
 describe(en.name, () => {
+  it(en.anchorHidden, () => {
+    const anchor = document.createElement('button');
+    const panel = document.createElement('div');
+    document.body.append(anchor, panel);
+    let top = 100;
+    anchor.getBoundingClientRect = () => ({ left: 100, top, width: 80, height: 40, right: 180, bottom: top + 40, x: 100, y: top, toJSON: () => ({}) }) as DOMRect;
+    placeFloating(anchor, panel, { offset: 8 });
+    expect(panel.style.visibility).toBe('');
+    top = -200;
+    placeFloating(anchor, panel, { offset: 8 });
+    expect(panel.hasAttribute('data-anchor-hidden')).toBe(true);
+    expect(panel.style.visibility).toBe('hidden');
+    top = 100;
+    placeFloating(anchor, panel, { offset: 8 });
+    expect(panel.hasAttribute('data-anchor-hidden')).toBe(false);
+    expect(panel.style.visibility).toBe('');
+    anchor.remove();
+    panel.remove();
+  });
+
   it(en.place, () => {
     const l = computeFloatingLayout(rect(100, 100, 80, 40), { width: 200, height: 100 }, VIEW, { offset: 8 });
     expect(l).toMatchObject({ x: 100, y: 148, side: 'bottom', align: 'start', flipped: false });

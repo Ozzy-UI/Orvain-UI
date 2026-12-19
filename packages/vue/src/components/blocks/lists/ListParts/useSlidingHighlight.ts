@@ -28,7 +28,7 @@ export function useSlidingHighlight() {
     if (first) hl.style.transition = 'none';
     hl.style.width = `${r.width}px`;
     hl.style.height = `${r.height}px`;
-    hl.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px)`;
+    hl.style.transform = `translate(${r.left - b.left + box.scrollLeft}px, ${r.top - b.top + box.scrollTop}px)`;
     if (el.hasAttribute('data-danger')) hl.setAttribute('data-danger', '');
     else hl.removeAttribute('data-danger');
     if (first) {

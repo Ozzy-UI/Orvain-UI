@@ -1,66 +1,60 @@
 /*
  * Kanban Column: one column of a board. A header (glyph, title, count, actions), an optional line
  * under it, the list of cards with a one-line empty state, and a footer (the add row or a draft).
- * The drop placeholder and the "over" tint are drawn here; the shared drag code switches them on.
+ * The drop placeholder and the "over" wash are drawn here; the shared drag code switches them on.
+ * Four looks: plain, filled, outlined, divided.
  *
  * Hooks (all optional, set them on the board or the column):
  *   --kanban-column-pad / --kanban-column-gap       the column's padding and the gap between its parts
- *   --kanban-column-bg / --kanban-column-over-bg    the fill at rest and while a card is over it
+ *   --kanban-column-bg                              the fill at rest
  *   --kanban-column-head-height / --kanban-column-head-pad
  *   --kanban-column-list-gap / --kanban-column-list-min-height
- *   --kanban-card-radius                            the drop placeholder follows the cards' corner
  */
 
 .column {
+  composes: tint from '../../internal/Motion.module.css';
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
   gap: var(--kanban-column-gap, calc(var(--orvain-global-spacing-2) * 1px));
   padding: var(--kanban-column-pad, calc(var(--orvain-global-spacing-1-5) * 1px));
+  border: calc(var(--orvain-border-width-hair) * 1px) solid transparent;
   border-radius: calc(var(--orvain-border-radius-xl) * 1px);
   background: var(--kanban-column-bg, transparent);
   color: var(--orvain-color-content-primary);
   font-family: var(--orvain-typography-font-family-primary);
-  transition:
-    background-color var(--orvain-motion-duration-fast),
-    box-shadow var(--orvain-motion-duration-fast);
 }
 .column *,
 .column *::before,
 .column *::after {
   box-sizing: border-box;
 }
-.radiusLgPlus {
-  --kanban-card-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
-}
 
 /* looks */
 .filled,
 .outlined {
-  --kanban-column-bg: var(--orvain-color-surface-subtle);
+  --kanban-column-bg: var(--orvain-color-surface-softer);
 }
 .outlined {
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+  border-color: var(--orvain-color-border-subtle);
 }
 .divided {
   border-radius: 0;
-  border-left: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-overlay-soft);
+  border-inline-start-color: var(--orvain-color-border-subtle);
 }
 .divided:first-child {
-  border-left: 0;
+  border-inline-start-color: transparent;
 }
 
 /* a card is being dragged over the column (the drag code adds the class) */
 .over {
-  background: var(--kanban-column-over-bg, var(--orvain-color-overlay-light-x2));
+  border-color: var(--orvain-color-border-subtle);
+  background: var(--orvain-color-surface-softer);
 }
-.filled.over {
-  background: var(--kanban-column-over-bg, color-mix(in srgb, var(--orvain-color-surface-subtle) 94%, var(--orvain-color-content-primary)));
-}
+.filled.over,
 .outlined.over {
-  background: var(--kanban-column-bg);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-bold);
+  background: var(--orvain-color-surface-subtle);
 }
 
 /* header */
@@ -68,7 +62,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--orvain-global-spacing-2) * 1px);
-  min-height: var(--kanban-column-head-height, 28px);
+  min-height: var(--kanban-column-head-height, calc(var(--orvain-global-spacing-6) * 1px + var(--orvain-global-spacing-1) * 1px));
   padding: var(--kanban-column-head-pad, 0 0 0 calc(var(--orvain-global-spacing-1-5) * 1px));
 }
 .title {
@@ -77,8 +71,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) / 20px var(--orvain-typography-font-family-primary);
-  letter-spacing: -0.15px;
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-ratio140);
 }
 .spacer {
   flex: 1 1 0;
@@ -97,42 +93,12 @@
 /* the drop placeholder (the drag code sizes it to the dragged card) */
 .placeholder {
   flex-shrink: 0;
-  border: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-color-overlay-bold);
-  border-radius: var(--kanban-card-radius, calc(var(--orvain-border-radius-lg) * 1px));
-  background: var(--orvain-color-overlay-light-x3);
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  background: var(--orvain-color-surface-softer);
 }
 
-/* the one-line empty state */
-.empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  height: 44px;
-  padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
-  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  background: var(--orvain-color-overlay-light-x2);
-  color: var(--orvain-color-content-muted-on-fill);
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--orvain-typography-font-family-primary);
-  animation: kanbanColumnEmpty var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
-}
-.emptyText {
-  white-space: nowrap;
-}
-.emptyAction {
-  display: inline-flex;
-  margin-right: calc(var(--orvain-global-spacing-1) * -1px);
-}
-@keyframes kanbanColumnEmpty {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* the empty line is the shared EmptyState (line); it hides while a card is dragged over */
 .list:has(.placeholder) .empty {
   display: none;
 }
@@ -147,11 +113,11 @@
   justify-content: center;
 }
 
-/* a drop target that lights up while a card is held over it (a column switch, a folded column) */
-.hot {
-  background: var(--orvain-color-overlay-light) !important;
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary) !important;
-  color: var(--orvain-color-content-primary) !important;
+/* a drop target that lights up while a card is held over it (a column switch, a folded column); the doubled class outranks the board's own rule for the same part */
+.hot.hot {
+  border-color: var(--orvain-color-border-subtle);
+  background: var(--orvain-color-surface-softer);
+  color: var(--orvain-color-content-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -160,8 +126,11 @@
   .column *::before,
   .column *::after {
     transition-duration: 0s !important;
-    transition-delay: 0s !important;
     animation-duration: 0s !important;
-    animation-iteration-count: 1 !important;
   }
+}
+
+/* the empty picture is the compact isometric one; it shrinks with a narrow column */
+.empty [data-orvain-illustration] {
+  max-inline-size: 100%;
 }

@@ -2,10 +2,10 @@
 import { computed } from 'vue';
 import { clsx } from 'clsx';
 import type { LogoName } from '@orvain/assets';
-import { iconMagicWandRounded } from '@orvain/icons';
 import styles from '@orvain/styles/components/ModelTile/ModelTile.module.css';
 import Logo from '../Asset/Logo.vue';
-import IconTile from '../IconTile/IconTile.vue';
+import AiMark from '../AiMark/AiMark.vue';
+import type { AiMarkSize } from '../AiMark/AiMark.vue';
 
 /** The model: `auto` (Orvain picks per message), `gpt` (OpenAI), `claude` (Anthropic) or `gemini` (Google). */
 export type ModelTileModel = 'auto' | 'gpt' | 'claude' | 'gemini';
@@ -26,6 +26,9 @@ const props = withDefaults(defineProps<ModelTileProps>(), { size: 'lg', label: u
 /** The logo set's model logos. */
 const MODEL_LOGO: Record<Exclude<ModelTileModel, 'auto'>, LogoName> = { gpt: 'openai', claude: 'claude', gemini: 'google-gemini' };
 
+/** The Star is drawn at the tile's own side: 20, 24, 28, 32px. */
+const STAR_SIZE: Record<ModelTileSize, AiMarkSize> = { xs: 'xs', sm: 'xsm', md: 'sm', lg: 'md' };
+
 const SIZE_CLASS: Record<ModelTileSize, string | undefined> = {
   xs: styles.sizeXs,
   sm: styles.sizeSm,
@@ -36,7 +39,7 @@ const SIZE_CLASS: Record<ModelTileSize, string | undefined> = {
 /**
  * ModelTile: the square that stands for an AI model in a model menu or a
  * prompt box. A provider is its logo on the logo set's tile (`Logo
- * appearance="tile"`); Auto is the magic wand on the brand-blue `IconTile`.
+ * appearance="tile"`); Auto is the Star (`AiMark`), bare.
  * Decorative by default; pass `label` when the tile is the only thing that
  * names the model.
  */
@@ -52,7 +55,7 @@ const logo = computed(() => (props.model === 'auto' ? null : MODEL_LOGO[props.mo
     :class="classes"
     :data-model="model"
   >
-    <IconTile v-if="!logo" :icon="iconMagicWandRounded" appearance="flat" intent="brand" :class="styles.auto" />
+    <AiMark v-if="!logo" appearance="star" shape="round" :size="STAR_SIZE[size]" :class="styles.auto" />
     <Logo v-else :name="logo" appearance="tile" tile-size="fill" />
   </span>
 </template>

@@ -4,6 +4,7 @@ import { useMessages } from '../../../../internal/useMessages';
 import { ListTip } from '../../lists/ListParts/ListTip';
 import { IconButton } from '../../../IconButton';
 import { Image } from '../../../Image';
+import { Text } from '../../../Text';
 import { UploadFileName } from '../UploadParts/UploadFileName';
 import { UploadRing } from '../UploadParts/UploadRing';
 import { uploadIcons } from '../UploadParts/icons';
@@ -29,9 +30,9 @@ export function PhotoPreview({ entry, onReplace, onRemove }: PhotoPreviewProps) 
   else if (s.state === 'failed') meta = `${t('data.upload.failed')} · ${s.reason}`;
   else meta = `${Math.round(s.pct)}% · ${eta(uploadEta(s.etaSeconds))}`;
   return (
-    <div className={styles.pv} role="listitem" aria-label={s.name} data-state={s.state}>
+    <div className={styles.pvi} role="listitem" aria-label={s.name}>
+    <div className={styles.pv} data-state={s.state}>
       {entry.url ? <Image src={entry.url} alt="" loading="eager" fill /> : null}
-      <span className={styles.pvShade} aria-hidden="true" />
       <span className={styles.pvRing} aria-hidden="true">
         <UploadRing size={40} strokeWidth={3} pct={s.pct} onDark />
         <b className={parts.num}>{Math.round(s.pct)}%</b>
@@ -44,10 +45,11 @@ export function PhotoPreview({ entry, onReplace, onRemove }: PhotoPreviewProps) 
           <IconButton size={28} shape="round" look="frosted" icon={uploadIcons.trash} aria-label={t('data.upload.removeFile', { name: s.name })} onClick={onRemove} />
         </ListTip>
       </span>
-      <span className={styles.pvText}>
-        <UploadFileName name={s.name} className={styles.pvName} />
-        <span className={clsx(styles.pvMeta, parts.num)}>{meta}</span>
-      </span>
+    </div>
+    <span className={styles.pvText}>
+      <Text as="span" size={14} weight="semiBold" tone="primary" leading="snug" className={styles.pvName}><UploadFileName name={s.name} /></Text>
+      <Text as="span" size={12} weight="medium" tone="muted" numeric className={clsx(styles.pvMeta, parts.num)}>{meta}</Text>
+    </span>
     </div>
   );
 }

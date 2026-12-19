@@ -38,7 +38,7 @@
   --dd-btn-h: var(--orvain-color-surface-dark);
   --dd-btn-ink: var(--orvain-color-content-inverted);
   --dd-acc: var(--orvain-color-brand-surface-base);
-  --dd-acc-wash: var(--orvain-color-brand-surface-clear);
+  --dd-acc-wash: var(--orvain-color-surface-softer);
   --dd-acc-ink: var(--orvain-color-brand-content-on-tint);
   --dd-ok: var(--orvain-color-success-surface-solid);
   --dd-ok-wash: var(--orvain-color-success-surface-notice);
@@ -68,6 +68,17 @@
   -webkit-font-smoothing: antialiased;
 }
 
+.rootField { --dd-stage: 580px; padding-top: calc(var(--orvain-global-spacing-10) * 1px + var(--orvain-global-spacing-1) * 1px); }
+/* Each block's stage height and column width (the website's frames). */
+.stage380 { --dd-stage: calc(var(--orvain-global-spacing-5) * 19px); } /* 380 */
+.stage420 { --dd-stage: calc(var(--orvain-global-spacing-5) * 21px); } /* 420 */
+.stage500 { --dd-stage: calc(var(--orvain-global-spacing-5) * 25px); } /* 500 */
+.stage540 { --dd-stage: calc(var(--orvain-global-spacing-5) * 27px); } /* 540 */
+.stage560 { --dd-stage: calc(var(--orvain-global-spacing-5) * 28px); } /* 560 */
+.stage600 { --dd-stage: calc(var(--orvain-global-spacing-5) * 30px); } /* 600 */
+.cw360 { --dd-cw: calc(var(--orvain-global-spacing-5) * 18px); } /* 360 */
+.cw380 { --dd-cw: calc(var(--orvain-global-spacing-5) * 19px); } /* 380 */
+.cw420 { --dd-cw: calc(var(--orvain-global-spacing-5) * 21px); } /* 420 */
 .root *,
 .root *::before,
 .root *::after {
@@ -189,7 +200,7 @@
   max-width: 100cqw;
   color: var(--dd-t-ink);
   font-family: var(--dd-font);
-  animation: pIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
+  composes: menu from '../../../../internal/Motion.module.css';
   min-width: 0;
 }
 
@@ -210,22 +221,7 @@
 }
 
 .panelOut {
-  animation: pOut var(--orvain-motion-duration-fast) var(--dd-ease) both;
   pointer-events: none;
-}
-
-/* open: fade and rise 4px; close: fade only */
-@keyframes pIn {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--orvain-global-spacing-1) * 1px));
-  }
-}
-
-@keyframes pOut {
-  to {
-    opacity: 0;
-  }
 }
 
 .grab {
@@ -273,11 +269,11 @@
     flex-direction: column;
     overflow: hidden;
     overscroll-behavior: contain;
-    animation: sheetIn var(--orvain-motion-duration-base) var(--dd-ease) both;
+    animation: sheetIn var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both;
   }
 
-  .panelOut {
-    animation: sheetOut var(--orvain-motion-duration-exit) var(--dd-ease) both;
+  .root .panel.panelOut {
+    animation: sheetOut var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) both;
   }
 
   /* the list scrolls inside the sheet; the header, footer and actions stay in view */
@@ -723,7 +719,7 @@
   grid-template-rows: 0fr;
   transition:
     grid-template-rows var(--orvain-motion-duration-slow) var(--dd-ease),
-    opacity var(--orvain-motion-duration-base);
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
   opacity: 0;
 }
 
@@ -817,30 +813,7 @@
 }
 
 .empty {
-  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--orvain-global-spacing-1) * 1px);
-  align-items: flex-start;
-}
-
-.emptyC {
-  align-items: center;
-  text-align: center;
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
-  color: var(--dd-t-muted);
-  overflow-wrap: anywhere;
-}
-
-.empty b {
-  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
-  color: var(--dd-t-ink);
-  overflow-wrap: anywhere;
-}
-
-.empty span {
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--dd-font);
-  color: var(--dd-t-muted);
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
 }
 
 /* ── Command menu ──────────────────────────────────────────── */
@@ -875,15 +848,16 @@
   }
 }
 
-/* The command dropdown's rows are the CommandMenu option row (CommandMenuItem), given the menu rows' geometry:
-   pad 12, gap 12, radius 16, 44 tall, the sliding highlight as hover, focus-inside for the keyboard. */
-.lst .mi.mi {
-  --cmp-main-gap: calc(var(--orvain-global-spacing-3) * 1px);
+/* The command dropdown is the Command Menu parts: its list scrolls inside the ScrollFade (no second scroller, no extra pad),
+   and its footer runs full-bleed past the card's 8px padding. */
+.gh.lst {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
 
-  gap: calc(var(--orvain-global-spacing-3) * 1px);
-  min-height: 44px;
-  padding: calc(var(--orvain-global-spacing-3) * 1px);
-  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+.cmFoot {
+  margin: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * -1px) calc(var(--orvain-global-spacing-2) * -1px);
 }
 
 /* ── Model pickers ─────────────────────────────────────────── */
@@ -954,14 +928,8 @@
 }
 
 /* a mark appears by fading in place */
-.marks .sqIn {
-  animation: mkIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
-}
-
-@keyframes mkIn {
-  from {
-    opacity: 0;
-  }
+.sqIn {
+  composes: fadeSwap from '../../../../internal/Motion.module.css';
 }
 
 .mrow {
@@ -1042,22 +1010,7 @@
 }
 
 .shake {
-  animation: shake var(--orvain-motion-duration-slow) var(--dd-ease);
-}
-
-@keyframes shake {
-  20% {
-    transform: translateX(-3px);
-  }
-  40% {
-    transform: translateX(3px);
-  }
-  60% {
-    transform: translateX(-2px);
-  }
-  80% {
-    transform: translateX(1px);
-  }
+  composes: shake from '../../../../internal/Motion.module.css';
 }
 
 .mfoot .cost {
@@ -1103,7 +1056,7 @@
   min-width: 0;
   border-radius: calc(var(--orvain-border-radius-lg) * 1px);
   background: var(--dd-card);
-  box-shadow: var(--orvain-shadow-hairline);
+  box-shadow: var(--orvain-shadow-lift-soft);
   padding: calc(var(--orvain-global-spacing-2) * 1px);
   display: flex;
   flex-direction: column;
@@ -1155,7 +1108,6 @@
   text-decoration: none;
   opacity: 0.7;
   transform-origin: 0 50%;
-  animation: type calc(var(--orvain-motion-duration-slowest) * 4) var(--d, 0s) infinite var(--dd-ease);
 }
 
 .lane s:nth-of-type(2) {
@@ -1164,16 +1116,6 @@
 
 .lane s:nth-of-type(3) {
   width: 64%;
-}
-
-@keyframes type {
-  0% {
-    transform: scaleX(0);
-  }
-  40%,
-  100% {
-    transform: scaleX(1);
-  }
 }
 
 .lanes .cap {
@@ -1224,23 +1166,11 @@
 
 /* chips appear and leave by fading in place */
 .tokIn {
-  animation: tokIn var(--orvain-motion-duration-fast) var(--dd-ease) both;
-}
-
-@keyframes tokIn {
-  from {
-    opacity: 0;
-  }
+  composes: settle from '../../../../internal/Motion.module.css';
 }
 
 .tokOut {
-  animation: tokOut var(--orvain-motion-duration-fast) var(--dd-ease) both;
-}
-
-@keyframes tokOut {
-  to {
-    opacity: 0;
-  }
+  composes: remove from '../../../../internal/Motion.module.css';
 }
 
 .moreTok {
@@ -1287,21 +1217,6 @@
 /* the active row has the wash; a keyboard-active row also has the ring */
 .rowOn {
   background: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .root *,
-  .root *::before,
-  .root *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-  }
-
-  .lane s {
-    animation: none;
-  }
 }
 
 .pill {

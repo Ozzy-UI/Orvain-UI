@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events --
    The options are not focusable on purpose: focus stays on the combobox (aria-activedescendant,
    WAI-ARIA APG), which owns the keyboard; the pointer clicks are the mouse path to the same pick. */
-import { ModelTile } from '../../../ModelTile';
+import { ModelFace } from '../DropdownParts/ModelFace';
 import { useEffect, useId, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
@@ -19,7 +19,7 @@ import { FieldTrigger } from '../../../FieldTrigger';
 import { useMessages } from '../../../../internal/useMessages';
 import { LiveRegion } from '../../../LiveRegion';
 import {
-  DotTag,
+  TagPill,
   Gl,
   GlideHost,
   ModelMarks,
@@ -141,16 +141,15 @@ export function ModelPickerBlock({
   return (
     <div
       ref={rootRef}
-      className={clsx(styles.root, className)}
+      className={clsx(styles.root, styles.stage500, className)}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
-      style={{ '--dd-stage': '500px' } as React.CSSProperties}
     >
       <div className={styles.mp}>
         <div className={styles.anch} ref={anchorRef}>
           <FieldTrigger
             ref={chipRef}
-            size="xs"
+            size={40}
             className={styles.chipt}
             haspopup="listbox"
             expanded={s.open}
@@ -214,11 +213,11 @@ export function ModelPickerBlock({
                       ctrl.toggle(m.key);
                     }}
                   >
-                    <ModelTile model={m.mark} className={styles.mt} />
+                    <ModelFace model={m.mark} className={styles.mt} />
                     <span className={styles.tx}>
                       <b>
                         {m.name}
-                        {m.tag ? <DotTag tint={m.tag[1]}>{m.tag[0]}</DotTag> : null}
+                        {m.tag ? <TagPill tint={m.tag[1]}>{m.tag[0]}</TagPill> : null}
                       </b>
                       <span className={styles.m}>{m.description}</span>
                     </span>

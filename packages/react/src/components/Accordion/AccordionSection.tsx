@@ -9,9 +9,9 @@ import {
   type Ref,
 } from 'react';
 import { clsx } from 'clsx';
-import { iconChevronDown, iconPlusMinus, type IconSource } from '@orvain/icons';
+import type { IconSource } from '@orvain/icons';
 import { Fold } from '../Fold';
-import { IconBase } from '../Icon/IconBase';
+import { DisclosureMark } from '../DisclosureRow/DisclosureMark';
 import { AccordionContext, type AccordionHeaderProps, type AccordionMark, type AccordionMarkFace, type AccordionPanelProps } from './context';
 import styles from '@orvain/styles/components/Accordion/Accordion.module.css';
 
@@ -157,15 +157,17 @@ export const AccordionSection = forwardRef<HTMLElement, AccordionSectionProps>(f
   const glyph = markSize ?? (mark === 'plus' ? 16 : 20);
   const markNode =
     mark === 'none' && markIcon === undefined ? null : (
-      <span className={clsx(styles.mark, markFace === 'soft' && styles.soft)} aria-hidden="true">
-        {markIcon !== undefined ? (
-          <IconBase icon={markIcon} size={glyph} strokeWidth={markStroke} />
-        ) : mark === 'chevron' ? (
-          <IconBase icon={iconChevronDown} size={glyph} strokeWidth={markStroke} className={styles.chevron} />
-        ) : (
-          <IconBase color={null} icon={iconPlusMinus} size={glyph} strokeWidth={markStroke} className={clsx(styles.plusMinus, mark === 'plusMinus' && styles.turn)} />
-        )}
-      </span>
+      <DisclosureMark
+        className={styles.mark}
+        kind={mark === 'plus' ? 'plusFilled' : mark === 'plusMinus' ? 'plusMinus' : 'chevron'}
+        face={markFace}
+        open={open}
+        disabled={disabled}
+        icon={markIcon}
+        size={glyph}
+        stroke={markStroke}
+        turn={mark === 'plusMinus'}
+      />
     );
   const atStart = markPosition === 'start';
   const leadInner = atStart ? (lead ?? markNode) : lead;
@@ -195,7 +197,6 @@ export const AccordionSection = forwardRef<HTMLElement, AccordionSectionProps>(f
         !divider && styles.flat,
         align === 'start' && styles.alignStart,
         rail && styles.rail,
-        mark === 'plus' && styles.round,
         className,
       )}
       data-open={open ? '' : undefined}

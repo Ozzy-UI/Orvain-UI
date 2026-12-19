@@ -34,17 +34,33 @@
 }
 
 .value[data-complete] {
-  stroke: var(--progress-ring-complete, var(--orvain-color-success-border-focused));
+  stroke: var(--progress-ring-complete, var(--orvain-color-success-surface-solid));
 }
 
 .withValue {
+  position: relative;
   display: inline-grid;
   place-items: center;
   vertical-align: middle;
 }
 
-.withValue > * {
+.withValue > svg {
   grid-area: 1 / 1;
+}
+
+/* The value text sits in a box the size of the ring (a size container), and
+   its type is the xs step capped to what fits the hole: "100%" is about 2.8em
+   wide plus room off the stroke, so the font never exceeds the hole width over 3.4, at any ring size. */
+.valueBox {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.valueFit {
+  font-size: min(calc(var(--orvain-typography-font-size-xs) * 1px), calc(100cqw * var(--progress-ring-hole, 0.7) / 3.4));
 }
 
 @media (prefers-reduced-motion: reduce) {

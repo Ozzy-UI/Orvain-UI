@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useAttrs, useId, useSlots, watch } from 'vue';
+import { computed, h, type FunctionalComponent, onBeforeUnmount, onMounted, useAttrs, useId, useSlots, watch } from 'vue';
 import { clsx } from 'clsx';
 import { chartColorVar, limitBarPercent, type ChartPaint, type ChartTexture } from '@orvain/utils';
 import texture from '@orvain/styles/internal/ChartTexture.module.css';
 import styles from '@orvain/styles/components/ProgressBar/ProgressBar.module.css';
 import type {
   ProgressBarGhostStyle,
+  ProgressBarMarkStyle,
   ProgressBarRemainderStyle,
   ProgressBarRole,
   ProgressBarScale,
@@ -54,6 +55,12 @@ export interface ProgressBarProps {
   /** Fill colour once `value` is above `max` (over the limit); the bar then shows full. */
   overColor?: ChartPaint;
   /** Texture of the unfilled part, or of the unlit dashes (`hatch`, `stripes`, `dots`, `gradient`). */
+  /**
+   * Look of the whole track: `solid` (default) or `striped`, the same fine diagonal stripes as
+   * `remainderStyle="striped"` across the full track, under the fill, the band and the marks.
+   * Ignored with `segments`.
+   */
+  trackStyle?: ProgressBarRemainderStyle;
   remainderTexture?: ChartTexture;
   /**
    * Look of the unfilled part of a solid bar: `solid` (default, the flat track) or `striped`
@@ -66,6 +73,8 @@ export interface ProgressBarProps {
   target?: number;
   /** Text over the target marker (e.g. "Goal"); it also describes the bar. */
   targetLabel?: string;
+  /** Look of `targetLabel`: `text` (default) or `tag`, a small ink tag over the marker. */
+  targetLabelStyle?: 'text' | 'tag';
   /** Bar thickness (default: 6px bar, 4px dashes, 20px ticks). */
   size?: ProgressBarSize;
   /** Track tone: `light` (default, 6% ink) or `soft` (8% ink). */
@@ -115,6 +124,10 @@ export interface ProgressBarProps {
   pending?: number;
   /** A small ringed tick at this value (where your team sits). `--progress-bar-mark` paints it, `--progress-bar-mark-ring` rings it. */
   mark?: number;
+  /** Look of the `mark`: `tick` (default), `dotted` (a dotted line across the bar like the target's) or `ring` (a hollow dot). */
+  markStyle?: ProgressBarMarkStyle;
+  /** Text under the `mark` (e.g. "Today's pace $560"); near an end it lines up with that end. */
+  markLabel?: string;
   /** The fill grows from `from` (or the start) when the bar first shows (default false; none with reduced motion). */
   grow?: boolean;
   /** Where values sit along the track (default `linear`); `log` keeps small values apart. */
@@ -126,7 +139,7 @@ export interface ProgressBarProps {
    * `--progress-bar-ghost` paints it, `--progress-bar-ghost-edge` draws a divider at its start.
    */
   ghost?: number | [number, number];
-  /** Look of the `ghost` (default `soft`, a pale fill); `striped` draws diagonal stripes. */
+  /** Look of the `ghost` (default `soft`, a pale fill); `striped` draws diagonal stripes, `line` a 2px line on the centre line. */
   ghostStyle?: ProgressBarGhostStyle;
   /** With `values`: the index of a part to pick out; the others dim (`--progress-bar-dim`). */
   highlightPart?: number | null;
@@ -143,6 +156,11 @@ export interface ProgressBarProps {
 
 defineOptions({ inheritAttrs: false });
 
+/** Wraps its content in `tag` with `attrs` when `active`, else renders the content bare (one template, no duplicated markup). */
+const Wrap: FunctionalComponent<{ tag: unknown; attrs?: Record<string, unknown>; active: boolean }> = (p, { slots }) =>
+  p.active ? h(p.tag as string, p.attrs, slots.default?.()) : slots.default?.();
+Wrap.props = ['tag', 'attrs', 'active'];
+
 const props = withDefaults(defineProps<ProgressBarProps>(), {
   max: 100,
   segments: undefined,
@@ -153,6 +171,10 @@ const props = withDefaults(defineProps<ProgressBarProps>(), {
   thresholds: undefined,
   overColor: undefined,
   remainderTexture: undefined,
+  trackStyle: 'solid',
+  markStyle: 'tick',
+  targetLabelStyle: 'text',
+  markLabel: undefined,
   remainderStyle: 'solid',
   target: undefined,
   targetLabel: undefined,
@@ -263,7 +285,7 @@ const fromPct = computed(() => (plain.value && props.from != null ? Math.min(at(
 const growing = computed(() => plain.value && props.grow && !timer.value && !props.indeterminate);
 const driven = computed(() => plain.value && !!props.valueVar && !timer.value && !props.indeterminate);
 // ghost: a preview from the end of the fill to a value, or between two values.
-const hasGhost = computed(() => props.ghost != null && (plain.value || !!parts.value) && !timer.value && !props.indeterminate);
+const hasGhost = computed(() => props.ghost != null && (plain.value || banded.value || !!parts.value) && !timer.value && !props.indeterminate);
 const ghostEnds = computed<readonly [number, number] | undefined>(() => {
   const g = props.ghost;
   if (!hasGhost.value || g == null) return undefined;
@@ -283,7 +305,7 @@ const picked = computed(() =>
 const partFillStyle = (f: number) => ({ width: `${clamp(f, 0, 1) * 100}%` });
 const silent = computed(() => props.indeterminate || timer.value);
 const hasMarker = computed(() => props.marker !== undefined && Number.isFinite(props.marker));
-const hasMark = computed(() => plain.value && props.mark !== undefined && Number.isFinite(props.mark));
+const hasMark = computed(() => (plain.value || banded.value) && props.mark !== undefined && Number.isFinite(props.mark));
 const bandStyle = computed(() => {
   const [a, b] = props.range ?? [0, 0];
   const lo = at(Math.min(a, b));
@@ -377,6 +399,9 @@ const ariaDescribedby = () =>
     props.endLabel != null && endId,
   ) || undefined;
 
+/** A label near an end of the bar lines up with that end instead of centring past it. */
+const edgeOf = (pct: number): 'start' | 'end' | undefined => (pct >= 95 ? 'end' : pct <= 5 ? 'start' : undefined);
+const trackStriped = computed(() => props.trackStyle === 'striped');
 const remainderClass = computed(() =>
   props.remainderTexture ? TEXTURE_CLASS[props.remainderTexture] : undefined,
 );
@@ -448,7 +473,7 @@ function tickClass(i: number): string {
 </script>
 
 <template>
-  <component :is="as" v-if="head()" v-bind="otherAttrs()" :class="styles.field">
+  <Wrap :tag="as" :attrs="{ ...otherAttrs(), class: clsx(attrs.class as never, styles.field) }" :active="head()">
     <component :is="as" v-if="textRow()" :class="styles.header">
       <span v-if="hasLabel()" :id="namedBySlot() ? labelId : undefined" :class="styles.label">
         <slot name="label">{{ label }}</slot>
@@ -457,6 +482,7 @@ function tickClass(i: number): string {
       <span v-if="showValue && !silent" :class="styles.value">{{ valueText }}</span>
     </component>
     <component :is="as"
+      v-bind="barAttrs()"
       :role="role"
       :aria-valuenow="silent ? undefined : clamped"
       :aria-valuemin="0"
@@ -474,8 +500,8 @@ function tickClass(i: number): string {
       :data-timer="timer ? timerDirection : undefined"
       :data-paused="timer && paused ? true : undefined"
       :data-highlight="picked != null ? '' : undefined"
-      :class="barClass()"
-      :style="vars"
+      :class="[barClass(), head() ? undefined : attrs.class]"
+      :style="[vars, head() ? undefined : (attrs.style as never)]"
     >
       <template v-if="segmentCount > 0">
         <template v-if="ticks">
@@ -486,6 +512,7 @@ function tickClass(i: number): string {
         </template>
       </template>
       <template v-else>
+        <span v-if="trackStriped" :class="clsx(styles.stripes, styles.trackStripes)" aria-hidden="true" />
         <span v-if="striped && pct < 100" :class="styles.stripes" aria-hidden="true" :style="stripesStyle" />
         <span
           v-if="remainderClass && !indeterminate && pct < 100"
@@ -535,102 +562,21 @@ function tickClass(i: number): string {
         :data-empty="ghostEmpty || undefined"
         :style="ghostStyleVars"
       />
-      <span v-if="hasTarget" :class="styles.target" aria-hidden="true">
+      <span v-if="hasTarget" :class="styles.target" aria-hidden="true" :data-edge="edgeOf(at(target!))" :data-label="targetLabelStyle === 'tag' ? 'tag' : undefined">
         <span v-if="targetLabel" :id="targetId" :class="styles.targetLabel">{{ targetLabel }}</span>
       </span>
-      <span v-if="hasMark" :class="styles.mark" :style="{ insetInlineStart: `${at(mark!)}%` }" />
+      <span
+        v-if="hasMark"
+        :class="styles.mark"
+        :data-look="markStyle === 'tick' ? undefined : markStyle"
+        :data-edge="edgeOf(at(mark!))"
+        :style="{ insetInlineStart: `${at(mark!)}%` }"
+      ><span v-if="markLabel" :class="styles.markLabel" aria-hidden="true">{{ markLabel }}</span></span>
       <span v-if="hasMarker" :class="styles.marker" :style="{ insetInlineStart: `${at(marker!)}%` }" />
     </component>
     <component :is="as" v-if="hasEnds()" :class="styles.ends">
       <span :id="startId">{{ startLabel }}</span>
       <span :id="endId">{{ endLabel }}</span>
     </component>
-  </component>
-  <component :is="as"
-    v-else
-    v-bind="barAttrs()"
-    :role="role"
-    :aria-valuenow="silent ? undefined : clamped"
-    :aria-valuemin="0"
-    :aria-valuemax="safeMax"
-    :aria-valuetext="!silent && (formatted || partsText) ? valueText : undefined"
-    :aria-busy="indeterminate || undefined"
-    :aria-label="ariaLabel()"
-    :aria-labelledby="ariaLabelledby()"
-    :aria-describedby="ariaDescribedby()"
-    :data-intent="intent === 'brand' ? undefined : intent"
-    :data-size="size"
-    :data-track="track === 'light' ? undefined : track"
-    :data-remainder="striped ? 'striped' : undefined"
-    :data-over="over || undefined"
-    :data-timer="timer ? timerDirection : undefined"
-    :data-paused="timer && paused ? true : undefined"
-    :data-highlight="picked != null ? '' : undefined"
-    :class="[barClass(), attrs.class]"
-    :style="[vars, attrs.style as never]"
-  >
-    <template v-if="segmentCount > 0">
-      <template v-if="ticks">
-        <span v-for="i in segmentCount" :key="i" :class="tickClass(i - 1)" />
-      </template>
-      <template v-else>
-        <span v-for="i in segmentCount" :key="i" :class="segmentClass(i - 1)" />
-      </template>
-    </template>
-    <template v-else>
-      <span v-if="striped && pct < 100" :class="styles.stripes" aria-hidden="true" :style="stripesStyle" />
-      <span
-        v-if="remainderClass && !indeterminate && pct < 100"
-        :class="clsx(styles.remainder, remainderClass)"
-        :style="{ insetInlineStart: `${pct}%` }"
-      />
-      <template v-if="parts">
-        <slot />
-        <span
-          v-for="(p, i) in parts"
-          :key="i"
-          :class="partClass(p)"
-          :data-first="i === partShown.indexOf(true) || undefined"
-          :data-last="i === partShown.lastIndexOf(true) || undefined"
-          :data-fill="p.fill != null ? '' : undefined"
-          :data-on="i === picked ? '' : undefined"
-          :style="partStyle(p)"
-        >
-          <span v-if="p.fill != null" :class="styles.partFill" :style="partFillStyle(p.fill)" />
-        </span>
-      </template>
-      <template v-else-if="banded">
-        <span :class="styles.band" :style="bandStyle" />
-        <slot />
-      </template>
-      <template v-else>
-        <slot />
-        <component :is="as"
-          :key="fillKey"
-          :class="clsx(styles.fill, indeterminate && styles.indeterminate)"
-          :style="indeterminate || timer || driven ? undefined : fillStyle"
-        />
-        <span v-if="fromPct != null" :class="styles.from" :style="{ width: `${fromPct}%` }" />
-        <span
-          v-if="hasPending && pendingPct !== pct"
-          :class="styles.pending"
-          :data-leaving="pendingPct < pct || undefined"
-          :style="{ insetInlineStart: `${fillPct}%`, width: `${Math.abs(pct - pendingPct)}%` }"
-        />
-      </template>
-    </template>
-    <span
-      v-if="ghostEnds"
-      :class="styles.ghost"
-      :data-look="ghostStyle"
-      :data-cut="ghostCut || undefined"
-      :data-empty="ghostEmpty || undefined"
-      :style="ghostStyleVars"
-    />
-    <span v-if="hasTarget" :class="styles.target" aria-hidden="true">
-      <span v-if="targetLabel" :id="targetId" :class="styles.targetLabel">{{ targetLabel }}</span>
-    </span>
-    <span v-if="hasMark" :class="styles.mark" :style="{ insetInlineStart: `${at(mark!)}%` }" />
-    <span v-if="hasMarker" :class="styles.marker" :style="{ insetInlineStart: `${at(marker!)}%` }" />
-  </component>
+  </Wrap>
 </template>

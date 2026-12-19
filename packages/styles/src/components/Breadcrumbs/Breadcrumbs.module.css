@@ -1,191 +1,14 @@
 /* ============================================================
-   Breadcrumbs — three looks (`appearance`):
-     trail (default) — the look of the breadcrumb blocks, below the Figma rules;
-     glide           — the trail in a capsule with a gliding highlight;
-     figma           — Figma "Breadcrumbs Group [1.0]", the rules right below.
+   Breadcrumbs — two looks (`appearance`):
+     trail (default) — 32px pill crumbs and drawn marks, hover only tints;
+     glide           — the trail in a Segmented Control capsule with a gliding highlight.
 
-   Figma "Breadcrumbs Group [1.0]" (node 5125:1167).
+   A nav landmark holding an ordered list; each item is the separator (BreadcrumbSeparator,
+   a 16 x 32 slot) then the crumb (BreadcrumbItem, 32px). Wraps by crumb; `wrap={false}` /
+   `fit` hold it to one line with the current page shrinking (it truncates last).
 
-   A navigation container that composes BreadcrumbItem crumbs with
-   BreadcrumbSeparator dividers in a single horizontal row. Two Figma axes:
-
-     ➖ Divider   → `separator` (BreadcrumbSeparator type)
-     ✌️ Quantity → `items.length` (with "5+" = collapsed behind a `…`)
-
-   The only intrinsic value is the autolayout gap, which Figma tunes per
-   divider glyph so optical spacing stays even. The gap drives both the row
-   gap (between <li>) and the crumb↔separator gap (inside each <li>), so a
-   single `--brc-gap` custom property governs the whole row.
-
-   No colours / shadows of its own — every visual comes from the reused
-   BreadcrumbItem and BreadcrumbSeparator leaves.
-   ============================================================ */
-
-.root {
-  --brc-gap: calc(var(--orvain-global-spacing-1-5) * 1px); /* breadcrumbs.geometry.gapDefault — most dividers */
-
-  display: inline-block;
-  box-sizing: border-box;
-}
-
-/* ── Per-divider autolayout gap (Figma Breadcrumbs Group) ──────────────── */
-.chevron,
-.arrowHead {
-  --brc-gap: calc(var(--orvain-global-spacing-2) * 1px); /* breadcrumbs.geometry.gapChevron — Figma Arrow Head rows use 8px too */
-}
-
-.doubleDot {
-  --brc-gap: calc(var(--orvain-global-spacing-3) * 1px); /* Figma: 12px each side of the 8px-wide Double Dot */
-}
-
-/* rightArrowHead / forwardSlash / dot / moreVertical inherit gapDefault (6px). */
-
-.list {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap; /* long trails wrap instead of scrolling the page (not in Figma) */
-  gap: var(--brc-gap);
-  row-gap: calc(var(--orvain-global-spacing-1) * 1px);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  box-sizing: border-box;
-}
-
-.item {
-  position: relative; /* anchors the current-crumb dropdown menu */
-  display: inline-flex;
-  align-items: center;
-  gap: var(--brc-gap);
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-/* ── `…` collapse button —a bare button wrapping the moreHorizontal glyph.
-   Figma renders the collapse as a static separator; we promote it to a
-   button that expands the trail inline (glyph geometry unchanged). */
-.ellipsis {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  /* a11y (not in Figma): the glyph is a control, so it needs 3:1 (WCAG 1.4.11);
-     the separator colour #cbcbcb is only 1.62:1. */
-  color: var(--orvain-color-content-secondary); /* Neutrals/Content/Secondary */
-  cursor: pointer;
-  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
-  -webkit-appearance: none;
-  appearance: none;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
-}
-
-/* The inner BreadcrumbSeparator sets #cbcbcb on itself — inherit the button colour. */
-.ellipsis .ellipsisGlyph {
-  color: inherit;
-}
-
-.ellipsis:hover {
-  color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
-  background-color: var(--orvain-color-overlay-light); /* Neutrals/Overlays/Light */
-}
-
-.ellipsis:active {
-  scale: var(--orvain-motion-press-scale-small);
-  transition-duration: var(--orvain-motion-duration-instant);
-}
-
-.ellipsis:focus-visible {
-  /* No Figma focus spec for the collapse — same ring as the crumbs. */
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* neutral button ring */
-  outline-offset: var(--orvain-focus-gap-width);
-}
-
-/* ── Current-crumb dropdown menu (menu-button pattern; surface = Dropdown tokens) ── */
-/* The card is Menu, tuned to this menu's look: radius 12, padding 4, an outer
-   hairline instead of Menu's inset ring, and its own lift. */
-.menu {
-  --menu-padding: calc(var(--orvain-global-spacing-1) * 1px);
-  --menu-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  --menu-ring: transparent;
-  --menu-shadow: 0 0 0 1px var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
-  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
-  min-width: 180px;
-  transform-origin: top left;
-  animation: ods-breadcrumbs-menu-in var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
-}
-
-@keyframes ods-breadcrumbs-menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale));
-  }
-}
-
-/* The rows are DropdownMenuItem links (36px, no lead, no check). */
-
-/* 24px hit area (WCAG 2.5.8) around the 16px `…` button; the
-   drawn glyph and hover pill are unchanged. */
-.ellipsis {
-  position: relative;
-}
-
-.ellipsis::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-}
-
-/* ── Website spacing (orvain.dev breadcrumbs) ─────────────────────────
-   Crumbs carry the 4px hover pill (fill), so a 12px gap gives the site's
-   16px text-to-divider spacing for every divider; the trail stays on one
-   line and the current crumb shrinks with an ellipsis. */
-.root { --brc-gap: calc(var(--orvain-global-spacing-3) * 1px); max-width: 100%; }
-.chevron, .arrowHead, .doubleDot { --brc-gap: calc(var(--orvain-global-spacing-3) * 1px); }
-.list { flex-wrap: nowrap; }
-.item { flex: none; }
-.item:last-child { flex: 0 1 auto; min-width: 0; }
-.item:last-child > * { min-width: 0; max-width: 100%; }
-.ellipsis { width: 24px; height: 24px; border-radius: calc(var(--orvain-border-radius-md) * 1px); }
-.ellipsis::after { inset: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ellipsis { transition: none; }
-  .ellipsis:active { scale: none; }
-  .menu { animation: none; }
-}
-
-/* Closing: the entrance played backwards, quicker (motion.duration.exit). */
-.menu[data-closing] {
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .menu[data-closing] {
-    animation: ods-breadcrumbs-menu-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
-  }
-}
-
-@keyframes ods-breadcrumbs-menu-out {
-  to {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--orvain-motion-enter-offset))) scale(var(--orvain-motion-enter-scale));
-  }
-}
-
-/* ============================================================
-   Trail look (`appearance="trail"`, the default) — the breadcrumb blocks' trail.
-   A nav landmark holding an ordered list; each item is the separator (drawn in a
-   16×32 slot, BreadcrumbSeparator variant="trail") then the crumb (BreadcrumbItem
-   variant="trail", 32px). Wraps by crumb; `wrap={false}` / `fit` hold it to one
-   line with the current page shrinking (it truncates last).
+   No colours of its own beyond the surface tokens: every visual comes from the reused
+   BreadcrumbItem, BreadcrumbSeparator, FlatButton and Menu parts.
    ============================================================ */
 .trail {
   box-sizing: border-box;
@@ -211,6 +34,12 @@
   max-width: 100%;
 }
 
+/* a crumb that starts a wrapped line shows no separator (Breadcrumbs marks it `data-line-start`);
+   the slot keeps its width, so hiding it never moves the wrap */
+.trailItem[data-line-start] > [aria-hidden='true']:first-child {
+  visibility: hidden;
+}
+
 /* :where() keeps these as light as a class, so a trail's own layout rules can override them */
 .trailOne :where(.trailList) {
   flex-wrap: nowrap;
@@ -221,79 +50,100 @@
 }
 
 .trailOne :where(.trailItem).trailCurrent {
+  /* the current page truncates last: `fit` folds crumbs first (keeping about 12 characters
+     of it), and only when nothing is left to fold does its label give */
   flex-shrink: 1;
 }
 
-/* a crumb with a menu: the crumb and its chevron button share one hover wash */
+/* a crumb with a menu is ONE pill: the crumb and its chevron button share one wash
+   (hover, and at rest on the current page), 32px high; the menu opens 4px under it */
 .group {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
+  height: calc(var(--orvain-global-spacing-8) * 1px);
   min-width: 0;
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);
-  transition: background-color var(--orvain-motion-duration-fast);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  composes: tint from '../../internal/Motion.module.css';
 }
 
 .group > :first-child {
-  padding-right: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding-inline-end: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+
+.group:hover,
+.group:has([aria-current='page']) {
+  background: var(--orvain-color-surface-softer);
+}
+
+/* the wash belongs to the group: the crumb inside does not paint a second one */
+.group > :first-child,
+.group > :first-child:hover,
+.group > :first-child:active {
+  background: none;
+}
+
+/* the chevron: its own menu button, a 28px circle inside the pill (2px inset, so it sits
+   concentric with the pill's end); the ring is the crumbs' blue one, the wash is the group's */
+.chevronButton {
+  flex-shrink: 0;
 }
 
 .group .chevronButton {
-  margin-right: calc(var(--orvain-global-spacing-0-5) * 1px);
-}
-
-.group:hover {
-  background: var(--orvain-color-overlay-light-x2);
-}
-
-/* the chevron: its own menu button (24px), flips while the menu is open */
-.chevronButton {
-  flex-shrink: 0;
+  margin-inline-end: calc(var(--orvain-global-spacing-0-5) * 1px);
+  --ib-bg-hover: transparent;
+  --ib-bg-pressed: var(--orvain-color-surface-muted);
+  --ib-ring: var(--orvain-shadow-focus);
 }
 
 .chevronButton svg {
   transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
-.chevronButton[aria-expanded='true'] svg {
+/* only the down arrow flips; any other glyph stays as drawn */
+.chevronButton[data-flip][aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 
-/* `collapse="menu"`: "…" with the count of the crumbs it holds */
-.foldButton {
+/* touch: the 28px circle keeps its look and gains a 44px hit area (8px each side) */
+@media (pointer: coarse) {
+  .group .chevronButton {
+    position: relative;
+  }
+
+  .group .chevronButton::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--orvain-global-spacing-2) * -1px);
+  }
+}
+
+/* ── the crumb menu (CrumbMenu): the plain Menu card, 4px under the crumb ── */
+.menu {
   box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-1) * 1px);
-  height: 32px;
-  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
-  margin: 0;
-  border: 0;
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);
-  background: none;
-  color: var(--orvain-color-content-muted-on-fill);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast);
 }
 
-.foldButton:hover,
-.foldButton[aria-expanded='true'] {
-  background: var(--orvain-color-overlay-light);
-  color: var(--orvain-color-content-primary);
+.menuSearch {
+  padding: calc(var(--orvain-global-spacing-1) * 1px);
+  /* one edge: the field keeps its resting hairline on open; the ring waits for :focus-visible */
+  --ti-focus-border: var(--orvain-text-field-color-border);
+  --ti-focus-shadow: none;
+}
+.menuSearch:has(:focus-visible) {
+  --ti-focus-border: var(--orvain-text-field-color-border-focused);
+  --ti-focus-shadow: var(--orvain-text-field-shadow-focus);
 }
 
-.foldButton:focus-visible {
-  outline: none;
-  box-shadow:
-    var(--orvain-shadow-focus);
+/* a group heading in normal case, aligned with the row text */
+.menuHeading {
+  padding:
+    calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px)
+    calc(var(--orvain-global-spacing-1) * 1px);
 }
 
-.foldCount {
-  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--orvain-typography-font-family-primary);
-  font-variant-numeric: tabular-nums;
-  color: inherit;
+/* one level of the Folded tree = 16px */
+.menuIndent {
+  margin-inline-start: calc(var(--crumb-indent, 0) * var(--orvain-global-spacing-4) * 1px);
 }
 
 /* `fit`: every crumb at its natural width, measured to decide the fold; never seen or reached */
@@ -325,18 +175,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .group,
-  .chevronButton svg,
-  .foldButton {
+  .chevronButton svg {
     transition: none;
   }
 }
 
 /* ============================================================
-   Glide look (`appearance="glide"`) — the trail in a grey capsule (radius 20,
-   its single-row height) with capsule crumbs (radius 16, padding 0/12). The
-   current page rests on a white thumb; a soft highlight glides under the crumb
-   you point at or tab to; going up slides the thumb to the picked crumb while
-   the deeper ones fold away. Reduced motion snaps both layers.
+   Glide look (`appearance="glide"`) — the Segmented Control pill look: a surface-softer
+   track, a surface-light thumb with the one soft lift under the current page, all pill.
+   A soft highlight glides under the crumb you point at or tab to; going up slides the
+   thumb to the picked crumb while the deeper ones fold away. Reduced motion snaps both.
    ============================================================ */
 .glide {
   position: relative;
@@ -344,9 +192,13 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: calc(var(--orvain-global-spacing-1) * 1px);
-  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
-  /* a step off the card, in both themes */
-  background: var(--orvain-color-overlay-light);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-softer);
+}
+
+/* crumbs that wrap: the track keeps a card radius concentric with its card, never a lozenge */
+.glide[data-wrap='true'] {
+  border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
 }
 
 .glide .glideList {
@@ -361,28 +213,21 @@
   z-index: var(--orvain-z-index-base);
   top: 0;
   left: 0;
-  height: 32px;
-  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   pointer-events: none;
   transition:
     transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
     width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
-    opacity var(--orvain-motion-duration-fast);
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .glideThumb {
-  /* the raised card, one step lifted: white in light, a step above the capsule in dark */
-  background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-elevation-highlight) 10%),
-    var(--orvain-color-elevation-highlight) 10%
-  );
-  box-shadow:
-    var(--orvain-shadow-hairline), var(--orvain-shadow-ring);
+  background: var(--orvain-color-surface-light);
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 
 .glideHover {
-  background: var(--orvain-color-overlay-light);
+  background: var(--orvain-color-surface-default);
   opacity: 0;
 }
 
@@ -391,27 +236,17 @@
 }
 
 .glideSnap {
-  transition: opacity var(--orvain-motion-duration-fast);
+  composes: tint from '../../internal/Motion.module.css';
 }
 
+/* the deeper crumbs fade as the thumb slides to the picked one */
 .glideOut {
-  animation: ods-breadcrumbs-glide-out var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
-}
-
-@keyframes ods-breadcrumbs-glide-out {
-  to {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
+  composes: remove from '../../internal/Motion.module.css';
 }
 
 @media (prefers-reduced-motion: reduce) {
   .glideHover,
   .glideThumb {
-    transition: opacity var(--orvain-motion-duration-fast);
-  }
-
-  .glideOut {
-    animation: none;
+    transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
   }
 }

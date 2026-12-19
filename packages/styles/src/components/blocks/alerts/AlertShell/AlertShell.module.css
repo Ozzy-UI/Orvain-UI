@@ -10,44 +10,36 @@
 /* ── mock shell ─────────────────────────────────────────────── */
 .mock {
   --ab-font: var(--orvain-typography-font-family-primary);
+  font-family: var(--ab-font); /* hidden parts (live regions, screen-reader text) keep the library face */
   --ab-ease: var(--orvain-motion-easing-standard);
-  --ab-spring: var(--orvain-motion-easing-spring);
+  --ab-spring: var(--orvain-motion-easing-standard);
   --ab-surface: var(--orvain-color-surface-default);
-  --ab-surface-subtle: var(--orvain-color-surface-muted);
-  --ab-border: var(--orvain-color-overlay-light);
+  --ab-border: var(--orvain-color-border-subtle);
   --ab-app: var(--orvain-color-surface-muted);
-  --ab-app-line: var(--orvain-color-overlay-light);
+  --ab-app-line: var(--orvain-color-border-subtle);
   --ab-card: var(--orvain-color-surface-default);
-  --ab-hi: inset 0 1px 0
-    var(--orvain-color-overlay-white-soft);
-  --ab-card-line: var(--orvain-color-overlay-white-soft);
-  --ab-rest:
-    var(--orvain-shadow-lift);
-  --ab-lift: var(--orvain-shadow-lift-raised);
+  --ab-hi: inset 0 0 0 0 var(--orvain-color-border-subtle);
+  --ab-card-line: var(--orvain-color-border-subtle);
+  --ab-rest: var(--orvain-shadow-lift-soft);
+  --ab-lift: var(--orvain-shadow-lift-soft);
   --ab-t-ink: var(--orvain-color-content-primary);
   --ab-t-ink2: var(--orvain-color-content-secondary);
   --ab-t-muted: var(--orvain-color-content-muted-on-fill);
   --ab-t-faint: var(--orvain-color-content-subtle);
-  --ab-wash: var(--orvain-color-overlay-light-x2);
-  --ab-wash-2: var(--orvain-color-overlay-soft);
-  --ab-wash-3: var(--orvain-color-overlay-soft);
+  --ab-wash: var(--orvain-color-surface-softer);
+  --ab-wash-2: var(--orvain-color-surface-soft);
+  --ab-wash-3: var(--orvain-color-border-subtle);
   --ab-chip: var(--orvain-color-surface-muted);
   --ab-tile: var(--orvain-color-surface-muted);
   --ab-tile-h: var(--orvain-color-surface-muted-strong);
   --ab-btn: var(--orvain-color-surface-dark);
   --ab-btn-h: var(--orvain-color-surface-dark-pressed);
   --ab-btn-ink: var(--orvain-color-content-on-solid);
-  --ab-sec: var(--orvain-color-surface-muted);
-  --ab-sec-h: var(--orvain-color-surface-muted-strong);
-  --ab-sec-ink: var(--orvain-color-content-primary);
-  --ab-ghost: var(--orvain-color-overlay-soft);
-  --ab-ghost-h: var(--orvain-color-overlay-soft);
+  --ab-ghost: var(--orvain-color-surface-softer);
   --ab-toast: var(--orvain-color-surface-dark);
   --ab-toast-ink: var(--orvain-color-content-on-solid);
-  --ab-toast-muted: color-mix(in srgb, var(--orvain-color-content-on-solid) 66%, transparent);
-  --ab-toast-wash: color-mix(in srgb, var(--orvain-color-content-on-solid) 14%, transparent);
-  --ab-toast-wash-h: color-mix(in srgb, var(--orvain-color-content-on-solid) 24%, transparent);
-  --ab-err-surface: var(--orvain-color-error-surface-notice);
+  --ab-toast-muted: var(--orvain-color-content-on-solid-secondary);
+  --ab-toast-wash: var(--orvain-color-overlay-on-color-hover);
   --ab-err-content: var(--orvain-color-error-content-on-tint);
   --ab-err-solid: var(--orvain-color-error-surface-solid);
   --ab-err-focused: var(--orvain-color-error-border-focused);
@@ -55,11 +47,10 @@
   --ab-warn-content: var(--orvain-color-warning-content-on-tint);
   --ab-warn-solid: var(--orvain-color-warning-border-focused);
   --ab-warn-focused: var(--orvain-color-warning-border-focused);
-  --ab-ok-surface: var(--orvain-color-success-surface-notice);
   --ab-ok-content: var(--orvain-color-success-content-on-tint);
   --ab-ok-solid: var(--orvain-color-success-surface-solid);
   --ab-ok-focused: var(--orvain-color-success-border-focused);
-  --ab-info-surface: var(--orvain-color-brand-surface-clear);
+  --ab-info-surface: var(--orvain-color-surface-softer);
   --ab-info-content: var(--orvain-color-brand-content-on-tint);
   --ab-info-solid: var(--orvain-color-brand-surface-base);
   --ab-info-solid-h: var(--orvain-color-brand-surface-hover);
@@ -69,9 +60,9 @@
   --ab-pop: var(--orvain-color-surface-default);
   --ab-on-wash: var(--orvain-color-overlay-on-color-hover);
   --ab-on-wash-2: var(--orvain-color-overlay-on-color-pressed);
-  --ab-on-solid: var(--orvain-color-content-on-solid);
-  --ab-brand-wash: color-mix(in srgb, var(--orvain-color-brand-surface-base) 8%, transparent);
-  --ab-brand-wash-2: color-mix(in srgb, var(--orvain-color-brand-surface-base) 14%, transparent);
+  --ab-on-solid: var(--orvain-color-brand-content-on-solid);
+  --ab-brand-wash: var(--orvain-color-surface-softer);
+  --ab-brand-wash-2: var(--orvain-color-surface-soft);
   container: st / inline-size;
   width: 100%;
   min-width: 0;
@@ -119,8 +110,8 @@
   min-width: 0;
 }
 .brandsq {
-  width: 24px;
-  height: 24px;
+  width: calc(var(--orvain-global-spacing-6) * 1px);
+  height: calc(var(--orvain-global-spacing-6) * 1px);
   border-radius: calc(var(--orvain-border-radius-md) * 1px);
   background: var(--ab-btn);
   color: var(--ab-btn-ink);
@@ -129,8 +120,8 @@
   flex-shrink: 0;
 }
 .brandsq svg {
-  width: 14px;
-  height: 14px;
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
 }
 .crumbs {
   display: flex;

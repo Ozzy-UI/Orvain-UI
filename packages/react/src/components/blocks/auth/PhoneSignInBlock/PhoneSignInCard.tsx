@@ -123,11 +123,7 @@ export function PhoneSignInCard({ name = 'Priya Raman', email = 'priya@orvain.de
             <AuthAlert
               tone="error"
               title={t('data.signIn.mismatchTitle')}
-              actions={
-                <Link size={12} className={styles.lnk} onClick={() => { setSlot(null); setStep('code'); }}>
-                  {t('data.signIn.textCode')}
-                </Link>
-              }
+              action={{ label: t('data.signIn.textCode'), onClick: () => { setSlot(null); setStep('code'); } }}
             >
               {t('data.signIn.mismatchBody')}
             </AuthAlert>

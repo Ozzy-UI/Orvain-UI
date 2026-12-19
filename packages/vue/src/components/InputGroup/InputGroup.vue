@@ -19,7 +19,7 @@ withDefaults(defineProps<InputGroupProps>(), { role: 'group', look: 'welded', on
 
 defineSlots<{
   /** The fields, triggers and segments to weld, in reading order: `Input`, `SearchField`,
-   *  `FieldTrigger`, `CompactFieldDropdown` (e.g. a country code then the number). */
+   *  `FieldTrigger`, `FieldTrigger look="compact"` (e.g. a country code then the number). */
   default?(): unknown;
 }>();
 </script>
@@ -29,7 +29,7 @@ defineSlots<{
     InputGroup — text fields and field triggers welded into one box (a country
     code and a number, a currency and an amount). The parts overlap by their
     border, their inner corners go square and the focused one draws on top.
-    A segment (a CompactFieldDropdown) is drawn as a box of the field's
+    A segment (a FieldTrigger look="compact") is drawn as a box of the field's
     size, and a field's hint line goes under the whole group.
   -->
   <div

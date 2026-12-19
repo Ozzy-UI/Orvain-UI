@@ -20,7 +20,7 @@ const style = computed(() => (v.value.delay != null ? { '--dl': `${v.value.delay
   <path v-else-if="v.tag === 'path'" :class="classes" :style="style" :data-series="v.series" v-bind="v.attrs" />
   <line v-else-if="v.tag === 'line'" :class="classes" :style="style" :data-series="v.series" v-bind="v.attrs" />
   <circle v-else-if="v.tag === 'circle'" :class="classes" :style="style" :data-series="v.series" v-bind="v.attrs" />
-  <text v-else-if="v.tag === 'text'" :class="classes" :style="style" :data-series="v.series" v-bind="v.attrs">{{ v.text }}<tspan v-if="v.suffix" :class="styles.suffix">{{ v.suffix }}</tspan></text>
+  <text v-else-if="v.tag === 'text'" :class="classes" :style="style" :data-series="v.series" v-bind="v.attrs">{{ v.text }}<tspan v-if="v.suffix" :class="styles.suffix">{{ v.suffix }}</tspan><title v-if="v.title">{{ v.title }}</title></text>
   <g v-else :class="classes" :style="style" :data-series="v.series" v-bind="v.attrs">
     <ChartNodeView v-for="(c, i) in v.children" :key="i" :node="c" :hidden="hidden" :dimmed="dimmed" />
   </g>

@@ -14,7 +14,7 @@ export interface DotPickerProps {
   orientation?: 'horizontal' | 'vertical';
   /** `dot` (default): 6px dots, with a soft capsule sliding over the ones in view. `bar`: the thin
    *  segments of a story reel; a segment in `seen` is full, and the current one fills to `progress`.
-   *  `pill`: step dots, the current one a 20px brand pill (a tour's "step 2 of 4"). */
+   *  `pill`: step dots, the current one a 20px ink pill (a tour's "step 2 of 4"). */
   shape?: 'dot' | 'bar' | 'pill';
   /** Only shows where you are: the dots are not buttons and take no focus (`labels` then only sets
    *  how many there are). The group is an image; name it with `aria-label`. */

@@ -3,7 +3,7 @@ import type { AlertBlockCopy, AlertBlockLabels, AlertKind, AlertLook, AlertMachi
 import { Alert } from '../../../Alert';
 import { FlatButton } from '../../../FlatButton';
 import { ProgressBar } from '../../../ProgressBar';
-import { ProgressRing } from '../../../ProgressRing';
+import { TimerBar } from '../ToastParts/TimerBar';
 import { SpinnerInline } from '../../../Spinner/SpinnerInline';
 import { Gl } from './Gl';
 import { useStore } from './useStore';
@@ -25,7 +25,7 @@ export interface AlertCardProps {
 
 /**
  * The alert of the nine alert blocks, drawn with the shared Alert (`card` look for refined and ring, `wash` for
- * wash). What stays here is the blocks' own content: the countdown line, the timer bar, ring and wipe, the job
+ * wash). What stays here is the blocks' own content: the countdown line, the timer bar and wipe, the job
  * progress, the facts and the timeline.
  */
 export function AlertCard({ machine, look, kind, long, copy, labels: L }: AlertCardProps) {
@@ -57,9 +57,6 @@ export function AlertCard({ machine, look, kind, long, copy, labels: L }: AlertC
         <span className={styles.pzd}>{openText || L.paused}</span>
       </span>
     );
-  /* Ring: the × carries the countdown (a Progress Ring; the block runs its arc frame by frame through --f) */
-  const ringX = dir === 'g' && timed;
-  const ring = <ProgressRing className={styles.ring} value={1} max={1} size={32} radius={15} />;
   const srTimer = timed ? (
     <VisuallyHidden>{L.timerNote.replace('{n}', String(Math.round(snap.total / 1000)))}</VisuallyHidden>
   ) : null;
@@ -96,7 +93,6 @@ export function AlertCard({ machine, look, kind, long, copy, labels: L }: AlertC
   let metaLine: React.ReactNode = null;
   let details: React.ReactNode = null;
   let titleAddon: React.ReactNode = null;
-  let withRing = ringX;
   if (kind === 'simple') {
     title = long ? simple.L : simple.t;
     if (dir === 'r') metaLine = meta();
@@ -139,11 +135,10 @@ export function AlertCard({ machine, look, kind, long, copy, labels: L }: AlertC
     );
     if (dir === 'r') {
       metaLine = meta(L.pausedOpen);
-      withRing = false;
     } else {
       details =
         dir === 'g' ? (
-          <KeyValueList className={styles.facts} labelStyle="eyebrow" size="sm" columns={3}>
+          <KeyValueList className={styles.facts} size="sm" columns={3}>
             {exp.f.map(([k, v]) => (
               <KeyValueItem key={k} label={k}>
                 {v}
@@ -197,14 +192,10 @@ export function AlertCard({ machine, look, kind, long, copy, labels: L }: AlertC
       titleAddon={titleAddon}
       onDismiss={() => machine.dismiss()}
       dismissAriaLabel={L.dismiss}
-      dismissAdornment={withRing ? ring : null}
-      {...(withRing ? { dismissClassName: styles.rx } : {})}
       before={dir === 'w' ? <span className={styles.wf} aria-hidden="true" /> : null}
       after={
         dir === 'r' && timed ? (
-          <span className={styles.tbar} aria-hidden="true">
-            <ProgressBar as="span" size="3" value={100} valueVar="--f" aria-hidden="true" />
-          </span>
+          <TimerBar as="span" size="3" valueVar="--f" className={styles.tbar} />
         ) : null
       }
       contentKey={snap.inner}

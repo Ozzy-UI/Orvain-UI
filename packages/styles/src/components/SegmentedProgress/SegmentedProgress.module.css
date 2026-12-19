@@ -79,18 +79,18 @@
   font: inherit;
   transition: var(
     --sp-seg-transition,
-    flex-grow 0.45s var(--orvain-motion-easing-standard),
-    background-color 0.35s var(--orvain-motion-easing-standard),
-    opacity 0.35s var(--orvain-motion-easing-standard)
+    flex-grow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard)
   );
 }
 /* a taller hit area for pointer and focus */
-.seg::before { content: ''; position: absolute; inset: -8px 0; }
+.seg::before { content: ''; position: absolute; inset: calc(var(--orvain-global-spacing-2) * -1px) 0; }
 button.seg { cursor: pointer; }
-button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: 3px; }
+button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: calc((var(--orvain-global-spacing-1) - var(--orvain-border-width-sm)) * 1px); }
 
 .seg[data-status='done'] { background: var(--sp-done); }
-.seg[data-status='running'] { background: var(--orvain-agent-accent-default); }
+.seg[data-status='running'] { background: var(--sp-running, var(--orvain-agent-accent-default)); }
 .seg[data-status='waiting'] { background: var(--orvain-agent-wait-default); }
 .ink .seg[data-status='waiting'] { background: var(--orvain-agent-ink-wait); }
 .seg[data-status='failed'] { background: var(--orvain-color-error-content-on-tint); }
@@ -104,7 +104,11 @@ button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--o
 /* a narrow group keeps its whole label; groups wrap on a narrow screen */
 .sized { flex-wrap: wrap; row-gap: calc(var(--orvain-global-spacing-2) * 1px); }
 .sized .group { min-width: max-content; }
-.row[data-highlight] .seg:not([data-on]) { opacity: 0.3; }
+/* the other segments step back to the plain track, never see-through: a pin on
+   a half-clear segment showed the track through its ring and looked cut. Their
+   pins leave, as the list below shows only the highlighted one's findings. */
+.row[data-highlight] .seg:not([data-on]) { background: var(--sp-track); }
+.row[data-highlight] .seg:not([data-on]) .mark { opacity: 0; transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
 
 /* marks: 8px pins with a ring in the surface colour */
 .mark {
@@ -117,7 +121,7 @@ button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--o
   box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--sp-mark-ring);
   background: var(--sp-label);
   pointer-events: none;
-  animation: sp-pin var(--orvain-motion-duration-slower) var(--orvain-motion-easing-spring) both;
+  composes: pop from '../../internal/Motion.module.css';
 }
 .mark[data-tone='critical'] { background: var(--orvain-color-error-content-on-tint); }
 .ink .mark[data-tone='critical'] { background: var(--orvain-agent-ink-bad); }
@@ -135,7 +139,7 @@ button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--o
   color: var(--sp-label);
   font-family: inherit;
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  line-height: 16px;
+  line-height: var(--orvain-typography-line-height-ratio130);
   text-align: start;
   white-space: nowrap;
   overflow: hidden;
@@ -143,15 +147,12 @@ button.seg:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--o
   transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 button.label { cursor: pointer; }
-button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: 2px; border-radius: calc(var(--orvain-border-radius-sm) * 1px); }
+button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: calc(var(--orvain-global-spacing-0-5) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); }
 .group[data-active] .label { color: var(--sp-label-on); }
-.labelValue { font-family: var(--orvain-typography-font-family-mono); color: var(--sp-label-on); margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); }
-
-@keyframes sp-pin { from { transform: scale(0); } }
+.labelValue { font-family: var(--orvain-typography-font-family-primary); font-variant-numeric: tabular-nums; color: var(--sp-label-on); margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px); }
 
 @media (prefers-reduced-motion: reduce) {
   .seg { transition: none; }
-  .mark { animation: none; }
 }
 
 /* ticks: a ruler of fine ticks (a context window, 2k a tick). Filled ticks
@@ -200,7 +201,7 @@ button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(-
 .tick[data-status='failed'] { background: var(--orvain-color-error-content-on-tint); }
 /* pending or skipped: back to a dot (a file on its way out) */
 .tick[data-status='pending'],
-.tick[data-status='skipped'] { block-size: 2px; background: var(--sp-track); }
+.tick[data-status='skipped'] { block-size: calc(var(--orvain-global-spacing-0-5) * 1px); background: var(--sp-track); }
 .ruler[data-focus] .tick:not([data-on]) { opacity: 0.22; }
 .threshold {
   position: absolute;
@@ -211,24 +212,26 @@ button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(-
   transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .threshold[data-warm] { background: var(--orvain-agent-accent-default); }
-.caps { position: relative; block-size: 16px; }
+.caps { position: relative; block-size: calc(var(--orvain-global-spacing-4) * 1px); }
 .cap {
   position: absolute;
   inset-block-start: 0;
   color: var(--sp-label);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  line-height: 16px;
+  line-height: var(--orvain-typography-line-height-ratio130);
   white-space: nowrap;
-  transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+  transition: color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .cap[data-on] { color: var(--sp-label-on); font-weight: var(--orvain-typography-font-weight-medium); }
+/* a lit caption grows (bolder, with its count): the next caption steps aside while it is lit, so two never run into each other */
+.cap[data-on] + .cap:not(.capFree) { opacity: 0; }
 .capFree { inset-inline-end: 0; }
 /* On a phone the ruler is ~300px, so a group a few ticks wide had its caption
    run into the next one ("Set-upFiles", "Q3 support report 21.4k" over
    "Conversation"). There a caption keeps to its group's room, and one whose
    group is too narrow to hold a word steps aside unless it is pointed at, when it has the row to itself */
 @container (max-width: 420px) {
-  .cap:not(.capFree) { max-inline-size: calc(var(--sp-cap-room, 100%) - 6px); overflow: hidden; text-overflow: ellipsis; }
+  .cap:not(.capFree) { max-inline-size: calc(var(--sp-cap-room, 100%) - var(--orvain-global-spacing-1-5) * 1px); overflow: hidden; text-overflow: ellipsis; }
   .cap[data-tight]:not([data-on]) { display: none; }
   .cap[data-on] { max-inline-size: none; }
   .caps:has(.cap[data-on]) .cap:not([data-on]) { opacity: 0; }
@@ -259,14 +262,14 @@ button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(-
   width: 14px;
   min-width: 0;
   height: 4px;
-  border-radius: 99px;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--sp-pill-off, var(--sp-track));
   overflow: hidden;
   transition: width var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
 .pills .seg::before { content: none; }
 .pills .seg[data-status='done'] { background: var(--sp-pill-on, var(--sp-done)); }
-.pills .seg[data-status='running'] { width: 26px; background: var(--sp-pill-off, var(--sp-track)); }
+.pills .seg[data-status='running'] { width: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-0-5)) * 1px); background: var(--sp-pill-off, var(--sp-track)); }
 .pills .seg[data-status='running']::after {
   content: '';
   position: absolute;
@@ -379,7 +382,7 @@ button.label:focus-visible { outline: var(--orvain-focus-ring-width) solid var(-
 .pages {
   --sp-h: var(--sp-seg-height, 6px);
   --sp-done: var(--sp-seg-done, var(--orvain-color-content-faint));
-  --sp-track: var(--sp-seg-track, var(--orvain-color-border-default));
+  --sp-track: var(--sp-seg-track, var(--orvain-color-border-subtle));
 }
 .pages .row { align-items: center; min-height: var(--sp-page-hit, 36px); }
 .pages .seg {
@@ -448,7 +451,7 @@ button.col:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--o
   transition: background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .col[data-status='done'] .colBar { background: var(--sp-color, var(--sp-done)); }
-.col[data-status='running'] .colBar { background: var(--sp-color, var(--orvain-agent-accent-default)); }
+.col[data-status='running'] .colBar { background: var(--sp-color, var(--sp-running, var(--orvain-agent-accent-default))); }
 .colCap {
   display: flex;
   align-items: center;

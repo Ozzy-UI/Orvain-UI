@@ -1,14 +1,13 @@
 import {
   forwardRef,
-  useCallback,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ForwardedRef,
   type HTMLAttributes,
-  type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
   type Ref,
@@ -16,32 +15,33 @@ import {
 import { clsx } from 'clsx';
 import {
   buildChart,
+  chartConstants,
   chartSpecs,
-  brushDrag,
-  brushGrab,
-  brushKey,
-  brushPress,
   describeMark,
   markBounds,
-  nextChartIndex,
-  nextGridCell,
-  placeChartTip,
   type ChartAccent,
-  type ChartBrushDrag,
   type ChartData,
   type ChartFilters,
   type ChartKind,
+  enDataDateRangeFilter,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import { useIsomorphicLayoutEffect as useIsoLayoutEffect } from '../../internal/useIsomorphicLayoutEffect';
 import { ChartDataTable } from '../../internal/ChartDataTable';
+import { useChartInteraction } from '../../internal/useChartInteraction';
+import { useMessages } from '../../internal/useMessages';
+import { cssLengthPx } from '../../internal/cssLength';
 import { FlatButton } from '../FlatButton';
+import { Slider } from '../Slider';
 import { ChartLegend } from './ChartLegend';
 import { ChartSceneView } from './ChartSceneView';
-import { ChartValueCard } from './ChartValueCard';
+import { ChartState, type ChartStateName } from './ChartState';
+import { ChartValueCard, type ChartTipAnchor } from './ChartValueCard';
 import { VisuallyHidden } from '../VisuallyHidden';
 import styles from '@orvain/styles/components/Chart/Chart.module.css';
 
 export type { ChartKind, ChartAccent } from '@orvain/utils';
+export type { ChartStateName } from './ChartState';
 
 export interface ChartProps<K extends ChartKind = ChartKind>
   extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onChange' | 'color'> {
@@ -59,15 +59,30 @@ export interface ChartProps<K extends ChartKind = ChartKind>
   legend?: boolean;
   /** Fixed width in px (default: the container's width). */
   width?: number | undefined;
-  /** Fixed height in px (default: from the width, at least 220px). */
-  height?: number | undefined;
+  /** Fixed height: px as a number, or a CSS length such as a layout token (`var(--orvain-metrics-layout-area-trend-chart-height)`), read in px where the chart sits (default: from the width, at least 220px). */
+  height?: number | string | undefined;
   /** Called when the focused mark changes (pointer or keyboard): its index and tooltip title, or `null` when none is focused. */
   onActiveChange?: ((index: number | null, title: string | null) => void) | undefined;
+  /** `loading` draws a skeleton shaped like the chart, `empty` and `error` replace it with a message, all at the chart's own size (default `ready`). */
+  state?: ChartStateName | undefined;
+  /** Title of the `empty` state (default: no data). */
+  emptyTitle?: string | undefined;
+  /** Second line of the `empty` state. */
+  emptyText?: string | undefined;
+  /** Title of the `error` state (default: something went wrong). */
+  errorTitle?: string | undefined;
+  /** Second line of the `error` state. */
+  errorText?: string | undefined;
+  /** Called when the retry button of the `error` state is pressed; without it the button is not shown. */
+  onRetry?: (() => void) | undefined;
 }
 
-const DEFAULT_WIDTH = 560;
-const reducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const DEFAULT_WIDTH = chartConstants.CHART_SIZE.defaultWidth;
+/** An axis's kept range as 0-100 slider values (the whole axis when none). */
+const axisPercent = (r: readonly [number, number] | undefined): [number, number] => {
+  const pct = (v: number | undefined, whole: number) => (v != null && Number.isFinite(v) ? Math.round(Math.max(0, Math.min(1, v)) * 100) : whole);
+  return [pct(r?.[0], 0), pct(r?.[1], 100)];
+};
 
 const ACCENT_CLASS: Record<ChartAccent, string | undefined> = {
   blue: styles.accentBlue,
@@ -78,14 +93,20 @@ const ACCENT_CLASS: Record<ChartAccent, string | undefined> = {
 };
 
 function ChartImpl<K extends ChartKind>(
-  { kind, data, variant, accent, summary, legend = true, width, height, onActiveChange, className, 'aria-label': ariaLabel, ...rest }: ChartProps<K>,
+  { kind, data, variant, accent, summary, legend = true, width, height, onActiveChange, state = 'ready', emptyTitle, emptyText, errorTitle, errorText, onRetry, className, 'aria-label': ariaLabel, ...rest }: ChartProps<K>,
   ref: ForwardedRef<HTMLElement>,
 ) {
   const uid = `chart-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const t = useMessages(enDataDateRangeFilter);
   const plotRef = useRef<HTMLDivElement>(null);
-  const tipRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<number | null>(null);
   const w = width ?? measured ?? DEFAULT_WIDTH;
+  // a CSS length (a layout token) is read in px where the chart sits, before the first paint
+  const [heightPx, setHeightPx] = useState<number | undefined>(undefined);
+  useIsoLayoutEffect(() => {
+    if (typeof height === 'string') setHeightPx(cssLengthPx(plotRef.current, height));
+  }, [height]);
+  const h = typeof height === 'string' ? heightPx : height;
 
   // the container's width, kept up to date
   useIsoLayoutEffect(() => {
@@ -102,7 +123,6 @@ function ChartImpl<K extends ChartKind>(
 
   // brush charts: the window the reader chose (null: the chart's own)
   const [win, setWin] = useState<readonly [number, number] | null>(null);
-  const dragRef = useRef<ChartBrushDrag | null>(null);
 
   // ranges kept on brushable axes
   const [filters, setFilters] = useState<ChartFilters>({});
@@ -111,29 +131,28 @@ function ChartImpl<K extends ChartKind>(
   const refocus = useRef<string | null>(null);
 
   const model = useMemo(
-    () => buildChart(kind, { uid, width: w, height, variant, data, summary, window: win ?? undefined, filters, folded }),
-    [kind, uid, w, height, variant, data, summary, win, filters, folded],
+    () => buildChart(kind, { uid, width: w, height: h, variant, data, summary, window: win ?? undefined, filters, folded }),
+    [kind, uid, w, h, variant, data, summary, win, filters, folded],
   );
   const { scene } = model;
   const spec = chartSpecs[kind];
 
-  // legend: hidden series
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
-  const toggle = useCallback((key: string) => {
-    setHidden((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  }, []);
-
-  // hover and keyboard
-  const [active, setActive] = useState<number | null>(null);
-  const [via, setVia] = useState<'pointer' | 'keyboard' | null>(null);
-  const [tipPos, setTipPos] = useState<{ left: number; top: number } | null>(null);
-  const [announce, setAnnounce] = useState('');
+  // one controller for hover, keyboard and the legend's hidden series
   const markCount = scene.marks.length;
+  const [announce, setAnnounce] = useState('');
+  const [tipAt, setTipAt] = useState<ChartTipAnchor | null>(null);
+  const activateRef = useRef<(index: number) => boolean>(() => false);
+  const navigateRef = useRef<(index: number) => void>(() => undefined);
+  const ctl = useChartInteraction({
+    count: markCount,
+    columns: scene.columns,
+    virtual: true,
+    nav: scene.nav,
+    start: scene.start,
+    onActivate: (index) => activateRef.current(index),
+    onNavigate: (index) => navigateRef.current(index),
+  });
+  const { active, via, hidden, toggleSeries: toggle, clear: clearMark } = ctl;
   const activeCb = useRef(onActiveChange);
   useEffect(() => {
     activeCb.current = onActiveChange;
@@ -147,28 +166,23 @@ function ChartImpl<K extends ChartKind>(
     activeCb.current?.(active, activeTitle);
   }, [active, activeTitle]);
 
+  // another chart or variant: nothing is focused any more
+  useEffect(() => {
+    clearMark();
+    setTipAt(null);
+  }, [kind, variant, clearMark]);
+
   // the plot changed width under a card: its spot is stale, so it hides until the next pointer move or key
   useEffect(() => {
-    setTipPos(null);
+    setTipAt(null);
   }, [measured]);
 
-  const place = useCallback(
-    (x: number, y: number, anchored: boolean, below?: number) => {
-      const plot = plotRef.current;
-      const tip = tipRef.current;
-      if (!plot || !tip) return;
-      setTipPos(placeChartTip({ x, y, tipW: tip.offsetWidth, tipH: tip.offsetHeight, plotW: Math.max(plot.clientWidth, scene.w), plotH: plot.clientHeight, anchored, below }));
-    },
-    [scene.w],
-  );
-
   const showMark = (index: number, how: 'pointer' | 'keyboard', e?: PointerEvent) => {
-    setActive(index);
-    setVia(how);
+    ctl.show(index, how);
     const plot = plotRef.current;
     if (how === 'pointer' && e && plot) {
       const r = plot.getBoundingClientRect();
-      requestAnimationFrame(() => place(e.clientX - r.left + plot.scrollLeft, e.clientY - r.top, false));
+      setTipAt({ x: e.clientX - r.left + plot.scrollLeft, y: e.clientY - r.top, w: 0, h: 0, mark: false });
     } else {
       const b = markBounds(scene.marks[index]!);
       if (plot && scene.w > plot.clientWidth) {
@@ -176,17 +190,13 @@ function ChartImpl<K extends ChartKind>(
         if (b.x < plot.scrollLeft + 8) plot.scrollLeft = Math.max(0, b.x - 16);
         else if (b.x + b.w > plot.scrollLeft + plot.clientWidth - 8) plot.scrollLeft = b.x + b.w - plot.clientWidth + 16;
       }
-      requestAnimationFrame(() => place(b.x + b.w / 2, b.y, true, b.y + b.h));
+      setTipAt({ x: b.x, y: b.y, w: b.w, h: b.h, mark: true });
       setAnnounce(describeMark(scene.marks[index]!));
     }
   };
-  const clearMark = () => {
-    setActive(null);
-    setVia(null);
-  };
   const foldMark = (index: number) => {
     const key = scene.marks[index]?.toggle;
-    if (key == null) return;
+    if (key == null) return false;
     refocus.current = key;
     setFolded((prev) => {
       const next = new Set(prev);
@@ -194,7 +204,10 @@ function ChartImpl<K extends ChartKind>(
       else next.add(key);
       return next;
     });
+    return true;
   };
+  activateRef.current = foldMark;
+  navigateRef.current = (index) => showMark(index, 'keyboard');
   // after a fold the chart is redrawn: keep the folded mark active and say what happened
   useEffect(() => {
     const key = refocus.current;
@@ -207,30 +220,15 @@ function ChartImpl<K extends ChartKind>(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per redraw
   }, [scene]);
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      clearMark();
-      return;
-    }
-    if ((e.key === 'Enter' || e.key === ' ') && active != null && scene.marks[active]?.toggle != null) {
-      e.preventDefault();
-      foldMark(active);
-      return;
-    }
-    if (active == null && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key) && scene.start != null) {
-      e.preventDefault();
-      showMark(scene.start, 'keyboard');
-      return;
-    }
-    const own = scene.nav && active != null ? scene.nav(e.key, active) : null;
-    const next = own != null
-      ? own
-      : scene.columns
-        ? nextGridCell(e.key, active ?? 0, scene.columns, markCount, e.ctrlKey)
-        : nextChartIndex(e.key, active ?? -1, markCount);
-    if (next == null) return;
-    e.preventDefault();
-    showMark(active == null && (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 0 : next, 'keyboard');
+  // the pointer moved over the plot
+  const pointAt = (e: PointerEvent) => {
+    const plot = plotRef.current;
+    const r = plot?.getBoundingClientRect();
+    return plot && r ? { x: e.clientX - r.left + plot.scrollLeft, y: e.clientY - r.top } : null;
+  };
+  const trackPointer = (e: PointerEvent) => {
+    const at = pointAt(e);
+    if (at && via === 'pointer') setTipAt({ ...at, w: 0, h: 0, mark: false });
   };
 
   // brushing: drag on an axis to keep a range
@@ -253,6 +251,15 @@ function ChartImpl<K extends ChartKind>(
       } else setFilters((prev) => ({ ...prev, [axis]: [Math.min(from, f), Math.max(from, f)] }));
     }
   };
+  // the same ranges from the keyboard: a range slider under each axis
+  const setAxisRange = (axis: string, lo: number, hi: number) =>
+    setFilters((prev) => {
+      if (lo <= 0 && hi >= 100) {
+        const { [axis]: _gone, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [axis]: [lo / 100, hi / 100] };
+    });
 
   // charts wider than their container start where the first mark is
   const wide = scene.w > (measured ?? w) + 1;
@@ -265,31 +272,39 @@ function ChartImpl<K extends ChartKind>(
     el.scrollLeft = Math.max(0, b.x + b.w - el.clientWidth + 16);
   }, [wide, scene]);
 
-  // draw-in on first reveal
+  // draw-in: only when the chart is on screen at mount; otherwise it is drawn at rest (never hidden waiting for a scroll)
   const [motion, setMotion] = useState<'' | 'pre' | 'anim'>('');
   useEffect(() => {
     const el = plotRef.current;
-    if (!el || reducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!el || prefersReducedMotion()) return undefined;
+    const r = el.getBoundingClientRect();
+    if (r.height <= 0 || r.bottom <= 0 || r.top >= window.innerHeight) return undefined;
     setMotion('pre');
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((en) => en.isIntersecting)) {
-        io.disconnect();
-        requestAnimationFrame(() => setMotion('anim'));
-      }
-    }, { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
+    const raf = requestAnimationFrame(() => setMotion('anim'));
+    return () => cancelAnimationFrame(raf);
   }, []);
 
+  // the overview strip: a DS Slider (brush look); its cells are `step` items wide, the window is [a, b) items
   const brush = scene.brush;
-  const brushPoint = (e: PointerEvent) => {
-    const r = plotRef.current?.getBoundingClientRect();
-    return r ? { px: e.clientX - r.left, py: e.clientY - r.top } : null;
+  const cell = brush ? Math.max(1, brush.step) : 1;
+  const brushCells = brush ? Math.max(1, Math.round(brush.n / cell)) : 1;
+  const setBrushCells = ([lo, hi]: readonly [number, number]) => {
+    if (brush) setWin([Math.min(brush.n, lo * cell), Math.min(brush.n, (hi + 1) * cell)]);
   };
 
   const name = ariaLabel ?? `${spec.name}. ${model.summary}`;
   const tableId = `${uid}-table`;
   const activeMark = active != null ? scene.marks[active] : undefined;
+
+  if (state !== 'ready')
+    return (
+      <figure ref={ref as Ref<HTMLElement>} className={clsx(styles.root, ACCENT_CLASS[accent ?? model.accent], className)} aria-label={name} {...rest}>
+        {/* the plot box stays: the container's width is still measured, so the state keeps the chart's size */}
+        <div ref={plotRef} className={styles.plot}>
+          <ChartState state={state} kind={kind} name={spec.name} height={scene.h} style={width != null ? { inlineSize: width, maxInlineSize: '100%' } : undefined} retry={!!onRetry} emptyTitle={emptyTitle} emptyText={emptyText} errorTitle={errorTitle} errorText={errorText} onRetry={onRetry} />
+        </div>
+      </figure>
+    );
 
   return (
     <figure
@@ -301,24 +316,24 @@ function ChartImpl<K extends ChartKind>(
       <div
         ref={plotRef}
         className={clsx(styles.plot, wide && styles.plotWide, motion === 'pre' && styles.pre, motion === 'anim' && styles.anim)}
+        data-via={via ?? undefined}
         role="application"
         aria-roledescription="chart"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- role="application": the chart is keyboard-operable
         tabIndex={0}
         aria-label={`${name} Use the arrow keys to move between values.`}
         aria-describedby={tableId}
-        onKeyDown={onKeyDown}
+        onKeyDown={ctl.onKeyDown}
         onBlur={clearMark}
         onPointerLeave={clearMark}
         onPointerMove={(e) => {
           if (!scene.pick) return;
-          const r = plotRef.current?.getBoundingClientRect();
-          if (!r) return;
-          const sx = plotRef.current?.scrollLeft ?? 0;
-          const i = scene.pick(e.clientX - r.left + sx, e.clientY - r.top, hidden);
+          const at = pointAt(e);
+          if (!at) return;
+          const i = scene.pick(at.x, at.y, hidden);
           if (i < 0) clearMark();
           else if (i !== active || via !== 'pointer') showMark(i, 'pointer', e);
-          else place(e.clientX - r.left + sx, e.clientY - r.top, false);
+          else setTipAt({ ...at, w: 0, h: 0, mark: false });
         }}
       >
         <ChartSceneView
@@ -328,58 +343,69 @@ function ChartImpl<K extends ChartKind>(
           onMarkEnter={(i, e) => showMark(i, 'pointer', e)}
           onMarkClick={foldMark}
           onMarkMove={(e) => {
-            if (scene.pick) return;
-            const r = plotRef.current?.getBoundingClientRect();
-            if (r && via === 'pointer') place(e.clientX - r.left + (plotRef.current?.scrollLeft ?? 0), e.clientY - r.top, false);
+            if (!scene.pick) trackPointer(e);
           }}
           onBrush={scene.filter ? onBrush : undefined}
         />
         {brush ? (
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- a double press resets the window; the slider inside is the keyboard control
           <div
-            role="slider"
-            tabIndex={0}
             className={styles.brushBar}
-            style={{ left: brush.x0, top: brush.y0 - 6, width: brush.x1 - brush.x0, height: brush.y1 - brush.y0 + 12 }}
-            aria-label="Visible window on the overview. Left and right arrows move it, up and down arrows zoom."
-            aria-orientation="horizontal"
-            aria-valuemin={0}
-            aria-valuemax={brush.n}
-            aria-valuenow={Math.round(brush.a)}
-            aria-valuetext={brush.text}
-            onPointerDown={(e) => {
-              const pt = brushPoint(e);
-              const grab = pt && brushGrab(brush, pt.px, pt.py);
-              if (!grab) return;
-              e.preventDefault();
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-              dragRef.current = grab;
-              setWin(brushPress(brush, grab));
-            }}
-            onPointerMove={(e) => {
-              e.stopPropagation();
-              const pt = brushPoint(e);
-              if (!pt) return;
-              if (dragRef.current) setWin(brushDrag(brush, dragRef.current, pt.px));
-            }}
-            onPointerUp={() => {
-              dragRef.current = null;
-            }}
-            onPointerCancel={() => {
-              dragRef.current = null;
-            }}
+            style={{ '--chart-brush-x': `${brush.x0}px`, '--chart-brush-y': `${brush.y0 - chartConstants.CHART_SIZE.brushNudge}px`, '--chart-brush-w': `${brush.x1 - brush.x0}px`, '--chart-brush-h': `${brush.y1 - brush.y0 + chartConstants.CHART_SIZE.brushNudge * 2}px` } as CSSProperties}
             onDoubleClick={() => setWin(null)}
+            onPointerMove={(e) => e.stopPropagation()}
             onKeyDown={(e) => {
-              const next = brushKey(brush, e.key, e.shiftKey);
-              if (e.key === 'Escape') return;
-              e.stopPropagation();
-              if (next) {
-                e.preventDefault();
-                setWin(next);
-              }
+              if (e.key !== 'Escape') e.stopPropagation();
             }}
-          />
+          >
+            <Slider
+              look="brush"
+              draw
+              band
+              min={0}
+              max={brushCells - 1}
+              step={1}
+              minDistance={Math.max(0, Math.round(brush.min / cell) - 1)}
+              value={[Math.round(brush.a / cell), Math.max(Math.round(brush.a / cell), Math.round(brush.b / cell) - 1)]}
+              onValueChange={setBrushCells}
+              aria-label={brush.text}
+              lowerAriaLabel={t('data.dateRangeFilter.start')}
+              upperAriaLabel={t('data.dateRangeFilter.end')}
+              formatThumbValue={() => brush.text}
+            />
+          </div>
         ) : null}
-        <ChartValueCard ref={tipRef} tip={activeMark?.tip} pos={tipPos} />
+        {scene.filter
+          ? scene.filter.axes.map((a, i) => {
+              const range = axisPercent(filters[a.id]);
+              return (
+                // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keeps the slider's pointer and keys off the plot; the slider inside is the control
+                <div
+                  key={a.id}
+                  className={clsx(styles.axisRange, range[0] <= 0 && range[1] >= 100 && styles.axisRangeFull)}
+                  style={{ '--chart-range-x': `${a.x}px`, '--chart-range-y': `${a.top}px`, '--chart-range-h': `${a.bottom - a.top}px` } as CSSProperties}
+                  onPointerMove={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape') e.stopPropagation();
+                  }}
+                >
+                  <Slider
+                    look="thin"
+                    orientation="vertical"
+                    min={0}
+                    max={100}
+                    step={5}
+                    showValue={false}
+                    value={range}
+                    onValueChange={([lo, hi]) => setAxisRange(a.id, lo, hi)}
+                    lowerAriaLabel={`${i + 1} ${t('data.dateRangeFilter.start')}`}
+                    upperAriaLabel={`${i + 1} ${t('data.dateRangeFilter.end')}`}
+                  />
+                </div>
+              );
+            })
+          : null}
+        <ChartValueCard tip={activeMark?.tip} at={tipAt} plot={plotRef.current} />
         <VisuallyHidden as="p" live>
           {announce}
         </VisuallyHidden>

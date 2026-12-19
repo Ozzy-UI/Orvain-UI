@@ -160,7 +160,7 @@ const slots = defineSlots<{
   trailing?(): unknown;
   /** Leading icon, sized to the pill. */
   leading?(): unknown;
-  /** Leading avatar (an `<img>`, an `<Avatar>` or a short initial), sized to the pill. */
+  /** Leading avatar (an `<img>`, an `<Avatar>` or two initials ("AR")), sized to the pill. */
   avatar?(): unknown;
   /** `token`: the field name, in the secondary ink before the label. */
   tokenKey?(): unknown;

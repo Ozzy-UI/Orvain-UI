@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent as _DE, type RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
-import { taReducedMotion, type TaStore } from '@orvain/utils';
+import { taReducedMotion, type TaStore, motionMs } from '@orvain/utils';
 
 /** Follows a controller's snapshot. */
 export function useStore<S extends object>(store: TaStore<S>): S {
@@ -8,7 +8,7 @@ export function useStore<S extends object>(store: TaStore<S>): S {
 }
 
 /** Keeps a panel mounted for its exit animation. */
-export function usePresence(open: boolean, ms = 140) {
+export function usePresence(open: boolean, ms?: number) {
   const [mounted, setMounted] = useState(open);
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
@@ -26,7 +26,7 @@ export function usePresence(open: boolean, ms = 140) {
     const t = setTimeout(() => {
       setMounted(false);
       setLeaving(false);
-    }, ms);
+    }, ms ?? motionMs(undefined, 'exit'));
     return () => clearTimeout(t);
   }, [open]);
   return { mounted: mounted || open, leaving: leaving && !open };

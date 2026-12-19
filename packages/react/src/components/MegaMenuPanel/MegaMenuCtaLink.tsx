@@ -20,8 +20,8 @@ export interface MegaMenuCtaLinkProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * MegaMenuCtaLink — the blue links at the end of a panel footer ("▷ Watch
- * now"): Link Based Buttons at the bar's 16px bold label size.
+ * MegaMenuCtaLink — the ink links at the end of a panel footer ("▷ Watch
+ * now"): standalone Links.
  */
 export const MegaMenuCtaLink = forwardRef<HTMLDivElement, MegaMenuCtaLinkProps>(({ links, className, ...rest }, ref) => (
   <div ref={ref} className={clsx(styles.cta, className)} {...rest}>
@@ -31,11 +31,9 @@ export const MegaMenuCtaLink = forwardRef<HTMLDivElement, MegaMenuCtaLinkProps>(
         key={l.label}
         {...(l.href !== undefined && { href: l.href })}
         {...(l.onSelect && { onClick: l.onSelect })}
-        tone="brand"
-        /* Icons/link: 12-unit glyph, 0.8 stroke → 1.07px; registry `link` is 24-unit. */
-        leadingIcon={<IconBase icon={l.icon ?? iconLink} size={16} strokeWidth={l.icon ? 1.5 : 1.6} />}
+        tone="ink"
+        leadingIcon={<IconBase icon={l.icon ?? iconLink} />}
         trailingIcon="none"
-        className={styles.ctaLink}
       >
         {l.label}
       </Link>

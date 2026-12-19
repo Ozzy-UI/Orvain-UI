@@ -1,8 +1,8 @@
 /* ============================================================
    DotPicker: a dot (or a bar) per slide, step or segment. The one in view is dark; a soft
-   capsule slides over the dots in view when more than one is. Dots are 6px with a 20px-wide
+   capsule slides over the dots in view when more than one is. Dots are small with a wide
    hit area; `shape="bar"` draws the thin segments of a story reel that fill as they are seen.
-   `shape="pill"` draws step dots, the current one a 20px brand pill; `readOnly` makes the dots plain
+   `shape="pill"` draws step dots, the current one an ink pill; `readOnly` makes the dots plain
    marks (no buttons, no hover).
    `tone="onPhoto"` is for a picker laid over a photo (light marks, white focus ring).
    Hover never adds a shadow; a focused dot gets the 2px gap + 2px ring.
@@ -12,7 +12,7 @@
   --dp-ink: var(--orvain-color-content-primary);
   --dp-muted: var(--orvain-color-content-muted);
   --dp-faint: var(--orvain-color-content-faint);
-  --dp-wash: var(--orvain-color-overlay-soft);
+  --dp-wash: var(--orvain-color-surface-subtle);
   --dp-ease: var(--orvain-motion-easing-standard);
 
   position: relative;
@@ -28,18 +28,18 @@
 /* over a photo: light marks that read on any picture, in light and dark alike */
 .onPhoto {
   --dp-ink: var(--orvain-color-content-on-dark);
-  --dp-muted: color-mix(in srgb, var(--orvain-color-content-on-dark) 70%, transparent);
-  --dp-faint: color-mix(in srgb, var(--orvain-color-content-on-dark) 38%, transparent);
-  --dp-wash: var(--orvain-color-overlay-white);
+  --dp-muted: var(--orvain-color-content-on-dark-secondary);
+  --dp-faint: var(--orvain-color-content-on-dark-muted);
+  --dp-wash: var(--orvain-color-surface-static-dark-raised);
 }
 
 /* the capsule over the dots in view (placed from the dots' own offsets) */
 .capsule {
   position: absolute;
-  top: 2px;
+  top: calc(var(--orvain-global-spacing-0-5) * 1px);
   left: 0;
   width: 0;
-  height: 20px;
+  height: calc(var(--orvain-global-spacing-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
   background: var(--dp-wash);
   pointer-events: none;
@@ -47,7 +47,7 @@
 
 .vertical .capsule {
   top: 0;
-  width: 20px;
+  width: calc(var(--orvain-global-spacing-5) * 1px);
   height: 0;
 }
 
@@ -55,8 +55,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 24px;
+  width: calc(var(--orvain-global-spacing-5) * 1px);
+  height: calc(var(--orvain-global-spacing-6) * 1px);
   margin: 0;
   padding: 0;
   border: 0;
@@ -65,20 +65,19 @@
 }
 
 .vertical .dot {
-  height: 20px;
+  height: calc(var(--orvain-global-spacing-5) * 1px);
 }
 
 .mark {
   display: block;
-  width: 6px;
-  height: 6px;
+  width: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: calc(var(--orvain-global-spacing-1-5) * 1px);
   border-radius: 50%;
   background: var(--dp-faint);
 }
 
 .dot:hover .mark {
   background: var(--dp-muted);
-  transform: scale(1.2);
 }
 
 .dot[aria-current='true'] .mark {
@@ -99,26 +98,26 @@
 
 /* bars (a reel): 4 x 18 segments, wider on hover, filled by what was seen */
 .bar .dot {
-  width: 28px;
-  height: 22px;
+  width: calc(var(--orvain-global-spacing-8) * 1px - var(--orvain-global-spacing-1) * 1px);
+  height: calc(var(--orvain-global-spacing-5) * 1px + var(--orvain-global-spacing-0-5) * 1px);
 }
 
 .horizontal.bar .dot {
-  width: 22px;
-  height: 28px;
+  width: calc(var(--orvain-global-spacing-5) * 1px + var(--orvain-global-spacing-0-5) * 1px);
+  height: calc(var(--orvain-global-spacing-8) * 1px - var(--orvain-global-spacing-1) * 1px);
 }
 
 .bar .mark {
   position: relative;
-  width: 4px;
-  height: 18px;
+  width: calc(var(--orvain-global-spacing-1) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px + var(--orvain-global-spacing-0-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-xs) * 1px);
   overflow: hidden;
 }
 
 .horizontal.bar .mark {
-  width: 18px;
-  height: 4px;
+  width: calc(var(--orvain-global-spacing-4) * 1px + var(--orvain-global-spacing-0-5) * 1px);
+  height: calc(var(--orvain-global-spacing-1) * 1px);
 }
 
 .bar .dot:hover .mark {
@@ -127,12 +126,12 @@
 }
 
 .bar .dot:hover .mark {
-  width: 6px;
+  width: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
 
 .horizontal.bar .dot:hover .mark {
-  width: 18px;
-  height: 6px;
+  width: calc(var(--orvain-global-spacing-4) * 1px + var(--orvain-global-spacing-0-5) * 1px);
+  height: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
 
 .bar .dot[aria-current='true'] .mark {
@@ -187,7 +186,7 @@
   width: calc(100% - var(--orvain-global-spacing-1) * 1px);
 }
 
-/* pill (step dots): Border/Soft dots, the current one a 20px brand pill; no capsule */
+/* pill (step dots): Border/Soft dots, the current one an ink pill; no capsule */
 .pill .mark {
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-border-soft);
@@ -200,8 +199,8 @@
 
 .pill .dot[aria-current='true'] .mark,
 .pill .dot[data-current] .mark {
-  width: 20px;
-  background: var(--orvain-color-brand-surface-base);
+  width: calc(var(--orvain-global-spacing-5) * 1px);
+  background: var(--dp-ink);
 }
 
 /* read-only: plain marks that only show where you are (no buttons, no hover) */
@@ -224,7 +223,7 @@
 }
 
 .pill.readOnly .dot[data-current] .mark {
-  background: var(--orvain-color-brand-surface-base);
+  background: var(--dp-ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -237,8 +236,7 @@
 
   .mark {
     transition:
-      background var(--orvain-motion-duration-base),
-      transform var(--orvain-motion-duration-base),
-      width var(--orvain-motion-duration-base);
+      background var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+      width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { iconCheck } from '@orvain/icons';
-import { checklistMinutesLeft, checklistPercent, enDataLists, nextUndoneIndex } from '@orvain/utils';
+import { checklistMinutesLeft, checklistPercent, enDataLists, nextUndoneIndex, prefersReducedMotion } from '@orvain/utils';
 import { FlatButton } from '../../../FlatButton';
 import { IconBase } from '../../../Icon/IconBase';
 import { ProgressRing } from '../../../ProgressRing';
@@ -10,6 +10,8 @@ import { RollText } from '../../../RollText';
 import type { GettingStartedProgress, GettingStartedStepData, GettingStartedTaskData } from '../ListParts/types';
 import { GettingStartedPlain } from './GettingStartedPlain';
 import { Text } from '../../../Text';
+import { CardHeader } from '../ListParts/CardHeader';
+import { Checkbox } from '../../../Checkbox';
 import parts from '@orvain/styles/components/blocks/lists/ListParts/ListParts.module.css';
 import styles from '@orvain/styles/components/blocks/lists/GettingStartedBlock/GettingStartedBlock.module.css';
 import { LiveRegion } from '../../../LiveRegion';
@@ -85,7 +87,7 @@ function GettingStartedSteps({ title, steps, defaultDone, defaultOpen, doneLine,
     const step = steps[i] as GettingStartedStepData;
     setAnnouncement(t('data.lists.stepIsDone', { title: step.title }));
     setOpen(null);
-    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersReducedMotion();
     timer.current = setTimeout(
       () => {
         const j = nextUndoneIndex(steps, next, i);
@@ -107,33 +109,33 @@ function GettingStartedSteps({ title, steps, defaultDone, defaultOpen, doneLine,
   return (
     <section className={clsx(parts.root, styles.root, className)}>
       <div className={clsx(parts.card, all && styles.all)}>
-        <div className={styles.head}>
-          <span className={styles.ring} role="img" aria-label={t('data.lists.percentDone', { percent })}>
-            <ProgressRing value={n} max={total} size={52} radius={22} strokeWidth={4} />
-            <span className={styles.percent}>
-              <RollText look="digits" className={parts.roll} value={`${percent}%`} />
+        <CardHeader
+          leading={
+            <span className={styles.ring} role="img" aria-label={t('data.lists.percentDone', { percent })}>
+              <ProgressRing value={n} max={total} size={48} radius={20} strokeWidth={4} />
+              <span className={styles.percent}>
+                <RollText look="digits" className={parts.roll} value={`${percent}%`} />
+              </span>
+              <span className={styles.ringDone} aria-hidden="true">
+                <IconBase icon={iconCheck} size="lg" />
+              </span>
             </span>
-            <span className={styles.ringDone} aria-hidden="true">
-              <IconBase icon={iconCheck} size={22} strokeWidth={2.4} />
-            </span>
-          </span>
-          <div className={styles.text}>
-            <h3 className={styles.title}>{title}</h3>
-            <Text size={14} weight="inherit" tone="muted" leading="inherit" className={styles.left}>
-              {all ? (
-                (doneLine ?? t('data.lists.allSet'))
-              ) : (
-                <>
-                  {t('data.lists.doneOf', { done: n, total })} · {before}
-                  <b>
-                    <RollText look="digits" className={parts.roll} value={t('data.lists.minutes', { count: mins })} />
-                  </b>
-                  {after}
-                </>
-              )}
-            </Text>
-          </div>
-        </div>
+          }
+          title={title ?? ''}
+          description={
+            all ? (
+              (doneLine ?? t('data.lists.allSet'))
+            ) : (
+              <>
+                {t('data.lists.doneOf', { done: n, total })} · {before}
+                <b>
+                  <RollText look="digits" className={parts.roll} value={t('data.lists.minutes', { count: mins })} />
+                </b>
+                {after}
+              </>
+            )
+          }
+        />
         <ol className={styles.steps}>
           {steps.map((s, i) => {
             const isDone = done.has(s.id);
@@ -150,28 +152,24 @@ function GettingStartedSteps({ title, steps, defaultDone, defaultOpen, doneLine,
                 onToggle={() => setOpen(isOpen ? null : s.id)}
                 divider={false}
                 fade
-                markSize={16}
-                markStroke={1.5}
                 headerProps={{
                   ref: (el) => void heads.current.set(s.id, el),
                   'aria-description': isDone ? t('data.lists.stepDone', { title: s.title }) : t('data.lists.stepMinutes', { title: s.title, minutes: s.minutes }),
                   onKeyDown: (e) => move(e, i),
                 }}
                 lead={
-                  <span className={styles.num} aria-hidden="true">
-                    {isDone ? <IconBase icon={iconCheck} size={13} strokeWidth={2.4} /> : i + 1}
-                  </span>
+                  <Checkbox decorative size={18} shape="round" brand checked={isDone} />
                 }
-                title={<span className={styles.strike}>{s.title}</span>}
+                title={<Text as="span" size={14} weight="medium" tone="inherit" className={styles.strike}>{s.title}</Text>}
                 trailing={
                   <>
                     {' '}
-                    <span className={styles.minutes}>{t('data.lists.minutes', { count: s.minutes })}</span>
+                    <Text as="span" size={12} tone="muted" numeric>{t('data.lists.minutes', { count: s.minutes })}</Text>
                   </>
                 }
                 contentClassName={styles.bodyIn}
               >
-                <p>{s.description}</p>
+                <Text size={14} tone="secondary">{s.description}</Text>
                 <div className={styles.actions}>
                   <FlatButton
                     variant="primary"

@@ -6,9 +6,9 @@
       "description": "Canvas: the dotted surface the nodes sit on."
     },
     "dot": {
-      "value": "rgba(220, 220, 223, 0.8)",
+      "value": "{color.border.subtle}",
       "type": "color",
-      "description": "Canvas: the 0.9px dots on the 20px grid."
+      "description": "Canvas: the dots on the 20px grid (the lightest hairline)."
     },
     "tray": {
       "value": "#f3f3f5",
@@ -27,14 +27,14 @@
         "description": "CanvasNode: the card."
       },
       "edge": {
-        "value": "#dcdcdf",
+        "value": "{color.border.subtle}",
         "type": "color",
-        "description": "CanvasNode: the card's 1px hairline."
+        "description": "CanvasNode: the card's hairline (border-subtle, in every state)."
       },
       "edgeHover": {
-        "value": "#c4c4c8",
+        "value": "{color.border.subtle}",
         "type": "color",
-        "description": "CanvasNode: the hairline under the pointer or while dragged."
+        "description": "CanvasNode: the hairline under the pointer or while dragged (same as the edge: no change on hover)."
       },
       "well": {
         "value": "#f2f2f2",
@@ -43,9 +43,9 @@
       }
     },
     "line": {
-      "value": "#ececee",
+      "value": "{color.border.subtle}",
       "type": "color",
-      "description": "Canvas: hairlines inside a node and around floating controls."
+      "description": "Canvas: hairlines inside a node and around floating controls (border-subtle)."
     },
     "wire": {
       "default": {
@@ -57,18 +57,23 @@
         "value": "rgba(42, 42, 42, 0.58)",
         "type": "color",
         "description": "Canvas: a connector once work has passed along it (soft ink)."
+      },
+      "dash": {
+        "value": "1.5 4.5",
+        "type": "other",
+        "description": "Canvas: the sparse dotted thread from an agent to its spot (AI Builder). Round caps make it dots; sparser than the chart meaning line so text under it stays readable."
       }
     },
     "port": {
       "ring": {
-        "value": "#c4c4c8",
+        "value": "{color.border.subtle}",
         "type": "color",
-        "description": "CanvasNode.Port: the ring of a free port."
+        "description": "CanvasNode.Port: the ring of a free port (border-subtle)."
       },
       "wired": {
-        "value": "#5f5f5f",
+        "value": "{color.content.primary}",
         "type": "color",
-        "description": "CanvasNode.Port: a wired port (ink 70% on the card)."
+        "description": "CanvasNode.Port: a wired port (ink)."
       }
     },
     "sky": {

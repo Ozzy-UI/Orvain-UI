@@ -48,14 +48,16 @@ export function filterFormatDay(date: Date, withYear = false): string {
  * A range as text. `dash` is the separator: the views pass a narrow en dash
  * element's text; screen readers get the spoken form with `spoken: true`.
  */
-export function filterFormatRange(a: Date, b: Date | null, opts: { spoken?: boolean } = {}): string {
+export function filterFormatRange(a: Date, b: Date | null, opts: { spoken?: boolean; omitCurrentYear?: boolean } = {}): string {
   const dash = opts.spoken ? ' – ' : `${NARROW_SPACE}–${NARROW_SPACE}`;
-  if (!b || filterSameDay(a, b)) return filterFormatDay(a, true);
+  // `omitCurrentYear`: a range that ends in the ledger's own year drops the year ("Nov 1 – 7").
+  const yearOf = (d: Date) => !(opts.omitCurrentYear && d.getFullYear() === FILTER_TODAY.getFullYear());
+  if (!b || filterSameDay(a, b)) return filterFormatDay(a, yearOf(a));
   const sameYear = a.getFullYear() === b.getFullYear();
   if (sameYear && a.getMonth() === b.getMonth()) {
-    return `${FILTER_MONTHS[a.getMonth()]} ${a.getDate()}${dash}${b.getDate()}, ${b.getFullYear()}`;
+    return `${FILTER_MONTHS[a.getMonth()]} ${a.getDate()}${dash}${b.getDate()}${yearOf(b) ? `, ${b.getFullYear()}` : ''}`;
   }
-  return `${filterFormatDay(a, !sameYear)}${dash}${filterFormatDay(b, true)}`;
+  return `${filterFormatDay(a, !sameYear)}${dash}${filterFormatDay(b, yearOf(b))}`;
 }
 
 export function filterPlural(n: number, one: string, many: string): string {

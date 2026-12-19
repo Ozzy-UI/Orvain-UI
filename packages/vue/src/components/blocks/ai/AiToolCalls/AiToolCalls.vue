@@ -1,28 +1,27 @@
 <script setup lang="ts">
 import Text from '../../../Text/Text.vue';
-import { computed, getCurrentInstance, ref } from 'vue';
-import { iconChevronDown, iconRefresh } from '@orvain/icons';
-import { enGeneralAiToolCall } from '@orvain/utils';
+import { computed, getCurrentInstance, ref, useId } from 'vue';
+import { enGeneralAgent, enGeneralAiToolCall, enGeneralAiPanelState } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useControllableState } from '../../../../internal/useControllableState';
-import SourceTile from '../../../../internal/SourceTile.vue';
-import AiMark from '../../../AiMark/AiMark.vue';
-import type { AiMarkState } from '../../../AiMark/AiMark.vue';
+import Badge from '../../../Badge/Badge.vue';
 import AiToolCall from '../../../AiToolCall/AiToolCall.vue';
 import type { AiToolCallProps } from '../../../AiToolCall/AiToolCall.vue';
 import ApprovalPanel from '../../../ApprovalPanel/ApprovalPanel.vue';
 import type { PersonaId } from '../../../Avatar/personas';
 import BranchRail from '../../../BranchRail/BranchRail.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
-import IconBase from '../../../Icon/IconBase.vue';
+import BlockBodyState from '../../state/BlockBodyState/BlockBodyState.vue';
+import RetryPill from '../../state/RetryPill/RetryPill.vue';
 import AiMessageActions from '../AiMessageActions/AiMessageActions.vue';
 import type { AiMessageActionKey, AiMessageFeedback } from '../AiMessageActions/AiMessageActions.vue';
-import AiThinking from '../AiThinking/AiThinking.vue';
+import { AiAnswerHead } from '../AiAnswerHead';
+import { AiChatTurn } from '../AiChatTurn';
+import { AiReveal } from '../AiReveal';
+import { AiSourceStack } from '../AiSourceStack';
 import TypingCaret from '../../../TypingCaret/TypingCaret.vue';
 import styles from '@orvain/styles/components/blocks/ai/AiToolCalls/AiToolCalls.module.css';
 import Fold from '../../../Fold/Fold.vue';
-import { VisuallyHidden } from '../../../VisuallyHidden';
-import ChatMessage from '../../../ChatMessage/ChatMessage.vue';
 
 /** `working`: calls run (the header works). `waiting`: a call asks you.
  *  `failed`: a call stopped. `writing`: the answer streams. `done`. */
@@ -65,6 +64,8 @@ export interface AiToolCallsProps {
   summary?: string;
   messageActions?: AiMessageActionKey[];
   feedback?: AiMessageFeedback | null;
+  /** Loading, nothing to show, or failed: the card's body becomes the shared state. */
+  state?: 'loading' | 'empty' | 'error';
 }
 
 const props = withDefaults(defineProps<AiToolCallsProps>(), {
@@ -78,6 +79,7 @@ const props = withDefaults(defineProps<AiToolCallsProps>(), {
   summary: undefined,
   messageActions: () => ['copy', 'retry', 'good', 'bad'],
   feedback: undefined,
+  state: undefined,
 });
 
 const emit = defineEmits<{
@@ -96,6 +98,8 @@ const emit = defineEmits<{
   (e: 'retry', key: string): void;
   /** Skip on a failed call (shown only with this listener). */
   (e: 'skip', key: string): void;
+  /** The error state's Retry (not a call's Try again, which is `retry`). */
+  (e: 'reload'): void;
 }>();
 
 defineSlots<{
@@ -103,11 +107,10 @@ defineSlots<{
   feedbackPanel?(): unknown;
 }>();
 
-const t = useMessages(enGeneralAiToolCall);
+const t = useMessages(enGeneralAiToolCall, enGeneralAgent, enGeneralAiPanelState);
+const listId = useId();
 const instance = getCurrentInstance();
 const listens = (name: string) => !!instance?.vnode.props?.[name];
-
-const STAR: Record<AiToolCallsStatus, AiMarkState> = { working: 'thinking', waiting: 'waiting', failed: 'idle', writing: 'responding', done: 'done' };
 
 const atWork = computed(() => props.calls.find((c) => c.status === 'running' || c.status === 'waiting' || c.status === 'failed')?.key ?? null);
 const picked = ref<string | null | undefined>(props.defaultOpenCall);
@@ -131,10 +134,10 @@ const working = computed(() => props.status === 'working' || props.status === 'w
 const done = computed(() => props.calls.filter((c) => c.status === 'done').length);
 const reached = computed(() => [...props.calls].reverse().find((c) => c.status != null && c.status !== 'pending')?.key ?? null);
 const label = computed(() => (props.status !== 'done' && props.status !== 'writing' ? props.phase : undefined) ?? t(done.value === 1 ? 'general.aiToolCall.usedOne' : 'general.aiToolCall.usedOther', { count: done.value }));
-const words = computed(() => (props.answer ?? '').split(' ').filter(Boolean));
+// The stack shows the apps already called: no grey slots for calls still queued.
+const stackSources = computed(() => props.calls.filter((c) => c.status !== 'pending').map((c) => ({ key: c.key, app: c.app })));
 const writing = computed(() => props.status === 'writing');
 const foldOpen = computed(() => listOpen.value || working.value);
-const tone = computed(() => (props.status === 'waiting' ? 'needs' : props.status === 'failed' ? 'bad' : undefined));
 
 const callProps = (c: AiToolCallsCall) => {
   const { key: _k, approval: _a, failure: _f, ...rest } = c;
@@ -154,35 +157,38 @@ const onFeedback = (f: AiMessageFeedback | null) => {
 </script>
 
 <template>
-  <div :class="styles.root" :data-status="status">
-    <ChatMessage own appearance="ask" :class="styles.ask" :avatar-size="32" :avatar="{ variant: ask.avatar || ask.persona ? 'imageWithBg' : 'text', persona: ask.persona, name: ask.name, src: ask.avatar }"><VisuallyHidden>{{ t('general.aiToolCall.you') }}: </VisuallyHidden>{{ ask.text }}</ChatMessage>
-
-    <div :class="styles.message">
-      <div :class="styles.head" :data-tone="tone">
-        <AiMark appearance="star" size="sm" :state="STAR[status]" />
-        <AiThinking v-if="status === 'working'" :class="styles.thinking" appearance="inline" status="working" :label="label" :seconds="seconds" :steps="[]">
-          <template #after>
-            <span :class="styles.stack" aria-hidden="true">
-              <span v-for="(c, i) in calls" :key="c.key" :class="styles.slot" :data-on="c.status === 'done' || undefined" :style="{ '--i': i }">
-                <SourceTile :app="c.app" size="xs" />
-              </span>
-            </span>
+  <div v-if="state" :class="styles.root" :data-status="status" :data-state="state">
+    <BlockBodyState :state="state"  :retryable="listens('onReload')" :empty-title="t('general.aiPanelState.toolCallsEmptyTitle')" :empty-text="t('general.aiPanelState.toolCallsEmptyText')" @retry="emit('reload')" />
+  </div>
+  <div v-else :class="styles.root" :data-status="status">
+    <AiChatTurn
+      :ask="ask.text"
+      :ask-label="`${t('general.aiToolCall.you')}:`"
+      :ask-avatar="{ variant: ask.avatar || ask.persona ? 'imageWithBg' : 'soft', persona: ask.persona, name: ask.name, src: ask.avatar }"
+      :busy="status === 'working' || writing"
+    >
+      <template #head>
+        <AiAnswerHead
+          v-if="status === 'working'"
+          :status="status"
+          :label="label"
+          :working="true"
+        >
+          <template #meta>
+            <Text v-if="seconds != null" as="span" variant="caption" tone="muted" numeric>{{ seconds }}s</Text>
+            <AiSourceStack v-if="stackSources.length > 0" :sources="stackSources" :open="listOpen" />
           </template>
-        </AiThinking>
-        <FlatButton v-else :class="styles.toggle" variant="tertiary" intent="neutral" size="xs" :left-icon="false" :aria-expanded="listOpen" @click="setListOpen(!listOpen)">
-          <template #swapRightIcon>
-            <span :class="styles.chevron"><IconBase :icon="iconChevronDown" :size="14" aria-hidden="true" /></span>
+        </AiAnswerHead>
+        <AiAnswerHead v-else :status="status" :label="label" :working="false" :open="listOpen" :controls="listId" @toggle="setListOpen(!listOpen)">
+          <template #meta>
+            <Badge v-if="status === 'waiting'" size="2xs" intent="warning" appearance="soft" pill>{{ t('general.aiToolCall.asks') }}</Badge>
+            <Badge v-if="status === 'failed'" size="2xs" intent="error" appearance="soft" pill>{{ t('general.agent.status.failed') }}</Badge>
+            <AiSourceStack v-if="stackSources.length > 0" :sources="stackSources" :open="listOpen" />
           </template>
-          <span :class="styles.summary">{{ label }}</span>
-          <span :class="styles.stack" aria-hidden="true">
-            <span v-for="(c, i) in calls" :key="c.key" :class="styles.slot" :data-on="c.status === 'done' || undefined" :style="{ '--i': i }">
-              <SourceTile :app="c.app" size="xs" />
-            </span>
-          </span>
-        </FlatButton>
-      </div>
+        </AiAnswerHead>
+      </template>
 
-      <Fold :open="foldOpen" fade>
+      <Fold :id="listId" :open="foldOpen" fade>
         <BranchRail layout="rail" :reached="reached" :radius="8">
           <ol :class="styles.list" :aria-label="t('general.aiToolCall.calls')">
             <AiToolCall
@@ -200,11 +206,8 @@ const onFeedback = (f: AiMessageFeedback | null) => {
                 <ApprovalPanel tone="failed">
                   {{ c.failure?.text }}
                   <template v-if="listens('onRetry') || listens('onSkip')" #actions>
-                    <FlatButton v-if="listens('onRetry')" variant="primary" intent="neutral" size="xs" :right-icon="false" @click="emit('retry', c.key)">
-                      <template #swapLeftIcon><IconBase :icon="iconRefresh" :size="14" aria-hidden="true" /></template>
-                      {{ t('general.aiToolCall.tryAgain') }}
-                    </FlatButton>
-                    <FlatButton v-if="listens('onSkip')" variant="secondary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" @click="emit('skip', c.key)">
+                    <RetryPill v-if="listens('onRetry')" size="xs" @retry="emit('retry', c.key)" />
+                    <FlatButton v-if="listens('onSkip')" variant="secondary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="emit('skip', c.key)">
                       {{ c.failure?.skipLabel ?? t('general.aiToolCall.skip') }}
                     </FlatButton>
                   </template>
@@ -215,20 +218,18 @@ const onFeedback = (f: AiMessageFeedback | null) => {
         </BranchRail>
       </Fold>
 
-      <div v-if="words.length > 0" :class="styles.answer" role="region" :aria-label="t('general.aiToolCall.answer')">
-        <p>
-          <span v-for="(w, i) in words" :key="i" :class="writing ? styles.word : undefined">{{ i > 0 ? ' ' : '' }}{{ w }}</span>
-          <TypingCaret v-if="writing" />
-        </p>
-      </div>
+      <p v-if="answer" :class="styles.answer" role="region" :aria-label="t('general.aiToolCall.answer')">
+        <AiReveal :text="answer" :active="writing" />
+        <TypingCaret v-if="writing" />
+      </p>
 
-      <template v-if="status === 'done'">
+      <template v-if="status === 'done'" #footer>
         <div :class="styles.foot">
           <AiMessageActions size="2xs" filled :actions="messageActions" :copy-text="answer ?? ''" :feedback="feedback" @action="emit('messageAction', $event)" @feedback-change="onFeedback" />
-          <Text v-if="summary != null" as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric :class="styles.count">{{ summary }}</Text>
+          <Text v-if="summary != null" as="span" variant="caption" tone="muted" numeric :class="styles.count">{{ summary }}</Text>
         </div>
-        <div v-if="$slots.feedbackPanel" :class="styles.feedback"><slot name="feedbackPanel" /></div>
+        <slot name="feedbackPanel" />
       </template>
-    </div>
+    </AiChatTurn>
   </div>
 </template>

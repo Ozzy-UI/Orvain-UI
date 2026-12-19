@@ -8,7 +8,6 @@ export const selectionNavigation = {
   tabsLook: 'HorizontalTabMenu appearance underline / pill draw the quiet tab looks and keep the tablist roles',
   tabsDot: 'HorizontalTabMenu item dot true shows the dot and false keeps its place; omitted draws none',
   tabsIds: 'HorizontalTabMenu items take their own id and panelId (aria-controls), several tabs may share one panel',
-  tabsRoll: 'HorizontalTabMenu rollCount rolls the count of a tab',
   tabsKeys: 'HorizontalTabMenu pill: arrow keys move and select, Home and End jump to the ends',
   tagTone: 'Tag soft tone adds the tone class; neutral adds none',
   tagRadio: 'Tag soft selectionMode radio is role="radio" with aria-checked and toggles via click and Space',
@@ -25,5 +24,6 @@ export const selectionNavigation = {
   dotStretch: 'DotPicker stretch lets horizontal bar segments share the full width',
   stepBullet: 'StepBullet shows its number, a brand check when done, and aria-current="step" while current',
   stepClick: 'StepBullet is a button that fires click, and a disabled one does not',
+  stepParts: 'StepBullet: error draws the alert glyph, an icon replaces the number, size sm adds the small class, as="span" is a static bullet (no button)',
   axe: 'has no axe violations',
 } as const;

@@ -22,11 +22,6 @@
           "type": "color",
           "description": "Series 4 (#229a14; dark #2ed714)."
         },
-        "yellow": {
-          "value": "{color.primitive.yellow.600}",
-          "type": "color",
-          "description": "Series 5 (#fdda2a), fills only."
-        },
         "red": {
           "value": "{color.primitive.red.700}",
           "type": "color",
@@ -35,27 +30,27 @@
         "blue-light": {
           "value": "{color.primitive.blue.600}",
           "type": "color",
-          "description": "Series 7 (#3582ff)."
+          "description": "Series 7, the lighter blue (blue.600; dark steps up to blue.400 so it differs from series blue)."
         },
         "grey": {
-          "value": "#85858b",
+          "value": "{color.primitive.zinc.450}",
           "type": "color",
-          "description": "Series 8, neutral (#85858b; dark #8b8b91)."
+          "description": "Series 8, neutral grey (zinc.450; dark zinc.400)."
         }
       },
       "texture": {
         "faint": {
-          "value": "rgba(7, 7, 7, 0.13)",
+          "value": "{color.border.default}",
           "type": "color",
           "description": "Faint tick / dot / hatch: tracks, the empty part of a scale."
         },
         "soft": {
-          "value": "rgba(7, 7, 7, 0.22)",
+          "value": "{color.surface.soft}",
           "type": "color",
-          "description": "Soft tick: secondary series, dotted gridlines."
+          "description": "Soft tick: secondary series, hairline fills."
         },
         "strong": {
-          "value": "rgba(7, 7, 7, 0.4)",
+          "value": "{color.border.control}",
           "type": "color",
           "description": "Strong tick: past or context values, drop lines."
         },
@@ -63,63 +58,26 @@
           "value": "{color.content.primary}",
           "type": "color",
           "description": "Ink marks (dots, target lines)."
-        },
-        "halo": {
-          "value": "0.2",
-          "type": "number",
-          "description": "Opacity of the filled ring around the live point."
-        },
-        "accent-faint": {
-          "value": "0.16",
-          "type": "number",
-          "description": "Accent at the faint step (area under a line, hatch ground)."
-        },
-        "accent-soft": {
-          "value": "0.26",
-          "type": "number",
-          "description": "Accent at the soft step."
         }
       },
       "grid": {
-        "value": "rgba(7, 7, 7, 0.06)",
+        "value": "{color.border.subtle}",
         "type": "color",
-        "description": "Horizontal gridline."
+        "description": "Gridline, crosshair, guide and axis: one solid hairline (the lightest border)."
       },
       "line": {
         "value": "{color.border.subtle}",
         "type": "color",
         "description": "Baseline and card hairline."
       },
-      "connector": {
-        "value": "rgba(7, 7, 7, 0.24)",
-        "type": "color",
-        "description": "Dashed connector between marks (waterfall, sankey, funnel)."
-      },
-      "band": {
-        "1": {
-          "value": "#d9d9dd",
-          "type": "color",
-          "description": "Qualitative band, poor (bullet chart)."
-        },
-        "2": {
-          "value": "#e6e6e9",
-          "type": "color",
-          "description": "Qualitative band, fair."
-        },
-        "3": {
-          "value": "#f1f1f3",
-          "type": "color",
-          "description": "Qualitative band, good."
-        }
-      },
       "sequential": {
         "1": {
-          "value": "#eef4ff",
+          "value": "{color.primitive.blue.50}",
           "type": "color",
           "description": "Sequential ramp, step 1 (lowest)."
         },
         "2": {
-          "value": "#cfe0ff",
+          "value": "{color.primitive.blue.100}",
           "type": "color",
           "description": "Sequential ramp, step 2."
         },
@@ -129,7 +87,7 @@
           "description": "Sequential ramp, step 3."
         },
         "4": {
-          "value": "#6ea2ff",
+          "value": "{color.primitive.blue.500}",
           "type": "color",
           "description": "Sequential ramp, step 4."
         },
@@ -144,43 +102,11 @@
           "description": "Sequential ramp, step 6 (highest)."
         }
       },
-      "diverging": {
-        "neg2": {
-          "value": "#9b49dd",
-          "type": "color",
-          "description": "Diverging ramp, strong negative."
-        },
-        "neg1": {
-          "value": "#cfa6f0",
-          "type": "color",
-          "description": "Diverging ramp, soft negative."
-        },
-        "zero": {
-          "value": "#e4e4e7",
-          "type": "color",
-          "description": "Diverging ramp, neutral centre."
-        },
-        "pos1": {
-          "value": "#8fb6ff",
-          "type": "color",
-          "description": "Diverging ramp, soft positive."
-        },
-        "pos2": {
-          "value": "{color.primitive.blue.700}",
-          "type": "color",
-          "description": "Diverging ramp, strong positive."
-        }
-      },
       "tooltip": {
         "bg": {
           "value": "{color.surface.light}",
           "type": "color",
           "description": "Chart value card background."
-        },
-        "shadow": {
-          "value": "0 8px 24px rgba(7, 7, 7, 0.12)",
-          "type": "shadow",
-          "description": "Chart value card (the design-system popover shadow; none in dark)."
         }
       },
       "on": {
@@ -234,29 +160,46 @@
       },
       "neutral": {
         "1": {
-          "value": "#8c8c8c",
+          "value": "{color.primitive.zinc.450}",
           "type": "color",
           "description": "Neutral step 1 of 4 (darkest first): pie slices, polar area, mosaic."
         },
         "2": {
-          "value": "#b3b3b3",
+          "value": "{color.primitive.zinc.300}",
           "type": "color",
           "description": "Neutral step 2 of 4 (darkest first): pie slices, polar area, mosaic."
         },
         "3": {
-          "value": "#cfcfcf",
+          "value": "{color.primitive.zinc.250}",
           "type": "color",
           "description": "Neutral step 3 of 4 (darkest first): pie slices, polar area, mosaic."
         },
         "4": {
-          "value": "#e3e3e3",
+          "value": "{color.primitive.zinc.200}",
           "type": "color",
           "description": "Neutral step 4 of 4 (darkest first): pie slices, polar area, mosaic."
         }
       },
+      "band": {
+        "poor": {
+          "value": "{color.primitive.zinc.250}",
+          "type": "color",
+          "description": "Qualitative band, Poor (darkest step): the bullet chart's band ruler."
+        },
+        "fair": {
+          "value": "{color.primitive.zinc.200}",
+          "type": "color",
+          "description": "Qualitative band, Fair (middle step): the bullet chart's band ruler."
+        },
+        "good": {
+          "value": "{color.primitive.zinc.100}",
+          "type": "color",
+          "description": "Qualitative band, Good (lightest step): the bullet chart's band ruler."
+        }
+      },
       "accent": {
         "tint": {
-          "value": "#8cb6fc",
+          "value": "{color.primitive.blue.400}",
           "type": "color",
           "description": "Tint of the blue accent: second segment of a mosaic, the soft step of a ring."
         },
@@ -264,6 +207,183 @@
           "value": "{color.primitive.blue.800}",
           "type": "color",
           "description": "Deeper step of the blue accent: the part of a ring past its goal."
+        }
+      },
+      "stroke": {
+        "hair": {
+          "value": "1",
+          "type": "number",
+          "description": "Stroke width: hairline chrome (grid, axis, crosshair, guide, strokes of tiny marks)."
+        },
+        "mark": {
+          "value": "1.5",
+          "type": "number",
+          "description": "Stroke width: a mark outline, a whisker, a meaning line (average, target, limit)."
+        },
+        "line": {
+          "value": "2",
+          "type": "number",
+          "description": "Stroke width: a data line."
+        },
+        "bold": {
+          "value": "2.25",
+          "type": "number",
+          "description": "Stroke width: a solid series line when several share the plot."
+        }
+      },
+      "dash": {
+        "value": "1 3",
+        "type": "other",
+        "description": "The one dash pattern of a line that means something (average, target, limit, forecast split, drop to a value). Round caps make it dots."
+      },
+      "dot": {
+        "xs": {
+          "value": "1.5",
+          "type": "number",
+          "description": "Marker radius: dot in a dense cloud, texture dot."
+        },
+        "sm": {
+          "value": "2",
+          "type": "number",
+          "description": "Marker radius: small point (sparse series)."
+        },
+        "md": {
+          "value": "3",
+          "type": "number",
+          "description": "Marker radius: the live / latest point."
+        },
+        "hover": {
+          "value": "3.5",
+          "type": "number",
+          "description": "Marker radius: the dot on the crosshair of the active mark."
+        },
+        "lg": {
+          "value": "5",
+          "type": "number",
+          "description": "Marker radius: a large point (bubble minimum, ring)."
+        }
+      },
+      "node": {
+        "sm": {
+          "value": "6",
+          "type": "number",
+          "description": "Network node radius: 2 connections or fewer."
+        },
+        "md": {
+          "value": "8",
+          "type": "number",
+          "description": "Network node radius: 3 to 5 connections."
+        },
+        "lg": {
+          "value": "12",
+          "type": "number",
+          "description": "Network node radius: 6 connections or more (the hubs)."
+        }
+      },
+      "opacity": {
+        "dim": {
+          "value": "0.35",
+          "type": "number",
+          "description": "Marks the pointer is not on while another mark is active; series dimmed by a hover group."
+        },
+        "off": {
+          "value": "0.25",
+          "type": "number",
+          "description": "A series the viewer switched off in the legend."
+        },
+        "area": {
+          "value": "0.14",
+          "type": "number",
+          "description": "Fill under a line (accent at a faint step)."
+        },
+        "area-strong": {
+          "value": "0.26",
+          "type": "number",
+          "description": "Fill under a line, strong step (ridgeline, stacked area)."
+        },
+        "ground": {
+          "value": "0.07",
+          "type": "number",
+          "description": "Ground behind a pattern: faint."
+        },
+        "ground-strong": {
+          "value": "0.1",
+          "type": "number",
+          "description": "Ground behind a pattern: strong."
+        },
+        "ink-faint": {
+          "value": "0.45",
+          "type": "number",
+          "description": "Pattern ink: faint."
+        },
+        "ink-soft": {
+          "value": "0.6",
+          "type": "number",
+          "description": "Pattern ink: soft."
+        },
+        "ink-strong": {
+          "value": "0.8",
+          "type": "number",
+          "description": "Pattern ink: strong."
+        }
+      },
+      "pattern": {
+        "hatch-gap": {
+          "value": "5",
+          "type": "number",
+          "description": "Scene hatch: cell size (px)."
+        },
+        "hatch-width": {
+          "value": "1.4",
+          "type": "number",
+          "description": "Scene hatch: line width (px)."
+        },
+        "hatch-angle": {
+          "value": "45",
+          "type": "number",
+          "description": "Scene hatch: angle in degrees."
+        },
+        "tick-width": {
+          "value": "2",
+          "type": "number",
+          "description": "Scene tick pattern: tick width (px)."
+        },
+        "tick-gap": {
+          "value": "2",
+          "type": "number",
+          "description": "Scene tick pattern: gap between ticks (px)."
+        },
+        "dot-gap": {
+          "value": "5",
+          "type": "number",
+          "description": "Scene dot pattern: cell size (px)."
+        },
+        "dot-radius": {
+          "value": "1.35",
+          "type": "number",
+          "description": "Scene dot pattern: dot radius (px)."
+        }
+      },
+      "motion": {
+        "stagger-tight": {
+          "value": "20",
+          "type": "number",
+          "description": "Draw-in delay between neighbouring marks (many marks), ms."
+        },
+        "stagger": {
+          "value": "40",
+          "type": "number",
+          "description": "Draw-in delay between neighbouring marks, ms."
+        },
+        "stagger-wide": {
+          "value": "60",
+          "type": "number",
+          "description": "Draw-in delay between neighbouring marks (few marks), ms."
+        },
+        "late": {
+          "value": "700",
+          "type": "number",
+          "description": "Draw-in delay of labels and the live point: after the marks have grown, ms."
         }
       }
     }

@@ -63,10 +63,10 @@ export interface DropdownMenuItemProps
   variant?: DropdownMenuItemVariant;
   /** Figma "Type" axis — leading visual. */
   type?: DropdownMenuItemType;
-  /** Compact row height in px (Basic style): `36`, `40`, `44` (room for a second
-   *  line) or `48` (a roomy context menu row: 12px inset, 8px gap, 20px glyph).
-   *  Unset keeps the standard 48px row. Hover and pressed change the fill only; focus is an
-   *  inset blue ring. */
+  /** Compact row (Basic style), one Selection List geometry: 12px inset, 12px gap,
+   *  20px glyph, 16px radius. `36`, `40` and `44` all draw the 44px row (the values
+   *  stay accepted); `48` is the 48px row. Unset keeps the standard row. Hover and
+   *  pressed change the fill only; focus is an inset blue ring. */
   rowSize?: DropdownMenuItemRowSize;
   /** Choice row (not in Figma): `single` is a `menuitemradio` (a bare check on the
    *  right of the selected row), `multiple` a `menuitemcheckbox` (the same trailing check). The state is `checked`. The check
@@ -131,8 +131,6 @@ export interface DropdownMenuItemProps
    *  Selection List geometry: 32px icon slot, 8 / 12px padding, 16px radius,
    *  shortcuts drawn as one outlined `<KbdKey>` cap, muted chevron. */
   spacing?: DropdownMenuItemSpacing;
-  /** Figma Selection List "Shadow?" — square outlined card with a light shadow. */
-  shadow?: boolean;
   /** Directional glyph inside the Selection List `<KbdKey>` cap (e.g. `left` for "‹ ⌘R"). */
   shortcutArrow?: KbdKeyArrow;
   /** Replaces the inline title badge (Description style), e.g. a `<Badge>` in another tone. */
@@ -261,7 +259,6 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
       avatarProps,
       application,
       spacing,
-      shadow = false,
       shortcutArrow,
       swapBadge = null,
       showInfo = false,
@@ -321,7 +318,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
     );
 
     const badgeChip = (
-      <Badge intent={disabled ? 'disabled' : 'brand'} appearance="fill" size="xs" pill={pill} label={badgeLabel} />
+      <Badge intent={disabled ? 'disabled' : 'neutral'} appearance="soft" size="xs" pill={pill} label={badgeLabel} />
     );
     const titleBadge = swapBadge ?? badgeChip;
 
@@ -365,7 +362,6 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
           pill && styles.pill,
           spacing && spacingClass[spacing],
           application && applicationClass[application],
-          shadow && styles.shadow,
           stateClass[state],
           disabled && styles.disabled,
           className,
@@ -405,7 +401,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
         )}
 
         {showShortcut && spacing && (
-          <KbdKey className={styles.kbd ?? ''} {...(shortcutArrow ? { arrow: shortcutArrow } : {})} aria-hidden="true">
+          <KbdKey size="xs" quiet className={styles.kbd ?? ''} {...(shortcutArrow ? { arrow: shortcutArrow } : {})} aria-hidden="true">
             {shortcuts}
           </KbdKey>
         )}
@@ -413,7 +409,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
         {showShortcut && !spacing && (
           <span className={styles.shortcuts} aria-hidden="true">
             {shortcuts.map((key, i) => (
-              <KbdKey key={i} className={styles.shortcutKey}>
+              <KbdKey key={i} size="xs" quiet className={styles.shortcutKey}>
                 {key}
               </KbdKey>
             ))}

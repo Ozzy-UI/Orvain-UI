@@ -10,5 +10,5 @@ const INTENT: Record<'ok' | 'mute', BadgeIntent> = { ok: 'success', mute: 'neutr
 
 /** The "New" tag: a soft Badge. */
 export function NewTag({ children, tone }: NewTagProps) {
-  return <Badge appearance="soft" intent={tone ? INTENT[tone] : 'brand'} size="2xs" pill label={children} />;
+  return <Badge appearance="soft" intent={tone ? INTENT[tone] : 'neutral'} size="2xs" pill label={children} />;
 }

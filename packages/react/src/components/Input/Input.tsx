@@ -19,11 +19,6 @@ import { applyInputFormat, fieldHeightOf, resolveFieldSize, type FieldHeight, ty
 import styles from '@orvain/styles/components/Input/Input.module.css';
 
 export type InputState = 'default' | 'error' | 'success';
-/**
- * @deprecated Use a pixel height ({@link FieldHeight}): `xs` = `32`, `md` = `60`.
- * `sm` draws the plain 40.
- */
-export type InputSize = 'xs' | 'sm' | 'md';
 /** `outline` (default): white with the field border. `filled`: grey fill, no border.
  *  `ghost`: no fill, no border (a field inside a row or a toolbar). */
 export type InputAppearance = 'outline' | 'filled' | 'ghost';
@@ -48,12 +43,9 @@ export interface InputProps
   state?: InputState;
   /** Figma "Pill" axis — rounds the field to a full pill (9999px radius). */
   pill?: boolean;
-  /** @deprecated Use `size` (`36`, `40`, `44`, `48`), which draws the same field. */
-  fieldSize?: 36 | 40 | 44 | 48;
   /** Field height in px: `32`, `36`, `40`, `44` (default), `48` or `60`.
-   *  Radius, padding, text and the icons scale with it. The names `xs` (32), `sm`
-   *  (40) and `md` (60) still work but are deprecated. */
-  size?: FieldHeight | InputSize;
+   *  Radius, padding, text and the icons scale with it. */
+  size?: FieldHeight;
   /** Field look: `outline` (default), `filled` (grey, no border) or `ghost` (no fill, no border). */
   appearance?: InputAppearance;
   /** Value text size: `md` (default, follows the height) or `sm` (13px). */
@@ -73,12 +65,6 @@ export interface InputProps
   errorText?: string;
   /** Success message below the field. Shown when `state` is `success`. */
   successText?: string;
-  /**
-   * @deprecated Use `helperText`. Every text field shows its hint under the box
-   * (one field anatomy: label, box, hint). `hint` is now drawn there too, as the
-   * neutral footer text when `helperText` is not set.
-   */
-  hint?: string;
   /** Renders the small info icon at the end of the title row. */
   showLabelInfo?: boolean;
   /** Figma "Field Header Label [1.0]" Fancy Button = Yes: the info-circle is drawn in Neutrals/Content/Primary instead of the faint default. Default `false`. */
@@ -142,7 +128,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       optional = true,
       state = 'default',
       pill = false,
-      fieldSize,
       size,
       appearance = 'outline',
       textSize = 'md',
@@ -152,7 +137,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       helperText,
       errorText,
       successText,
-      hint,
       showLabelInfo = false,
       labelInfoFancy = false,
       leadingIcon,
@@ -194,7 +178,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     const isError = state === 'error';
     const isSuccess = state === 'success';
-    const footerText = isError ? errorText : isSuccess ? successText : (helperText ?? hint);
+    const footerText = isError ? errorText : isSuccess ? successText : helperText;
     const footerId = `${inputId}-footer`;
     const describedBy = footerText ? footerId : undefined;
 
@@ -247,7 +231,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     const isActiveState = isFocused && focusedViaPointer;
     const isFocusedState = isFocused && !isActiveState;
-    const sizeRule = resolveFieldSize(size, fieldSize);
+    const sizeRule = resolveFieldSize(size);
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
       onKeyDown?.(e);
@@ -317,7 +301,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         aria-disabled={disabled || undefined}
         data-state={state}
         data-pill={pill || undefined}
-        data-field-size={fieldSize ?? (typeof sizeRule === 'number' ? sizeRule : undefined)}
+        data-field-size={typeof sizeRule === 'number' ? sizeRule : undefined}
         data-shadow={shadow || undefined}
         data-interaction={isActiveState ? 'active' : isFocusedState ? 'focused' : undefined}
       >

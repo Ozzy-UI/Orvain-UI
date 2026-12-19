@@ -22,6 +22,7 @@
    ============================================================ */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   /* Defaults — Default state, Pill=No, Border=No */
   --pr-bg:                  var(--orvain-color-surface-light);          /* periodRange.color.bgDefault — Neutrals/Surface/Clear */
   --pr-text:                var(--orvain-color-content-secondary);          /* periodRange.color.textDefault — Neutrals/Content/Secondary */
@@ -65,11 +66,6 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .root:focus-visible {
@@ -78,7 +74,6 @@
     var(--orvain-shadow-focus),
     var(--pr-shadow);                           /* preserve any variant shadow (additive) */
 }
-
 
 .root:disabled {
   cursor: not-allowed;
@@ -181,18 +176,18 @@
 
 /* ── Active (toggled-on): a brand tint + brand text, distinct from the grey hover ── */
 .stateActive {
-  --pr-bg:   var(--orvain-color-brand-surface-clear);
-  --pr-text: var(--orvain-color-brand-content-default);
+  --pr-bg:   var(--orvain-color-surface-softer);
+  --pr-text: var(--orvain-color-content-primary);
 }
 
 .stateActive.bordered {
-  --pr-border-color: var(--orvain-color-brand-border-soft);
+  --pr-border-color: var(--orvain-color-border-subtle);
 }
 
 /* ── Active-Brand (Border=No is a clear tint; Border=Yes is filled) ── */
 .stateActiveBrand {
-  --pr-bg:   var(--orvain-color-brand-surface-clear); /* periodRange.color.bgActiveBrandClear — Figma Brand/Surface/Clear #EBF2FF */
-  --pr-text: var(--orvain-color-brand-content-default);                           /* periodRange.color.textActiveBrand — Brand/Content/Default */
+  --pr-bg:   var(--orvain-color-surface-softer);
+  --pr-text: var(--orvain-color-content-primary);
 }
 
 .stateActiveBrand.bordered {
@@ -202,23 +197,21 @@
 }
 
 .stateActiveBrand.bordered.pill {
-  --pr-shadow: var(--orvain-shadow-hairline); /* periodRange.effect.shadowActiveBrandPillFill (Figma: only this node) */
+  --pr-shadow: var(--orvain-shadow-lift-soft);
 }
 
-/* ── Active-Brand-Border (gradient surface, optional bottom bar) ─── */
+/* ── Active-Brand-Border (soft surface, optional brand hairline) ─── */
 .stateActiveBrandBorder {
-  --pr-bg:               linear-gradient(to bottom, var(--orvain-color-surface-light) 0%, var(--orvain-color-brand-surface-clear) 100%);
-                                                /* periodRange.color.bgBrandBorderGradientFrom → bgBrandBorderGradientTo */
-  --pr-text:             var(--orvain-color-brand-content-default);               /* periodRange.color.textActiveBrand — Brand/Content/Default */
+  --pr-bg:               var(--orvain-color-surface-softer);
+  --pr-text:             var(--orvain-color-content-primary);
   --pr-pad-inline-start: calc(var(--orvain-global-spacing-3) * 1px);                  /* Figma override: Active-Brand-Border keeps --sm even for Pill=Yes */
 }
 
 .stateActiveBrandBorder.bordered {
-  /* Only the bottom edge is stroked: no side/top border (the hairline stays
-     transparent so the box never moves). Drawn as an inset bar of the md
-     border width. */
-  --pr-border-color:        transparent;
-  --pr-shadow:              inset 0 calc(var(--orvain-border-width-md) * -1px) 0 var(--orvain-color-brand-content-default);
+  /* The brand hairline runs round the whole option (one stroke, like every other
+     bordered row), not a bar on the bottom edge only. Same width as the resting
+     hairline, so the box never moves. */
+  --pr-border-color:        var(--orvain-color-brand-border-default);
 }
 
 .stateActiveBrandBorder.pill {

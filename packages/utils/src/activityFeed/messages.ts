@@ -5,6 +5,7 @@
    Vue a `shallowRef`). It builds no markup. */
 import { TaStore, taReducedMotion } from '../textAreas/store';
 import { FEED_ME, toggleReaction, type FeedReaction } from './index';
+import { ThreadSendSim, type ThreadSendEvent, type ThreadSendMode, type ThreadSendStatus } from './sendSim';
 
 /** A file shared in a message (the attachment tile). */
 export interface FeedChatFile {
@@ -58,6 +59,8 @@ export interface FeedChatState {
   /** Ids of the pinned messages. */
   pinned: string[];
   change: FeedChatChange | null;
+  /** Messages of yours that are not sent yet, by id. */
+  sending: Readonly<Record<string, ThreadSendStatus>>;
 }
 
 export interface FeedChatSeedMessage {
@@ -93,7 +96,9 @@ export class FeedChat extends TaStore<FeedChatState> {
     return `${p}${this.n}`;
   }
 
-  constructor(seed: readonly FeedChatSeedGroup[], private readonly people: readonly { id: string }[], private readonly replies: readonly string[] = REPLIES, private readonly now: () => Date = () => new Date()) {
+  private readonly sim: ThreadSendSim;
+
+  constructor(seed: readonly FeedChatSeedGroup[], private readonly people: readonly { id: string }[], private readonly replies: readonly string[] = REPLIES, private readonly now: () => Date = () => new Date(), sendMode: ThreadSendMode = 'ok', onSendEvent?: (event: ThreadSendEvent, id: string) => void) {
     let n = 0;
     super({
       groups: seed.map((g) => ({
@@ -108,8 +113,16 @@ export class FeedChat extends TaStore<FeedChatState> {
       fresh: null,
       pinned: [],
       change: null,
+      sending: {},
     });
     this.n = n;
+    this.sim = new ThreadSendSim(sendMode, onSendEvent);
+    this.sim.subscribe(() => this.set({ sending: this.sim.getSnapshot().status }));
+  }
+
+  /** Retry on a message that was not sent. */
+  retry(messageId: string) {
+    this.sim.retry(messageId);
   }
 
   private rev = 0;
@@ -198,9 +211,13 @@ export class FeedChat extends TaStore<FeedChatState> {
   send(text: string, files: readonly FeedChatFile[] = [], mentionIds: readonly string[] = []) {
     this.clearTimers();
     this.set({ groups: this.state.groups.map((g) => ({ ...g, seen: undefined })), typing: null });
-    files.forEach((file) => this.push(FEED_ME, { file }));
+    const out: string[] = files.map((file) => this.push(FEED_ME, { file }).id);
     let msg: FeedChatMessage | undefined;
-    if (text) msg = this.push(FEED_ME, { text });
+    if (text) {
+      msg = this.push(FEED_ME, { text });
+      out.push(msg.id);
+    }
+    out.forEach((id) => this.sim.start(id));
     const who = mentionIds.find((id) => this.people.some((p) => p.id === id)) ?? [...this.state.groups].reverse().find((g) => g.who !== FEED_ME)?.who ?? this.people[0]?.id;
     if (!who) return msg;
     const reduced = taReducedMotion();
@@ -232,6 +249,7 @@ export class FeedChat extends TaStore<FeedChatState> {
   }
 
   dispose() {
+    this.sim.dispose();
     this.clearTimers();
     this.fxTimers.forEach(clearTimeout);
     this.fxTimers = [];

@@ -26,7 +26,7 @@ describe(pr.name, () => {
 
 describe(ds.name, () => {
   it(ds.label, () => {
-    render(MonthSwitcher, { props: { label: 'March 2026' } });
+    render(MonthSwitcher, { slots: { default: 'March 2026' } });
     expect(screen.getByText('March 2026')).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
   });

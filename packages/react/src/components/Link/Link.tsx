@@ -14,7 +14,7 @@ import { enCommon } from '@orvain/utils';
 import { IconBase } from '../Icon/IconBase';
 import { useMessages } from '../../internal/useMessages';
 import inline from '@orvain/styles/components/InlineLink/InlineLink.module.css';
-import standalone from '@orvain/styles/components/LinkButton/LinkButton.module.css';
+import standalone from '@orvain/styles/components/Link/Link.module.css';
 import mirror from '@orvain/styles/components/Icon/IconBase.module.css';
 
 /**
@@ -39,9 +39,10 @@ export type LinkSize = 12 | 13 | 14 | 16 | 'inherit';
  */
 export type LinkIconName = 'none' | 'chevron' | 'arrow' | 'external' | 'disclosure';
 export type LinkIcon = LinkIconName | ReactElement;
-/** `always` underlined, or `hover`: underlined on hover and keyboard focus only. `dotted` (inline only) is a
- *  dotted underline for a word that opens a menu or an editor: hover, or `aria-expanded`, washes the word. */
-export type LinkUnderline = 'always' | 'hover' | 'dotted';
+/** `always` underlined, or `hover`: underlined on hover and keyboard focus only. `menu` (inline only) is the
+ *  solid underline of a word that opens a menu or an editor: hover, or `aria-expanded`, washes the word.
+ *  `dotted` is the old name of `menu` (deprecated; it never drew dots). */
+export type LinkUnderline = 'always' | 'hover' | 'menu' | 'dotted';
 /** Forced visual state — for docs / visual tests only, not product code. */
 export type LinkState = 'default' | 'hover' | 'focused' | 'pressed' | 'visited';
 
@@ -222,7 +223,7 @@ export const Link = forwardRef<HTMLButtonElement | HTMLAnchorElement, LinkProps>
         inlineSize[String(size ?? 13)],
         inlineTone[tone ?? 'ink'],
         underline === 'hover' && inline.underlineHover,
-        underline === 'dotted' && inline.underlineDotted,
+        (underline === 'menu' || underline === 'dotted') && inline.underlineMenu,
         disabled && inline.disabled,
         state !== 'default' && inlineState[state],
         className,

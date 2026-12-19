@@ -7,6 +7,7 @@ import { useMessages } from '../../../../internal/useMessages';
 import { useColorRoot, useTip } from './colorRoot';
 import type { ColorModel } from './useColorModel';
 import styles from '@orvain/styles/components/blocks/color/ColorKit/ColorKit.module.css';
+const NUDGE_MS = 400;
 
 /** The browser's EyeDropper where it exists, an honest message where not. */
 const props = defineProps<{ model: ColorModel }>();
@@ -20,7 +21,7 @@ onMounted(() => (has.value = 'EyeDropper' in window));
 const onClickCapture = (e: MouseEvent) => {
   if (has.value) return;
   nudge.value = true;
-  setTimeout(() => (nudge.value = false), 400);
+  setTimeout(() => (nudge.value = false), NUDGE_MS);
   showTip(e.currentTarget as HTMLElement, 0, t('data.color.needsChrome'));
   say(t('data.color.needsChromeLong'));
 };

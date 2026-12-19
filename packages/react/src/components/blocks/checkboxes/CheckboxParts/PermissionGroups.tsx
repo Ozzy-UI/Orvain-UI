@@ -202,18 +202,16 @@ export function PermissionGroups({ look, title, description, icon = iconShield, 
             fit="content"
             fullWidth={false}
             aria-label={roleLabel ?? title}
-            value={changes.length > 0 ? '' : role}
-            items={presets.map((p) => ({ value: p.key, label: p.label }))}
-            onValueChange={(v) => applyPreset(v)}
+            value={changes.length > 0 ? 'custom' : role}
+            items={[...presets.map((p) => ({ value: p.key, label: p.label })), ...(changes.length > 0 ? [{ value: 'custom', label: t('data.checkboxes.custom') }] : [])]}
+            onValueChange={(v) => v !== 'custom' && applyPreset(v)}
           />
           {changes.length > 0 && preset ? (
-            <span className={styles.customChip}>
-              {t('data.checkboxes.custom')}
-              <FlatButton variant="tertiary" intent="neutral" size="3xs" pill leftIcon={false} rightIcon={false} onClick={() => applyPreset(role, true)}>
-                <IconBase icon={iconUndo} size={12} />
+            <>
+              <FlatButton variant="tertiary" intent="neutral" size="2xs" pill rightIcon={false} swapLeftIcon={<IconBase icon={iconUndo} size={12} />} onClick={() => applyPreset(role, true)}>
                 {t('data.checkboxes.reset')}
               </FlatButton>
-            </span>
+            </>
           ) : null}
           {preset?.people?.length ? (
             <span className={styles.avs}>
@@ -221,7 +219,7 @@ export function PermissionGroups({ look, title, description, icon = iconShield, 
                 variant="default"
                 size={28}
                 max={preset.people.length}
-                avatars={preset.people.map((p, i) => ({ id: p.initials ?? String(i), variant: 'text', ...(p.initials ? { initials: p.initials } : {}) }))}
+                avatars={preset.people.map((p, i) => ({ id: p.initials ?? String(i), variant: 'text', tone: (['brand', 'violet', 'success', 'warning'] as const)[i % 4]!, ...(p.initials ? { initials: p.initials } : {}) }))}
                 aria-hidden="true"
               />
               <span>{preset.peopleLabel}</span>

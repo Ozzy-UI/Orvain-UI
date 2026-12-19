@@ -36,7 +36,7 @@
   font-size: var(--orvain-text-field-bare-font-size);
   font-weight: var(--orvain-typography-font-weight-medium);
   line-height: var(--bta-lh);
-  letter-spacing: var(--orvain-text-field-bare-letter-spacing);
+  letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em);
   color: var(--orvain-color-content-primary);
 }
 
@@ -65,7 +65,7 @@
 /* inheritColor / inheritFont: the host's own colour and type. */
 .inheritColor :is(.area, .backdrop) { color: inherit; }
 .inheritColor .area { caret-color: currentColor; }
-.inheritColor .area::placeholder { color: var(--bta-placeholder, color-mix(in srgb, currentColor 55%, transparent)); }
+.inheritColor .area::placeholder { color: var(--bta-placeholder, currentColor); opacity: 0.55; }
 .inheritFont :is(.area, .backdrop) { font: inherit; letter-spacing: inherit; }
 
 .area:disabled {

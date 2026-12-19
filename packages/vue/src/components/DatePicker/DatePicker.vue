@@ -121,6 +121,8 @@ export interface DatePickerProps {
   pill?: boolean;
   /** Figma "Shadow" axis — skeuomorphic nav buttons + Save button. */
   shadow?: boolean;
+  /** No panel (border, fill, radius, shadow, padding): for a calendar open inside a card that draws its own surface. */
+  bare?: boolean;
   /** Reset button label. Default `common.reset` ("Reset"). */
   resetLabel?: string;
   /** Cancel button label. Default `common.cancel` ("Cancel"). */
@@ -176,6 +178,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   showTertiaryAction: true,
   pill: false,
   shadow: false,
+  bare: false,
   resetLabel: undefined,
   cancelLabel: undefined,
   saveLabel: undefined,
@@ -715,6 +718,7 @@ async function handleGridKeydown(event: KeyboardEvent) {
     :class="clsx(
       styles.root,
       pill && styles.pill,
+      bare && styles.bare,
       rangeLayout && styles.rangeLayout,
       rangeLayout && monthCount === 2 && styles.twoUp,
     )"
@@ -749,7 +753,6 @@ async function handleGridKeydown(event: KeyboardEvent) {
             :left-icon="true"
             :right-icon="true"
             :pill="!!pill"
-            :shadow="!!shadow"
             :previous-label="previousMonthText"
             :next-label="nextMonthText"
             v-bind="dateSelectorProps ?? {}"

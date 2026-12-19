@@ -1,0 +1,51 @@
+/* ============================================================
+   QuoteBlock — a quoted message: a neutral bar at the start on a transparent
+   background (no box), the text in the secondary ink and an optional
+   "Show more" under it. Mentions inside are MentionChips.
+   ============================================================ */
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+  margin: 0;
+  padding-block: calc(var(--orvain-global-spacing-px) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-3) * 1px) 0;
+  position: relative;
+  background: transparent;
+  color: var(--orvain-color-content-secondary);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+/* The neutral quote bar: a straight rounded line at the start, light grey in both themes. */
+.root::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--orvain-border-width-md) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-content-disabled);
+}
+
+.text {
+  margin: 0;
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) / var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  overflow-wrap: anywhere;
+}
+
+.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--quote-lines, 3);
+  line-clamp: var(--quote-lines, 3);
+  overflow: hidden;
+}
+
+.cite {
+  color: var(--orvain-color-content-muted);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) / var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+}

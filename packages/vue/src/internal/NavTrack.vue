@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The link row behind `HorizontalTabMenu as="nav"` and `VerticalTabMenu appearance="dashboard"`:
- * links in a nav landmark with `aria-current="page"`, one sliding indicator (optionally
- * elastic), a pointer glide, rolling counts and an optional fold into "More".
+ * links (the library tab items, drawn as links) in a nav landmark with `aria-current="page"`, one
+ * sliding indicator (optionally elastic), rolling counts and an optional fold into "More".
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue';
 import { clsx } from 'clsx';
@@ -22,9 +22,11 @@ import {
   sumCounts,
   type NavShape,
 } from '@orvain/utils';
-import { iconChevronDown, iconMoreHorizontal } from '@orvain/icons';
+import { iconMoreHorizontal } from '@orvain/icons';
 import IconBase from '../components/Icon/IconBase.vue';
 import DropdownMenuItem from '../components/DropdownMenuItem/DropdownMenuItem.vue';
+import HorizontalTabItem from '../components/HorizontalTabItem/HorizontalTabItem.vue';
+import Menu from '../components/Menu/Menu.vue';
 import LiveRegion from '../components/LiveRegion/LiveRegion.vue';
 import Text from '../components/Text/Text.vue';
 import { useMessages } from './useMessages';
@@ -45,18 +47,15 @@ const props = withDefaults(
     value: number;
     look?: NavTrackLook;
     orientation?: 'horizontal' | 'vertical';
-    tone?: 'ink' | 'brand';
     lineWidth?: 2 | 3;
     indicator?: NavTrackIndicator | undefined;
     elastic?: boolean;
     fold?: boolean;
-    glide?: boolean;
     countLook?: NavTrackCountLook;
-    focusRing?: 'brand' | 'neutral';
     /** Class names added to the parts, by part name (see NavTrack.module.css). */
     partClasses?: Readonly<Record<string, string>> | undefined;
   }>(),
-  { look: 'subtle', orientation: 'horizontal', tone: 'ink', lineWidth: 2, indicator: undefined, elastic: false, fold: false, glide: true, countLook: 'pill', focusRing: 'brand', partClasses: undefined },
+  { look: 'subtle', orientation: 'horizontal', lineWidth: 2, indicator: undefined, elastic: false, fold: false, countLook: 'pill', partClasses: undefined },
 );
 const emit = defineEmits<{
   /** A link was chosen (click, Enter, Space or a More row). */
@@ -77,14 +76,15 @@ const cx = navTrackCx(() => props.partClasses);
 const shapeOf: Record<NavTrackIndicator, NavShape> = { fill: 'pill', line: 'bar', lineFull: 'barWide', tick: 'tick', dash: 'headline' };
 const shape = computed(() => shapeOf[props.indicator ?? (props.look === 'underline' ? 'line' : 'fill')]);
 const thick = computed(() => (props.lineWidth === 3 ? 3 : 2));
-const ring = computed(() => (props.focusRing === 'neutral' ? 'nf' : 'bf'));
+const vertical = computed(() => props.look === 'dashboard');
+const tabLook = computed(() => (props.look === 'underline' ? 'underline' : 'pill'));
 
 const navEl = ref<HTMLElement | null>(null);
 const isClient = useIsClient();
 const trk = ref<HTMLElement | null>(null);
 const ind = ref<HTMLElement | null>(null);
-const gl = ref<HTMLElement | null>(null);
-const more = ref<HTMLButtonElement | null>(null);
+const moreItem = ref<ComponentPublicInstance | null>(null);
+const more = computed(() => ((moreItem.value?.$el as HTMLButtonElement | undefined) ?? null));
 const links = new Map<number, HTMLElement>();
 const hidden = ref<number[]>([]);
 const moreOpen = ref(false);
@@ -159,18 +159,6 @@ function observe() {
   return run;
 }
 
-// the pointer glide: a lighter wash that follows the pointer over the links
-function onOver(e: PointerEvent) {
-  const host = trk.value;
-  const g = gl.value;
-  if (!host || !g || !props.glide) return;
-  const t = (e.target as Element).closest<HTMLElement>('[data-it]');
-  if (t && host.contains(t) && navVisible(t)) placeIndicator(g, relBox(t, host));
-}
-function onLeave() {
-  if (props.glide) hideIndicator(gl.value);
-}
-
 onMounted(() => {
   refit();
   place(false);
@@ -243,7 +231,8 @@ const groups = computed(() => {
 const grouped = computed(() => props.items.some((x) => x.group));
 
 // "More": the links that do not fit, as DropdownMenuItem rows in a menu under the More link
-const menuEl = ref<HTMLElement | null>(null);
+const menuComp = ref<{ el: HTMLElement | null } | null>(null);
+const menuEl = computed(() => menuComp.value?.el ?? null);
 const { present: menuPresent } = usePresence(() => props.fold && moreOpen.value && hidden.value.length > 0 && !slots.more, menuEl);
 useFloating({
   open: () => menuPresent.value,
@@ -300,7 +289,6 @@ const navClass = computed(() =>
     props.look === 'pill' && styles.lookPill,
     props.look === 'subtle' && styles.lookSubtle,
     props.look === 'dashboard' && styles.lookDashboard,
-    props.tone === 'brand' && styles.toneBrand,
     props.lineWidth === 3 && styles.line3,
   ),
 );
@@ -310,12 +298,11 @@ const navClass = computed(() =>
   <nav ref="navEl" :class="navClass">
     <slot name="start" />
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- APG: arrows, Home and End on the links bubble to the track -->
-    <div ref="trk" :class="cx('trk', orientation === 'vertical' && 'v')" @keydown="onKeyDown" @pointerover="onOver" @pointerleave="onLeave">
-      <span ref="gl" :class="cx('gl')" aria-hidden="true" />
+    <div ref="trk" :class="cx('trk', orientation === 'vertical' && 'v')" @keydown="onKeyDown">
       <span ref="ind" :class="cx('ind')" data-indicator="" aria-hidden="true" />
       <template v-if="grouped">
         <div v-for="g in groups" :key="g.name" :class="cx('grpWrap')">
-          <Text as="p" variant="overlineUi" tone="inherit" :class="cx('ovl', 'grpl')">{{ g.name }}</Text>
+          <Text as="p" :size="12" weight="semiBold" tone="muted" :class="cx('grpl')">{{ g.name }}</Text>
           <div :class="cx('grp')" role="group" :aria-label="g.name">
             <NavTrackLink
               v-for="{ it, index } in g.rows"
@@ -325,7 +312,8 @@ const navClass = computed(() =>
               :index="index"
               :current="index === value"
               :hidden="hidden.includes(index)"
-              :ring="ring"
+              :vertical="vertical"
+              :tab-look="tabLook"
               :count-look="countLook"
               :cx="cx"
               @choose="onLinkClick"
@@ -342,42 +330,42 @@ const navClass = computed(() =>
           :index="index"
           :current="index === value"
           :hidden="hidden.includes(index)"
-          :ring="ring"
+          :vertical="vertical"
+          :tab-look="tabLook"
           :count-look="countLook"
           :cx="cx"
           @choose="onLinkClick"
         />
       </template>
-      <button
+      <HorizontalTabItem
         v-if="fold"
-        ref="more"
-        type="button"
-        :class="cx('it', 'more', ring)"
+        ref="moreItem"
+        :look="tabLook"
+        menu
+        :open="moreOpen"
+        :class="cx('it', 'more')"
         data-it=""
         data-more=""
         aria-haspopup="true"
-        :aria-expanded="moreOpen"
         :aria-description="moreDescription"
         :hidden="hidden.length === 0"
         @click="moreOpen = !moreOpen"
       >
-        <IconBase :icon="iconMoreHorizontal" :class="cx('dots')" />
+        <template #leadingIcon><IconBase :icon="iconMoreHorizontal" :size="18" /></template>
         <span :class="cx('lb')">{{ tt('navigation.tabs.more') }}</span>
-        <NavTrackCount :n="hiddenSum" hot :cx="cx" />
-        <IconBase :icon="iconChevronDown" :class="cx('chev')" />
-      </button>
+        <NavTrackCount :n="hiddenSum" :class="cx('cnt')" />
+      </HorizontalTabItem>
     </div>
     <slot name="end" />
     <LiveRegion :message="said" role="status" />
     <Teleport v-if="isClient && slots.more && fold && moreOpen && hiddenItems.length && navEl?.parentElement" :to="navEl.parentElement">
       <slot name="more" v-bind="customMore" />
     </Teleport>
-    <div v-if="menuPresent" ref="menuEl" role="menu" :aria-label="tt('navigation.tabs.more')" :class="[floatingClass, styles.menu]">
+    <Menu v-if="menuPresent" ref="menuComp" :aria-label="tt('navigation.tabs.more')" :class="[floatingClass, styles.menu]">
       <DropdownMenuItem
         v-for="({ it, index }, k) in hiddenItems"
         :key="index"
         :href="it.href ?? '#'"
-        :row-size="36"
         :label="it.label"
         :show-leading="!!it.icon"
         :show-checkbox="false"
@@ -387,8 +375,8 @@ const navClass = computed(() =>
         @click="pickMore(index, $event)"
       >
         <template v-if="it.icon" #leading><IconBase :icon="it.icon" :size="16" /></template>
-        <template v-if="it.count" #trailing>{{ formatNavCount(it.count) }}</template>
+        <template v-if="it.count" #trailing><NavTrackCount :n="it.count" /></template>
       </DropdownMenuItem>
-    </div>
+    </Menu>
   </nav>
 </template>

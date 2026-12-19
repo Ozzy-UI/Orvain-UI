@@ -1,0 +1,35 @@
+// Generated from src/components/Input/Input.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly active: string;
+  readonly chips: string;
+  readonly chipsEnd: string;
+  readonly disabled: string;
+  readonly endSegment: string;
+  readonly endText: string;
+  readonly error: string;
+  readonly field: string;
+  readonly filled: string;
+  readonly focusedRing: string;
+  readonly footer: string;
+  readonly ghost: string;
+  readonly hasChips: string;
+  readonly hasEndSegment: string;
+  readonly hasStartSegment: string;
+  readonly input: string;
+  readonly label: string;
+  readonly leadingIcon: string;
+  readonly pill: string;
+  readonly readonly: string;
+  readonly root: string;
+  readonly shadow: string;
+  readonly size36: string;
+  readonly size40: string;
+  readonly size44: string;
+  readonly size48: string;
+  readonly sizeXs: string;
+  readonly startSegment: string;
+  readonly success: string;
+  readonly textSm: string;
+  readonly trailingIcon: string;
+};
+export default styles;

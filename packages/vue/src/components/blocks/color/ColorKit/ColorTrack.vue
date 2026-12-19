@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
 import ColorSlider from '../../../ColorSlider/ColorSlider.vue';
+const DWELL_700_MS = 700;
 
-/** One track of the colour blocks: Color Slider in its panel look, in real units, with the "change is done" call. */
+/** One track of the colour blocks: Color Slider in real units, with the "change is done" call. */
 const props = withDefaults(
   defineProps<{
     label: string;
@@ -36,7 +37,7 @@ const onKeydown = (e: KeyboardEvent) => {
   // A key the track took (it stops the default) is a change: report the end after a pause.
   if (!e.defaultPrevented) return;
   clearTimeout(timer);
-  timer = setTimeout(() => emit('end'), 700);
+  timer = setTimeout(() => emit('end'), DWELL_700_MS);
 };
 defineExpose({ focus: () => (slider.value?.$el as HTMLElement | undefined)?.querySelector<HTMLElement>('[role="slider"]')?.focus() });
 </script>
@@ -44,7 +45,6 @@ defineExpose({ focus: () => (slider.value?.$el as HTMLElement | undefined)?.quer
 <template>
   <ColorSlider
     ref="slider"
-    look="panel"
     :type="props.type"
     :min="props.min"
     :max="props.max"

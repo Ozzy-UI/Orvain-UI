@@ -171,6 +171,13 @@
                 "value": "1.5",
                 "type": "number"
             }
-        }
+        },
+      "layout": {
+      "feedMaxWidth": { "value": "440", "type": "dimension", "description": "Widest a notification feed grows." },
+      "headerTextBasis": { "value": "200", "type": "dimension", "description": "Flex basis of the notification header text." },
+        "rowMinHeight": { "value": "70", "type": "dimension", "description": "Shortest a notification row grows." },
+        "ringIconSize": { "value": "18", "type": "dimension", "description": "Size of the icon in a notification ring." },
+        "handledMinHeight": { "value": "44", "type": "dimension", "description": "Shortest the handled line grows." }
+      }
     }
 }

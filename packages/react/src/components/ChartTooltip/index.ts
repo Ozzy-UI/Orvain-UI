@@ -4,5 +4,6 @@ export type {
   ChartTooltipItem,
   ChartTooltipSide,
   ChartTooltipAlign,
-  ChartTooltipVariant,
+  ChartTooltipBadge,
+  ChartTooltipBadgeIntent,
 } from './ChartTooltip';

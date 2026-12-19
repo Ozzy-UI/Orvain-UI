@@ -12,12 +12,12 @@ import styles from '@orvain/styles/components/ListRow/ListRow.module.css';
  * It is a `button`, or a link with `href`; give it a `role` (`radio`, `menuitem`, `option`)
  * where the list around it needs one. Three sizes for menus, cards and sheets.
  */
-/** Row height: `sm` 40 (menus), `md` 48, `lg` 56 (cards and sheets). */
+/** Row height: `sm` 40 (compact menus), `md` 44 (the menu row), `lg` 56 (cards and sheets). */
 export type ListRowSize = 'sm' | 'md' | 'lg';
-/** `plain`: clear until hover. `filled`: a soft fill at rest. `raised`: a white card with a soft shadow. */
-export type ListRowLook = 'plain' | 'filled' | 'raised';
-/** `brand` tints a selected row blue; `danger` draws the row in the error ink. */
-export type ListRowTone = 'default' | 'brand' | 'danger';
+/** `plain`: clear until hover. `filled`: a soft fill at rest. */
+export type ListRowLook = 'plain' | 'filled';
+/** `danger` draws the row in the error ink. */
+export type ListRowTone = 'default' | 'danger';
 
 export interface ListRowProps {
   /** The words of the row. The `title` slot can hold richer words. */
@@ -28,6 +28,11 @@ export interface ListRowProps {
   meta?: string | undefined;
   /** A chevron at the very end: the row leads somewhere. */
   chevron?: boolean | undefined;
+  /**
+   * `div`: a static row that only displays (no hover, no press, no pointer, no button).
+   * Ignores `href` and `selected`.
+   */
+  as?: 'div' | undefined;
   /** Makes the row a link. */
   href?: string | undefined;
   /** With `href`. */
@@ -50,8 +55,6 @@ export interface ListRowProps {
   disabled?: boolean | undefined;
   /** No padding and no hover tint: the row sits inside a table cell or a card that has its own. */
   flush?: boolean | undefined;
-  /** Top-aligns the leading and trailing slots with the first line. Default `center`. */
-  align?: 'center' | 'start' | undefined;
   /** Keeps each line of text on one line, cut with an ellipsis. */
   truncate?: boolean | undefined;
   /** The ARIA role the list around the row needs (`radio`, `menuitem`, `option`). */
@@ -63,6 +66,7 @@ const props = withDefaults(defineProps<ListRowProps>(), {
   description: undefined,
   meta: undefined,
   chevron: false,
+  as: undefined,
   href: undefined,
   target: undefined,
   rel: undefined,
@@ -72,7 +76,6 @@ const props = withDefaults(defineProps<ListRowProps>(), {
   selected: undefined,
   disabled: false,
   flush: false,
-  align: 'center',
   truncate: false,
   role: undefined,
 });
@@ -93,21 +96,37 @@ const CHECKED_ROLES = new Set(['radio', 'menuitemradio', 'menuitemcheckbox', 'ch
 const SELECTED_ROLES = new Set(['option', 'tab', 'row', 'gridcell']);
 
 const s = styles as Record<string, string | undefined>;
-const link = computed(() => props.href != null);
+const isStatic = computed(() => props.as === 'div');
+const link = computed(() => !isStatic.value && props.href != null);
+/** A switch or checkbox row is the one control: a div, so a decorative Switch or Checkbox inside is valid. */
+const control = computed(() => !isStatic.value && (props.role === 'switch' || props.role === 'checkbox'));
 const hasDescription = computed(() => Boolean(slots.description) || props.description != null);
 /** The ARIA attribute that says "this row is the current choice", by element and role. */
 const selectedAttrs = computed<Record<string, boolean | 'true' | undefined>>(() => {
   const { role, selected } = props;
+  if (isStatic.value) return {};
   if (role && CHECKED_ROLES.has(role)) return { 'aria-checked': selected === true };
   if (role && SELECTED_ROLES.has(role)) return { 'aria-selected': selected === true };
   if (selected === undefined || role) return {};
   return link.value ? { 'aria-current': selected ? 'true' : undefined } : { 'aria-pressed': selected };
 });
 const elementAttrs = computed(() =>
-  link.value
+  isStatic.value
+    ? {}
+    : control.value
+      ? { tabindex: props.disabled ? -1 : 0, 'aria-disabled': props.disabled ? true : undefined }
+      : link.value
     ? { href: props.disabled ? undefined : props.href, target: props.target, rel: props.rel, 'aria-disabled': props.disabled ? true : undefined }
     : { type: 'button', disabled: props.disabled },
 );
+
+function keyPress(event: KeyboardEvent) {
+  if (!control.value || props.disabled) return;
+  if (event.key === ' ' || event.key === 'Enter') {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).click();
+  }
+}
 
 function press(event: MouseEvent) {
   if (props.disabled) {
@@ -119,7 +138,7 @@ function press(event: MouseEvent) {
 
 <template>
   <component
-    :is="link ? 'a' : 'button'"
+    :is="isStatic || control ? 'div' : link ? 'a' : 'button'"
     v-bind="{ ...elementAttrs, ...selectedAttrs }"
     :role="props.role"
     :class="
@@ -129,18 +148,19 @@ function press(event: MouseEvent) {
         s[`look-${props.look}`],
         props.tone !== 'default' && s[`tone-${props.tone}`],
         props.flush && styles.flush,
-        props.align === 'start' && styles.alignStart,
+        isStatic && styles.static,
       )
     "
-    :data-selected="props.selected ? '' : undefined"
+    :data-selected="props.selected && !isStatic ? '' : undefined"
     @click.capture="press"
+    @keydown="keyPress"
   >
     <span v-if="$slots.leading" :class="styles.leading"><slot name="leading" /></span>
     <span :class="styles.text">
-      <Text as="span" :size="14" :weight="hasDescription ? 'semiBold' : 'medium'" tone="inherit" :truncate="props.truncate" :class="styles.title">
+      <Text as="span" :size="14" :weight="hasDescription ? 'semiBold' : 'medium'" tone="inherit" :truncate="props.truncate" :full-text-on-hover="props.truncate" :class="styles.title">
         <slot name="title">{{ props.title }}</slot>
       </Text>
-      <Text v-if="hasDescription" as="span" :size="12" tone="muted" :truncate="props.truncate" :class="styles.description">
+      <Text v-if="hasDescription" as="span" :size="12" tone="muted" :truncate="props.truncate" :full-text-on-hover="props.truncate" :class="styles.description">
         <slot name="description">{{ props.description }}</slot>
       </Text>
     </span>
@@ -149,7 +169,7 @@ function press(event: MouseEvent) {
     </Text>
     <span v-if="$slots.trailing" :class="styles.trailing"><slot name="trailing" /></span>
     <span v-if="props.chevron" :class="styles.chevron" aria-hidden="true">
-      <IconBase :icon="iconChevronRight" :size="16" :stroke-width="1.6" />
+      <IconBase :icon="iconChevronRight" size="md" />
     </span>
   </component>
 </template>

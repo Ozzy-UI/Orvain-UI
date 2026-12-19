@@ -7,51 +7,32 @@ import {
   type AnchorHTMLAttributes,
   type ElementType,
   type HTMLAttributes,
-  type LiHTMLAttributes,
   type MouseEvent as ReactMouseEvent,
-  type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react';
 import { clsx } from 'clsx';
-import { iconMoreHorizontalRounded, type IconSource } from '@orvain/icons';
+import { type IconSource } from '@orvain/icons';
 import {
   attachFitFold,
   bcGlideScale,
-  moduleClass,
   enNavigationBreadcrumbs,
   reducedMotionNow,
   type BcFitFoldApi,
 } from '@orvain/utils';
 import { BreadcrumbItem, type BreadcrumbItemProps } from '../BreadcrumbItem';
-import { BreadcrumbSeparator, type BreadcrumbSeparatorType, type BreadcrumbSeparatorProps } from '../BreadcrumbSeparator';
-import { IconButton } from '../IconButton';
-import { IconBase } from '../Icon/IconBase';
+import { BreadcrumbSeparator, type BreadcrumbSeparatorType } from '../BreadcrumbSeparator';
+import { BreadcrumbCollapseButton } from './BreadcrumbCollapseButton';
 import { useMessages } from '../../internal/useMessages';
 import { useIsomorphicLayoutEffect } from '../../internal/useIsomorphicLayoutEffect';
 import { BreadcrumbsChevron } from './BreadcrumbsChevron';
-import { CrumbMenu, type CrumbMenuTrigger } from './CrumbMenu';
+import { CrumbMenu, type CrumbMenuProps, type CrumbMenuRow, type CrumbMenuTrigger } from './CrumbMenu';
+import { inertProps } from '../../internal/inert';
 import styles from '@orvain/styles/components/Breadcrumbs/Breadcrumbs.module.css';
 
-/** One entry of a crumb's menu (a sibling page). */
-export interface BreadcrumbMenuItem {
-  label: string;
-  href: string;
-}
-
-/** What a crumb's own menu gets to open itself: spread on the chevron button. */
-export interface BreadcrumbChevronProps {
-  ref?: Ref<HTMLButtonElement>;
-  'aria-haspopup'?: 'menu' | boolean;
-  'aria-expanded'?: boolean;
-  'aria-controls'?: string | undefined;
-  'aria-label'?: string;
-  onClick?: () => void;
-  onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
-}
-
-/** Draws the crumb's chevron menu button (its own button, after the crumb). */
-export type BreadcrumbChevron = (props: BreadcrumbChevronProps) => ReactElement;
+/** One entry of a crumb's menu (a sibling page): a {@link CrumbMenuRow}. Give it an `href` to
+ *  navigate, an `onSelect` to run code, or both. */
+export type BreadcrumbMenuItem = CrumbMenuRow;
 
 /** Attributes for a crumb or label element (handlers, a data attribute, aria-describedby…). */
 export type BreadcrumbElementProps = HTMLAttributes<HTMLElement> &
@@ -63,13 +44,13 @@ export interface BreadcrumbCrumb {
   id?: string;
   /** Visible label. */
   label?: string;
-  /** Render the leading glyph. Figma look: default `true`. Trail looks: a 16px glyph, on
-   *  when `iconName` is given, else off (pass `true` for the house). */
+  /** Render the leading glyph: a 16px glyph, on when `iconName` is given, else off (pass
+   *  `true` for the house). */
   icon?: boolean;
   /** Leading glyph name (defaults to the house). In the trail looks, giving one draws it, and
    *  on the first crumb it shows alone while the trail is narrow (phones). */
   iconName?: IconSource;
-  /** The accessible name of an icon-only crumb (defaults to `label`); the Figma look's icon tooltip. */
+  /** The accessible name of an icon-only crumb (defaults to `label`). */
   iconLabel?: string;
   /** What leads the crumb in the trail look: an avatar, a file icon, a symbol… */
   lead?: ReactNode;
@@ -81,18 +62,15 @@ export interface BreadcrumbCrumb {
   href?: string;
   /** Props for `linkAs` (a router link's `to`…), trail looks. */
   linkProps?: Record<string, unknown>;
-  /** Sibling pages offered by the current (last) crumb's dropdown. Figma look: the crumb
-   *  itself becomes the menu button. Trail look: same as `menu`. A bare `true` / empty list
-   *  draws no chevron. */
-  dropdown?: boolean | BreadcrumbMenuItem[];
   /** Sibling pages offered by ANY crumb (trail look): the chevron after the crumb is its
    *  own menu button; the rows are DropdownMenuItem links. */
   menu?: BreadcrumbMenuItem[];
+  /** The menu card's heading, search field and width for `menu` (see {@link CrumbMenuProps}). */
+  menuProps?: Pick<CrumbMenuProps, 'heading' | 'search' | 'searchLabel' | 'emptyLabel' | 'width'>;
   /** The chevron button's accessible name. Default "{label} menu". */
   menuLabel?: string;
-  /** Your own menu behind the chevron (trail look): return it, drawing the chevron with
-   *  `chevron(triggerProps)`. Wins over `menu`. */
-  renderMenu?: (chevron: BreadcrumbChevron) => ReactNode;
+  /** The chevron button's glyph (default the down arrow). Only the down arrow flips while the menu is open. */
+  menuIcon?: IconSource;
   /** Replaces the separator drawn before this crumb (trail look). */
   separator?: ReactNode;
   /** Drawn in the crumb's list item, after the separator and before the crumb (trail look). */
@@ -103,15 +81,11 @@ export interface BreadcrumbCrumb {
   className?: string;
   /** Extra class on the crumb's list item. */
   itemClassName?: string;
-  /** Attributes for the crumb's list item (trail looks). */
-  itemProps?: LiHTMLAttributes<HTMLLIElement> & Record<`data-${string}`, string | undefined>;
   /** Draw the crumb yourself (trail looks), e.g. a crumb that is itself a menu button.
    *  The list item, separator, `before` and `after` stay Breadcrumbs'. */
   render?: () => ReactNode;
   /** Attributes for the crumb element (trail look). */
   crumbProps?: BreadcrumbElementProps;
-  /** Attributes for the label element (trail look). */
-  labelProps?: BreadcrumbElementProps;
   /** Explicit accessible name override. */
   'aria-label'?: string;
 }
@@ -135,7 +109,7 @@ export type BreadcrumbLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children?: ReactNode;
 };
 
-export type BreadcrumbsAppearance = 'trail' | 'glide' | 'figma';
+export type BreadcrumbsAppearance = 'trail' | 'glide';
 export type BreadcrumbsCollapse = 'expand' | 'menu';
 
 export interface BreadcrumbsProps
@@ -144,16 +118,15 @@ export interface BreadcrumbsProps
   items: BreadcrumbCrumb[];
   /** `trail` (default): 32px crumbs, 14/600 current page, drawn 16px marks, hover only tints.
    *  `glide`: the trail in a grey capsule; the current page rests on a white thumb and a
-   *  soft highlight glides under the crumb you point at or tab to. `figma`: the Figma
-   *  "Breadcrumbs Group [1.0]" look (28px crumbs, underline hover). */
+   *  soft highlight glides under the crumb you point at or tab to. */
   appearance?: BreadcrumbsAppearance;
   /** Which {@link BreadcrumbSeparator} glyph sits between crumbs. */
   separator?: BreadcrumbSeparatorType;
-  /** Collapse the trail behind a `…` when it has more than this many crumbs (Figma "5+"). */
+  /** Collapse the trail behind a `…` when it has more than this many crumbs . */
   maxItems?: number;
   /** Container width (px) below which the trail collapses automatically, as if
    *  `maxItems` were 3, and compact crumbs drop their label. The width is the trail's own
-   *  box (a ResizeObserver), not the viewport (the Figma look measures its parent). Default
+   *  box (a ResizeObserver), not the viewport. Default
    *  `480`; `0` disables. */
   collapseBelow?: number;
   /** How many leading crumbs to keep visible when collapsed. */
@@ -187,9 +160,6 @@ export interface BreadcrumbsProps
   linkAs?: ElementType;
   /** A cut label shows its full name in a delayed tooltip (trail looks). Default `true`. */
   truncationTooltip?: boolean;
-  /** Overrides forwarded to every `<BreadcrumbSeparator>` rendered by this component.
-   *  @example <Breadcrumbs pageSeparatorProps={{ type: 'chevron' }} /> */
-  pageSeparatorProps?: Partial<BreadcrumbSeparatorProps>;
   /** A last list item after the current page (trail looks): a control that belongs to
    *  the trail, such as "Show the whole path". */
   end?: ReactNode;
@@ -205,8 +175,17 @@ const NARROW_MAX_ITEMS = 3;
 /** Default `collapseBelow`: the container width (px) under which the trail collapses. */
 const NARROW_BELOW = 480;
 
-/** How long the glide thumb takes to reach a picked crumb before it opens. */
-const GLIDE_MS = 230;
+/** `--orvain-motion-duration-base` (220ms): the fallback where the token cannot be read. */
+const BASE_MS = 220;
+
+/** How long the glide thumb takes to reach a picked crumb before it opens: the base motion duration token. */
+function glideMs(): number {
+  if (typeof document === 'undefined') return BASE_MS;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--orvain-motion-duration-base').trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return BASE_MS;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
 
 const raf2 = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(fn));
 
@@ -224,12 +203,35 @@ function place(cap: HTMLElement, el: HTMLElement, to: Element | null, snap: bool
   const c = cap.getBoundingClientRect();
   const r = to.getBoundingClientRect();
   const k = bcGlideScale(cap);
-  if (snap) el.classList.add(styles.glideSnap!);
+  if (snap) el.classList.add(...styles.glideSnap!.split(" "));
   el.style.transform = `translate(${(r.left - c.left) / k}px, ${(r.top - c.top) / k}px)`;
   el.style.width = `${r.width / k}px`;
   el.style.height = `${r.height / k}px`;
   if (el.dataset.layer === 'hover') el.classList.add(styles.glideHoverOn!);
-  if (snap) raf2(() => el.classList.remove(styles.glideSnap!));
+  if (snap) raf2(() => el.classList.remove(...styles.glideSnap!.split(" ")));
+}
+
+/** Marks the capsule `data-wrap` when its crumbs run over more than one line: the track then drops the pill radius. */
+function markWrap(cap: HTMLElement | null, list: HTMLElement | null) {
+  const first = list?.firstElementChild;
+  const last = list?.lastElementChild;
+  if (!cap || !first || !last) return;
+  const wrapped = last.getBoundingClientRect().top - first.getBoundingClientRect().top > first.getBoundingClientRect().height / 2;
+  if (wrapped) cap.dataset.wrap = 'true';
+  else delete cap.dataset.wrap;
+}
+
+/** Marks the crumbs that start a wrapped line `data-line-start`: their separator is hidden
+ *  (a line that begins with a mark looks broken). Reads the layout, never changes it. */
+function markLineStarts(list: HTMLElement | null) {
+  if (!list) return;
+  const items = Array.from(list.children) as HTMLElement[];
+  items.forEach((li, i) => {
+    const prev = items[i - 1];
+    const starts = prev !== undefined && li.offsetTop - prev.offsetTop > li.offsetHeight / 2;
+    if (starts) li.dataset.lineStart = '';
+    else delete li.dataset.lineStart;
+  });
 }
 
 export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
@@ -254,14 +256,12 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       truncationTooltip = true,
       'aria-label': ariaLabelProp,
       className,
-      pageSeparatorProps,
       end,
       ...rest
     },
     ref,
   ) => {
     const t = useMessages(enNavigationBreadcrumbs);
-    const figma = appearance === 'figma';
     const glide = appearance === 'glide';
     const ariaLabel = ariaLabelProp ?? t('navigation.breadcrumbs.label');
     const [expandedState, setExpanded] = useState(false);
@@ -306,8 +306,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
     // `collapseBelow`, measured on the trail's own box, not the viewport.
     const [narrow, setNarrow] = useState(false);
     useEffect(() => {
-      // The trail looks fill their container; the Figma look shrinks to fit, so it reads its parent.
-      const el = figma ? navRef.current?.parentElement : navRef.current;
+      const el = navRef.current;
       if (!collapseBelow || !el || typeof ResizeObserver === 'undefined') return undefined;
       // An unmeasured box (0, as in a test DOM) never counts as narrow.
       const update = () => {
@@ -318,7 +317,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       ro.observe(el);
       update();
       return () => ro.disconnect();
-    }, [collapseBelow, figma]);
+    }, [collapseBelow]);
 
     // Fit: fold as many crumbs as it takes to fit one line (oldest first).
     const [fitHidden, setFitHidden] = useState(0);
@@ -326,18 +325,30 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
     useIsomorphicLayoutEffect(() => {
       const nav = navRef.current;
       const measure = measureRef.current;
-      if (!fit || figma || !nav || !measure) return undefined;
+      if (!fit || !nav || !measure) return undefined;
       fitApi.current = attachFitFold({ nav, measure, onFit: setFitHidden });
       return () => {
         fitApi.current?.destroy();
         fitApi.current = null;
       };
-    }, [fit, figma]);
+    }, [fit]);
     useIsomorphicLayoutEffect(() => {
       fitApi.current?.refresh();
     }, [trailKey]);
 
-    const fitting = fit && !figma;
+    const fitting = fit;
+    const oneLine = fitting || !wrap;
+    // A wrapped trail: hide the separator of a crumb that starts a line (the width is kept, so the wrap holds).
+    useIsomorphicLayoutEffect(() => {
+      if (!oneLine) markLineStarts(listRef.current);
+    });
+    useEffect(() => {
+      const el = navRef.current;
+      if (oneLine || !el || typeof ResizeObserver === 'undefined') return undefined;
+      const ro = new ResizeObserver(() => markLineStarts(listRef.current));
+      ro.observe(el);
+      return () => ro.disconnect();
+    }, [oneLine]);
     // Website phones: Home (icon only) … current page.
     let before = narrow ? Math.min(itemsBeforeCollapse, 1) : itemsBeforeCollapse;
     let after = narrow ? 1 : itemsAfterCollapse;
@@ -391,6 +402,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
     const land = useRef(false);
     const [leaving, setLeaving] = useState(-1);
     const thumbHome = (snap: boolean) => {
+      markWrap(capRef.current, listRef.current);
       const cur = listRef.current?.querySelector('[aria-current="page"]') ?? null;
       if (capRef.current && thumbRef.current) place(capRef.current, thumbRef.current, cur, snap);
     };
@@ -442,89 +454,15 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
           setLeaving(-1);
           onNavigate(crumb, index, e);
         },
-        reducedMotionNow() ? 0 : GLIDE_MS,
+        reducedMotionNow() ? 0 : glideMs(),
       );
     };
 
-    // ── Figma look (Breadcrumbs Group [1.0]) ──
-    if (figma) {
-      const renderFigmaCrumb = (crumb: BreadcrumbCrumb, isCurrent: boolean) => {
-        const iconLabel = crumb.iconLabel ?? crumb.label;
-        const rows = isCurrent && Array.isArray(crumb.dropdown) ? crumb.dropdown : [];
-        const shared = {
-          active: isCurrent,
-          // Website: every crumb is padded with the hover pill.
-          fill: true,
-          // Only the current page may carry the dropdown chevron, and only when a menu
-          // sits behind it; trail links never do.
-          rightChevron: rows.length > 0,
-          // Phones: a leading crumb with an icon shows the icon only (website);
-          // its label stays the accessible name via iconLabel.
-          ...(crumb.label !== undefined && {
-            label: narrow && crumb === items[0] && crumb.iconName !== undefined ? '' : crumb.label,
-          }),
-          ...(crumb.icon !== undefined && { icon: crumb.icon }),
-          ...(crumb.iconName !== undefined && { iconName: crumb.iconName }),
-          ...(iconLabel !== undefined && { iconLabel }),
-          ...(crumb['aria-label'] !== undefined && { 'aria-label': crumb['aria-label'] }),
-          ...(crumb.className !== undefined && { className: crumb.className }),
-        };
-        if (rows.length > 0) {
-          return (
-            <CrumbMenu rows={rows} label={menuName(crumb)}>
-              {(tr) => <BreadcrumbItem ref={tr.ref} {...shared} {...tr.props} />}
-            </CrumbMenu>
-          );
-        }
-        if (crumb.href != null) return <BreadcrumbItem as="a" href={crumb.href} {...shared} />;
-        // The current page is not navigation: plain text with aria-current, not a Tab stop.
-        if (isCurrent) return <BreadcrumbItem as="span" {...shared} />;
-        return <BreadcrumbItem {...shared} />;
-      };
-      return (
-        <nav
-          ref={setNav}
-          aria-label={ariaLabel}
-          className={clsx(styles.root, moduleClass(styles, separator), className)}
-          {...rest}
-        >
-          <ol ref={listRef} className={styles.list}>
-            {slots.map((slot, i) => {
-              const isLastSlot = i === slots.length - 1;
-              return (
-                <li key={slot.kind === 'crumb' ? `c${slot.index}` : 'ellipsis'} className={styles.item}>
-                  {slot.kind === 'ellipsis' ? (
-                    <button
-                      type="button"
-                      className={styles.ellipsis}
-                      aria-label={label(hiddenIndices.length)}
-                      onClick={expand}
-                    >
-                      {/* No aria-expanded: the button removes itself once the trail expands. */}
-                      <BreadcrumbSeparator
-                        type="moreHorizontal"
-                        {...pageSeparatorProps}
-                        className={clsx(styles.ellipsisGlyph, pageSeparatorProps?.className)}
-                      />
-                    </button>
-                  ) : (
-                    renderFigmaCrumb(slot.crumb, slot.index === lastIndex)
-                  )}
-                  {!isLastSlot && <BreadcrumbSeparator type={separator} {...pageSeparatorProps} />}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      );
-    }
-
-    // ── Trail looks (trail, glide) ──
     const sep = (crumb?: BreadcrumbCrumb) =>
       crumb?.separator !== undefined ? (
         crumb.separator
       ) : (
-        <BreadcrumbSeparator variant="trail" type={separator} {...pageSeparatorProps} />
+        <BreadcrumbSeparator type={separator} />
       );
 
     const crumbElement = (crumb: BreadcrumbCrumb, index: number, measuring: boolean) => {
@@ -535,12 +473,10 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       const label =
         narrow && (iconOnly || crumb.compact) && crumb.iconLabel !== undefined ? crumb.iconLabel : crumb.label;
       const props: Record<string, unknown> = {
-        variant: 'trail',
         ...(label !== undefined && { label }),
         ...(crumb.icon !== undefined && { icon: crumb.icon }),
         ...(crumb.iconName !== undefined && { iconName: crumb.iconName }),
         ...(crumb.lead !== undefined && { lead: crumb.lead }),
-        ...(crumb.labelProps !== undefined && { labelProps: crumb.labelProps }),
         active: isCurrent,
         compact: !!crumb.compact || iconOnly,
         shape: glide ? 'capsule' : 'default',
@@ -568,30 +504,23 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       return <BreadcrumbItem {...(props as unknown as BreadcrumbItemProps)} />;
     };
 
-    const chevron: BreadcrumbChevron = ({ ref: chevronRef, ...props }) => (
-      <BreadcrumbsChevron ref={chevronRef} {...props} />
-    );
-
     const renderTrailCrumb = (crumb: BreadcrumbCrumb, index: number) => {
-      const isCurrent = index === lastIndex;
-      const rows =
-        crumb.menu ?? (isCurrent && Array.isArray(crumb.dropdown) ? crumb.dropdown : undefined);
+      const rows = crumb.menu;
       const el = crumb.render ? crumb.render() : crumbElement(crumb, index, false);
-      if (crumb.renderMenu) {
-        return (
-          <span className={styles.group}>
-            {el}
-            {crumb.renderMenu(chevron)}
-          </span>
-        );
-      }
       if (rows && rows.length > 0) {
         const name = menuName(crumb);
         return (
-          <span className={styles.group}>
+          <span className={styles.group} data-crumb-group="">
             {el}
-            <CrumbMenu rows={rows} label={name}>
-              {(tr: CrumbMenuTrigger) => chevron({ ref: tr.ref, 'aria-label': name, ...tr.props } as BreadcrumbChevronProps)}
+            <CrumbMenu rows={rows} label={name} {...crumb.menuProps}>
+              {(tr: CrumbMenuTrigger) => (
+                <BreadcrumbsChevron
+                  ref={tr.ref}
+                  aria-label={name}
+                  {...(crumb.menuIcon !== undefined && { icon: crumb.menuIcon })}
+                  {...tr.props}
+                />
+              )}
             </CrumbMenu>
           </span>
         );
@@ -613,10 +542,11 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       }
       if (measuring) {
         return (
-          <span className={styles.foldButton}>
-            <IconBase icon={iconMoreHorizontalRounded} size={16} strokeWidth={1.6} />
-            {collapse === 'menu' ? <span className={styles.foldCount}>{hidden}</span> : null}
-          </span>
+          <BreadcrumbCollapseButton
+            aria-label={label(hidden)}
+            tabIndex={-1}
+            {...(collapse === 'menu' ? { count: hidden } : {})}
+          />
         );
       }
       if (collapse === 'menu') {
@@ -631,31 +561,13 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
             })}
             label={t('navigation.breadcrumbs.hiddenMenu')}
           >
-            {(tr) => (
-              <button
-                ref={tr.ref}
-                type="button"
-                className={styles.foldButton}
-                aria-label={label(hidden)}
-                {...tr.props}
-              >
-                <IconBase icon={iconMoreHorizontalRounded} size={16} strokeWidth={1.6} />
-                <span className={styles.foldCount} aria-hidden="true">
-                  {hidden}
-                </span>
-              </button>
-            )}
+            {(tr) => <BreadcrumbCollapseButton ref={tr.ref} count={hidden} aria-label={label(hidden)} {...tr.props} />}
           </CrumbMenu>
         );
       }
-      return (
-        <IconButton size={32} aria-label={label(hidden)} onClick={expand}>
-          <IconBase icon={iconMoreHorizontalRounded} size={16} strokeWidth={1.6} />
-        </IconButton>
-      );
+      return <BreadcrumbCollapseButton aria-label={label(hidden)} onClick={expand} />;
     };
 
-    const oneLine = fitting || !wrap;
     const list = (
       <ol
         ref={listRef}
@@ -686,13 +598,11 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
           return (
             <li
               key={isCurrent ? 'current' : (crumb.id ?? `c${index}`)}
-              {...crumb.itemProps}
               className={clsx(
                 styles.trailItem,
                 isCurrent && styles.trailCurrent,
                 glide && leaving >= 0 && index > leaving && styles.glideOut,
                 crumb.itemClassName,
-                crumb.itemProps?.className,
               )}
             >
               {k > 0 ? sep(crumb) : null}
@@ -707,14 +617,29 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
     );
 
     const measure = fitting ? (
-      <div className={styles.measureBox} aria-hidden="true">
+      <div className={styles.measureBox} aria-hidden="true" {...inertProps(true)}>
         <ol ref={measureRef} className={styles.measure}>
           {items.map((crumb, i) => (
             <li key={crumb.id ?? `m${i}`} className={styles.trailItem}>
               {i > 0 ? sep(crumb) : null}
-              {crumbElement(crumb, i, true)}
+              {crumb.render ? (
+                // a crumb drawn by its block is measured as drawn (its lead, its own menu button)
+                crumb.render()
+              ) : crumb.menu?.length ? (
+                <span className={styles.group}>
+                  {crumbElement(crumb, i, true)}
+                  <BreadcrumbsChevron tabIndex={-1} />
+                </span>
+              ) : (
+                crumbElement(crumb, i, true)
+              )}
             </li>
           ))}
+          {end != null ? (
+            <li className={styles.trailItem} data-fit-extra="">
+              {end}
+            </li>
+          ) : null}
           <li className={styles.trailItem}>
             {sep()}
             {renderEllipsis(true)}
@@ -741,8 +666,11 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       <div
         ref={capRef}
         className={clsx(styles.glide, className)}
-        onPointerLeave={() => glideHover(null)}
         {...(rest as HTMLAttributes<HTMLDivElement>)}
+        onPointerLeave={(e) => {
+          glideHover(null);
+          rest.onPointerLeave?.(e);
+        }}
       >
         <span ref={hoverRef} className={styles.glideHover} data-layer="hover" aria-hidden="true" />
         <span ref={thumbRef} className={styles.glideThumb} aria-hidden="true" />

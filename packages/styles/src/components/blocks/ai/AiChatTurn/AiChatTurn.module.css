@@ -1,0 +1,36 @@
+/* ============================================================
+   AiChatTurn — CSS Module
+   One turn of an assistant chat: your question as the DS ask bubble on the
+   right, then the answer column (head, body, footer) on the left. Layout only;
+   every part inside is a DS or AI part with its own look.
+   ============================================================ */
+
+.root {
+  font-family: var(--orvain-typography-font-family-primary);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  min-inline-size: 0;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: flex-end;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  max-inline-size: 80%;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-inline-size: 0;
+}
+.answer > * { max-inline-size: 100%; }
+.head { inline-size: 100%; }
+.body { inline-size: 100%; min-inline-size: 0; }
+.body:empty { display: none; }
+.footer { inline-size: 100%; }

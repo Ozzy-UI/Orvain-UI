@@ -21,7 +21,7 @@
    (8–40px), the thin strokes (1.5 / 1.6 / 1.8 / 3px), the svg units
    (arc 2.2 / 2.6, dash 46 / 28, spokes) and the dot bounce. */
 .inline {
-  --spinner-size: 16px;
+  --spinner-size: calc(var(--orvain-global-spacing-4) * 1px);
   --spinner-stroke: calc(var(--orvain-border-width-md) * 1px);
   --spinner-arc: 2.2;
   --spinner-track: color-mix(in srgb, currentColor 30%, transparent);
@@ -35,13 +35,13 @@
   height: var(--spinner-size);
   line-height: 0;
 }
-.inline[data-size='8']  { --spinner-size: 8px;  --spinner-stroke: 1.5px; }
-.inline[data-size='12'] { --spinner-size: 12px; --spinner-stroke: 1.6px; }
-.inline[data-size='14'] { --spinner-size: 14px; --spinner-stroke: 1.8px; }
+.inline[data-size='8']  { --spinner-size: calc(var(--orvain-global-spacing-2) * 1px);  --spinner-stroke: 1.5px; }
+.inline[data-size='12'] { --spinner-size: calc(var(--orvain-global-spacing-3) * 1px); --spinner-stroke: 1.6px; }
+.inline[data-size='14'] { --spinner-size: calc(var(--orvain-global-spacing-3-5) * 1px); --spinner-stroke: 1.8px; }
 .inline[data-size='18'] { --spinner-size: 18px; }
-.inline[data-size='20'] { --spinner-size: 20px; }
-.inline[data-size='24'] { --spinner-size: 24px; }
-.inline[data-size='40'] { --spinner-size: 40px; --spinner-stroke: 3px; --spinner-arc: 2.6; }
+.inline[data-size='20'] { --spinner-size: calc(var(--orvain-global-spacing-5) * 1px); }
+.inline[data-size='24'] { --spinner-size: calc(var(--orvain-global-spacing-6) * 1px); }
+.inline[data-size='40'] { --spinner-size: calc(var(--orvain-global-spacing-10) * 1px); --spinner-stroke: 3px; --spinner-arc: 2.6; }
 
 /* tone: brand by default on Spinner; zero specificity so a consumer class can still tint it */
 :where(.inline[data-tone='brand']) {

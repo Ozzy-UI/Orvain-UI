@@ -56,7 +56,7 @@ export const MegaMenuPanel = forwardRef<HTMLDivElement, MegaMenuPanelProps>(
   ({ columns = [], size = 'lg', bare = false, children, tileSize, aside, footer, onSelect, className, ...rest }, ref) => {
     const compact = size === 'sm';
     const titled = columns.some((c) => c.title);
-    const logos = columns.length > 0 && columns.every((c) => c.links.every((l) => l.logoSrc));
+    const logos = columns.length > 0 && columns.every((c) => c.links.every((l) => l.logoSrc || l.logo));
     return (
       <div
         ref={ref}

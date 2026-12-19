@@ -211,6 +211,11 @@
                 "value": "#ffffff",
                 "type": "color"
             },
+            "raised": {
+                "value": "{color.surface.light}",
+                "type": "color",
+                "description": "A layer lifted above the page (drawer and modal sheets). Same as surface.light in light; one step lighter than the page in dark so a sheet does not melt into the dimmed page."
+            },
             "muted": {
                 "value": "{color.primitive.zinc.75}",
                 "type": "color"

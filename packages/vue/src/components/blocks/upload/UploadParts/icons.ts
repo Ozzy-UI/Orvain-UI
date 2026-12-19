@@ -19,7 +19,6 @@ import {
   iconTrash,
   iconUndo,
   iconUploadCloud,
-  iconWarningCircle,
   iconZoomIn,
   iconZoomOut,
 } from '@orvain/icons';
@@ -46,7 +45,6 @@ export const uploadIcons = {
   trash: iconTrash,
   undo: iconUndo,
   upload: iconUploadCloud,
-  warn: iconWarningCircle,
   zoomIn: iconZoomIn,
   zoomOut: iconZoomOut,
 } as const;

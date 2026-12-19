@@ -1,5 +1,7 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { iconCheck } from '@orvain/icons';
 import { Timeline, type TimelineEntry, type TimelineSection } from '../components/blocks/data/Timeline';
 import { TimelineConnectorLine } from '../components/blocks/data/TimelineConnectorLine';
 import { TimelineStatusIcon } from '../components/blocks/data/TimelineStatusIcon';
@@ -28,10 +30,10 @@ describe('Timeline family', () => {
   });
 
   it(c.nodeShape, () => {
-    const { container, rerender } = render(<TimelineStatusIcon state="default" />);
+    const { container, rerender } = render(<TimelineStatusIcon state="default" icon={iconCheck} />);
     expect(container.firstElementChild).not.toHaveClass(cls(iconStyles, 'square'));
     expect(container.querySelector('svg')).toHaveAttribute('width', '16');
-    rerender(<TimelineStatusIcon state="default" shape="square" size="sm" />);
+    rerender(<TimelineStatusIcon state="default" shape="square" size="sm" icon={iconCheck} />);
     expect(container.firstElementChild).toHaveClass(cls(iconStyles, 'square'));
     expect(container.firstElementChild).toHaveClass(cls(iconStyles, 'sm'));
     expect(container.querySelector('svg')).toHaveAttribute('width', '14');
@@ -64,7 +66,7 @@ describe('Timeline family', () => {
     expect(tiles).toHaveLength(2);
     tiles.forEach((tile) => {
       expect(tile).toHaveClass(cls(iconStyles, 'sm'));
-      expect(tile).toHaveClass(cls(iconStyles, 'tint'));
+      expect(tile).toHaveClass(cls(iconStyles, 'soft'));
     });
     expect(tiles[0]!.contains(getByTestId('face'))).toBe(true);
   });
@@ -73,5 +75,33 @@ describe('Timeline family', () => {
     const { container } = render(<Timeline variant="v2" timeColumn={72} hasMore entries={ENTRIES} />);
     expect(container.querySelector('ol')!.style.getPropertyValue('--tl-time-col')).toBe('72px');
     expect((container.querySelector(`.${cls(styles, 'loadMore')}`) as HTMLElement).style.getPropertyValue('--tl-time-col')).toBe('72px');
+  });
+
+  it(c.checkTick, async () => {
+    const onChange = vi.fn();
+    render(<Timeline variant="v1" sections={SECTIONS} onTaskCheckedChange={onChange} />);
+    const box = screen.getByRole('checkbox', { name: 'Task' });
+    expect(box).not.toBeChecked();
+    await userEvent.click(box);
+    expect(box).toBeChecked();
+    expect(onChange).toHaveBeenCalledWith('t', true);
+  });
+
+  it(c.nodePerEntry, () => {
+    const { getAllByTestId } = render(
+      <Timeline variant="v3" entries={[{ ...ENTRIES[0]!, node: <span data-testid="face" /> }, ENTRIES[1]!]} />,
+    );
+    expect(getAllByTestId('face')).toHaveLength(1);
+  });
+
+  it('shows the shared state box in place of the list, with a Retry pill on error', async () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(<Timeline variant="v2" entries={ENTRIES} state="empty" />);
+    expect(screen.getByText('No data')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).toBeNull();
+    rerender(<Timeline variant="v2" entries={ENTRIES} state="error" onRetry={onRetry} />);
+    expect(screen.getByText("Couldn't load")).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });

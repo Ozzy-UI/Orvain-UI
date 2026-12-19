@@ -1,0 +1,16 @@
+/* BlockBodyState (internal) — the body of a block while it loads, has nothing
+   to show or failed: the shared LoadingState / EmptyState / ErrorState (compact),
+   centred in the room the body had. The block's own frame stays as it is. */
+
+.root {
+  font-family: var(--orvain-typography-font-family-primary);
+  flex: 1 1 auto;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-inline-size: 0;
+  min-block-size: calc((var(--orvain-global-spacing-20) * 2 + var(--orvain-global-spacing-8)) * 1px);
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  box-sizing: border-box;
+}
+.root > * { inline-size: 100%; }

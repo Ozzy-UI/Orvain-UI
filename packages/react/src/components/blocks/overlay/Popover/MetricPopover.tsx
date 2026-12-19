@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import type { ChartColor } from '@orvain/utils';
 import { PopoverMetricLabel } from '../../../PopoverMetricLabel';
 import { Popover, type PopoverProps } from './Popover';
-import { PopoverInfoFooter } from './popoverParts';
+import { PopoverHead, PopoverInfoFooter } from './popoverParts';
 import { enCommon, enNavigationMetricPopover } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
@@ -14,7 +14,7 @@ export interface MetricPopoverMetric {
   label: ReactNode;
   /** Context line — Figma "397.66 over 1,107". */
   detail?: ReactNode;
-  /** Bar colour. Defaults to `red` (Figma). */
+  /** Colour of the series dot before the value. No dot when left out. */
   color?: ChartColor;
 }
 
@@ -95,12 +95,8 @@ export const MetricPopover = forwardRef<HTMLDivElement, MetricPopoverProps>(
       {...popoverProps}
       className={clsx(cp.panel, className)}
     >
-      <div className={clsx(styles.dataV2, buttons && styles.divided)}>
-        {hasTitle ? (
-          <p id={titleId} className={clsx(styles.titleH6, styles.dataV2Title)}>
-            {title}
-          </p>
-        ) : null}
+      {hasTitle ? <PopoverHead id={titleId} title={title} dismissible={!buttons} /> : null}
+      <div className={styles.dataV2}>
         <PopoverMetricLabel dataType="metric" label={metric.label} detail={metric.detail} color={metric.color} />
         {cells.length > 0 ? (
           <div className={styles.dataCells}>

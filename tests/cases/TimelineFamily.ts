@@ -8,4 +8,6 @@ export const timelineFamily = {
   density: 'Timeline v1 density: compact (default) adds the compact class, comfortable does not',
   squareNodes: 'Timeline v3 node="square": the square class on the list and square small tiles; a free node fills an event tile',
   timeColumn: 'Timeline v2 timeColumn sets --tl-time-col on the list and the Load more row',
+  checkTick: 'Timeline v1: a task checkbox without `checked` ticks when clicked and reports it',
+  nodePerEntry: 'Timeline v3: the free node fills only the entries that have one',
 } as const;

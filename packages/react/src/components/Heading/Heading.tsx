@@ -29,6 +29,8 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
   display?: boolean;
   /** One line, cut with an ellipsis. */
   truncate?: boolean;
+  /** Show at most this many lines, the last one cut with an ellipsis. */
+  lines?: 2 | 3;
   /** Adds `text-wrap: balance` for marketing headlines. */
   balance?: boolean;
   children?: ReactNode;
@@ -49,6 +51,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
       tracking,
       display = false,
       truncate = false,
+      lines,
       balance = false,
       className,
       children,
@@ -69,6 +72,8 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
           tracking === 'none' && s['tracking-none'],
           display && s.display,
           truncate && s.truncate,
+          lines && s.clamp,
+          lines && s[`lines-${lines}`],
           align && s[`align-${align}`],
           balance && s.balance,
           className,

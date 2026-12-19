@@ -1,0 +1,126 @@
+/* Canvas — the dotted surface nodes sit on (code only; Workflow canvas, Flow
+   connector). Dots on a 20px grid that pan and scale with the world;
+   drag to pan, Ctrl/⌘ + scroll to zoom at the pointer, zoom controls
+   bottom-start, an optional minimap bottom-end and a `dock` spot bottom-centre.
+   Children are placed in world units inside `.world`; floating parts go in the
+   overlay. Hairlines only; every floating part is one solid plate.
+
+   Cross-block vars a block may set on the canvas (or a parent):
+     --canvas-panel       width of a side panel docked at the inline end: the
+                          dock centres in the visible area and the minimap
+                          steps out of its way. Default 0.
+     --canvas-dock-shift  extra inline shift of the dock plate (toward the
+                          inline end when positive). Default 0. */
+.root {
+  font-family: var(--orvain-typography-font-family-primary);
+  --canvas-grid: calc(var(--orvain-global-spacing-5) * 1px);
+  --canvas-edge: calc(var(--orvain-global-spacing-3) * 1px);
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background-color: var(--orvain-canvas-surface);
+  background-image: radial-gradient(circle at center, var(--orvain-canvas-dot) 0.9px, transparent 1.1px);
+  background-size: var(--canvas-grid) var(--canvas-grid);
+  background-position: var(--canvas-gx, 0) var(--canvas-gy, 0);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-canvas-line);
+  color: var(--orvain-color-content-primary);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  container-type: inline-size;
+}
+.root:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.root[data-panning] { cursor: grabbing; }
+.root[data-pannable='false'] { cursor: default; }
+.world { position: absolute; left: 0; inset-block-start: 0; transform-origin: 0 0; }
+
+/* one plate for every floating part: solid surface, hairline, one soft shadow */
+.plate {
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 6);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
+  cursor: default;
+}
+.zoom { inset-inline-start: var(--canvas-edge); inset-block-end: var(--canvas-edge); }
+.zoomValue { min-width: calc(var(--orvain-global-spacing-12) * 1px); font-variant-numeric: tabular-nums; }
+/* the line between the zoom buttons is Divider (vertical) */
+.sep { align-self: center; height: calc(var(--orvain-global-spacing-3-5) * 1px); margin-inline: calc(var(--orvain-global-spacing-0-5) * 1px); }
+
+/* dock: bottom-centre in the visible area (the canvas less a side panel) */
+.dock {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--canvas-edge);
+  z-index: calc(var(--orvain-z-index-raised) + 6);
+  display: flex;
+  justify-content: center;
+  padding-inline-end: var(--canvas-panel, 0px);
+  pointer-events: none;
+  --canvas-dir: 1;
+}
+.dock:dir(rtl) { --canvas-dir: -1; }
+.dockPlate {
+  position: relative;
+  max-width: calc(100% - var(--canvas-edge) * 2);
+  translate: calc(var(--canvas-dock-shift, 0px) * var(--canvas-dir));
+  pointer-events: auto;
+  transition: translate var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+  cursor: default;
+}
+
+/* minimap: a plate with the nodes as grey steps and the view frame in ink */
+/* the tooltip's wrapper places the minimap; the button is the plate inside it */
+.root .minimapSlot {
+  position: absolute;
+  inset-inline-end: calc(var(--canvas-edge) + var(--canvas-panel, 0px));
+  inset-block-end: var(--canvas-edge);
+  z-index: calc(var(--orvain-z-index-raised) + 6);
+  transition: inset-inline-end var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.minimap {
+  position: relative;
+  width: var(--canvas-mini-w);
+  height: var(--canvas-mini-h);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
+}
+.minimap:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+.minimap[data-hidden] { opacity: 0; pointer-events: none; }
+.minimap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mLink { fill: none; stroke: var(--orvain-color-border-subtle); stroke-width: calc(var(--orvain-border-width-sm) * 1px); stroke-linejoin: round; }
+.mLink[data-state='reached'] { stroke: var(--orvain-color-content-muted); }
+.mLink[data-state='skipped'] { stroke-dasharray: 2 2; }
+.mNode {
+  fill: var(--orvain-color-surface-softer);
+  stroke: var(--orvain-color-border-subtle);
+  stroke-width: calc(var(--orvain-border-width-sm) * 1px);
+  transition: fill var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), stroke var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+.mNode[data-state='skipped'] { stroke-dasharray: 2 2; }
+.mNode[data-state='done'] { fill: var(--orvain-color-border-subtle); }
+.mNode[data-state='running'] { fill: var(--orvain-color-content-primary); stroke: var(--orvain-color-content-primary); }
+.mNode[data-state='waiting'] { stroke: var(--orvain-color-content-muted); stroke-dasharray: 2 2; }
+.mNode[data-state='failed'] { fill: var(--orvain-color-error-content-on-tint); stroke: var(--orvain-color-error-content-on-tint); }
+.mFrame { fill: none; stroke: var(--orvain-color-content-primary); stroke-width: calc(var(--orvain-border-width-sm) * 1px); transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
+.mFrame[data-off] { opacity: 0; }
+
+@container (max-width: 900px) {
+  .root .minimapSlot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .minimap, .minimapSlot, .mNode, .mFrame, .dockPlate { transition: none; }
+}

@@ -15,6 +15,7 @@ import {
   type TableSelection,
   type TableSort,
   enDataTablesTb,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import { useCopyDone } from '../../../../internal/useCopyDone';
 import { useMessages } from '../../../../internal/useMessages';
@@ -29,6 +30,7 @@ import TableSelectionBar from '../TableParts/TableSelectionBar.vue';
 import TableSkeleton from '../TableParts/TableSkeleton.vue';
 import TableToolbar from '../TableParts/TableToolbar.vue';
 import { flipRows, rowTops } from '../TableParts/flipRows';
+import Text from '../../../Text/Text.vue';
 import parts from '@orvain/styles/components/blocks/tables/TableParts/TableParts.module.css';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
 import CompactBlank from './CompactBlank.vue';
@@ -36,6 +38,7 @@ import CompactTip from './CompactTip.vue';
 import { useRovingGrid } from './useRovingGrid';
 import type { CompactProject, CompactRowsBlockProps, CompactTab } from './types';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const REFRESHING_MS = 1100;
 
 /**
  * Compact rows (refined): the same 48px table with every control working.
@@ -49,6 +52,8 @@ import { VisuallyHidden } from '../../../VisuallyHidden';
  */
 const props = withDefaults(defineProps<CompactRowsBlockProps>(), { defaultTab: 'all', loading: false });
 const emit = defineEmits<{
+  /** Retry was pressed in the could-not-load state. */
+  retry: [];
   /** Rows were deleted (they can still be restored with Undo). */
   delete: [rows: CompactProject[]];
   /** Undo restored deleted rows. */
@@ -137,7 +142,7 @@ const refresh = () => {
   if (refreshing.value) return;
   refreshing.value = true;
   announce(t('data.tablesTb.crRefreshing'));
-  refreshTimer = setTimeout(() => (refreshing.value = false), 1100);
+  refreshTimer = setTimeout(() => (refreshing.value = false), REFRESHING_MS);
 };
 const sortLabel = computed(() => (sort.value ? sortName(sort.value.key).replace(/^./, (c) => c.toUpperCase()) : t('data.tablesTb.crSortGroup')));
 const sortItems = computed(() => (Object.keys(SORT_ITEM) as (keyof typeof SORT_ITEM)[]).map((k) => ({ key: k, label: t(SORT_ITEM[k]), checked: !!sort.value && k === `${sort.value.key}-${sort.value.dir}` })));
@@ -196,7 +201,7 @@ const remove = (ids: string[]) => {
   const list = all.value.filter((r) => ids.includes(r.id));
   const at = list.map((r) => all.value.indexOf(r));
   leaving.value = new Set(ids);
-  const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = prefersReducedMotion();
   setTimeout(() => {
     all.value = all.value.filter((r) => !ids.includes(r.id));
     leaving.value = new Set();
@@ -264,14 +269,15 @@ const stop = (id: string, col: number) => grid.cur.value = { row: id, col };
           @scroll="scrolled = ($event.currentTarget as HTMLElement).scrollTop > 2"
         >
           <TableHeaderRow :select-all-label="t('data.tablesTb.crSelectAllShown')" :cols="heads" :sort="sort" :tri="triAll" @sort="headSort" @toggle-all="toggleAll" />
-          <TableSkeleton v-if="loading" :cells="6" :passive-at="[1, 2]" />
+          <TableEmpty v-if="props.error" tone="error" @retry="emit('retry')" />
+          <TableSkeleton v-else-if="loading" :cells="6" :passive-at="[1, 2]" />
           <TableEmpty
             v-else-if="shown.length === 0"
             :query="query"
             :tab="tab"
             :has-rows="all.length > 0"
-            :title="query ? t('data.tablesTb.crNoMatch', { query }) : t('data.tablesTb.crNoneHere')"
-            :hint="query ? t('data.tablesTb.crTrySearch') : t('data.tablesTb.crOtherTab')"
+            :title="query ? t('data.tablesTb.crNoMatch', { query }) : undefined"
+            :hint="query ? t('data.tablesTb.crTrySearch') : undefined"
             @clear-query="query = ''"
             @show-all="tab = 'all'"
           />
@@ -289,16 +295,16 @@ const stop = (id: string, col: number) => grid.cur.value = { row: id, col };
                 <TableCheck :checked="sel.keys.has(r.id)" :label="t('data.tablesTb.crSelectRow', { name: r.name })" @toggle="(shift: boolean) => toggle(r.id, shift)" />
               </div>
               <div :class="clsx(parts.c, parts.cStop, styles.cName)" role="rowheader" data-stop="" tabindex="-1" @focus="stop(r.id, 1)">
-                <span :class="clsx(styles.cellTxt, styles.leadName)">{{ r.name }}</span>
+                <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate full-text-on-hover :class="styles.leadName">{{ r.name }}</Text>
               </div>
               <div :class="clsx(parts.c, parts.passive, parts.cStop, styles.mut)" role="gridcell" data-stop="" tabindex="-1" @focus="stop(r.id, 2)">
-                <span :class="styles.cellTxt">{{ r.description }}</span>
+                <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate full-text-on-hover>{{ r.description }}</Text>
               </div>
               <div :class="clsx(parts.c, parts.passive, parts.cStop, styles.mut, parts.num)" role="gridcell" data-stop="" tabindex="-1" @focus="stop(r.id, 3)">
                 {{ t(r.team === 1 ? 'data.tablesTb.crPersonOne' : 'data.tablesTb.crPersonMany', { count: r.team }) }}
               </div>
               <div :class="clsx(parts.c, parts.cStop, parts.num, styles.cDue)" role="gridcell" data-stop="" tabindex="-1" @focus="stop(r.id, 4)">
-                <CompactBlank :value="r.due" :what="t('data.tablesTb.crColDeadline')"><template #default="{ value }"><span :class="styles.cellTxt">{{ tableFormatDate(value) }}</span></template></CompactBlank>
+                <CompactBlank :value="r.due" :what="t('data.tablesTb.crColDeadline')"><template #default="{ value }"><Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate full-text-on-hover>{{ tableFormatDate(value) }}</Text></template></CompactBlank>
               </div>
               <div :class="clsx(parts.c, parts.cStop, styles.cOwn)" role="gridcell" data-stop="" tabindex="-1" @focus="stop(r.id, 5)">
                 <CompactBlank :value="r.owner" :what="t('data.tablesTb.crColOwner')" />

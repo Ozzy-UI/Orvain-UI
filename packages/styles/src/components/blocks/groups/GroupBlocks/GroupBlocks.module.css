@@ -18,18 +18,15 @@
 
 .root {
   --g-nb: var(--dd-card);
-  --g-nb-h: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 4%);
-  --g-nb-p: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 8%);
-  --g-nb-on: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 8%);
+  --g-nb-h: var(--orvain-color-surface-softer);
   --g-track: var(--orvain-color-surface-muted);
   --g-fill: var(--dd-lane);
-  --g-fill-h: color-mix(in srgb, var(--dd-card), var(--orvain-color-content-primary) 6%);
-  --g-sel: color-mix(in srgb, var(--dd-acc) 8%, transparent);
-  --g-sel-h: color-mix(in srgb, var(--dd-acc) 12%, transparent);
+  --g-fill-h: var(--orvain-color-surface-softer);
+  --g-sel: var(--orvain-color-surface-softer);
+  --g-sel-h: var(--orvain-color-surface-muted);
   --g-today: var(--orvain-color-brand-border-focused);
-  --g-btn-p: color-mix(in srgb, var(--dd-btn), var(--orvain-color-content-primary) 18%);
+  --g-btn-p: var(--orvain-color-surface-dark-pressed);
   --g-warn: var(--orvain-color-warning-border-focused);
-  --g-violet-ink: color-mix(in srgb, var(--dd-sq-violet) 78%, var(--dd-t-ink));
   display: block;
   padding-block: calc(var(--orvain-global-spacing-1) * 1px) 0;
 }
@@ -48,11 +45,11 @@
   container: gcard / inline-size;
   position: relative;
   width: 100%;
-  max-width: var(--g-w, 560px);
+  max-width: var(--g-w, calc(var(--orvain-global-spacing-20) * 7px));
   min-width: 0;
   background: var(--dd-card);
   border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
-  box-shadow: var(--dd-card-sh);
+  box-shadow: var(--orvain-shadow-lift-soft);
   color: var(--dd-t-ink);
   font-family: var(--dd-font);
 }
@@ -135,8 +132,8 @@
 /* icon square: flat hue, white glyph */
 .sq {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
   border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
   display: grid;
   place-items: center;
@@ -150,11 +147,10 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--dd-on-solid) 20%, transparent);
 }
 .sq svg {
-  width: 18px;
-  height: 18px;
+  width: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
+  height: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
 }
 .sqBlue {
   background: var(--dd-sq-blue);
@@ -166,54 +162,25 @@
   background: var(--dd-sq-green);
 }
 .sqSm {
-  width: 20px;
-  height: 20px;
+  width: calc(var(--orvain-global-spacing-5) * 1px);
+  height: calc(var(--orvain-global-spacing-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-tag) * 1px);
 }
 .sqSm svg {
-  width: 12px;
-  height: 12px;
+  width: calc(var(--orvain-global-spacing-3) * 1px);
+  height: calc(var(--orvain-global-spacing-3) * 1px);
 }
 
 .ic {
-  width: 16px;
-  height: 16px;
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
   flex-shrink: 0;
 }
 .tn {
   font-variant-numeric: tabular-nums;
 }
 
-.swap {
-  animation: labIn var(--orvain-motion-duration-slow) var(--dd-ease);
-}
-@keyframes labIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-}
-@keyframes pop {
-  from {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-}
-
-/* ── connected group: the shared ButtonGroup (bordered), in this block's colours ── */
-.bg {
-  --button-group-fill: var(--g-nb);
-  --button-group-line: var(--dd-line-2);
-  --button-group-line-on: var(--dd-line-3);
-  --button-group-ink: var(--dd-t-ink2);
-  --button-group-ink-on: var(--dd-t-ink);
-  --button-group-ink-off: var(--dd-t-faint);
-  --button-group-hover: var(--g-nb-h);
-  --button-group-press: var(--g-nb-p);
-  --button-group-on: var(--g-nb-on);
-  --button-group-font: 600 calc(var(--orvain-typography-font-size-sm) * 1px)/1 var(--dd-font);
-}
-
+.swap { composes: settle from '../../../../internal/Motion.module.css'; }
 /* ── Button group · Refined ── */
 .cap {
   display: flex;
@@ -224,7 +191,6 @@
 }
 .capBig {
   font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xl) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
-  letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -243,7 +209,7 @@
 }
 .state {
   margin: 0;
-  min-height: 19px;
+  min-height: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5) + var(--orvain-global-spacing-px)) * 1px);
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-normal) var(--dd-font);
   color: var(--dd-t-muted);
   font-variant-numeric: tabular-nums;
@@ -275,11 +241,11 @@
   --button-group-font: 650 calc(var(--orvain-typography-font-size-sm) * 1px)/1 var(--dd-font);
   --button-group-tracking: normal;
   --button-group-pad-x: calc(var(--orvain-global-spacing-3) * 1px);
-  --button-group-divider: color-mix(in srgb, var(--dd-btn-ink) 22%, transparent);
+  --button-group-divider: var(--dd-btn-h);
   --button-group-divider-inset: calc(var(--orvain-global-spacing-2) * 1px);
 }
 .split .chev {
-  transition: transform var(--orvain-motion-duration-slow) var(--dd-spring);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .split [aria-expanded='true'] .chev {
   transform: rotate(180deg);
@@ -305,26 +271,14 @@
   font-variant-numeric: tabular-nums;
   min-width: 0;
 }
-.calIn {
-  animation: fade var(--orvain-motion-duration-base) var(--dd-ease);
-}
+.calIn { composes: fadeSwap from '../../../../internal/Motion.module.css'; }
 .calOld {
+  composes: swapOut from '../../../../internal/Motion.module.css';
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   pointer-events: none;
-  animation: fadeout var(--orvain-motion-duration-exit) var(--dd-ease) forwards;
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes fadeout {
-  to {
-    opacity: 0;
-  }
 }
 .dh {
   grid-row: 1;
@@ -334,20 +288,17 @@
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-0-5) * 1px);
   min-width: 0;
-  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font: var(--orvain-typography-font-weight-regular) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
   color: var(--dd-t-muted);
 }
 .dh b {
   display: grid;
   place-items: center;
-  min-width: 28px;
-  height: 28px;
+  min-width: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
+  height: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
-  letter-spacing: -0.2px;
   color: var(--dd-t-ink);
 }
 .dhWe b {
@@ -414,28 +365,20 @@
   right: 2px;
   width: auto;
   top: calc(var(--hh) * var(--s) / 60 + 1px);
-  height: calc(var(--hh) * var(--d) / 60 - 2px);
-  min-height: 18px;
+  height: calc(var(--hh) * var(--d) / 60 - calc(var(--orvain-global-spacing-0-5) * 1px));
+  min-height: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
   z-index: var(--orvain-z-index-raised);
 }
 .col > .ev:focus-visible {
   z-index: calc(var(--orvain-z-index-raised) + 2);
 }
-.evNew {
-  animation: evIn var(--orvain-motion-duration-slow) var(--dd-ease) both;
-}
-@keyframes evIn {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
+.evNew { composes: settle from '../../../../internal/Motion.module.css'; }
 .now {
   position: absolute;
   left: -1px;
   right: 0;
   top: calc(var(--hh) * var(--s) / 60);
-  height: 1.5px;
+  height: calc(var(--orvain-border-width-sm) * 1.5px);
   margin-top: calc(var(--orvain-global-spacing-px) * -1px);
   background: var(--g-today);
   z-index: calc(var(--orvain-z-index-raised) + 1);
@@ -446,8 +389,8 @@
   position: absolute;
   left: -4px;
   top: 50%;
-  width: 8px;
-  height: 8px;
+  width: calc(var(--orvain-global-spacing-2) * 1px);
+  height: calc(var(--orvain-global-spacing-2) * 1px);
   margin-top: calc(var(--orvain-global-spacing-1) * -1px);
   border-radius: 50%;
   background: var(--g-today);
@@ -463,13 +406,11 @@
 .moH {
   padding-bottom: calc(var(--orvain-global-spacing-2) * 1px);
   text-align: center;
-  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font: var(--orvain-typography-font-weight-regular) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
   color: var(--dd-t-muted);
 }
 .moD {
-  height: 38px;
+  height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1-5)) * 1px);
   border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--dd-line);
   display: flex;
   flex-direction: column;
@@ -484,8 +425,8 @@
 .moD b {
   display: grid;
   place-items: center;
-  min-width: 22px;
-  height: 22px;
+  min-width: calc((var(--orvain-global-spacing-5) + var(--orvain-global-spacing-0-5)) * 1px);
+  height: calc((var(--orvain-global-spacing-5) + var(--orvain-global-spacing-0-5)) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
@@ -506,11 +447,11 @@
 .dots {
   display: flex;
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
-  height: 5px;
+  height: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * 1px);
 }
 .dots i {
-  width: 5px;
-  height: 5px;
+  width: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * 1px);
+  height: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * 1px);
   border-radius: 50%;
   background: var(--dd-acc);
 }
@@ -524,18 +465,10 @@
   background: var(--dd-t-faint);
 }
 
-@container gcard (max-width: 600px) {
-  .calWeek .evp {
-    display: none;
-  }
-  .calWeek .evAv .et {
-    padding-right: 0;
-  }
-}
 /* the week drops Saturday on a phone */
 @container gcard (max-width: 380px) {
   .cal {
-    --gut: 40px;
+    --gut: calc(var(--orvain-global-spacing-10) * 1px);
     --hh: 52px;
   }
   .hrs span {
@@ -555,7 +488,7 @@
 
 /* ── formatting toggles ── */
 .fmt {
-  min-height: 128px;
+  min-height: calc((var(--orvain-global-spacing-20) + var(--orvain-global-spacing-12)) * 1px);
   padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
   background: var(--g-fill);
@@ -620,11 +553,10 @@
   gap: calc(var(--orvain-global-spacing-1) * 1px);
   min-width: 0;
   position: relative;
-  min-height: 22px;
+  min-height: calc((var(--orvain-global-spacing-5) + var(--orvain-global-spacing-0-5)) * 1px);
 }
 .fLab {
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--dd-font);
-  letter-spacing: -0.1px;
   color: var(--dd-t-ink);
   overflow-wrap: anywhere;
   min-width: 0;
@@ -678,12 +610,11 @@
   font-family: var(--dd-font);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   line-height: var(--orvain-typography-line-height-normal);
-  letter-spacing: -0.1px;
   flex-shrink: 0;
   min-width: 0;
   transition:
-    background-color var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .seg > span > span {
   display: contents;
@@ -705,7 +636,7 @@
 .segIcon.segIcon[data-size] {
   --btn-h-padding: 0px;
   --btn-text: var(--dd-t-muted);
-  width: 44px;
+  width: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
   justify-content: center;
 }
 .segIcon.segIcon[data-size]:hover,
@@ -713,23 +644,23 @@
   --btn-text: var(--dd-t-ink);
 }
 .segIcon svg {
-  width: 16px;
-  height: 16px;
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
 }
 .segChev {
-  width: 14px;
-  height: 14px;
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
   color: var(--dd-t-muted);
-  transition: transform var(--orvain-motion-duration-slow) var(--dd-spring);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 .seg[aria-expanded='true'] .segChev {
   transform: rotate(180deg);
   color: var(--dd-t-ink);
 }
 .okIcon {
+  composes: success from '../../../../internal/Motion.module.css';
   display: inline-flex;
   color: var(--dd-ok-ink);
-  animation: pop var(--orvain-motion-duration-slower) var(--dd-spring) both;
 }
 .flag {
   display: inline-flex;
@@ -744,15 +675,7 @@
 .fmOk {
   color: var(--dd-ok-ink);
 }
-.fmIn {
-  animation: tin var(--orvain-motion-duration-base) var(--dd-ease) both;
-}
-@keyframes tin {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-}
+.fmIn { composes: settle from '../../../../internal/Motion.module.css'; }
 @container gcard (max-width: 440px) {
   .longL {
     display: none;
@@ -791,13 +714,13 @@
   --btn-bg-pressed: var(--g-nb-h);
   --btn-text: var(--dd-t-ink2);
   --btn-focus-shadow: var(--orvain-shadow-focus);
-  width: 44px;
+  width: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
   flex-shrink: 0;
   overflow: visible;
   transition:
-    background-color var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast),
-    border-color var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .sbtn > span > span {
   display: contents;
@@ -814,8 +737,8 @@
   box-shadow: var(--btn-focus-shadow);
 }
 .sbtn svg {
-  width: 17px;
-  height: 17px;
+  width: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-px)) * 1px);
+  height: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-px)) * 1px);
 }
 
 /* ink button inside the field, on FlatButton: 36px, radius 8 = 12 - 4 inset */
@@ -836,18 +759,14 @@
   font-family: var(--dd-font);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   line-height: normal;
-  letter-spacing: -0.1px;
   animation: ibin var(--orvain-motion-duration-base) var(--dd-ease) both;
   transition:
-    background-color var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast),
-    transform var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .ib > span > span {
   display: contents;
-}
-.ib:active {
-  transform: scale(0.97);
 }
 .ib.ib[data-size]:focus-visible {
   background-color: var(--btn-bg);
@@ -883,7 +802,7 @@
 @keyframes ibin {
   from {
     opacity: 0;
-    transform: translateX(6px) scale(0.96);
+    transform: translateX(6px);
   }
 }
 
@@ -941,13 +860,14 @@
   --cmp-leading: var(--dd-err-ink);
 }
 [role='separator'].sep {
-  height: 1px;
+  height: calc(var(--orvain-border-width-sm) * 1px);
   background: var(--dd-line);
   margin: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
 }
 
 /* a tooltip that says "Copied" */
 .flash {
+  composes: settle from '../../../../internal/Motion.module.css';
   position: absolute;
   z-index: var(--orvain-z-index-tooltip);
   right: 8px;
@@ -961,11 +881,10 @@
   color: var(--orvain-color-content-inverted);
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
   pointer-events: none;
-  animation: labIn var(--orvain-motion-duration-base) var(--dd-ease);
 }
 .flash svg {
-  width: 14px;
-  height: 14px;
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
 }
 
 /* ── billing ── */
@@ -988,7 +907,6 @@
 }
 .swr .tx b {
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--dd-font);
-  letter-spacing: -0.1px;
   overflow-wrap: anywhere;
 }
 .swr .tx span {
@@ -1052,9 +970,9 @@
   min-width: 0;
   user-select: none;
   transition:
-    background-color var(--orvain-motion-duration-exit),
-    box-shadow var(--orvain-motion-duration-exit),
-    transform var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .rc:hover {
   background: var(--g-fill-h);
@@ -1068,9 +986,6 @@
 .rc:focus-visible {
   outline: none;
   box-shadow: var(--orvain-shadow-focus);
-}
-.rc:active {
-  transform: scale(0.992);
 }
 /* the row radio is the Radio component (decorative, size 18, brand); no look rules here */
 .rcB {
@@ -1088,7 +1003,6 @@
 }
 .lbl {
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--dd-font);
-  letter-spacing: -0.15px;
   overflow-wrap: anywhere;
 }
 .rcD {
@@ -1106,7 +1020,6 @@
 }
 .prN {
   font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-md) * 1px)/var(--orvain-typography-line-height-ratio120) var(--dd-font);
-  letter-spacing: -0.3px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1161,7 +1074,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  height: 26px;
+  height: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-0-5)) * 1px);
   max-width: 100%;
   padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-0-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-md) * 1px);
@@ -1173,15 +1086,7 @@
 .li:not(:has(.sq)) {
   padding-left: calc(var(--orvain-global-spacing-2) * 1px);
 }
-.liIn {
-  animation: liIn var(--orvain-motion-duration-slow) var(--dd-spring);
-}
-@keyframes liIn {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-}
+.liIn { composes: settle from '../../../../internal/Motion.module.css'; }
 .li .nm {
   min-width: 0;
   overflow: hidden;
@@ -1213,7 +1118,6 @@
 }
 .big {
   font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-2xl) * 1px)/var(--orvain-typography-line-height-none) var(--dd-font);
-  letter-spacing: -0.6px;
   color: var(--dd-t-ink);
 }
 .big small {
@@ -1272,39 +1176,33 @@
   color: var(--dd-t-muted);
   font-variant-numeric: tabular-nums;
 }
-.invL {
-  display: flex;
-  justify-content: space-between;
-  gap: calc(var(--orvain-global-spacing-3) * 1px);
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--dd-font);
-  color: var(--dd-t-ink2);
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
+.invList {
+  --key-value-font-family: var(--dd-font);
+  --key-value-label-color: var(--dd-t-ink2);
+  --key-value-label-weight: var(--orvain-typography-font-weight-medium);
+  --key-value-value-color: var(--dd-t-ink2);
+  --key-value-value-weight: var(--orvain-typography-font-weight-medium);
+  --key-value-value-numeric: tabular-nums;
 }
-.invL > span:first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.invL > span:last-child {
-  white-space: nowrap;
-}
+.invList dt { min-width: 0; overflow-wrap: anywhere; }
+.invList dd { white-space: nowrap; }
 .invMut {
-  color: var(--dd-t-muted);
+  --key-value-label-color: var(--dd-t-muted);
+  --key-value-value-color: var(--dd-t-muted);
 }
 .invT {
-  display: flex;
-  justify-content: space-between;
   align-items: baseline;
-  gap: calc(var(--orvain-global-spacing-3) * 1px);
   padding-top: calc(var(--orvain-global-spacing-2-5) * 1px);
   margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);
   border-top: calc(var(--orvain-border-width-hair) * 1px) dashed var(--dd-line-3);
-  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) var(--dd-font);
+  --key-value-label-color: var(--dd-t-ink);
+  --key-value-label-weight: var(--orvain-typography-font-weight-semi-bold);
+  --key-value-value-color: var(--dd-t-ink);
+  --key-value-value-weight: var(--orvain-typography-font-weight-semi-bold);
 }
 .invT .big {
   font-size: calc(var(--orvain-typography-font-size-xl) * 1px);
   line-height: var(--orvain-typography-line-height-ratio120);
-  letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
 }
 .invN {
@@ -1316,8 +1214,8 @@
   overflow-wrap: anywhere;
 }
 .invN svg {
-  width: 14px;
-  height: 14px;
+  width: calc(var(--orvain-global-spacing-3-5) * 1px);
+  height: calc(var(--orvain-global-spacing-3-5) * 1px);
   flex-shrink: 0;
 }
 
@@ -1340,7 +1238,7 @@
     min-height: var(--dd-stage);
   }
   .sheetPanel.sheetPanel {
-    max-height: calc(100% - 16px);
+    max-height: calc(100% - calc(var(--orvain-global-spacing-4) * 1px));
   }
   .sheetScrim.sheetScrim {
     border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);

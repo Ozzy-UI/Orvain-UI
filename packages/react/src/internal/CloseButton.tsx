@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { iconPopoverClose } from '@orvain/icons';
 import { IconButton, type IconButtonProps } from '../components/IconButton';
@@ -17,11 +17,17 @@ export interface CloseButtonProps
   glyph?: 16 | 20;
   /** `inverseOnDark` on dark surfaces (Lightbox). */
   intent?: 'neutral' | 'inverseOnDark';
+  /** The block draws the button itself (its own size and colours); only the × and the name are shared. */
+  unstyled?: boolean;
+  /** Something drawn before the ×, inside the button (a countdown ring). */
+  adornment?: ReactNode;
+  /** A class for the × glyph itself, where a block sizes it with its own rule. */
+  iconClassName?: string | undefined;
 }
 
 /** The one × used by overlays, banners and toasts (a tertiary IconButton matched to the FlatButton scale). */
 export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(
-  ({ label, size = 'xs', glyph, intent = 'neutral', className, ...rest }, ref) => {
+  ({ label, size = 'xs', glyph, intent = 'neutral', adornment, iconClassName, className, ...rest }, ref) => {
     const t = useMessages(enCommon);
     const g = glyph ?? (size === '2xs' ? 16 : 20);
     return (
@@ -34,7 +40,8 @@ export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(
         className={clsx(styles.close, g === 16 ? styles.glyph16 : styles.glyph20, className)}
         {...rest}
       >
-        <IconBase icon={iconPopoverClose} size={g} />
+        {adornment}
+        <IconBase icon={iconPopoverClose} size={g} className={iconClassName} />
       </IconButton>
     );
   },

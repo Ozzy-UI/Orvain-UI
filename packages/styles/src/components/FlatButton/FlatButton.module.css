@@ -21,8 +21,9 @@
      which follows the button scale: 60 → 2px, 48 → 1.5px, 44/40 → 1px,
      32 → 0.8px (decision G3). Set per size below; a parent can override
      it for a re-sized instance. */
-  --btn-stroke: 2px; /* button.scale.effectSpread.lg */
-  /* One focus ring for every look: the shared focus token. Dark and ink looks swap in the on-colour ring. */
+  --btn-stroke: calc(var(--orvain-global-spacing-0-5) * 1px); /* button.scale.effectSpread.lg */
+  /* One focus ring for every look: the shared focus token. Success, Warning and Error take the
+     same ring in their own colour; dark and ink looks swap in the on-colour ring. */
   --btn-focus-shadow: var(--orvain-shadow-focus);
   --btn-focus-inside: var(--orvain-shadow-focus-inside);
 
@@ -72,16 +73,17 @@
 
 }
 
-
 /* ---------- Interaction states (all 0-1-0, source order decides) ---------- */
 
 .button:where(:hover:not(:disabled, .disabled), .stateHover) {
   background-color: var(--btn-bg-hover);
+  background-image: var(--btn-layer-hover, none);
   border-color: var(--btn-border-hover);
 }
 
 .button:where(:active:not(:disabled, .disabled, .loading), .statePressed) {
   background-color: var(--btn-bg-pressed);
+  background-image: var(--btn-layer-pressed, none);
   border-color: var(--btn-border-pressed);
   color: var(--btn-text-pressed, var(--btn-text));
 }
@@ -124,7 +126,7 @@
   --btn-bg: var(--orvain-color-surface-light);
   /* Interactions/Brand/Secondary/Hover */
   --btn-bg-hover: var(--orvain-color-interaction-hover-brand-secondary);
-  --btn-bg-pressed: var(--orvain-color-brand-surface-subtle);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   /* Secondary stroke keeps the intent colour in every state (Figma). */
   --btn-border: var(--orvain-color-brand-content-default);
   --btn-border-hover: var(--orvain-color-brand-content-default);
@@ -137,14 +139,14 @@
 /* Focused: same picture as Figma (stroke, 1px white, 3px ring) drawn without changing the border box. */
 .variantSecondary:where(:focus-visible, .stateFocused) {
   border-width: var(--btn-border-width);
-  box-shadow: var(--orvain-shadow-focus);
+  box-shadow: var(--btn-focus-shadow);
 }
 
 .variantTertiary {
   --btn-bg: transparent;
   /* Interactions/Brand/Tertiary/Hover */
   --btn-bg-hover: var(--orvain-color-interaction-hover-brand-tertiary);
-  --btn-bg-pressed: var(--orvain-color-brand-surface-subtle);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   --btn-border: transparent;
   --btn-border-hover: transparent;
   --btn-border-pressed: transparent;
@@ -154,9 +156,9 @@
   --btn-focus-shadow: none;
   /* Tertiary is geometrically smaller than primary/secondary: the same box
      as FlatTertiaryButton at the same size name (lg = 48). */
-  --btn-height: 48px;
+  --btn-height: calc(var(--orvain-global-spacing-12) * 1px);
   --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
-  --btn-only-icon-size: 48px;
+  --btn-only-icon-size: calc(var(--orvain-global-spacing-12) * 1px);
 }
 
 /* Declared after hover/pressed at equal specificity, so the focus stroke
@@ -172,7 +174,7 @@
 .button.variantSoft {
   --btn-bg: var(--orvain-color-surface-muted);
   --btn-bg-hover: var(--orvain-color-surface-muted-strong);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-muted-strong) 88%, var(--orvain-color-content-primary));
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   --btn-border: transparent;
   --btn-border-hover: transparent;
   --btn-border-pressed: transparent;
@@ -186,8 +188,8 @@
    whatever the intent, so it takes the neutral ring (2px gap + 2px). */
 .button.variantQuiet {
   --btn-bg: transparent;
-  --btn-bg-hover: var(--orvain-color-overlay-soft);
-  --btn-bg-pressed: var(--orvain-color-overlay-medium);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   --btn-border: transparent;
   --btn-border-hover: transparent;
   --btn-border-pressed: transparent;
@@ -273,9 +275,9 @@
    control that sits on a coloured or photographic band. Neutral ring. */
 .button.variantWhite {
   --btn-bg: var(--orvain-color-surface-light);
-  --btn-bg-hover: var(--orvain-color-overlay-soft);
-  --btn-bg-pressed: var(--orvain-color-overlay-medium);
-  --btn-border: var(--orvain-color-overlay-strong);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
+  --btn-border: var(--orvain-color-border-subtle);
   --btn-border-hover: var(--btn-border);
   --btn-border-pressed: var(--btn-border);
   --btn-text: var(--orvain-color-content-primary);
@@ -290,14 +292,16 @@
 
 /* elevated (white only): a resting shadow; the focus ring above replaces it while focused. */
 .button.variantWhite.elevated:not(:focus-visible, .stateFocused) {
-  box-shadow: var(--orvain-shadow-light);
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 
 /* chip: a tinted chip on an inverse band. */
 .button.chip.intentInverse.variantSecondary {
-  --btn-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 20%, var(--orvain-color-surface-inverse));
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 25%, var(--orvain-color-surface-inverse));
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 30%, var(--orvain-color-surface-inverse));
+  --btn-bg: var(--orvain-color-surface-dark);
+  --btn-bg-hover: var(--orvain-color-surface-dark);
+  --btn-bg-pressed: var(--orvain-color-surface-dark);
+  --btn-layer-hover: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
+  --btn-layer-pressed: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
   --btn-border: transparent;
   --btn-border-hover: transparent;
   --btn-border-pressed: transparent;
@@ -395,17 +399,19 @@
 .intentInk.variantPrimary {
   --btn-text: var(--orvain-color-content-inverted);
   --btn-bg: var(--orvain-color-surface-inverse);
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-surface-inverse) 88%, var(--orvain-color-content-inverted));
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-inverse) 76%, var(--orvain-color-content-inverted));
+  --btn-bg-hover: var(--orvain-color-surface-inverse);
+  --btn-bg-pressed: var(--orvain-color-surface-inverse);
+  --btn-layer-hover: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
+  --btn-layer-pressed: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
 }
 
 .intentNeutral.variantSecondary {
-  --btn-bg: transparent;       /* was #ffffff — Figma has no fill on Default/Hover/Pressed */
-  --btn-bg-hover: var(--orvain-color-overlay-light-x2);
-  --btn-bg-pressed: var(--orvain-color-overlay-soft);
-  --btn-border: var(--orvain-color-border-default);
-  --btn-border-hover: var(--orvain-color-border-default);
-  --btn-border-pressed: var(--orvain-color-border-default);
+  --btn-bg: var(--orvain-color-surface-light); /* a white face, so a secondary on a grey panel stays visible (Ozzy 2026-12-17); same as every other intent's secondary */
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
+  --btn-border: var(--orvain-color-border-subtle);
+  --btn-border-hover: var(--orvain-color-border-subtle);
+  --btn-border-pressed: var(--orvain-color-border-subtle);
   --btn-text: var(--orvain-color-content-secondary);
   --btn-border-width: var(--btn-stroke); /* Figma Effect-Spread: 2px at 60, 1px at 40 */
   --btn-focus-shadow: var(--orvain-shadow-focus);
@@ -423,22 +429,28 @@
 
 .intentNeutral.variantTertiary {
   --btn-text: var(--orvain-color-content-primary);
-  --btn-bg-hover: var(--orvain-color-overlay-light-x2);
-  --btn-bg-pressed: var(--orvain-color-overlay-soft);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
 }
 
 /* One state model for neutral tertiary buttons: hover and press only add the
    4% / 8% overlay; the label keeps its colour (it no longer greys on hover). */
 
+/* The focus ring takes the intent's own colour (same gap + ring as shadow.focus).
+   Soft and Quiet stay neutral: their .button.variant* rules outrank this one. */
 .intentSuccess {
+  --btn-focus-shadow: var(--orvain-shadow-focus-success);
+  --btn-focus-inside: var(--orvain-shadow-focus-inside-success);
 }
 
 .intentSuccess.variantPrimary {
-  --btn-bg: var(--orvain-color-success-surface-base);
-  --btn-bg-hover: var(--orvain-color-success-surface-hover);
+  /* One white label in every state: the solid fill passes white (4.76:1) and hover / press only go
+     darker (#186112, 7.6:1). The lighter #229a14 hover would drop white to 3.68:1, and a black label
+     only reaches 4.4:1 on the solid fill. */
+  --btn-bg: var(--orvain-color-success-surface-solid);
+  --btn-bg-hover: var(--orvain-color-success-surface-pressed);
   --btn-bg-pressed: var(--orvain-color-success-surface-pressed);
-  /* White fails on the bright default and hover fills; the pressed fill is dark. */
-  --btn-text: var(--orvain-color-content-on-bright);
+  --btn-text: var(--orvain-color-content-on-dark);
   --btn-text-pressed: var(--orvain-color-content-on-dark);
 }
 
@@ -454,11 +466,13 @@
 
 .intentSuccess.variantTertiary {
   --btn-text: var(--orvain-color-success-content-on-tint);
-  --btn-bg-hover: var(--orvain-color-success-surface-clear);
-  --btn-bg-pressed: var(--orvain-color-success-surface-subtle);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
 }
 
 .intentWarning {
+  --btn-focus-shadow: var(--orvain-shadow-focus-warning);
+  --btn-focus-inside: var(--orvain-shadow-focus-inside-warning);
 }
 
 .intentWarning.variantPrimary {
@@ -483,11 +497,13 @@
 
 .intentWarning.variantTertiary {
   --btn-text: var(--orvain-color-warning-content-on-tint);
-  --btn-bg-hover: var(--orvain-color-warning-surface-clear);
-  --btn-bg-pressed: var(--orvain-color-warning-surface-subtle);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
 }
 
 .intentError {
+  --btn-focus-shadow: var(--orvain-shadow-focus-error);
+  --btn-focus-inside: var(--orvain-shadow-focus-inside-error);
 }
 
 .intentError.variantPrimary {
@@ -497,8 +513,8 @@
 }
 
 .intentError.variantSecondary {
-  --btn-bg-hover: var(--orvain-color-error-surface-clear);
-  --btn-bg-pressed: var(--orvain-color-error-surface-subtle);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   --btn-border: var(--orvain-color-error-border-focused);
   --btn-border-hover: var(--orvain-color-error-border-focused);
   --btn-border-pressed: var(--orvain-color-error-border-focused);
@@ -507,8 +523,8 @@
 
 .intentError.variantTertiary {
   --btn-text: var(--orvain-color-error-content-on-tint);
-  --btn-bg-hover: var(--orvain-color-error-surface-clear);
-  --btn-bg-pressed: var(--orvain-color-error-surface-subtle);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
 }
 
 .intentInverseOnDark,
@@ -555,17 +571,21 @@
    above stays fixed white for surfaces that are dark in both themes. */
 .intentInverse.variantPrimary {
   --btn-bg: var(--orvain-color-content-inverted);
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 88%, var(--orvain-color-surface-inverse));
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 76%, var(--orvain-color-surface-inverse));
+  --btn-bg-hover: var(--orvain-color-content-inverted);
+  --btn-bg-pressed: var(--orvain-color-content-inverted);
+  --btn-layer-hover: linear-gradient(var(--orvain-color-overlay-soft), var(--orvain-color-overlay-soft));
+  --btn-layer-pressed: linear-gradient(var(--orvain-color-overlay-medium), var(--orvain-color-overlay-medium));
   --btn-text: var(--orvain-color-surface-inverse);
   --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
 }
 
 .intentInverse.variantSecondary {
   --btn-bg: transparent;
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 12%, transparent);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 24%, transparent);
-  --btn-border: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-layer-hover: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
+  --btn-layer-pressed: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
+  --btn-border: var(--orvain-color-border-light);
   --btn-border-hover: var(--btn-border);
   --btn-border-pressed: var(--btn-border);
   --btn-text: var(--orvain-color-content-inverted);
@@ -579,8 +599,10 @@
 
 .intentInverse.variantTertiary {
   --btn-text: var(--orvain-color-content-inverted);
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-content-inverted) 16%, transparent);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-content-inverted) 24%, transparent);
+  --btn-bg-hover: transparent;
+  --btn-bg-pressed: transparent;
+  --btn-layer-hover: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
+  --btn-layer-pressed: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
   --btn-focus-shadow: var(--orvain-shadow-focus-on-color);
 }
 
@@ -588,11 +610,11 @@
    washes the fill and darkens the text. Works on any variant. */
 .button.dashed {
   --btn-bg: transparent;
-  --btn-bg-hover: var(--orvain-color-overlay-soft);
-  --btn-bg-pressed: var(--orvain-color-overlay-medium);
-  --btn-border: var(--orvain-color-border-default);
-  --btn-border-hover: var(--orvain-color-border-default);
-  --btn-border-pressed: var(--orvain-color-border-default);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
+  --btn-border: var(--orvain-color-border-subtle);
+  --btn-border-hover: var(--orvain-color-border-subtle);
+  --btn-border-pressed: var(--orvain-color-border-subtle);
   --btn-text: var(--orvain-color-content-secondary);
   --btn-text-pressed: var(--orvain-color-content-primary);
   --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
@@ -610,8 +632,8 @@
 /* dashed="row": the dashed add row. Fills the width, icon and label start at
    the left, muted text; hover and press take the brand tint. */
 .button.dashedRow {
-  --btn-bg-hover: var(--orvain-color-brand-surface-clear);
-  --btn-bg-pressed: var(--orvain-color-brand-surface-clear);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   --btn-border-hover: var(--orvain-color-brand-surface-base);
   --btn-border-pressed: var(--orvain-color-brand-surface-base);
   --btn-text: var(--orvain-color-content-muted);
@@ -639,9 +661,9 @@
   --btn-bg: var(--orvain-color-surface-light);
   --btn-bg-hover: var(--orvain-color-surface-light);
   --btn-bg-pressed: var(--orvain-color-surface-light);
-  --btn-border: var(--orvain-color-border-default);
-  --btn-border-hover: var(--orvain-color-border-default);
-  --btn-border-pressed: var(--orvain-color-border-default);
+  --btn-border: var(--orvain-color-border-subtle);
+  --btn-border-hover: var(--orvain-color-border-subtle);
+  --btn-border-pressed: var(--orvain-color-border-subtle);
   --btn-border-width: var(--btn-stroke, calc(var(--orvain-border-width-sm) * 1px));
   color: var(--orvain-color-content-primary);
 }
@@ -709,6 +731,12 @@
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
+/* A button that carries a shortcut cap (KbdKey / KbdShortcutGroup mark their root data-kbd) keeps the button's own radius, not a full pill. */
+.button.pill:has([data-kbd]),
+.button.pill:has([data-kbd]) .face {
+  border-radius: var(--btn-radius);
+}
+
 .pill.variantPrimary:not(.iconOnly),
 .pill.variantSecondary:not(.iconOnly),
 .pill.variantSoft:not(.iconOnly),
@@ -744,6 +772,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* customContent: the children are the caller's own layout, so the label wrapper draws no box (no clip, no "…"). */
+.customContent .label {
+  display: contents;
 }
 
 .iconSlot {
@@ -835,10 +868,10 @@
 
 /* Inverse disabled: a faint wash of the band's ink, muted text, no stroke. */
 .button.intentInverse.disabled {
-  --btn-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 8%, transparent);
+  --btn-bg: var(--orvain-color-overlay-on-color-hover);
   --btn-bg-hover: var(--btn-bg);
   --btn-bg-pressed: var(--btn-bg);
-  --btn-text: color-mix(in srgb, var(--orvain-color-content-inverted) 45%, transparent);
+  --btn-text: var(--orvain-color-content-on-dark-muted);
 }
 
 .button.intentInverse.variantSecondary.disabled {
@@ -860,9 +893,9 @@
 }
 
 .button.intentInverseOnDark.variantSecondary.disabled {
-  --btn-bg: color-mix(in srgb, var(--orvain-color-surface-on-dark-hover) 6%, transparent);
-  --btn-bg-hover: color-mix(in srgb, var(--orvain-color-surface-on-dark-hover) 6%, transparent);
-  --btn-bg-pressed: color-mix(in srgb, var(--orvain-color-surface-on-dark-hover) 6%, transparent);
+  --btn-bg: var(--orvain-color-overlay-white-soft);
+  --btn-bg-hover: var(--orvain-color-overlay-white-soft);
+  --btn-bg-pressed: var(--orvain-color-overlay-white-soft);
   --btn-border-width: 0px;
 }
 
@@ -880,7 +913,7 @@
   --btn-border: var(--orvain-agent-ink-line);
   --btn-border-hover: var(--orvain-agent-ink-line);
   --btn-border-pressed: var(--orvain-agent-ink-line);
-  --btn-text: color-mix(in srgb, var(--orvain-agent-ink-muted) 55%, transparent);
+  --btn-text: var(--orvain-agent-ink-muted);
 }
 
 .button.surfaceInk.variantTertiary.disabled {
@@ -897,31 +930,31 @@
    2xs 24 · 3xs 28 · xs 32 · xsm 36 · sm 40 · md 44 · lg 48 · xl 52 (icon-only 42 at xl).
    ============================================================ */
 
-.button[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: 24px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: 12px; --btn-radius: calc(var(--orvain-border-radius-tag) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
-.variantTertiary[data-size='2xs'] { --btn-height: 24px; --btn-h-padding: calc(var(--orvain-global-spacing-1) * 1px); --btn-only-icon-size: 24px; }
+.button[data-size='2xs'] { --btn-height: calc(var(--orvain-global-spacing-6) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-6) * 1px); --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-3) * 1px); --btn-radius: calc(var(--orvain-border-radius-tag) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='2xs'] { --btn-height: calc(var(--orvain-global-spacing-6) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-1) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-6) * 1px); }
 
-.button[data-size='3xs'] { --btn-height: 28px; --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 28px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: 14px; --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.button[data-size='3xs'] { --btn-height: 28px; --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 28px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
 .variantTertiary[data-size='3xs'] { --btn-height: 28px; --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: 28px; }
 
-.button[data-size='xs'] { --btn-height: 32px; --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 32px; --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: 14px; --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
-.variantTertiary[data-size='xs'] { --btn-height: 32px; --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: 32px; }
+.button[data-size='xs'] { --btn-height: calc(var(--orvain-global-spacing-8) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-3) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-8) * 1px); --btn-font-size: calc(var(--orvain-typography-font-size-xs) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-radius: calc(var(--orvain-border-radius-md) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1) * 1px); --btn-stroke: 0.8px; /* button.scale.effectSpread.xs */ }
+.variantTertiary[data-size='xs'] { --btn-height: calc(var(--orvain-global-spacing-8) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-8) * 1px); }
 
-.button[data-size='xsm'] { --btn-height: 36px; --btn-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-4) * 1px); --btn-only-icon-size: 36px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 16px; --btn-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.button[data-size='xsm'] { --btn-height: 36px; --btn-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-4) * 1px); --btn-only-icon-size: 36px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-4) * 1px); --btn-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: calc(var(--orvain-global-spacing-px) * 1px); /* button.scale.effectSpread.sm */ }
 .variantTertiary[data-size='xsm'] { --btn-height: 36px; --btn-h-padding: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-only-icon-size: 36px; }
 
-.button[data-size='sm'] { --btn-height: 40px; --btn-h-padding: calc(var(--orvain-global-spacing-4) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-only-icon-size: 40px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 18px; --btn-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
-.variantTertiary[data-size='sm'] { --btn-height: 40px; --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px); --btn-only-icon-size: 40px; }
+.button[data-size='sm'] { --btn-height: calc(var(--orvain-global-spacing-10) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-4) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-10) * 1px); --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 18px; --btn-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: calc(var(--orvain-global-spacing-px) * 1px); /* button.scale.effectSpread.sm */ }
+.variantTertiary[data-size='sm'] { --btn-height: calc(var(--orvain-global-spacing-10) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-10) * 1px); }
 
-.button[data-size='md'] { --btn-height: 48px; --btn-h-padding: calc(var(--orvain-global-spacing-6) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-8) * 1px); --btn-only-icon-size: 48px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 20px; --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1.5px; /* button.scale.effectSpread.md */ }
+.button[data-size='md'] { --btn-height: calc(var(--orvain-global-spacing-12) * 1px); --btn-h-padding: calc(var(--orvain-global-spacing-6) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-8) * 1px); --btn-only-icon-size: calc(var(--orvain-global-spacing-12) * 1px); --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-5) * 1px); --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); --btn-gap: calc(var(--orvain-global-spacing-1-5) * 1px); --btn-stroke: 1.5px; /* button.scale.effectSpread.md */ }
 .variantTertiary[data-size='md'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: 44px; }
 
 /* lg = base values above (Figma); tertiary lg = the .variantTertiary base. */
 
-.button[data-size='xl'] { --btn-height: 72px; --btn-h-padding: calc(var(--orvain-global-spacing-10) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-12) * 1px); --btn-only-icon-size: 72px; --btn-font-size: calc(var(--orvain-typography-font-size-lg) * 1px); --btn-icon-size: 32px; --btn-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.button[data-size='xl'] { --btn-height: 72px; --btn-h-padding: calc(var(--orvain-global-spacing-10) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-12) * 1px); --btn-only-icon-size: 72px; --btn-font-size: calc(var(--orvain-typography-font-size-lg) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-8) * 1px); --btn-radius: calc(var(--orvain-border-radius-xl-plus) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
 .variantTertiary[data-size='xl'] { --btn-height: 52px; --btn-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); --btn-only-icon-size: 42px; }
 
 /* 44 is the touch-target step (auth and carousel buttons): between sm 40 and md 48. */
-.button[data-size='44'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-only-icon-size: 44px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: 20px; --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2) * 1px); --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.button[data-size='44'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-pill-padding: calc(var(--orvain-global-spacing-5) * 1px); --btn-only-icon-size: 44px; --btn-font-size: calc(var(--orvain-typography-font-size-sm) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-5) * 1px); --btn-radius: calc(var(--orvain-border-radius-lg) * 1px); --btn-gap: calc(var(--orvain-global-spacing-2) * 1px); --btn-stroke: calc(var(--orvain-global-spacing-px) * 1px); /* button.scale.effectSpread.sm */ }
 .variantTertiary[data-size='44'] { --btn-height: 44px; --btn-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px); --btn-only-icon-size: 44px; }
 
 /* roundSize (icon-only): a round icon button with a pixel box between the
@@ -929,7 +962,7 @@
    28 the ink header's fold chevron, 30 the workers stepper). Declared after
    the sizes so it wins over any `size`; the stroke is the 1px of the small
    steps. The glyph keeps its own size (see the .iconOnly .iconSlot rule above). */
-.button.round { border-radius: calc(var(--orvain-border-radius-full) * 1px); --btn-icon-size: 16px; --btn-stroke: 1px; /* button.scale.effectSpread.sm */ }
+.button.round { border-radius: calc(var(--orvain-border-radius-full) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-4) * 1px); --btn-stroke: calc(var(--orvain-global-spacing-px) * 1px); /* button.scale.effectSpread.sm */ }
 .button.round[data-round='26'] { --btn-only-icon-size: 26px; }
 .button.round[data-round='28'] { --btn-only-icon-size: 28px; }
 .button.round[data-round='30'] { --btn-only-icon-size: 30px; }
@@ -981,7 +1014,7 @@
 .dotBadge {
   position: absolute;
   box-sizing: border-box;
-  border-radius: 256px;                                   /* badge.geometry.radiusPill */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);                                 /* badge.geometry.radiusPill */
   background-color: var(--orvain-color-error-surface-solid); /* Badge intentError fill: error/surface/base, darkened for the white label */
   box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-surface-light);   /* ring on the page surface */
   pointer-events: none;
@@ -993,8 +1026,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 16px;
-  min-width: 24px;                     /* 16px of text room + 4px padding each side */
+  height: calc(var(--orvain-global-spacing-4) * 1px);
+  min-width: calc(var(--orvain-global-spacing-6) * 1px);                     /* 16px of text room + 4px padding each side */
   padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
   transform: translate(30%, -30%);
   color: var(--orvain-color-brand-content-on-solid);      /* Badge Fill label: content/on-solid */
@@ -1021,8 +1054,8 @@
 .dotBadge {
   top: 12%;
   inset-inline-end: 12%;
-  width: 8px;
-  height: 8px;
+  width: calc(var(--orvain-global-spacing-2) * 1px);
+  height: calc(var(--orvain-global-spacing-2) * 1px);
 }
 
 .srOnly {
@@ -1038,18 +1071,18 @@
    ============================================================ */
 
 .pressed:is(.variantSecondary, .variantTertiary)[aria-pressed='true']:not(:disabled, .disabled) {
-  --btn-bg: var(--orvain-color-brand-surface-clear);           /* Brand/Surface/Clear */
-  --btn-bg-hover: var(--orvain-color-brand-surface-subtle);    /* Brand/Surface/Subtle */
+  --btn-bg: var(--orvain-color-surface-softer);
+  --btn-bg-hover: var(--orvain-color-surface-muted);
   --btn-border: var(--orvain-color-brand-content-default);
   --btn-border-hover: var(--orvain-color-brand-content-default);
   --btn-text: var(--orvain-color-brand-content-on-tint);
 }
 
 .pressed.intentNeutral:is(.variantSecondary, .variantTertiary)[aria-pressed='true']:not(:disabled, .disabled) {
-  --btn-bg: var(--orvain-color-overlay-soft);                  /* Neutrals/Overlays/Soft */
-  --btn-bg-hover: var(--orvain-color-overlay-medium);
-  --btn-border: var(--orvain-color-content-primary);
-  --btn-border-hover: var(--orvain-color-content-primary);
+  --btn-bg: var(--orvain-color-surface-softer);
+  --btn-bg-hover: var(--orvain-color-surface-muted);
+  --btn-border: var(--orvain-color-border-subtle);             /* a soft fill and a hairline, no ink ring */
+  --btn-border-hover: var(--orvain-color-border-subtle);
   --btn-text: var(--orvain-color-content-primary);
 }
 
@@ -1099,11 +1132,13 @@
 
 .stacked:where(:hover:not(:disabled, .disabled), .stateHover) .face {
   background-color: var(--btn-bg-hover);
+  background-image: var(--btn-layer-hover, none);
   border-color: var(--btn-border-hover);
 }
 
 .stacked:where(:active:not(:disabled, .disabled, .loading), .statePressed) .face {
   background-color: var(--btn-bg-pressed);
+  background-image: var(--btn-layer-pressed, none);
   border-color: var(--btn-border-pressed);
   color: var(--btn-text-pressed, var(--btn-text));
 }
@@ -1130,12 +1165,9 @@
   color: var(--orvain-color-content-disabled);
 }
 
+.face { composes: tint from '../../internal/Motion.module.css'; }
 @media (prefers-reduced-motion: no-preference) {
   .face {
-    transition:
-      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-      border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
   }
 }
 
@@ -1169,9 +1201,9 @@
 }
 
 .button.done {
-  --btn-bg: var(--orvain-color-success-surface-clear);
-  --btn-bg-hover: var(--orvain-color-success-surface-clear);
-  --btn-bg-pressed: var(--orvain-color-success-surface-subtle);
+  --btn-bg: var(--orvain-color-surface-softer);
+  --btn-bg-hover: var(--orvain-color-surface-softer);
+  --btn-bg-pressed: var(--orvain-color-surface-soft);
   --btn-border: var(--orvain-color-success-border-focused);
   --btn-border-hover: var(--orvain-color-success-border-focused);
   --btn-border-pressed: var(--orvain-color-success-border-focused);
@@ -1199,8 +1231,8 @@
    ============================================================ */
 
 .chevron {
-  width: min(100%, 16px);
-  height: min(100%, 16px);
+  width: min(100%, calc(var(--orvain-global-spacing-4) * 1px));
+  height: min(100%, calc(var(--orvain-global-spacing-4) * 1px));
   transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
@@ -1214,8 +1246,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: calc(var(--btn-height) - 12px);
-  height: calc(var(--btn-height) - 12px);
+  width: calc(var(--btn-height) - calc(var(--orvain-global-spacing-3) * 1px));
+  height: calc(var(--btn-height) - calc(var(--orvain-global-spacing-3) * 1px));
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   overflow: hidden;
 }
@@ -1295,7 +1327,8 @@
 /* On a solid (primary) face the secondary grey is too dark (2.8:1 on #2a2a2a):
    the trailing text follows the label colour, a step softer. */
 .variantPrimary .trailing {
-  color: color-mix(in srgb, var(--btn-text) 72%, transparent);
+  color: var(--btn-text);
+  opacity: 0.72;
 }
 
 .ringTrack {
@@ -1310,24 +1343,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .ringArc {
-    transition: stroke-dashoffset var(--btn-ring-duration, 300ms) linear;
+    transition: stroke-dashoffset var(--btn-ring-duration, var(--orvain-motion-duration-slow)) linear;
   }
-}
-
-/* ai: the AI action look. A hairline in the AI accent and a soft accent wash
-   from the leading edge; the leading icon takes the accent. */
-.button.ai:not(.disabled) {
-  --btn-bg: var(--orvain-color-surface-light);
-  --btn-bg-hover: var(--orvain-color-surface-softer);
-  --btn-bg-pressed: var(--orvain-color-surface-softer);
-  --btn-border: color-mix(in srgb, var(--orvain-color-ai-accent) 30%, transparent);
-  --btn-border-hover: color-mix(in srgb, var(--orvain-color-ai-accent) 50%, transparent);
-  --btn-border-pressed: color-mix(in srgb, var(--orvain-color-ai-accent) 50%, transparent);
-  --btn-border-width: calc(var(--orvain-border-width-sm) * 1px);
-  --btn-text: var(--orvain-color-content-primary);
-  background-image: linear-gradient(100deg, color-mix(in srgb, var(--orvain-color-ai-accent) 13%, transparent), transparent 78%);
-}
-
-.button.ai:not(.disabled) .iconSlot:first-child {
-  color: var(--orvain-color-ai-accent);
 }

@@ -1,0 +1,25 @@
+/* ============================================================
+   PersonByline — who wrote it: the DS Avatar (sm), the name, a role Tag
+   (soft, pill, sm, normal case) and a muted line for the time or any extra.
+   ============================================================ */
+
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.name {
+  min-width: 0;
+  font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px) / var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+}
+
+.meta {
+  color: var(--orvain-color-content-muted);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) / var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  font-variant-numeric: tabular-nums;
+}

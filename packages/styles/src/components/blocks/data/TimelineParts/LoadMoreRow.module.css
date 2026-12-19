@@ -1,0 +1,6 @@
+/* The row that ends a timeline: one button, aligned to the start of the content. */
+.root {
+  display: flex;
+  align-items: center;
+  padding-block: calc(var(--orvain-global-spacing-2) * 1px);
+}

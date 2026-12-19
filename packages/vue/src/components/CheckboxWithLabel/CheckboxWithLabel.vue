@@ -5,7 +5,7 @@ import Checkbox from '../Checkbox/Checkbox.vue';
 import FieldLabel from '../FieldLabel/FieldLabel.vue';
 import FieldHintText from '../FieldHintText/FieldHintText.vue';
 import Badge from '../Badge/Badge.vue';
-import LinkButton from '../LinkButton/LinkButton.vue';
+import Link from '../Link/Link.vue';
 import type { CheckboxProps } from '../Checkbox/Checkbox.vue';
 import styles from '@orvain/styles/components/CheckboxWithLabel/CheckboxWithLabel.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
@@ -35,7 +35,7 @@ export interface CheckboxWithLabelProps {
   optionalText?: string;
   /** Read-only: focusable, announces `aria-readonly`, never toggles. */
   readOnly?: boolean;
-  /** Link (a LinkButton) rendered under the description (Figma "Link Label"). */
+  /** Link (a standalone Link) rendered under the description (Figma "Link Label"). */
   linkLabel?: string;
   /** When set, the link renders as an <a> with this href. */
   linkHref?: string;
@@ -208,20 +208,21 @@ function onLinkClick(event: MouseEvent) {
       <FieldHintText v-if="hasError" :id="errorId" state="error">
         <template #hint><slot name="errorText">{{ errorText }}</slot></template>
       </FieldHintText>
-      <!-- A disabled link is not a link (APG): it renders as a disabled LinkButton (no href). -->
-      <LinkButton
+      <!-- A disabled link is not a link (APG): it renders as a disabled standalone Link (no href). -->
+      <Link
         v-if="linkLabel != null || $slots.linkLabel"
         :class="styles.link"
-        intent="neutral"
-        default-underline
-        :left-icon="false"
-        :right-icon="false"
+        variant="standalone"
+        tone="muted"
+        underline="always"
+        leading-icon="none"
+        trailing-icon="none"
         :disabled="disabled"
         v-bind="linkHref != null && !disabled ? { href: linkHref } : {}"
         @click="onLinkClick"
       >
         <slot name="linkLabel">{{ linkLabel }}</slot>
-      </LinkButton>
+      </Link>
     </div>
   </div>
 </template>

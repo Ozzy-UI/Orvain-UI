@@ -15,17 +15,17 @@
 .root {
   /* cell height: the size class sets --_size; --button-group-cell overrides it */
   --_cell: var(--button-group-cell, var(--_size, 36px));
-  --_r: var(--button-group-radius, calc(10px * var(--orvain-corner-scale, 1)));
+  --_r: var(--button-group-radius, calc(var(--orvain-border-radius-full) * 1px));
   --_cell-r: var(--button-group-cell-radius, 0);
   --_pad: var(--button-group-pad, 0px);
   --_gap: var(--button-group-gap, 0px);
   --_fill: var(--button-group-fill, var(--orvain-color-surface-light));
-  --_line: var(--button-group-line, var(--orvain-color-border-default));
+  --_line: var(--button-group-line, var(--orvain-color-border-subtle));
   --_ink: var(--button-group-ink, var(--orvain-color-content-secondary));
   --_ink-on: var(--button-group-ink-on, var(--orvain-color-content-primary));
-  --_hover: var(--button-group-hover, var(--orvain-color-surface-subtle));
+  --_hover: var(--button-group-hover, var(--orvain-color-surface-softer));
   --_press: var(--button-group-press, var(--orvain-color-surface-muted));
-  --_on: var(--button-group-on, var(--orvain-color-surface-muted));
+  --_on: var(--button-group-on, var(--orvain-color-surface-softer));
   --_divider: var(--button-group-divider, var(--_line));
   --_divider-inset: var(--button-group-divider-inset, 0px);
   --_pad-x: var(--button-group-pad-x, calc(var(--orvain-global-spacing-3-5) * 1px));
@@ -34,7 +34,6 @@
     --button-group-font,
     var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/1 var(--orvain-typography-font-family-primary)
   );
-  --_tracking: var(--button-group-tracking, -0.1px);
   --_ink-off: var(--button-group-ink-off, var(--orvain-color-content-disabled));
 }
 /* layout at zero specificity, so a block's own class can still place or reshape the group */
@@ -48,19 +47,19 @@
 
 /* ── sizes: the cell height, on the button ladder ── */
 .size24 {
-  --_size: 24px;
+  --_size: calc(var(--orvain-global-spacing-6) * 1px);
 }
 .size28 {
   --_size: 28px;
 }
 .size32 {
-  --_size: 32px;
+  --_size: calc(var(--orvain-global-spacing-8) * 1px);
 }
 .size36 {
   --_size: 36px;
 }
 .size40 {
-  --_size: 40px;
+  --_size: calc(var(--orvain-global-spacing-10) * 1px);
 }
 .size44 {
   --_size: 44px;
@@ -109,21 +108,22 @@
   --_press: var(--button-group-press, var(--orvain-color-surface-on-dark-pressed));
   --_on: var(--button-group-on, var(--orvain-color-surface-on-dark-hover));
   --_divider: var(--button-group-divider, var(--orvain-color-border-on-dark));
+  /* dark in both themes: a hairline keeps its edge on a dark page */
+  --_line: var(--button-group-line, var(--orvain-agent-ink-line));
+}
+:where(.toneInk) {
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_line);
 }
 .toneGlass {
-  --_fill: var(
-    --button-group-fill,
-    color-mix(in srgb, var(--orvain-color-surface-light) 72%, transparent)
-  );
+  --_fill: var(--button-group-fill, var(--orvain-color-surface-light));
 }
 :where(.toneGlass) {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_line);
 }
 
 /* cells that are on take the brand tint (`selectedTone="brand"`) */
 .onBrand {
-  --_on: var(--button-group-on, var(--orvain-color-brand-surface-tint));
+  --_on: var(--button-group-on, var(--orvain-color-surface-softer));
   --_ink-on: var(--button-group-ink-on, var(--orvain-color-brand-content-on-tint));
 }
 
@@ -131,11 +131,12 @@
 .tray.joined {
   --_gap: var(--button-group-gap, 0px);
   --_cell-r: var(--button-group-cell-radius, 0px);
-  --_r: var(--button-group-radius, calc(var(--orvain-border-radius-lg) * 1px));
+  --_r: var(--button-group-radius, calc(var(--orvain-border-radius-full) * 1px));
 }
 
-/* corners: fully round (pill) or rounded */
-.round {
+/* corners: fully round (pill) or rounded; a joined tray keeps the pill when asked (beats `.tray.joined`) */
+.round,
+.tray.joined.round {
   --_r: var(--button-group-radius, calc(var(--orvain-border-radius-full) * 1px));
 }
 
@@ -160,13 +161,12 @@
   justify-content: center;
   gap: var(--_cell-gap);
   font: var(--_font);
-  letter-spacing: var(--_tracking);
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .full.cells > :is(button, a) {
   flex: 1 1 0;
@@ -180,6 +180,15 @@
 }
 :is(.bordered, .split).cells > :is(button, a):only-child {
   border-radius: var(--_r);
+}
+/* a joined tray: the first and last cells' fills follow the tray's outer corners (concentric with its padding) */
+.tray.joined.cells > :is(button, a):first-child {
+  border-start-start-radius: max(0px, calc(var(--_r) - var(--_pad)));
+  border-end-start-radius: max(0px, calc(var(--_r) - var(--_pad)));
+}
+.tray.joined.cells > :is(button, a):last-child {
+  border-start-end-radius: max(0px, calc(var(--_r) - var(--_pad)));
+  border-end-end-radius: max(0px, calc(var(--_r) - var(--_pad)));
 }
 .cells > :is(button, a):hover {
   background: var(--_hover);
@@ -237,7 +246,7 @@
   left: 0;
   top: var(--_divider-inset);
   bottom: var(--_divider-inset);
-  width: 1px;
+  width: calc(var(--orvain-border-width-sm) * 1px);
   background: var(--_divider);
 }
 .dividers.cells > :is(button, a):focus-visible::before,
@@ -249,14 +258,14 @@
 .divider {
   align-self: stretch;
   flex: 0 0 auto;
-  width: 1px;
+  width: calc(var(--orvain-border-width-sm) * 1px);
   margin-block: var(--_divider-inset);
   background: var(--_divider);
 }
 
 /* split button: the main action, then a narrow cell that opens the menu */
 .split.cells > :is(button, a):last-child {
-  width: var(--button-group-menu-width, 34px);
+  width: var(--button-group-menu-width, calc(var(--orvain-global-spacing-8) * 1px + var(--orvain-global-spacing-0-5) * 1px));
   padding: 0;
   flex: 0 0 auto;
 }
@@ -264,7 +273,7 @@
 /* the group's chevron (split menu cell, or an item with `menu`) turns over while open */
 .chev {
   flex-shrink: 0;
-  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
 }
 [aria-expanded='true'] > .chev {
   transform: rotate(180deg);
@@ -283,7 +292,8 @@
   --_gap: var(--button-group-gap, calc(var(--orvain-global-spacing-2) * 1px));
   --_r: var(--button-group-radius, calc(var(--orvain-border-radius-full) * 1px));
   --_pad-x: var(--button-group-pad-x, calc(var(--orvain-global-spacing-3) * 1px));
-  --_line-on: var(--button-group-line-on, var(--orvain-color-border-control));
+  /* an "on" cell keeps the same lightest hairline: the fill and the tick say it is on (look rule 1) */
+  --_line-on: var(--button-group-line-on, var(--_line));
 }
 :where(.separated) {
   flex-wrap: wrap;
@@ -296,9 +306,9 @@
   background: var(--_fill);
   box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--_line);
   transition:
-    background-color var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast),
-    box-shadow var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .separated.full.cells > :is(button, a) {
   flex: 1 1 0;
@@ -323,16 +333,14 @@
   flex-shrink: 0;
   margin-inline-start: calc(var(--orvain-global-spacing-0-5) * -1px);
   transition:
-    transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring),
-    opacity var(--orvain-motion-duration-fast),
-    width var(--orvain-motion-duration-base),
-    margin var(--orvain-motion-duration-base);
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    margin var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 [aria-pressed='false'] > .tick {
   width: 0;
   margin-inline-start: calc(var(--orvain-global-spacing-1-5) * -1px);
   opacity: 0;
-  transform: scale(0.4);
 }
 @media (prefers-reduced-motion: reduce) {
   .separated.cells > :is(button, a),

@@ -8,6 +8,8 @@
  * images are keys into the `images` prop, so the packages ship no pictures.
  */
 
+import { BRAND_LOGOS } from '../brandLogos';
+
 export type NavbarTone = '' | 'brand' | 'violet' | 'success' | 'warning';
 
 /** The picture keys the demo content refers to; supply any of them through `images`. */
@@ -219,22 +221,22 @@ export const defaultNavbarContent: NavbarContent = {
       placeholder: 'Filter {count} integrations',
       request: 'Request it',
       items: [
-        { icon: 'react', name: 'React', color: '#087ea4' },
-        { icon: 'figma', name: 'Figma', color: '#e8461d' },
-        { icon: 'tailwind', name: 'Tailwind CSS', color: '#0b8fb3' },
-        { icon: 'framer', name: 'Framer', color: '#0055ff' },
-        { icon: 'github', name: 'GitHub', color: '#181717', dark: true },
-        { icon: 'gitlab', name: 'GitLab', color: '#d1381c' },
-        { icon: 'npm', name: 'npm', color: '#cb3837' },
-        { icon: 'slack', name: 'Slack', color: '#4a154b', dark: true },
-        { icon: 'notion', name: 'Notion', color: '#191919', dark: true },
-        { icon: 'discord', name: 'Discord', color: '#5865f2' },
-        { icon: 'stripe', name: 'Stripe', color: '#635bff' },
-        { icon: 'shopify', name: 'Shopify', color: '#4f7f1d' },
-        { icon: 'vscode', name: 'VS Code', color: '#0065a9' },
-        { icon: 'webflow', name: 'Webflow', color: '#146ef5' },
-        { icon: 'sketch', name: 'Sketch', color: '#c27400' },
-        { icon: 'dropbox', name: 'Dropbox', color: '#0061fe' },
+        { icon: 'react', name: 'React', color: BRAND_LOGOS.react.color },
+        { icon: 'figma', name: 'Figma', color: BRAND_LOGOS.figma.color },
+        { icon: 'tailwind', name: 'Tailwind CSS', color: BRAND_LOGOS.tailwind.color },
+        { icon: 'framer', name: 'Framer', color: BRAND_LOGOS.framer.color },
+        { icon: 'github', name: 'GitHub', color: BRAND_LOGOS.github.color, dark: BRAND_LOGOS.github.dark },
+        { icon: 'gitlab', name: 'GitLab', color: BRAND_LOGOS.gitlab.color },
+        { icon: 'npm', name: 'npm', color: BRAND_LOGOS.npm.color },
+        { icon: 'slack', name: 'Slack', color: BRAND_LOGOS.slack.color, dark: BRAND_LOGOS.slack.dark },
+        { icon: 'notion', name: 'Notion', color: BRAND_LOGOS.notion.color, dark: BRAND_LOGOS.notion.dark },
+        { icon: 'discord', name: 'Discord', color: BRAND_LOGOS.discord.color },
+        { icon: 'stripe', name: 'Stripe', color: BRAND_LOGOS.stripe.color },
+        { icon: 'shopify', name: 'Shopify', color: BRAND_LOGOS.shopify.color },
+        { icon: 'vscode', name: 'VS Code', color: BRAND_LOGOS.vscode.color },
+        { icon: 'webflow', name: 'Webflow', color: BRAND_LOGOS.webflow.color },
+        { icon: 'sketch', name: 'Sketch', color: BRAND_LOGOS.sketch.color },
+        { icon: 'dropbox', name: 'Dropbox', color: BRAND_LOGOS.dropbox.color },
       ],
     },
     footer: { changelog: 'Changelog', status: 'All systems normal', docs: 'Docs' },

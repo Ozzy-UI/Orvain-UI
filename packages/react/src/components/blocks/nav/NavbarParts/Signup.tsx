@@ -1,9 +1,10 @@
 import { BareInput } from '../../../BareInput';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import { useNavbarEnv } from './context';
-import { usePrefersReducedMotion } from './hooks';
+import { NAV_MS, usePrefersReducedMotion } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
-import { EMAIL_PATTERN, cssRect } from '@orvain/utils';
+import { EMAIL_PATTERN, cssRect, focusQuietly } from '@orvain/utils';
 import { clsx } from 'clsx';
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { Ic } from './Ic';
@@ -31,19 +32,22 @@ export const Signup = forwardRef<HTMLButtonElement, SignupProps>(function Signup
   const slot = useRef<HTMLDivElement>(null);
   const su = useRef<HTMLDivElement>(null);
   const go = useRef<HTMLButtonElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => go.current as HTMLButtonElement);
   const input = useRef<HTMLInputElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const errId = useId();
   const inputId = useId();
   const mk = content.marketing;
+  // The error bubble hangs 10px under the pill, 8px in from its right edge.
+  useFloating({ open: !!err, anchor: su, floating: bubble, side: 'bottom', align: 'end', offset: 10, crossOffset: -8, flip: false, padding: 0 });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
     const e = su.current;
     if (!bad || !e) return;
-    e.classList.remove(styles.bad!);
+    e.classList.remove(...styles.bad!.split(" "));
     void e.offsetWidth;
-    e.classList.add(styles.bad!);
+    e.classList.add(...styles.bad!.split(" "));
   }, [bad]);
   useIsomorphicLayoutEffect(() => {
     if (!open && go.current) {
@@ -80,7 +84,7 @@ export const Signup = forwardRef<HTMLButtonElement, SignupProps>(function Signup
     setWidth(Math.max(w0, sr.right - leftBound));
     sigining(true);
     if (narrow) rootEl.dataset.hideBrand = 'true';
-    timers.current.push(setTimeout(() => input.current?.focus(), rm ? 0 : 120));
+    timers.current.push(setTimeout(() => focusQuietly(input.current, { preventScroll: true }), rm ? 0 : NAV_MS.signupFocus));
     say(t('data.navbar.signupPrompt'));
   };
   const submit = (e: React.FormEvent) => {
@@ -98,8 +102,8 @@ export const Signup = forwardRef<HTMLButtonElement, SignupProps>(function Signup
     timers.current.push(
       setTimeout(() => {
         closeF(false);
-        timers.current.push(setTimeout(onDone, rm ? 0 : 320));
-      }, 900),
+        timers.current.push(setTimeout(onDone, rm ? 0 : NAV_MS.signupDone));
+      }, NAV_MS.signupBusy),
     );
   };
 
@@ -137,7 +141,7 @@ export const Signup = forwardRef<HTMLButtonElement, SignupProps>(function Signup
         {err}
       </VisuallyHidden>
       {err ? (
-        <div className={styles.suErr} aria-hidden="true">
+        <div ref={bubble} className={clsx(floatingClass, styles.suErr)} aria-hidden="true">
           {err}
         </div>
       ) : null}

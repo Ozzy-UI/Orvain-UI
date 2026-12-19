@@ -1,13 +1,12 @@
 import { render, screen } from '@testing-library/vue';
-import { h, nextTick } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
+import { describe, expect, it } from 'vitest';
 import Spinner, { type SpinnerSize } from '../components/Spinner/Spinner.vue';
 import { spinner as c } from '../../../../tests/cases/Spinner';
 
 const SIZES: SpinnerSize[] = [8, 12, 14, 16, 18, 20, 24, 40];
 
 describe(c.name, () => {
-  afterEach(() => vi.useRealTimers());
 
   it(c.sizes, () => {
     for (const type of ['line', 'dots', 'ring', 'arc', 'stopwatch'] as const) {
@@ -40,23 +39,6 @@ describe(c.name, () => {
   });
 
   it(c.aliases, () => {
-    const cases = [
-      ['spinnerV1', 'line', false],
-      ['spinnerV2', 'dots', false],
-      ['spinnerV3', 'ring', true],
-      ['animatedIcon', 'stopwatch', false],
-    ] as const;
-    for (const [type, shape, track] of cases) {
-      const { container, unmount } = render(Spinner, { props: { type, label: 'Loading' } });
-      const status = screen.getByRole('status');
-      expect(status).toHaveAttribute('data-type', type);
-      const inner = container.querySelector(`[data-shape="${shape}"]`)!;
-      expect(inner).toHaveAttribute('data-size', '40');
-      expect(inner).toHaveAttribute('aria-hidden', 'true');
-      expect(inner.classList.contains('track')).toBe(track);
-      expect(container.querySelector('.footnote')).toHaveTextContent('Loading');
-      unmount();
-    }
     render(Spinner, { props: { type: 'icon', size: 20, label: 'Working' } });
     expect(screen.getByRole('status', { name: 'Working' })).toHaveAttribute('data-shape', 'stopwatch');
   });
@@ -99,29 +81,4 @@ describe(c.name, () => {
     expect(container.firstElementChild).not.toHaveAttribute('aria-live');
   });
 
-  it(c.progressBar, () => {
-    const { container } = render(Spinner, { props: { type: 'progressBar', label: 'Uploading', value: 42 } });
-    const bar = screen.getByRole('progressbar', { name: 'Uploading' });
-    expect(bar).toHaveAttribute('aria-valuenow', '42');
-    expect(container.firstElementChild).not.toHaveAttribute('role');
-    expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(1);
-  });
-
-  it(c.progressRing, async () => {
-    const { container, rerender } = render(Spinner, { props: { type: 'progressCircle', label: 'Uploading', value: 25 } });
-    const svg = container.querySelector('svg.ring')!;
-    expect(svg).toHaveAttribute('viewBox', '0 0 48 48');
-    expect(screen.getByRole('progressbar', { name: 'Uploading' })).toHaveAttribute('aria-valuenow', '25');
-    await rerender({ type: 'progressHybridCircle', label: 'Uploading', value: 25 });
-    expect(container.querySelector('svg.ring')).not.toBeNull();
-    expect(container.querySelector('.withValue')).toHaveTextContent('25%');
-  });
-
-  it(c.countUp, async () => {
-    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
-    const { container } = render(Spinner, { props: { type: 'percentageIndicator', label: 'Done', value: 60 } });
-    vi.advanceTimersByTime(720);
-    await nextTick();
-    expect(container.querySelector('.numberRow > .heading')).toHaveTextContent('6');
-  });
 });

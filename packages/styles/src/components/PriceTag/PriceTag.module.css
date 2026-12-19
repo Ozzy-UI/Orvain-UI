@@ -1,0 +1,60 @@
+/* PriceTag (code only) — a price as a figure: the currency raised and muted,
+   the amount in tabular digits that count, the unit beside it on one or two
+   quiet lines (a total: "a month / for 8 editors"). 0 reads as the word Free.
+   Sizes step the figure on the type tokens: xl 56 › lg 48 › md 40 › sm 32 › xs 24.
+   Hooks for a block that sets its own ladder: --pt-figure, --pt-figure-lh, --pt-currency,
+   --pt-currency-lh, --pt-currency-top, --pt-unit-top. */
+
+.root {
+  --pt-figure: calc(var(--orvain-typography-font-size-5xl) * 1px);
+  --pt-figure-lh: var(--orvain-typography-line-height-none);
+  --pt-currency: calc(var(--orvain-typography-font-size-xl) * 1px);
+  --pt-currency-lh: var(--orvain-typography-line-height-ratio140);
+  --pt-currency-top: calc(var(--orvain-global-spacing-1) * 1px);
+  --pt-unit-top: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --pt-unit-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+}
+.root[data-size='xl'] { --pt-figure: calc(var(--orvain-typography-font-size-display-sm) * 1px); --pt-currency: calc(var(--orvain-typography-font-size-2xl) * 1px); --pt-currency-top: calc(var(--orvain-global-spacing-1-5) * 1px); --pt-unit-top: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.root[data-size='md'] { --pt-figure: calc(var(--orvain-typography-font-size-4xl) * 1px); --pt-unit-top: calc(var(--orvain-global-spacing-2) * 1px); }
+.root[data-size='sm'] { --pt-figure: calc(var(--orvain-typography-font-size-3xl) * 1px); --pt-figure-lh: var(--orvain-typography-line-height-ratio120); --pt-currency: calc(var(--orvain-typography-font-size-md) * 1px); --pt-currency-lh: var(--orvain-typography-line-height-ratio130); --pt-currency-top: calc(var(--orvain-global-spacing-1) * 1px); --pt-unit-top: calc(var(--orvain-global-spacing-1) * 1px); --pt-unit-gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.root[data-size='xs'] { --pt-figure: calc(var(--orvain-typography-font-size-2xl) * 1px); --pt-figure-lh: var(--orvain-typography-line-height-ratio120); --pt-currency: calc(var(--orvain-typography-font-size-sm) * 1px); --pt-currency-lh: var(--orvain-typography-line-height-ratio130); --pt-currency-top: 0; --pt-unit-top: calc(var(--orvain-global-spacing-0-5) * 1px); --pt-unit-gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.root[data-on-dark] { color: var(--orvain-color-content-on-dark); }
+.root[data-on-dark] .currency,
+.root[data-on-dark] .unit { color: var(--orvain-color-content-on-dark-secondary); }
+
+.currency {
+  font-size: var(--pt-currency);
+  line-height: var(--pt-currency-lh);
+  margin-block-start: var(--pt-currency-top);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-color-content-muted);
+}
+.figure {
+  font-size: var(--pt-figure);
+  line-height: var(--pt-figure-lh);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.unit {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--pt-unit-top);
+  margin-inline-start: var(--pt-unit-gap);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  color: var(--orvain-color-content-muted);
+  white-space: nowrap;
+}
+/* a changed line settles in: a fade */
+.line { composes: fadeSwap from '../../internal/Motion.module.css'; }
+.sr {
+  composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+

@@ -1,11 +1,12 @@
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import { inertProps } from '../../../../internal/inert';
 import { useNavbarEnv } from './context';
-import type { OpenMenu } from './hooks';
+import { NAV_MS, type OpenMenu } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
-import { panelGeometry } from '@orvain/utils';
+import { cssRect } from '@orvain/utils';
 import { clsx } from 'clsx';
-import { type CSSProperties, forwardRef, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, forwardRef, type ReactNode, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { MegaMenuPanel } from '../../../MegaMenuPanel';
 import { CustomersPanel } from './CustomersPanel';
 import { IntegrationsPanel } from './IntegrationsPanel';
@@ -69,7 +70,14 @@ export const NavPanel = forwardRef<HTMLDivElement, NavPanelProps>(function NavPa
   const [panes, setPanes] = useState<Pane[]>([]);
   const [on, setOn] = useState(false);
   const [snap, setSnap] = useState(false);
-  const [geo, setGeo] = useState({ top: 0, left: 0, width: 300, height: 200, caret: 40 });
+  const [geo, setGeo] = useState({ width: 300, height: 200 });
+  const card = useRef<HTMLDivElement>(null);
+  useImperativeHandle(panelRef, () => card.current as HTMLDivElement);
+  /** The trigger the panel last hung from: it keeps its place while it fades out. */
+  const lastTrigger = useRef<HTMLElement | null>(null);
+  if (open) lastTrigger.current = open.trigger;
+  const barRef = useRef(bar);
+  barRef.current = bar;
   const seq = useRef(0);
   const live = useRef<number | null>(null);
   const paneEls = useRef(new Map<number, HTMLDivElement>());
@@ -95,7 +103,7 @@ export const NavPanel = forwardRef<HTMLDivElement, NavPanelProps>(function NavPa
         setTimeout(() => {
           setPanes([]);
           live.current = null;
-        }, 200),
+        }, NAV_MS.panelOut),
       );
       return;
     }
@@ -103,15 +111,15 @@ export const NavPanel = forwardRef<HTMLDivElement, NavPanelProps>(function NavPa
     const r = root.current;
     const b = bar;
     if (!meta || !r || !b) return;
-    const g = panelGeometry(r, b, open.trigger, meta.w);
+    const width = Math.min(meta.w, cssRect(b).width);
     const first = !wasOn.current;
     wasOn.current = true;
     const n = ++seq.current;
-    const pane: Pane = { id: n, key: open.key, width: g.width, narrow: g.width < meta.min, narrow2: g.width < 460, phase: first ? '' : open.dir >= 0 ? 'from-r' : 'from-l', leaving: false };
+    const pane: Pane = { id: n, key: open.key, width, narrow: width < meta.min, narrow2: width < 460, phase: first ? '' : open.dir >= 0 ? 'from-r' : 'from-l', leaving: false };
     const prev = live.current;
     live.current = n;
     setSnap(first);
-    setGeo((o) => ({ top: g.top, left: g.left, width: g.width, height: first ? o.height : o.height, caret: g.caret }));
+    setGeo((o) => ({ ...o, width }));
     setPanes((all) => {
       const kept = first ? [] : all.map((x) => (x.id === prev ? { ...x, leaving: true, phase: (open.dir >= 0 ? 'to-l' : 'to-r') as Pane['phase'] } : x));
       return [...kept, pane];
@@ -121,7 +129,7 @@ export const NavPanel = forwardRef<HTMLDivElement, NavPanelProps>(function NavPa
       requestAnimationFrame(() => requestAnimationFrame(() => setSnap(false)));
     } else {
       setOn(true);
-      if (prev != null) leaveTimers.current.push(setTimeout(() => setPanes((all) => all.filter((x) => x.id !== prev)), 320));
+      if (prev != null) leaveTimers.current.push(setTimeout(() => setPanes((all) => all.filter((x) => x.id !== prev)), NAV_MS.panePass));
       requestAnimationFrame(() => requestAnimationFrame(() => setPanes((all) => all.map((x) => (x.id === n ? { ...x, phase: '' } : x)))));
     }
      
@@ -147,23 +155,39 @@ export const NavPanel = forwardRef<HTMLDivElement, NavPanelProps>(function NavPa
     return () => ro.disconnect();
   }, [currentId]);
 
-  const cardStyle = { top: geo.top, left: geo.left, width: geo.width, height: geo.height, '--ox': `${geo.caret + 5}px` } as CSSProperties;
+  // Centred under its trigger, kept inside the bar; the caret follows the trigger.
+  const layout = useFloating({
+    open: panes.length > 0,
+    anchor: lastTrigger,
+    floating: card,
+    side: 'bottom',
+    align: 'center',
+    offset: 8,
+    flip: false,
+    padding: 0,
+    arrowInset: 24,
+    measure: () => ({ boundary: barRef.current ?? 'viewport' }),
+    updateOn: open?.key,
+  });
+  const caret = layout?.arrow != null ? layout.arrow - 5.5 : 40;
+
+  const cardStyle = { width: geo.width, height: geo.height, '--ox': `${caret + 5}px` } as CSSProperties;
   return (
     // Clicks on any row bubble here so the block can close the panel and announce where it goes.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <div
-      ref={panelRef}
+      ref={card}
       id={id}
       role="region"
       aria-label={t('data.navbar.menu')}
-      className={clsx(styles.mp2, on && styles.on, snap && styles.snap)}
+      className={clsx(floatingClass, styles.mp2, on && styles.on, snap && styles.snap)}
       style={cardStyle}
       onClick={(e) => {
         const go = (e.target as Element).closest<HTMLElement>('[data-go]');
         if (go) onGo(go.dataset.go!);
       }}
     >
-      <span className={styles.caret} aria-hidden="true" style={{ left: geo.caret }} />
+      <span className={styles.caret} aria-hidden="true" style={{ left: caret }} />
       <div className={styles.clip}>
         {panes.map((p) => (
           <div

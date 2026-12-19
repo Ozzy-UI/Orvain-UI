@@ -17,7 +17,7 @@ export interface FoldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
 
 /**
  * Fold — content that opens and closes in place under a toggle: a grid row
- * that grows to its own height, over motion.duration.slower (420ms) on the standard easing. While shut,
+ * that grows to its own height, on the `collapse` recipe (motion.duration.base, standard easing). While shut,
  * the content leaves the tab order and screen readers skip it. Point the
  * toggle's `aria-controls` at `id`. Other attributes (a `role`, an
  * `aria-label`, `data-*`) go on the folding element.

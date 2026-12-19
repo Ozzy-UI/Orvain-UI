@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, h, inject, ref, useId } from 'vue';
 import { clsx } from 'clsx';
-import { iconChevronDown, iconPlusMinus, type IconSource } from '@orvain/icons';
+import type { IconSource } from '@orvain/icons';
 import Fold from '../Fold/Fold.vue';
-import IconBase from '../Icon/IconBase.vue';
+import DisclosureMark from '../DisclosureRow/DisclosureMark.vue';
 import { AccordionContext, type AccordionHeaderProps, type AccordionMark, type AccordionMarkFace, type AccordionPanelProps } from './context';
 import styles from '@orvain/styles/components/Accordion/Accordion.module.css';
 
@@ -149,17 +149,21 @@ const hasMark = computed(() => mark.value !== 'none' || props.markIcon !== undef
 const PassThrough = (_: object, ctx: { slots: { default?: () => unknown } }) => ctx.slots.default?.();
 PassThrough.inheritAttrs = false;
 
-/** The mark: a still icon, the chevron, or the plus that folds into a minus. */
-const MarkGlyph = () => {
-  if (!hasMark.value) return null;
-  const glyphNode =
-    props.markIcon !== undefined
-      ? h(IconBase, { icon: props.markIcon, size: glyph.value, strokeWidth: props.markStroke })
-      : mark.value === 'chevron'
-        ? h(IconBase, { icon: iconChevronDown, size: glyph.value, strokeWidth: props.markStroke, class: styles.chevron })
-        : h(IconBase, { color: null, icon: iconPlusMinus, size: glyph.value, strokeWidth: props.markStroke, class: clsx(styles.plusMinus, mark.value === 'plusMinus' && styles.turn) });
-  return h('span', { class: clsx(styles.mark, markFace.value === 'soft' && styles.soft), 'aria-hidden': 'true' }, [glyphNode]);
-};
+/** The mark: the shared DisclosureMark, drawn once for the DisclosureRow too. */
+const MarkGlyph = () =>
+  hasMark.value
+    ? h(DisclosureMark, {
+        class: styles.mark,
+        kind: mark.value === 'plus' ? 'plusFilled' : mark.value === 'plusMinus' ? 'plusMinus' : 'chevron',
+        face: markFace.value,
+        open: isOpen.value,
+        disabled: props.disabled,
+        icon: props.markIcon,
+        size: glyph.value,
+        stroke: props.markStroke,
+        turn: mark.value === 'plusMinus',
+      })
+    : null;
 
 function press(event: MouseEvent) {
   const own = props.headerProps?.onClick;
@@ -184,7 +188,6 @@ function press(event: MouseEvent) {
         !divider && styles.flat,
         align === 'start' && styles.alignStart,
         rail && styles.rail,
-        mark === 'plus' && styles.round,
       )
     "
     :data-open="isOpen ? '' : undefined"

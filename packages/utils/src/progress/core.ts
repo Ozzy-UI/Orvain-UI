@@ -19,7 +19,8 @@ export function progressTranslator(t: (key: never, values?: Record<string, strin
 /** BCP 47 language the figures and dates are written in. */
 export const PROGRESS_LOCALE = 'en-US';
 
-export const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { prefersReducedMotion } from '../motion';
+import { prefersReducedMotion } from '../motion';
 
 /* ── tiny store: the state of a block that has timers ── */
 
@@ -184,16 +185,6 @@ export function sliderKeyValue(key: string, shiftKey: boolean, value: number, ra
 export function sliderPointerValue(clientX: number, rect: { left: number; width: number }, range: SliderRange, inset = 16): number {
   const f = clamp((clientX - rect.left - inset) / Math.max(1, rect.width - 2 * inset), 0, 1);
   return clamp(Math.round((range.min + f * (range.max - range.min)) / range.step) * range.step, range.min, range.max);
-}
-
-/** Where a tooltip sits over a bar: centred on it, kept inside the card, flipped below when there is no room above. */
-export function progressTipPosition(card: { left: number; top: number; width: number }, anchor: { left: number; width: number; bottom: number }, bar: { top: number }, tip: { width: number; height: number }) {
-  const maxWidth = card.width - 16;
-  let left = anchor.left - card.left + anchor.width / 2 - tip.width / 2;
-  left = clamp(left, 8, Math.max(8, card.width - tip.width - 8));
-  let top = bar.top - card.top - tip.height - 8;
-  if (top < 8) top = anchor.bottom - card.top + 10;
-  return { left, top, maxWidth };
 }
 
 /** How long a held button waits before it repeats, and the repeat interval, in ms. */

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { enDataUpload, uploadEta, uploadFormatBytes, uploadFormatPair, uploadSplitName, type UploadJob, type UploadJobSnapshot } from '@orvain/utils';
+import { enDataUpload, uploadEta, uploadFormatBytes, uploadFormatPair, uploadSplitName, type UploadJob, type UploadJobSnapshot, motionMs } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { Badge } from '../../../Badge';
 import { RollText } from '../../../RollText';
@@ -54,7 +54,7 @@ export function UploadRow({ job, iconSize = 40, download, doneMeta, onRemove, on
       setLine(true);
       return undefined;
     }
-    const id = setTimeout(() => setLine(false), 480);
+    const id = setTimeout(() => setLine(false), motionMs(undefined, 'slowest'));
     return () => clearTimeout(id);
   }, [s.state]);
 
@@ -64,10 +64,9 @@ export function UploadRow({ job, iconSize = 40, download, doneMeta, onRemove, on
     rootRef.current?.querySelector<HTMLElement>('[data-primary]')?.focus({ preventScroll: true });
   }, [s.state]);
 
-  const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const leave = () => {
     setLeaving(true);
-    setTimeout(() => onRemove?.(job.id), reduced ? 0 : 200);
+    setTimeout(() => onRemove?.(job.id), motionMs(undefined, 'exit'));
   };
   const act = (fn: () => void) => () => {
     keepFocus.current = true;

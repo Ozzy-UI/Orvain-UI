@@ -1,4 +1,4 @@
-export { styles, cb } from './styles';
+export { styles } from './styles';
 export { default as TourStage } from './TourStage.vue';
 export { default as RefinedCard } from './RefinedCard.vue';
 export { default as GlideCard } from './GlideCard.vue';

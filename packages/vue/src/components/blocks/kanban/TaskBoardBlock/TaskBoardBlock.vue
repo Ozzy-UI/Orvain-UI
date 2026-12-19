@@ -14,6 +14,7 @@ export type TaskBoardBlockProps = TaskBoardOptions;
  */
 const props = defineProps<TaskBoardBlockProps>();
 const emit = defineEmits<{
+  retry: [];
   move: [detail: TaskBoardMoveDetail];
   add: [detail: TaskBoardAddDetail];
   update: [detail: TaskBoardUpdateDetail];
@@ -29,5 +30,6 @@ const emit = defineEmits<{
     @add="(d) => emit('add', d)"
     @update="(d) => emit('update', d)"
     @filter-change="(f) => emit('filterChange', f)"
+    @retry="emit('retry')"
   />
 </template>

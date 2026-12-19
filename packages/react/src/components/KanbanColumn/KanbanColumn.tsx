@@ -1,12 +1,13 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { Badge } from '../Badge';
 import { Text } from '../Text';
-import type { KanbanCardRadius } from '../KanbanCard';
+import { EmptyState } from '../blocks/state/EmptyState';
 import styles from '@orvain/styles/components/KanbanColumn/KanbanColumn.module.css';
 
 /**
  * KanbanColumn: one column of a board. A header (glyph, title, count, actions), an optional line
- * under it, the list of Kanban Cards with a one-line empty state, and a footer (the add row, or a
+ * under it, the list of Kanban Cards with a compact empty state (isometric picture and one line), and a footer (the add row, or a
  * draft card). It also draws the drop placeholder and the tint while a card is dragged over it.
  * Used by the Task board and the Deal board.
  */
@@ -33,7 +34,7 @@ export interface KanbanColumnProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
   headingLevel?: 2 | 3 | 4 | 5 | undefined;
   /** In front of the title: a status or stage glyph. */
   glyph?: ReactNode | undefined;
-  /** After the title: how many cards (a Badge, a count pill). */
+  /** After the title: how many cards. A number or text is drawn as a soft Badge; pass your own node to replace it. */
   count?: ReactNode | undefined;
   /** At the end of the header: the add button, a menu. */
   headerEnd?: ReactNode | undefined;
@@ -57,8 +58,6 @@ export interface KanbanColumnProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
   emptyAction?: ReactNode | undefined;
   /** Under the list: the Kanban Add Row, or a draft card. */
   footer?: ReactNode | undefined;
-  /** The corner of the cards in this column, so the drop placeholder matches. Default `lg`. */
-  cardRadius?: KanbanCardRadius | undefined;
 }
 
 export const KanbanColumn = forwardRef<HTMLElement, KanbanColumnProps>(function KanbanColumn(
@@ -81,7 +80,6 @@ export const KanbanColumn = forwardRef<HTMLElement, KanbanColumnProps>(function 
     empty,
     emptyAction,
     footer,
-    cardRadius = 'lg',
     className,
     ...rest
   },
@@ -97,7 +95,6 @@ export const KanbanColumn = forwardRef<HTMLElement, KanbanColumnProps>(function 
         look === 'filled' && styles.filled,
         look === 'outlined' && styles.outlined,
         look === 'divided' && styles.divided,
-        cardRadius === 'lgPlus' && styles.radiusLgPlus,
         className,
       )}
       {...(columnId !== undefined ? { 'data-tb-col': columnId } : {})}
@@ -107,9 +104,21 @@ export const KanbanColumn = forwardRef<HTMLElement, KanbanColumnProps>(function 
       <header className={clsx(styles.head, headerClassName)}>
         {glyph}
         <Heading id={titleId} className={styles.title}>
-          {title}
+          {typeof title === 'string' ? (
+            <Text as="span" truncate fullTextOnHover size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit">
+              {title}
+            </Text>
+          ) : (
+            title
+          )}
         </Heading>
-        {count}
+        {typeof count === 'number' || typeof count === 'string' ? (
+          <Badge appearance="soft" intent="neutral" size="2xs" pill>
+            {count}
+          </Badge>
+        ) : (
+          count
+        )}
         <span className={styles.spacer} />
         {headerEnd}
       </header>
@@ -124,12 +133,23 @@ export const KanbanColumn = forwardRef<HTMLElement, KanbanColumnProps>(function 
       >
         {children}
         {has(empty) && (
-          <div className={styles.empty}>
-            <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric className={styles.emptyText}>
-              {empty}
-            </Text>
-            {has(emptyAction) && <span className={styles.emptyAction}>{emptyAction}</span>}
-          </div>
+          <EmptyState
+            line
+            compact
+            illustration="tasks-filled-floor"
+            className={styles.empty}
+            title={
+              <>
+                {empty}
+                {has(emptyAction) && (
+                  <>
+                    {' '}
+                    <span aria-hidden="true">·</span> {emptyAction}
+                  </>
+                )}
+              </>
+            }
+          />
         )}
       </div>
       {footer}

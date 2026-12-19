@@ -1,6 +1,6 @@
-import { forwardRef, useEffect, useRef, useState, type AnimationEvent, type ButtonHTMLAttributes } from 'react';
+import { forwardRef, useEffect, type AnimationEvent, type ButtonHTMLAttributes } from 'react';
 import { clsx } from 'clsx';
-import { enGeneralReactionPicker } from '@orvain/utils';
+import { enGeneralReactionPicker, prefersReducedMotion } from '@orvain/utils';
 import type { AssetDefinition } from '@orvain/assets';
 import { Asset } from '../Asset';
 import { RollText } from '../RollText';
@@ -16,21 +16,20 @@ export interface ReactionPillProps
   label: string;
   /** How many people reacted. */
   count: number;
-  /** Your reaction: tinted brand and read as pressed. A second press takes it back. */
+  /** Your reaction: a soft grey fill, read as pressed. A second press takes it back. */
   pressed?: boolean | undefined;
   /** Height in px: `28` (default) or `24`, the pill under a chat bubble. */
   size?: 24 | 28 | undefined;
   /** Forces the hover or focus look, for docs and visual tests. */
   state?: 'default' | 'hover' | 'focus' | undefined;
   /**
-   * The count rolls: each digit slides to its new value, and the pill pops once when the count
-   * changes. Screen readers read the plain figure (the pill's name already says it). No motion
+   * The count rolls: each digit slides to its new value. Screen readers read the plain figure (the pill's name already says it). No motion
    * under `prefers-reduced-motion`.
    */
   rollCount?: boolean | undefined;
-  /** The pill grows in when it mounts (a reaction just added). */
+  /** The pill fades in when it mounts (a reaction just added). */
   enter?: boolean | undefined;
-  /** The pill shrinks out and ignores input (the last reaction was taken back). Remove it from
+  /** The pill fades out and ignores input (the last reaction was taken back). Remove it from
    *  the list in `onLeft`, which fires when the motion ends (at once under reduced motion). */
   leaving?: boolean | undefined;
   onLeft?: (() => void) | undefined;
@@ -47,7 +46,7 @@ export interface ReactionPillProps
 
 /**
  * The count chip that stays under a message after people react: a small emoji and a count.
- * A toggle (`aria-pressed`); yours is tinted brand. It ships with the `ReactionPicker`.
+ * A toggle (`aria-pressed`); yours is a soft grey fill. It ships with the `ReactionPicker`.
  */
 export const ReactionPill = forwardRef<HTMLButtonElement, ReactionPillProps>(
   (
@@ -73,14 +72,6 @@ export const ReactionPill = forwardRef<HTMLButtonElement, ReactionPillProps>(
     ref,
   ) => {
     const t = useMessages(enGeneralReactionPicker);
-    // Pop once whenever the count changes; two alternating names restart the animation.
-    const previous = useRef(count);
-    const [pops, setPops] = useState(0);
-    useEffect(() => {
-      if (previous.current === count) return;
-      previous.current = count;
-      if (rollCount) setPops((n) => n + 1);
-    }, [count, rollCount]);
     const stacked = faces != null;
     const handleAnimationEnd = (event: AnimationEvent<HTMLButtonElement>) => {
       onAnimationEnd?.(event);
@@ -89,7 +80,7 @@ export const ReactionPill = forwardRef<HTMLButtonElement, ReactionPillProps>(
     // Reduced motion plays no animation, so there is no end event to wait for.
     useEffect(() => {
       if (!leaving) return;
-      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) onLeft?.();
+      if (prefersReducedMotion()) onLeft?.();
       // eslint-disable-next-line react-hooks/exhaustive-deps -- only the start of the leave matters
     }, [leaving]);
     return (
@@ -104,7 +95,6 @@ export const ReactionPill = forwardRef<HTMLButtonElement, ReactionPillProps>(
           stacked && pressed && styles.mine,
           enter && styles.enter,
           leaving && styles.leave,
-          rollCount && pops > 0 && (pops % 2 ? styles.pop : styles.pop2),
           className,
         )}
         data-size={size === 24 ? 24 : undefined}
@@ -124,7 +114,7 @@ export const ReactionPill = forwardRef<HTMLButtonElement, ReactionPillProps>(
             ))}
           </span>
         ) : (
-          <Asset asset={asset} className={styles.emoji} />
+          <Asset asset={asset} className={clsx(styles.emoji, pressed && styles.emojiOn)} />
         )}
         <span aria-hidden="true">{rollCount ? <RollText look="digits" value={count} decorative className={rollingCountClass} /> : count}</span>
       </button>

@@ -76,6 +76,11 @@ export interface SegmentedControlItem {
    * the item an `aria-label` when the unfolded words are part of its name.
    */
   reveal?: string;
+  /**
+   * The item is being renamed: it draws `renderEditor(item)` (a text field) in place of its button, in the
+   * same thumb. The field owns its own keys; the track's arrows skip it.
+   */
+  editing?: boolean;
   /** Accessible name for icon-only items. */
   'aria-label'?: string;
   /** DOM id of the item's button, so a tab panel can name itself after its tab. */
@@ -114,6 +119,7 @@ export interface SegmentedControlProps
   defaultValue?: string;
   /** Figma "Scale" axis. Defaults to `2xs` (32px). */
   size?: SegmentedControlSize;
+  /** Fully round track and thumb. Defaults to `true`, or `false` when `fullWidth` (a bar spanning its block keeps rounded corners). */
   pill?: boolean;
   shadow?: boolean;
   /** Colour of the thumb, see {@link SegmentedControlTone}. Default `default`. */
@@ -127,8 +133,8 @@ export interface SegmentedControlProps
   /** `36` (radius 9) and `40` (radius 14) only: a rounded-rectangle track and thumb instead of fully round ones. */
   rounded?: boolean;
   /**
-   * `equal` (default) gives every item an equal share of the track; `content` sizes each item to its own
-   * words (a hugging track that wraps when it runs out of room).
+   * `content` (default) sizes each item to its own words (a hugging track that wraps when it runs out of
+   * room); `equal` gives every item an equal share of the track (the default when `fullWidth`).
    */
   fit?: SegmentedControlFit;
   /**
@@ -139,8 +145,8 @@ export interface SegmentedControlProps
   disabled?: boolean;
   /**
    * Fills the width of its container (Figma "Segmented Control [1.0]": the track
-   * spans the field, items share it equally). `false` hugs the content, as the
-   * "Grouped Toggle Button/Tabs" looks do.
+   * spans the field, items share it equally, rounded not pill corners). Default `false`
+   * (`true` with `rounded`): the track hugs its labels and is fully round.
    */
   fullWidth?: boolean;
   /** Phones (viewport ≤ 767px, `breakpoint.mobile.max`): the track wraps into
@@ -192,6 +198,8 @@ export interface SegmentedControlProps
   /** Fires with the picked value and its item. */
   onValueChange?: (value: string, details: { item: SegmentedControlItem }) => void;
   renderItem?: (item: SegmentedControlItem, isActive: boolean, index: number) => ReactNode;
+  /** The field of an item that is `editing` (a rename). */
+  renderEditor?: (item: SegmentedControlItem) => ReactNode;
 }
 
 /* Figma "Icons/home" is a 28-unit vector with a 0.8 stroke; the registry glyph
@@ -228,17 +236,17 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
       value,
       defaultValue,
       size = '2xs',
-      pill = false,
+      pill: pillProp,
       shadow = true,
       tone = 'default',
       appearance = 'default',
       mono = false,
       thumbShadow = 'full',
       rounded = false,
-      fit = 'equal',
+      fit: fitProp,
       keepFocus = false,
       disabled = false,
-      fullWidth = true,
+      fullWidth: fullWidthProp,
       mobileColumns,
       tabs = false,
       rollCount = false,
@@ -253,10 +261,17 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
       optional = false,
       onValueChange,
       renderItem,
+      renderEditor,
       className,
       id,
       ...rest
     } = props;
+    // Default look (Ozzy 2026-12-09): round and hugging its labels. A bar that spans its block
+    // (`fullWidth`, which a `rounded` 36/40 track is by default) keeps rounded corners and equal
+    // cells unless it asks otherwise.
+    const fullWidth = fullWidthProp ?? rounded;
+    const pill = pillProp ?? !(fullWidth || rounded);
+    const fit: SegmentedControlFit = fitProp ?? (fullWidth ? 'equal' : 'content');
 
     const autoId = useId();
     const labelId = label ? `ods-gtb-label-${autoId}` : undefined;
@@ -369,6 +384,14 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
         {items.map((item, index) => {
           const isActive = item.value === activeValue;
           const isDisabled = disabled || !!item.disabled;
+          if (item.editing && renderEditor) {
+            return (
+              <span key={item.value} role="presentation" className={clsx(styles.item, styles.itemActive, styles.itemEditing)}>
+                {isActive && <span className={styles.face} aria-hidden="true" />}
+                {renderEditor(item)}
+              </span>
+            );
+          }
           const button = (
             <button
               key={item.value}
@@ -384,6 +407,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
               aria-controls={tabs ? item.panelId : undefined}
               aria-disabled={isDisabled || undefined}
               aria-label={item['aria-label'] ?? (labelWhenSelected && !isActive ? item.label : undefined)}
+              title={!item.label && item['aria-label'] ? item['aria-label'] : undefined}
               aria-keyshortcuts={item.keyshortcuts}
               tabIndex={!keepFocus && item.value === tabStopValue ? 0 : -1}
               {...dataAttributes(item.dataset)}

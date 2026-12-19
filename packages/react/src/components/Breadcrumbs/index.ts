@@ -1,10 +1,12 @@
 export { Breadcrumbs } from './Breadcrumbs';
+export { CrumbMenu } from './CrumbMenu';
+export type { CrumbMenuProps, CrumbMenuRow, CrumbMenuTrigger } from './CrumbMenu';
+export { BreadcrumbCollapseButton } from './BreadcrumbCollapseButton';
+export type { BreadcrumbCollapseButtonProps } from './BreadcrumbCollapseButton';
 export type {
   BreadcrumbsProps,
   BreadcrumbCrumb,
   BreadcrumbMenuItem,
-  BreadcrumbChevron,
-  BreadcrumbChevronProps,
   BreadcrumbCollapsedInfo,
   BreadcrumbElementProps,
   BreadcrumbLinkProps,

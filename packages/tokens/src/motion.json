@@ -1,40 +1,68 @@
 {
   "motion": {
-    "ui": {
-      "duration": { "value": "220ms", "type": "other", "description": "orvain.dev --ui-ms: hover / press colour and transform transitions, panel open / close." },
-      "easing": { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle." }
-    },
     "duration": {
-      "instant": { "value": "80ms", "type": "other", "description": "Press-in feedback (scale down, darker wash) so a click feels immediate." },
-      "fast": { "value": "140ms", "type": "other", "description": "Hover colour, border and icon colour changes; focus ring fade." },
-      "base": { "value": "220ms", "type": "other", "description": "Default for state changes that move or resize: toggles, checks, chevrons, indicators, tooltips. Same as motion.ui.duration." },
-      "slow": { "value": "320ms", "type": "other", "description": "Larger surfaces entering: popovers, menus, dropdowns, accordion bodies, toasts." },
-      "slower": { "value": "420ms", "type": "other", "description": "Big surfaces: modals, drawers, sheets, page-level panels." },
-      "slowest": { "value": "600ms", "type": "other", "description": "The longest one-off transition: big reveals and progress fills that should read as calm." },
-      "exit": { "value": "160ms", "type": "other", "description": "Anything leaving the screen; exits are quicker than entrances." }
+      "instant": { "value": "80ms", "type": "other", "description": "Press-in feedback (scale down, darker wash) so a click feels immediate; the tooltip's hover-intent wait." },
+      "fast": { "value": "150ms", "type": "other", "description": "Hover colour, border and icon colour changes; focus ring fade; text swaps; menus and modals closing." },
+      "base": { "value": "250ms", "type": "other", "description": "Default for state changes: menus and modals opening, sliding indicators, icon swaps, toggles, chevrons, page slides, size changes." },
+      "slow": { "value": "350ms", "type": "other", "description": "Larger surfaces leaving: panels and toasts closing; a tick drawing itself." },
+      "slower": { "value": "400ms", "type": "other", "description": "Larger surfaces arriving: panels, toasts, drawers; skeleton to content." },
+      "slowest": { "value": "500ms", "type": "other", "description": "Emphasis moments: stacked text revealing, a success mark, a badge arriving, progress fills." },
+      "exit": { "value": "150ms", "type": "other", "description": "Anything leaving the screen; exits are quicker than entrances." }
     },
     "easing": {
-      "standard": { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "other", "description": "Default (ease-out quint, orvain.dev --ui-ease): hover, press release, state changes, entrances." },
-      "inOut": { "value": "cubic-bezier(0.65, 0, 0.35, 1)", "type": "other", "description": "Things that move from one place to another on screen: sliding indicators, thumbs, carousels." },
+      "standard": { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "other", "description": "Default (ease-out quint): fast start, soft landing. Opening, closing, sliding, resizing, entrances." },
+      "swap": { "value": "cubic-bezier(0.42, 0, 0.58, 1)", "type": "other", "description": "Two things trading places in one slot: text swaps, icon swaps, skeleton to content." },
+      "inOut": { "value": "cubic-bezier(0.65, 0, 0.35, 1)", "type": "other", "description": "Things that travel across the screen from one place to another: thumbs, carousels, a mark flying to its target." },
       "exit": { "value": "cubic-bezier(0.4, 0, 1, 1)", "type": "other", "description": "Leaving the screen: accelerate away." },
-      "spring": { "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "type": "other", "description": "Small playful overshoot for tiny confirmations: check marks, switch knobs, badges popping in. Use sparingly." }
+      "spring": { "value": "cubic-bezier(0.34, 1.36, 0.64, 1)", "type": "other", "description": "Soft bounce for small wins ONLY: a badge arriving, a tick, a switch thumb, a like, a slider snapping to a stop, a number that celebrates. Never on surfaces, menus, text or layout." }
+    },
+    "blur": {
+      "sm": { "value": "2px", "type": "other", "description": "Soft cross-blur of text, icon, panel, toast and skeleton swaps." },
+      "md": { "value": "3px", "type": "other", "description": "Page slides and stacked text reveals." },
+      "lg": { "value": "8px", "type": "other", "description": "A success mark coming into focus." }
+    },
+    "distance": {
+      "xs": { "value": "4px", "type": "other", "description": "A text swap's rise." },
+      "sm": { "value": "6px", "type": "other", "description": "Error shake; small surfaces settling in." },
+      "md": { "value": "8px", "type": "other", "description": "Page slides; a badge's diagonal arrival." },
+      "lg": { "value": "12px", "type": "other", "description": "Stacked text reveals." },
+      "xl": { "value": "16px", "type": "other", "description": "A toast rising from the bottom edge." }
+    },
+    "scale": {
+      "modal": { "value": "0.96", "type": "other", "description": "Where a modal starts and ends." },
+      "menu": { "value": "0.97", "type": "other", "description": "Where a menu, dropdown or popover starts, growing from its trigger; a toast's start." },
+      "tooltip": { "value": "0.98", "type": "other", "description": "Where a tooltip starts." },
+      "closing": { "value": "0.99", "type": "other", "description": "Where a menu ends as it closes: barely shrinks, mostly fades." },
+      "icon": { "value": "0.25", "type": "other", "description": "Where a swapped icon starts and ends." },
+      "pop": { "value": "0.4", "type": "other", "description": "Where a small win (badge, dot) starts before its soft bounce." },
+      "grab": { "value": "1.06", "type": "other", "description": "A slider thumb or dragged handle while held." },
+      "lift": { "value": "1.05", "type": "other", "description": "A hovered item lifting out of a stack (avatars, chips)." }
     },
     "press": {
       "scale": { "value": "0.97", "type": "other", "description": "Scale applied while a button or clickable card is pressed." },
       "scaleSmall": { "value": "0.94", "type": "other", "description": "Press scale for small controls (icon buttons, chips, nav items)." }
     },
     "enter": {
-      "offset": { "value": "6px", "type": "other", "description": "Distance a popover / menu / toast travels while fading in." },
-      "scale": { "value": "0.98", "type": "other", "description": "Start scale for popovers, menus and modals as they fade in." }
+      "offset": { "value": "6px", "type": "other", "description": "Distance a small surface (popover, menu row, chip) travels while it settles in." },
+      "scale": { "value": "0.98", "type": "other", "description": "Start scale for small surfaces settling in." }
     },
     "exit": {
       "scale": { "value": "0.8", "type": "other", "description": "Scale a removed item (a tag dismissed with its ×) shrinks to while it fades out." }
+    },
+    "delay": {
+      "tooltip": { "value": "80ms", "type": "other", "description": "Hover intent before a tooltip shows. Moving between triggers skips it." },
+      "tooltipOut": { "value": "50ms", "type": "other", "description": "A tooltip leaving: almost instant." },
+      "tooltipMove": { "value": "160ms", "type": "other", "description": "A shown tooltip gliding to the next trigger." }
     },
     "spin": {
       "duration": { "value": "900ms", "type": "other", "description": "One turn of every spinner (Spinner ring, arc and icon) and one beat of the typing dots. Spinners hold still under reduced motion." }
     },
     "shimmer": {
-      "duration": { "value": "1600ms", "type": "other", "description": "One sweep of the skeleton loading shimmer; slow so it reads as calm." }
+      "duration": { "value": "2000ms", "type": "other", "description": "One pass of the thinking text shimmer, the only looping highlight in the library." }
+    },
+    "stagger": {
+      "tight": { "value": "40ms", "type": "other", "description": "Delay between neighbouring items entering one after another (chips, slots, stacked lines, digits)." },
+      "base": { "value": "80ms", "type": "other", "description": "Delay between bigger steps revealed in turn (tracked edits, cards, sections)." }
     }
   }
 }

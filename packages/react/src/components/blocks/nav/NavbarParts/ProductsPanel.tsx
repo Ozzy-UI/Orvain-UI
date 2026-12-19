@@ -32,7 +32,7 @@ export function ProductsPanel() {
         <PreviewStage kind={kind} />
         <div className={styles.pvCap}>
           <span>{pv.caption}</span>
-          <span className={styles.lnkText}><FlatButton pill variant="quiet" size="2xs" bare inherit iconMotion="nudge" leftIcon={false} data-pl data-go={pv.action} swapRightIcon={<Ic n="arrowR" size={14} />}>{p.open}</FlatButton></span>
+          <FlatButton pill variant="quiet" size="2xs" iconMotion="nudge" leftIcon={false} data-pl data-go={pv.action} swapRightIcon={<Ic n="arrowR" size={14} />}>{p.open}</FlatButton>
         </div>
       </div>
     </div>

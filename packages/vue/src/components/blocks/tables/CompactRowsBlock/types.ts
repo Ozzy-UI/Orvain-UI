@@ -29,6 +29,8 @@ export interface CompactRowsBlockProps {
   rows: CompactProject[];
   /** Shows the loading skeleton rows in place of the projects. */
   loading?: boolean;
+  /** The rows could not be loaded: the shared "Couldn't load" state with a Retry pill (emits `retry`). */
+  error?: boolean;
   /** The heading. Default "Projects". */
   title?: string;
   /** The tab that is open first. Default `all`. */
@@ -39,6 +41,8 @@ export interface CompactRowsScanBlockProps {
   rows: CompactProject[];
   /** Shows the loading skeleton rows in place of the projects. */
   loading?: boolean;
+  /** The rows could not be loaded: the shared "Couldn't load" state with a Retry pill (emits `retry`). */
+  error?: boolean;
   title?: string;
   today?: string;
 }
@@ -47,6 +51,8 @@ export interface CompactRowsFillBlockProps {
   rows: CompactProject[];
   /** Shows the loading skeleton rows in place of the projects. */
   loading?: boolean;
+  /** The rows could not be loaded: the shared "Couldn't load" state with a Retry pill (emits `retry`). */
+  error?: boolean;
   /** The people the Assign menu offers. */
   people: CompactPerson[];
   title?: string;

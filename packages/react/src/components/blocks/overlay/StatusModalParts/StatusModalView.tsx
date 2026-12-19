@@ -6,6 +6,12 @@ import { IconBase } from '../../../Icon/IconBase';
 import { SpinnerInline } from '../../../Spinner/SpinnerInline';
 import { FlatButton } from '../../../FlatButton';
 import { Link } from '../../../Link';
+import { Avatar } from '../../../Avatar';
+import { Breadcrumbs } from '../../../Breadcrumbs';
+import { IconTile } from '../../../IconTile';
+import { ListRow } from '../../../ListRow';
+import { Text } from '../../../Text';
+import { ToastChip } from '../Toast/ToastChip';
 import { inertProps } from '../../../../internal/inert';
 import { StatusDialog } from './StatusDialog';
 import { StatusSwitch } from './StatusSwitch';
@@ -48,37 +54,25 @@ export function StatusModalView({ look, ...props }: StatusModalViewProps) {
     <div className={styles.root} data-status={status}>
       {showSwitch ? (
         <div className={styles.bar} {...inertProps(dialogUp || preparing)}>
-          <StatusSwitch status={status} onPick={(k) => ctrl.setStatus(k)} t={t} disabled={dialogUp} />
-          <span className={styles.hint}>{t('data.statusModal.hint')}</span>
+          <StatusSwitch status={status} onPick={(k) => ctrl.setStatus(k)} t={t} />
+          <Text size={12} weight="medium" tone="muted" className={styles.hint}>{t('data.statusModal.hint')}</Text>
         </div>
       ) : null}
       <div className={styles.screen}>
         <div className={styles.page} role="group" aria-label={t('data.statusModal.page')} {...inertProps(dialogUp)}>
           <div className={styles.appbar}>
-            <span className={styles.brandsq} aria-hidden="true">
-              <IconBase icon={iconComponent} size={14} />
-            </span>
-            <div className={styles.crumbs}>
-              <span>{STATUS_APP.workspace}</span>
-              <span className={styles.crumbSep} aria-hidden="true">
-                /
-              </span>
-              <span className={styles.crumbCur}>{scene.crumb}</span>
-            </div>
-            <span className={styles.avatar} role="img" aria-label={STATUS_APP.person}>
-              {STATUS_APP.initials}
-            </span>
+            <IconTile icon={iconComponent} appearance="soft" intent="neutral" size={24} shape="rounded" />
+            <Breadcrumbs className={styles.crumbs} items={[{ label: STATUS_APP.workspace }, { label: scene.crumb }]} />
+            <Avatar className={styles.avatar} variant="text" size={28} name={STATUS_APP.person} initials={STATUS_APP.initials} />
           </div>
           <div className={styles.body}>
             <div className={styles.sc} key={`${status}`}>
               <div className={styles.scTop}>
                 <div className={styles.scId}>
-                  <span className={styles.isq} aria-hidden="true">
-                    <IconBase icon={SCENE_ICON[scene.icon]} size={20} />
-                  </span>
+                  <IconTile icon={SCENE_ICON[scene.icon]} appearance="soft" intent="neutral" size={40} shape="rounded" />
                   <Stack gap={2}>
-                    <b className={styles.scTitle}>{strike ? <s>{scene.title}</s> : scene.title}</b>
-                    <span className={styles.scMeta}>{meta}</span>
+                    <Text as="b" size={14} weight="semiBold" leading={1.4} className={styles.scTitle}>{strike ? <s>{scene.title}</s> : scene.title}</Text>
+                    <Text size={12} weight="medium" tone="muted" numeric className={styles.scMeta}>{meta}</Text>
                   </Stack>
                 </div>
                 <div className={styles.trigWrap}>
@@ -91,7 +85,7 @@ export function StatusModalView({ look, ...props }: StatusModalViewProps) {
                     leftIcon={false}
                     rightIcon={false}
                     swapLeftIcon={trigIcon ? <IconBase icon={trigIcon} size={16} /> : null}
-                    className={clsx(styles.btn, trigSoft && styles.btnSoft, preparing && styles.isBusy)}
+                    className={clsx(styles.btn, preparing && styles.isBusy)}
                     aria-haspopup={strike || muted ? undefined : 'dialog'}
                     aria-disabled={preparing || undefined}
                     aria-busy={preparing || undefined}
@@ -116,14 +110,19 @@ export function StatusModalView({ look, ...props }: StatusModalViewProps) {
                 </div>
               </div>
               <div>
-                <div className={styles.overline}>{scene.overline}</div>
+                <Text size={12} tone="muted" leading={1.3} className={styles.eyebrow}>{scene.eyebrow}</Text>
                 <div className={styles.rows}>
                   {scene.rows.map((r) => (
-                    <div key={r.name} className={styles.row}>
-                      {r.lead === 'initials' ? <span className={styles.ini}>{r.mark}</span> : <span className={clsx(styles.rowDot, r.lead === 'good' && styles.rowDotGood)} />}
-                      <span className={styles.rowName}>{r.name}</span>
-                      <span className={styles.rowMeta}>{r.meta}</span>
-                    </div>
+                    <ListRow
+                      key={r.name}
+                      as="div"
+                      flush
+                      size="sm"
+                      className={styles.row}
+                      leading={r.lead === 'initials' ? <Avatar variant="text" size={24} name={r.name} initials={r.mark ?? ''} aria-hidden="true" /> : undefined}
+                      title={r.name}
+                      meta={r.meta}
+                    />
                   ))}
                 </div>
               </div>
@@ -133,26 +132,21 @@ export function StatusModalView({ look, ...props }: StatusModalViewProps) {
         {dialogUp ? <StatusDialog look={look} status={status} demo={demo} state={state} ctrl={ctrl} t={t} trigger={triggerRef.current} toastHost={toastRef.current} /> : null}
         <div className={styles.toastHost} role="status" aria-live="polite" aria-label={t('data.statusModal.notifications')} ref={toastRef}>
           {state.toast ? (
-            <div
+            <ToastChip
               key={state.toast.id}
               data-toast=""
-              data-status={state.toast.tone}
+              // The host above is the one polite live region; the chip does not announce a second time.
+              role="presentation"
               className={clsx(
                 styles.toast,
-                !state.toast.undo && styles.toastPlain,
                 state.toast.mode === 'measure' && styles.toastMeasure,
                 state.toast.mode === 'still' && styles.toastStill,
-                state.toast.mode === 'out' && styles.toastOut,
               )}
-            >
-              <i className={styles.toastDot} aria-hidden="true" />
-              <span className={styles.toastText}>{state.toast.text}</span>
-              {state.toast.undo ? (
-                <FlatButton variant="soft" intent="inverse" size="xs" pill rightIcon={false} swapLeftIcon={<IconBase icon={iconUndo} size={14} />} onClick={() => ctrl.undo()}>
-                  {t('data.statusModal.undo')}
-                </FlatButton>
-              ) : null}
-            </div>
+              // A done or restored note is a success; the "ask again" note is plain info.
+              status={state.toast.tone === 'neutral' ? 'info' : 'success'}
+              title={state.toast.text}
+              action={state.toast.undo ? { label: t('data.statusModal.undo'), icon: iconUndo, onClick: () => ctrl.undo() } : undefined}
+            />
           ) : null}
         </div>
       </div>

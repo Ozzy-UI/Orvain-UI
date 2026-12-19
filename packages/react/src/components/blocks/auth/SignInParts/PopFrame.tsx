@@ -1,9 +1,9 @@
-import { forwardRef, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsClient } from '../../../../internal/useIsClient';
 import { clsx } from 'clsx';
 import { Drawer } from '../../overlay/Drawer';
-import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import { usePhone, useShell, styles } from './shell';
 import { Menu } from '../../../Menu';
 
@@ -25,23 +25,21 @@ export const PopFrame = forwardRef<HTMLElement, PopFrameProps>(function PopFrame
   const { root } = useShell();
   const phone = usePhone();
   const client = useIsClient();
-  const [pos, setPos] = useState<{ left: number; top: number; width: number; ox: number; flip: boolean } | null>(null);
-  useIsomorphicLayoutEffect(() => {
-    const a = anchor ?? trigger;
-    if (phone || !a || !root) return;
-    const r = a.getBoundingClientRect();
-    const c = root.getBoundingClientRect();
-    const w = Math.min(width ?? r.width, root.clientWidth);
-    const rtl = getComputedStyle(root).direction === 'rtl';
-    const mid = menu;
-    let left = mid ? r.left - c.left + r.width / 2 - w / 2 : rtl ? r.right - c.left - w : r.left - c.left;
-    left = Math.max(0, Math.min(left, root.clientWidth - w));
-    const h = own.current?.offsetHeight ?? 0;
-    const below = r.bottom - c.top + 6;
-    const flip = mid && below + h > root.clientHeight + 24 && r.top - c.top - h - 6 >= 0;
-    setPos({ left, top: flip ? r.top - c.top - h - 6 : below, width: w, ox: rtl ? w - 24 : 24, flip });
-  }, [anchor, trigger, root, width, phone]);
-  const style: CSSProperties | undefined = phone ? undefined : pos ? ({ left: pos.left, top: pos.top, width: pos.width, ['--au-ox' as string]: `${pos.ox}px`, ...(pos.flip ? { transformOrigin: '50% 100%' } : {}) } as CSSProperties) : { visibility: 'hidden' };
+  const a = anchor ?? trigger;
+  const rtl = !!root && typeof getComputedStyle !== 'undefined' && getComputedStyle(root).direction === 'rtl';
+  const w = root ? Math.min(width ?? a?.getBoundingClientRect().width ?? root.clientWidth, root.clientWidth) : undefined;
+  // under the anchor, kept inside the block root (a menu is centred and flips above when it would leave the root)
+  useFloating({
+    open: !phone && !!root && !!a,
+    anchor: () => a,
+    floating: own,
+    offset: 6,
+    align: menu ? 'center' : 'start',
+    flip: menu,
+    padding: 0,
+    measure: () => (root ? { boundary: root } : {}),
+  });
+  const style: CSSProperties | undefined = phone ? undefined : ({ ...(w !== undefined ? { width: w, ['--au-ox' as string]: `${rtl && w ? w - 24 : 24}px` } : {}) } as CSSProperties);
   // On a phone the ref is the Drawer: a press anywhere on the sheet (grabber, padding) is inside it.
   const setRef = (el: HTMLElement | null) => {
     own.current = el;
@@ -82,7 +80,7 @@ export const PopFrame = forwardRef<HTMLElement, PopFrameProps>(function PopFrame
   const card = (
     <Card
       ref={setRef}
-      className={clsx(styles.pop, !menu && styles.popCard, out && styles.popOut)} style={style} {...(menu ? { role: 'menu' } : {})} aria-label={menu ? title : undefined}>
+      className={clsx(floatingClass, styles.pop, !menu && styles.popCard)} data-closing={out ? '' : undefined} style={style} {...(menu ? { role: 'menu' } : {})} aria-label={menu ? title : undefined}>
       <span className={styles.grab} aria-hidden="true" />
       <span className={styles.shT}>{title}</span>
       {children}

@@ -32,7 +32,7 @@ export const taDefaultModels: TaModel[] = [
 
 export const taDefaultEfforts: TaEffort[] = [
   { id: 'quick', name: 'Quick', hint: 'Short answers, fastest', glyph: 'flash' },
-  { id: 'balanced', name: 'Balanced', hint: 'The default for most questions', glyph: 'sparkles' },
+  { id: 'balanced', name: 'Balanced', hint: 'The default for most questions', glyph: 'star' },
   { id: 'thorough', name: 'Thorough', hint: 'Thinks longer, cites sources', glyph: 'brain' },
 ];
 

@@ -50,6 +50,7 @@
 /* ── Field — the box ───────────────────────────────────────── */
 
 .field {
+  composes: tint from '../../internal/Motion.module.css';
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -64,10 +65,6 @@
   box-shadow: var(--ta-field-shadow);
   overflow: hidden;
   isolation: isolate;
-  transition:
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* The whole box is clickable (the component's pointer-down handler focuses the text). */

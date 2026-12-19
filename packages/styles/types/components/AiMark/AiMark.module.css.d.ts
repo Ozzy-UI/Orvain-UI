@@ -1,0 +1,36 @@
+// Generated from src/components/AiMark/AiMark.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly dot: string;
+  readonly eye: string;
+  readonly halo: string;
+  readonly lid: string;
+  readonly look: string;
+  readonly rise: string;
+  readonly root: string;
+  readonly size2xs: string;
+  readonly size40: string;
+  readonly size48: string;
+  readonly sizeLg: string;
+  readonly sizeMd: string;
+  readonly sizeSm: string;
+  readonly sizeXs: string;
+  readonly sizeXsm: string;
+  readonly smile: string;
+  readonly star: string;
+  readonly starSvg: string;
+  readonly stopClear: string;
+  readonly stopCore: string;
+  readonly stopEdge: string;
+  readonly stopEye: string;
+  readonly stopHalo: string;
+  readonly stopHaloMid: string;
+  readonly stopLight: string;
+  readonly stopMid: string;
+  readonly stopRim: string;
+  readonly stopTileBottom: string;
+  readonly stopTileTop: string;
+  readonly tintAmber: string;
+  readonly tintMint: string;
+  readonly tintViolet: string;
+};
+export default styles;

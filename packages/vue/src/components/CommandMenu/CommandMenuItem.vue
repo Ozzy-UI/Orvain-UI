@@ -30,7 +30,6 @@ export interface CommandMenuItemProps {
    *  highlight under the pointer and wants the ring only for keyboard moves. Default false. */
   keyboard?: boolean;
   /** Class of the title block. */
-  textClassName?: string | undefined;
 }
 
 defineOptions({ inheritAttrs: false });
@@ -45,7 +44,6 @@ const props = withDefaults(defineProps<CommandMenuItemProps>(), {
   activeFill: true,
   disabled: false,
   keyboard: false,
-  textClassName: undefined,
 });
 
 defineSlots<{
@@ -88,7 +86,7 @@ const rowClass = computed(() =>
   >
     <template v-if="$slots.lead" #leading><span :class="styles.lead"><slot name="lead" /></span></template>
     <template #label>
-      <span :class="clsx(styles.text, textClassName)">
+      <span :class="styles.text">
         <span :class="styles.title">
           <slot name="title"><CommandMenuMatch :text="title ?? ''" :query="query" /></slot>
         </span>

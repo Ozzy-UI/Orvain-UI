@@ -14,13 +14,9 @@ export interface DialogFooterProps {
   hasActions?: boolean;
   /** 'fit' (buttons hug their label) or 'stretch' (they share the width). */
   layout?: 'fit' | 'stretch';
-  /** The 1px top rule (Modal); Drawer has none. */
-  rule?: boolean;
   /** On a phone, start content takes its own row above the actions (Modal). */
   stack?: boolean;
-  /** 'status': the status dialog footer (auto height, hairline border, buttons left as passed). */
-  look?: 'default' | 'status';
-  /** In a Modal sheet: the status footer's phone paddings and full-width actions. */
+  /** In a Modal sheet: the footer's phone paddings and full-width actions. */
   sheet?: boolean;
 }
 
@@ -29,9 +25,7 @@ withDefaults(defineProps<DialogFooterProps>(), {
   hasNote: false,
   hasActions: false,
   layout: 'fit',
-  rule: false,
   stack: false,
-  look: 'default',
   sheet: false,
 });
 
@@ -49,11 +43,8 @@ defineSlots<{
   <footer
     :class="clsx(
       styles.root,
-      rule && styles.rule,
-      typed && styles.typed,
       layout === 'stretch' && styles.stretch,
       stack && styles.stack,
-      look === 'status' && styles.status,
     )"
     :data-sheet="sheet ? '' : undefined"
     data-part="footer"

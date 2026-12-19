@@ -5,13 +5,11 @@ import { IconBase } from '../Icon/IconBase';
 import styles from '@orvain/styles/components/KanbanCard/KanbanCard.module.css';
 
 /**
- * KanbanCard: the card a board moves around. It draws the surface (fill, top highlight, resting
- * lift), the hover tint, the focus ring, the picked-up and finished states, the blocked hatch, the
+ * KanbanCard: the card a board moves around. It draws the surface (fill and the one floating
+ * shadow), the hover tint, the focus ring, the picked-up (soft shadow and hairline) and finished states, the blocked mark (`data-blocked`), the
  * cover, the quick actions pill with its touch grip, and the slim line on the bottom edge. What is
- * written on the card is the caller's. Used by the Task board and the Deal board.
+ * written on the card is the caller's. One corner (14). Used by the Task board and the Deal board.
  */
-/** The corner: `lg` 12 (compact cards), `lgPlus` 14 (roomier cards). */
-export type KanbanCardRadius = 'lg' | 'lgPlus';
 /** `raised`: a white card with a resting lift. `tinted`: a flat grey card for a white board. */
 export type KanbanCardSurface = 'raised' | 'tinted';
 /** Where the quick actions pill sits: the top or the bottom right corner. */
@@ -21,7 +19,6 @@ export type KanbanCardActionsPlacement = 'top' | 'bottom';
 export const kanbanCardDragClasses = {
   layer: styles.layer!,
   ghost: styles.ghost!,
-  tilt: styles.tilt!,
   small: styles.small!,
   source: styles.source!,
   dragging: styles.dragging!,
@@ -32,15 +29,13 @@ export interface KanbanCardProps extends HTMLAttributes<HTMLElement>, Pick<FormH
   as?: 'div' | 'form' | 'article' | 'li' | undefined;
   /** The card's id for the shared drag code (`data-tb-card`). Leave it out on a card that does not move. */
   cardId?: string | undefined;
-  /** Default `lg`. */
-  radius?: KanbanCardRadius | undefined;
   /** Default `raised`. */
   surface?: KanbanCardSurface | undefined;
-  /** A finished card (done, won): flat, no highlight and no lift. */
+  /** A finished card (done, won): flat, no lift. */
   quiet?: boolean | undefined;
-  /** Picked up with the keyboard: a ring, a deep shadow and a slight scale. */
+  /** Picked up with the keyboard: the same card with the focus ring. */
   lifted?: boolean | undefined;
-  /** A hatched left edge: the card is blocked. */
+  /** The card is blocked: it carries `data-blocked`; the board says so with a soft Blocked badge. */
   blocked?: boolean | undefined;
   /** A card you type into: text can be selected, no grab cursor, no hover tint; the ring shows while a field inside has focus. */
   draft?: boolean | undefined;
@@ -64,7 +59,6 @@ export const KanbanCard = forwardRef<HTMLElement, KanbanCardProps>(function Kanb
   {
     as = 'div',
     cardId,
-    radius = 'lg',
     surface = 'raised',
     quiet = false,
     lifted = false,
@@ -87,7 +81,7 @@ export const KanbanCard = forwardRef<HTMLElement, KanbanCardProps>(function Kanb
   return (
     <Tag
       ref={ref as Ref<HTMLDivElement>}
-      className={clsx(styles.card, radius === 'lgPlus' && styles.radiusLgPlus, surface === 'tinted' && styles.tinted, className)}
+      className={clsx(styles.card, surface === 'tinted' && styles.tinted, className)}
       {...(cardId !== undefined ? { 'data-tb-card': cardId } : {})}
       data-quiet={quiet ? '' : undefined}
       data-lifted={lifted ? '' : undefined}

@@ -23,8 +23,21 @@ export type SliderRange = [lower: number, upper: number];
  */
 export type SliderLook = 'rail' | 'track' | 'slim' | 'thin' | 'meter' | 'brush' | 'segments' | 'fader';
 
+/** A labelled value on the track and thin looks (`markLabels`): a tick on the track at `value` and `label` under it. */
+export interface SliderMarkLabel {
+  value: number;
+  label: string;
+  /**
+   * Segments look with `markStyle="ruler"`: the values this label names, `[from, to]`. The label then sits under a
+   * bracket that spans those segments, and turns ink while the value is in it.
+   */
+  band?: readonly [number, number];
+}
+
 /** The stepped rail styles (Figma "Range Slider Items" Type 01 / 02 / 03). */
 export type SliderStepStyle = 'dots' | 'gradient' | 'chevron';
+/** Track look: marks as dots in the track (default) or a tick ruler under it. */
+export type SliderMarkStyle = 'dots' | 'ruler';
 
 /** A range's thumbs: the lower one, the upper one, or the fill band between them (dragged with `band`). */
 export type SliderRangeThumb = 'lo' | 'hi' | 'band';

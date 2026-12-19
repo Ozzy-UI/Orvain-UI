@@ -79,3 +79,6 @@ export interface QuotedEntryData {
   before?: QuoteContextMessage;
   after?: QuoteContextMessage;
 }
+
+/** What a feed block shows: its rows (`ready`), Skeleton rows, the empty look, or the could-not-load look with Try again. */
+export type FeedBlockState = 'ready' | 'loading' | 'empty' | 'error';

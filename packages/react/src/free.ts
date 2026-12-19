@@ -17,13 +17,10 @@ export type { OrvainMessages, OrvainMessageKey, OrvainMessageValues } from '@orv
 export { FlatButton } from './components/FlatButton';
 export { Link } from './components/Link';
 /** @deprecated Use `Link` with `variant="standalone"`. */
-export { LinkButton } from './components/LinkButton';
-export { SkeuomorphicButton } from './components/SkeuomorphicButton';
 
 // Displaying Data
 export { Avatar } from './components/Avatar';
 export { AvatarGroup } from './components/AvatarGroup';
-export { CompactAvatarGroup } from './components/CompactAvatarGroup';
 export { ContentLabelWithIconNames as ContentLabel } from './components/ContentLabel';
 export { Badge } from './components/Badge';
 export { AvatarStatusBadge } from './components/AvatarStatusBadge';
@@ -38,7 +35,6 @@ export { RatingBar } from './components/RatingBar';
 // Feedback
 export { TooltipWithIconNames as Tooltip, TooltipTriggerWithIconNames as TooltipTrigger } from './components/Tooltip';
 export { Alert } from './components/Alert';
-export { Banner } from './components/Banner';
 export { ToastProvider, useToast } from './components/blocks/overlay/Toast';
 
 // Form
@@ -53,9 +49,7 @@ export { FieldHintText } from './components/FieldHintText';
 export { FieldLabel } from './components/FieldLabel';
 export { SelectOptionWithIconNames as SelectOption } from './components/SelectOption';
 export { Slider } from './components/Slider';
-export { RangeSlider } from './components/RangeSlider';
 export { Switch } from './components/Switch';
-export { SwitchWithLabel } from './components/SwitchWithLabel';
 export { TextAreaWithIconNames as TextArea } from './components/TextArea';
 export { Input } from './components/Input';
 
@@ -75,11 +69,8 @@ export { ContextPopoverWithIconNames as ContextPopover } from './components/bloc
 // every component; the free package must not mention the paid ones.
 export type * from './components/FlatButton';
 export type * from './components/Link';
-export type * from './components/LinkButton';
-export type * from './components/SkeuomorphicButton';
 export type * from './components/Avatar';
 export type * from './components/AvatarGroup';
-export type * from './components/CompactAvatarGroup';
 export type * from './components/ContentLabel';
 export type * from './components/Badge';
 export type * from './components/AvatarStatusBadge';
@@ -92,7 +83,6 @@ export type * from './components/KbdShortcutGroup';
 export type * from './components/RatingBar';
 export type * from './components/Tooltip';
 export type * from './components/Alert';
-export type * from './components/Banner';
 export type * from './components/blocks/overlay/Toast';
 export type * from './components/OrvainProvider';
 export type * from './components/Checkbox';
@@ -106,9 +96,7 @@ export type * from './components/FieldHintText';
 export type * from './components/FieldLabel';
 export type * from './components/SelectOption';
 export type * from './components/Slider';
-export type * from './components/RangeSlider';
 export type * from './components/Switch';
-export type * from './components/SwitchWithLabel';
 export type * from './components/TextArea';
 export type * from './components/Input';
 export type * from './components/Breadcrumbs';

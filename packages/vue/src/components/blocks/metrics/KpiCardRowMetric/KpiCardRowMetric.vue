@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, getCurrentInstance, ref } from 'vue';
 import { iconClock, iconDollar, iconRepeat, iconUsers } from '@orvain/icons';
 import type { IconDefinition } from '@orvain/icons';
-import { KPI_PERIODS, kpiFigures, minutesAndSeconds } from '@orvain/utils';
-import Chart from '../../../Chart/Chart.vue';
-import { MetricComparison, MetricPeriod, MetricShell, MetricValue } from '../../../MetricParts';
-import type { MetricAccent } from '../../../MetricParts';
+import { KPI_PERIODS, enDataKpiMetricBlocks, kpiFigures, minutesAndSeconds } from '@orvain/utils';
 import type { KpiPeriod } from '@orvain/utils';
+import { useMessages } from '../../../../internal/useMessages';
+import Chart from '../../../Chart/Chart.vue';
+import { MetricComparison, MetricPeriod, MetricShell, MetricTile, MetricValue } from '../../../MetricParts';
 import type { KpiCardRowMetricProps } from '../types';
 import styles from '@orvain/styles/components/blocks/metrics/MetricBlocks.module.css';
 
-const props = withDefaults(defineProps<KpiCardRowMetricProps>(), { label: 'Period for all four cards', defaultPeriod: '30d', figures: kpiFigures }); // sample-text
-const emit = defineEmits<{ (e: 'periodChange', period: KpiPeriod): void }>();
+const props = withDefaults(defineProps<KpiCardRowMetricProps>(), { label: undefined, defaultPeriod: '30d', figures: kpiFigures });
+const emit = defineEmits<{ (e: 'periodChange', period: KpiPeriod): void; (e: 'stateAction'): void }>();
+const inst = getCurrentInstance();
+// The state action shows only when the parent listens (read on every render).
+const stateAction = () => (inst?.vnode.props?.onStateAction ? { onStateAction: () => emit('stateAction') } : {});
+const t = useMessages(enDataKpiMetricBlocks);
+const label = computed(() => props.label ?? t('data.kpiMetricBlocks.kpiRowLabel'));
 const period = ref<KpiPeriod>(props.defaultPeriod);
-const LOOK: Record<string, { icon: IconDefinition; accent: MetricAccent }> = {
-  revenue: { icon: iconDollar, accent: 'blue' },
-  users: { icon: iconUsers, accent: 'purple' },
-  churn: { icon: iconRepeat, accent: 'orange' },
-  session: { icon: iconClock, accent: 'green' },
-};
+const ICON: Record<string, IconDefinition> = { revenue: iconDollar, users: iconUsers, churn: iconRepeat, session: iconClock };
 const options = KPI_PERIODS.map(({ value, label }) => ({ value, label }));
 const vs = computed(() => KPI_PERIODS.find((p) => p.value === period.value)!.vs);
 const list = computed(() => props.figures(period.value));
@@ -29,19 +29,22 @@ function pick(v: string) {
 </script>
 
 <template>
-  <div :class="styles.kpiBlock">
+  <MetricShell v-if="state" :title="t('data.kpiMetricBlocks.kpiRowTitle')" :state="state" :state-title="stateTitle" :state-description="stateDescription" :state-action-label="stateActionLabel" v-bind="stateAction()" />
+  <div v-else :class="styles.kpiBlock">
     <div :class="styles.kpiBar"><MetricPeriod :label="label" :options="options" :model-value="period" @update:model-value="pick" /></div>
     <div :class="styles.kpiGrid">
-      <MetricShell v-for="f in list" :key="f.key" slim :title="f.title" :icon="(LOOK[f.key] ?? LOOK.revenue!).icon" :accent="(LOOK[f.key] ?? LOOK.revenue!).accent">
-        <div :class="styles.valueStack">
-          <MetricValue v-if="f.key === 'session'" :value="minutesAndSeconds(Number(f.value))" size="md" :label="`${f.value} seconds`" />
+      <MetricTile v-for="f in list" :key="f.key" :title="f.title" :icon="ICON[f.key] ?? iconDollar">
+        <template #value>
+          <MetricValue v-if="f.key === 'session'" :value="minutesAndSeconds(Number(f.value))" size="md" :label="t('data.kpiMetricBlocks.kpiRowSeconds', { count: f.value })" />
           <MetricValue v-else :value="f.value" :unit="f.unit" :currency="f.currency" size="md" :roll="typeof f.value === 'number'" />
-          <MetricComparison :change="f.change" :invert="f.invert" :absolute="f.absolute">{{ vs }}</MetricComparison>
-        </div>
-        <Chart v-if="f.chart.kind === 'slot-ticks'" kind="slot-ticks" :accent="(LOOK[f.key] ?? LOOK.revenue!).accent" :legend="false" :data="f.chart.data" />
-        <Chart v-else-if="f.chart.kind === 'slot-line'" kind="slot-line" :accent="(LOOK[f.key] ?? LOOK.revenue!).accent" :legend="false" :data="f.chart.data" />
-        <Chart v-else kind="slot-meter" :accent="(LOOK[f.key] ?? LOOK.revenue!).accent" :legend="false" :data="f.chart.data" />
-      </MetricShell>
+        </template>
+        <template #comparison><MetricComparison :change="f.change" :invert="f.invert" :absolute="f.absolute">{{ vs }}</MetricComparison></template>
+        <template #chart>
+          <Chart v-if="f.chart.kind === 'slot-ticks'" accent="blue" kind="slot-ticks" :legend="false" :data="f.chart.data" />
+          <Chart v-else-if="f.chart.kind === 'slot-line'" accent="blue" kind="slot-line" :legend="false" :data="f.chart.data" />
+          <Chart v-else accent="blue" kind="slot-meter" :legend="false" :data="f.chart.data" />
+        </template>
+      </MetricTile>
     </div>
   </div>
 </template>

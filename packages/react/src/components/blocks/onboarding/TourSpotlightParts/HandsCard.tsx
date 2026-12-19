@@ -30,12 +30,7 @@ export function HandsCard({ ctl, t, titleId, bodyId, heroSrc }: HandsCardProps) 
         taskDone={done}
         taskIcon={iconCursor}
         waiting={!!step.act && !done}
-        backLabel={t('data.tourSpotlight.back')}
-        skipTourLabel={t('data.tourSpotlight.skipTour')}
-        nextLabel={t('data.tourSpotlight.next')}
-        finishLabel={t('data.tourSpotlight.finish')}
-        skipStepLabel={t('data.tourSpotlight.skipStep')}
-        skipFinishLabel={t('data.tourSpotlight.skipFinish')}
+        copy={{ back: t('data.tourSpotlight.back'), skipTour: t('data.tourSpotlight.skipTour'), next: t('data.tourSpotlight.next'), finish: t('data.tourSpotlight.finish'), skipStep: t('data.tourSpotlight.skipStep'), skipFinish: t('data.tourSpotlight.skipFinish') }}
         onBack={ctl.back}
         onSkip={ctl.skip}
         onNext={ctl.next}

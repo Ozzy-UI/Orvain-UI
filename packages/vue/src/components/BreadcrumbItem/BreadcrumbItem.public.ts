@@ -8,7 +8,7 @@
 // See docs/icons.md: every public component whose props take icon names
 // is exported from the package entries through a file like this one.
 import { withIconNames } from '@orvain/icons/resolve';
-import BreadcrumbItemComponent from './BreadcrumbItem.vue';
+import BreadcrumbItemComponent from './variants/BreadcrumbItemTrail.vue';
 
 const BreadcrumbItemWithIconNames: typeof BreadcrumbItemComponent = /* @__PURE__ */ withIconNames(BreadcrumbItemComponent);
 export default BreadcrumbItemWithIconNames;

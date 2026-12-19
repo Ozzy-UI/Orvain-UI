@@ -12,7 +12,7 @@ import styles from '@orvain/styles/components/Card/Card.module.css';
  * `lifted`: the blocks' card: no outer stroke, a soft top highlight and a quiet
  * resting lift (a hairline in dark mode). `--card-surface` swaps its fill (a
  * block's own gradient). Pair it with `radius="xl-plus"` (20px).
- * `glass`: a frosted panel over a photo that follows the theme; `glass-light`
+ * `glass`: a solid panel (no blur) for use over a photo that follows the theme; `glass-light`
  * stays light and `glass-ink` stays dark whatever the theme.
  * `ink`: a dark band that stays dark in both themes (a closing call to action).
  */

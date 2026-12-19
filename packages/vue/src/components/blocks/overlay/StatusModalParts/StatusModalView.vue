@@ -7,6 +7,12 @@ import IconBase from '../../../Icon/IconBase.vue';
 import SpinnerInline from '../../../Spinner/SpinnerInline.vue';
 import { FlatButton } from '../../../FlatButton';
 import { Link } from '../../../Link';
+import Avatar from '../../../Avatar/Avatar.vue';
+import Breadcrumbs from '../../../Breadcrumbs/Breadcrumbs.vue';
+import IconTile from '../../../IconTile/IconTile.vue';
+import ListRow from '../../../ListRow/ListRow.vue';
+import Text from '../../../Text/Text.vue';
+import ToastChip from '../Toast/ToastChip.vue';
 import StatusDialog from './StatusDialog.vue';
 import StatusSwitch from './StatusSwitch.vue';
 import { SCENE_ICON } from './icons';
@@ -79,28 +85,24 @@ watch(
 <template>
   <div :class="styles.root" :data-status="state.status">
     <div v-if="showSwitch" :class="styles.bar" :inert="dialogUp || preparing ? true : undefined">
-      <StatusSwitch :status="state.status" :disabled="dialogUp" :t="t" @pick="ctrl.setStatus($event)" />
-      <span :class="styles.hint">{{ t('data.statusModal.hint') }}</span>
+      <StatusSwitch :status="state.status" :t="t" @pick="ctrl.setStatus($event)" />
+      <Text :size="12" weight="medium" tone="muted" :class="styles.hint">{{ t('data.statusModal.hint') }}</Text>
     </div>
     <div :class="styles.screen">
       <div :class="styles.page" role="group" :aria-label="t('data.statusModal.page')" :inert="dialogUp ? true : undefined">
         <div :class="styles.appbar">
-          <span :class="styles.brandsq" aria-hidden="true"><IconBase :icon="iconComponent" :size="14" /></span>
-          <div :class="styles.crumbs">
-            <span>{{ STATUS_APP.workspace }}</span>
-            <span :class="styles.crumbSep" aria-hidden="true">/</span>
-            <span :class="styles.crumbCur">{{ scene.crumb }}</span>
-          </div>
-          <span :class="styles.avatar" role="img" :aria-label="STATUS_APP.person">{{ STATUS_APP.initials }}</span>
+          <IconTile :icon="iconComponent" appearance="soft" intent="neutral" :size="24" shape="rounded" />
+          <Breadcrumbs :class="styles.crumbs" :items="[{ label: STATUS_APP.workspace }, { label: scene.crumb }]" />
+          <Avatar :class="styles.avatar" variant="text" :size="28" :name="STATUS_APP.person" :initials="STATUS_APP.initials" />
         </div>
         <div :class="styles.body">
           <div :key="state.status" :class="styles.sc">
             <div :class="styles.scTop">
               <div :class="styles.scId">
-                <span :class="styles.isq" aria-hidden="true"><IconBase :icon="SCENE_ICON[scene.icon]" :size="20" /></span>
+                <IconTile :icon="SCENE_ICON[scene.icon]" appearance="soft" intent="neutral" :size="40" shape="rounded" />
                 <Stack :gap="2">
-                  <b :class="styles.scTitle"><s v-if="strike">{{ scene.title }}</s><template v-else>{{ scene.title }}</template></b>
-                  <span :class="styles.scMeta">{{ meta }}</span>
+                  <Text as="b" :size="14" weight="semiBold" :leading="1.4" :class="styles.scTitle"><s v-if="strike">{{ scene.title }}</s><template v-else>{{ scene.title }}</template></Text>
+                  <Text :size="12" weight="medium" tone="muted" numeric :class="styles.scMeta">{{ meta }}</Text>
                 </Stack>
               </div>
               <div :class="styles.trigWrap">
@@ -112,7 +114,7 @@ watch(
                   pill
                   :left-icon="false"
                   :right-icon="false"
-                  :class="clsx(styles.btn, trigSoft && styles.btnSoft, preparing && styles.isBusy)"
+                  :class="clsx(styles.btn, preparing && styles.isBusy)"
                   :aria-haspopup="strike || muted ? undefined : 'dialog'"
                   :aria-disabled="preparing ? true : undefined"
                   :aria-busy="preparing ? true : undefined"
@@ -131,14 +133,11 @@ watch(
               </div>
             </div>
             <div>
-              <div :class="styles.overline">{{ scene.overline }}</div>
+              <Text :size="12" tone="muted" :leading="1.3" :class="styles.eyebrow">{{ scene.eyebrow }}</Text>
               <div :class="styles.rows">
-                <div v-for="r in scene.rows" :key="r.name" :class="styles.row">
-                  <span v-if="r.lead === 'initials'" :class="styles.ini">{{ r.mark }}</span>
-                  <span v-else :class="clsx(styles.rowDot, r.lead === 'good' && styles.rowDotGood)" />
-                  <span :class="styles.rowName">{{ r.name }}</span>
-                  <span :class="styles.rowMeta">{{ r.meta }}</span>
-                </div>
+                <ListRow v-for="r in scene.rows" :key="r.name" as="div" flush size="sm" :class="styles.row" :title="r.name" :meta="r.meta">
+                  <template v-if="r.lead === 'initials'" #leading><Avatar variant="text" :size="24" :name="r.name" :initials="r.mark ?? ''" aria-hidden="true" /></template>
+                </ListRow>
               </div>
             </div>
           </div>
@@ -156,20 +155,16 @@ watch(
         :toast-host="toastEl"
       />
       <div ref="toastEl" :class="styles.toastHost" role="status" aria-live="polite" :aria-label="t('data.statusModal.notifications')">
-        <div
+        <ToastChip
           v-if="state.toast"
           :key="state.toast.id"
           data-toast=""
-          :data-status="state.toast.tone"
-          :class="clsx(styles.toast, !state.toast.undo && styles.toastPlain, state.toast.mode === 'measure' && styles.toastMeasure, state.toast.mode === 'still' && styles.toastStill, state.toast.mode === 'out' && styles.toastOut)"
-        >
-          <i :class="styles.toastDot" aria-hidden="true" />
-          <span :class="styles.toastText">{{ state.toast.text }}</span>
-          <FlatButton v-if="state.toast.undo" variant="soft" intent="inverse" size="xs" pill :right-icon="false" @click="ctrl.undo()">
-            <template #swapLeftIcon><IconBase :icon="iconUndo" :size="14" /></template>
-            {{ t('data.statusModal.undo') }}
-          </FlatButton>
-        </div>
+          role="presentation"
+          :class="clsx(styles.toast, state.toast.mode === 'measure' && styles.toastMeasure, state.toast.mode === 'still' && styles.toastStill)"
+          :status="state.toast.tone === 'neutral' ? 'info' : 'success'"
+          :title="state.toast.text"
+          :action="state.toast.undo ? { label: t('data.statusModal.undo'), icon: iconUndo, onClick: () => ctrl.undo() } : undefined"
+        />
       </div>
     </div>
   </div>

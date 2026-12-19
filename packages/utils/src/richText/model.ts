@@ -484,6 +484,9 @@ const ATTR = /[\s/]*([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/y
 const TAG_END = /[\s/]*>/y;
 const END_TAG = /<\/([a-zA-Z][^\s/>]*)[^>]*>/y;
 
+/** Deepest element nesting kept; deeper elements are flattened into their parent (real content is far shallower). */
+const MAX_HTML_DEPTH = 200;
+
 function parseHtmlTree(html: string): HtmlElement {
   const root: HtmlElement = { tag: '#root', attrs: {}, children: [] };
   const stack: HtmlElement[] = [root];
@@ -492,6 +495,8 @@ function parseHtmlTree(html: string): HtmlElement {
     if (s) top().children.push(decodeEntities(s));
   };
   const n = html.length;
+  /** Lowercased once, for the raw-text close tag lookups. */
+  let lower: string | undefined;
   let i = 0;
   while (i < n) {
     const lt = html.indexOf('<', i);
@@ -561,7 +566,8 @@ function parseHtmlTree(html: string): HtmlElement {
       if (!(name in el.attrs)) el.attrs[name] = decodeEntities(am[2] ?? am[3] ?? am[4] ?? '');
     }
     if (RAW_TEXT_TAGS.has(el.tag)) {
-      const close = html.toLowerCase().indexOf(`</${el.tag}`, i);
+      lower ??= html.toLowerCase();
+      const close = lower.indexOf(`</${el.tag}`, i);
       i = close < 0 ? n : close;
       top().children.push(el);
       continue;
@@ -576,7 +582,7 @@ function parseHtmlTree(html: string): HtmlElement {
       }
     }
     top().children.push(el);
-    if (!VOID_TAGS.has(el.tag)) stack.push(el);
+    if (!VOID_TAGS.has(el.tag) && stack.length < MAX_HTML_DEPTH) stack.push(el);
   }
   return root;
 }

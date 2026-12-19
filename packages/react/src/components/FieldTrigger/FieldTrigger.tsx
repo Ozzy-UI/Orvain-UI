@@ -6,12 +6,6 @@ import { defaultFieldHeight, type FieldHeight } from '@orvain/utils';
 import type { IconProps } from '../Icon';
 import styles from '@orvain/styles/components/FieldTrigger/FieldTrigger.module.css';
 
-/**
- * @deprecated Use a pixel height: `xs` = `40`, `sm` = `48`, `md` = `60`, `lg` = `68`
- * (the same fields).
- */
-export type FieldTriggerSize = 'xs' | 'sm' | 'md' | 'lg';
-
 /** Field height in px: the text-field scale (32 / 36 / 40 / 44 / 48 / 60) plus 68. */
 export type FieldTriggerHeight = FieldHeight | 68;
 
@@ -36,9 +30,8 @@ export interface FieldTriggerProps
     'value' | 'placeholder' | 'type' | 'aria-haspopup' | 'aria-expanded' | 'aria-controls'
   > {
   /** Field height in px: `32`, `36`, `40`, `44` (default), `48`, `60` or `68`.
-   *  The names `xs` (40), `sm` (48), `md` (60) and `lg` (68) still work but are deprecated.
    *  With `look="compact"` a pixel height sizes the chip to the field beside it (default 40). */
-  size?: FieldTriggerHeight | FieldTriggerSize;
+  size?: FieldTriggerHeight;
   /** `field` (default) or `compact` (the borderless 40px chip of Compact Field Dropdown). */
   look?: FieldTriggerLook;
   /** 20px glyph before the text (Figma "Leading Icon"). */
@@ -78,11 +71,7 @@ export interface FieldTriggerProps
   children?: ReactNode;
 }
 
-const sizeClass: Record<FieldTriggerSize | FieldTriggerHeight, string | undefined> = {
-  xs: styles.sizeXs,
-  sm: styles.sizeSm,
-  md: undefined,
-  lg: styles.sizeLg,
+const sizeClass: Record<FieldTriggerHeight, string | undefined> = {
   32: styles.size32,
   36: styles.size36,
   40: styles.sizeXs,

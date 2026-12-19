@@ -72,7 +72,6 @@ export function volumeInsight(long: boolean) {
 export interface QueueInsight {
   /** The weight sets the volume: 1 quiet, 2 brand tint, 3 solid. */
   w: 1 | 2 | 3;
-  glyph: string;
   text: InsightText;
   action: string;
   kpi: 'stock' | 'orders' | 'rev' | null;
@@ -82,7 +81,6 @@ export function queueInsights(long: boolean): QueueInsight[] {
   return [
     {
       w: 3,
-      glyph: 'clock-circle-01',
       text: {
         lead: Ls('Linen overshirt', 'Linen overshirt in sand, sizes M and L,'),
         rest: Ls(
@@ -95,7 +93,6 @@ export function queueInsights(long: boolean): QueueInsight[] {
     },
     {
       w: 2,
-      glyph: 'chart-increase',
       text: {
         lead: 'Weekend orders',
         rest: Ls(
@@ -108,7 +105,6 @@ export function queueInsights(long: boolean): QueueInsight[] {
     },
     {
       w: 2,
-      glyph: 'sparkles',
       text: {
         lead: 'December',
         rest: Ls(
@@ -121,7 +117,6 @@ export function queueInsights(long: boolean): QueueInsight[] {
     },
     {
       w: 1,
-      glyph: 'sparkles',
       text: {
         lead: '',
         rest: Ls(

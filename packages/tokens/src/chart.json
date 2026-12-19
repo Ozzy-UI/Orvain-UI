@@ -27,7 +27,7 @@
       "green": { "value": "{color.primitive.green.800}", "type": "color", "description": "Legend Dots v1 💚 Green — Success/Surface/Strong (#229a14)." },
       "red": { "value": "{color.primitive.red.700}", "type": "color", "description": "Legend Dots v1 💔 Red — Error/Surface/Base (#ec0d33)." },
       "ring": { "value": "{color.surface.light}", "type": "color", "description": "Legend Dots v1 2px inside ring — Neutrals/Surface/Clear (#ffffff)." },
-      "shadow": { "value": "0 2px 4px rgba(27, 28, 29, 0.04)", "type": "shadow", "description": "Legend Dots v1 drop shadow (exported SVG filter: dy 2, blur 4, #1b1c1d 4%)." },
+      "shadow": { "value": "{shadow.lift-soft}", "type": "shadow", "description": "Legend Dots drop shadow: the one design-system shadow (lift-soft)." },
       "blue-light": { "value": "{color.primitive.blue.600}", "type": "color", "description": "ChartShade blue-light (#3582ff): Chart page lighter blue (Donut v1/v2 slice, Bar Chart Item v2 accent)." },
       "blue-lighter": { "value": "{color.primitive.blue.300}", "type": "color", "description": "ChartShade blue-lighter (#a6c5ff): Chart page lightest blue (Donut v1/v2 slice)." },
       "blue-dark": { "value": "{color.primitive.blue.800}", "type": "color", "description": "ChartShade blue-dark (#0042b7): Chart page dark blue (Donut v1/v2 slice)." },
@@ -92,7 +92,7 @@
       "8": { "value": "0.08", "type": "number", "description": "Theme=Ghost 8% — opacity of the fill layer." }
     },
     "hatch": {
-      "color": { "value": "rgba(7, 7, 7, 0.08)", "type": "color", "description": "Legend Dots v2 Fancy Grids lines — Neutrals/Overlays/Soft; the line layer itself is at 80% opacity." },
+      "color": { "value": "{chart.canvas.texture.faint}", "type": "color", "description": "Legend Dots v2 Fancy Grids lines: the chart canvas faint texture; the line layer itself is at 80% opacity." },
       "surface": { "value": "{color.surface.light}", "type": "color", "description": "Legend Dots v2 swatch background under ghost fills — Neutrals/Surface/Clear (#ffffff)." },
       "angle": { "value": "45", "type": "number", "description": "texture=\"hatch\": line angle in degrees, as a CSS gradient angle (45 draws \\ lines). Bar Chart Item v2 'Stylish' (7433:81605)." },
       "line": { "value": "7.4", "type": "dimension", "description": "texture=\"hatch\": line thickness (px). Bar Chart Item v2 'Stylish'." },
@@ -121,31 +121,14 @@
       "success": { "value": "{color.success.content.default}", "type": "color", "description": "Figma Success/Content/Default (#229a14, darkened for 4.5:1) — Key Value v12 percentage." },
       "group-title": { "value": "{color.content.muted}", "type": "color", "description": "Grouped Chart Legend title — Figma Dark-Tertiary/tr70 (#878787, 3.59:1), darkened to content.muted (#737373, 4.74:1)." }
     },
-    "tip": {
-      "neutral": { "value": "{color.surface.inverse}", "type": "color", "description": "Chart Force Tip 🖤 Neutral — Neutrals/Surface/Inverse (#070707)." },
-      "brand": { "value": "{color.brand.primary.600}", "type": "color", "description": "Force Tip 💙 Brand — Brand/Surface/Base (#005cf8)." },
-      "warning": { "value": "{color.primitive.orange.700}", "type": "color", "description": "Force Tip 🧡 Warning — Warning/Surface/Base (#ff9000)." },
-      "negative": { "value": "{color.error.surface.solid}", "type": "color", "description": "Force Tip ❤️ Negative — Error/Surface/Base (#ec0d33), darkened so the white label passes 4.5:1." },
-      "positive": { "value": "{color.success.surface.solid}", "type": "color", "description": "Force Tip 💚 Positive — Success/Surface/Strong (#229a14), darkened so the white label passes 4.5:1." },
-      "text": { "value": "{color.content.onSolid}", "type": "color", "description": "Content/On-solid (#ffffff)." },
-      "shadow": { "value": "0 12px 24px rgba(14, 18, 27, 0.06), 0 1px 2px rgba(14, 18, 27, 0.03)", "type": "shadow", "description": "Tooltip [1.0] bubble shadow." }
-    },
     "reference": {
       "grey": { "value": "{color.surface.inverse}", "type": "color", "description": "Chart Item (7432:62991) 🖤 Grey tag + line (#070707)." },
       "brand": { "value": "{color.brand.primary.600}", "type": "color", "description": "Chart Item 💙 Brand tag + line (#005cf8)." }
     },
     "summary": {
-      "neutral-bg": { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Chart Stats Summary 🩶 Neutral pill — Neutrals/Overlays/Light x2." },
-      "neutral-border": { "value": "{color.border.subtle}", "type": "color", "description": "🩶 Neutral pill border — Neutrals/Border/Subtle (#f2f2f2)." },
       "neutral-fg": { "value": "{color.content.primary}", "type": "color", "description": "🩶 Neutral text + glyph — Neutrals/Content/Primary (#2a2a2a)." },
-      "warning-bg": { "value": "{color.primitive.orange.200}", "type": "color", "description": "🧡 Warning pill — Warning/Surface/Soft (#ffefdf)." },
-      "warning-border": { "value": "{color.primitive.orange.700}", "type": "color", "description": "🧡 Warning border — Warning/Border/Default (#ff9000)." },
       "warning-fg": { "value": "{color.warning.content.onTint}", "type": "color", "description": "🧡 Warning text + glyph — Warning/Content/Default (#be6a00), darkened for 4.5:1 on the pill." },
-      "success-bg": { "value": "{color.primitive.green.200}", "type": "color", "description": "💚 Success pill — Success/Surface/Soft (#e2fcdc)." },
-      "success-border": { "value": "{color.primitive.green.800}", "type": "color", "description": "💚 Success border — Success/Border/Default (#229a14)." },
       "success-fg": { "value": "{color.success.content.onTint}", "type": "color", "description": "💚 Success text + glyph — Figma Success/Content/Default (#229a14), darkened for 4.5:1 on the pill." },
-      "error-bg": { "value": "{color.primitive.red.200}", "type": "color", "description": "❤️ Error pill — Error/Surface/Soft (#fcdfe5)." },
-      "error-border": { "value": "{color.primitive.red.700}", "type": "color", "description": "❤️ Error border — Error/Border/Default (#ec0d33)." },
       "error-fg": { "value": "{color.error.content.onTint}", "type": "color", "description": "❤️ Error text + glyph — Figma Error/Content/Default (#ec0d33), darkened for 4.5:1 on the pill." }
     },
     "caption": {
@@ -157,30 +140,23 @@
     "footer-date": {
       "text": { "value": "{color.content.muted}", "type": "color", "description": "Chart Footer Date Default — Neutrals/Content/Muted, darkened from Figma's #8f8f8f (3.23:1) to #737373 (4.74:1)." },
       "text-hover": { "value": "{color.content.secondary}", "type": "color", "description": "Hover — Neutrals/Content/Secondary (#6d6d6d)." },
-      "bg-hover": { "value": "rgba(7, 7, 7, 0.04)", "type": "color", "description": "Hover — Neutrals/Overlays/Light x2." },
-      "text-active": { "value": "{color.brand.content.default}", "type": "color", "description": "Active/Focused — Brand/Content/Default (#005cf8)." },
-      "bg-active": { "value": "rgba(0, 92, 248, 0.12)", "type": "color", "description": "Active/Focused — Brand/Surface/Base (#005cf8) at 12% opacity over Neutrals/Surface/Clear." },
+      "bg-hover": { "value": "{color.surface.softer}", "type": "color", "description": "Hover: a surface-softer wash." },
+      "text-active": { "value": "{color.content.primary}", "type": "color", "description": "Selected: Neutrals/Content/Primary (no brand colour)." },
+      "bg-active": { "value": "{color.surface.softer}", "type": "color", "description": "Selected: a surface-softer wash (no brand tint)." },
       "text-active-plain": { "value": "{color.content.primary}", "type": "color", "description": "Active - No Container — Neutrals/Content/Primary (#2a2a2a)." }
     },
     "heat": {
-      "1": { "value": "#f1f4f2", "type": "color", "description": "Soft heatmap step 1 of 5, fewest (orvain.dev Metrics 'Hour heatmap' cells and key)." },
-      "2": { "value": "#dcede3", "type": "color", "description": "Soft heatmap step 2 of 5." },
-      "3": { "value": "#b5dcc5", "type": "color", "description": "Soft heatmap step 3 of 5." },
-      "4": { "value": "#6fbf94", "type": "color", "description": "Soft heatmap step 4 of 5." },
-      "5": { "value": "#2f8a63", "type": "color", "description": "Soft heatmap step 5 of 5, most." },
-      "ink": { "value": "#064438", "type": "color", "description": "Soft heatmap dark: selected day pill and the peak tag (white text 11.1:1)." },
-      "ink-accent": { "value": "#59eaa9", "type": "color", "description": "Soft heatmap peak value on the ink tag (7.3:1)." },
-      "wash": { "value": "#f1faf5", "type": "color", "description": "Soft heatmap selected-column wash." },
-      "trend": { "value": "#0f7d56", "type": "color", "description": "Soft heatmap card: trend pill text and peak dot (4.6:1 on its pill)." },
-      "trend-surface": { "value": "#e3f6ec", "type": "color", "description": "Soft heatmap card: trend pill fill." },
-      "tip": { "value": "#0d1f1a", "type": "color", "description": "Soft heatmap cell tooltip fill (white text 16.6:1)." }
+      "blue": { "1": { "value": "{color.primitive.blue.200}", "type": "color", "description": "Heatmap Table shaded bar, blue, step 1 of 4 (lightest)." }, "2": { "value": "{color.primitive.blue.400}", "type": "color", "description": "Heatmap Table shaded bar, blue, step 2 of 4 (light)." }, "3": { "value": "{color.primitive.blue.600}", "type": "color", "description": "Heatmap Table shaded bar, blue, step 3 of 4 (strong)." }, "4": { "value": "{color.primitive.blue.800}", "type": "color", "description": "Heatmap Table shaded bar, blue, step 4 of 4 (strongest)." } },
+      "purple": { "1": { "value": "{color.primitive.purple.200}", "type": "color", "description": "Heatmap Table shaded bar, purple, step 1 of 4 (lightest)." }, "2": { "value": "{color.primitive.purple.400}", "type": "color", "description": "Heatmap Table shaded bar, purple, step 2 of 4 (light)." }, "3": { "value": "{color.primitive.purple.600}", "type": "color", "description": "Heatmap Table shaded bar, purple, step 3 of 4 (strong)." }, "4": { "value": "{color.primitive.purple.800}", "type": "color", "description": "Heatmap Table shaded bar, purple, step 4 of 4 (strongest)." } },
+      "green": { "1": { "value": "{color.primitive.green.400}", "type": "color", "description": "Heatmap Table shaded bar, green, step 1 of 4 (lightest)." }, "2": { "value": "{color.primitive.green.700}", "type": "color", "description": "Heatmap Table shaded bar, green, step 2 of 4 (light)." }, "3": { "value": "{color.primitive.green.800}", "type": "color", "description": "Heatmap Table shaded bar, green, step 3 of 4 (strong)." }, "4": { "value": "{color.primitive.green.900}", "type": "color", "description": "Heatmap Table shaded bar, green, step 4 of 4 (strongest)." } },
+      "grey": { "1": { "value": "{color.primitive.zinc.250}", "type": "color", "description": "Heatmap Table shaded bar, grey, step 1 of 4 (lightest)." }, "2": { "value": "{color.primitive.zinc.400}", "type": "color", "description": "Heatmap Table shaded bar, grey, step 2 of 4 (light)." }, "3": { "value": "{color.primitive.zinc.600}", "type": "color", "description": "Heatmap Table shaded bar, grey, step 3 of 4 (strong)." }, "4": { "value": "{color.primitive.zinc.800}", "type": "color", "description": "Heatmap Table shaded bar, grey, step 4 of 4 (strongest)." } }
     },
-    "header": {
-      "border": { "value": "{color.border.default}", "type": "color", "description": "Chart Header Buttons container / Skeuomorphic Neutral Secondary ring — Neutrals/Border/Default (#e1e1e1)." },
-      "shadow": { "value": "0 1px 1px rgba(0, 0, 0, 0.03)", "type": "shadow", "description": "Chart Header Buttons container drop shadow." },
-      "icon": { "value": "{color.content.secondary}", "type": "color", "description": "Header action glyphs — Neutrals/Content/Secondary (#6d6d6d)." },
-      "icon-strong": { "value": "{color.content.primary}", "type": "color", "description": "Large header arrow glyph — Neutrals/Content/Primary (#2a2a2a)." },
-      "media-icon": { "value": "{color.brand.content.default}", "type": "color", "description": "Chart Header Content 'With Icon' glyph (Icons/users) — #005cf8." }
+    "layout": {
+      "stateHeightXs": { "value": "160", "type": "dimension", "description": "Height a short track keeps in a loading, empty or error state (ChartState): a time track of a few lanes." },
+      "stateHeightSm": { "value": "240", "type": "dimension", "description": "Height a block body keeps in a loading, empty or error state (ChartState): a short card body (a feed, a trace)." },
+      "stateHeightMd": { "value": "280", "type": "dimension", "description": "Height a block body keeps in a state: a list, a FAQ, a billing panel." },
+      "stateHeightLg": { "value": "320", "type": "dimension", "description": "Height a block body keeps in a state: an invoice list, a pricing table, a profile card." },
+      "stateHeightXl": { "value": "360", "type": "dimension", "description": "Height a block body keeps in a state: a checkout or a board." }
     }
   }
 }

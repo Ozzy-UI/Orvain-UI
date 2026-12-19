@@ -4,7 +4,6 @@ import { clsx } from 'clsx';
 import { Avatar } from '../../../Avatar';
 import { IdentityTrigger } from '../../../IdentityTrigger';
 import { useNavbarEnv } from './context';
-import { Ic } from './Ic';
 
 export interface AccountChipProps {
   person: { name: string; first?: string | undefined; image?: string | undefined };
@@ -50,12 +49,7 @@ export const AccountChip = forwardRef<HTMLButtonElement, AccountChipProps>(funct
       }}
       leading={
         <span className={styles.avWrap}>
-          <Avatar size={32} variant={url ? 'imageWithBg' : 'text'} tone="brand" name={person.name} {...(url ? { src: url, alt: '' } : {})} />
-          {fresh ? (
-            <span className={styles.okB}>
-              <Ic n="check" />
-            </span>
-          ) : null}
+          <Avatar size={32} variant={url ? 'imageWithBg' : 'text'} name={person.name} {...(url ? { src: url, alt: '' } : {})} showVerifiedBadge={!!fresh} verifiedBadgeColor="var(--orvain-color-success-content-default)" />
         </span>
       }
       name={showName || sub ? person.name : (person.first ?? person.name)}

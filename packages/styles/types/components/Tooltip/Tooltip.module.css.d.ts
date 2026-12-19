@@ -1,0 +1,33 @@
+// Generated from src/components/Tooltip/Tooltip.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly "appearance-flat": string;
+  readonly "appearance-solid": string;
+  readonly card: string;
+  readonly description: string;
+  readonly dismiss: string;
+  readonly dismissIcon: string;
+  readonly floating: string;
+  readonly iconSlot: string;
+  readonly label: string;
+  readonly labelStack: string;
+  readonly large: string;
+  readonly pill: string;
+  readonly "placement-bottomCenter": string;
+  readonly "placement-bottomLeft": string;
+  readonly "placement-bottomRight": string;
+  readonly "placement-left": string;
+  readonly "placement-right": string;
+  readonly "placement-topCenter": string;
+  readonly "placement-topLeft": string;
+  readonly "placement-topRight": string;
+  readonly root: string;
+  readonly shortcut: string;
+  readonly surface: string;
+  readonly tail: string;
+  readonly tailWrap: string;
+  readonly "theme-dark": string;
+  readonly title: string;
+  readonly trigger: string;
+  readonly withShortcut: string;
+};
+export default styles;

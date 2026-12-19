@@ -1,0 +1,14 @@
+/* StepCopy: a step's label with a description or a summary under it. The text itself is Text. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.center {
+  align-items: center;
+  text-align: center;
+}

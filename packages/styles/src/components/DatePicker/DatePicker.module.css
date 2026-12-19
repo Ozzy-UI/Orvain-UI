@@ -34,8 +34,25 @@
   background: var(--orvain-color-surface-light);                         /* datePicker.color.panelBg — Neutrals/Surface/Clear */
   border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
   border-radius: calc(var(--orvain-border-radius-2xl) * 1px);                         /* datePicker.geometry.radius — Figma --lg */
-  box-shadow: var(--orvain-shadow-hairline);   /* datePicker.effect.panelShadow */
+  box-shadow: var(--orvain-shadow-lift-soft);
   overflow: hidden;                            /* Figma overflow-clip on panel */
+}
+
+/* ── Bare: no panel. The calendar sits open in a card that draws the
+   surface, so it drops the border, fill, radius, shadow and its own
+   16 inset (the card's padding already holds it). ── */
+.root.bare {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.root.bare .headerSection {
+  padding: 0;
+  background: none;
 }
 
 /* ── Pill axis ─────────────────────────────────────────────────────

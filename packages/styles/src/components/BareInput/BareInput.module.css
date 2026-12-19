@@ -93,7 +93,7 @@
 /* inheritColor: white on a dark chip, the host's own colour. The placeholder is a softer step of it
    unless the host sets --bi-placeholder. */
 .inheritColor .input { color: inherit; caret-color: currentColor; }
-.inheritColor .input::placeholder { color: var(--bi-placeholder, color-mix(in srgb, currentColor 55%, transparent)); }
+.inheritColor .input::placeholder { color: var(--bi-placeholder, currentColor); opacity: 0.55; }
 .inheritColor .suffix { color: inherit; }
 
 /* inheritFont: the host's type (a blank inside running text, a field in a styled row). */
@@ -104,7 +104,7 @@
 
 /* A password shows its dots spaced out; the placeholder stays tight. */
 .input[type='password'] { letter-spacing: var(--orvain-text-field-masked-letter-spacing); }
-.input[type='password']::placeholder { letter-spacing: var(--orvain-text-field-masked-placeholder-letter-spacing); }
+.input[type='password']::placeholder { letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em); }
 
 .suffix {
   flex: none;
@@ -115,33 +115,4 @@
   color: var(--orvain-text-field-color-placeholder);
 }
 
-.clear {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--bi-clear);
-  height: var(--bi-clear);
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--orvain-color-content-muted);
-  cursor: pointer;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-.clear > svg { width: var(--bi-clear-glyph); height: var(--bi-clear-glyph); }
-.clear:hover {
-  background: var(--orvain-color-overlay-soft);
-  color: var(--orvain-color-content-primary);
-}
-.clear:active {
-  background: var(--orvain-color-overlay-medium);
-  color: var(--orvain-color-content-primary);
-}
-.clear:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
-  outline-offset: 1px;
-}
+.clear { flex: none; margin: 0; }

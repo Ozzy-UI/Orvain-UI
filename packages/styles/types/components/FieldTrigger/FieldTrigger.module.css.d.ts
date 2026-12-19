@@ -1,0 +1,34 @@
+// Generated from src/components/FieldTrigger/FieldTrigger.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly chevron: string;
+  readonly chevronGlyph: string;
+  readonly compact32: string;
+  readonly compact36: string;
+  readonly compact40: string;
+  readonly compact44: string;
+  readonly compact48: string;
+  readonly compact60: string;
+  readonly error: string;
+  readonly forcedActive: string;
+  readonly forcedFocused: string;
+  readonly forcedHover: string;
+  readonly inverted: string;
+  readonly leadingIcon: string;
+  readonly lookCompact: string;
+  readonly pill: string;
+  readonly placeholder: string;
+  readonly readonly: string;
+  readonly root: string;
+  readonly shadow: string;
+  readonly size32: string;
+  readonly size36: string;
+  readonly size44: string;
+  readonly sizeLg: string;
+  readonly sizeSm: string;
+  readonly sizeXs: string;
+  readonly success: string;
+  readonly text: string;
+  readonly trailing: string;
+  readonly warning: string;
+};
+export default styles;

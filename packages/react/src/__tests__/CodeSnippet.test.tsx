@@ -17,7 +17,7 @@ describe('CodeSnippet options', () => {
     const { container } = render(<CodeSnippet code={CODE} fileName="a.ts" />);
     const root = container.firstElementChild as HTMLElement;
     expect(root.dataset.appearance).toBe('framed');
-    expect(screen.getByText('a.ts')).toBeTruthy();
+    expect(screen.getAllByText('a.ts')[0]).toBeTruthy();
     expect(screen.getByRole('button', { name: /Copy/ })).toBeTruthy();
     const region = screen.getByRole('region', { name: 'a.ts code' });
     expect(region.tabIndex).toBe(0);
@@ -38,7 +38,7 @@ describe('CodeSnippet options', () => {
   });
 
   it(c.diff, () => {
-    const { container } = render(<CodeSnippet appearance="flush" diff showOldLineNumbers showHeader={false} language="ts" lines={DIFF} />);
+    const { container } = render(<CodeSnippet appearance="flush" diff showHeader={false} language="ts" lines={DIFF} />);
     const rows = rowsOf(container.firstElementChild as HTMLElement);
     expect(rows.map((r) => r.dataset.kind)).toEqual(['hunk', 'context', 'del', 'add']);
     expect(rows[0]!.textContent).toBe('@@ -1,2 +1,2 @@');
@@ -52,9 +52,53 @@ describe('CodeSnippet options', () => {
     expect(screen.getByText('Custom head')).toBeTruthy();
     expect(screen.queryByText('a.ts')).toBeNull();
     expect(screen.queryByRole('button', { name: /Copy/ })).toBeNull();
-    rerender(<CodeSnippet code={CODE} fileName="a.ts" headerActions={<button type="button">Open</button>} />);
+    rerender(<CodeSnippet code={CODE} fileName="a.ts" actions={<button type="button">Open</button>} />);
     const buttons = screen.getAllByRole('button');
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Open', expect.stringContaining('Copy')]);
+  });
+
+  it(c.headerParts, () => {
+    const onViewChange = vi.fn();
+    render(
+      <CodeSnippet
+        code={CODE}
+        fileName="a.ts"
+        headerProps={{
+          language: 'TypeScript',
+          additions: 4,
+          deletions: 1,
+          views: [{ value: 'code', label: 'Code' }, { value: 'diff', label: 'Diff' }],
+        }}
+        onViewChange={onViewChange}
+      />,
+    );
+    expect(screen.getByText('TypeScript')).toBeTruthy();
+    expect(screen.getByRole('img', { name: '4 lines added, 1 lines removed' }).textContent).toBe('+4\u22121');
+    fireEvent.click(screen.getByRole('radio', { name: 'Diff' }));
+    expect(onViewChange).toHaveBeenCalledWith('diff');
+  });
+
+  it(c.size, () => {
+    const { container, rerender } = render(<CodeSnippet code={CODE} />);
+    expect((container.firstElementChild as HTMLElement).dataset.size).toBe('md');
+    rerender(<CodeSnippet code={CODE} size="sm" />);
+    expect((container.firstElementChild as HTMLElement).dataset.size).toBe('sm');
+  });
+
+  it(c.states, () => {
+    const { container } = render(
+      <CodeSnippet
+        code={CODE}
+        showHeader={false}
+        selectedLines={[1]}
+        highlightedLines={[2]}
+        lineProps={(i) => (i === 2 ? { 'data-state': 'hover' } : undefined)}
+      />,
+    );
+    const rows = rowsOf(container.firstElementChild as HTMLElement);
+    expect(rows.map((r) => r.dataset.state)).toEqual(['selected', 'highlighted', 'hover']);
+    const plain = render(<CodeSnippet code={CODE} showHeader={false} selectable />);
+    expect(rowsOf(plain.container.firstElementChild as HTMLElement)).toHaveLength(3);
   });
 
   it(c.annotation, () => {

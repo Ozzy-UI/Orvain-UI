@@ -27,6 +27,84 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+/* ── Input modality: keyboard-only focus ring on open ──────────────────── */
+
+let lastInputWasKeyboard = false;
+let modalityInstalled = false;
+
+/**
+ * Installs the document-level input-modality tracker (once, SSR-safe):
+ * a keydown marks the keyboard as the last input, a pointer / mouse / touch
+ * press marks the pointer. Called by `focusQuietly`; safe to call anywhere.
+ */
+export function installInputModality(): void {
+  if (modalityInstalled || typeof document === 'undefined') return;
+  modalityInstalled = true;
+  const keyboard = () => {
+    lastInputWasKeyboard = true;
+  };
+  const pointer = () => {
+    lastInputWasKeyboard = false;
+  };
+  document.addEventListener('keydown', keyboard, true);
+  document.addEventListener('pointerdown', pointer, true);
+  document.addEventListener('mousedown', pointer, true);
+  document.addEventListener('touchstart', pointer, true);
+}
+
+installInputModality();
+
+/** True when the last input on the page was the keyboard (false before any input). */
+export function lastInputWasKeyboardEvent(): boolean {
+  return lastInputWasKeyboard;
+}
+
+/**
+ * Moves focus into `el` for an open surface (dialog, menu, popover). The focus
+ * ring (`:focus-visible`) shows only when the last input was the keyboard, so a
+ * click that opens a menu does not paint a ring on its first row.
+ */
+type QuietFocusOptions = Parameters<HTMLElement['focus']>[0] & { focusVisible?: boolean };
+
+export function focusQuietly(el: HTMLElement | null | undefined, options: QuietFocusOptions = {}): void {
+  if (!el) return;
+  installInputModality();
+  // An element that already has focus (showModal() natively focuses the first control and paints
+  // :focus-visible on it) is blurred first, so the re-focus below decides the ring by input modality.
+  if (typeof document !== 'undefined' && document.activeElement === el && typeof el.blur === 'function') el.blur();
+  el.focus({ ...options, focusVisible: lastInputWasKeyboard } as QuietFocusOptions);
+  if (!lastInputWasKeyboard && isTextEntry(el)) holdRingUntilInput(el);
+}
+
+/** Chromium matches :focus-visible on any script-focused text field, whatever `focusVisible` says. */
+function isTextEntry(el: HTMLElement): boolean {
+  if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+  if (el.tagName !== 'INPUT') return false;
+  return !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test((el as HTMLInputElement).type);
+}
+
+/**
+ * Marks a text field focused without the keyboard `data-quiet-focus`: the Input sheet then keeps
+ * its resting hairline (no ring). The mark drops at the first key or press, or when focus leaves.
+ */
+function holdRingUntilInput(el: HTMLElement): void {
+  if (typeof document === 'undefined') return;
+  el.setAttribute('data-quiet-focus', '');
+  const types = ['keydown', 'pointerdown', 'mousedown', 'touchstart'] as const;
+  const release = () => {
+    el.removeAttribute('data-quiet-focus');
+    for (const type of types) document.removeEventListener(type, release, true);
+    el.removeEventListener('blur', release);
+  };
+  for (const type of types) document.addEventListener(type, release, true);
+  el.addEventListener('blur', release);
+}
+
+/** Test hook: resets the tracker state. */
+export function resetInputModality(): void {
+  lastInputWasKeyboard = false;
+}
+
 /* ── WAI-ARIA APG dialog: initial focus ────────────────────────────────── */
 
 /** Marks a dialog's close (×) control: it never takes initial focus. */
@@ -50,6 +128,25 @@ export type DialogInitialFocus = HTMLElement | string | null | undefined;
 function toFocusable(el: HTMLElement | null): HTMLElement | null {
   if (!el || el.matches(FOCUSABLE_SELECTOR)) return el;
   return el.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? el;
+}
+
+/**
+ * Browsers that ignore `focus({ focusVisible })` (Chromium) still match :focus-visible on a
+ * script-focused text field, and a field's ring follows :focus-within. When the dialog opened
+ * without the keyboard, mark it `data-quiet-focus` so its sheet holds the ring back (the
+ * `--ti-focus-*` hooks of Input); the mark drops at the first key or pointer press.
+ */
+function holdFocusRingUntilInput(dialog: HTMLElement): void {
+  if (typeof document === 'undefined' || lastInputWasKeyboard) {
+    dialog.removeAttribute('data-quiet-focus');
+    return;
+  }
+  dialog.setAttribute('data-quiet-focus', '');
+  const release = () => {
+    dialog.removeAttribute('data-quiet-focus');
+    for (const type of ['keydown', 'pointerdown', 'mousedown', 'touchstart']) document.removeEventListener(type, release, true);
+  };
+  for (const type of ['keydown', 'pointerdown', 'mousedown', 'touchstart']) document.addEventListener(type, release, true);
 }
 
 /**
@@ -80,7 +177,11 @@ export function focusDialogInitial(dialog: HTMLElement, initialFocus?: DialogIni
     candidates[0] ??
     dialog;
   if (target === dialog && !dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
-  target.focus();
+  // showModal() may already have focused another control (with :focus-visible): drop that focus first.
+  const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+  if (active && active !== target && active !== dialog && dialog.contains(active)) active.blur();
+  focusQuietly(target);
+  holdFocusRingUntilInput(dialog);
   return target;
 }
 
@@ -198,7 +299,7 @@ export function focusMenuItem(menu: HTMLElement, index: number | 'first' | 'last
   const i = index === 'first' ? 0 : index === 'last' ? items.length - 1 : (index + items.length) % items.length;
   const el = items[i];
   setMenuRovingItem(menu, el);
-  el?.focus();
+  focusQuietly(el);
   return el;
 }
 

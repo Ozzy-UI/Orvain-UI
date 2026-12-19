@@ -7,6 +7,7 @@ import { useColorRoot, useTip } from './ColorRoot';
 import type { ColorModel } from './useColorModel';
 import styles from '@orvain/styles/components/blocks/color/ColorKit/ColorKit.module.css';
 import { IconButton } from '../../../IconButton';
+const NUDGE_MS = 400;
 
 export interface DropperProps { model: ColorModel }
 
@@ -31,7 +32,7 @@ export function Dropper({ model }: DropperProps) {
       onClickCapture={(e) => {
         if (has) return;
         setNudge(true);
-        window.setTimeout(() => setNudge(false), 400);
+        window.setTimeout(() => setNudge(false), NUDGE_MS);
         showTip(e.currentTarget, 0, t('data.color.needsChrome'));
         say(t('data.color.needsChromeLong'));
       }}

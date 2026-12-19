@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { clsx } from 'clsx';
-import { rollTextChars, rollTextDigits, rollTextDirection, rollTextShape, type RollTextChar } from '@orvain/utils';
+import { rollTextChars, rollTextDigits, rollTextDirection, rollTextShape, type RollTextChar, motionMs, prefersReducedMotion } from '@orvain/utils';
 import styles from '@orvain/styles/components/RollText/RollText.module.css';
 import { VisuallyHidden } from '../VisuallyHidden';
 import type { RollTextDirection, RollTextLook } from './RollText';
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 /** A place that turns again within this many ms swaps in place: a roll that never finishes is unreadable. */
-const TURN_MS = 420;
 
 const reducedMotion = (): boolean => {
   try {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return prefersReducedMotion();
   } catch {
     return false;
   }
@@ -68,7 +67,7 @@ function Digits({ text, label, decorative, quick, instant, rollOnMount, classNam
     if (c.digit == null) return;
     const key = `${shape}-${c.key}`;
     const was = turned.current.get(key);
-    if (was && was.digit !== c.digit && now - was.at < TURN_MS) fast.add(key);
+    if (was && was.digit !== c.digit && now - was.at < motionMs(undefined, 'slower')) fast.add(key);
     if (!was || was.digit !== c.digit) turned.current.set(key, { digit: c.digit, at: now });
   });
   return (

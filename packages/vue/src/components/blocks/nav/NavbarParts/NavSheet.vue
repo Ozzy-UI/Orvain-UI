@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
-import { sheetRows } from '@orvain/utils';
-import BrandMark from './BrandMark.vue';
+import { focusQuietly, sheetRows } from '@orvain/utils';
+import BrandLockup from './BrandLockup.vue';
 import GlideBox from './GlideBox.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
 import { iconCancel01 } from '@orvain/icons';
@@ -10,7 +10,7 @@ import PanelFooter from './PanelFooter.vue';
 import Row2 from './Row2.vue';
 import { useIsClient } from '../../../../internal/useIsClient';
 import { useNavbarEnv } from './context';
-import { useLeave } from './hooks';
+import { NAV_MS, useLeave } from './hooks';
 import Drawer from '../../overlay/Drawer/Drawer.vue';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 import Fold from '../../../Fold/Fold.vue';
@@ -44,7 +44,7 @@ const focusable = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(
 
 const env = useNavbarEnv();
 const isClient = useIsClient();
-const { mounted, leaving } = useLeave(() => props.open, 180);
+const { mounted, leaving } = useLeave(() => props.open, NAV_MS.sheet);
 const el = ref<HTMLElement | null>(null);
 const expanded = ref<Record<string, boolean>>({});
 const uid = useId();
@@ -56,7 +56,7 @@ watch(
     if (!open) return;
     expanded.value = Object.fromEntries(props.entries.flatMap((e) => (e.type === 'section' ? [[e.key, !!e.open]] : [])));
     await nextTick();
-    requestAnimationFrame(() => el.value?.querySelector<HTMLElement>(`.${styles.secH}`)?.focus());
+    requestAnimationFrame(() => focusQuietly(el.value?.querySelector<HTMLElement>(`.${styles.secH}`)));
   },
 );
 
@@ -114,8 +114,7 @@ const onClick = (e: MouseEvent) => {
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <div ref="el" data-nav-sheet="" :class="styles.fs" @keydown="onKeydown" @click="onClick">
         <div :class="styles.fsH">
-          <BrandMark />
-          <b>{{ env.content.brand.name }}</b>
+          <BrandLockup />
           <span :class="styles.sp" />
           <IconButton :size="40" shape="round" :icon="iconCancel01" :class="clsx(styles.nbIb, styles.nf)" data-close :aria-label="env.t('data.navbar.closeMenu')" />
         </div>

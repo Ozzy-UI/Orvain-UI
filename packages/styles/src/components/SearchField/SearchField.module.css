@@ -35,11 +35,6 @@
   flex: none;
 }
 
-/* Shapes nest: inside a pill field the keycap is a pill too. */
-.root[data-pill] .shortcut {
-  --kbd-radius: calc(var(--orvain-border-radius-full) * 1px);
-}
-
 /* ── trigger — the launcher face: an <input type="button"> showing the
       placeholder in the placeholder colour; the whole box is its hit area. ── */
 

@@ -3,7 +3,9 @@ import { computed, getCurrentInstance, useSlots } from 'vue';
 import { clsx } from 'clsx';
 import type { OrvainMessageKey } from '@orvain/utils';
 import IconBase from '../Icon/IconBase.vue';
-import { iconAlertTriangle, iconCheckCircleSolid, iconChevronRightSoft, iconCloseCircleSolid, iconHappy, iconInfoCircle, iconAiSparkleRounded } from '@orvain/icons';
+import { iconChevronRightSoft } from '@orvain/icons';
+import { ALERT_CARD_GLYPHS, STATUS_GLYPH } from './glyphs';
+import { AiMark } from '../AiMark';
 import { useDismissWithExit } from '../../internal/useDismissWithExit';
 import { enCommon, enNavigationBanner } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
@@ -11,16 +13,16 @@ import Link from '../Link/Link.vue';
 import CloseButton from '../../internal/CloseButton.vue';
 import styles from '@orvain/styles/components/Alert/AlertBar.module.css';
 
-/** Figma "🚦 Status" plus the code-only `insight`: one AI-written sentence (sparkle glyph, AI accent tint). */
+/** Figma "🚦 Status" plus the code-only `insight`: one AI-written sentence (the AI Star mark, AI accent tint). */
 export type BannerIntent = 'error' | 'warning' | 'success' | 'information' | 'feature' | 'insight';
-export type BannerAppearance = 'filled' | 'light' | 'lighter' | 'stroke';
-export type BannerShape = 'bar' | 'card';
+/** `soft` (default): the lightest grey bar. `solid`: the bar filled with the status colour, for loud page-wide news. */
+export type BannerAppearance = 'soft' | 'solid';
 
-/** Internal: the `bar` look of Alert. */
+/** Internal: the `bar` look of Alert. Hook: `data-stack="narrow"` on it stacks it as on a phone when its container is 480px or less. */
 export interface AlertBarProps {
   /** Figma "🚦 Status" axis. */
   intent?: BannerIntent;
-  /** Figma "🎨 Appearance" axis. */
+  /** `soft` (default) or `solid`. */
   appearance?: BannerAppearance;
   /** Figma "✏️ Edit Text" — banner title. */
   title?: string;
@@ -46,27 +48,16 @@ export interface AlertBarProps {
   intentLabel?: string;
   /** Live-region role. Defaults to `alert` for errors and `status` otherwise; pass `''` for none (a static tip). */
   role?: string;
-  /** `bar` (default, Figma) or `card` (website inline tip). */
-  shape?: BannerShape;
-}
-
-/** @deprecated Use `AlertProps` with `look="bar"`. */
-export interface BannerProps extends AlertBarProps {
-  /** Action button click handler. */
-  onAction?: (event: MouseEvent) => void;
-  /** Dismiss button click handler. */
-  onDismiss?: () => void;
 }
 
 const props = withDefaults(defineProps<AlertBarProps>(), {
   intent: 'error',
-  appearance: 'filled',
+  appearance: 'soft',
   leftIcon: true,
   description: true,
   linkButton: true,
   dismissIcon: true,
   dismissAriaLabel: undefined,
-  shape: 'bar',
 });
 
 defineSlots<{
@@ -98,14 +89,12 @@ const INTENT_CLASS: Record<BannerIntent, string> = {
 };
 
 const APPEARANCE_CLASS: Record<BannerAppearance, string> = {
-  filled:  styles.appFilled!,
-  light:   styles.appLight!,
-  lighter: styles.appLighter!,
-  stroke:  styles.appStroke!,
+  soft:  styles.appSoft!,
+  solid: styles.appSolid!,
 };
 
 const rootClass = computed(() =>
-  clsx(styles.root, INTENT_CLASS[props.intent], APPEARANCE_CLASS[props.appearance], props.shape === 'card' && styles.shapeCard),
+  clsx(styles.root, INTENT_CLASS[props.intent], APPEARANCE_CLASS[props.appearance]),
 );
 
 const showLeftIcon = computed(() => props.leftIcon || !!slots.swapLeftIcon);
@@ -126,34 +115,22 @@ const INTENT_LABEL_KEY = {
 const t = useMessages(enCommon, enNavigationBanner);
 const resolvedIntentLabel = computed(() => props.intentLabel ?? t(INTENT_LABEL_KEY[props.intent]));
 
-/*
- * The status icons come from the icon set (24px grid), stroked at 1.8 so they draw 1.5px at 20px.
- * Success and Error are the set's filled discs: the check / X is a hole, and `discKnock` paints
- * --ban-knock behind it (intent colour on the white Filled disc, white on the intent-coloured disc elsewhere).
- * Error is an x-circle (QA review: a check says "done"). Feature uses the happy face on every
- * appearance — Figma's Feature/Filled layer is filled white by mistake and
- * exports as a plain disc; the intended glyph is the outline face.
- */
-const statusIcon = computed<'warning' | 'information' | 'feature' | 'insight' | 'error' | 'check'>(() => {
-  if (props.intent === 'warning') return 'warning';
-  if (props.intent === 'information') return 'information';
-  if (props.intent === 'feature') return 'feature';
-  if (props.intent === 'insight') return 'insight';
-  if (props.intent === 'error') return 'error';
-  return 'check';
-});
+/** The banner draws the same status set as the alert cards and toasts (one icon per case), a little larger. */
+const BAR_GLYPH: Record<Exclude<BannerIntent, 'insight'>, keyof typeof ALERT_CARD_GLYPHS> = {
+  information: STATUS_GLYPH.info,
+  success: STATUS_GLYPH.success,
+  warning: STATUS_GLYPH.warning,
+  error: STATUS_GLYPH.error,
+  feature: STATUS_GLYPH.update,
+};
 </script>
 
 <template>
   <div ref="rootEl" :role="resolvedRole" :class="rootClass">
     <span v-if="showLeftIcon" :class="styles.icon" aria-hidden="true">
       <slot name="swapLeftIcon">
-        <IconBase v-if="statusIcon === 'warning'" :icon="iconAlertTriangle" :size="20" :stroke-width="1.8" />
-        <IconBase v-else-if="statusIcon === 'information'" :icon="iconInfoCircle" :size="20" :stroke-width="1.8" />
-        <!-- `happy` is drawn on a 14.33 grid: 1.075 there is 1.5px at 20px. -->
-        <IconBase v-else-if="statusIcon === 'feature'" :icon="iconHappy" :size="20" :stroke-width="1.075" />
-        <IconBase v-else-if="statusIcon === 'insight'" :icon="iconAiSparkleRounded" :size="20" :stroke-width="1.8" />
-        <IconBase v-else :icon="statusIcon === 'error' ? iconCloseCircleSolid : iconCheckCircleSolid" :size="20" :stroke-width="1.8" :class="styles.discKnock" />
+        <AiMark v-if="intent === 'insight'" appearance="star" size="xs" />
+        <IconBase v-else :icon="ALERT_CARD_GLYPHS[BAR_GLYPH[intent]]" :size="20" :stroke-width="1.6" />
       </slot>
     </span>
     <div :class="styles.text">

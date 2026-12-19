@@ -45,7 +45,7 @@ export const KbdShortcutGroup = forwardRef<HTMLSpanElement, KbdShortcutGroupProp
   ({ items, separator, className, size = 'md', quiet = false, surface = 'default', kbdProps, ...rest }, ref) => {
     const keyProps: Partial<KbdKeyProps> = { size, quiet, surface, ...kbdProps };
     return (
-      <span ref={ref} className={clsx(styles.root, SIZE_CLASS[size], surface === 'ink' && styles.surfaceInk, className)} {...rest}>
+      <span ref={ref} className={clsx(styles.root, SIZE_CLASS[size], surface === 'ink' && styles.surfaceInk, className)} data-kbd="" {...rest}>
         {items.map((item, itemIndex) => (
           <Fragment key={`${item.label ?? ''}-${itemIndex}`}>
             {itemIndex > 0 && separator && (

@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
+import { iconUser } from '@orvain/icons';
 import { describe, expect, it, vi } from 'vitest';
 import { emojiRedHeart, emojiSlightlySmiling } from '@orvain/assets';
 import { SegmentedControl } from '../components/SegmentedControl';
@@ -119,12 +120,6 @@ describe(c.name, () => {
     expect(screen.getByRole('tab', { name: 'Subject' })).toHaveAttribute('aria-controls', 'shared-panel');
   });
 
-  it(c.tabsRoll, () => {
-    render(<HorizontalTabMenu aria-label="Sections" appearance="pill" rollCount items={[{ label: 'All', count: 141 }, 'Unread']} />);
-    const tab = screen.getByRole('tab', { name: /All/ });
-    expect(within(tab).getByText('141')).toBeInTheDocument();
-  });
-
   it(c.tabsKeys, async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -188,9 +183,7 @@ describe(c.name, () => {
     expect(pill.querySelector('[aria-hidden="true"] > span > span')).not.toBeNull();
     rerender(<ReactionPill asset={emojiRedHeart} label="red heart" count={10} rollCount />);
     expect(screen.getByRole('button')).toHaveAccessibleName(/10 reacted with red heart/);
-    expect(screen.getByRole('button')).toHaveClass(cls(pillStyles, 'pop'));
     rerender(<ReactionPill asset={emojiRedHeart} label="red heart" count={11} rollCount />);
-    expect(screen.getByRole('button')).toHaveClass(cls(pillStyles, 'pop2'));
   });
 
   it(c.reactionMotion, () => {
@@ -301,6 +294,21 @@ describe(c.name, () => {
     rerender(<StepBullet number={2} state="done" aria-label="Profile, completed (step 2 of 4)" />);
     expect(screen.getByRole('button')).toHaveClass(cls(bulletStyles, 'done'));
     expect(screen.getByRole('button').querySelector('svg')).not.toBeNull();
+  });
+
+  it(c.stepParts, () => {
+    const { container, rerender } = render(<StepBullet number={3} state="error" size="sm" aria-label="3: Pay" />);
+    const bullet = screen.getByRole('button');
+    expect(bullet).toHaveClass(cls(bulletStyles, 'error'));
+    expect(bullet).toHaveClass(cls(bulletStyles, 'sm'));
+    expect(bullet.querySelectorAll('svg').length).toBe(2);
+    rerender(<StepBullet number={3} icon={iconUser} aria-label="3: Pay" />);
+    expect(screen.getByRole('button').querySelectorAll('svg').length).toBe(3);
+    expect(screen.getByRole('button')).not.toHaveTextContent('3');
+    rerender(<StepBullet as="span" number={3} state="current" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(container.firstElementChild!.tagName).toBe('SPAN');
+    expect(container.firstElementChild).toHaveAttribute('aria-current', 'step');
   });
 
   it(c.stepClick, async () => {

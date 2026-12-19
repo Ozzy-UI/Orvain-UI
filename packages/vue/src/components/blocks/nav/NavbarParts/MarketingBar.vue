@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import FlatButton from '../../../FlatButton/FlatButton.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
 import HorizontalTabItem from '../../../HorizontalTabItem/HorizontalTabItem.vue';
 import AccountChip from './AccountChip.vue';
 import AccountMenu from './AccountMenu.vue';
+import AuthButtons from './AuthButtons.vue';
 import Brand from './Brand.vue';
 import Hamburger from './Hamburger.vue';
 import NavPanel from './NavPanel.vue';
@@ -40,7 +40,7 @@ const panelC = ref<InstanceType<typeof NavPanel> | null>(null);
 const chipC = ref<InstanceType<typeof AccountChip> | null>(null);
 const sheetChipC = ref<InstanceType<typeof AccountChip> | null>(null);
 const signupC = ref<InstanceType<typeof Signup> | null>(null);
-const signupBtn = ref<{ $el: HTMLElement } | null>(null);
+const authC = ref<InstanceType<typeof AuthButtons> | null>(null);
 const burgerC = ref<InstanceType<typeof Hamburger> | null>(null);
 const panel = computed(() => panelC.value?.panel ?? null);
 const chip = computed(() => chipC.value?.button ?? null);
@@ -92,7 +92,7 @@ watch(
     const f = after;
     after = null;
     if (f === 'chip') chip.value?.focus();
-    else if (f === 'signup') (signupC.value?.go ?? signupBtn.value?.$el)?.focus();
+    else if (f === 'signup') (signupC.value?.go ?? authC.value?.signup)?.focus();
     else if (f === 'burger') burger.value?.focus();
   },
   { flush: 'post' },
@@ -133,7 +133,7 @@ const triggers = computed(() => [
 </script>
 
 <template>
-  <nav ref="bar" data-bar :class="clsx(styles.bar, ink && styles.cap, ink && styles.ink)" :aria-label="env.t('data.navbar.primary')">
+  <nav ref="bar" data-bar :data-theme="ink ? 'dark' : undefined" :class="clsx(styles.bar, ink && styles.cap, ink && styles.ink)" :aria-label="env.t('data.navbar.primary')">
     <Brand :label="env.t('data.navbar.homeOf', { name: env.content.brand.name })" @home="go(mk.home)" />
     <span :class="clsx(styles.sp, styles.hideN)" />
     <div ref="nav" :class="clsx(styles.nav, styles.hideN)">
@@ -155,13 +155,10 @@ const triggers = computed(() => [
         @open-menu="openAcct('bar', $event)"
       />
       <template v-else-if="ink">
-        <FlatButton variant="tertiary" intent="neutral" size="sm" pill :left-icon="false" :right-icon="false" :class="clsx(styles.pill, styles.ghost, styles.nf, styles.hideN1, styles.lgIn)" @click="signIn()">{{ mk.login }}</FlatButton>
+        <AuthButtons :login="mk.login" :login-class="clsx(styles.hideN1, styles.lgIn)" @login="signIn()" />
         <Signup ref="signupC" @done="created" />
       </template>
-      <template v-else>
-        <FlatButton variant="tertiary" intent="neutral" size="sm" pill :left-icon="false" :right-icon="false" :class="clsx(styles.pill, styles.ghost, styles.nf, styles.hideN1)" @click="signIn()">{{ mk.login }}</FlatButton>
-        <FlatButton ref="signupBtn" variant="primary" intent="ink" size="sm" pill :left-icon="false" :right-icon="false" :class="clsx(styles.pill, styles.nf)" @click="signIn()">{{ mk.signup }}</FlatButton>
-      </template>
+      <AuthButtons v-else ref="authC" :login="mk.login" :signup="mk.signup" :login-class="styles.hideN1" @login="signIn()" @signup="signIn()" />
     </div>
     <Hamburger ref="burgerC" :expanded="sheetOpen" :controls="sheetOpen ? sheetId : undefined" :label="sheetOpen ? env.t('data.navbar.closeMenu') : env.t('data.navbar.openMenu')" @click="sheetOpen = !sheetOpen" />
   </nav>
@@ -228,10 +225,7 @@ const triggers = computed(() => [
         @click="acctOpen = acctOpen === 'sheet' ? null : 'sheet'"
         @open-menu="openAcct('sheet', $event)"
       />
-      <template v-else>
-        <FlatButton variant="secondary" intent="neutral" size="sm" pill :left-icon="false" :right-icon="false" :class="clsx(styles.pill, styles.sec, styles.nf)" data-in>{{ mk.login }}</FlatButton>
-        <FlatButton v-if="!ink" variant="primary" intent="ink" size="sm" pill :left-icon="false" :right-icon="false" :class="clsx(styles.pill, styles.nf)" data-in>{{ mk.signup }}</FlatButton>
-      </template>
+      <AuthButtons v-else sheet :login="mk.login" :signup="ink ? undefined : mk.signup" login-look="secondary" />
     </template>
   </NavSheet>
   <PageGhost double />

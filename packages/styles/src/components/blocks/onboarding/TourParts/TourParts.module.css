@@ -1,57 +1,87 @@
 /* ============================================================
-   TourParts: the pieces the three tour families share (Tour Step, Tour Rail,
-   Tour Spotlight): the hover tip with its key hint, the key hint of the demo
-   screens and the divider of the checklist menu. One copy for all nine blocks.
-   Colours come from the CheckboxParts aliases (--cb-*) every family sits on;
-   a family that wants its own tip sets --tour-tip-bg / --tour-tip-ink /
-   --tour-tip-z on its root.
+   TourParts: the one kit the three tour families (Tour Step, Tour Spotlight, Tour Rail) are built on.
+   Owns the app frame every demo screen sits in (container, the Card "elevated" recipe, one focus ring, one
+   entry animation, reduced motion), the bar, the dock pin, the checklist menu and its pill, the hover tip and
+   the replay pill. The families add only the layout of their own demo content.
+   Colour, line, shadow and motion come from the design tokens: surface-light card, hairline border-subtle,
+   shadow-lift-soft, surface-softer for hover / open / selected, one standard easing.
    ============================================================ */
 
-/* ── the hover tip: the base Tooltip (no tail), placed by the family's engine ── */
-.tip {
-  --tt-bg: var(--tour-tip-bg, var(--cb-btn));
-  --tt-border: var(--tour-tip-bg, var(--cb-btn));
-  --tt-title: var(--tour-tip-ink, var(--cb-btn-ink));
-  --tt-shadow: none;
-  position: absolute;
-  z-index: var(--tour-tip-z, var(--orvain-z-index-tooltip));
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--orvain-motion-duration-fast);
+.root {
+  /* the demo frame's width: a layout size, not a token */
+  --tp-mock-width: 680px;
+  --tp-card-edge: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-elevation-edge);
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
 }
-.tipOn { opacity: 1; }
-/* KbdKey size="xs" as it comes; only its colour follows the tip's ink. */
-.tipKey {
-  --kbd-bg: color-mix(in srgb, var(--tour-tip-ink, var(--cb-btn-ink)) 18%, transparent);
-  --kbd-ink: var(--tour-tip-ink, var(--cb-btn-ink));
-  --kbd-border: transparent;
+.root *, .root *::before, .root *::after { box-sizing: border-box; font-family: inherit; }
+.root svg { display: block; flex-shrink: 0; }
+.mock { width: 100%; max-width: var(--tp-mock-width); min-width: 0; }
+
+/* ── the app frame: the Card "elevated" recipe, defined once for the three families ── */
+.app {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border: var(--tp-card-edge);
+  border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
+  background: var(--orvain-color-surface-light);
+  color: var(--orvain-color-content-primary);
+  box-shadow: var(--orvain-shadow-lift-soft);
+}
+.app button, .app [role='tab'] { -webkit-tap-highlight-color: transparent; }
+/* one focus ring in all three frames */
+.app :focus-visible { outline: none; }
+.app button:not([data-size]):focus-visible, .app [tabindex]:focus-visible, .app a:focus-visible, .app [role='tab']:focus-visible { box-shadow: var(--orvain-shadow-focus); }
+
+/* one entry animation: a fade and a small settle in place */
+.enter { composes: reveal from '../../../../internal/Motion.module.css'; }
+
+/* the bar across the top of a demo screen */
+.bar { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle); }
+.sp { flex: 1 1 0; min-width: 0; }
+/* the icon keeps the line of the label beside it */
+.lb { white-space: nowrap; }
+@container (max-width: 480px) { /* bp-sm */
+  .barNarrow .lb { display: none; }
 }
 
-/* ── the key hint of the demo screens: KbdKey size="xs" as it comes, on the family's chip ── */
-.kc { --kbd-bg: var(--cb-chip); --kbd-ink: var(--cb-ink); --kbd-border: transparent; }
+/* the checklist pill and the replay pill sit on the app frame, above the dim */
+.dock { position: absolute; z-index: var(--orvain-z-index-raised); inset-inline-end: calc(var(--orvain-global-spacing-3) * 1px); bottom: calc(var(--orvain-global-spacing-3) * 1px); }
+.dockCn { color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; }
+.lb + .dockCn { margin-inline-start: calc(var(--orvain-global-spacing-1-5) * 1px); }
+@container (max-width: 480px) { /* bp-sm */
+  .dock .lb { display: none; }
+  .dock .lb + .dockCn { margin-inline-start: 0; }
+}
 
-/* ── the Divider between the steps and the replay row of the checklist menu ── */
-.msep { width: auto; margin: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
-
-/* ── the checklist dock: the pill's label and count, and the menu above it ──
-   The family places the pill (its `.dock`) and gives the menu its layer, fill
-   and shadow (its `.clist`, passed with this one); the rest is shared. */
-.dockCn { color: var(--cb-muted); font-variant-numeric: tabular-nums; }
-.clist { position: absolute; inset-inline-end: 12px; bottom: 60px; width: min(300px, calc(100% - 24px)); padding: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); transform-origin: bottom right; animation: tourMenu var(--orvain-motion-duration-exit) var(--cb-ease); }
-[dir='rtl'] .clist { transform-origin: bottom left; }
-@keyframes tourMenu { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+/* ── the checklist menu: the shared Menu with DropdownMenuItem rows, placed by useFloating ── */
+@property --tp-gap { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.clist { --tp-gap: calc(var(--orvain-global-spacing-2) * 1px); width: calc(var(--orvain-global-spacing-10) * 7px); max-width: calc(100vw - var(--orvain-global-spacing-6) * 1px); composes: settle from '../../../../internal/Motion.module.css'; }
 .ch { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); }
-.ch b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-snug); font-weight: var(--orvain-typography-font-weight-bold); letter-spacing: -0.2px; }
-/* the step counter in the menu's head */
-.cnt { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--cb-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-@container (max-width: 460px) {
-  .clist { inset-inline: 8px; bottom: 8px; width: auto; transform-origin: bottom center; }
-  .lb { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .clist { animation: none; } }
+.ch b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-snug); font-weight: var(--orvain-typography-font-weight-bold); }
+.cnt { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-ratio140); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── the replay pill at the foot of the stage (FlatButton), faded out while a tour runs ── */
-.replay { position: absolute; z-index: var(--tour-replay-z, var(--orvain-z-index-popover)); left: 50%; bottom: 16px; translate: -50% 0; transition: opacity var(--orvain-motion-duration-base) var(--cb-ease), translate var(--orvain-motion-duration-slow) var(--cb-ease); }
-.replay[hidden] { display: inline-flex; opacity: 0; translate: -50% 8px; pointer-events: none; visibility: hidden; }
+.replay { position: absolute; z-index: var(--orvain-z-index-popover); inset-inline-start: 50%; bottom: calc(var(--orvain-global-spacing-4) * 1px); translate: -50% 0; transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.replay[hidden] { display: inline-flex; opacity: 0; pointer-events: none; visibility: hidden; }
+
+/* ── the hover tip: the library Tooltip, placed by useFloating (its look is the library's) ── */
+.tip { pointer-events: none; }
+
+/* ── page text of the demo screens: heading + meta line, and the soft stat / list rows ── */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.headTx { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after, .clist { animation-duration: var(--orvain-motion-duration-instant) !important; animation-iteration-count: 1 !important; transition-duration: var(--orvain-motion-duration-instant) !important; }
+}

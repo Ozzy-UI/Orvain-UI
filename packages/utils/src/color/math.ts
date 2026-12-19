@@ -214,7 +214,22 @@ export function tagColours(hex: string): TagColours {
   // The ink is fitted on the tint over the grey card fill (#f1f3f5), the
   // darkest surface a tag sits on, so it also passes there, not only on white.
   const l = overBackground(c, 0.14, [241, 243, 245]);
-  const d = overBackground(c, 0.2, [29, 29, 32]);
-  return { bg: rgbCss(c, 0.14), bgDark: rgbCss(c, 0.2), ink: fitInk(c, l, [0, 0, 0]), inkDark: fitInk(c, d, [255, 255, 255]) };
+  // A colour as dark as the dark surface (a near-black label) would tint nothing there: lift it toward
+  // white until it stands off that surface, so the chip keeps a visible fill in dark too.
+  const cd = standOff(c, DARK_SURFACE, [255, 255, 255]);
+  const d = overBackground(cd, 0.2, DARK_SURFACE);
+  return { bg: rgbCss(c, 0.14), bgDark: rgbCss(cd, 0.2), ink: fitInk(c, l, [0, 0, 0]), inkDark: fitInk(cd, d, [255, 255, 255]) };
+}
+
+/** The dark card fill a tag sits on. */
+const DARK_SURFACE: Rgb = [29, 29, 32];
+
+/** The colour itself, or pushed toward `toward` until it reaches 3:1 against `surface`. */
+function standOff(c: Rgb, surface: Rgb, toward: Rgb): Rgb {
+  for (let t = 0; t <= 1.0001; t += 0.05) {
+    const x = mixRgb(c, toward, t);
+    if (contrastRatio(x, surface) >= 3) return x.map(Math.round) as Rgb;
+  }
+  return toward;
 }
 

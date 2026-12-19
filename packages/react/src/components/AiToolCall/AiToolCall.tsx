@@ -8,7 +8,11 @@ import { AiShimmerText } from '../AiShimmerText';
 import { Logo } from '../Asset';
 import { Avatar, type PersonaId } from '../Avatar';
 import { Badge } from '../Badge';
+import { Card } from '../Card';
 import { CodeSnippet } from '../CodeSnippet';
+import { Divider } from '../Divider';
+import { InlineCode } from '../InlineCode';
+import { KeyValueItem, KeyValueList } from '../KeyValueList';
 import { Link } from '../Link';
 import { ProgressRing } from '../ProgressRing';
 import { SegmentedControl } from '../SegmentedControl';
@@ -22,6 +26,9 @@ export type AiToolCallStatus = 'pending' | 'running' | 'waiting' | 'done' | 'fai
 /** `fields` reads what was sent and what came back; `json` shows the exact request and response. */
 export type AiToolCallView = 'fields' | 'json';
 
+/** The status each field dot stands for. */
+const DOT_STATUS = { ok: 'done', open: 'pending', wait: 'waiting', bad: 'failed' } as const;
+
 /** One line of Sent or Got back. */
 export interface AiToolCallField {
   key: string;
@@ -34,7 +41,7 @@ export interface AiToolCallField {
   /** A person: their DS Avatar before the name. */
   persona?: PersonaId;
   avatar?: string;
-  /** A status dot before the value. */
+  /** A status mark (StatusIcon) before the value. */
   dot?: 'ok' | 'open' | 'wait' | 'bad';
 }
 
@@ -88,13 +95,13 @@ export interface AiToolCallProps extends Omit<HTMLAttributes<HTMLLIElement>, 'ti
   receiptTone?: 'default' | 'code';
   /** Default `pending`. */
   status?: AiToolCallStatus;
-  /** While running: how far along, 0 to 1 (the tile's outline traces it). */
+  /** While running: how far along, 0 to 1. Not drawn: an app tile is square, and a progress arc belongs only round an avatar; the running status shows on the tile. */
   progress?: number;
   /** On the right: its time ("1.6s"), or the live clock. */
   time?: string;
   /** Before the time, quieter ("2 tries"). */
   timeNote?: string;
-  /** Moves money or writes for good: a dashed warm ring while it is ahead. */
+  /** Moves money or writes for good: the waiting badge on its tile while it is ahead. */
   asksFirst?: boolean;
   /** The well under the row (controlled). A finished call opens on click. */
   open?: boolean;
@@ -150,7 +157,7 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
       receipt,
       receiptTone = 'default',
       status = 'pending',
-      progress,
+      progress: _progress,
       time,
       timeNote,
       asksFirst,
@@ -184,42 +191,39 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
     const filled = sentCount ?? sent.length;
 
     const fields = (list: AiToolCallField[], n: number, writing: boolean) => (
-      <dl className={styles.fields}>
+      <KeyValueList className={styles.fields} layout="table" size="sm">
         {list.map((f, i) =>
           i < n || (writing && i === n) ? (
-            <div key={f.key} className={styles.field} data-writing={i === n ? '' : undefined}>
-              <dt>{f.label}</dt>
-              <dd>
-                {i === n ? (
-                  <AiShimmerText className={styles.writing}>{t('general.aiToolCall.writing')}</AiShimmerText>
-                ) : (
-                  <>
-                    {f.dot && <span className={styles.dot} data-dot={f.dot} aria-hidden="true" />}
-                    {(f.persona || f.avatar) && (
-                      <Avatar
-                        className={styles.avatar}
-                        size={24}
-                        variant="imageWithBg"
-                        alt=""
-                        {...(f.persona ? { persona: f.persona } : {})}
-                        {...(f.avatar ? { src: f.avatar } : {})}
-                      />
-                    )}
-                    <span className={styles.value} data-mono={f.mono ? '' : undefined}>
-                      {f.value}
-                    </span>
-                    {f.aside != null && <span className={styles.aside}>{f.aside}</span>}
-                  </>
-                )}
-              </dd>
-            </div>
+            <KeyValueItem key={f.key} label={f.label} data-writing={i === n ? '' : undefined}>
+              {i === n ? (
+                <AiShimmerText className={styles.writing}>{t('general.aiToolCall.writing')}</AiShimmerText>
+              ) : (
+                <>
+                  {f.dot && <StatusIcon status={DOT_STATUS[f.dot]} aria-hidden="true" />}
+                  {(f.persona || f.avatar) && (
+                    <Avatar
+                      className={styles.avatar}
+                      size={24}
+                      variant="imageWithBg"
+                      alt=""
+                      {...(f.persona ? { persona: f.persona } : {})}
+                      {...(f.avatar ? { src: f.avatar } : {})}
+                    />
+                  )}
+                  <span className={styles.value} data-mono={f.mono ? '' : undefined}>
+                    {f.value}
+                  </span>
+                  {f.aside != null && <span className={styles.aside}>{f.aside}</span>}
+                </>
+              )}
+            </KeyValueItem>
           ) : null,
         )}
-      </dl>
+      </KeyValueList>
     );
 
     let tryN = 0;
-    const triesList = tries.map((x) => {
+    const triesList = tries.map((x, i) => {
       const wait = x.kind === 'wait';
       if (!wait) tryN += 1;
       const st = x.status ?? 'done';
@@ -232,34 +236,45 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
         : t('general.aiToolCall.try', { n: tryN });
       return (
         <li key={x.key} className={styles.try} data-kind={wait ? 'wait' : 'try'} data-status={st}>
+          {i > 0 && <Divider orientation="vertical" className={styles.connector} />}
           <span className={styles.tryNode} aria-hidden="true">
             {wait ? (
-              <ProgressRing className={styles.countdown} value={running && x.seconds ? left / x.seconds : 0} max={1} size={16} radius={6.25} strokeWidth={1.5} />
+              <span className={styles.countdown}>
+                <ProgressRing intent="ink" value={running && x.seconds ? left / x.seconds : 0} max={1} size={16} radius={6.25} strokeWidth={1.5} />
+              </span>
             ) : (
               <StatusIcon status={running ? 'running' : OK(x.code) ? 'done' : 'failed'} aria-hidden="true" />
             )}
           </span>
-          <span className={styles.tryLabel}>{label}</span>
+          <Text as="span" size={12} tone={wait && !running ? 'muted' : 'primary'}>
+            {label}
+          </Text>
           {!wait &&
             (running ? (
-              <AiShimmerText className={styles.calling}>{t('general.aiToolCall.calling')}</AiShimmerText>
+              <AiShimmerText>{t('general.aiToolCall.calling')}</AiShimmerText>
             ) : x.code != null ? (
-              <Badge className={styles.code} size="2xs" intent={OK(x.code) ? 'success' : 'error'} appearance="tint">
-                <b>{x.code}</b>
+              <Badge className={styles.code} size="2xs" intent={OK(x.code) ? 'success' : 'error'} appearance="soft" pill>
+                <Text as="b" size="inherit" weight="semiBold" leading="inherit" tone="inherit" numeric className={styles.codeNo}>
+                  {x.code}
+                </Text>
                 {x.codeLabel}
               </Badge>
             ) : null)}
-          {!wait && !running && x.time != null && <span className={styles.tryTime}>{x.time}</span>}
+          {!wait && !running && x.time != null && (
+            <Text as="span" size={12} tone="muted" numeric>
+              {x.time}
+            </Text>
+          )}
         </li>
       );
     });
 
     const well = (
-      <div className={styles.well}>
+      <Card className={styles.well} variant="flat" radius="lg" padding="none">
         {json ? (
           <div className={styles.json}>
-            {request && <CodeSnippet className={styles.snippet} code={request.code} language="js" fileName={request.title} codeLabel={t('general.aiToolCall.request')} radius="minimal" monospace showLineNumbers={false} wrapLines shadow={false} />}
-            {response && <CodeSnippet className={styles.snippet} code={response.code} language="js" fileName={response.title} codeLabel={t('general.aiToolCall.response')} radius="minimal" monospace showLineNumbers={false} wrapLines shadow={false} />}
+            {request && <CodeSnippet className={styles.snippet} code={request.code} language="js" fileName={request.title} codeLabel={t('general.aiToolCall.request')} showLineNumbers={false} wrapLines />}
+            {response && <CodeSnippet className={styles.snippet} code={response.code} language="js" fileName={response.title} codeLabel={t('general.aiToolCall.response')} showLineNumbers={false} wrapLines />}
           </div>
         ) : (
           <>
@@ -279,23 +294,34 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
               <section className={styles.section} aria-label={t('general.aiToolCall.got')} data-error={error ? '' : undefined}>
                 <Text as="h4" size={12} weight="medium" leading={16} tone="muted" className={styles.heading}>
                   {t('general.aiToolCall.got')}
-                  {gotFrom != null && <span className={styles.from}>{gotFrom}</span>}
+                  {gotFrom != null && (
+                    <>
+                      <Divider orientation="dot" />
+                      <span className={styles.from}>{gotFrom}</span>
+                    </>
+                  )}
                 </Text>
                 {error ? (
                   <div className={styles.error}>
                     <span className={styles.errorHead}>
-                      <Badge className={styles.code} size="2xs" intent="error" appearance="tint">
-                        <b>{error.code}</b>
+                      <Badge className={styles.code} size="2xs" intent="error" appearance="soft" pill>
+                        <Text as="b" size="inherit" weight="semiBold" leading="inherit" tone="inherit" numeric className={styles.codeNo}>
+                          {error.code}
+                        </Text>
                         {error.label}
                       </Badge>
-                      {error.name != null && <code className={styles.errorName}>{error.name}</code>}
+                      {error.name != null && <InlineCode size="sm">{error.name}</InlineCode>}
                     </span>
-                    <p>{error.message}</p>
+                    <Text as="p" size={12} tone="primary" leading="relaxed" className={styles.message}>
+                      {error.message}
+                    </Text>
                   </div>
                 ) : got && got.length ? (
                   fields(got, got.length, false)
                 ) : (
-                  <p className={styles.waiting}>{t('general.aiToolCall.waitingFor', { app: appName })}</p>
+                  <Text as="p" size={12} tone="disabled" className={styles.waiting}>
+                    {t('general.aiToolCall.waitingFor', { app: appName })}
+                  </Text>
                 )}
               </section>
             )}
@@ -307,6 +333,7 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
               <SegmentedControl
                 className={styles.views}
                 size="2xs"
+                pill
                 fullWidth={false}
                 aria-label={t('general.aiToolCall.view')}
                 items={[
@@ -324,7 +351,7 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
             )}
           </div>
         )}
-      </div>
+      </Card>
     );
 
     const showWell = open && (sent.length > 0 || tries.length > 0 || got != null || error != null);
@@ -334,8 +361,8 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
           {appName}
           {method != null && (
             <>
-              <span className={styles.sep} aria-hidden="true">·</span>
-              <code className={styles.method}>{method}</code>
+              <Divider orientation="dot" className={styles.sep} />
+              <InlineCode size="sm">{method}</InlineCode>
             </>
           )}
         </>
@@ -347,7 +374,6 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
       <StepRow
         ref={ref as never}
         className={clsx(styles.root, className)}
-        data-asks={asksFirst && (status === 'pending' || status === 'running' || status === 'waiting') ? '' : undefined}
         data-one={meta == null ? '' : undefined}
         tileSize="sm"
         tile={<Logo name={app} appearance="tile" tileSize="sm" />}
@@ -355,21 +381,20 @@ export const AiToolCall = forwardRef<HTMLLIElement, AiToolCallProps>(
           <>
             {title}
             {receipt != null && status === 'done' && (
-              <Badge className={styles.receipt} size="2xs" intent="neutral" appearance="tint" data-tone={receiptTone}>
+              <Badge className={styles.receipt} size="2xs" intent="neutral" appearance="soft" pill data-tone={receiptTone}>
                 {receipt}
               </Badge>
             )}
           </>
         }
         meta={meta}
-        status={status}
-        {...(progress != null ? { progress } : {})}
+        status={asksFirst && status === 'pending' ? 'waiting' : status}
         {...(time != null || timeNote != null || status === 'waiting'
           ? {
               aside: (
-                <span className={styles.timeNote}>
+                <Text as="span" size={12} tone={status === 'waiting' ? 'warningOnTint' : status === 'failed' ? 'errorOnTint' : 'muted'} truncate className={styles.timeNote}>
                   {status === 'waiting' ? t('general.aiToolCall.asks') : timeNote}
-                </span>
+                </Text>
               ),
             }
           : {})}

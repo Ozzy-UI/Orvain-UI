@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, h, type Component, type VNodeChild } from 'vue';
 import { clsx } from 'clsx';
-import Avatar from '../Avatar/Avatar.vue';
-import ButtonGroup from '../ButtonGroup/ButtonGroup.vue';
 import FileTile from '../FileTile/FileTile.vue';
-import IconButton from '../IconButton/IconButton.vue';
-import { KbdKey } from '../KbdKey';
 import Text from '../Text/Text.vue';
-import TooltipTrigger from '../Tooltip/TooltipTrigger.vue';
+import FeedFace from '../blocks/activityFeed/FeedParts/FeedFace.vue';
+import FeedTime from '../blocks/activityFeed/FeedParts/FeedTime.vue';
+import RowActions from '../blocks/activityFeed/FeedParts/RowActions.vue';
+import UnreadDot from '../blocks/activityFeed/FeedParts/UnreadDot.vue';
 import styles from '@orvain/styles/components/FeedRow/FeedRow.module.css';
 
 /**
@@ -18,12 +17,12 @@ import styles from '@orvain/styles/components/FeedRow/FeedRow.module.css';
  * needs. Its own controls (the dot, the file) are not tab stops: the feed moves into the row
  * with the arrow keys.
  */
-/** `plain`: clear until hover. `filled`: a grey card at rest. `nested`: clear, inside a grey card. */
-export type FeedRowLook = 'plain' | 'filled' | 'nested';
+/** `plain`: clear until hover. `nested`: clear, inside a grey card (hover goes one step darker). */
+export type FeedRowLook = 'plain' | 'nested';
 /** `inline`: the time and the dot float at the end of the first line. `corner`: they sit in the row's top right corner. */
 export type FeedRowMeta = 'inline' | 'corner';
-/** `corner`: over the bottom right corner. `gutter`: under a corner time. `middle`: centred on the row, in the time's place. */
-export type FeedRowActionsAt = 'corner' | 'gutter' | 'middle';
+/** `corner`: over the bottom right corner. `gutter`: under a corner time. `middle`: centred on the row, in the time's place. `side`: a column of its own at the row's end (a narrow card: a line of its own); the block keeps the room. */
+export type FeedRowActionsAt = 'corner' | 'gutter' | 'middle' | 'side';
 /** The attachment under the text: the base File Tile. */
 export interface FeedRowFile {
   name: string;
@@ -44,7 +43,7 @@ export interface FeedRowProps {
   lineClamp?: boolean | undefined;
   /** A face: a memoji image, cropped to a circle. */
   face?: string | undefined;
-  /** Two faces folded into one square. Wins over `face`. */
+  /** Two faces folded into one library Avatar Group. Wins over `face`. */
   faces?: readonly string[] | undefined;
   /** A quoted message in a soft card under the text. Also a slot. */
   quote?: string | undefined;
@@ -52,6 +51,10 @@ export interface FeedRowProps {
   file?: FeedRowFile | undefined;
   /** The time. The `time` slot can hold a `<time>`, or one in a tooltip with the full date. */
   time?: string | undefined;
+  /** The `datetime` of the time: wraps it in a `<time>`. */
+  timeDateTime?: string | undefined;
+  /** The full date in the time's tooltip ("Monday, 2 November, 14:05"). */
+  timeFull?: string | undefined;
   /** Draws the unread dot and sets the first line in ink with bolder names. */
   unread?: boolean | undefined;
   /** Makes the dot a button ("Mark as read"): its name and its tooltip. */
@@ -68,7 +71,7 @@ export interface FeedRowProps {
   actionsPinned?: boolean | undefined;
   /** Default `plain`. */
   look?: FeedRowLook | undefined;
-  /** The row is the current one: a flat brand tint. */
+  /** The row is the current one: surface-softer (hover goes to surface-muted). */
   selected?: boolean | undefined;
   /** Less padding: a row inside a stack. */
   compact?: boolean | undefined;
@@ -84,6 +87,8 @@ const props = withDefaults(defineProps<FeedRowProps>(), {
   quote: undefined,
   file: undefined,
   time: undefined,
+  timeDateTime: undefined,
+  timeFull: undefined,
   unread: false,
   dotLabel: undefined,
   dotShortcut: undefined,
@@ -114,7 +119,7 @@ const slots = defineSlots<{
   media?(): unknown;
   /** Replaces `time`. */
   time?(): unknown;
-  /** Quiet actions (Icon Buttons) in a pill tray, shown on hover and focus. */
+  /** Quiet actions (Icon Buttons, a FeedMenu) in a RowActions pill, shown on hover and focus. */
   actions?(): unknown;
   /** More under the text: reactions, buttons, a panel that opens in place. */
   default?(): unknown;
@@ -137,27 +142,15 @@ const hasMeta = () => hasTime() || props.unread || props.dotLabel != null;
 const MetaBits = () =>
   h('span', { class: corner.value ? styles.metaCorner : styles.metaInline }, [
     hasTime()
-      ? h(
-          Text as Component,
-          { as: 'span', size: 12, weight: corner.value ? 'medium' : 'regular', tone: corner.value ? 'mutedOnFill' : 'muted', leading: 'inherit', numeric: true, class: styles.time },
-          () => (slots.time ? (slots.time() as VNodeChild) : props.time),
-        )
+      ? h(FeedTime as Component, { tone: corner.value ? 'mutedOnFill' : 'muted', weight: corner.value ? 'medium' : 'regular', dateTime: props.timeDateTime, full: props.timeFull }, () => (slots.time ? (slots.time() as VNodeChild) : props.time))
       : null,
-    props.dotLabel != null
-      ? h(
-          TooltipTrigger as Component,
-          { content: props.dotLabel, theme: 'dark', pill: true, side: 'top', align: 'center', openDelay: 450, shareEscape: true, wrapperClass: styles.tipAnchor },
-          {
-            default: () =>
-              h(
-                IconButton as Component,
-                { size: 24, shape: 'round', class: styles.dotButton, 'data-act': 'read', tabindex: -1, 'aria-label': props.dotLabel, onClick: (event: MouseEvent) => emit('dotClick', event) },
-                () => h('span', { class: styles.dotMark }),
-              ),
-            ...(props.dotShortcut ? { shortcut: () => h(KbdKey as Component, { size: '2xs', surface: 'ink', label: props.dotShortcut }) } : {}),
-          },
-        )
-      : h('span', { class: styles.dot, 'aria-hidden': 'true' }),
+    h(UnreadDot as Component, {
+      unread: props.unread,
+      as: props.dotLabel != null ? 'button' : 'dot',
+      label: props.dotLabel,
+      shortcut: props.dotShortcut,
+      onToggle: (event: MouseEvent) => emit('dotClick', event),
+    }),
   ]);
 const fileAttrs = () => (listensFile() ? { 'data-act': 'file', tabindex: -1, onClick: (event: MouseEvent) => emit('fileClick', event) } : {});
 </script>
@@ -179,12 +172,8 @@ const fileAttrs = () => (listensFile() ? { 'data-act': 'file', tabindex: -1, onC
   >
     <span v-if="hasLead()" :class="styles.lead" data-feed-lead="">
       <slot name="lead">
-        <span v-if="props.faces?.length" :class="styles.duo" aria-hidden="true">
-          <span v-for="(f, i) in props.faces" :key="`${i}${f}`"><Avatar variant="memoji" :src="f" :size="40" aria-hidden="true" /></span>
-        </span>
-        <span v-else-if="props.face" :class="styles.face" aria-hidden="true">
-          <Avatar variant="memoji" :src="props.face" :size="40" aria-hidden="true" />
-        </span>
+        <FeedFace v-if="props.faces?.length" :faces="props.faces" :size="28" />
+        <FeedFace v-else-if="props.face" :src="props.face" :size="36" />
       </slot>
     </span>
     <div :class="clsx(styles.body, corner && styles.bodyGutter)">
@@ -205,8 +194,8 @@ const fileAttrs = () => (listensFile() ? { 'data-act': 'file', tabindex: -1, onC
       <slot />
     </div>
     <MetaBits v-if="corner && hasMeta()" />
-    <ButtonGroup v-if="$slots.actions" :class="clsx(styles.actions, s[`actions-${props.actionsAt}`], props.actionsPinned && styles.actionsPinned)" look="tray" own-buttons :label="props.actionsLabel">
+    <RowActions v-if="$slots.actions" :label="props.actionsLabel" :at="props.actionsAt" :pinned="props.actionsPinned">
       <slot name="actions" />
-    </ButtonGroup>
+    </RowActions>
   </div>
 </template>

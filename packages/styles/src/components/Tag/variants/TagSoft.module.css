@@ -1,8 +1,7 @@
 /* ============================================================
    TagSoft — CSS Module
    The soft pill Tag (`<Tag variant="soft">`): a grey pill that turns
-   brand-tinted when selected. Code-only; the box Tags (v1, v2) are
-   untouched.
+   brand-tinted when selected. Code-only; the only Tag look.
 
    Axes:
      • size:     sm (24) | md (28) | lg (32)
@@ -25,8 +24,8 @@
   --tag-h: var(--orvain-tag-soft-geometry-height-md);              /* tagSoft.geometry.heightMd */
   --tag-px: var(--orvain-tag-soft-geometry-padding-md);            /* tagSoft.geometry.paddingMd */
   --tag-fs: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --tag-ic: 16px;
-  --tag-av: 20px;
+  --tag-ic: calc(var(--orvain-global-spacing-4) * 1px);
+  --tag-av: calc(var(--orvain-global-spacing-5) * 1px);
   --tag-gap: var(--orvain-tag-soft-geometry-gap);                  /* tagSoft.geometry.gap */
   --tag-inset: var(--orvain-tag-soft-geometry-slot-inset);         /* tagSoft.geometry.slotInset */
 
@@ -56,7 +55,6 @@
   font-size: var(--tag-fs);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   line-height: var(--orvain-typography-line-height-none);
-  letter-spacing: -0.1px;
   white-space: nowrap;
   vertical-align: middle;
   text-align: start;
@@ -70,23 +68,23 @@
   --tag-h: var(--orvain-tag-soft-geometry-height-sm);
   --tag-px: var(--orvain-tag-soft-geometry-padding-sm);
   --tag-fs: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --tag-ic: 14px;
-  --tag-av: 16px;
+  --tag-ic: calc(var(--orvain-global-spacing-3-5) * 1px);
+  --tag-av: calc(var(--orvain-global-spacing-4) * 1px);
 }
 /* 30: a tighter step for a row of chips that lead with a 20px tile (six app filters on one line). */
 .size30 {
   --tag-h: 30px;
   --tag-px: var(--orvain-tag-soft-geometry-padding-sm);
   --tag-fs: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --tag-ic: 20px;
-  --tag-av: 20px;
+  --tag-ic: calc(var(--orvain-global-spacing-5) * 1px);
+  --tag-av: calc(var(--orvain-global-spacing-5) * 1px);
 }
 .sizeLg {
   --tag-h: var(--orvain-tag-soft-geometry-height-lg);
   --tag-px: var(--orvain-tag-soft-geometry-padding-lg);
   --tag-fs: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --tag-ic: 16px;
-  --tag-av: 24px;
+  --tag-ic: calc(var(--orvain-global-spacing-4) * 1px);
+  --tag-av: calc(var(--orvain-global-spacing-6) * 1px);
 }
 
 /* shape="rounded": a 10px radius instead of a full pill. */
@@ -97,16 +95,16 @@
   --tag-bg: transparent;
   --tag-fg: var(--orvain-color-content-secondary);
   --tag-count: var(--orvain-color-content-muted-on-fill);
-  border: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-color-border-default);
+  border: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-color-border-subtle);
   padding-inline: calc(var(--tag-px) - calc(var(--orvain-global-spacing-px) * 1px));
 }
 .dashed.hasLeading { padding-inline-start: calc(var(--tag-px) - var(--tag-inset) - calc(var(--orvain-global-spacing-px) * 1px)); }
 .dashed.interactive:is(:hover, .stateHover):not(.disabled) {
-  --tag-bg: var(--orvain-color-overlay-soft);
+  --tag-bg: var(--orvain-color-surface-softer);
   --tag-fg: var(--orvain-color-content-primary);
 }
 .dashed.interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: var(--orvain-color-overlay-medium);
+  --tag-bg: var(--orvain-color-surface-soft);
   --tag-fg: var(--orvain-color-content-primary);
 }
 
@@ -115,16 +113,15 @@
    and the × are two halves that tint on their own; keyboard focus is an inner ring on the half. */
 .token {
   --tag-h: 36px;
-  --tag-ic: 16px;
+  --tag-ic: calc(var(--orvain-global-spacing-4) * 1px);
   --tag-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  --tag-bg: var(--orvain-color-overlay-light);
+  --tag-bg: var(--orvain-color-surface-softer);
   --tag-fg: var(--orvain-color-content-muted-on-fill);
   --tag-count: var(--orvain-color-content-muted-on-fill);
-  --tag-token-tint: var(--orvain-color-overlay-medium);
+  --tag-token-tint: var(--orvain-color-surface-subtle);
   padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) 0 calc(var(--orvain-global-spacing-2-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium);
-  letter-spacing: normal;
 }
 .token.hasLeading { padding-inline-start: calc(var(--orvain-global-spacing-2-5) * 1px); }
 .token.hasRemove { align-items: stretch; gap: 0; padding: 0; }
@@ -149,18 +146,18 @@
   font-weight: var(--orvain-typography-font-weight-semi-bold);
 }
 .token .remove {
-  width: 30px;
+  width: calc(var(--orvain-global-spacing-8) * 1px);
   height: auto;
   margin: 0;
   border-radius: 0;
   border-start-end-radius: inherit;
   border-end-end-radius: inherit;
 }
-.token .remove > svg { width: 14px; height: 14px; }
+.token .remove > svg { width: calc(var(--orvain-global-spacing-3-5) * 1px); height: calc(var(--orvain-global-spacing-3-5) * 1px); }
 /* Hover tints the half under the pointer, never the whole token. */
 .token.interactive:is(:hover, .stateHover, [aria-expanded='true']):not(.disabled) { --tag-bg: var(--tag-token-tint); }
 .token.interactive:is(:active, .statePressed):not(.disabled) { --tag-bg: var(--tag-token-tint); }
-.token.hasRemove.interactive:is(:hover, .stateHover, :active, .statePressed):not(.disabled) { --tag-bg: var(--orvain-color-overlay-light); }
+.token.hasRemove.interactive:is(:hover, .stateHover, :active, .statePressed):not(.disabled) { --tag-bg: var(--orvain-color-surface-softer); }
 .token:not(.disabled) .main:is(:hover, [aria-expanded='true']),
 .token .remove:hover:not(:disabled) { background-color: var(--tag-token-tint); }
 .root.token:has(.main:focus-visible) { --tag-ring: none; }
@@ -177,7 +174,7 @@
   --tag-lift:
     inset 0 1px 0 var(--orvain-color-elevation-edge),
     0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-soft),
-    var(--orvain-shadow-light);
+    var(--orvain-shadow-lift-soft);
   box-shadow: var(--tag-lift);
 }
 .raised:is(:focus-visible, .stateFocused) { box-shadow: var(--tag-ring), var(--tag-lift); }
@@ -216,28 +213,41 @@
 .toneBrand {
   --tag-tone-bg: var(--orvain-tag-soft-color-selected-bg);         /* tagSoft.color.selectedBg */
   --tag-tone-fg: var(--orvain-tag-soft-color-selected-label);      /* tagSoft.color.selectedLabel */
+  --tag-tone-hover: var(--orvain-color-brand-surface-tint-strong);
+  --tag-tone-press: var(--orvain-color-brand-surface-soft);
 }
 .toneSuccess {
   --tag-tone-bg: var(--orvain-tag-soft-color-tone-success-bg);     /* tagSoft.color.toneSuccessBg */
   --tag-tone-fg: var(--orvain-tag-soft-color-tone-success-label);  /* tagSoft.color.toneSuccessLabel */
+  --tag-tone-hover: var(--orvain-color-success-surface-soft);
+  --tag-tone-press: var(--orvain-color-success-surface-soft);
 }
 .toneWarning {
   --tag-tone-bg: var(--orvain-tag-soft-color-tone-warning-bg);     /* tagSoft.color.toneWarningBg */
   --tag-tone-fg: var(--orvain-tag-soft-color-tone-warning-label);  /* tagSoft.color.toneWarningLabel */
+  --tag-tone-hover: var(--orvain-color-warning-surface-soft);
+  --tag-tone-press: var(--orvain-color-warning-surface-soft);
 }
 .toneError {
   --tag-tone-bg: var(--orvain-tag-soft-color-tone-error-bg);       /* tagSoft.color.toneErrorBg */
   --tag-tone-fg: var(--orvain-tag-soft-color-tone-error-label);    /* tagSoft.color.toneErrorLabel */
+  --tag-tone-hover: var(--orvain-color-error-surface-soft);
+  --tag-tone-press: var(--orvain-color-error-surface-soft);
 }
 .toneInk {
   --tag-tone-bg: var(--orvain-tag-soft-color-tone-ink-bg);         /* tagSoft.color.toneInkBg */
   --tag-tone-fg: var(--orvain-tag-soft-color-tone-ink-label);      /* tagSoft.color.toneInkLabel */
+  --tag-tone-hover: var(--tag-tone-bg);
+  --tag-tone-press: var(--tag-tone-bg);
 }
 /* customColor: a tint and a readable text colour worked out from one free colour (set inline by
    the component). Dark has its own pair, so the text stays readable there too. */
 .toneCustom {
   --tag-tone-bg: var(--tag-custom-bg);
   --tag-tone-fg: var(--tag-custom-fg);
+  /* tint of a caller-chosen colour at a fixed strength; no token can hold a tint of an arbitrary colour */
+  --tag-tone-hover: color-mix(in srgb, var(--tag-tone-fg) 12%, var(--tag-tone-bg));
+  --tag-tone-press: color-mix(in srgb, var(--tag-tone-fg) 20%, var(--tag-tone-bg));
 }
 [data-theme='dark'] .toneCustom {
   --tag-tone-bg: var(--tag-custom-bg-dark);
@@ -255,18 +265,27 @@
   --tag-count: var(--tag-tone-fg);
 }
 .toned .count { opacity: 1; } /* the tone inks sit at 4.5:1 on their tints already, so the count can't fade */
-/* Hover and press deepen the tint toward the label colour (fill only, no shadow). */
+/* Hover and press step the tint one level up (fill only, no shadow). */
 .toned.interactive:is(:hover, .stateHover):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--tag-tone-fg) 12%, var(--tag-tone-bg));
+  --tag-bg: var(--tag-tone-hover);
 }
 .toned.interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--tag-tone-fg) 20%, var(--tag-tone-bg));
+  --tag-bg: var(--tag-tone-press);
+}
+/* The ink tone is an inverse fill: the on-colour overlay is layered over it. */
+.toneInk.interactive:is(:hover, .stateHover):not(.disabled) {
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
+}
+.toneInk.interactive:is(:active, .statePressed):not(.disabled) {
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
 }
 
 /* ── Selected: brand tint ─────────────────────────────────── */
 /* `.toned` first so that a selected tone reads as selected. */
 .selected,
 .selected.toned {
+  --tag-on-hover: var(--orvain-color-brand-surface-tint-strong);
+  --tag-on-press: var(--orvain-color-brand-surface-soft);
   --tag-bg: var(--orvain-tag-soft-color-selected-bg);              /* tagSoft.color.selectedBg — brand.surface.tint */
   --tag-fg: var(--orvain-tag-soft-color-selected-label);           /* tagSoft.color.selectedLabel — brand.content.onTint */
   --tag-count: var(--tag-fg);
@@ -285,20 +304,21 @@
   --tag-bg: var(--orvain-tag-soft-color-bg-hover);                 /* tagSoft.color.bgHover — surface.mutedStrong */
 }
 .interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--orvain-tag-soft-color-bg-hover) 88%, var(--orvain-color-content-primary));
+  --tag-bg: var(--orvain-color-surface-soft);
 }
 .selected.interactive:is(:hover, .stateHover):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--orvain-tag-soft-color-selected-base) 12%, var(--orvain-color-surface-light));
+  --tag-bg: var(--tag-on-hover);
 }
 .selected.interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--orvain-tag-soft-color-selected-base) 20%, var(--orvain-color-surface-light));
+  --tag-bg: var(--tag-on-press);
 }
 
+/* The chosen inverse chip: the on-colour overlay is layered over the ink fill. */
 .selectedInverse.interactive:is(:hover, .stateHover):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--tag-fg) 12%, var(--orvain-tag-soft-color-tone-ink-bg));
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
 }
 .selectedInverse.interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--tag-fg) 20%, var(--orvain-tag-soft-color-tone-ink-bg));
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-pressed), var(--orvain-color-overlay-on-color-pressed));
 }
 
 /* selectedTone="neutral": a filter chip in a row of categories. On, it stays the grey chip;
@@ -324,13 +344,13 @@
   --tag-bg: var(--orvain-tag-soft-color-bg-hover);
 }
 .selectedNeutral.selected.interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: color-mix(in srgb, var(--orvain-tag-soft-color-bg-hover) 88%, var(--orvain-color-content-primary));
+  --tag-bg: var(--orvain-color-surface-soft);
 }
 .selectedNeutral:not(.selected).interactive:is(:hover, .stateHover):not(.disabled) {
-  --tag-bg: var(--orvain-color-overlay-soft);
+  --tag-bg: var(--orvain-color-surface-softer);
 }
 .selectedNeutral:not(.selected).interactive:is(:active, .statePressed):not(.disabled) {
-  --tag-bg: var(--orvain-color-overlay-medium);
+  --tag-bg: var(--orvain-color-surface-soft);
 }
 /* A selected raised tag stays white (over a map or a photo the label says the state). */
 .raised.selected {
@@ -347,10 +367,10 @@
   --tag-bg: var(--orvain-tag-soft-color-bg-hover);
   --tag-ring: var(--orvain-shadow-focus);
 }
-.marked.toned { --tag-bg: color-mix(in srgb, var(--tag-tone-fg) 12%, var(--tag-tone-bg)); }
-.marked.selected { --tag-bg: color-mix(in srgb, var(--orvain-tag-soft-color-selected-base) 12%, var(--orvain-color-surface-light)); }
-.marked.selectedInverse { --tag-bg: color-mix(in srgb, var(--tag-fg) 12%, var(--orvain-tag-soft-color-tone-ink-bg)); }
-.marked:is(.dashed, .selectedNeutral:not(.selected)) { --tag-bg: var(--orvain-color-overlay-soft); }
+.marked.toned { --tag-bg: var(--tag-tone-hover); }
+.marked.selected { --tag-bg: var(--tag-on-hover); }
+.marked.selectedInverse { background-image: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover)); }
+.marked:is(.dashed, .selectedNeutral:not(.selected)) { --tag-bg: var(--orvain-color-surface-softer); }
 .raised.marked { --tag-bg: var(--orvain-color-interaction-hover-neutral); box-shadow: var(--tag-ring), var(--tag-lift); }
 
 /* ── Focus: 2px gap + 2px blue ring, keyboard only ────────── */
@@ -463,7 +483,11 @@
 .avatar > img { width: 100%; height: 100%; object-fit: cover; }
 
 .count {
-  flex: none;
+  flex: 0 1000 auto;                       /* a long count gives way first, ending in "…"; then the label does */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--tag-count);
   font-weight: var(--orvain-typography-font-weight-medium);
   font-variant-numeric: tabular-nums;
@@ -513,7 +537,7 @@
   color: var(--tag-count);
   cursor: pointer;
 }
-.remove > svg { width: 12px; height: 12px; }
+.remove > svg { width: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-global-spacing-3) * 1px); }
 .remove:hover:not(:disabled) {
   background-color: var(--orvain-tag-soft-color-remove-hover);     /* tagSoft.color.removeHover — overlay.soft */
   color: var(--orvain-color-content-primary);

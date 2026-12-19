@@ -1,7 +1,7 @@
 /**
  * The models of the six glide-family breadcrumb blocks: the drive walk (Path), the
  * trails the capsule, sticky and back blocks show, the grow state of a trail that
- * unrolls on hover or focus (Sticky, Back), where a truncation tooltip sits, and the
+ * unrolls on hover or focus (Sticky, Back), and the
  * address field (Forward slash · Address) with its path rules and keyboard model.
  * No DOM, no markup, no framework.
  */
@@ -153,8 +153,16 @@ export const BC_DRIVE_EDITED: readonly string[] = [
   'Edited 4 Nov',
 ];
 
-/** What a folder holds (empty for an unknown name). */
-export const bcDriveItems = (name: string): readonly BcDriveItem[] => BC_DRIVE[name] ?? [];
+/** What a folder with no entry above holds (a custom path): a few of everything, so the list is never empty. */
+const BC_DRIVE_OTHER: readonly BcDriveItem[] = [
+  folder('Archive'),
+  folder('Shared'),
+  file('Notes.docx', '42 KB'),
+  file('Summary.pdf', '1.1 MB'),
+];
+
+/** What a folder holds (a few sample rows for a name the demo does not know). */
+export const bcDriveItems = (name: string): readonly BcDriveItem[] => BC_DRIVE[name] ?? BC_DRIVE_OTHER;
 
 /** How many items a folder holds. */
 export const bcDriveCount = (name: string): number => bcDriveItems(name).length;
@@ -174,39 +182,6 @@ export function bcDriveTrail(parts: readonly string[]): BcCrumb[] {
     label: name,
     href: bcDriveHref(parts.slice(0, i + 1)),
   }));
-}
-
-/* ── a truncation tooltip ───────────────────────────────────────────────── */
-
-export interface BcGlideRect {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
-export interface BcGlideTipPlace {
-  left: number;
-  top: number;
-  below: boolean;
-}
-
-/**
- * Where a tooltip sits (all rects in the same space, the result relative to `root`): above
- * the whole trail so a wrapped row is never covered, below it when there is no room above,
- * centred on the crumb and kept 8px inside the root.
- */
-export function bcGlideTipPlace(anchor: BcGlideRect, trail: BcGlideRect, root: BcGlideRect, tip: { w: number; h: number }): BcGlideTipPlace {
-  let top = Math.min(anchor.top, trail.top) - root.top - tip.h - 8;
-  let below = false;
-  if (top < 6) {
-    top = Math.max(anchor.bottom, trail.bottom) - root.top + 8;
-    below = true;
-  }
-  const rootW = root.right - root.left;
-  const centre = anchor.left - root.left + (anchor.right - anchor.left) / 2 - tip.w / 2;
-  const left = Math.max(8, Math.min(centre, rootW - tip.w - 8));
-  return { left, top, below };
 }
 
 /* ── the address (Forward slash, address) ───────────────────────────────── */

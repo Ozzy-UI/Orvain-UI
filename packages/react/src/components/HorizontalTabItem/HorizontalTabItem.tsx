@@ -10,8 +10,6 @@ import type { IconProps } from '../Icon';
 import { IconBase } from '../Icon/IconBase';
 import { iconArrowDownRounded, iconArrowRightSm, iconDashboard } from '@orvain/icons';
 import { Badge } from '../Badge';
-import { RollText } from '../RollText';
-import { rollingCountClass } from '../../internal/rollingCount';
 import styles from '@orvain/styles/components/HorizontalTabItem/HorizontalTabItem.module.css';
 
 /** Figma "🔳 Weight" axis — drives the active indicator only. */
@@ -22,19 +20,12 @@ export type HorizontalTabItemWeight = 'default' | 'thick';
 export type HorizontalTabItemState = 'default' | 'hover';
 
 /**
- * Look of the tab. `line` (default) is Figma's: a brand underline 14px below the row, in a
+ * Look of the tab. `line` (default) is Figma's: an ink underline 14px below the row, in a
  * ruled strip. `underline` is the quiet text tab (34px, ink text, a 2px ink line directly under
  * the active tab, a wash on hover). `pill` is a 32px tab whose active tab sits on a soft pill
- * that slides between tabs. In both, a count is a muted figure, not the red badge.
+ * that slides between tabs. In every look a count is the library soft Badge.
  */
 export type HorizontalTabItemLook = 'line' | 'underline' | 'pill';
-
-/**
- * How the count of an `underline` or `pill` tab is drawn: `plain` a muted figure (default),
- * `pill` a small grey pill, `brand` the same pill in the brand fill. The `line` look always
- * draws Figma's red badge.
- */
-export type HorizontalTabItemCountLook = 'plain' | 'pill' | 'brand';
 
 export interface HorizontalTabItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
@@ -53,20 +44,16 @@ export interface HorizontalTabItemProps
   leadingIcon?: ReactNode;
   /** Figma "swap right" — trailing glyph override (defaults to the flat chevron). */
   trailingIcon?: ReactNode;
-  /** Figma "number" — count rendered in the red badge. Shown when provided. */
+  /** Figma "number" — count rendered in a soft neutral Badge. Shown when provided. */
   count?: number;
   /** Look of the tab, see {@link HorizontalTabItemLook}. Default `line`. */
   look?: HorizontalTabItemLook;
-  /** How the count is drawn in the `underline` and `pill` looks, see {@link HorizontalTabItemCountLook}. Default `plain`. */
-  countLook?: HorizontalTabItemCountLook;
   /**
    * A 5px dot after the label, for a tab that holds something (a section with text). `true`
    * shows it, `false` keeps its place empty so the tab does not change width when it appears,
    * omitted draws no dot. Decoration: name the state in the label or the panel.
    */
   dot?: boolean;
-  /** The count rolls: its digits slide to the new figure. Needs `count`. */
-  rollCount?: boolean;
   /** Force a transient visual state (stories / design parity). */
   state?: HorizontalTabItemState;
   /** Overrides forwarded to every `<Icon>` rendered by this component (2 instances).
@@ -101,9 +88,7 @@ export const HorizontalTabItem = forwardRef<HTMLButtonElement, HorizontalTabItem
       trailingIcon,
       count,
       look = 'line',
-      countLook = 'plain',
       dot,
-      rollCount = false,
       state = 'default',
       className,
       type = 'button',
@@ -136,25 +121,22 @@ export const HorizontalTabItem = forwardRef<HTMLButtonElement, HorizontalTabItem
       <>
         {leftIcon &&
           (leadingIcon ?? (
-            <IconBase icon={iconDashboard} size={20} strokeWidth={1.5} className={styles.leadingIcon} {...iconProps} />
+            <IconBase icon={iconDashboard} size={20} className={styles.leadingIcon} {...iconProps} />
           ))}
         <span className={styles.text}>
           <span className={styles.label}>{children ?? label}</span>
-          {count != null &&
-            (look === 'line' ? (
-              <Badge className={styles.countBadge} intent="error" appearance="fill" type="numberOnly" pill count={count} rollCount={rollCount} />
-            ) : (
-              <span className={clsx(styles.badge, countLook === 'pill' && styles.countPill, countLook === 'brand' && styles.countBrand)}>{rollCount ? <RollText look="digits" value={count} className={rollingCountClass} /> : count}</span>
-            ))}
+          {count != null && (
+            <Badge className={styles.count} intent="neutral" appearance="soft" type="numberOnly" size="2xs" pill count={count} />
+          )}
         </span>
         {dot !== undefined && <span className={clsx(styles.dot, dot && styles.dotOn)} aria-hidden="true" />}
         {rightIcon && (
           <span className={styles.arrow} aria-hidden="true">
             {trailingIcon ??
               (menu ? (
-                <IconBase icon={iconArrowDownRounded} size={14} strokeWidth={1.6} {...iconProps} />
+                <IconBase icon={iconArrowDownRounded} size={14} {...iconProps} />
               ) : (
-                <IconBase icon={iconArrowRightSm} size={16} strokeWidth={1} {...iconProps} />
+                <IconBase icon={iconArrowRightSm} size={16} {...iconProps} />
               ))}
           </span>
         )}

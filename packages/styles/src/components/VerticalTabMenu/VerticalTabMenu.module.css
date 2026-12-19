@@ -2,7 +2,7 @@
    VerticalTabMenu — Figma "Tab Menu Vertical [1.0]" (node 5289:10017).
 
    A vertical tab-menu container that stacks N VerticalTabItem rows with an
-   optional overline label header:
+   optional label header (a small muted Text, normal case):
 
      .root                      (outer wrapper — ref / className land here)
        .menu.card|.list          (the Figma frame, 258px)
@@ -12,13 +12,13 @@
        .panel? × Quantity        (role=tabpanel, only when panels are rendered)
 
    Two axes:
-     • Type      Card (white surface, 1px subtle inside stroke, 16px padding, 16px
-                 radius, x-small drop shadow) | List (bare stack — no stroke /
-                 padding / radius / shadow)
+     • Type      Card (white surface, hairline inside stroke, 8px padding, 16px
+                 radius: concentric with the 8px rows) | List (bare stack — no stroke /
+                 padding / radius)
      • Quantity  02-08 — purely the number of items (= items.length)
 
-   The header reproduces the Figma "Left Label Divider" reduced to its overline
-   label only (showDash=false → no separator line).
+   The header reproduces the Figma "Left Label Divider" reduced to its label
+   only (showDash=false → no separator line).
    ============================================================ */
 
 .root {
@@ -40,21 +40,19 @@
   flex-direction: column;
   align-items: stretch;
   gap: calc(var(--orvain-global-spacing-2) * 1px);                  /* gap-[8px] */
-  width: var(--tmv-menu-width, 258px);
+  width: var(--tmv-menu-width, calc((var(--orvain-global-spacing-20) * 3px) + (var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px));
   max-width: 100%;
   background: var(--orvain-color-surface-light);       /* Neutrals/Surface/Clear */
 }
 
-/* ── Type = Card — framed, padded, rounded card with the x-small drop shadow.
-      Figma's stroke is INSIDE (takes no layout space: 258 × 233 for 4 items),
-      so it is drawn as an inset shadow rather than a border. ── */
+/* ── Type = Card — a hairline-framed, padded, rounded card. The stroke is INSIDE
+      (takes no layout space), so it is drawn as an inset shadow rather than a border.
+      Radius 16 = row radius 8 + padding 8: the rows sit concentric in the card. ── */
 .card {
-  padding: calc(var(--orvain-global-spacing-4) * 1px);                          /* --md */
+  padding: calc(var(--orvain-global-spacing-2) * 1px);
   border: 0;
-  border-radius: calc(var(--orvain-border-radius-xl) * 1px);                    /* --radius-16 */
-  box-shadow:
-    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle),              /* Neutrals/Border/Subtle — inside stroke */
-    var(--orvain-shadow-hairline);   /* regular-shadow/x-small #0A0D1408 */
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle);
 }
 
 /* ── Type = List — bare stack, no chrome ── */
@@ -76,28 +74,14 @@
   list-style: none;
 }
 
-/* ── Header — Figma "Left Label Divider" reduced to its overline label (no line) ── */
+/* ── Header — Figma "Left Label Divider" reduced to its label (a Text: 12 semi-bold muted, no line) ── */
 .header {
   display: block;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);          /* py-[2px] px-[--xs,8px] */
-  color: var(--orvain-color-content-subtle);            /* Neutrals/Content/Muted */
-  font-family: var(--orvain-typography-font-family-primary);
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);           /* TypeScale/Overline-md/Size */
-  font-weight: var(--orvain-typography-font-weight-medium);          /* TypeScale/Overline-md/Weight — Medium */
-  line-height: var(--orvain-typography-line-height-normal);          /* Help Text/Overline-md lineHeight */
-  letter-spacing: 0.21px;    /* 1.5% of 14px */
-  text-transform: uppercase;
-  white-space: nowrap;
-  -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'calt' 0, 'liga' 0;
+  padding: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
 }
 
-/* Each composed item fills the container width — overrides the item's fixed 180px
-   Left-alignment width. Descendant selector (0-2-0) out-ranks the item's own
-   `.root` rule (0-1-0) regardless of stylesheet insertion order. */
+/* Each composed item fills the container width (the item's own default). */
 .root .item {
   width: 100%;
 }

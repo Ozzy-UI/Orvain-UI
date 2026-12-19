@@ -18,10 +18,9 @@ import { iconCheckStraight, type IconSource } from '@orvain/icons';
 import type { IconProps } from '../Icon';
 import { IconBase } from '../Icon/IconBase';
 import { DropdownMenuItem } from '../DropdownMenuItem';
-import { HorizontalTabItem, type HorizontalTabItemCountLook, type HorizontalTabItemProps } from '../HorizontalTabItem';
+import { HorizontalTabItem, type HorizontalTabItemProps } from '../HorizontalTabItem';
 import { useTabIndicatorSlide } from '../../internal/tabIndicatorSlide';
-import { GlideLayer, glideHostClass, useGlideHighlight } from '../../internal/useGlideHighlight';
-import { enNavigationTabs, fitTabs, placeTabIndicator } from '@orvain/utils';
+import { enNavigationTabs, fitTabs, placeTabIndicator, prefersReducedMotion } from '@orvain/utils';
 import { useIsomorphicLayoutEffect } from '../../internal/useIsomorphicLayoutEffect';
 import { useMessages } from '../../internal/useMessages';
 import { usePresence } from '../../internal/usePresence';
@@ -40,7 +39,7 @@ export interface HorizontalTabMenuItem {
   label: string;
   /** Figma "left icon" / "swap left" — leading glyph. */
   icon?: IconSource;
-  /** Figma "number" — count rendered in the red badge. */
+  /** Figma "number" — count rendered in a soft neutral Badge. */
   count?: number;
   /** Greys the tab out; arrow keys and Home/End skip it. */
   disabled?: boolean;
@@ -49,8 +48,6 @@ export interface HorizontalTabMenuItem {
   /** `appearance="imageCard"`: which part of the picture stays in view when it is cropped to
    *  the card, as a CSS `object-position` ("50% 30%"). Default the centre. */
   imagePosition?: string;
-  /** `appearance="imageCard"`: forces the hover or focus look, for docs and visual tests. */
-  state?: 'default' | 'hover' | 'focus';
   /** A 5px dot after the label: `true` shows it (this tab holds something, e.g. a section with
    *  text), `false` keeps its place empty so the tab does not change width when it appears. */
   dot?: boolean;
@@ -59,8 +56,6 @@ export interface HorizontalTabMenuItem {
   /** Id of the panel this tab controls (`aria-controls`). Several tabs may name one shared
    *  panel. Default: the panel `renderPanel` draws for the tab, if any. */
   panelId?: string;
-  /** How this tab's count is drawn, overriding the menu's `countLook` (`underline` and `pill` only). */
-  countLook?: HorizontalTabItemCountLook;
   /** `as="nav"`: where the link points. Default `#`. */
   href?: string;
 }
@@ -80,20 +75,14 @@ export type HorizontalTabMenuAppearance = 'line' | 'underline' | 'pill' | 'subtl
  *  landmark, the current one marked `aria-current="page"`, for moving between pages). */
 export type HorizontalTabMenuAs = 'tabs' | 'nav';
 
-/** How counts are drawn. Tabs: a muted figure (`plain`), a grey `pill` or a `brand` pill.
- *  `as="nav"` adds a `dot` on the link and `stack` (a small pill on the icon, the label under the
- *  icon); there `plain` and `pill` both draw the nav's grey pill. */
-export type HorizontalTabMenuCountLook = HorizontalTabItemCountLook | 'dot' | 'stack';
+/** `as="nav"` only: how counts are drawn on the links. `plain` and `pill` draw the nav's grey
+ *  pill, `brand` the brand pill, `dot` a dot on the link and `stack` a small pill on the icon
+ *  with the label under the icon. Tabs (`as="tabs"`) always draw the soft Badge. */
+export type HorizontalTabMenuCountLook = 'plain' | 'pill' | 'brand' | 'dot' | 'stack';
 
 /** `as="nav"`: the shape of the current link's indicator. `auto` (default) is `line` for the
  *  underline look and `fill` for the others. See `NavTrackIndicator`. */
 export type HorizontalTabMenuIndicator = 'auto' | NavTrackIndicator;
-/** `imageCard` height: `md` 64px with radius 14 (default), `sm` 48px with radius 12 for narrow containers. */
-export type HorizontalTabMenuImageSize = 'md' | 'sm';
-
-/** `imageCard` caption, see `imageCaption`. */
-export type HorizontalTabMenuImageCaption = 'pill' | 'scrim';
-
 /** How keyboard focus relates to selection (WAI-ARIA tabs).
  *  - `automatic` — arrow keys move focus AND select (light panels). Default.
  *  - `manual`    — arrow keys only move focus; Enter/Space selects (panels that load data). */
@@ -103,7 +92,7 @@ export interface HorizontalTabMenuProps extends Omit<HTMLAttributes<HTMLDivEleme
   /** `tabs` (default) — a tablist that switches panels. `nav` — links in a `<nav>` landmark
    *  (name it with `aria-label`): the current link carries `aria-current="page"`, every link is in
    *  the Tab order, the arrow keys, Home and End move between links, Space follows a link. One
-   *  indicator slides to the current link. `renderPanel`, `activation`, `button` and
+   *  indicator slides to the current link. `renderPanel`, `activation` and
    *  `imageCard` are not used. */
   as?: HorizontalTabMenuAs;
   /** The tabs, left-to-right (Figma "✌️ Quantity" = `items.length`). A string
@@ -120,26 +109,14 @@ export interface HorizontalTabMenuProps extends Omit<HTMLAttributes<HTMLDivEleme
   /**
    * Look of the tabs. `imageCard` draws each tab as a small photo card (`image` + `label`): the
    * selected card grows to 2.6 times the width of the others and shows its name, the others are
-   * dimmed. For choosing between pictures; it pairs with a panel (`renderPanel`) that shows the
-   * chosen one large. `button` and the items' `icon` and `count` are not used. Default `line`.
+   * dimmed, the name sits on a dark scrim at its foot. For choosing between pictures; it pairs
+   * with a panel (`renderPanel`) that shows the chosen one large. The items' `icon` and `count`
+   * are not used. Default `line`.
    */
   appearance?: HorizontalTabMenuAppearance;
-  /** `appearance="imageCard"`: card height, `md` 64px (default) or `sm` 48px. A host can also
-   *  set `--tab-card-height`, `--tab-card-radius` and `--tab-card-caption: none` from outside
-   *  (for a container query). */
-  imageSize?: HorizontalTabMenuImageSize;
-  /** `appearance="imageCard"`: how the selected card names itself, `pill` a frosted dark pill
-   *  in the corner (default) or `scrim` the name on a dark gradient along the card's foot. */
-  imageCaption?: HorizontalTabMenuImageCaption;
-  /** Item counts roll: each digit slides to its new figure when a count changes. */
-  rollCount?: boolean;
-  /** How counts are drawn in the `underline` and `pill` looks: a muted figure (`plain`, default),
-   *  a grey `pill` or a `brand` pill. A tab's own `countLook` wins, so one tab can stand out.
-   *  `as="nav"` adds `dot` and `stack` (see `HorizontalTabMenuCountLook`). */
+  /** `as="nav"` only: how counts are drawn on the links (see `HorizontalTabMenuCountLook`). Tabs
+   *  always draw the soft Badge. */
   countLook?: HorizontalTabMenuCountLook;
-  /** `as="nav"`: colour of the current link and its indicator, `ink` (default) or `brand`
-   *  (label rgb(0,70,195), line rgb(0,92,248); on the pill looks a brand-tinted pill). */
-  tone?: 'ink' | 'brand';
   /** `as="nav"`, underline look: thickness of the line under the current link, 2 (default) or 3px.
    *  Its top corners are rounded by the same amount. */
   lineWidth?: 2 | 3;
@@ -163,8 +140,8 @@ export interface HorizontalTabMenuProps extends Omit<HTMLAttributes<HTMLDivEleme
   /** Tabs with `fold`: the name of the "More" button while a folded tab is the selected one.
    *  Default: `moreLabel`, then the tab's label. */
   moreSelectedLabel?: (label: string) => string;
-  /** `as="nav"`: focus ring colour, `brand` (default) or `neutral` ink. */
-  focusRing?: 'brand' | 'neutral';
+  /** Tabs with `fold`: the accessible name of the "More" menu button. Default `navigation.tabs.more` ("More"). */
+  moreLabel?: string;
   /** `as="nav"`: every click on a link (or a "More" row), before it becomes current. Call
    *  `event.preventDefault()` to stay on the page (single-page apps, demos). */
   onLinkClick?: (index: number, event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
@@ -175,9 +152,6 @@ export interface HorizontalTabMenuProps extends Omit<HTMLAttributes<HTMLDivEleme
   /** With `fold`: draw the More popup yourself (it gets the More link or button, the folded
    *  links or tabs, `close` and `pick`) instead of the menu of DropdownMenuItem rows. */
   renderMore?: (more: HorizontalTabMenuMore) => ReactNode;
-  /** `underline` only: 32px tabs flush with their text, 18px apart, the line 15px under the row.
-   *  The strip is exactly 32px tall. Default: 34px tabs with 12px side padding. */
-  compact?: boolean;
   /** `underline` only: page tabs on a 1px hairline. 42px tabs flush with their text (2px each
    *  side), 22px apart, the count 7px after the label; no hover wash; the 2px line (radius 2)
    *  sits on the tab's bottom edge, over the hairline. The row wraps onto more lines when it
@@ -190,21 +164,6 @@ export interface HorizontalTabMenuProps extends Omit<HTMLAttributes<HTMLDivEleme
   /** `activation="manual"`: a faint line previews the tab the arrows moved to, until Enter or
    *  Space opens it (or focus leaves the tabs). Off by default. */
   pendingLine?: boolean;
-  /** One highlight layer glides to the hovered or focused tab and rests on the selected one
-   *  (the motion of the website's pop menus and nav). `line` appearance only. Off by default; no
-   *  animation under `prefers-reduced-motion`. Keyboard focus still draws the tab's ring.
-   *  `as="nav"`: a lighter wash follows the pointer over the links; on by default there. */
-  glide?: boolean;
-  /** Figma "button" — render the trailing compact overflow ("more") button. */
-  button?: boolean;
-  /** Accessible name for the compact overflow button, and for the "More" menu button of tabs
-   *  with `fold`. Default `navigation.tabs.more` ("More"). */
-  moreLabel?: string;
-  /** Fires when the compact overflow button is activated. */
-  onMoreClick?: () => void;
-  /** Set when the "more" button opens a menu: adds `aria-haspopup="menu"` and
-   *  reflects the menu's open state as `aria-expanded`. */
-  moreExpanded?: boolean;
   /** Renders the tab panel (`role="tabpanel"`) for the given tab. When set, each
    *  tab is linked to its panel via `aria-controls` / `aria-labelledby`. */
   renderPanel?: (index: number) => ReactNode;
@@ -212,7 +171,7 @@ export interface HorizontalTabMenuProps extends Omit<HTMLAttributes<HTMLDivEleme
    *  @example <HorizontalTabMenu iconProps={{ size: 32, strokeWidth: 2 }} /> */
   iconProps?: Partial<IconProps>;
   /** Overrides forwarded to the inner `<HorizontalTabItem>`.
-   *  @example <HorizontalTabMenu tabMenuItemProps={{ state: 'default', label: 'Label' }} /> */
+   *  @example <HorizontalTabMenu tabMenuItemProps={{ weight: 'thick' }} /> */
   tabMenuItemProps?: Partial<HorizontalTabItemProps>;
 }
 
@@ -235,31 +194,21 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
       onValueChange,
       activation = 'automatic',
       appearance = 'line',
-      imageSize = 'md',
-      imageCaption = 'pill',
-      glide: glideProp,
-      rollCount = false,
       countLook = 'plain',
-      tone = 'ink',
       lineWidth = 2,
       indicator = 'auto',
       elastic = false,
       fold = false,
       track = false,
-      moreSelectedLabel,
-      moreText,
-      focusRing = 'brand',
       onLinkClick,
       partClasses,
       renderMore,
-      compact = false,
+      moreText,
+      moreSelectedLabel,
+      moreLabel: moreLabelProp,
       ruled = false,
       restingTone = 'muted',
       pendingLine = false,
-      button = false,
-      moreLabel: moreLabelProp,
-      onMoreClick,
-      moreExpanded,
       renderPanel,
       className,
       iconProps,
@@ -270,7 +219,6 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
     },
     ref,
   ) => {
-    const glide = glideProp ?? false;
     const t = useMessages(enNavigationTabs);
     const moreLabel = moreLabelProp ?? t('navigation.tabs.more');
     const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -319,8 +267,6 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
 
     // The tab list (a ScrollFade: its hidden edge(s) fade while tabs are scrolled out of view).
     const listRef = useRef<HTMLDivElement>(null);
-    const glideOn = glide && appearance === 'line';
-    const glideLayer = useGlideHighlight(listRef, glideOn, { items: '[role="tab"]', rest: '[role="tab"][aria-selected="true"]' });
 
     // Chromium's focus scroll does nothing when the target is partly visible, so
     // scroll the tab fully into the (scrollable) list ourselves.
@@ -328,7 +274,7 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
       const el = itemRefs.current[index];
       if (!el || foldOn) return;
       const reduce =
-        typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        prefersReducedMotion();
       el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     };
 
@@ -376,57 +322,6 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
       movingByKey.current = false;
     };
 
-    // "More" menu — lists every tab so overflowed ones are reachable by mouse.
-    const [menuOpen, setMenuOpen] = useState(false);
-    const moreRef = useRef<HTMLButtonElement>(null);
-    const menuRef = useRef<HTMLDivElement>(null);
-    const { present: menuPresent } = usePresence(!!button && menuOpen && moreExpanded == null, menuRef);
-    // 4px under the strip, 12px in from its right edge (under the "more" button).
-    useFloating({
-      open: menuPresent,
-      anchor: () => menuRef.current?.parentElement ?? null,
-      floating: menuRef,
-      offset: 4,
-      align: 'end',
-      crossOffset: -12,
-      rtl: false,
-    });
-
-    const menuNav = useListNavigation({ count: tabs.length, getLabel: (i) => tabs[i]?.label ?? '' });
-
-    const closeMenu = (restoreFocus: boolean) => {
-      setMenuOpen(false);
-      if (restoreFocus) moreRef.current?.focus();
-    };
-
-    // On open, focus the checked item (its onFocus makes it the active one).
-    useEffect(() => {
-      if (!menuOpen) return;
-      const list = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []);
-      (list.find((el) => el.getAttribute('aria-checked') === 'true') ?? list[0])?.focus();
-    }, [menuOpen]);
-
-    useDismiss({
-      open: menuOpen,
-      ignore: [menuRef, moreRef],
-      onDismiss: (reason) => closeMenu(reason === 'escape'),
-    });
-
-    // On each menu item, for the same reason.
-    const onMenuKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (menuNav.onKeyDown(event)) return;
-      if (event.key === 'Tab') closeMenu(false);
-    };
-
-    const pickFromMenu = (index: number) => {
-      if (tabs[index]?.disabled) return;
-      setMenuOpen(false);
-      select(index);
-      const el = itemRefs.current[index];
-      el?.focus();
-      el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    };
-
     const onListBlur = (event: FocusEvent<HTMLDivElement>) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(null);
     };
@@ -436,7 +331,7 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
     const pendingIndex = pendingLine && activation === 'manual' && focused != null && focused !== active ? focused : null;
     useIsomorphicLayoutEffect(() => {
       if (pendingIndex == null) return;
-      const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const reduce = prefersReducedMotion();
       placeTabIndicator(listRef.current, pendRef.current, itemRefs.current[pendingIndex] ?? null, 'line', reduce);
     }, [pendingIndex]);
 
@@ -504,14 +399,11 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
           onPick={(index) => setActive(index)}
           onLinkClick={onLinkClick}
           look={appearance === 'pill' ? 'pill' : appearance === 'subtle' ? 'subtle' : 'underline'}
-          tone={tone}
           lineWidth={lineWidth}
           {...(indicator !== 'auto' && { indicator })}
           elastic={elastic}
           fold={fold}
-          glide={glideProp ?? true}
           countLook={navCount}
-          focusRing={focusRing}
           partClasses={partClasses}
           renderMore={renderMore}
           aria-label={ariaLabel}
@@ -531,8 +423,7 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             ref={listRef}
-            data-size={imageSize}
-            className={clsx(styles.imageList, imageSize === 'sm' && styles.imageSm, imageCaption === 'scrim' && styles.imageScrim)}
+            className={styles.imageList}
             style={{ gridTemplateColumns: tabs.map((_, i) => (i === active ? '2.6fr' : '1fr')).join(' ') }}
             onBlur={onListBlur}
           >
@@ -554,11 +445,7 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
                   title={tab.label}
                   disabled={tab.disabled}
                   style={tab.imagePosition ? ({ '--tab-card-image-position': tab.imagePosition } as CSSProperties) : undefined}
-                  className={clsx(
-                    styles.imageTab,
-                    tab.state === 'hover' && styles.stateHover,
-                    tab.state === 'focus' && styles.stateFocus,
-                  )}
+                  className={styles.imageTab}
                   {...roving}
                   onClick={() => select(index)}
                   onKeyDown={onKeyDown}
@@ -598,18 +485,15 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
       className: clsx(
         styles.list,
         appearance === 'underline' && styles.listUnderline,
-        appearance === 'underline' && compact && styles.listCompact,
         appearance === 'underline' && ruled && styles.listRuled,
         (appearance === 'underline' || appearance === 'pill' || appearance === 'subtle') && restingTone === 'secondary' && styles.restSecondary,
         (appearance === 'pill' || appearance === 'subtle') && styles.listPill,
         foldOn && styles.listFold,
-        glideOn && glideHostClass,
       ),
       onBlur: onListBlur,
     };
     const listBody = (
       <>
-        {glideOn && <GlideLayer layerRef={glideLayer} />}
         {pendingLine && <span ref={pendRef} className={clsx(styles.pending, pendingIndex != null && styles.pendingOn)} aria-hidden="true" />}
         {tabs.map((tab, index) => {
           const { ref: registerTab, ...roving } = tabNav.getItemProps(index);
@@ -627,13 +511,11 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
               title={tab.label}
               {...(tab.count != null && { count: tab.count })}
               look={itemLook}
-              countLook={tab.countLook ?? (countLook === 'dot' || countLook === 'stack' ? 'pill' : countLook)}
               {...(tab.dot !== undefined && { dot: tab.dot })}
-              rollCount={rollCount}
               leftIcon={tab.icon != null}
               leadingIcon={
                 tab.icon != null ? (
-                  <IconBase icon={tab.icon} size={20} strokeWidth={1.5} className={styles.leadingIcon} {...iconProps} />
+                  <IconBase icon={tab.icon} size={20} className={styles.leadingIcon} {...iconProps} />
                 ) : undefined
               }
               rightIcon={false}
@@ -735,48 +617,6 @@ export const HorizontalTabMenu = forwardRef<HTMLDivElement, HorizontalTabMenuPro
                 pick: pickFolded,
               })
             : null}
-          {button && (
-            <button
-              type="button"
-              aria-label={moreLabel}
-              ref={moreRef}
-              aria-haspopup="menu"
-              aria-expanded={moreExpanded ?? menuOpen}
-              className={styles.more}
-              onClick={() => {
-                onMoreClick?.();
-                if (moreExpanded == null) setMenuOpen((o) => !o);
-              }}
-            >
-              {/* Figma "arrow-down-s-line" — filled 20px glyph. */}
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path d="M10 10.879L13.7125 7.1665L14.773 8.227L10 13L5.227 8.227L6.2875 7.1665L10 10.879Z" />
-              </svg>
-            </button>
-          )}
-          {menuPresent && (
-            <div
-              ref={menuRef}
-              role="menu"
-              aria-label={ariaLabel ?? moreLabel}
-              className={clsx(floatingClass, styles.menu)}
-            >
-              {tabs.map((tab, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={index === active}
-                  aria-disabled={tab.disabled || undefined}
-                  {...menuNav.getItemProps(index)}
-                  onKeyDown={onMenuKeyDown}
-                  onClick={() => pickFromMenu(index)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
         {renderPanel &&
           tabs.map((_, index) => (

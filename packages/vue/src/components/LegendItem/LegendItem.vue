@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { clsx } from 'clsx';
-import type { ChartPaint, ChartTheme } from '@orvain/utils';
+import type { ChartPaint } from '@orvain/utils';
+import FlatButton from '../FlatButton/FlatButton.vue';
 import LegendMarker from '../LegendMarker/LegendMarker.vue';
-import type { LegendMarkerSize, LegendMarkerType } from '../LegendMarker/LegendMarker.vue';
+import type { LegendMarkerSize, LegendMarkerTheme, LegendMarkerType } from '../LegendMarker/LegendMarker.vue';
 import styles from '@orvain/styles/components/LegendItem/LegendItem.module.css';
 
 /**
@@ -49,12 +50,12 @@ export interface LegendItemProps {
   /** Series colour of the marker, or a `var(--…)` paint (default `grey`). */
   color?: ChartPaint;
   /** `swatch` marker only: Figma Theme (default `solid`). */
-  theme?: ChartTheme;
+  theme?: LegendMarkerTheme;
   /** `swatch` marker only: round swatch (default `false`). */
   rounded?: boolean;
   /**
    * Makes the item a toggle: a `<button>` with `aria-pressed` (shown series
-   * `true`, hidden `false`, drawn at 40% opacity). Leave unset for a plain key.
+   * `true`, hidden `false`, drawn at the chart "off" opacity). Leave unset for a plain key.
    * Emits `update:pressed` and `pressedChange` with the next state.
    */
   pressed?: boolean | undefined;
@@ -102,6 +103,9 @@ const SIZE_CLASS: Record<LegendItemSize, string> = {
 const markerTypeClass = (marker: LegendMarkerType | 'none'): string =>
   marker === 'dot' ? styles.markerTypeDot! : marker === 'swatch' ? styles.markerTypeSwatch! : marker === 'bar' ? styles.markerTypeBar! : styles.markerTypeFlat!;
 
+/** FlatButton size of a toggle item, by the key's text size. */
+const BUTTON_SIZE = { lg: 'sm', md: 'sm', sm: 'xs', xs: 'xs' } as const;
+
 /** Figma: the v1 dot is the 20px frame at every size; the v2 swatch is 20 / 16 / 12. */
 const SWATCH_SIZE: Record<LegendItemSize, LegendMarkerSize> = { lg: 'md', md: 'sm', sm: 'xs', xs: 'xs' };
 
@@ -121,6 +125,13 @@ const markerSize = computed<LegendMarkerSize>(() =>
   props.marker === 'swatch' ? SWATCH_SIZE[props.size] : 'md',
 );
 const markerClass = computed(() => clsx(styles.marker, props.marker === 'bar' && styles.markerBar));
+// A toggle is a DS FlatButton (tertiary, pill): the pressed look is a shown series.
+const rootTag = computed(() => (isToggle.value ? FlatButton : 'span'));
+const rootProps = computed(() =>
+  isToggle.value
+    ? { variant: 'tertiary', intent: 'neutral', pill: true, customContent: true, leftIcon: false, rightIcon: false, size: BUTTON_SIZE[props.size], pressed: props.pressed }
+    : {},
+);
 const hasLabel = computed(() => !!slots.label || (props.label != null && props.label !== ''));
 const hasValue = computed(() => !!slots.value || (props.value != null && props.value !== ''));
 function onPress() {
@@ -131,13 +142,7 @@ function onPress() {
 </script>
 
 <template>
-  <component
-    :is="isToggle ? 'button' : 'span'"
-    :type="isToggle ? 'button' : undefined"
-    :aria-pressed="isToggle ? pressed : undefined"
-    :class="rootClass"
-    @click="onPress"
-  >
+  <component :is="rootTag" v-bind="rootProps" :class="rootClass" @click="onPress">
     <span :class="styles.body">
       <span v-if="slots.art" :class="styles.art" aria-hidden="true"><slot name="art" /></span>
       <LegendMarker

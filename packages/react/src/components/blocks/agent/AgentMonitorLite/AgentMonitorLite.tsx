@@ -4,13 +4,14 @@ import { AgentMonitorMotion, enGeneralAgent, formatRunClock, formatCost } from '
 import type { LogoName } from '@orvain/assets';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 import { useMessages } from '../../../../internal/useMessages';
-import { AiMark, type AiMarkState } from '../../../AiMark';
+import type { AiMarkState } from '../../../AiMark';
 import { AnimatedNumber } from '../../../AnimatedNumber';
 import { Logo } from '../../../Asset';
 import { BranchRail } from '../../../BranchRail';
 import { SegmentedProgress, type SegmentedProgressSegment } from '../../../SegmentedProgress';
 import { StepRow } from '../../../StepRow';
-import { AgentEmptyLine, AgentPill } from '../AgentShellParts';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
+import { AgentEmptyLine, AgentHeader } from '../AgentShellParts';
 import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
 
 /** Where a step is. */
@@ -52,6 +53,10 @@ export interface AgentMonitorLiteProps extends Omit<HTMLAttributes<HTMLDivElemen
   totalSteps?: number;
   /** How many recent steps the card shows. Default 3. */
   shown?: number;
+  /** Replaces the card body: a skeleton while it loads, the empty picture, or the error with a Retry pill. */
+  state?: BlockBodyStateName;
+  /** Retry on the error state. */
+  onRetry?: () => void;
 }
 
 const STAR: Record<AgentMonitorLiteStatus, AiMarkState> = {
@@ -67,7 +72,7 @@ const PILL = { running: 'running', done: 'finished', failed: 'failed' } as const
  * the last few steps under it, newest on top. A new step slides in and the
  * oldest leaves. No approvals, no step details, no fold and no run controls.
  *
- * @deprecated Use the `lite` option of AgentMonitor: `<AgentMonitor lite … />` shows this same cut. AgentMonitorLite stays so the free package, the website and existing code keep working.
+ * The same cut as `<AgentMonitor lite … />`; this is the implementation behind the free-pack export of AgentMonitorLite.
  */
 export const AgentMonitorLite = forwardRef<HTMLDivElement, AgentMonitorLiteProps>(
   (
@@ -81,6 +86,8 @@ export const AgentMonitorLite = forwardRef<HTMLDivElement, AgentMonitorLiteProps
       steps,
       totalSteps,
       shown = 3,
+      state,
+      onRetry,
       className,
       ...rest
     },
@@ -114,50 +121,31 @@ export const AgentMonitorLite = forwardRef<HTMLDivElement, AgentMonitorLiteProps
     return (
       <div
         ref={setRef}
-        className={clsx(shell.tray, className)}
+        className={clsx(shell.tray, shell.amber, className)}
         data-agent-block=""
         data-status={status}
         {...rest}
       >
-        <div className={shell.header} data-tone={status}>
-          <div className={shell.top}>
-            <AiMark appearance="star" size="md" state={STAR[status]} />
-            <div className={shell.titles}>
-              <span className={shell.title}>{title}</span>
-              {subtitle != null && <span className={shell.sub}>{subtitle}</span>}
-            </div>
-            <AgentPill tone={status} role="status" data-mon-pill="">
-              {t(`general.agent.status.${PILL[status]}`)}
-            </AgentPill>
-          </div>
-          <div className={shell.kpis}>
-            <div className={shell.kpi}>
-              <span className={shell.kpiValue}>{formatRunClock(elapsed)}</span>
-              <span className={shell.kpiLabel}>{t('general.agent.elapsed')}</span>
-            </div>
-            <div className={shell.kpi}>
-              <AnimatedNumber
-                className={shell.kpiValue}
-                value={spent}
-                format={formatSpent}
-                duration={700}
-              />
-              <span className={shell.kpiLabel}>{t('general.agent.spent')}</span>
-            </div>
-            <div className={shell.kpi}>
-              <span className={shell.kpiValue}>
-                <AnimatedNumber value={doneCount} duration={700} />
-                <span className={shell.kpiUnit}>/{total}</span>
-              </span>
-              <span className={shell.kpiLabel}>{t('general.agent.steps')}</span>
-            </div>
-          </div>
-          <div className={shell.strip}>
-            <SegmentedProgress tone="ink" segments={segments} label={t('general.agent.timeline')} />
-          </div>
-        </div>
+        <AgentHeader
+          blank={!!state}
+          mark={{ state: STAR[status] }}
+          title={title}
+          subtitle={subtitle}
+          tone={status}
+          pill={{ tone: status, label: t(`general.agent.status.${PILL[status]}`), attrs: { 'data-mon-pill': '' } }}
+          kpis={[
+            { key: 'elapsed', value: formatRunClock(elapsed), label: t('general.agent.elapsed') },
+            { key: 'spent', value: <AnimatedNumber value={spent} format={formatSpent} />, label: t('general.agent.spent') },
+            { key: 'steps', value: <AnimatedNumber value={doneCount} />, unit: `/${total}`, label: t('general.agent.steps') },
+          ]}
+          strip={<SegmentedProgress tone="ink" segments={segments} label={t('general.agent.timeline')} />}
+        />
 
         <div className={shell.card}>
+          {state ? (
+            <BlockBodyState state={state} illustration="processing-filled-floor" emptyTitle={t('general.agent.state.monitor.title')} emptyText={t('general.agent.state.monitor.text')} {...(onRetry ? { onRetry } : {})} />
+          ) : (
+            <>
           {steps.length === 0 && (
             <AgentEmptyLine>{t('general.agent.monitor.empty')}</AgentEmptyLine>
           )}
@@ -180,6 +168,8 @@ export const AgentMonitorLite = forwardRef<HTMLDivElement, AgentMonitorLiteProps
               ))}
             </ol>
           </BranchRail>
+            </>
+          )}
         </div>
       </div>
     );

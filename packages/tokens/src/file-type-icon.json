@@ -1,0 +1,246 @@
+{
+  "fileTypeIcon": {
+    "pdf": {
+      "top": {
+        "value": "#d73e53",
+        "type": "color",
+        "description": "File icon Tone set, pdf: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#cd2a40",
+        "type": "color",
+        "description": "File icon Tone set, pdf: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#901d2d",
+        "type": "color",
+        "description": "File icon Tone set, pdf: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#771825",
+        "type": "color",
+        "description": "File icon Tone set, pdf: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "doc": {
+      "top": {
+        "value": "#4b78e0",
+        "type": "color",
+        "description": "File icon Tone set, doc: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#3164dc",
+        "type": "color",
+        "description": "File icon Tone set, doc: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#22469a",
+        "type": "color",
+        "description": "File icon Tone set, doc: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#1c3a80",
+        "type": "color",
+        "description": "File icon Tone set, doc: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "sheet": {
+      "top": {
+        "value": "#199655",
+        "type": "color",
+        "description": "File icon Tone set, sheet: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#157c46",
+        "type": "color",
+        "description": "File icon Tone set, sheet: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#0f5731",
+        "type": "color",
+        "description": "File icon Tone set, sheet: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#0c4829",
+        "type": "color",
+        "description": "File icon Tone set, sheet: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "slides": {
+      "top": {
+        "value": "#d85018",
+        "type": "color",
+        "description": "File icon Tone set, slides: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#bc4615",
+        "type": "color",
+        "description": "File icon Tone set, slides: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#84310f",
+        "type": "color",
+        "description": "File icon Tone set, slides: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#6d290c",
+        "type": "color",
+        "description": "File icon Tone set, slides: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "image": {
+      "top": {
+        "value": "#0e958e",
+        "type": "color",
+        "description": "File icon Tone set, image: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#0b7973",
+        "type": "color",
+        "description": "File icon Tone set, image: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#085550",
+        "type": "color",
+        "description": "File icon Tone set, image: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#064643",
+        "type": "color",
+        "description": "File icon Tone set, image: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "audio": {
+      "top": {
+        "value": "#bf6e00",
+        "type": "color",
+        "description": "File icon Tone set, audio: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#a05c00",
+        "type": "color",
+        "description": "File icon Tone set, audio: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#704000",
+        "type": "color",
+        "description": "File icon Tone set, audio: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#5d3500",
+        "type": "color",
+        "description": "File icon Tone set, audio: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "video": {
+      "top": {
+        "value": "#7a73e1",
+        "type": "color",
+        "description": "File icon Tone set, video: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#625adc",
+        "type": "color",
+        "description": "File icon Tone set, video: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#453f9a",
+        "type": "color",
+        "description": "File icon Tone set, video: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#393480",
+        "type": "color",
+        "description": "File icon Tone set, video: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "archive": {
+      "top": {
+        "value": "#7f7c75",
+        "type": "color",
+        "description": "File icon Tone set, archive: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#6f6c66",
+        "type": "color",
+        "description": "File icon Tone set, archive: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#4e4c47",
+        "type": "color",
+        "description": "File icon Tone set, archive: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#403f3b",
+        "type": "color",
+        "description": "File icon Tone set, archive: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "design": {
+      "top": {
+        "value": "#a05ed9",
+        "type": "color",
+        "description": "File icon Tone set, design: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#9145d3",
+        "type": "color",
+        "description": "File icon Tone set, design: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#663094",
+        "type": "color",
+        "description": "File icon Tone set, design: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#54287a",
+        "type": "color",
+        "description": "File icon Tone set, design: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "slate": {
+      "top": {
+        "value": "#667d9e",
+        "type": "color",
+        "description": "File icon Tone set, slate: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#596e8d",
+        "type": "color",
+        "description": "File icon Tone set, slate: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#3e4d63",
+        "type": "color",
+        "description": "File icon Tone set, slate: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#344052",
+        "type": "color",
+        "description": "File icon Tone set, slate: Small glyph, darkest step. A data colour, same in dark."
+      }
+    },
+    "code": {
+      "top": {
+        "value": "#45454c",
+        "type": "color",
+        "description": "File icon Tone set, code: Tile top (lighter step of the family hue). A data colour, same in dark."
+      },
+      "base": {
+        "value": "#323238",
+        "type": "color",
+        "description": "File icon Tone set, code: Tile base colour. A data colour, same in dark."
+      },
+      "glyph": {
+        "value": "#141416",
+        "type": "color",
+        "description": "File icon Tone set, code: Large glyph, a step darker than the tile. A data colour, same in dark."
+      },
+      "glyphSmall": {
+        "value": "#0d0d0e",
+        "type": "color",
+        "description": "File icon Tone set, code: Small glyph, darkest step. A data colour, same in dark."
+      }
+    }
+  }
+}

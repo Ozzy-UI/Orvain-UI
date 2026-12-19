@@ -4,4 +4,6 @@ export type {
   LegendMarkerType,
   LegendMarkerSize,
   LegendMarkerTheme,
+  LegendMarkerScaleKind,
+  LegendMarkerScaleStep,
 } from './LegendMarker';

@@ -1,5 +1,4 @@
 import { ButtonGroup } from '../../../ButtonGroup';
-import styles from '@orvain/styles/components/blocks/groups/GroupBlocks/GroupBlocks.module.css';
 import { type ToggleItem } from './GroupPartsKit';
 export interface SeparatedGroupProps {
   labelledBy: string;
@@ -18,7 +17,6 @@ export function SeparatedGroup({
 }: SeparatedGroupProps) {
   return (
     <ButtonGroup
-      className={styles.bg}
       aria-labelledby={labelledBy}
       look="separated"
       size={32}

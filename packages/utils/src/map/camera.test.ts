@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGeoMapCamera, type GeoMapCamera } from './camera';
 
 const close = (a: number[], b: number[], digits = 6) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, digits));
-const still = () => vi.stubGlobal('matchMedia', (q: string) => ({ matches: /reduce/.test(q) }));
+const still = () => {
+  const matchMedia = (q: string) => ({ matches: /reduce/.test(q) });
+  vi.stubGlobal('matchMedia', matchMedia);
+  vi.stubGlobal('window', { matchMedia });
+};
 
 let cams: GeoMapCamera[] = [];
 const make = (...a: Parameters<typeof createGeoMapCamera>) => {

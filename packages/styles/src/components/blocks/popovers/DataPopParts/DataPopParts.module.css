@@ -1,0 +1,192 @@
+/* ============================================================
+   DataPopParts: the shared CSS Module of the Data popover blocks (a stacked
+   bar chart and the card that describes the day you picked).
+   Orvain "Popovers / Data popover" direction (Nov 2026): the card is ONE
+   surface (radius 16, a hairline, a quiet lift), a tail only where it lands on the bar, ink primary
+   actions, flat brand selection, blue family for the series with the rest of
+   the chart dimmed. Chart marks and rows take the #1A6EF8 focus ring,
+   neutral buttons the neutral ring. Hover only tints; nothing here adds a
+   shadow on hover. Colour only through semantic tokens, so dark follows on
+   its own.
+   ============================================================ */
+
+.root {
+  --dp-ink: var(--orvain-color-content-primary);
+  --dp-ink2: var(--orvain-color-content-secondary);
+  --dp-muted: var(--orvain-color-content-muted);
+  --dp-hover: var(--orvain-color-surface-softer);
+  --dp-line: var(--orvain-color-border-subtle);
+  --dp-hair: var(--orvain-color-border-subtle);
+  --dp-track: var(--orvain-color-surface-subtle);
+  --dp-card: var(--orvain-color-surface-light);
+  --dp-acc: var(--orvain-color-brand-surface-base);
+  --dp-ease: var(--orvain-motion-easing-standard);
+  --dp-glide: var(--orvain-motion-duration-slow);
+  /* the series: the blue family, the last one neutral */
+  --dp-s0: var(--orvain-color-brand-surface-base);
+  --dp-s1: var(--orvain-chart-dot-blue-lighter);
+  --dp-s2: var(--orvain-color-content-outside-month);
+
+  container: dp / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: var(--orvain-typography-font-family-primary);
+  -webkit-font-smoothing: antialiased;
+  color: var(--dp-ink);
+}
+.root * { box-sizing: border-box; }
+.root :focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { .root { --dp-glide: 0ms; } }
+
+.tn { font-variant-numeric: tabular-nums; }
+
+/* the stage: room above for the card and, on a narrow block, room below for it */
+.stage { display: flex; justify-content: center; align-items: flex-start; padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-8) * 1px); min-width: 0; }
+/* room under the stage for the hover card, per block */
+.roomDay { --dp-room: calc(var(--orvain-global-spacing-10) * 6 * 1px); }
+.roomDrill { --dp-room: calc((var(--orvain-global-spacing-10) * 6 + var(--orvain-global-spacing-2-5)) * 1px); }
+.roomGlide { --dp-room: calc((var(--orvain-global-spacing-20) * 2 + var(--orvain-global-spacing-12)) * 1px); }
+/* the glide card always hangs below the chart, clear of the legend above it */
+.roomGlide .stage { padding-bottom: calc(var(--dp-room) + calc(var(--orvain-global-spacing-10) * 1px)); }
+@container dp (max-width: 559px) { .stage { padding-bottom: calc(var(--dp-room, 232px) + calc(var(--orvain-global-spacing-10) * 1px)); } }
+@container dp (max-width: 420px) { .stage { padding-inline: calc(var(--orvain-global-spacing-2) * 1px); } }
+
+
+
+/* ─── the chart card ─── */
+
+.app {
+  width: 100%;
+  max-width: var(--dp-width, calc((var(--orvain-global-spacing-20) * 8 + var(--orvain-global-spacing-10)) * 1px));
+}
+.appHead { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
+.appTtl { flex: 1 1 calc(var(--orvain-global-spacing-20) * 2 * 1px); min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.legend { /* LegendGroup size xs, flat-square: the block's type and colours through its hooks */
+  --legend-group-gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  --legend-marker-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  --legend-label-color: currentColor;
+  --legend-label-weight: var(--orvain-typography-font-weight-semi-bold);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  color: var(--dp-ink2);
+}
+.d0 { --dp-dot: var(--dp-s0); }
+.d1 { --dp-dot: var(--dp-s1); }
+.d2 { --dp-dot: var(--dp-s2); }
+
+.chart { position: relative; height: calc((var(--orvain-global-spacing-20) * 3) * 1px); margin: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px) 0; padding-bottom: calc(var(--orvain-global-spacing-6) * 1px); }
+.grid { position: absolute; inset: 0 0 calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.grid { --chart-grid-line-color: var(--dp-hair); } /* ChartGridLine ×3, the base line stronger */
+.grid > :last-child { --chart-grid-line-color: var(--dp-line); }
+.cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(14, 1fr); }
+/* a day: a Chart Bar Hover column (its wash and focus ring) stretched to the chart; the bar sits on the base line, the label under it */
+.cols .col { inline-size: auto; block-size: 100%; border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); --chart-hover-padding: 0 0 calc(var(--orvain-global-spacing-6) * 1px); }
+/* the column's inner plot fills it: inside the Chart Bar Hover column it is a flex item that would collapse to its (percentage-sized) content, 0 px wide */
+.plot { position: relative; display: flex; flex: 1 1 0; align-self: stretch; align-items: flex-end; justify-content: center; inline-size: 100%; min-inline-size: 0; }
+.stack { display: flex; flex-direction: column; width: min(62%, calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-0-5)) * 1px)); border-radius: calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-tag) * 1px) calc(var(--orvain-border-radius-sm) * 1px) calc(var(--orvain-border-radius-sm) * 1px); overflow: hidden; gap: calc(var(--orvain-global-spacing-0-5) * 1px); transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slower) var(--dp-ease); }
+.stack i { display: block; min-height: calc(var(--orvain-global-spacing-0-5) * 1px); flex-basis: 0; flex-grow: var(--dp-v, 1); background: var(--dp-dot); }
+/* the day labels: ChartAxisLabel, 12px semibold in the popover's inks */
+.xl { position: absolute; bottom: calc((var(--orvain-global-spacing-5) + var(--orvain-global-spacing-0-5)) * -1px); left: 50%; transform: translateX(-50%); --chart-axis-label-size: calc(var(--orvain-typography-font-size-xs) * 1px); --chart-axis-label-weight: var(--orvain-typography-font-weight-semi-bold); --chart-axis-label-color: var(--dp-muted); --chart-axis-label-selected-color: var(--dp-ink); }
+.dim .col:not(.on) .stack { opacity: 0.4; }
+/* the hairline that follows the focused day */
+.xh {
+  position: absolute;
+  top: 0;
+  bottom: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
+  left: calc((var(--dp-i, 0) + 0.5) * 100% / 14);
+  width: 0;
+  border-left: calc(var(--orvain-border-width-hair) * 1px) solid var(--dp-line);
+  opacity: 0;
+  pointer-events: none;
+  transition: left var(--orvain-motion-duration-slow) var(--dp-ease), opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.xh[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .xh { transition: none; } }
+@container dp (max-width: 420px) {
+  .chart { margin-inline: calc(var(--orvain-global-spacing-2) * 1px); }
+  .xl { --chart-axis-label-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+}
+
+/* ─── the card ───
+   The card is a PopoverPanel (Popover's raised look + caret + glide); this
+   places it and tunes it. */
+
+.card {
+  --dp-card-bg: var(--dp-card);
+  --ods-popover-bg: var(--dp-card-bg);
+  --ods-popover-stroke: var(--dp-hair);
+  --ods-popover-caret-box: border-box;
+  --ods-popover-caret-x: var(--dp-caret, 0px);
+  --ods-popover-glide-duration: var(--dp-glide);
+  --ods-popover-glide-ease: var(--dp-ease);
+  width: min(var(--dp-w, calc((var(--orvain-global-spacing-20) * 3 + var(--orvain-global-spacing-12)) * 1px)), calc(100cqw - calc(var(--orvain-global-spacing-4) * 1px)));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--dp-ink);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--orvain-typography-font-family-primary);
+  text-align: start;
+  white-space: normal;
+  z-index: var(--orvain-z-index-popover);
+  transform-origin: var(--dp-origin, 50% 100%);
+}
+.card, .card * { box-sizing: border-box; }
+.card :focus-visible { outline: none; }
+.card:focus { outline: none; }
+.card[data-side='bottom'] { --dp-origin: 50% 0; }
+.card[data-side='top'] { --dp-origin: 50% 100%; }
+.card[data-side='right'] { --dp-origin: 0 50%; }
+.card[data-side='left'] { --dp-origin: 100% 50%; }
+
+
+/* the tablet square: ink on a card that is itself near black needs the raised ink */
+.dsqInk { --icon-tile-tone-bg: var(--orvain-color-surface-static-dark-raised); }
+.st { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--dp-muted); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+/* KbdKey size="xs" draws the keys; this keeps the card's colours and ring, pill corners; the type is KbdKey's default. */
+.kbd { --kbd-radius: calc(var(--orvain-border-radius-full) * 1px); --kbd-bg: var(--dp-card); --kbd-ink: var(--dp-ink2); border: calc(var(--orvain-border-width-hair) * 1px) solid var(--dp-hair); box-shadow: none; }
+
+/* the figure that rolls */
+.big { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 calc(var(--orvain-global-spacing-1) * 1px); margin-block: calc(var(--orvain-global-spacing-0-5) * -1px); /* the rolling digits are 1.3em tall: the figure's 38px line */ font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-3xl) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary); letter-spacing: calc(var(--orvain-typography-letter-spacing-tighter) * 0.01em); font-variant-numeric: tabular-nums; color: var(--dp-ink); min-width: 0; }
+.big .u { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary); color: var(--dp-muted); }
+.bigSm { font-size: calc(var(--orvain-typography-font-size-xl) * 1px); margin-block: calc(var(--orvain-global-spacing-px) * -1px); letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em); }
+
+/* the split bar and the legend rows */
+.split { display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); height: calc(var(--orvain-global-spacing-1-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); overflow: hidden; }
+.split i { display: block; flex-basis: 0; flex-grow: var(--dp-v, 1); background: var(--dp-dot); transition: flex-grow var(--orvain-motion-duration-slower) var(--dp-ease); }
+.lgl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.lgl li { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); min-width: 0; }
+.lgl .n { flex: 1; min-width: 0; font-weight: var(--orvain-typography-font-weight-medium); color: var(--dp-ink2); overflow-wrap: anywhere; }
+.lgl b { font-weight: var(--orvain-typography-font-weight-bold); }
+.lgl small { width: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px); text-align: end; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--dp-muted); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+
+/* ─── Glide: the pinned card grows the compare switch ─── */
+
+.swl { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--dp-ink2); }
+
+/* ─── Drill: the legend rows open what they name ─── */
+
+.drill .vp { border-radius: calc(var(--orvain-border-radius-xl) * 1px); overflow: hidden; }
+.pane { padding: 0; }
+.rws { position: relative; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); isolation: isolate; }
+/* a device row: a List Row (md); the sliding highlight is the hover, so the row's own tint is off */
+.drow { --list-row-pad-block: calc(var(--orvain-global-spacing-1-5) * 1px); --list-row-pad-inline: calc(var(--orvain-global-spacing-2) * 1px); --list-row-radius: calc(var(--orvain-border-radius-md-plus) * 1px); gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.drow:hover { background-color: transparent; }
+.drow:active { background-color: var(--dp-hover); }
+.drow .meter { display: block; margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); }
+/* a ProgressBar (xs): the card's track, the series colour (--dp-dot) fill, the slower grow */
+.meter { --progress-bar-track: var(--dp-track); --progress-bar-fill: var(--dp-dot); --progress-bar-radius: calc(var(--orvain-border-radius-xs) * 1px); --progress-bar-transition: width var(--orvain-motion-duration-slower) var(--dp-ease); }
+.drow .v { display: flex; flex-direction: column; align-items: flex-end; }
+.drow .v b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-bold); }
+.drow .v small { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--dp-muted); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.subl { list-style: none; margin: 0; padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.subl li { display: grid; grid-template-columns: calc((var(--orvain-global-spacing-16) + var(--orvain-global-spacing-2)) * 1px) minmax(0, 1fr) auto; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+.subl .n { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--dp-ink2); overflow-wrap: anywhere; }
+.subl b { font-weight: var(--orvain-typography-font-weight-bold); min-width: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); text-align: end; }
+/* a ProgressBar (sm): the card's track, the accent fill, the slowest grow */
+.track { --progress-bar-track: var(--dp-track); --progress-bar-fill: var(--dp-acc); --progress-bar-radius: calc(var(--orvain-border-radius-full) * 1px); --progress-bar-transition: width var(--orvain-motion-duration-slowest) var(--dp-ease); }
+.hl { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); background: var(--dp-hover); opacity: 0; pointer-events: none; z-index: calc(var(--orvain-z-index-base) - 1); transition: transform var(--orvain-motion-duration-base) var(--dp-ease), height var(--orvain-motion-duration-base) var(--dp-ease), width var(--orvain-motion-duration-base) var(--dp-ease), opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.hl[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hl { transition: none; } }
+/* the back button: a 28px tertiary icon button */
+.back[data-size] { --btn-height: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); --btn-only-icon-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); --btn-icon-size: calc(var(--orvain-global-spacing-4) * 1px); flex: none; }

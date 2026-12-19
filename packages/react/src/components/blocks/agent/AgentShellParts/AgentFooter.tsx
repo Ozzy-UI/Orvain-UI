@@ -8,8 +8,10 @@ import { IconBase } from '../../../Icon/IconBase';
 import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
 
 export interface AgentFooterProps {
-  /** What the footer says on the left. */
+  /** The left side: a line of text, or any nodes (spans, a `<b>`, a Badge). It is a row; a `<span>` child is cut with an ellipsis. */
   children?: ReactNode | undefined;
+  /** The right side: your own buttons (New agent, Open, Retry...). Shown always, before the run actions. */
+  actions?: ReactNode | undefined;
   /** Paused: Resume takes Pause's place. */
   paused?: boolean | undefined;
   /** The run is over: the run actions give way to `endAction`. */
@@ -23,16 +25,30 @@ export interface AgentFooterProps {
   onStop?: (() => void) | undefined;
 }
 
-/** The footer under an agent block's card: its line, then Pause / Resume and Stop. Internal. */
-export function AgentFooter({ children, paused, ended, endAction, onPause, onResume, onStop }: AgentFooterProps) {
+/**
+ * The footer under an agent block's card: a left text slot (`children`) and a right
+ * actions slot (`actions`, then Pause / Resume and Stop while the run is live, or
+ * `endAction` once `ended`). Fits every agent block's footer: pass only what it has.
+ * Internal.
+ *
+ * @example
+ * <AgentFooter actions={<FlatButton size="xs" pill>New agent</FlatButton>} onPause={pause} onStop={stop}>
+ *   $2.40 of $5.00
+ * </AgentFooter>
+ */
+export function AgentFooter({ children, actions, paused, ended, endAction, onPause, onResume, onStop }: AgentFooterProps) {
   const t = useMessages(enGeneralAgent);
+  const run = ended ? endAction : undefined;
+  const live = !ended && (onPause || onResume || onStop);
   return (
     <div className={shell.footer}>
       <div className={shell.footerText} data-footer-text="">{children}</div>
-      {ended
-        ? endAction != null && <div className={shell.footerActions}>{endAction}</div>
-        : (onPause || onResume || onStop) && (
-            <div className={shell.footerActions}>
+      {(actions != null || run != null || live) && (
+        <div className={shell.footerActions}>
+          {actions}
+          {run}
+          {live && (
+            <>
               {paused
                 ? onResume && (
                     <FlatButton
@@ -42,7 +58,7 @@ export function AgentFooter({ children, paused, ended, endAction, onPause, onRes
                       surface="raised"
                       size="xs"
                       pill
-                      swapLeftIcon={<IconBase icon={iconPlay} size={14} aria-hidden="true" />}
+                      swapLeftIcon={<IconBase icon={iconPlay} size="sm" aria-hidden="true" />}
                       onClick={onResume}
                     >
                       {t('general.agent.resume')}
@@ -56,7 +72,7 @@ export function AgentFooter({ children, paused, ended, endAction, onPause, onRes
                       surface="raised"
                       size="xs"
                       pill
-                      swapLeftIcon={<IconBase icon={iconPause} size={14} aria-hidden="true" />}
+                      swapLeftIcon={<IconBase icon={iconPause} size="sm" aria-hidden="true" />}
                       onClick={onPause}
                     >
                       {t('general.agent.pause')}
@@ -72,11 +88,13 @@ export function AgentFooter({ children, paused, ended, endAction, onPause, onRes
                   aria-label={t('general.agent.stop')}
                   onClick={onStop}
                 >
-                  <IconBase icon={iconStop} size={13} aria-hidden="true" />
+                  <IconBase icon={iconStop} size="sm" aria-hidden="true" />
                 </IconButton>
               )}
-            </div>
+            </>
           )}
+        </div>
+      )}
     </div>
   );
 }

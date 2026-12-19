@@ -17,22 +17,21 @@ export interface GaugeBlockProps {
 import { iconAdd01, iconMinusRounded } from '@orvain/icons';
 import { computed, onBeforeUnmount, watch } from 'vue';
 import {
-  clamp,
   createGaugeMachine,
   gaugeDial,
   gaugeDialAngle,
   gaugeDialLit,
   gaugeScale,
   gaugeWords,
-  sliderKeyValue,
 } from '@orvain/utils';
+import Badge from '../../../Badge/Badge.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
+import base from '@orvain/styles/components/blocks/progress/ProgressBase/ProgressBase.module.css';
 import styles from '@orvain/styles/components/blocks/progress/ProgressRanges/ProgressRanges.module.css';
 import ProgressCar from '../ProgressParts/ProgressCar.vue';
 import ProgressGlyph from '../ProgressParts/ProgressGlyph.vue';
 import { RollText } from '../../../RollText';
-import { useProgressDrag } from '../ProgressParts/useDrag';
-import { useProgressHold } from '../ProgressParts/useHold';
+import { useGaugeControl } from '../ProgressParts/useGaugeControl';
 import { useProgressStore } from '../ProgressParts/useStore';
 import { useProgressText } from '../ProgressParts/useProgressText';
 
@@ -62,33 +61,29 @@ const a = computed(() => state.value.value);
 const near = computed(() => Math.abs(a.value) > props.warn);
 const lit = computed(() => gaugeDialLit(a.value, scale.value));
 const name = computed(() => props.label ?? t('data.progress.gauge.roll'));
-const set = (v: number) => machine.user(clamp(v, -props.max, props.max));
-const drag = useProgressDrag((e) => {
-  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-  set(gaugeDialAngle(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), scale.value));
+const { slider, less, more } = useGaugeControl({
+  max: () => props.max,
+  value: () => a.value,
+  onChange: machine.user,
+  onPos: (e) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return gaugeDialAngle(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), scale.value);
+  },
 });
-const less = useProgressHold(() => set(a.value - 1), () => a.value <= -props.max);
-const more = useProgressHold(() => set(a.value + 1), () => a.value >= props.max);
-const onKey = (e: KeyboardEvent) => {
-  const next = sliderKeyValue(e.key, false, a.value, { min: -props.max, max: props.max, step: 1, page: 5 });
-  if (next === null) return;
-  e.preventDefault();
-  set(next);
-};
 </script>
 
 <template>
-  <div :class="styles.root">
-    <div :class="[styles.mock, styles.mockGauge]">
-      <div :class="styles.g0">
+  <div :class="base.root">
+    <div :class="[base.mock, styles.mockGauge]">
+      <div :class="[base.card, styles.g0]">
         <div :class="styles.top">
           <div :class="styles.lbl">
             <b>{{ name }}</b>
             <span>{{ detail ?? t('data.progress.gauge.detail', { max }) }}</span>
           </div>
           <div :class="styles.val">
-            <span :class="styles.n"><RollText look="digits" :class="styles.roll" :value="`${Math.abs(a)}°`" /></span>
-            <span :class="[styles.dir, near && styles.warn]">{{ near ? t('data.progress.gauge.nearLimit', { dir: words.dir(a) }) : words.dir(a) }}</span>
+            <span :class="styles.n"><RollText look="digits" :class="base.roll" :value="`${Math.abs(a)}°`" /></span>
+            <Badge :intent="near ? 'warning' : 'neutral'" appearance="soft" pill size="xs">{{ near ? t('data.progress.gauge.nearLimit', { dir: words.dir(a) }) : words.dir(a) }}</Badge>
           </div>
         </div>
         <div
@@ -100,8 +95,7 @@ const onKey = (e: KeyboardEvent) => {
           :aria-valuemax="max"
           :aria-valuenow="a"
           :aria-valuetext="words.text(a)"
-          @keydown="onKey"
-          v-on="drag"
+          v-on="slider"
         >
           <svg viewBox="0 0 240 240" aria-hidden="true">
             <line v-for="(d, i) in DIAL.dashes" :key="d.index" :class="[styles.d, d.ref && styles.ref, lit[i]?.on && styles.on, lit[i]?.warn && styles.w]" :x1="d.x1" :y1="d.y1" :x2="d.x2" :y2="d.y2" />
@@ -113,9 +107,9 @@ const onKey = (e: KeyboardEvent) => {
           </div>
         </div>
         <div :class="styles.step">
-          <IconButton look="tertiary" intent="inverseOnDark" size="xsm" shape="round" :disabled="a <= -max" :aria-label="t('data.progress.gauge.further', { dir: words.dir(-1).toLowerCase() })" v-on="less"><ProgressGlyph :glyph="iconMinusRounded" /></IconButton>
+          <IconButton look="tertiary" size="xsm" shape="round" :disabled="a <= -max" :aria-label="t('data.progress.gauge.further', { dir: words.dir(-1).toLowerCase() })" v-on="less"><ProgressGlyph :glyph="iconMinusRounded" /></IconButton>
           <span :class="styles.mx">{{ t('data.progress.gauge.limit', { max }) }}</span>
-          <IconButton look="tertiary" intent="inverseOnDark" size="xsm" shape="round" :disabled="a >= max" :aria-label="t('data.progress.gauge.further', { dir: words.dir(1).toLowerCase() })" v-on="more"><ProgressGlyph :glyph="iconAdd01" /></IconButton>
+          <IconButton look="tertiary" size="xsm" shape="round" :disabled="a >= max" :aria-label="t('data.progress.gauge.further', { dir: words.dir(1).toLowerCase() })" v-on="more"><ProgressGlyph :glyph="iconAdd01" /></IconButton>
         </div>
       </div>
     </div>

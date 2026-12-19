@@ -3,6 +3,8 @@
  * snapshots and a subscribe function that React (`useSyncExternalStore`) and
  * Vue (a `shallowRef`) both follow. Plain TypeScript, no framework imports.
  */
+
+import { prefersReducedMotion } from '../motion';
 export class TaStore<S extends object> {
   protected state: S;
   private listeners = new Set<() => void>();
@@ -28,7 +30,7 @@ export class TaStore<S extends object> {
 
 export const taReducedMotion = (): boolean => {
   try {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return prefersReducedMotion();
   } catch {
     return false;
   }

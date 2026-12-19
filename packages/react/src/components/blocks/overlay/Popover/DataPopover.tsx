@@ -1,10 +1,11 @@
 import { forwardRef, useId, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import type { IconSource } from '@orvain/icons';
-import type { ChartColor } from '@orvain/utils';
-import { PopoverDataRow } from '../../../PopoverDataRow';
+import { KbdKey } from '../../../KbdKey';
+import { SeriesDot } from '../../popovers/DataPopParts/SplitBar';
+import { AnalyticsLink } from '../../popovers/DataPopParts/AnalyticsLink';
+import { styles as dp } from '../../popovers/DataPopParts/styles';
 import { Popover, type PopoverProps } from './Popover';
-import { PopoverInfoFooter } from './popoverParts';
+import { PopoverBody, PopoverFoot, PopoverHead } from './popoverParts';
 import { enCommon } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import cp from '@orvain/styles/components/blocks/overlay/Popover/ContextPopover.module.css';
@@ -16,10 +17,6 @@ export interface DataPopoverItem {
   label: ReactNode;
   /** Count, e.g. 49. */
   value: ReactNode;
-  /** Series dot colour. Defaults to the chart palette order (green, blue, red in Figma). */
-  color?: ChartColor;
-  /** Key-icon tile instead of the dot (Data Impression Icon=Yes). */
-  icon?: IconSource;
 }
 
 export interface DataPopoverProps extends Omit<PopoverProps, 'children' | 'title' | 'appearance' | 'look' | 'tailOffset' | 'width' | 'glide' | 'inline'> {
@@ -31,23 +28,23 @@ export interface DataPopoverProps extends Omit<PopoverProps, 'children' | 'title
   items: DataPopoverItem[];
   /** Show the footer — Figma `buttons`. Defaults to true. */
   buttons?: boolean;
-  /** Footer text, e.g. "Step 1 of 4". Rendered as authored. */
+  /** Footer text, e.g. "other days". Rendered as authored. */
   step?: ReactNode;
-  /** Secondary footer button; it closes the popover. Defaults to "Close". */
-  dismissLabel?: ReactNode;
-  /** Primary footer button. */
+  /** Draw the ← → keys before `step` (the day picker's hint). */
+  arrowKeys?: boolean;
+  /** Accessible name of the × button. Defaults to "Close". */
+  dismissLabel?: string;
+  /** The footer's link to the details (the analytics link). */
   actionLabel?: ReactNode;
   onAction?: () => void;
 }
 
-/** Figma's three rows: green, blue, red. */
-const FIGMA_ORDER: ChartColor[] = ['green', 'blue', 'red', 'purple', 'orange', 'yellow', 'grey'];
-
 /**
- * DataPopover — Figma "Data Popover v1 [1.0]" (5278:7234): a 320px popover
- * with a title, a date line and Data Impression rows (dot, category, count),
- * over an Information footer ("Step 1 of 4", Close, Analytics). Built on
- * {@link Popover} (12 tail positions, non-modal dialog).
+ * DataPopover — the Data popover blocks' card (Figma "Data Popover v1 [1.0]",
+ * 5278:7234) in a 12-position Popover: a title with its × and a date line,
+ * one legend row per category (series dot, name, count) and a footer with the
+ * arrow-key hint and the link to the details. Built on {@link Popover}
+ * (non-modal dialog).
  */
 export const DataPopover = forwardRef<HTMLDivElement, DataPopoverProps>(
   (
@@ -57,6 +54,7 @@ export const DataPopover = forwardRef<HTMLDivElement, DataPopoverProps>(
       items,
       buttons = true,
       step,
+      arrowKeys = false,
       dismissLabel: dismissLabelProp,
       actionLabel,
       onAction,
@@ -73,7 +71,7 @@ export const DataPopover = forwardRef<HTMLDivElement, DataPopoverProps>(
     ref,
   ) => {
     const t = useMessages(enCommon);
-    const dismissLabel = dismissLabelProp === undefined ? t('common.close') : dismissLabelProp;
+    const dismissLabel = dismissLabelProp ?? t('common.close');
     const uid = useId().replace(/:/g, '');
     const titleId = `ods-dp-title-${uid}`;
     const labelled = popoverProps['aria-label'] || popoverProps['aria-labelledby'];
@@ -90,28 +88,47 @@ export const DataPopover = forwardRef<HTMLDivElement, DataPopoverProps>(
         {...popoverProps}
         className={clsx(cp.panel, className)}
       >
-        <div className={clsx(styles.body, buttons && styles.divided)}>
-          <div className={styles.dataStack}>
-            <div className={styles.dataHeading}>
-              <p id={titleId} className={styles.titleH6}>{title}</p>
-              {subtitle != null && subtitle !== '' ? <p className={styles.description}>{subtitle}</p> : null}
-            </div>
-            <ul className={styles.dataStack}>
-              {items.map((item, i) => (
-                <li key={i}>
-                  <PopoverDataRow
-                    label={item.label}
-                    value={item.value}
-                    color={item.color ?? FIGMA_ORDER[i % FIGMA_ORDER.length]}
-                    icon={item.icon}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <PopoverHead id={titleId} title={title} sub={subtitle} dismissible closeLabel={dismissLabel} />
+        <PopoverBody>
+          <ul className={clsx(dp.lgl, styles.dataScope)}>
+            {items.map((item, i) => (
+              <li key={i}>
+                <SeriesDot index={i % 3} />
+                <span className={dp.n}>{item.label}</span>
+                <b className={dp.tn}>{item.value}</b>
+              </li>
+            ))}
+          </ul>
+        </PopoverBody>
         {buttons ? (
-          <PopoverInfoFooter step={step} dismissLabel={dismissLabel} actionLabel={actionLabel} onAction={onAction} />
+          <PopoverFoot
+            data-footer="information"
+            className={styles.dataScope}
+            meta={
+              step != null || arrowKeys ? (
+                <span className={dp.st}>
+                  {arrowKeys ? (
+                    <>
+                      <KbdKey size="xs" label="←" className={dp.kbd} aria-hidden="true" />
+                      <KbdKey size="xs" label="→" className={dp.kbd} aria-hidden="true" />
+                    </>
+                  ) : null}
+                  {step}
+                </span>
+              ) : undefined
+            }
+          >
+            {actionLabel != null ? (
+              <AnalyticsLink
+                onClick={(e) => {
+                  e.preventDefault();
+                  onAction?.();
+                }}
+              >
+                {actionLabel}
+              </AnalyticsLink>
+            ) : null}
+          </PopoverFoot>
         ) : null}
       </Popover>
     );

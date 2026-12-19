@@ -2,7 +2,7 @@
 import type { DDAction } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/dropdowns/DropdownBlocks/DropdownBlocks.module.css';
 import DropdownMenuItem from '../../../DropdownMenuItem/DropdownMenuItem.vue';
-import DotTag from './DotTag.vue';
+import TagPill from './TagPill.vue';
 import Gl from './Gl.vue';
 import Match from './Match.vue';
 import Square from './Square.vue';
@@ -46,7 +46,7 @@ function onMouseDown(e: MouseEvent) {
     <template #label>
       <span :class="styles.t"><Match :text="action.title" :query="query" /></span>
     </template>
-    <template v-if="action.tag" #tag><DotTag tint="acc">{{ action.tag }}</DotTag></template>
+    <template v-if="action.tag" #tag><TagPill tint="acc">{{ action.tag }}</TagPill></template>
     <template v-if="action.description" #secondLine><Match :text="action.description" :query="query" /></template>
     <template #leading><Square :tone="action.tone" :glyph="action.glyph" /></template>
     <template #trailing><Gl name="right" :class="styles.go" /></template>

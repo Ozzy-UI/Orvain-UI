@@ -9,8 +9,8 @@ import styles from '@orvain/styles/components/TableSortHeader/TableSortHeader.mo
 /** Sort state of the column; mirrors the `aria-sort` values. */
 export type TableSortHeaderSort = 'none' | 'ascending' | 'descending';
 
-/** Weight of the label: `sentence` (default, as authored, 12px semibold) or `overline` (the same size, bold). Never uppercase. */
-export type TableSortHeaderLabelCase = 'overline' | 'sentence';
+/** Weight of the label: `sentence` (default, as authored, 12px semibold) or `bold` (the same size, bold). Never uppercase. */
+export type TableSortHeaderLabelCase = 'bold' | 'sentence';
 
 export interface TableSortHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'> {
   /** Column label, in sentence case. */
@@ -22,7 +22,7 @@ export interface TableSortHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 
   onSort?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** `'end'` right-aligns the header and puts the arrow first, for numeric columns. Default `'start'`. */
   align?: 'start' | 'end';
-  /** `sentence` draws the label as authored (12px, semibold); `overline` is the bold step. Default `sentence`. */
+  /** `sentence` draws the label as authored (12px, semibold); `bold` is the bold step. Default `sentence`. */
   labelCase?: TableSortHeaderLabelCase;
   /** Roving-grid hooks, for a header that is one stop of an ARIA grid: when the header is sortable, its `data-*`
    *  attributes (`data-stop`, …) and `tabIndex` go to the inner `<button>` (the focusable element), not the
@@ -51,7 +51,7 @@ export const TableSortHeader = forwardRef<HTMLElement, TableSortHeaderProps>(
     for (const [k, v] of Object.entries(rest)) (sortable && k.startsWith('data-') ? forwarded : cellProps)[k] = v;
     if (sortable && tabIndex !== undefined) forwarded.tabIndex = tabIndex;
     else if (tabIndex !== undefined) cellProps.tabIndex = tabIndex;
-    const caseMark = labelCase === 'overline' ? 'overline' : undefined;
+    const caseMark = labelCase === 'bold' ? 'bold' : undefined;
     const trigger = (extra: Record<string, unknown>, cls: string | undefined, onClick: typeof onSort, ref?: unknown) => (
       <FlatButton
         {...(ref ? { ref: ref as never } : {})}

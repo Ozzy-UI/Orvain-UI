@@ -1,6 +1,6 @@
 /* ContextPopover — Figma "Context Popover [1.0]" (5277:1660) content:
    text + close (header), step count + Back / Next (footer).
-   Footer types / Fancy: "Popover Footer [1.0]" (5275:7328).
+   Footer types: "Popover Footer [1.0]" (5275:7328).
    Icon tile + title: Onboarding Tour "Popover [1.0]" (8249:33423).
    Paddings are Figma's values on the spacing scale; the panel's 1px stroke sits
    outside them. */
@@ -39,17 +39,17 @@
 
 /* Figma "Key Icons [1.0]" tile: rendered by IconTile (Stroke × Large). */
 .keyIcon { flex: none; }
-/* Website (`image`): 48px round picture on Brand/Surface/Clear with
+/* Website (`image`): 48px round picture on the soft surface with
    the tile's Border/Subtle ring; the picture is zoomed like the site's. */
 .keyImage {
   flex: none;
   box-sizing: border-box;
-  width: 48px;
-  height: 48px;
+  width: calc(var(--orvain-global-spacing-12) * 1px);
+  height: calc(var(--orvain-global-spacing-12) * 1px);
   overflow: hidden;
   border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: var(--orvain-color-brand-surface-clear);
+  background: var(--orvain-color-surface-softer);
 }
 .keyImage > img {
   display: block;
@@ -80,13 +80,11 @@
   margin: 0;
   color: var(--orvain-color-content-secondary);                                  /* Figma Neutrals/Content/Secondary */
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/1.4 var(--orvain-typography-font-family-primary);
-  letter-spacing: -0.21px;
   overflow-wrap: anywhere;
 }
 /* Under a title the description is Body/Small (Regular, -0.6%). */
 .textBody {
   font-weight: var(--orvain-typography-font-weight-regular);
-  letter-spacing: -0.084px;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
@@ -106,7 +104,6 @@
 .count {
   color: var(--orvain-color-content-primary);
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/1.4 var(--orvain-typography-font-family-primary);
-  letter-spacing: -0.21px;
   white-space: nowrap;
 }
 
@@ -144,20 +141,12 @@
   justify-content: flex-end;
 }
 
-/* Back / Next — 40px Flat Buttons (Skeuomorphic on ✨ Fancy). They grow from
+/* Back / Next — pill ink Flat Buttons. They grow from
    their content width on Information and Basic Stretch (so unequal labels
    keep unequal widths, as on the site), hug-content elsewhere. */
 .btn { flex: none; min-width: 0; }
 .footerInformation .btn,
 .footerBasicStretch .btn { flex: 1 1 auto; }
-
-/* Link Only footer's Next and the image tour step's action: a brand tertiary
-   Flat Button with the 40px ghost box these footers have always drawn
-   (10px sides, 12px corners). */
-.btn.tertiaryLink[data-size] {
-  --btn-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px);
-  --btn-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
 
 /* Footer link — Figma "Link Based Buttons" at the 14px text size;
    underlined on Link Button. */

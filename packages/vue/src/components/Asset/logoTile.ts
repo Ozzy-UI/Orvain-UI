@@ -14,8 +14,15 @@ const INK: ReadonlySet<string> = new Set(['github', 'figma', 'vercel', 'x', 'twi
 const BRAND: ReadonlySet<string> = new Set(['stripe', 'stripe-glass', 'linear', 'app-store']);
 /** A tile has its own artwork for these logos: Stripe is always the glass blurple tile. */
 const TILE_ART: Readonly<Record<string, LogoName>> = { stripe: 'stripe-glass' };
+/** Brand artwork drawn as a tile with a 1.75 / 28 margin round it: scaled up so
+ *  the tile is as big as every other tile (Linear, App Store). */
+const BRAND_INSET: ReadonlySet<string> = new Set(['linear', 'app-store']);
 /** One-colour black marks, redrawn in the ink tile's light colour. */
 const MONO: ReadonlySet<string> = new Set(['github', 'vercel', 'x', 'threads', 'apple', 'cursor', 'openai']);
+
+export function logoTileBrandInset(name: LogoName): boolean {
+  return BRAND_INSET.has(name);
+}
 
 export function logoTileMono(name: LogoName): boolean {
   return MONO.has(name);

@@ -80,7 +80,7 @@ export function useTourSpotlight(o: UseTourSpotlightOptions) {
     const a = s.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     const br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-    return tourHole({ x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }, 6, br);
+    return tourHole({ x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }, 0, br);
   };
 
   let resized: ResizeObserver | undefined;

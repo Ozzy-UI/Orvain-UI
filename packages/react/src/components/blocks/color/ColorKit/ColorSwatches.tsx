@@ -12,6 +12,8 @@ import type { SwatchData } from './swatchTypes';
 import { FlatButton } from '../../../FlatButton';
 import { ColorSwatch } from '../../../ColorSwatch';
 import { ColorSwatchGroup } from '../../../ColorSwatchGroup';
+const FRESH_MS = 400;
+const NUDGED_MS = 400;
 
 const fillOf = (x: SwatchData) =>
   x.a != null && x.a < 1 ? `linear-gradient(${rgbCss(hexToRgb(x.hex) as Rgb, x.a)}, ${rgbCss(hexToRgb(x.hex) as Rgb, x.a)}), repeating-conic-gradient(var(--ck-chka) 0 25%, var(--ck-chkb) 0 50%) 0 0 / 8px 8px` : x.hex;
@@ -77,7 +79,7 @@ export function ColorSwatches({ model, label, list: initial, save, recent, max =
   }, [model.commits]);
   useEffect(() => {
     if (fresh < 0) return;
-    const id = window.setTimeout(() => setFresh(-1), 400);
+    const id = window.setTimeout(() => setFresh(-1), FRESH_MS);
     return () => window.clearTimeout(id);
   }, [fresh]);
 
@@ -117,7 +119,7 @@ export function ColorSwatches({ model, label, list: initial, save, recent, max =
               const k = list.findIndex(match);
               if (k >= 0) {
                 setNudged(k);
-                window.setTimeout(() => setNudged(-1), 400);
+                window.setTimeout(() => setNudged(-1), NUDGED_MS);
                 say(t('data.color.alreadySaved', { hex: cur.hex }));
                 return;
               }

@@ -8,6 +8,8 @@ export const common = {
   'common.apply': 'تطبيق',
   'common.reset': 'إعادة تعيين',
   'common.done': 'تم',
+  'common.showMore': 'عرض المزيد',
+  'common.showLess': 'عرض أقل',
   'common.continue': 'متابعة',
   'common.back': 'رجوع',
   'common.next': 'التالي',

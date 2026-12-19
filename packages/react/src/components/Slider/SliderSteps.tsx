@@ -13,7 +13,7 @@ import { IconBase } from '../Icon/IconBase';
 import { iconKbdChevronLeft, iconKbdChevronRight, iconSliderGrip } from '@orvain/icons';
 import { enCommon } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
-import stepStyles from '@orvain/styles/components/SteppedSlider/SteppedSlider.module.css';
+import stepStyles from '@orvain/styles/components/Slider/SliderSteps.module.css';
 import railStyles from '@orvain/styles/components/Slider/Slider.module.css';
 import { useLatest } from '../../internal/useLatest';
 import type { SliderProps } from './Slider';
@@ -66,6 +66,7 @@ export const SliderSteps = forwardRef<HTMLDivElement, SliderStepsProps>(
       minDistance: _minDistance,
       marks: _marks,
       markLabels: _markLabels,
+      markStyle: _markStyle,
       snap: _snap,
       band: _band,
       inset: _inset,
@@ -102,7 +103,7 @@ export const SliderSteps = forwardRef<HTMLDivElement, SliderStepsProps>(
     const [stored, store] = useControllableState<number>({
       value: value as number | undefined,
       defaultValue: (defaultValue as number | undefined) ?? min,
-      name: 'SteppedSlider value',
+      name: 'Slider steps value',
     });
     const current = clamp(stored, min, max);
     const setValue = (next: number) => {

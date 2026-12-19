@@ -1,12 +1,14 @@
 import { forwardRef, type CSSProperties, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
 import type { LogoName } from '@orvain/assets';
-import { enGeneralAgent } from '@orvain/utils';
+import { enGeneralAgent, enGeneralAgentState } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
-import { AiMark } from '../../../AiMark';
-import { Logo } from '../../../Asset';
-import { StatusIcon } from '../../../StatusIcon';
-import { Text } from '../../../Text';
+import type { CanvasNodeState } from '../../../CanvasNode';
+import { CanvasNode } from '../../../CanvasNode';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
+import { FlowMark } from '../FlowConnector/FlowMark';
+import { FlowWell } from '../FlowConnector/FlowWell';
+import { FlowWire } from '../FlowConnector/FlowWire';
 import styles from '@orvain/styles/components/blocks/canvas/FlowConnectorLite/FlowConnectorLite.module.css';
 
 export type FlowConnectorLiteStepStatus = 'pending' | 'running' | 'done' | 'failed';
@@ -29,22 +31,42 @@ export interface FlowConnectorLiteStep {
 
 /**
  * FlowConnectorLite — the free version of FlowConnector: up to four step
- * cards on a dotted ground, joined by wires. A wire runs dashed while data is
+ * cards, joined by wires. A wire runs dashed while data is
  * on its way and turns solid once the step before it is done; each card ticks
  * when its step is done. Side by side when there is room, stacked on a phone.
  *
- * @deprecated Use the `lite` option of FlowConnector: `<FlowConnector lite … />` shows this same cut. FlowConnectorLite stays so the free package, the website and existing code keep working.
+ * The same cut as `<FlowConnector lite … />`; this is the implementation behind the free-pack export of FlowConnectorLite.
  */
 export interface FlowConnectorLiteProps extends HTMLAttributes<HTMLDivElement> {
   /** The steps in order, left to right (three reads best). */
   steps: FlowConnectorLiteStep[];
+  /** Swap the cards for a loading, empty or error state. No steps shows the empty one. */
+  state?: BlockBodyStateName;
+  /** The error state's Retry. */
+  onRetry?: () => void;
 }
 
+const NODE_STATE: Record<FlowConnectorLiteStepStatus, CanvasNodeState> = {
+  pending: 'idle',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+};
+
+/** The free cut is built from the same parts as FlowConnector: CanvasNode cards, FlowMark, FlowWell and CanvasNodePort wires. */
 export const FlowConnectorLite = forwardRef<HTMLDivElement, FlowConnectorLiteProps>(
-  ({ steps, className, style, ...rest }, ref) => {
-    const t = useMessages(enGeneralAgent);
+  ({ steps, state: stateProp, onRetry, className, style, ...rest }, ref) => {
+    const t = useMessages(enGeneralAgent, enGeneralAgentState);
+    const state = stateProp ?? (steps.length === 0 ? 'empty' : undefined);
     const word = (s: FlowConnectorLiteStepStatus) =>
       s === 'pending' ? t('general.agent.flowWaiting') : t(`general.agent.status.${s}`);
+    if (state) {
+      return (
+        <div ref={ref} className={clsx(styles.root, className)} style={style} {...rest}>
+          <BlockBodyState state={state} preset="card" emptyTitle={t('general.agentState.flow')} emptyText={t('general.agentState.flowText')} onRetry={onRetry} />
+        </div>
+      );
+    }
     return (
       <div
         ref={ref}
@@ -64,32 +86,33 @@ export const FlowConnectorLite = forwardRef<HTMLDivElement, FlowConnectorLitePro
                 aria-current={status === 'running' ? 'step' : undefined}
               >
                 {before && (
-                  <span
-                    className={styles.wire}
-                    data-state={before === 'done' ? 'solid' : 'dash'}
-                    aria-hidden="true"
+                  <FlowWire
+                    state={before === 'done' ? 'solid' : 'dash'}
+                    portIds={[`${steps[i - 1]!.key}.out`, `${s.key}.in`]}
                   />
                 )}
-                <div className={styles.head}>
-                  {s.app === 'agent' ? (
-                    <AiMark
-                      appearance="star"
-                      size="md"
-                      state={status === 'running' ? 'thinking' : 'idle'}
+                <CanvasNode
+                  className={styles.node}
+                  nodeKey={s.key}
+                  x={0}
+                  y={0}
+                  style={{ width: 'auto' }}
+                  mark={
+                    <FlowMark
+                      {...(s.app === 'agent' ? { agent: true, state: status === 'running' ? 'thinking' : 'idle' } : { logo: s.app })}
+                      aiSize="md"
+                      tileSize="lg"
                     />
-                  ) : (
-                    <Logo name={s.app} appearance="tile" tileSize="lg" />
-                  )}
-                  <div className={styles.titles}>
-                    <Text as="span" size={14} weight="medium" leading="tight" tone="inherit" family="inherit" className={styles.title}>{s.title}</Text>
-                    {s.subtitle != null && <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" className={styles.sub}>{s.subtitle}</Text>}
+                  }
+                  title={s.title}
+                  subtitle={s.subtitle}
+                  state={NODE_STATE[status]}
+                >
+                  {s.body != null && <FlowWell className={styles.body}>{s.body}</FlowWell>}
+                  <div className={styles.state} role="status">
+                    {s.label ?? word(status)}
                   </div>
-                </div>
-                {s.body != null && <div className={styles.body}>{s.body}</div>}
-                <div className={styles.state} role="status">
-                  <StatusIcon status={status} aria-hidden="true" />
-                  <span>{s.label ?? word(status)}</span>
-                </div>
+                </CanvasNode>
               </li>
             );
           })}

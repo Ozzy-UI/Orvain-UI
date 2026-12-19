@@ -17,6 +17,6 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
-    "vite": "^5.4.0"
+    "vite": "^6.4.6"
   }
 }

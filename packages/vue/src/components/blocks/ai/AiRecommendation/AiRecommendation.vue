@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import RadioCard from '../../../RadioCard/RadioCard.vue';
 import Badge from '../../../Badge/Badge.vue';
+import Alert from '../../../Alert/Alert.vue';
 /**
  * AiRecommendation — a smart recommendation: the agent notices something in
  * your data and suggests one thing to do, with the evidence. An AiSuggestion
@@ -13,7 +14,7 @@ import Badge from '../../../Badge/Badge.vue';
  * and later reports how it went, one tick per item.
  */
 import { computed, getCurrentInstance, ref, useId } from 'vue';
-import { iconArrowRight, iconArrowUpRight, iconCheckCircle, iconChevronDown, iconClock, iconCloseCircle } from '@orvain/icons';
+import { iconArrowRight, iconArrowUpRight, iconCheckCircle, iconClock, iconCloseCircle } from '@orvain/icons';
 import { enGeneralAiSuggestion } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import { useMessages } from '../../../../internal/useMessages';
@@ -23,8 +24,11 @@ import type { AiSuggestionReceipt } from './AiSuggestion.vue';
 import AnimatedNumber from '../../../AnimatedNumber/AnimatedNumber.vue';
 import { Logo } from '../../../Asset';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
+import Heading from '../../../Heading/Heading.vue';
 import IconBase from '../../../Icon/IconBase.vue';
+import SegmentedProgress from '../../../SegmentedProgress/SegmentedProgress.vue';
 import Sparkline from '../../../Sparkline/Sparkline.vue';
+import Text from '../../../Text/Text.vue';
 import AiFeedback from '../AiFeedback/AiFeedback.vue';
 import type { AiFeedbackReason, AiFeedbackValue } from '../AiFeedback/AiFeedback.vue';
 import Divider from '../../../Divider/Divider.vue';
@@ -122,6 +126,12 @@ export interface AiRecommendationProps {
   defaultNotNowOpen?: boolean;
   /** Other ways starts open. */
   defaultWaysOpen?: boolean;
+  /** The action failed: this message shows in an error Alert above the buttons, and the action stays to try again. */
+  error?: string;
+  /** The language of the numbers ("en-GB", "ar"). Default: the page's `lang`, then the browser's. */
+  locale?: string;
+  /** Loading, nothing to show, or failed: the header stays, the body becomes the shared state. */
+  state?: 'loading' | 'empty' | 'error';
 }
 
 const props = withDefaults(defineProps<AiRecommendationProps>(), {
@@ -143,6 +153,9 @@ const props = withDefaults(defineProps<AiRecommendationProps>(), {
   notNowOpen: undefined,
   defaultNotNowOpen: false,
   defaultWaysOpen: false,
+  locale: undefined,
+  error: undefined,
+  state: undefined,
 });
 
 const emit = defineEmits<{
@@ -160,6 +173,8 @@ const emit = defineEmits<{
   (e: 'undo'): void;
   /** `done`: Open in the app. */
   (e: 'open'): void;
+  /** The error state's Retry. */
+  (e: 'retry'): void;
 }>();
 
 const t = useMessages(enGeneralAiSuggestion);
@@ -196,7 +211,8 @@ const shownTitle = computed(() => (isOwn.value ? props.title : picked.value!.hea
 const shownValue = computed(() => (isOwn.value ? props.value : picked.value!.value));
 const shownLit = computed(() => (isOwn.value ? props.chart.lit : picked.value!.lit ?? picked.value!.schedule));
 const shownAction = computed(() => (isOwn.value ? props.actionLabel : picked.value!.actionLabel ?? props.actionLabel));
-const fmt = (n: number) => Math.round(n).toLocaleString('en-GB');
+const lang = computed(() => props.locale ?? ((typeof document !== 'undefined' && document.documentElement.lang) || undefined));
+const fmt = (n: number) => Math.round(n).toLocaleString(lang.value);
 const reasons = computed<AiFeedbackReason[]>(
   () =>
     props.answers ?? [
@@ -207,7 +223,6 @@ const reasons = computed<AiFeedbackReason[]>(
 );
 const answered = computed(() => props.status === 'done' || props.status === 'snoozed');
 const n = computed(() => props.chart.data.length);
-const monthMax = computed(() => Math.max(...(props.basis?.months ?? [1])));
 
 /** `a **b** c` → parts, the odd ones bold. */
 const bold = (text: string) => text.split('**').map((p, i) => ({ text: p, b: i % 2 === 1 }));
@@ -218,6 +233,7 @@ const tickStyle = (at: number) => (at >= n.value - 1 ? { insetInlineEnd: 0 } : {
 const suggestionOn = computed(() => ({
   ...(has('onPrev') ? { prev: () => emit('prev') } : {}),
   ...(has('onNext') ? { next: () => emit('next') } : {}),
+  ...(has('onRetry') ? { retry: () => emit('retry') } : {}),
 }));
 function onAnswer(v: AiFeedbackValue) {
   emit('answer', v.reason);
@@ -227,15 +243,16 @@ function onAnswer(v: AiFeedbackValue) {
 <template>
   <AiSuggestion
     :class="styles.root"
-    :app="app"
-    :source="source"
-    :index="index"
-    :total="total"
+    :app="state ? undefined : app"
+    :source="state ? undefined : source"
+    :index="state ? undefined : index"
+    :total="state ? undefined : total"
     :title="shownTitle"
     :action-label="shownAction"
     :busy="status === 'busy'"
     :not-now-open="notNow"
     :receipt="answered ? receipt : undefined"
+    :state="state"
     v-on="suggestionOn"
     @dismiss="setNotNow(true)"
     @accept="emit('accept', way)"
@@ -247,8 +264,11 @@ function onAnswer(v: AiFeedbackValue) {
 
     <div :class="styles.evidence">
       <div :class="styles.figure">
-        <span :class="styles.number"><i v-if="unit != null">{{ unit }}</i><AnimatedNumber :value="shownValue" :format="fmt" /></span>
-        <span v-if="valueCaption != null" :class="styles.numberCaption">{{ valueCaption }}</span>
+        <Heading as="p" :size="24" weight="medium" tracking="none" leading="none" :class="styles.number">
+          <Text v-if="unit" as="span" size="inherit" weight="regular" tone="muted" leading="inherit" family="inherit">{{ unit }}</Text>
+          <AnimatedNumber :value="shownValue" :format="fmt" />
+        </Heading>
+        <Text v-if="valueCaption != null" as="span" variant="caption" :size="12" :class="styles.numberCaption">{{ valueCaption }}</Text>
       </div>
       <div :class="styles.chart">
         <Sparkline
@@ -257,67 +277,84 @@ function onAnswer(v: AiFeedbackValue) {
           :data="chart.data"
           :lit="shownLit"
           color="var(--orvain-color-content-primary)"
-          :height="64"
           @active-change="(i: number | null) => (active = i)"
         />
-        <span v-if="chart.ticks" :class="styles.axis" aria-hidden="true">
+        <Text v-if="chart.ticks" as="span" variant="caption" :size="12" numeric :class="styles.axis" aria-hidden="true">
           <span v-for="tk in chart.ticks" :key="tk.at" :style="tickStyle(tk.at)">{{ tk.label }}</span>
-        </span>
+        </Text>
       </div>
-      <p :class="styles.caption" aria-live="polite">
+      <Text as="p" variant="caption" :size="12" :class="styles.caption" aria-live="polite">
         <template v-for="(p, i) in bold(caption)" :key="i"><b v-if="p.b">{{ p.text }}</b><template v-else>{{ p.text }}</template></template>
-      </p>
+      </Text>
     </div>
 
     <template v-if="basis" #basis>
-      <Logo v-if="app" :class="styles.basisTile" :name="app" appearance="tile" tile-size="xs" />
-      <span>{{ basis.text }}</span>
-      <Divider v-if="basis.months || basis.pattern" orientation="dot" :class="styles.dot" />
-      <span v-if="basis.months" :class="styles.months" aria-hidden="true">
-        <i v-for="(m, i) in basis.months" :key="i" :style="{ blockSize: `${Math.max(0.25, m / monthMax) * 100}%` }" />
+      <span :class="styles.basisLead">
+        <Logo v-if="app" :class="styles.basisTile" :name="app" appearance="tile" tile-size="xs" />
+        <span>{{ basis.text }}</span>
       </span>
-      <span v-if="basis.pattern != null"><template v-for="(p, i) in bold(basis.pattern)" :key="i"><b v-if="p.b">{{ p.text }}</b><template v-else>{{ p.text }}</template></template></span>
+      <!-- The dot, the month bars and the pattern wrap as one unit, so the bars never sit alone on a line. -->
+      <span v-if="basis.months || basis.pattern" :class="styles.basisTail">
+        <span :class="styles.basisMark">
+          <Divider orientation="dot" />
+          <Sparkline
+            v-if="basis.months"
+            :class="styles.months"
+            :style="{ '--rc-months': basis.months.length }"
+            type="bars"
+            :data="basis.months"
+            :highlight="null"
+            :track="false"
+            :min-height="0"
+            color="var(--orvain-color-content-secondary)"
+          />
+        </span>
+        <span v-if="basis.pattern != null" :class="styles.basisText"><template v-for="(p, i) in bold(basis.pattern)" :key="i"><b v-if="p.b">{{ p.text }}</b><template v-else>{{ p.text }}</template></template></span>
+      </span>
     </template>
 
-    <template v-if="waysOpen && ways" #extra>
-      <div :class="styles.ways" role="radiogroup" :aria-label="t('general.aiSuggestion.ways')">
+    <template v-if="error != null || (waysOpen && ways)" #extra>
+      <div v-if="error != null" :class="styles.error">
+        <Alert look="bar" intent="error" :title="error" :link-button="false" :dismiss-icon="false" />
+      </div>
+      <div v-if="waysOpen && ways" :class="styles.ways" role="radiogroup" :aria-label="t('general.aiSuggestion.ways')">
         <RadioCard
           v-for="w in ways"
           :key="w.key"
           appearance="row"
+          chosen="neutral"
           radio-placement="start"
-          :class="styles.way"
           :name="waysName"
           :value="w.key"
           :checked="w.key === way"
           :description="w.detail"
           @update:checked="(on: boolean) => on && setWay(w.key)"
         >
-          <template #label>{{ w.title }}<Badge v-if="w.suggested" :class="styles.suggested" size="2xs" intent="neutral" appearance="outlineColored">{{ t('general.aiSuggestion.suggested') }}</Badge></template>
+          <template #label>
+            <span :class="styles.wayTitle">{{ w.title }}<Badge v-if="w.suggested" size="2xs" intent="neutral" appearance="soft" pill>{{ t('general.aiSuggestion.suggested') }}</Badge></span>
+          </template>
           <template #trailing>
             <span :class="styles.wayValue">
-              <b>{{ unit }}{{ fmt(w.value) }}</b>
-              <span v-if="w.valueLabel != null">{{ w.valueLabel }}</span>
+              <Text as="span" :size="14" weight="medium" numeric>{{ unit }}{{ fmt(w.value) }}</Text>
+              <Text v-if="w.valueLabel != null" as="span" variant="caption" :size="12">{{ w.valueLabel }}</Text>
             </span>
           </template>
-          <span :class="styles.strip" aria-hidden="true">
-            <i v-for="i in n" :key="i" :data-lit="w.schedule.includes(i - 1) ? '' : undefined" />
-          </span>
+          <Sparkline
+            :class="styles.strip"
+            type="bars"
+            :data="Array.from({ length: n }, (_, i) => (w.schedule.includes(i) ? 1 : 0.4))"
+            :lit="w.schedule"
+            :highlight="null"
+            :track="false"
+            :min-height="0"
+            :color="w.key === way ? 'var(--orvain-color-content-primary)' : 'var(--orvain-color-content-secondary)'"
+          />
         </RadioCard>
       </div>
     </template>
 
     <template v-if="ways && ways.length > 1" #secondary>
-      <FlatButton
-        :class="styles.waysBtn"
-        variant="tertiary"
-        intent="neutral"
-        size="sm"
-        :left-icon="false"
-        :aria-expanded="waysOpen"
-        @click="waysOpen = !waysOpen"
-      >
-        <template #swapRightIcon><IconBase :class="styles.chev" :icon="iconChevronDown" :size="12" aria-hidden="true" /></template>
+      <FlatButton variant="tertiary" intent="neutral" size="sm" pill :left-icon="false" chevron :expanded="waysOpen" @click="waysOpen = !waysOpen">
         {{ t('general.aiSuggestion.otherWays') }}
       </FlatButton>
     </template>
@@ -335,23 +372,27 @@ function onAnswer(v: AiFeedbackValue) {
     </template>
 
     <template #receiptActions>
-      <FlatButton v-if="has('onUndo')" variant="secondary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" @click="emit('undo')">
+      <FlatButton v-if="has('onUndo')" variant="secondary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="emit('undo')">
         {{ t('general.aiSuggestion.undo') }}
       </FlatButton>
-      <FlatButton v-if="status === 'done' && has('onOpen')" variant="secondary" intent="neutral" size="xs" :left-icon="false" @click="emit('open')">
+      <FlatButton v-if="status === 'done' && has('onOpen')" variant="secondary" intent="neutral" size="xs" pill :left-icon="false" @click="emit('open')">
         <template #swapRightIcon><IconBase :icon="iconArrowUpRight" :size="12" aria-hidden="true" /></template>
         {{ t('general.aiSuggestion.open') }}
       </FlatButton>
-      <FlatButton v-if="status === 'snoozed' && has('onNext')" variant="secondary" intent="neutral" size="xs" :left-icon="false" @click="emit('next')">
+      <FlatButton v-if="status === 'snoozed' && has('onNext')" variant="secondary" intent="neutral" size="xs" pill :left-icon="false" @click="emit('next')">
         <template #swapRightIcon><IconBase :icon="iconArrowRight" :size="12" aria-hidden="true" /></template>
         {{ t('general.aiSuggestion.nextOne') }}
       </FlatButton>
     </template>
 
     <template v-if="outcome" #receiptExtra>
-      <span :class="styles.ticks" role="img" :aria-label="t('general.aiSuggestion.outcome', { done: outcome.done, total: outcome.total })">
-        <i v-for="i in outcome.total" :key="i" :data-ok="i <= outcome.done ? '' : undefined" :style="{ transitionDelay: `${(i - 1) * 70}ms` }" />
-      </span>
+      <SegmentedProgress
+        :class="styles.ticks"
+        size="sm"
+        intent="success"
+        :label="t('general.aiSuggestion.outcome', { done: outcome.done, total: outcome.total })"
+        :segments="Array.from({ length: outcome.total }, (_, i) => ({ key: `o${i}`, status: i < outcome.done ? ('done' as const) : ('pending' as const) }))"
+      />
     </template>
   </AiSuggestion>
 </template>

@@ -17,12 +17,13 @@ export interface WorkspaceSettingsBlockProps {
 import { ref, useId } from 'vue';
 import { clsx } from 'clsx';
 import { iconSettings } from '@orvain/icons';
-import { enDataLists } from '@orvain/utils';
+import { enDataLists, motionMs } from '@orvain/utils';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import ListRow from '../../../ListRow/ListRow.vue';
 import Text from '../../../Text/Text.vue';
 import Switch from '../../../Switch/Switch.vue';
 import { useMessages } from '../../../../internal/useMessages';
+import CardHeader from '../ListParts/CardHeader.vue';
 import ListTile from '../ListParts/ListTile.vue';
 import ListToast from '../ListParts/ListToast.vue';
 import { rowArrows, useSlidingHighlight } from '../ListParts/useSlidingHighlight';
@@ -33,13 +34,15 @@ import { LiveRegion } from '../../../LiveRegion';
 import Fold from '../../../Fold/Fold.vue';
 import Divider from '../../../Divider/Divider.vue';
 
+/** How long a Fold takes to settle: the highlight follows the row once it has. */
+
 /**
  * Settings list: grouped rows (icon square, title, one line, the current value
  * on the trailing edge) under an ink-square header, with one highlight that
  * slides to the row under the pointer or focus. A link row opens its page and
- * is marked as the current one with a flat brand tint. A switch row is the
+ * is marked as the current one with a soft fill. A switch row is the
  * switch as a whole (one tab stop, Space toggles) and its line says what is
- * on. A danger row opens an inline confirmation in a red wash; nothing is
+ * on. A danger row opens an inline confirmation under its row; nothing is
  * removed on the first click and Undo follows. Up, Down, Home and End move
  * between the rows.
  */
@@ -87,7 +90,7 @@ const toggle = (r: SettingsRowData) => {
 };
 const closeDanger = (id: string) => {
   openDanger.value = null;
-  window.setTimeout(hl.refresh, 320);
+  window.setTimeout(hl.refresh, motionMs(undefined, 'slow'));
   rowEls.get(id)?.focus();
 };
 const clickDanger = (r: SettingsRowData) => {
@@ -98,14 +101,14 @@ const clickDanger = (r: SettingsRowData) => {
   }
   openDanger.value = open ? null : r.id;
   if (!open) announcement.value = t('data.lists.confirmDeletion');
-  window.setTimeout(hl.refresh, 320);
+  window.setTimeout(hl.refresh, motionMs(undefined, 'slow'));
 };
 const confirmDelete = (r: SettingsRowData) => {
   openDanger.value = null;
   gone.value = new Set(gone.value).add(r.id);
   toast.value = { id: r.id, message: r.doneMessage ?? r.title };
   rowEls.get(r.id)?.focus();
-  window.setTimeout(hl.refresh, 320);
+  window.setTimeout(hl.refresh, motionMs(undefined, 'slow'));
   emit('delete', r.id);
 };
 const undoDelete = () => {
@@ -135,14 +138,10 @@ const onKeydown = (e: KeyboardEvent) => {
 <template>
   <section :class="parts.root">
     <div :class="parts.card">
-      <div :class="parts.hd">
-        <ListTile :icon="props.icon" tone="ink" />
-        <div :class="parts.hdText">
-          <h3 :class="parts.hdTitle">{{ props.title }}</h3>
-          <p v-if="props.description" :class="parts.hdLine">{{ props.description }}</p>
-        </div>
-      </div>
-      <Divider :class="parts.hr" :decorative="false" />
+      <CardHeader :title="props.title" :description="props.description">
+        <template #leading><ListTile :icon="props.icon" tone="ink" /></template>
+      </CardHeader>
+      <Divider tone="subtle" :decorative="false" />
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- arrow keys bubble up from the focusable rows inside -->
       <div
         :ref="setBox"
@@ -156,36 +155,32 @@ const onKeydown = (e: KeyboardEvent) => {
         <span :ref="hl.setHl" :class="parts.hl" aria-hidden="true" />
         <div v-for="(g, gi) in props.groups" :key="g.label">
           <div :class="parts.groupLabel">
-            <span :id="`${uid}-g${gi}`" :class="parts.ovl">{{ g.label }}</span>
+            <Text :id="`${uid}-g${gi}`" as="span" :size="14" weight="medium" tone="muted">{{ g.label }}</Text>
           </div>
           <div :class="parts.group" role="group" :aria-labelledby="`${uid}-g${gi}`">
             <template v-for="r in g.items" :key="r.id">
               <!-- switch row: the whole row is the switch -->
-              <div
+              <ListRow
                 v-if="kindOf(r) === 'switch'"
                 :ref="setRow(r.id)"
                 role="switch"
-                tabindex="0"
-                :class="parts.row"
+                :selected="!!on[r.id]"
+                :class="parts.lrow"
                 data-lrow=""
                 data-nav=""
-                :aria-checked="!!on[r.id]"
                 :aria-labelledby="`${uid}-${r.id}-t`"
                 :aria-describedby="`${uid}-${r.id}-d`"
                 @click="toggle(r)"
-                @keydown="(e: KeyboardEvent) => (e.key === ' ' || e.key === 'Enter') && (e.preventDefault(), toggle(r))"
               >
-                <ListTile :icon="r.icon" :tone="r.tone ?? 'grey'" />
-                <span :class="parts.rowText">
-                  <Text :id="`${uid}-${r.id}-t`" as="span" :size="14" weight="semiBold" tone="inherit">{{ r.title }}</Text>
-                  <Text :id="`${uid}-${r.id}-d`" as="span" :size="12" tone="muted">{{ switchLine(r) }}</Text>
-                </span>
-                <!-- the switch is the row's picture of its state: inert, so the row is the one control -->
-                <span :class="parts.rowEnd" inert><Switch size="sm" :checked="!!on[r.id]" tabindex="-1" aria-hidden="true" :class="parts.toggle" /></span>
-              </div>
+                <template #leading><ListTile :icon="r.icon" :tone="r.tone ?? 'grey'" /></template>
+                <template #title><span :id="`${uid}-${r.id}-t`">{{ r.title }}</span></template>
+                <template #description><span :id="`${uid}-${r.id}-d`">{{ switchLine(r) }}</span></template>
+                <!-- the switch is the row's picture of its state: decorative, so the row is the one control -->
+                <template #trailing><span inert><Switch size="sm" :checked="!!on[r.id]" tabindex="-1" aria-hidden="true" :class="parts.toggle" /></span></template>
+              </ListRow>
 
-              <!-- danger row: an inline confirmation in a red wash -->
-              <div v-else-if="kindOf(r) === 'danger'" :class="clsx(styles.danger, openDanger === r.id && styles.dangerOpen)">
+              <!-- danger row: an inline confirmation under the row -->
+              <div v-else-if="kindOf(r) === 'danger'">
                 <ListRow
                   :ref="setRow(r.id)"
                   :class="parts.lrow"
@@ -204,7 +199,7 @@ const onKeydown = (e: KeyboardEvent) => {
                 <Fold :id="`${uid}-${r.id}-c`" :open="openDanger === r.id" fade>
                   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Escape bubbles up from the confirmation's own buttons -->
                   <div :class="styles.confirm" role="group" :aria-label="t('data.lists.confirmDeletion')" @keydown.esc.stop="closeDanger(r.id)">
-                    <p v-if="r.confirmText">{{ r.confirmText }}</p>
+                    <Text v-if="r.confirmText" as="p" :size="14" tone="secondary">{{ r.confirmText }}</Text>
                     <div :class="styles.actions">
                       <FlatButton variant="secondary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="closeDanger(r.id)">{{ t('data.lists.cancel') }}</FlatButton>
                       <FlatButton variant="primary" intent="error" size="xs" pill :left-icon="false" :right-icon="false" @click="confirmDelete(r)">{{ r.confirmLabel ?? r.title }}</FlatButton>
@@ -227,7 +222,7 @@ const onKeydown = (e: KeyboardEvent) => {
                 @click="openLink(r)"
               >
                 <template #leading><ListTile :icon="r.icon" :tone="r.tone ?? 'grey'" /></template>
-                <template v-if="r.value" #meta><span :class="parts.rowValue">{{ r.value }}</span></template>
+                <template v-if="r.value" #meta><Text as="span" size="inherit" tone="inherit" weight="inherit" truncate full-text-on-hover :class="parts.rowValue">{{ r.value }}</Text></template>
               </ListRow>
             </template>
           </div>

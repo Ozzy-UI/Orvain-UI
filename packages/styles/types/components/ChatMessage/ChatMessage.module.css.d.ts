@@ -1,0 +1,33 @@
+// Generated from src/components/ChatMessage/ChatMessage.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly actions: string;
+  readonly ask: string;
+  readonly author: string;
+  readonly avatar: string;
+  readonly badge: string;
+  readonly bare: string;
+  readonly body: string;
+  readonly bordered: string;
+  readonly bubble: string;
+  readonly bubbleWrap: string;
+  readonly continued: string;
+  readonly fill: string;
+  readonly ghost: string;
+  readonly hasAvatar: string;
+  readonly header: string;
+  readonly headerEnd: string;
+  readonly idle: string;
+  readonly indent: string;
+  readonly live: string;
+  readonly meta: string;
+  readonly more: string;
+  readonly own: string;
+  readonly pressable: string;
+  readonly reactions: string;
+  readonly root: string;
+  readonly sending: string;
+  readonly surfaceLight: string;
+  readonly text: string;
+  readonly typing: string;
+};
+export default styles;

@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from './motion';
 // Shared maths of the media parts and blocks (video player, audio player,
 // voice note, gallery and lightbox). Pure functions: React and Vue call the
 // same code, so both draw the same chapters, bars and rows.
@@ -82,19 +83,13 @@ export function mediaFrameStyle(sheet: MediaFrameSheet, time: number): Record<st
   };
 }
 
-/** One bar of a waveform: where it sits (seconds) and its height, 0 to 1. */
-export interface MediaWaveBar {
-  t: number;
-  h: number;
-}
-
 /**
  * Bars for a waveform from loudness peaks (0 to 1, evenly spread over the
  * duration): `perSecond` bars a second, or `count` bars in all. Heights keep a
  * floor so silence still reads as a line, and a little texture so a flat
  * stretch does not read as a block.
  */
-export function mediaWaveBars(peaks: readonly number[], duration: number, opts: { perSecond?: number; count?: number; floor?: number } = {}): MediaWaveBar[] {
+export function mediaWaveBars(peaks: readonly number[], duration: number, opts: { perSecond?: number; count?: number; floor?: number } = {}): { t: number; h: number }[] {
   const d = Math.max(0, duration);
   const count = Math.max(0, Math.floor(opts.count ?? d * (opts.perSecond ?? 4)));
   const floor = opts.floor ?? 0.1;
@@ -165,8 +160,15 @@ export function mediaFit(ratio: number, w: number, h: number): { width: number; 
   return { width, height };
 }
 
-/** The playback rates a speed control steps through. */
+/** The playback rates a speed control steps through: the one list every media part and block shares. */
 export const MEDIA_RATES = [0.5, 1, 1.25, 1.5, 2] as const;
+
+/**
+ * The container widths (px) where the media parts and blocks change layout:
+ * `sm` a narrow player or card, `md` a wide one. CSS writes the same numbers
+ * inside `@container`, each tagged with a media-bp-sm or media-bp-md comment.
+ */
+export const MEDIA_BP = { sm: 440, md: 560 } as const;
 
 /** `1.5` → `1.5×`. */
 export function formatMediaRate(rate: number): string {
@@ -175,5 +177,5 @@ export function formatMediaRate(rate: number): string {
 
 /** The viewer asked for less motion: media lands on its end state at once. */
 export function mediaReducedMotion(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return prefersReducedMotion();
 }

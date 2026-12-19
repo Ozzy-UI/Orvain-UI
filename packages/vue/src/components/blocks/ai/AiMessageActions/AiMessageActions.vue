@@ -8,12 +8,15 @@ import {
   iconRefresh,
   iconShare,
   iconThumbsDown,
+  iconThumbsDownFilled,
   iconThumbsUp,
+  iconThumbsUpFilled,
   type IconDefinition,
 } from '@orvain/icons';
-import { enCommon, enGeneralAiMessageActions, type OrvainMessageKey } from '@orvain/utils';
+import { enCommon, enGeneralAiMessageActions, enGeneralAssistant, type OrvainMessageKey } from '@orvain/utils';
 import IconButton from '../../../IconButton/IconButton.vue';
-import IconBase from '../../../Icon/IconBase.vue';
+import Badge from '../../../Badge/Badge.vue';
+import Divider from '../../../Divider/Divider.vue';
 import TooltipTrigger from '../../../Tooltip/TooltipTrigger.vue';
 import DropdownMenuButton from '../../overlay/DropdownMenuButton/DropdownMenuButton.vue';
 import type { DropdownMenuOption } from '../../overlay/DropdownMenuButton/DropdownMenuButton.vue';
@@ -57,7 +60,14 @@ export interface AiMessageActionsProps {
   copiedLabel?: string;
   /** Default `xs`. */
   size?: AiMessageActionsSize;
-  /** Once rated, the pressed thumb fills in place and the other one steps back
+  /** The answer was stopped: a soft "Stopped" pill leads the row (`startLabel` words it differently,
+   *  e.g. "Stopped before answering"). Default false. */
+  stopped?: boolean;
+  /** The words of the leading pill. Given without `stopped`, it still shows. Default "Stopped". */
+  startLabel?: string;
+  /** The tone of the leading pill: `error` for an answer that failed ("Could not answer"). Default `neutral`. */
+  startIntent?: 'neutral' | 'error';
+  /** Once rated, the pressed thumb turns into its solid icon and the other one steps back
    *  to a faint tone, so the row reads as answered (answer feedback). */
   filled?: boolean;
 }
@@ -69,6 +79,9 @@ const props = withDefaults(defineProps<AiMessageActionsProps>(), {
   moreLabel: undefined,
   copiedLabel: undefined,
   size: 'xs',
+  stopped: false,
+  startLabel: undefined,
+  startIntent: 'neutral',
 });
 
 defineSlots<{
@@ -108,6 +121,11 @@ const DEFAULT_LABELS = {
   bad: 'general.aiMessageActions.bad',
   share: 'general.aiMessageActions.share',
 } as const satisfies Record<AiMessageActionKey, OrvainMessageKey>;
+const tAssistant = useMessages(enGeneralAssistant);
+const badge = computed(() =>
+  props.stopped || props.startLabel != null ? (props.startLabel ?? tAssistant('general.assistant.stopped')) : null,
+);
+const SOLID: Partial<Record<AiMessageActionKey, IconDefinition>> = { good: iconThumbsUpFilled, bad: iconThumbsDownFilled };
 const ICONS: Record<AiMessageActionKey, IconDefinition> = {
   copy: iconCopy,
   retry: iconRefresh,
@@ -122,12 +140,15 @@ const rootRef = ref<HTMLDivElement | null>(null);
 const { reset, onKeyDown } = useToolbarRoving(() => rootRef.value);
 onMounted(reset);
 watch(
-  () => `${props.actions.join()}|${props.more?.length ?? 0}|${!!slots.start}`,
+  () => `${props.actions.join()}|${props.more?.length ?? 0}|${!!slots.start || badge.value != null}`,
   () => void nextTick(reset),
 );
 
 const nameOf = (key: AiMessageActionKey) => props.labels?.[key] ?? t(DEFAULT_LABELS[key]);
-const glyph = computed(() => (props.size === '2xs' ? 16 : 20));
+const iconOf = (key: AiMessageActionKey) =>
+  key === 'copy' && copied.value
+    ? iconCheckStraight
+    : ((props.filled && feedbackValue.value === key ? SOLID[key] : undefined) ?? ICONS[key]);
 
 function press(key: AiMessageActionKey) {
   if (key === 'copy' && props.copyText != null) {
@@ -150,9 +171,12 @@ function press(key: AiMessageActionKey) {
     :data-rated="(filled && feedbackValue) || undefined"
     @keydown="onKeyDown"
   >
-    <template v-if="$slots.start">
-      <span :class="styles.start"><slot name="start" /></span>
-      <span :class="styles.divider" aria-hidden="true" />
+    <template v-if="$slots.start || badge != null">
+      <span :class="styles.start">
+        <Badge v-if="badge != null" appearance="soft" :intent="startIntent" pill size="xs" :label="badge" />
+        <slot name="start" />
+      </span>
+      <Divider v-if="actions.length > 0 || more?.length" orientation="vertical" :inset="8" />
     </template>
     <TooltipTrigger
       v-for="key in actions"
@@ -165,13 +189,12 @@ function press(key: AiMessageActionKey) {
         intent="neutral"
         :size="size"
         shape="round"
+        :icon="iconOf(key)"
         :aria-label="nameOf(key)"
         :aria-pressed="key === 'good' || key === 'bad' ? String(feedbackValue === key) : undefined"
         :data-action="key"
         @click="press(key)"
-      >
-          <IconBase :icon="key === 'copy' && copied ? iconCheckStraight : ICONS[key]" :size="glyph" aria-hidden="true" />
-      </IconButton>
+      />
     </TooltipTrigger>
     <DropdownMenuButton v-if="more?.length" :items="more">
       <template #trigger>
@@ -181,10 +204,9 @@ function press(key: AiMessageActionKey) {
           intent="neutral"
           :size="size"
           shape="round"
+          :icon="iconMoreHorizontal"
           :aria-label="moreText"
-        >
-            <IconBase :icon="iconMoreHorizontal" :size="glyph" aria-hidden="true" />
-        </IconButton>
+        />
       </template>
     </DropdownMenuButton>
     <VisuallyHidden as="span" live>{{ copied ? copiedText : '' }}</VisuallyHidden>

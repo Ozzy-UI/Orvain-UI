@@ -32,16 +32,16 @@ const hasText = computed(() => props.detail != null || props.description != null
 const blocked = () => {
   const card = wrap.value?.firstElementChild;
   if (card) {
-    card.classList.remove(rs.nudge!);
+    card.classList.remove(...rs.nudge!.split(" "));
     void (card as HTMLElement).offsetWidth;
-    card.classList.add(rs.nudge!);
+    card.classList.add(...rs.nudge!.split(" "));
   }
   props.item.onBlocked();
 };
 const onPointerUp = () => {
   if (props.item.disabled) blocked();
 };
-const onAnimationEnd = (e: AnimationEvent) => (e.target as Element).classList.remove(rs.nudge!);
+const onAnimationEnd = (e: AnimationEvent) => (e.target as Element).classList.remove(...rs.nudge!.split(" "));
 const setInput = (c: unknown) => props.item.ref(((c as { $el?: Element } | null)?.$el?.querySelector?.('input') as HTMLInputElement | null) ?? null);
 </script>
 

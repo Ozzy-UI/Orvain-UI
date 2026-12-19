@@ -25,17 +25,15 @@
   --tt-padding-inline: calc(var(--orvain-global-spacing-1-5) * 1px);          /* tooltip.geometry.size2xs.paddingInline */
   --tt-padding-block:  calc(var(--orvain-global-spacing-0-5) * 1px);          /* tooltip.geometry.size2xs.paddingBlock */
   --tt-radius:         calc(var(--orvain-border-radius-sm) * 1px);          /* tooltip.geometry.size2xs.radius */
-  --tt-tail-w:         8px;          /* tooltip.geometry.size2xs.tailWidth */
-  --tt-tail-h:         4px;          /* tooltip.geometry.size2xs.tailHeight */
-  --tt-tail-offset:    8px;          /* tooltip.geometry.size2xs.tailOffset */
-  --tt-border-w:       1px;          /* tooltip.geometry.borderWidth */
+  --tt-tail-w:         calc(var(--orvain-global-spacing-2) * 1px);          /* tooltip.geometry.size2xs.tailWidth */
+  --tt-tail-h:         calc(var(--orvain-global-spacing-1) * 1px);          /* tooltip.geometry.size2xs.tailHeight */
+  --tt-tail-offset:    calc(var(--orvain-global-spacing-2) * 1px);          /* tooltip.geometry.size2xs.tailOffset */
+  --tt-border-w:       calc(var(--orvain-global-spacing-px) * 1px);          /* tooltip.geometry.borderWidth */
 
   /* Large-only geometry (unused at small sizes; harmless). */
   --tt-gap:            calc(var(--orvain-global-spacing-3) * 1px);         /* tooltip.geometry.sizeLarge.gap */
   --tt-label-gap:      calc(var(--orvain-global-spacing-1) * 1px);          /* tooltip.geometry.sizeLarge.labelGap */
-  --tt-icon-size:      20px;         /* tooltip.geometry.sizeLarge.iconSize */
-  --tt-dismiss-hit:    20px;         /* tooltip.geometry.sizeLarge.dismissHitArea */
-  --tt-dismiss-icon:   20px;         /* Figma close glyph in a 20px box (no half-pixel offset) */
+  --tt-icon-size:      calc(var(--orvain-global-spacing-5) * 1px);         /* tooltip.geometry.sizeLarge.iconSize */
   --tt-large-width:    268px;        /* tooltip.geometry.sizeLarge.defaultWidth (label column 180px) */
 
   /* ── Color defaults (Light) ─────────────────────────────── */
@@ -54,7 +52,6 @@
   --tt-font-size:      calc(var(--orvain-typography-font-size-xs) * 1px);                              /* TypeScale/Label-sm-Medium/Size */
   --tt-font-weight:    var(--orvain-typography-font-weight-medium);                               /* TypeScale/Label-sm-Medium/Weight */
   --tt-line-height:    var(--orvain-typography-line-height-normal);                               /* Figma leading[1.5] */
-  --tt-letter-spacing: 0;                                 /* Figma tracking 0 */
 
   /* ── Layout defaults (top-left placement) ───────────────── */
   --tt-flex-direction: column;                            /* column for top/bottom, row for left/right */
@@ -125,7 +122,6 @@
   font-size:   var(--tt-font-size);
   font-weight: var(--tt-font-weight);
   line-height: var(--tt-line-height);
-  letter-spacing: var(--tt-letter-spacing);
   /* One line at its natural width; a long label wraps at the large tooltip's
      width instead of running off the screen. `max-content` keeps the width
      from collapsing to the (often tiny) trigger the tooltip is placed against. */
@@ -186,7 +182,6 @@
   font-size: calc(var(--orvain-typography-font-size-md) * 1px);                                /* TypeScale/H6/Size */
   font-weight: var(--orvain-typography-font-weight-medium);                               /* TypeScale/H6/Weight */
   line-height: var(--orvain-typography-line-height-ratio130);                               /* Figma leading[1.3] */
-  letter-spacing: 0;                              /* Figma tracking 0 */
   position: relative;
   top: 1px;                                       /* Figma title sits 1px lower */
   overflow-wrap: anywhere;
@@ -200,7 +195,6 @@
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                                /* TypeScale/Body-sm/Size */
   font-weight: var(--orvain-typography-font-weight-regular);                               /* TypeScale/Body-sm/Weight */
   line-height: var(--orvain-typography-line-height-ratio140);                              /* Figma renders 14 × 1.4 on a 20px pitch */
-  letter-spacing: -0.084px;                       /* Figma tracking[-0.084px] */
   font-feature-settings: 'calt' 0, 'liga' 0;
   overflow-wrap: anywhere;
 }
@@ -211,56 +205,43 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width:  var(--tt-dismiss-hit);
-  height: var(--tt-dismiss-hit);
+  inline-size: calc(var(--orvain-global-spacing-5) * 1px);
+  block-size: calc(var(--orvain-global-spacing-5) * 1px);
   padding: 0;
   margin: 0;
   background: transparent;
   border: 0;
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);                  /* button/radius/radius-box */
-  color: var(--orvain-color-content-secondary);                      /* Figma close X = #6D6D6D in both themes */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  color: var(--orvain-color-content-secondary);
   cursor: pointer;
   outline: none;
   -webkit-appearance: none;
   appearance: none;
 }
 
-/* 24x24 target (WCAG 2.5.8) without changing the 20px Figma box. */
+/* 24x24 target (WCAG 2.5.8) around the 20px box. */
 .dismiss::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: calc(var(--orvain-global-spacing-0-5) * -1px);
 }
 
-/* Pointer feedback (no Figma state; overlay tokens the other overlays use). */
-.dismiss:hover {
-  background: var(--orvain-color-overlay-light);
-  color: var(--tt-title);
-}
-
-.dismiss:active {
-  background: var(--orvain-color-overlay-medium);
-}
-
-.root.theme-dark .dismiss:hover {
-  background: var(--orvain-color-overlay-white-medium);
+.dismiss:hover { background: var(--orvain-color-surface-softer); color: var(--tt-title); }
+.dismiss:active { background: var(--orvain-color-surface-soft); }
+.root.theme-dark .dismiss:hover,
+.root.theme-dark .dismiss:active {
+  background-image: linear-gradient(var(--orvain-color-overlay-on-color-hover), var(--orvain-color-overlay-on-color-hover));
   color: var(--orvain-color-content-on-dark);
 }
-
-.root.theme-dark .dismiss:active {
-  background: var(--orvain-color-overlay-white);
-}
-
-.dismiss:focus-visible {
-  box-shadow: var(--tt-focus-ring);
-}
+.dismiss:focus-visible { box-shadow: var(--tt-focus-ring); }
 
 .dismissIcon {
-  display: block;
-  flex: none;
-  width:  var(--tt-dismiss-icon);
-  height: var(--tt-dismiss-icon);
-  color: inherit;
+  inline-size: calc(var(--orvain-global-spacing-5) * 1px);
+  block-size: calc(var(--orvain-global-spacing-5) * 1px);
+}
+
+.root.theme-dark .dismiss {
+  color: var(--orvain-color-content-on-dark-soft);
 }
 
 /* ============================================================
@@ -273,13 +254,12 @@
   --tt-padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px);
   --tt-padding-block:  calc(var(--orvain-global-spacing-1) * 1px);
   --tt-radius:         calc(var(--orvain-border-radius-md) * 1px);
-  --tt-tail-w:         12px;
-  --tt-tail-h:         6px;
-  --tt-tail-offset:    12px;
+  --tt-tail-w:         calc(var(--orvain-global-spacing-3) * 1px);
+  --tt-tail-h:         calc(var(--orvain-global-spacing-1-5) * 1px);
+  --tt-tail-offset:    calc(var(--orvain-global-spacing-3) * 1px);
   --tt-font-size:      calc(var(--orvain-typography-font-size-sm) * 1px);
   --tt-font-weight:    var(--orvain-typography-font-weight-medium);
   --tt-line-height:    var(--orvain-typography-line-height-ratio140);
-  --tt-letter-spacing: -0.21px;
 }
 
 /* ============================================================
@@ -292,9 +272,9 @@
 
 .root.card {
   --tt-radius:         calc(var(--orvain-border-radius-xl) * 1px);
-  --tt-tail-w:         12px;
-  --tt-tail-h:         6px;
-  --tt-tail-offset:    16px;
+  --tt-tail-w:         calc(var(--orvain-global-spacing-3) * 1px);
+  --tt-tail-h:         calc(var(--orvain-global-spacing-1-5) * 1px);
+  --tt-tail-offset:    calc(var(--orvain-global-spacing-4) * 1px);
   width: auto;
 }
 
@@ -312,15 +292,11 @@
   --tt-bg: var(--orvain-color-surface-static-dark);
   --tt-border: var(--orvain-color-surface-static-dark);
   --tt-title: var(--orvain-color-content-on-dark);
-  --tt-description: color-mix(in srgb, var(--orvain-color-content-on-dark-pressed) 70%, transparent);
+  --tt-description: var(--orvain-color-content-on-dark-soft);
   --tt-icon: var(--orvain-color-content-on-dark-muted);          /* Figma dark icons */
   /* theme="dark" renders a dark island (data-theme="dark"), so semantic tokens inside it
      take their dark values; the Figma dark tooltip keeps its own fixed shadow and close X. */
   --tt-shadow: var(--orvain-shadow-lift-soft);
-}
-
-.root.theme-dark .dismiss {
-  color: var(--orvain-color-content-on-dark-muted); /* Figma close X = #6D6D6D in both themes */
 }
 
 /* ============================================================
@@ -425,79 +401,23 @@
   z-index: var(--orvain-z-index-tooltip);
 }
 
-/* ============================================================
-   Motion
-   - Dismiss ×: hover fill and focus ring fade in quickly, a press
-     lands at once and shrinks the button a touch.
-   - A floating bubble (TooltipTrigger) fades in while travelling a
-     few px away from its trigger and growing from 98% (the `translate`
-     / `scale` properties). A static bubble (Tooltip on its own) does not animate.
-   Nothing moves under reduced motion.
-   ============================================================ */
-
+/* Motion: the tooltip recipe (a short hover-intent wait, then a quick fade and
+   scale; it grows from the side facing its trigger). */
 .floating {
-  --tt-enter-x: 0px;
-  --tt-enter-y: calc(var(--orvain-motion-enter-offset) * -1); /* tail on top: bubble below the trigger */
+  composes: tooltip from '../../internal/Motion.module.css';
+  --motion-origin: top center;                                  /* tail on top: bubble below the trigger */
 }
 
 .floating:is(.placement-bottomLeft, .placement-bottomCenter, .placement-bottomRight) {
-  --tt-enter-y: var(--orvain-motion-enter-offset);              /* bubble above the trigger */
+  --motion-origin: bottom center;                               /* bubble above the trigger */
 }
 
 .floating.placement-left {
-  --tt-enter-x: calc(var(--orvain-motion-enter-offset) * -1);   /* bubble right of the trigger */
-  --tt-enter-y: 0px;
+  --motion-origin: left center;                                 /* bubble right of the trigger */
 }
 
 .floating.placement-right {
-  --tt-enter-x: var(--orvain-motion-enter-offset);              /* bubble left of the trigger */
-  --tt-enter-y: 0px;
-}
-
-@keyframes tt-enter {
-  from {
-    opacity: 0;
-    translate: var(--tt-enter-x) var(--tt-enter-y);
-    scale: var(--orvain-motion-enter-scale);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dismiss {
-    transition:
-      background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-      color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-      box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
-  }
-
-  .dismiss:active {
-    scale: var(--orvain-motion-press-scale-small);
-    transition-duration: var(--orvain-motion-duration-instant);
-  }
-
-  .floating:not([hidden]) {
-    animation: tt-enter var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
-  }
-}
-
-/* Closing: the entrance played backwards, quicker (motion.duration.exit). */
-.floating[data-closing] {
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .floating[data-closing] {
-    animation: tt-exit var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
-  }
-}
-
-@keyframes tt-exit {
-  to {
-    opacity: 0;
-    translate: var(--tt-enter-x) var(--tt-enter-y);
-    scale: var(--orvain-motion-enter-scale);
-  }
+  --motion-origin: right center;                                /* bubble left of the trigger */
 }
 
 /* ============================================================
@@ -517,7 +437,6 @@
   --tt-font-size:      calc(var(--orvain-typography-font-size-xs) * 1px);
   --tt-font-weight:    var(--orvain-typography-font-weight-medium);
   --tt-line-height:    var(--orvain-typography-line-height-normal);
-  --tt-letter-spacing: 0;
 }
 
 .root:is(.appearance-solid, .appearance-flat) .label {
@@ -532,7 +451,7 @@
 .root.appearance-solid {
   --tt-bg:          var(--orvain-color-surface-default);
   --tt-border:      transparent;
-  --tt-shadow:      var(--orvain-shadow-lift-raised);
+  --tt-shadow:      var(--orvain-shadow-lift-soft);
   --tt-tail-w:      calc(var(--orvain-global-spacing-2) * 1px);
   --tt-tail-h:      calc(var(--orvain-global-spacing-1) * 1px);
   --tt-tail-offset: 0px;
@@ -553,9 +472,7 @@
 .root.appearance-flat {
   --tt-bg:     var(--orvain-color-surface-default);
   --tt-border: var(--orvain-color-border-subtle);
-  --tt-shadow:
-    inset 0 calc(var(--orvain-border-width-sm) * -1px) calc(var(--orvain-global-spacing-1) * 1px) 0
-      color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 8%, transparent), var(--orvain-shadow-hover);
+  --tt-shadow: var(--orvain-shadow-lift-soft);
   --tt-surface-image: linear-gradient(180deg, var(--orvain-color-surface-light) 0%, var(--orvain-color-surface-default) 100%);
 }
 
@@ -563,9 +480,7 @@
   --tt-bg:     var(--orvain-color-surface-static-dark-raised);
   --tt-border: var(--orvain-color-surface-static-dark);
   --tt-title:  var(--orvain-color-content-on-dark);
-  --tt-shadow:
-    inset 0 calc(var(--orvain-border-width-md) * 1px) calc(var(--orvain-global-spacing-2) * 1px) 0
-      var(--orvain-color-overlay-white-soft), var(--orvain-shadow-hover);
+  --tt-shadow: var(--orvain-shadow-lift-soft);
   --tt-surface-image: linear-gradient(180deg, var(--orvain-color-surface-static-dark-raised) 0%, var(--orvain-color-surface-static-dark) 100%);
 }
 

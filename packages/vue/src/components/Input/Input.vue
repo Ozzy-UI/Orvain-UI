@@ -9,11 +9,6 @@ import styles from '@orvain/styles/components/Input/Input.module.css';
 import { useInputAttrs } from '../../internal/useInputAttrs';
 
 export type InputState = 'default' | 'error' | 'success';
-/**
- * @deprecated Use a pixel height ({@link FieldHeight}): `xs` = `32`, `md` = `60`.
- * `sm` draws the plain 40.
- */
-export type InputSize = 'xs' | 'sm' | 'md';
 /** `outline` (default): white with the field border. `filled`: grey fill, no border.
  *  `ghost`: no fill, no border (a field inside a row or a toolbar). */
 export type InputAppearance = 'outline' | 'filled' | 'ghost';
@@ -37,12 +32,9 @@ export interface InputProps {
   state?: InputState;
   /** Figma "Pill" axis — rounds the field to a full pill (9999px radius). */
   pill?: boolean;
-  /** @deprecated Use `size` (`36`, `40`, `44`, `48`), which draws the same field. */
-  fieldSize?: 36 | 40 | 44 | 48;
   /** Field height in px: `32`, `36`, `40`, `44` (default), `48` or `60`.
-   *  Radius, padding, text and the icons scale with it. The names `xs` (32), `sm`
-   *  (40) and `md` (60) still work but are deprecated. */
-  size?: FieldHeight | InputSize;
+   *  Radius, padding, text and the icons scale with it. */
+  size?: FieldHeight;
   /** Field look: `outline` (default), `filled` (grey, no border) or `ghost` (no fill, no border). */
   appearance?: InputAppearance;
   /** Value text size: `md` (default, follows the height) or `sm` (13px). */
@@ -72,12 +64,6 @@ export interface InputProps {
   errorText?: string;
   /** Success message below the field. Shown when `state` is `success`. */
   successText?: string;
-  /**
-   * @deprecated Use `helperText`. Every text field shows its hint under the box
-   * (one field anatomy: label, box, hint). `hint` is now drawn there too, as the
-   * neutral footer text when `helperText` is not set.
-   */
-  hint?: string;
   /** Renders the small info icon at the end of the title row. */
   showLabelInfo?: boolean;
   /** Figma "Field Header Label [1.0]" Fancy Button = Yes: the info-circle is drawn in Neutrals/Content/Primary instead of the faint default. Default `false`. */
@@ -127,7 +113,7 @@ const props = withDefaults(defineProps<InputProps>(), {
 });
 
 // React spreads `...rest` onto the native control; route aria-* / name /
-// autocomplete there too (e.g. `<FormField>`'s aria-describedby), keep class,
+// autocomplete there too (e.g. a field wrapper's aria-describedby), keep class,
 // style, data-* and listeners on the root.
 defineOptions({ inheritAttrs: false });
 const { controlAttrs, rootAttrs } = useInputAttrs();
@@ -179,11 +165,11 @@ const showHeader = computed(() => !!props.label);
 const isError = computed(() => props.state === 'error');
 const isSuccess = computed(() => props.state === 'success');
 const footerText = computed(() =>
-  isError.value ? props.errorText : isSuccess.value ? props.successText : (props.helperText ?? props.hint),
+  isError.value ? props.errorText : isSuccess.value ? props.successText : props.helperText,
 );
 const describedBy = computed(() => (footerText.value ? footerId.value : undefined));
 
-const sizeRule = computed(() => resolveFieldSize(props.size, props.fieldSize));
+const sizeRule = computed(() => resolveFieldSize(props.size));
 
 const rootClass = computed(() =>
   clsx(
@@ -308,7 +294,7 @@ const fieldClass = () =>
     :aria-disabled="disabled || undefined"
     :data-state="state"
     :data-pill="pill || undefined"
-    :data-field-size="fieldSize ?? (typeof sizeRule === 'number' ? sizeRule : undefined)"
+    :data-field-size="typeof sizeRule === 'number' ? sizeRule : undefined"
     :data-size="fieldHeightOf(sizeRule)"
     :data-appearance="appearance === 'outline' ? undefined : appearance"
     :data-shadow="shadow || undefined"

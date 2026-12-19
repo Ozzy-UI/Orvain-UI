@@ -1,0 +1,94 @@
+/* AverageLine — a reference line (the average, a target, a limit) with a value
+ * tag. State (Solid / Dotted / Dashed) × Colors (Grey / Brand / any paint).
+ * Boolean "Line" hides the line.
+ *
+ * The tag is the DS Badge (soft, pill, no dot) in the tone of the line colour;
+ * the line keeps its colour. The dotted and dashed lines come from the one
+ * shared dash (internal ChartDash.module.css).
+ */
+
+.root {
+  --item-color: var(--orvain-chart-reference-grey);
+
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  --item-gap: calc(var(--orvain-global-spacing-2) * 1px);
+
+  gap: var(--item-gap);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+.tag {
+  position: relative;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  display: inline-flex;
+  flex-shrink: 1;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.line {
+  --chart-dash-ink: var(--item-line-color, var(--item-color));
+
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  flex: 1 1 0;
+  min-inline-size: calc(var(--orvain-border-width-sm) * 1px);
+  block-size: calc(var(--orvain-border-width-md) * 1px);   /* stroke 2, round caps */
+}
+
+/* solid: the plain rule. Dotted and dashed take their background from the shared dash. */
+.lineSolid {
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--chart-dash-ink);
+}
+
+/* ── orientation="vertical": rounded tag on top, line running down ──────── */
+.vertical {
+  flex-direction: column;
+  gap: 0;
+  block-size: 100%;
+}
+
+.vertical .tag {
+  max-inline-size: calc((var(--orvain-global-spacing-16) + var(--orvain-global-spacing-16)) * 1px);  /* a long value ends in an ellipsis instead of widening the chart */
+}
+
+.vertical .line {
+  inline-size: calc(var(--orvain-border-width-md) * 1px);
+  min-inline-size: 0;
+  block-size: auto;
+  min-block-size: calc(var(--orvain-border-width-sm) * 1px);
+}
+
+/* ── Colors ──────────────────────────────────────────────────────────────── */
+.colorGrey {
+  --item-color: var(--orvain-chart-reference-grey);
+}
+
+.colorBrand {
+  --item-color: var(--orvain-chart-reference-brand);  /* Brand/Surface/Base */
+}
+
+/* Any other paint (set inline): the line takes it, the tag is a soft badge of its tone. */
+.colorPaint {
+  --item-color: var(--orvain-chart-reference-grey);
+}
+
+/* lineTone="subtle": the hairline colour under a quiet tag (Stacked Bar Chart v1). */
+.lineSubtle {
+  --item-line-color: var(--orvain-color-border-subtle);
+}
+
+/* ── tagPlacement="end" (website Metric card): the tag sits above the line at its end. ── */
+.tagEnd {
+  position: relative;
+}
+
+.tagEnd .tag {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + var(--item-gap));
+}

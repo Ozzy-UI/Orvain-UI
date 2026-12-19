@@ -4,24 +4,32 @@ import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import type { OrvainTranslate } from '@orvain/utils';
 import Badge from '../../../Badge/Badge.vue';
-import Checkbox from '../../../Checkbox/Checkbox.vue';
-import FileTile from '../../../FileTile/FileTile.vue';
+import DisclosureRow from '../../../DisclosureRow/DisclosureRow.vue';
+import Fold from '../../../Fold/Fold.vue';
 import FileTypeIcon, { type FileTypeIconType } from '../../../FileTypeIcon/FileTypeIcon.vue';
 import IconBase from '../../../Icon/IconBase.vue';
-import { iconTimelineArrowUpRight, iconTimelineCalendar, iconTimelineCancel, iconTimelineChevronDown, iconTimelineChevronUp, iconTimelineHourglass, iconTimelineProgressDashed, iconTimelineTick, type IconDefinition } from '@orvain/icons';
-import GroupedTimelineBlock, { type TimelineQuotePart } from '../GroupedTimelineBlock/GroupedTimelineBlock.vue';
+import { iconTimelineArrowUpRight, iconTimelineCalendar, iconTimelineCancel, iconAlertTriangle, iconClock, iconMinus, iconTimelineProgressDashed, iconTimelineTick, type IconDefinition } from '@orvain/icons';
+import type { TimelineQuotePart } from '../GroupedTimelineBlock/GroupedTimelineBlock.vue';
 import TimelineIconWithLine from '../TimelineIconWithLine/TimelineIconWithLine.vue';
 import TimelineMessageLabel, { type TimelineMessageLabelProps } from '../TimelineMessageLabel/TimelineMessageLabel.vue';
 import TimelineConnectorLine, { type TimelineProgressState } from '../TimelineConnectorLine/TimelineConnectorLine.vue';
-import TimelineStatusIcon from '../TimelineStatusIcon/TimelineStatusIcon.vue';
-import FlatButton from '../../../FlatButton/FlatButton.vue';
+import TimelineStatusIcon, { type TimelineStatusIconState } from '../TimelineStatusIcon/TimelineStatusIcon.vue';
+import AttachmentList from '../TimelineParts/AttachmentList.vue';
+import AttachmentRow from '../TimelineParts/AttachmentRow.vue';
+import LinkChip from '../TimelineParts/LinkChip.vue';
+import LoadMoreRow from '../TimelineParts/LoadMoreRow.vue';
+import MentionChip from '../TimelineParts/MentionChip.vue';
+import QuoteBlock from '../TimelineParts/QuoteBlock.vue';
+import TaskRow from '../TimelineParts/TaskRow.vue';
+import TimeStamp from '../TimelineParts/TimeStamp.vue';
+import TimelineRow from '../TimelineParts/TimelineRow.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
-import Tag from '../../../Tag/Tag.vue';
 import { enCommon, enDataTimeline } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { slotHasContent } from '../../../../internal/slotContent';
 import styles from '@orvain/styles/components/blocks/data/Timeline/Timeline.module.css';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+import TimelineState from '../TimelineParts/TimelineState.vue';
 
 export type TimelineDot = 'default' | 'brand' | 'success' | 'warning' | 'error';
 
@@ -34,7 +42,7 @@ export type TimelineVariant = 'dot' | 'v1' | 'v2' | 'v3';
 
 /** Figma "Overall Content Type [1.0]" types used by Timeline [v1].
  *  - `content`: title + secondary description (Type=Content).
- *  - `list`: rows separated by dashed dividers (Type=List).
+ *  - `list`: rows separated by hairlines (Type=List).
  *  - `text`: long primary-colour text, no title (Type4).
  *  - `collapsed`: a "3 Tasks / Click to see details" disclosure that reveals
  *    the tasks as a list (Type=Collapsed List). */
@@ -48,12 +56,10 @@ export type TimelineSize = 'sm' | 'md';
  *  a reasoning log). */
 export type TimelineTone = 'default' | 'quiet';
 
-/** v1 density: `compact` (default, the Day checklist look: 32px time chip,
- *  12px task rows) or `comfortable` (the Figma 37px chip and 16px rows). */
+/** v1 density: `compact` (default) or `comfortable` (roomier rows). */
 export type TimelineDensity = 'compact' | 'comfortable';
 
-/** v3 node: the Figma 32px `circle` tile or a 24px rounded `square` on a 1px
- *  rail (the Timeline Events look). */
+/** v3 node: the 32px `circle` or a 24px rounded `square`. */
 export type TimelineNodeShape = 'circle' | 'square';
 
 export interface TimelineItem {
@@ -85,7 +91,7 @@ export interface TimelineTask {
   /** Secondary body text (`content`/`list`) or the long text (`text`).
    *  A string array renders one paragraph per entry. */
   description?: string | string[];
-  /** Dark pill tag, e.g. "2 days" (Figma 1st Tag). */
+  /** Soft pill tag, e.g. "2 days". */
   tag?: string;
   /** Progress badge, e.g. 1 / 4 (Figma 2nd Tag). */
   progress?: { value: number; total: number };
@@ -140,7 +146,7 @@ export interface TimelineAttachment {
 }
 
 /** One Message Label Item of a v3 sentence. */
-export interface TimelineLabel extends Omit<TimelineMessageLabelProps, 'size'> {
+export interface TimelineLabel extends TimelineMessageLabelProps {
   key?: string;
   /** `action`: click handler. */
   onClick?: (event: MouseEvent) => void;
@@ -148,9 +154,6 @@ export interface TimelineLabel extends Omit<TimelineMessageLabelProps, 'size'> {
    *  where the sentence wraps anyway. */
   separator?: boolean;
 }
-
-/** Labels that wrap as one unit (e.g. an avatar and its name, or "·" and the time). */
-export type TimelineLabelGroup = TimelineLabel[];
 
 /** One row of the v2 / v3 timeline. */
 export interface TimelineEntry {
@@ -175,10 +178,11 @@ export interface TimelineEntry {
   subLabel?: string;
   /** v2 attachments (`attachment` / `info` / `attachment-list`). */
   attachments?: TimelineAttachment[];
-  /** Glyph tone: the v3 icon tile, or the v2 node glyph. Default `neutral`. */
+  /** Colour of the node glyph (the rail and the tile stay grey): `brand` reads as current, `success` as done,
+   *  `yellow` as in progress. Without a `state` it picks the node's state. Default `neutral`. */
   tone?: TimelineEntryTone;
   /** v3 sentence of Message Label Items; an inner array never breaks across lines. */
-  labels?: (TimelineLabel | TimelineLabelGroup)[];
+  labels?: (TimelineLabel | TimelineLabel[])[];
   /** v3 quote (Multi Content "Tagged Label"). */
   quote?: TimelineQuotePart[];
   /** Date group of the entry, e.g. "Today" or "12 Oct 2026". With `groupByDate`,
@@ -216,8 +220,12 @@ export interface TimelineProps {
   density?: TimelineDensity;
   /** v3: `circle` (default) or `square`. */
   node?: TimelineNodeShape;
-  /** v2: width of the time column, e.g. `72` (px) or `'6rem'`. Default 100px. */
+  /** v2: width of the time column, e.g. `72` (px) or `'6rem'`. Default 80px. */
   timeColumn?: number | string;
+  /** Shows the shared loading, empty or could-not-load box in place of the list. */
+  state?: 'loading' | 'empty' | 'error';
+  /** The grey Retry pill shows in the `error` state when this is set; emits `retry`. */
+  retry?: boolean;
 }
 
 // Multi-root (v2 / v3 + Load more): attrs go to the <ol> explicitly.
@@ -248,6 +256,8 @@ const emit = defineEmits<{
   (e: 'sectionExpandedChange', key: string, expanded: boolean): void;
   /** v2 / v3: "Load more" was activated. */
   (e: 'loadMore'): void;
+  /** Retry was pressed in the `error` state. */
+  (e: 'retry'): void;
   /** v2 with `toggleAttachments`: an attachment row was toggled. */
   (e: 'attachmentDoneChange', entryKey: string, attachmentKey: string, done: boolean): void;
 }>();
@@ -276,6 +286,7 @@ const loadMoreText = computed(() => props.loadMoreLabel ?? t('data.timeline.load
 const uid = useId();
 const openState = reactive<Record<string, boolean>>({});
 const doneState = reactive<Record<string, boolean>>({});
+const checkState = reactive<Record<string, boolean>>({});
 
 const defaultStatus = (t: OrvainTranslate): Partial<Record<TimelineDot, string>> => ({
   success: t('data.timeline.success'),
@@ -287,10 +298,10 @@ const defaultStatus = (t: OrvainTranslate): Partial<Record<TimelineDot, string>>
 const STATE_GLYPH: Record<TimelineProgressState, IconDefinition> = {
   default: iconTimelineProgressDashed,
   active: iconTimelineProgressDashed,
-  'in-progress': iconTimelineHourglass,
+  'in-progress': iconAlertTriangle,
   error: iconTimelineCancel,
   success: iconTimelineTick,
-  disabled: iconTimelineCancel,
+  disabled: iconMinus,
 };
 
 /** Status text read before a v2 entry, so the state is not colour-only. */
@@ -303,13 +314,32 @@ const stateStatus = (t: OrvainTranslate): Record<TimelineProgressState, string> 
   disabled: t('data.timeline.cancelled'),
 });
 
-const TONE_CLASS: Record<TimelineEntryTone, string | undefined> = {
-  neutral: undefined,
-  brand: styles.toneBrand,
-  purple: styles.tonePurple,
-  yellow: styles.toneYellow,
-  success: styles.toneSuccess,
+/** The glyph colour of a v2 / v3 node comes from the node's state; a tone picks one when no state is given. */
+const TONE_STATE: Record<TimelineEntryTone, TimelineProgressState> = {
+  neutral: 'default',
+  brand: 'default',
+  purple: 'default',
+  yellow: 'default',
+  success: 'success',
 };
+
+/** Node state of a `dot` item without a `state`. */
+const DOT_STATE: Record<TimelineDot, TimelineStatusIconState> = {
+  default: 'default',
+  brand: 'active',
+  success: 'success',
+  warning: 'in-progress',
+  error: 'error',
+};
+const ICON_STATE: Record<TimelineProgressState, TimelineStatusIconState> = {
+  default: 'default',
+  active: 'active',
+  'in-progress': 'in-progress',
+  error: 'error',
+  success: 'success',
+  disabled: 'cancelled',
+};
+const nodeState = (entry: TimelineEntry): TimelineProgressState => entry.state ?? TONE_STATE[entry.tone ?? 'neutral'];
 
 /** Inserts a date row before the first entry of each `group`. */
 const rows = computed<TimelineEntry[]>(() => {
@@ -336,25 +366,16 @@ const rows = computed<TimelineEntry[]>(() => {
 const statusOf = (item: TimelineItem) =>
   item.statusLabel ?? (item.state ? stateStatus(t)[item.state] : defaultStatus(t)[item.dot ?? 'default']);
 const hasTitle = (task: TimelineTask) => task.title != null && task.title !== '';
-const titleId = (section: TimelineSection, task: TimelineTask) => `${uid}-${section.key}-${task.key}-title`;
-const actionId = (section: TimelineSection, task: TimelineTask) => `${uid}-${section.key}-${task.key}-action`;
-const actionLabelledby = (section: TimelineSection, task: TimelineTask) =>
-  hasTitle(task) ? `${actionId(section, task)} ${titleId(section, task)}` : actionId(section, task);
-const summaryId = (section: TimelineSection) => `${uid}-${section.key}-summary`;
 const listId = (section: TimelineSection) => `${uid}-${section.key}-tasks`;
 const isCollapsible = (section: TimelineSection) => section.type === 'collapsed';
 const isOpen = (section: TimelineSection) =>
   !isCollapsible(section) ||
   (section.expanded ?? openState[section.key] ?? section.defaultExpanded ?? false);
-const taskType = (section: TimelineSection): TimelineBlockType =>
-  isCollapsible(section) ? 'list' : (section.type ?? 'content');
-const v2Status = (entry: TimelineEntry) => entry.statusLabel ?? stateStatus(t)[entry.state ?? 'default'];
+const v2Status = (entry: TimelineEntry) => entry.statusLabel ?? stateStatus(t)[nodeState(entry)];
 const isTooltip = (entry: TimelineEntry) => (entry.content ?? 'tooltip') === 'tooltip';
+const hasFiles = (entry: TimelineEntry) => !isTooltip(entry) && !!entry.attachments?.length;
 /** The rail runs from each node to the next and stops at the last entry. */
 const isLast = (index: number) => index === rows.value.length - 1;
-const v2Lines = (entry: TimelineEntry, index: number) =>
-  isTooltip(entry) ? (isLast(index) ? 'top' : 'both') : isLast(index) ? 'none' : 'bottom';
-const isSingleLine = (task: TimelineTask) => task.description == null && task.tag == null && !task.progress;
 const fileDone = (entry: TimelineEntry, file: TimelineAttachment) =>
   props.toggleAttachments
     ? (doneState[`${entry.key}:${file.key}`] ?? file.done !== false)
@@ -369,9 +390,15 @@ const labelProps = (label: TimelineLabel) => {
   return rest;
 };
 
-function onCheck(task: TimelineTask, event: Event) {
-  emit('taskCheckedChange', task.key, (event.target as HTMLInputElement).checked);
+const isChecked = (task: TimelineTask) => task.checked ?? checkState[task.key] ?? task.defaultChecked ?? false;
+function onCheck(task: TimelineTask, next: boolean) {
+  if (task.checked === undefined) checkState[task.key] = next;
+  emit('taskCheckedChange', task.key, next);
 }
+const fileItems = (entry: TimelineEntry) =>
+  (entry.attachments ?? []).map((f) => ({ id: f.key, name: f.name, fileType: f.fileType ?? 'PDF', done: f.done !== false }));
+const actionName = (task: TimelineTask) =>
+  hasTitle(task) ? `${task.actionLabel ?? t('data.timeline.open')} ${task.title}` : (task.actionLabel ?? t('data.timeline.open'));
 function onAction(task: TimelineTask) {
   task.onAction?.();
   emit('taskAction', task.key);
@@ -384,116 +411,71 @@ function toggle(section: TimelineSection) {
 </script>
 
 <template>
-  <ol v-if="variant === 'v1'" v-bind="$attrs" :class="clsx(styles.root, styles.v1, density === 'compact' && styles.compact)">
+  <TimelineState v-if="state" v-bind="$attrs" :state="state" :retry="retry" @retry="emit('retry')" />
+  <ol v-else-if="variant === 'v1'" v-bind="$attrs" :class="clsx(styles.root, styles.v1, density === 'compact' && styles.compact)">
     <li v-for="section in sections" :key="section.key" :class="styles.section">
-      <time :class="styles.timeBadge" :datetime="section.dateTime">
-        <Tag dashed size="lg" :class="styles.timeChip">{{ section.time }}</Tag>
-      </time>
+      <TimeStamp :class="styles.timeBadge" :date-time="section.dateTime">{{ section.time }}</TimeStamp>
       <div :class="styles.block">
-        <span :class="styles.connector" aria-hidden="true" />
+        <TimelineConnectorLine :class="styles.connector" />
         <div :class="styles.blockBody">
-          <!-- Pointer convenience: the whole row toggles (hit layer); the button
-               is the keyboard / AT control (APG disclosure). -->
-          <div
+          <DisclosureRow
             v-if="isCollapsible(section)"
-            :class="clsx(styles.task, styles.dropdown, isOpen(section) && styles.dropdownOpen)"
+            :class="styles.summary"
+            size="lg"
+            :title="section.summary?.title"
+            :description="section.summary?.description"
+            :open="isOpen(section)"
+            :controls="listId(section)"
+            @open-change="toggle(section)"
+          />
+          <component
+            :is="isCollapsible(section) ? Fold : 'div'"
+            v-bind="isCollapsible(section) ? { open: isOpen(section), id: listId(section) } : {}"
           >
-            <span :class="styles.dropdownHit" aria-hidden="true" @click="toggle(section)" />
-            <div :class="styles.content">
-              <div :id="summaryId(section)" :class="styles.taskTitle">{{ section.summary?.title }}</div>
-              <div v-if="section.summary?.description != null" :class="styles.dropdownDesc">
-                {{ section.summary.description }}
-              </div>
-            </div>
-            <FlatButton
-              depth="raised"
-              :class="styles.dropdownButton"
-              :variant="isOpen(section) ? 'secondary' : 'primary'"
-              intent="neutral"
-              size="xs"
-              pill
-              icon-only
-              :aria-expanded="isOpen(section) ? 'true' : 'false'"
-              :aria-controls="listId(section)"
-              :aria-labelledby="summaryId(section)"
-              @click.stop="toggle(section)"
-            >
-              <template #swapSoloIcon>
-                <IconBase :icon="isOpen(section) ? iconTimelineChevronUp : iconTimelineChevronDown" :size="12" />
-              </template>
-            </FlatButton>
-          </div>
-          <ul :id="listId(section)" :class="styles.tasks" :hidden="!isOpen(section)">
-            <li v-for="(task, index) in section.tasks" :key="task.key" :class="styles.taskItem">
-              <span
-                v-if="taskType(section) === 'list' && index > 0"
-                :class="styles.separator"
-                aria-hidden="true"
-              />
-              <div
-                :class="clsx(
-                  styles.task,
-                  (task.href != null || task.onAction != null) && styles.taskLinked,
-                  isSingleLine(task) && styles.taskSingle,
-                )"
+            <ul :id="isCollapsible(section) ? undefined : listId(section)" :class="styles.tasks">
+              <TaskRow
+                v-for="task in section.tasks"
+                :key="task.key"
+                :title="hasTitle(task) ? task.title : undefined"
+                :checkbox-label="hasTitle(task) ? undefined : (task.checkboxLabel ?? t('common.done'))"
+                :checkbox="task.checkbox !== false"
+                :done="isChecked(task)"
+                :due="task.tag"
+                @done-change="(next: boolean) => onCheck(task, next)"
               >
-                <Checkbox
-                  v-if="task.checkbox !== false"
-                  :class="styles.taskCheck"
-                  :checked="task.checked ?? task.defaultChecked ?? false"
-                  :aria-labelledby="hasTitle(task) ? titleId(section, task) : undefined"
-                  :aria-label="hasTitle(task) ? undefined : (task.checkboxLabel ?? t('common.done'))"
-                  @change="onCheck(task, $event)"
-                />
-                <div :class="styles.content">
-                  <div v-if="hasTitle(task)" :id="titleId(section, task)" :class="styles.taskTitle">
-                    {{ task.title }}
-                  </div>
-                  <div
-                    v-if="task.description != null"
-                    :class="taskType(section) === 'text' ? styles.taskText : styles.taskDesc"
-                  >
+                <template v-if="task.description != null" #description>
+                  <div :class="section.type === 'text' ? styles.taskText : undefined">
                     <template v-if="Array.isArray(task.description)">
                       <p v-for="(paragraph, i) in task.description" :key="i">{{ paragraph }}</p>
                     </template>
                     <template v-else>{{ task.description }}</template>
                   </div>
-                  <div v-if="task.tag != null || task.progress" :class="styles.meta">
-                    <Badge v-if="task.tag != null" intent="neutral" appearance="soft" pill>{{ task.tag }}</Badge>
-                    <Badge
-                      v-if="task.progress"
-                      intent="neutral"
-                      appearance="lighter"
-                      type="leftIcon"
-                      pill
-                    >
-                      <template #leadingIcon>
-                        <IconBase :icon="iconTimelineProgressDashed" :size="14" />
-                      </template>
-                      <span aria-hidden="true"><span :class="styles.progressValue">{{ task.progress.value }}</span>{{ ` / ${task.progress.total}` }}</span>
-                      <VisuallyHidden>{{ `${task.progress.value} of ${task.progress.total}` }}</VisuallyHidden>
-                    </Badge>
-                  </div>
-                </div>
-                <IconButton v-if="task.href != null || task.onAction != null"
-                  shape="round"
-                  look="tertiary"
-                  intent="brand"
-                  size="xs"
-                  :aria-label="task.actionLabel ?? t('data.timeline.open')"
-                  :class="styles.action"
-                  :href="task.href ?? undefined"
-                  :aria-labelledby="actionLabelledby(section, task)"
-                  @click="onAction(task)"
-                >
-                    <!-- The hidden "Open" text joins the task title in the action's name. -->
-                    <span :id="actionId(section, task)" hidden>{{ task.actionLabel ?? t('data.timeline.open') }}</span>
-                    <IconBase :icon="iconTimelineArrowUpRight" :size="24" />
-                </IconButton>
-                <span v-else :class="clsx(styles.action, styles.actionSpacer)" aria-hidden="true" />
-              </div>
-            </li>
-          </ul>
+                </template>
+                <template v-if="task.progress" #badges>
+                  <Badge intent="neutral" appearance="soft" size="2xs" pill>
+                    <template #leadingIcon>
+                      <IconBase :icon="iconTimelineProgressDashed" :size="12" />
+                    </template>
+                    <span aria-hidden="true"><span :class="styles.progressValue">{{ task.progress.value }}</span>{{ ` / ${task.progress.total}` }}</span>
+                    <VisuallyHidden>{{ `${task.progress.value} of ${task.progress.total}` }}</VisuallyHidden>
+                  </Badge>
+                </template>
+                <template v-if="task.href != null || task.onAction != null" #actions>
+                  <IconButton
+                    shape="round"
+                    look="tertiary"
+                    intent="brand"
+                    size="xs"
+                    :aria-label="actionName(task)"
+                    :href="task.href ?? undefined"
+                    @click="onAction(task)"
+                  >
+                    <IconBase :icon="iconTimelineArrowUpRight" :size="16" />
+                  </IconButton>
+                </template>
+              </TaskRow>
+            </ul>
+          </component>
         </div>
       </div>
     </li>
@@ -502,178 +484,116 @@ function toggle(section: TimelineSection) {
   <template v-else-if="variant === 'v2'">
   <ol v-bind="$attrs" :class="clsx(styles.root, styles.v2)" :style="timeColumnVar">
     <template v-for="(entry, index) in rows" :key="entry.key">
-      <li v-if="entry.kind === 'date'" :class="clsx(styles.v2Row, styles.v2Date)">
-        <span :class="styles.v2Time" aria-hidden="true" />
-        <span :class="styles.v2Rail">
-          <time :class="styles.v2DateBadge" :datetime="entry.dateTime">
-            <Badge intent="neutral" appearance="tint" size="xs">{{ entry.time }}</Badge>
-          </time>
-          <TimelineConnectorLine v-if="!isLast(index)" :class="styles.railBar" />
-        </span>
+      <li v-if="entry.kind === 'date'" :class="styles.v2Item">
+        <TimelineRow :class="styles.v2Row" :icon="iconTimelineCalendar" :last="isLast(index)">
+          <template #time><span :class="styles.v2Time" /></template>
+          <TimeStamp :class="styles.dateStamp" :date-time="entry.dateTime">{{ entry.time }}</TimeStamp>
+        </TimelineRow>
       </li>
-      <li v-else :class="clsx(styles.v2Row, isTooltip(entry) && styles.v2Center)">
-        <time v-if="entry.time != null" :class="styles.v2Time" :datetime="entry.dateTime">{{ entry.time }}</time>
-        <span v-else :class="styles.v2Time" />
-        <TimelineIconWithLine
-          :class="clsx(styles.v2Icon, TONE_CLASS[entry.tone ?? 'neutral'], (entry.state ?? 'default') === 'default' && styles.v2IconRest)"
-          :state="entry.state ?? 'default'"
-          :lines="v2Lines(entry, index)"
-          :icon="entry.icon"
-        />
-        <div :class="styles.v2Body">
+      <li v-else :class="styles.v2Item">
+        <TimelineRow :class="styles.v2Row" :state="nodeState(entry)" :icon="entry.icon ?? (entry.state === 'default' ? iconClock : undefined)" :last="isLast(index)">
+          <template #time>
+            <span :class="styles.v2Time"><TimeStamp v-if="entry.time != null" :date-time="entry.dateTime">{{ entry.time }}</TimeStamp></span>
+          </template>
           <VisuallyHidden v-if="v2Status(entry)">{{ `${v2Status(entry)}: ` }}</VisuallyHidden>
-          <!-- Below 420px the time leaves its column and heads the content
-               instead; only one of the two is displayed at a time. -->
-          <time
-            v-if="!isTooltip(entry) && entry.time != null"
-            :class="styles.v2TimeInline"
-            :datetime="entry.dateTime"
-          >{{ entry.time }}</time>
-          <GroupedTimelineBlock
-            v-if="isTooltip(entry)"
-            content="tooltip"
-            container
-            :label="entry.title"
-          />
-          <div v-else :class="styles.v2Attach">
-            <div :class="styles.v2Head">
-              <span :class="styles.v2Title">{{ entry.title }}</span>
-              <span v-if="entry.content !== 'attachment' && entry.subLabel != null" :class="styles.v2Sub">
-                <FileTypeIcon type="PDF" :size="18" />
-                {{ entry.subLabel }}
-              </span>
-            </div>
-            <ul
-              v-if="entry.attachments?.length"
-              :class="clsx(
-                styles.v2Files,
-                entry.content === 'attachment-list' && styles.v2FilesList,
-                toggleAttachments && styles.v2FilesToggle,
-              )"
-            >
-              <template v-if="toggleAttachments">
-                <li v-for="file in entry.attachments" :key="file.key">
-                  <!-- The tick slot keeps its width while the tick is off, so the file never shifts. -->
-                  <FileTile
-                    layout="row"
-                    :name="file.name"
-                    :type="file.fileType ?? 'PDF'"
-                    :tick="fileDone(entry, file)"
-                    @click="toggleFile(entry, file)"
-                  />
-                </li>
-              </template>
-              <template v-else>
-                <li v-for="file in entry.attachments" :key="file.key" :class="styles.v2File">
-                  <FileTile
-                    layout="row"
-                    :class="styles.v2FileRow"
-                    :name="file.name"
-                    :type="file.fileType ?? 'PDF'"
-                    :tick="file.done !== false ? true : undefined"
-                    :tick-label="t('common.done')"
-                  />
-                </li>
-              </template>
-            </ul>
+          <div :class="styles.v2Head">
+            <span :class="styles.v2Title">{{ entry.title }}</span>
+            <span v-if="!isTooltip(entry) && entry.content !== 'attachment' && entry.subLabel != null" :class="styles.v2Sub">
+              <FileTypeIcon type="PDF" :size="18" />
+              {{ entry.subLabel }}
+            </span>
           </div>
-        </div>
+          <template v-if="hasFiles(entry)">
+            <ul v-if="toggleAttachments" :class="styles.v2Files">
+              <li v-for="file in entry.attachments" :key="file.key">
+                <AttachmentRow
+                  :name="file.name"
+                  :file-type="file.fileType ?? 'PDF'"
+                  :done="fileDone(entry, file)"
+                  :aria-pressed="fileDone(entry, file)"
+                  @click="toggleFile(entry, file)"
+                />
+              </li>
+            </ul>
+            <AttachmentList v-else :class="styles.v2Files" :items="fileItems(entry)" />
+          </template>
+        </TimelineRow>
       </li>
     </template>
   </ol>
   <!-- After the <ol> (not a list item), so the entry count stays right. -->
-  <div v-if="hasMore" :class="styles.loadMore" :style="timeColumnVar">
-      <FlatButton pill
-        depth="raised"
-        variant="secondary"
-        intent="neutral"
-        size="sm"
-        :left-icon="false"
-        :right-icon="false"
-        @click="emit('loadMore')"
-      >
-        {{ loadMoreText }}
-      </FlatButton>
-  </div>
+  <LoadMoreRow v-if="hasMore" :class="styles.loadMore" :style="timeColumnVar" :label="loadMoreText" @click="emit('loadMore')" />
   </template>
 
   <template v-else-if="variant === 'v3'">
   <ol v-bind="$attrs" :class="clsx(styles.root, styles.v3, node === 'square' && styles.v3Square)">
-    <li
-      v-for="(entry, index) in rows"
-      :key="entry.key"
-      :class="clsx(styles.v3Row, entry.kind === 'date' ? styles.v3Date : styles.v3Event)"
-    >
-      <span :class="clsx(styles.v3Rail, TONE_CLASS[entry.tone ?? 'neutral'])">
+    <li v-for="(entry, index) in rows" :key="entry.key" :class="styles.v3Row">
+      <span :class="styles.v3Rail">
         <TimelineStatusIcon
-          v-if="slots.node && entry.kind !== 'date'"
-          appearance="tint"
-          state="default"
-          :icon="entry.icon"
+          appearance="soft"
+          :state="ICON_STATE[nodeState(entry)]"
+          :icon="entry.icon ?? (entry.kind === 'date' ? iconTimelineCalendar : entry.state === 'default' ? iconClock : undefined)"
           :shape="node === 'square' ? 'square' : 'circle'"
           :size="node === 'square' ? 'sm' : 'md'"
         >
-          <slot name="node" :entry="entry" />
+          <slot v-if="entry.kind !== 'date' && slotHasContent(slots.node, { entry })" name="node" :entry="entry" />
         </TimelineStatusIcon>
-        <TimelineStatusIcon
-          v-else
-          appearance="tint"
-          state="default"
-          :icon="entry.icon ?? (entry.kind === 'date' ? iconTimelineCalendar : undefined)"
-          :shape="node === 'square' ? 'square' : 'circle'"
-          :size="node === 'square' ? 'sm' : 'md'"
-        />
         <!-- The rail runs on to the next tile and stops at the last entry. -->
         <TimelineConnectorLine v-if="!isLast(index)" :class="styles.railBar" />
       </span>
-      <span v-if="entry.kind === 'date'" :class="styles.v3DateWrap">
-        <time :class="styles.v3DateBadge" :datetime="entry.dateTime">
-          <Badge intent="neutral" appearance="outlineColored" size="xs" pill>{{ entry.time }}</Badge>
-        </time>
+      <span v-if="entry.kind === 'date'" :class="clsx(styles.v3Body, styles.v3DateWrap)">
+        <TimeStamp :date-time="entry.dateTime">{{ entry.time }}</TimeStamp>
       </span>
       <div v-else :class="styles.v3Body">
         <div :class="styles.v3Labels">
           <VisuallyHidden v-if="entry.statusLabel">{{ `${entry.statusLabel}: ` }}</VisuallyHidden>
           <template v-for="(item, i) in entry.labels" :key="i">
             <span v-if="Array.isArray(item)" :class="styles.v3Group">
-              <TimelineMessageLabel
-                v-for="(label, j) in item"
-                :key="label.key ?? j"
-                v-bind="labelProps(label)"
-                :class="label.separator && styles.v3Separator"
-                :type="label.type ?? 'primary'"
-                size="md"
-                @click="label.onClick?.($event)"
-              />
+              <template v-for="(label, j) in item" :key="label.key ?? j">
+                <MentionChip v-if="label.type === 'tag'" :name="label.label" :class="label.separator && styles.v3Separator" />
+                <LinkChip
+                  v-else-if="label.type === 'action'"
+                  :label="label.label"
+                  :icon="label.icon"
+                  :href="label.href"
+                  :external="label.external ?? true"
+                  :class="label.separator && styles.v3Separator"
+                  @click="label.onClick?.($event)"
+                />
+                <TimelineMessageLabel
+                  v-else
+                  v-bind="labelProps(label)"
+                  :class="label.separator && styles.v3Separator"
+                  :type="label.type ?? 'primary'"
+                />
+              </template>
             </span>
-            <TimelineMessageLabel
-              v-else
-              v-bind="labelProps(item)"
-              :class="item.separator && styles.v3Separator"
-              :type="item.type ?? 'primary'"
-              size="md"
-              @click="item.onClick?.($event)"
-            />
+            <template v-else>
+              <MentionChip v-if="item.type === 'tag'" :name="item.label" :class="item.separator && styles.v3Separator" />
+              <LinkChip
+                v-else-if="item.type === 'action'"
+                :label="item.label"
+                :icon="item.icon"
+                :href="item.href"
+                :external="item.external ?? true"
+                :class="item.separator && styles.v3Separator"
+                @click="item.onClick?.($event)"
+              />
+              <TimelineMessageLabel
+                v-else
+                v-bind="labelProps(item)"
+                :class="item.separator && styles.v3Separator"
+                :type="item.type ?? 'primary'"
+              />
+            </template>
           </template>
         </div>
-        <GroupedTimelineBlock v-if="entry.quote?.length" content="caption" :quote="entry.quote" />
+        <QuoteBlock v-if="entry.quote?.length" :parts="entry.quote" />
       </div>
     </li>
   </ol>
   <!-- After the <ol> (not a list item), so the entry count stays right. -->
-  <div v-if="hasMore" :class="[styles.loadMore, styles.loadMoreV3]">
-      <FlatButton pill
-        depth="raised"
-        variant="secondary"
-        intent="neutral"
-        size="sm"
-        :left-icon="false"
-        :right-icon="false"
-        @click="emit('loadMore')"
-      >
-        {{ loadMoreText }}
-      </FlatButton>
-  </div>
+  <LoadMoreRow v-if="hasMore" :class="[styles.loadMore, styles.loadMoreV3]" :label="loadMoreText" @click="emit('loadMore')" />
   </template>
 
   <ol
@@ -687,21 +607,25 @@ function toggle(section: TimelineSection) {
       <TimelineIconWithLine
         v-if="item.state"
         :class="styles.stateNode"
+        :size="size === 'sm' ? 'sm' : 'md'"
         :state="tone === 'quiet' ? 'default' : item.state"
         :lines="index === items.length - 1 ? 'none' : 'bottom'"
         :icon="item.stateIcon ?? STATE_GLYPH[item.state]"
       />
-      <span v-else :class="clsx(styles.dot, styles[`dot-${item.dot ?? 'default'}`])" aria-hidden="true">
-        <slot name="icon" :item="item" />
+      <span v-else :class="styles.dot" aria-hidden="true">
+        <TimelineStatusIcon :size="size === 'sm' ? 'sm' : 'md'" :state="tone === 'quiet' ? 'default' : DOT_STATE[item.dot ?? 'default']">
+          <slot v-if="slotHasContent(slots.icon, { item })" name="icon" :item="item" />
+        </TimelineStatusIcon>
+        <TimelineConnectorLine v-if="index !== items.length - 1" :class="styles.railBar" />
       </span>
       <div :class="styles.body">
         <VisuallyHidden v-if="statusOf(item)">{{ `${statusOf(item)}: ` }}</VisuallyHidden>
         <div :class="styles.titleRow">
           <span :class="styles.title">{{ item.title }}</span>
           <span v-if="item.tag != null" :class="styles.tag"><Badge intent="neutral" appearance="soft" size="xs" pill>{{ item.tag }}</Badge></span>
-          <span v-if="item.time != null" :class="styles.time">{{ item.time }}</span>
+          <span v-if="item.time" :class="styles.time"><TimeStamp>{{ item.time }}</TimeStamp></span>
         </div>
-        <p v-if="item.description != null" :class="styles.desc">{{ item.description }}</p>
+        <p v-if="item.description" :class="styles.desc">{{ item.description }}</p>
         <div v-if="slotHasContent(slots.content, { item })" :class="styles.itemContent"><slot name="content" :item="item" /></div>
       </div>
     </li>

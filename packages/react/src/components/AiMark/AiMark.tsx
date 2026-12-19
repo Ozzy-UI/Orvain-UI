@@ -1,7 +1,6 @@
 import { forwardRef, useId, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
-import type { IconSource } from '@orvain/icons';
-import { RISING_STAR_BODY, RISING_STAR_EYES, RISING_STAR_SMILE, type ChartPaint } from '@orvain/utils';
+import { RISING_STAR_BODY, RISING_STAR_EYES, RISING_STAR_SMILE } from '@orvain/utils';
 import styles from '@orvain/styles/components/AiMark/AiMark.module.css';
 
 /** Diameter: `2xs` 16px (in a chip or a line of text), `xs` 20px (a dense
@@ -10,12 +9,7 @@ import styles from '@orvain/styles/components/AiMark/AiMark.module.css';
  *  `lg` 56px (an empty state). */
 export type AiMarkSize = '2xs' | 'xs' | 'xsm' | 'sm' | 'md' | '40' | '48' | 'lg';
 /** The Rising star, a glass star with eyes that acts out `state`. */
-export type AiMarkAppearance =
-  | 'star'
-  /** @deprecated renders the star. */
-  | 'tile'
-  /** @deprecated renders the star. */
-  | 'orb';
+export type AiMarkAppearance = 'star';
 /** What the Rising star is doing. `idle` rests and
  *  blinks; `listening` rises and looks down at the composer; `thinking` looks
  *  from side to side and leans with its gaze; `responding` follows the line
@@ -36,8 +30,8 @@ const SIZE_CLASS: Record<AiMarkSize, string | undefined> = {
 /** Below 28px the halo and the rim are dropped (they turn to mud). */
 const SMALL: ReadonlySet<AiMarkSize> = new Set<AiMarkSize>(['2xs', 'xs', 'xsm']);
 
-/** `tile` (default): the sky squircle with the star rising from its bottom edge.
- *  `round`: the same sky in a circle, the whole star inside it with even room
+/** `tile`: the sky squircle with the star rising from its bottom edge.
+ *  `round` (default): the same sky in a circle, the whole star inside it with even room
  *  around: the shape every person's face has, for an AI face next to people. */
 export type AiMarkShape = 'tile' | 'round';
 
@@ -49,20 +43,16 @@ const TINT: Record<AiMarkTint, string | undefined> = { sky: undefined, mint: sty
 export interface AiMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Default `md`. */
   size?: AiMarkSize;
-  /** Default `star`. Legacy `tile` and `orb` values render the star. */
+  /** The Rising star (the only appearance). */
   appearance?: AiMarkAppearance;
-  /** @deprecated No effect: the star has no glyph. */
-  icon?: IconSource;
   /** Accessible name when the mark stands alone (`role="img"`). Without it the
    *  mark is decorative and hidden from assistive tech. */
   label?: string;
-  /** @deprecated No effect: use `tint` for colour. */
-  color?: ChartPaint;
   /** What the star is doing. Default `idle`. */
   state?: AiMarkState;
   /** The star in a model's colour. Default `sky`. */
   tint?: AiMarkTint;
-  /** Default `tile`. `round` draws the whole star inside a circle. */
+  /** Default `round`. `tile` draws the star rising out of a squircle. */
   shape?: AiMarkShape;
 }
 
@@ -109,8 +99,8 @@ function RisingStar({ uid, small, round }: { uid: string; small: boolean; round:
           </>
         )}
       </defs>
-      <rect width="100" height="100" fill={`url(#${id('t')})`} />
-      {!small && <rect width="100" height="100" fill={`url(#${id('l')})`} />}
+      <rect width="100" height="100" rx={round ? 50 : 23} fill={`url(#${id('t')})`} />
+      {!small && <rect width="100" height="100" rx={round ? 50 : 23} fill={`url(#${id('l')})`} />}
       <g {...(round ? { transform: ROUND_FIT } : {})}>
         <g className={styles.rise}>
           {!small && <path className={styles.halo} d={RISING_STAR_BODY} filter={`url(#${id('b')})`} />}
@@ -141,7 +131,7 @@ function RisingStar({ uid, small, round }: { uid: string; small: boolean; round:
  * on an insight or for each agent in the agent blocks.
  */
 export const AiMark = forwardRef<HTMLSpanElement, AiMarkProps>(
-  ({ size = 'md', appearance: _appearance = 'star', icon: _icon, label, color: _color, state = 'idle', tint = 'sky', shape = 'tile', className, style, ...rest }, ref) => {
+  ({ size = 'md', appearance: _appearance = 'star', label, state = 'idle', tint = 'sky', shape = 'round', className, style, ...rest }, ref) => {
     const uid = `aim${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
     return (
       <span

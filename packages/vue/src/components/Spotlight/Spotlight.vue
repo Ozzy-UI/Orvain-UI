@@ -18,9 +18,8 @@ export interface SpotlightHole extends SpotlightRect {
 /**
  * Spotlight — the coach-mark layer of a tour. It fills its container (put it in a
  * positioned box: the app or stage the tour walks over), never the window. A hole
- * takes the target's shape and dims everything round it with the Modal Overlay
- * (overlay-heavy + a 5px blur), so the target stays bright and usable; a ring
- * pulses on a target that waits to be used. Hole and veils glide when the target
+ * takes the target's shape and dims everything round it with the library Scrim's dim
+ * (no blur), so the target stays bright and usable, with a still hairline ring round it. Hole and veils glide when the target
  * changes. The default slot (the tour card) fades with the layer.
  */
 export interface SpotlightProps {
@@ -28,10 +27,8 @@ export interface SpotlightProps {
   open?: boolean | undefined;
   /** The cut-out over the target. Without it nothing is dimmed. */
   hole?: SpotlightHole | null | undefined;
-  /** The blurred panes round the hole. Defaults to the four bands that frame `hole` edge to edge. */
+  /** The panes round the hole that keep the page behind the dim from being clicked. Defaults to the four bands that frame `hole` edge to edge. */
   veils?: readonly SpotlightRect[] | undefined;
-  /** A ring pulses round the hole: the target waits to be used (a hands-on step). */
-  pulse?: boolean | undefined;
   /** Moves without transitions (a first placement or a resize). */
   instant?: boolean | undefined;
 }
@@ -40,7 +37,6 @@ const props = withDefaults(defineProps<SpotlightProps>(), {
   open: false,
   hole: undefined,
   veils: undefined,
-  pulse: false,
   instant: false,
 });
 defineSlots<{ default?(): unknown }>();
@@ -65,14 +61,10 @@ const panes = computed(() => (props.veils ? props.veils.map(box) : props.hole ? 
     ref="el"
     :class="styles.root"
     :data-open="open || undefined"
-    :data-pulse="pulse || undefined"
     :data-instant="instant || undefined"
   >
     <div v-for="(style, i) in panes" :key="i" :class="styles.veil" :style="style" />
-    <template v-if="holeStyle">
-      <div :class="styles.hole" :style="holeStyle" />
-      <div :class="styles.pulse" :style="holeStyle" />
-    </template>
+    <div v-if="holeStyle" :class="styles.hole" :style="holeStyle" />
     <slot />
   </div>
 </template>

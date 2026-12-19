@@ -15,7 +15,7 @@ export function Capsule({ label, options, value, onChange, variant }: CapsulePro
   return (
     <SegmentedControl
       size={variant === 'field' ? '36' : '40'}
-      rounded={variant === 'field'}
+      pill
       fit="content"
       fullWidth={false}
       {...(variant === 'field' ? { className: styles.fcapHost } : {})}

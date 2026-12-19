@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { getCurrentInstance, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
+import { computed, getCurrentInstance, h, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
 import { iconCheck, iconChevronRight } from '@orvain/icons';
 import { enGeneralAgent } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
 import Avatar from '../Avatar/Avatar.vue';
 import type { PersonaId } from '../Avatar/personas';
+import CodeSnippet from '../CodeSnippet/CodeSnippet.vue';
+import type { CodeSnippetLine } from '../CodeSnippet/CodeSnippet.vue';
 import FlatButton from '../FlatButton/FlatButton.vue';
 import IconBase from '../Icon/IconBase.vue';
 import styles from '@orvain/styles/components/ApprovalPanel/ApprovalPanel.module.css';
@@ -12,6 +14,7 @@ import { KbdKey } from '../KbdKey';
 import Link from '../Link/Link.vue';
 import SegmentedProgress from '../SegmentedProgress/SegmentedProgress.vue';
 import StatusIcon from '../StatusIcon/StatusIcon.vue';
+import Text from '../Text/Text.vue';
 
 /**
  * ApprovalPanel — the moment an agent asks before it acts: what it wants to
@@ -20,7 +23,7 @@ import StatusIcon from '../StatusIcon/StatusIcon.vue';
  * inside the row that asks (a StepRow in Agent monitor, a lane in Agent
  * lanes) or stands alone as an approval card.
  */
-/** `signed`: signed, with their note and time. `yours`: your turn (amber).
+/** `signed`: signed, with their note and time. `yours`: your turn ("Your turn" at the end; the face stays fill only).
  *  `waiting`: still to sign. `cleared`: signed an earlier version, signs again. */
 export type ApprovalSignerStatus = 'signed' | 'yours' | 'waiting' | 'cleared';
 
@@ -68,7 +71,7 @@ export interface ApprovalPanelProps {
   /** `failed`: the command line turns red (the call that failed and why). Default `ask`. */
   tone?: 'ask' | 'failed';
   /** A sign-off section above the actions: a meter, the count, the rule, and
-   *  one line per signer, your turn in amber. The actions then sit at the end
+   *  one line per signer, your turn marked by "Your turn". The actions then sit at the end
    *  (Approve last) with the `actions` slot at the start. */
   signoff?: ApprovalSignoff;
 }
@@ -91,6 +94,25 @@ defineSlots<{
   actions?(): unknown;
 }>();
 const slots = useSlots();
+/** Two letters for a name: the first letters of its first and last word ("Cara Brook" is CB; a label of more than three words takes its first two); one word gives its first two letters. */
+const initialsOf = (name: string) => {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  // a long label (more than three words) is not a person's name: its first two words, never a word from its tail
+  const last = words.length > 3 ? words[1] : words[words.length - 1];
+  const letters = words.length > 1 ? `${words[0]![0]}${last![0]}` : (words[0] ?? '').slice(0, 2);
+  return letters.toUpperCase();
+};
+/** The command as one code row: a `$` prompt, then the command (or the `command` slot). */
+const commandLines = computed<CodeSnippetLine[]>(() => [
+  {
+    text: props.command ?? '',
+    content: () => [
+      h('span', { class: styles.prompt, 'aria-hidden': 'true' }, '$'),
+      ' ',
+      h('span', { class: styles.cmd }, slots.command ? slots.command() : props.command),
+    ],
+  },
+]);
 const t = useMessages(enGeneralAgent);
 const instance = getCurrentInstance();
 const has = (name: 'onAllow' | 'onDecline' | 'onNudge') => !!instance?.vnode.props?.[name];
@@ -125,7 +147,16 @@ onBeforeUnmount(() => bind(false));
 <template>
   <div ref="root" :class="styles.root" :data-tone="tone" :data-signoff="signoff ? '' : undefined">
     <p v-if="slots.default" :class="styles.text"><slot /></p>
-    <pre v-if="command != null || slots.command" :class="styles.command"><span :class="styles.prompt" aria-hidden="true">$</span><code><slot name="command">{{ command }}</slot></code></pre>
+    <CodeSnippet
+      v-if="command != null || slots.command"
+      appearance="flush"
+      size="sm"
+      wrap-lines
+      :show-header="false"
+      :show-line-numbers="false"
+      :class="styles.command"
+      :lines="commandLines"
+    />
     <div v-if="signoff" :class="styles.signoff">
       <div :class="styles.signoffHead">
         <span :class="styles.signoffLabel">{{ t('general.agent.signoff') }}</span>
@@ -147,19 +178,19 @@ onBeforeUnmount(() => bind(false));
       <ul v-if="signoff.signers.length > 0" :class="styles.signers">
         <li v-for="x in signoff.signers" :key="x.key" :class="styles.signer" :data-status="x.status">
           <span :class="styles.signerFace">
-            <Avatar :size="32" :variant="x.src || x.persona ? 'imageWithBg' : 'text'" :name="x.name" alt="" :src="x.src" :persona="x.persona" :initials="x.initials" />
+            <Avatar :size="32" :variant="x.src || x.persona ? 'image' : 'text'" :name="x.name" alt="" :src="x.src" :persona="x.persona" :initials="x.initials ?? initialsOf(x.name)" />
             <StatusIcon v-if="x.status === 'signed'" status="done" appearance="badge" :label="t('general.agent.signedCheck')" :class="styles.signerCheck" />
           </span>
           <span :class="styles.signerText">
-            <span :class="styles.signerName">{{ x.name }}<span v-if="x.team != null" :class="styles.signerTeam">{{ x.team }}</span></span>
+            <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit" truncate full-text-on-hover :class="styles.signerName">{{ x.name }}<span v-if="x.team != null" :class="styles.signerTeam">{{ x.team }}</span></Text>
             <span v-if="x.note != null" :class="styles.signerNote">{{ x.status === 'signed' ? `“${x.note}”` : x.note }}</span>
           </span>
-          <span :class="styles.signerEnd">
+          <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit" truncate full-text-on-hover :class="styles.signerEnd">
             <template v-if="x.status === 'yours'">{{ t('general.agent.yourTurn') }}</template>
             <template v-else-if="x.status === 'cleared'">{{ t('general.agent.signsAgain') }}</template>
             <FlatButton v-else-if="x.nudge && has('onNudge')" variant="secondary" intent="neutral" surface="raised" size="2xs" pill :left-icon="false" :right-icon="false" @click="emit('nudge', x.key)">{{ t('general.agent.nudge') }}</FlatButton>
             <template v-else>{{ x.at }}</template>
-          </span>
+          </Text>
         </li>
       </ul>
     </div>

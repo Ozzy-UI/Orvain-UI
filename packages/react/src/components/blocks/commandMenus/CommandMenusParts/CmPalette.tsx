@@ -15,6 +15,7 @@ import { clsx } from 'clsx';
 import {
   CM_APP_FRAME,
   enDataCommandMenus,
+  focusQuietly,
   registerCommandTarget,
   type CmBase,
   type CmKey,
@@ -32,6 +33,7 @@ import {
 } from '../../dropdowns/DropdownParts';
 import { CmGl } from './CmGl';
 import { FlatButton } from '../../../FlatButton';
+import { KbdKey } from '../../../KbdKey';
 import { CommandMenu } from '../../../CommandMenu/CommandMenu';
 import { CommandMenuSearch } from '../../../CommandMenu/CommandMenuSearch';
 import { CommandMenuFooter } from '../../../CommandMenu/CommandMenuFooter';
@@ -125,7 +127,7 @@ export const CmPalette = forwardRef<HTMLDivElement, CmPaletteProps>(function CmP
   const palRef = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(rootRef, 560);
   useEffect(() => onNarrow?.(narrow), [narrow, onNarrow]);
-  const { mounted, leaving } = usePresence(s.open, 200);
+  const { mounted, leaving } = usePresence(s.open);
   const touch = useDemoOpen(
     defaultOpen,
     narrow,
@@ -134,13 +136,13 @@ export const CmPalette = forwardRef<HTMLDivElement, CmPaletteProps>(function CmP
   );
 
   useEffect(() => {
-    if (s.open) inputRef.current?.focus({ preventScroll: true });
+    if (s.open) focusQuietly(inputRef.current, { preventScroll: true });
   }, [s.open, narrow]);
   const tick = useRef(s.focusTick);
   useEffect(() => {
     if (tick.current === s.focusTick) return;
     tick.current = s.focusTick;
-    inputRef.current?.focus({ preventScroll: true });
+    focusQuietly(inputRef.current, { preventScroll: true });
   }, [s.focusTick]);
   const restore = useRef(s.restore);
   useEffect(() => {
@@ -220,6 +222,7 @@ export const CmPalette = forwardRef<HTMLDivElement, CmPaletteProps>(function CmP
       aria-modal="true"
       aria-label={label}
       wide={wide}
+      data-closing={leaving ? '' : undefined}
       className={clsx(
         styles.pal,
         wide && styles.palWide,
@@ -280,7 +283,8 @@ export const CmPalette = forwardRef<HTMLDivElement, CmPaletteProps>(function CmP
                 {buttonLabel ?? t('data.commandMenus.searchOrJump')}
               </span>
               <span className={styles.kh} aria-hidden="true">
-                ⌘K
+                <KbdKey size="xs" quiet>⌘</KbdKey>
+                <KbdKey size="xs" quiet>K</KbdKey>
               </span>
             </FlatButton>
           </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { clsx } from 'clsx';
 import { iconChevronDown, iconSortUpDown } from '@orvain/icons';
 import IconBase from '../Icon/IconBase.vue';
@@ -29,7 +30,7 @@ export interface IdentityTriggerProps {
   open?: boolean | undefined;
   /** Default `md`. */
   size?: IdentityTriggerSize | undefined;
-  /** Corners: `rounded` (sidebars) or `pill` (navbars). Default `rounded`. */
+  /** Corners: `pill` (default) or `rounded` (sidebars). Default `pill`. */
   shape?: 'rounded' | 'pill' | undefined;
   /** Default `plain`. */
   look?: IdentityTriggerLook | undefined;
@@ -39,6 +40,12 @@ export interface IdentityTriggerProps {
   block?: boolean | undefined;
   /** Only the face shows (a collapsed sidebar, a phone bar); the name still names the button. */
   compact?: boolean | undefined;
+  /** Draws an `<a href>` instead of a button (no `aria-haspopup`, no `aria-expanded`, no `type`): a link home, a profile page. */
+  href?: string | undefined;
+  /** `false` with no `href`: a plain `<div>` that only shows who or what (no hover, no pointer, no focus). Default `true`. */
+  interactive?: boolean | undefined;
+  /** Size of the name in px. Default `14`. */
+  nameSize?: 14 | 16 | 18 | 20 | undefined;
 }
 
 const props = withDefaults(defineProps<IdentityTriggerProps>(), {
@@ -47,11 +54,14 @@ const props = withDefaults(defineProps<IdentityTriggerProps>(), {
   chevron: 'down',
   open: undefined,
   size: 'md',
-  shape: 'rounded',
+  shape: 'pill',
   look: 'plain',
   tone: 'default',
   block: false,
   compact: false,
+  href: undefined,
+  interactive: true,
+  nameSize: 14,
 });
 defineSlots<{
   /** Replaces `name`. */
@@ -65,12 +75,23 @@ defineSlots<{
 }>();
 
 const s = styles as Record<string, string | undefined>;
+const isLink = computed(() => props.href != null);
+const isStatic = computed(() => !isLink.value && !props.interactive);
+const tag = computed(() => (isLink.value ? 'a' : isStatic.value ? 'div' : 'button'));
+// A link or a plain div is not a menu button: it says none of the button's own attributes.
+const tagAttrs = computed(() =>
+  isLink.value
+    ? { href: props.href }
+    : isStatic.value
+      ? {}
+      : { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': props.open },
+);
 </script>
 
 <template>
-  <button
-    type="button"
-    aria-haspopup="menu"
+  <component
+    :is="tag"
+    v-bind="tagAttrs"
     :class="
       clsx(
         styles.root,
@@ -80,15 +101,16 @@ const s = styles as Record<string, string | undefined>;
         props.tone === 'inverted' && styles.inverted,
         props.block && styles.block,
         props.compact && styles.compact,
+        isStatic && styles.static,
       )
     "
-    :aria-expanded="props.open"
+    :data-theme="props.tone === 'inverted' ? 'dark' : undefined"
   >
     <span v-if="$slots.leading" :class="styles.leading"><slot name="leading" /></span>
     <VisuallyHidden v-if="props.compact"><slot name="name">{{ props.name }}</slot></VisuallyHidden>
     <template v-else>
       <span :class="styles.text" data-identity-text="">
-        <Text as="span" :size="14" :weight="props.size === 'sm' ? 'medium' : 'semiBold'" tone="inherit" :leading="1.2" truncate :class="styles.name">
+        <Text as="span" :size="props.nameSize === 20 ? 'inherit' : props.nameSize" :weight="props.size === 'sm' ? 'medium' : 'semiBold'" tone="inherit" :leading="1.2" truncate :class="clsx(styles.name, props.nameSize === 20 && styles.nameXl)">
           <slot name="name">{{ props.name }}</slot>
         </Text>
         <Text v-if="$slots.description || props.description != null" as="span" :size="12" tone="inherit" :leading="1.2" truncate :class="styles.description">
@@ -100,5 +122,5 @@ const s = styles as Record<string, string | undefined>;
         <IconBase :icon="props.chevron === 'upDown' ? iconSortUpDown : iconChevronDown" :size="16" :stroke-width="1.6" />
       </span>
     </template>
-  </button>
+  </component>
 </template>

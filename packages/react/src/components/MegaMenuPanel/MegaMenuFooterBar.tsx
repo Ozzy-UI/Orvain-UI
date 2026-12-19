@@ -12,8 +12,6 @@ import styles from '@orvain/styles/components/MegaMenuPanel/MegaMenuPanel.module
 export interface MegaMenuFooterBarAction {
   label: string;
   onSelect?: () => void;
-  /** `action` only: `brand` = blue, `neutral` = dark. Defaults to `brand`. */
-  tone?: 'neutral' | 'brand';
 }
 
 export interface MegaMenuFooterBarProps extends HTMLAttributes<HTMLDivElement> {
@@ -37,28 +35,27 @@ export interface MegaMenuFooterBarProps extends HTMLAttributes<HTMLDivElement> {
   action?: MegaMenuFooterBarAction;
 }
 
-/* The leading button's link glyph fills the 28px icon slot. */
-const leadIcon = <IconBase icon={iconLink} size={28} strokeWidth={0.86} />;
+const leadIcon = <IconBase icon={iconLink} />;
 
 /**
  * MegaMenuFooterBar — the grey strip at the bottom of a mega-menu panel: a label
  * over a muted line with links at the end, or (inset) an outline button and a
- * solid one, both the bar's 40px Skeuomorphic pills. Children follow them.
+ * solid ink one, both plain 40px FlatButton pills. Children follow them.
  */
 export const MegaMenuFooterBar = forwardRef<HTMLDivElement, MegaMenuFooterBarProps>(
   ({ size = 'lg', inset = false, label, text, leadingAction, links, action, className, children, ...rest }, ref) => (
     <div ref={ref} className={clsx(styles.footer, inset && styles.footerInset, size === 'sm' && styles.footerCompact, className)} {...rest}>
       {leadingAction && (
         <FlatButton
-          depth="raised"
           variant="secondary"
           intent="neutral"
+          size="sm"
+          pill
           label={leadingAction.label}
           leftIcon={false}
           rightIcon={false}
           swapLeftIcon={leadIcon}
           {...(leadingAction.onSelect && { onClick: leadingAction.onSelect })}
-          className={clsx(styles.button, styles.buttonLead)}
         />
       )}
       {(label || text) && (
@@ -70,14 +67,14 @@ export const MegaMenuFooterBar = forwardRef<HTMLDivElement, MegaMenuFooterBarPro
       {links && links.length > 0 && <MegaMenuCtaLink links={links} />}
       {action && (
         <FlatButton
-          depth="raised"
           variant="primary"
-          intent={action.tone === 'neutral' ? 'neutral' : 'brand'}
+          size="sm"
+          pill
+          intent="neutral"
           label={action.label}
           leftIcon={false}
           rightIcon={false}
           {...(action.onSelect && { onClick: action.onSelect })}
-          className={styles.button}
         />
       )}
       {children}

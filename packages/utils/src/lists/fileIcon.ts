@@ -1,9 +1,9 @@
 /**
  * The approved file icons (direction A, Tone): a same-hue tile with a top
- * highlight, a hairline and a big glyph, drawn as inline SVG markup. Internal
+ * highlight and a big glyph (no outline), drawn as inline SVG markup. Internal
  * block art for the list blocks' attachment tiles; the tile and glyph colours
  * come from CSS custom properties (--fi-top, --fi-base, --fi-gl, --fi-gs,
- * --fi-hair, --fi-hi) set by the wrapper, see ListParts/FileTile.
+ * --fi-hi) set by the wrapper, see ListParts/FileTile.
  */
 
 // Glyph tables: per type, the 24-unit glyph (GB), the 12-unit (G.S, GBS.S)
@@ -138,12 +138,15 @@ const RADIUS: Record<number, number> = { 16: 4, 20: 5, 24: 6, 32: 7, 40: 9, 56: 
 export type FileIconFamily =
   | 'pdf' | 'doc' | 'sheet' | 'slides' | 'image' | 'audio' | 'video' | 'archive' | 'design' | 'slate' | 'code';
 
+const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
 /** The glyph a file type or name draws ("report.xlsx" is xls; unknown is file). */
 function fileIconKind(type: string): string {
   let k = String(type || '').toLowerCase().trim();
   if (k.includes('.')) k = k.slice(k.lastIndexOf('.') + 1);
-  if (FAM[k]) return k;
-  return ALIAS[k] || 'file';
+  // Own keys only: a type like "constructor" or "__proto__" must not reach the prototype.
+  if (own(FAM, k)) return k;
+  return own(ALIAS, k) ? (ALIAS[k] as string) : 'file';
 }
 
 /** The colour family of a file type (drives the tile hue). */
@@ -223,6 +226,6 @@ export function fileIconMarkup(
     `<linearGradient id="${ns}h" x1="0" y1="0" x2="0" y2="${px}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" style="stop-opacity:var(--fi-hi)"/><stop offset="${(1.6 / px).toFixed(4)}" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>` +
     `<rect width="${px}" height="${px}" rx="${r}" fill="url(#${ns}g)"/><rect width="${px}" height="${px}" rx="${r}" fill="url(#${ns}h)"/>` +
     inner +
-    `<rect x=".25" y=".25" width="${px - 0.5}" height="${px - 0.5}" rx="${r - 0.25}" fill="none" style="stroke:var(--fi-hair)" stroke-width=".5"/></svg>`
+    `</svg>`
   );
 }

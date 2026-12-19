@@ -2,6 +2,7 @@
 import { enDataTablesTb } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import CompactTip from './CompactTip.vue';
+import Text from '../../../Text/Text.vue';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
 
 /**
@@ -19,5 +20,5 @@ const t = useMessages(enDataTablesTb);
     <span :class="styles.none" role="img" :aria-label="t('data.tablesTb.crNone')">—</span>
   </CompactTip>
   <span v-else-if="props.value === undefined" :class="styles.unset">{{ t('data.tablesTb.crNotSet') }}</span>
-  <slot v-else :value="props.value"><span :class="styles.cellTxt">{{ props.value }}</span></slot>
+  <slot v-else :value="props.value"><Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate full-text-on-hover>{{ props.value }}</Text></slot>
 </template>

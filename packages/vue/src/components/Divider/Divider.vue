@@ -5,8 +5,10 @@ import styles from '@orvain/styles/components/Divider/Divider.module.css';
 
 /** `dot`: a 3px round dot between two short facts of a meta line ("3 files · 12s"). It is a `<span>`, so it can sit in a text line. */
 export type DividerOrientation = 'horizontal' | 'vertical' | 'dot';
-/** `onDark`: a faint light line for a bar that is dark in both themes (between the buttons of a dark toolbar). */
-export type DividerTone = 'subtle' | 'faint' | 'default' | 'strong' | 'onDark';
+/** `onDark`: a quiet line for a bar that is dark in both themes (between the buttons of a dark toolbar). */
+export type DividerTone = 'subtle' | 'faint' | 'onDark'
+  /** @deprecated No dark rules: drawn as the subtle hairline. */
+  | 'default' | 'strong';
 export type DividerInset = 4 | 8 | 12 | 16 | 20 | 24;
 
 export interface DividerProps {
@@ -16,7 +18,7 @@ export interface DividerProps {
   tone?: DividerTone;
   /** Indent both ends (px). */
   inset?: DividerInset;
-  /** 2px dashes instead of a solid line. */
+  /** @deprecated No effect: dividers are always solid. */
   dashed?: boolean;
   /** Purely visual: hidden from screen readers instead of announced as a separator. Defaults to true. */
   decorative?: boolean;
@@ -32,7 +34,7 @@ const props = withDefaults(defineProps<DividerProps>(), {
 
 const s = styles as Record<string, string | undefined>;
 const classes = computed(() =>
-  clsx(s.root, s[props.orientation], s[`tone-${props.tone}`], props.inset != null && s[`inset-${props.inset}`], props.dashed && s.dashed),
+  clsx(s.root, s[props.orientation], s[`tone-${props.tone === 'default' || props.tone === 'strong' ? 'subtle' : props.tone}`], props.inset != null && s[`inset-${props.inset}`]),
 );
 </script>
 

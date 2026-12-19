@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { UploadLineMotion, type UploadLineFrame, type UploadLineStatus, type UploadState } from '@orvain/utils';
+import { UploadLineMotion, type UploadLineFrame, type UploadLineStatus, type UploadState, prefersReducedMotion } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/upload/UploadParts/UploadParts.module.css';
 
 export interface UploadLineProps {
@@ -38,7 +38,7 @@ export interface UploadLineProps {
   streak?: boolean;
 }
 
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => prefersReducedMotion();
 const EMPTY: UploadLineFrame = { width: 1, height: 12, main: '', err: '', streak: '', head: null, headHidden: true };
 const STATUS: UploadLineStatus = { tone: 'brand', slack: false, kinked: false, healing: false };
 

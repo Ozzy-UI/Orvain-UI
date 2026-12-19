@@ -204,19 +204,19 @@
           "default":     { "value": "#229a14", "type": "color", "description": "Figma Success/Tertiary/Content" },
           "engaged":     { "value": "#229a14", "type": "color" },
           "tintBg":      { "value": "#f4fef2", "type": "color", "description": "Figma Success/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
+          "focusRing":   { "value": "{color.focus.success}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
         },
         "warning": {
           "default":     { "value": "#be6a00", "type": "color", "description": "Figma Warning/Tertiary/Content" },
           "engaged":     { "value": "#be6a00", "type": "color" },
           "tintBg":      { "value": "#fffaf5", "type": "color", "description": "Figma Warning/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
+          "focusRing":   { "value": "{color.focus.warning}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
         },
         "error": {
           "default":     { "value": "#ec0d33", "type": "color", "description": "Figma Error/Tertiary/Content" },
           "engaged":     { "value": "#ec0d33", "type": "color" },
           "tintBg":      { "value": "#fef4f6", "type": "color", "description": "Figma Error/Tertiary/Hover" },
-          "focusRing":   { "value": "{color.focus.ring}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
+          "focusRing":   { "value": "{color.focus.error}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
         },
         "disabled":      { "value": "#cbcbcb", "type": "color", "description": "Figma Neutrals/Content/Disabled — flat solid disabled text + icon" }
       }
@@ -252,19 +252,19 @@
           "default":  { "value": "{color.success.content.default}", "type": "color", "description": "Figma Success/Tertiary/Content, darkened for 4.5:1" },
           "hover":    { "value": "{color.success.content.default}", "type": "color" },
           "pressed":  { "value": "{color.success.content.pressed}", "type": "color", "description": "Figma Success/Content/Inverse" },
-          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
+          "focusRing":{ "value": "{color.focus.success}", "type": "color", "description": "Figma Success/Tertiary/Focused (#acf79e) darkened for 3:1" }
         },
         "warning": {
           "default":  { "value": "{color.warning.content.default}", "type": "color", "description": "Figma Warning/Tertiary/Content, darkened for 4.5:1" },
           "hover":    { "value": "{color.warning.content.default}", "type": "color" },
           "pressed":  { "value": "{color.warning.content.pressed}", "type": "color", "description": "Figma Warning/Content/Inverse" },
-          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
+          "focusRing":{ "value": "{color.focus.warning}", "type": "color", "description": "Figma Warning/Tertiary/Focused (#ffd19f) darkened for 3:1" }
         },
         "error": {
           "default":  { "value": "{color.error.content.default}", "type": "color", "description": "Figma Error/Tertiary/Content, darkened for 4.5:1" },
           "hover":    { "value": "{color.error.content.default}", "type": "color" },
           "pressed":  { "value": "{color.error.content.pressed}", "type": "color", "description": "Figma Error/Content/Inverse" },
-          "focusRing":{ "value": "{color.focus.ring}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
+          "focusRing":{ "value": "{color.focus.error}", "type": "color", "description": "Figma Error/Tertiary/Focused (#f8a3b3) darkened for 3:1" }
         },
         "placeholder": {
           "default":  { "value": "{color.content.onDark}", "type": "color", "description": "Figma Neutrals/Content/On-solid — Place-Holder default" },

@@ -16,7 +16,6 @@ import {
   iconMoreHorizontalRounded,
   iconPlusSign,
   iconReceipt,
-  iconSparkles,
   iconTextAlignCenterRounded,
   iconTextAlignLeftRounded,
   iconTextAlignRightRounded,
@@ -54,7 +53,6 @@ export type GroupGlyph =
   | 'minus'
   | 'card'
   | 'receipt'
-  | 'sparkles'
   | 'members'
   | 'trash'
   | 'edit'
@@ -85,7 +83,6 @@ export const GROUP_GLYPHS: Record<GroupGlyph, IconDefinition> = {
   minus: iconMinusRounded,
   card: iconCreditCardRounded,
   receipt: iconReceipt,
-  sparkles: iconSparkles,
   members: iconUserMultiple,
   trash: iconDelete,
   edit: iconEdit02,

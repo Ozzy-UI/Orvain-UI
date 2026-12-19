@@ -3,8 +3,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { clsx } from 'clsx';
 import {
   attachHold,
-  FOLD_BACK_MS,
-  FOLD_TOAST_MS,
   morphIn,
   morphOut,
   type OrvainTranslate,
@@ -13,6 +11,7 @@ import {
   type StatusModalController,
   type StatusModalLook,
   type StatusModalState,
+  motionMs,
 } from '@orvain/utils';
 import IconBase from '../../../Icon/IconBase.vue';
 import { FlatButton } from '../../../FlatButton';
@@ -96,7 +95,7 @@ watch(
     }
     const toast = leaving === 'confirm' ? (props.toastHost?.querySelector<HTMLElement>('[data-toast]') ?? null) : null;
     const target = toast ?? trigger;
-    morphOut(card, inner, scrim, target, getComputedStyle(target).backgroundColor, toast ? FOLD_TOAST_MS : FOLD_BACK_MS, () => {
+    morphOut(card, inner, scrim, target, getComputedStyle(target).backgroundColor, motionMs(card, toast ? 'slower' : 'slow'), () => {
       trigger.removeAttribute('data-ghost');
       props.ctrl.finish();
     });
@@ -116,22 +115,19 @@ function onOpenChange(open: boolean) {
     open
     contained
     sheet
-    look="status"
     :role="demo.role"
-    :size="look === 'morph' ? 'sm' : undefined"
-    :align="demo.centred ? 'center' : 'left'"
     :tone="look === 'stakes' ? undefined : status"
     :title="copy.title"
     :description="copy.body"
     :show-close-button="false"
     :dismiss-on-backdrop="demo.role === 'dialog'"
     initial-focus="[data-autofocus]"
-    :class="clsx(styles.dlg, look === 'morph' && styles.morph, look === 'stakes' && styles.stakes, demo.centred && styles.ctr)"
+    :class="clsx(styles.dlg, look === 'morph' && styles.morph, look === 'stakes' && styles.stakes)"
     :data-status="status"
     :data-closing="closing ? '' : undefined"
     @open-change="onOpenChange"
   >
-    <template v-if="look !== 'stakes'" #icon><IconBase :icon="STATUS_ICON[status]" :size="look === 'morph' ? 20 : 22" /></template>
+    <template v-if="look !== 'stakes'" #icon><IconBase :icon="STATUS_ICON[status]" :size="22" /></template>
     <template v-if="look === 'stakes'" #lead><StatusEvidence :status="status" :evidence="demo.evidence" /></template>
     <template #footerStart>
       <CheckboxWithLabel brand :class="styles.check" :label="t('data.statusModal.dontShow')" :checked="mute" @update:checked="mute = $event" />
@@ -144,7 +140,7 @@ function onOpenChange(open: boolean) {
         pill
         :left-icon="false"
         :right-icon="false"
-        :class="clsx(styles.btn, styles.btnSoft)"
+        :class="styles.btn"
         :data-autofocus="!okFocus ? '' : undefined"
         @click="ctrl.cancel(mute)"
       >

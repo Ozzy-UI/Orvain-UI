@@ -10,17 +10,25 @@
  *   │ 0     ││     ││ xLabels                       │
  *   └───────┘└─────┘└───────────────────────────────┘
  *
- * Axis labels are ChartAxisDate parts (interactive={false}), or plain muted
- * text (`.text`, the Area Chart axes); the Y labels sit in a column whose
- * bottom padding is the x-label row (12 gap + 36) so the first and last
- * label line up with the top and bottom of the plot.
+ * Axis labels are ChartAxisDate parts (interactive={false}), or ChartAxisLabel
+ * text (`.text`, the Area Chart axes); the grid and the axis rules are
+ * ChartGridLine. The Y labels sit in a column whose bottom padding is the
+ * x-label row (gap + `--chart-tick-size`, computed here from the type tokens,
+ * no JS mirror) so the first and last label line up with the top and bottom
+ * of the plot.
+ *
+ * state: loading / empty / error replace the plot with the shared ChartState
+ * (Chart module) at the same size (`.stateBox`).
  */
 
 .root {
-  --chart-plot-height: 168px;          /* overridden per variant */
+  --chart-plot-height: calc(var(--orvain-global-spacing-10) * 4px + var(--orvain-global-spacing-2) * 1px);         /* overridden per variant */
   --chart-axis-gap: calc(var(--orvain-global-spacing-2-5) * 1px);              /* Y-Labels ↔ Stats */
   --chart-reference: 0;                /* reference line position, 0–1 of the value scale */
-  --chart-below-plot: 48px;            /* x-label row + gap (+ x-line) under the plot */
+  --chart-below-plot: calc(var(--orvain-global-spacing-12) * 1px);           /* x-label row + gap (+ x-line) under the plot; `.belowTicks` computes it */
+  --chart-tick-size: calc(var(--orvain-global-spacing-8) * 1px);  /* a pill label's height (FlatButton xs); text labels set their own below */
+  --chart-x-row: 0px;                  /* gap + label row, when there are x labels (`.hasX`) */
+  --chart-x-line: 0px;                 /* gap + 1px rule, when there is an x-line (`.hasXLine`) */
   --chart-plot-inset: 0px;             /* padding above the tallest bar (column top padding) */
   --chart-y-justify: space-between;    /* Y labels spread over the plot (Stacked, Vertical v4) … */
   --chart-y-gap: 0px;                  /* … or stacked from the top with Figma's own gap (Vertical v3 / v6) */
@@ -67,18 +75,12 @@
   block-size: var(--chart-plot-height);
 }
 
-/* "X-Line": 1px Dark-Tertiary/tr100 */
-.xLine {
-  flex-shrink: 0;
-  block-size: 1px;
-  background: var(--chart-axis-line, var(--orvain-data-theme-chart-track)); /* Dark-Tertiary/tr100 */
-}
-
-/* "Y-Line": the same rule between the Y labels and the plot (Area Chart). */
+/* "X-Line" / "Y-Line": ChartGridLine hairlines (Border/Subtle; `--chart-axis-line` overrides). */
+.xLine,
 .yLine {
+  --chart-grid-line-color: var(--chart-axis-line, var(--orvain-color-border-subtle));
+
   flex-shrink: 0;
-  inline-size: 1px;
-  background: var(--chart-axis-line, var(--orvain-data-theme-chart-track));
 }
 
 /* Bar Chart Vertical draws its X-Line as a 0-height line whose 1px stroke
@@ -88,7 +90,7 @@
   display: flex;
   gap: calc(var(--orvain-global-spacing-2) * 1px);                            /* Spacing/8 */
   align-items: center;
-  min-block-size: 36px;                /* Chart Footer Date row */
+  min-block-size: var(--chart-tick-size);  /* the label row */
 }
 
 .xLabels > * {
@@ -108,7 +110,8 @@
 
   .root .xLabels > *,
   .root .yAxis > * {
-    --cad-pad: 0px;
+    --btn-pill-padding: 0px;
+    --btn-h-padding: 0px;
     padding-inline: 0;
   }
 
@@ -149,37 +152,13 @@
 }
 
 .gridLine {
-  flex-shrink: 0;
-  block-size: 1px;
-  background: var(--orvain-color-border-subtle);        /* Section Divider / Subtle #F2F2F2 */
-}
-
-.gridDashed .gridLine {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--orvain-color-border-default) 0 4px,           /* Section Divider / Strong, dashed */
-    transparent 4px 8px
-  );
-  opacity: 0.8;
+  flex-shrink: 0;                      /* a ChartGridLine: the hairline, or the shared dash */
 }
 
 /* Vertical grid (Bar Chart Horizontal v3 / v4) */
 .gridColumns {
   flex-direction: row;
   padding-inline: var(--chart-grid-inset, calc(var(--orvain-global-spacing-4) * 1px));  /* md */
-}
-
-.gridColumns .gridLine {
-  inline-size: 1px;
-  block-size: auto;
-}
-
-.gridColumns.gridDashed .gridLine {
-  background: repeating-linear-gradient(
-    180deg,
-    var(--orvain-color-border-default) 0 4px,
-    transparent 4px 8px
-  );
 }
 
 /* ── plotHeight="fill": the plot takes the frame's height ────────────────── */
@@ -191,8 +170,21 @@
 /* ── Generated value ticks: label centres on the grid lines ──────────────── *
  * The tick labels are evenly spaced, so the Y column runs half a label past
  * the plot at each end; the X row runs half a slot past each side. */
+/* The value ticks sit under a plot whose below-row is computed, not mirrored in JS. */
+.belowTicks {
+  --chart-below-plot: calc(var(--chart-x-row) + var(--chart-x-line));
+}
+
+.hasX {
+  --chart-x-row: calc(var(--chart-main-gap, calc(var(--orvain-global-spacing-3) * 1px)) + var(--chart-tick-size));
+}
+
+.hasXLine {
+  --chart-x-line: calc(var(--chart-main-gap, calc(var(--orvain-global-spacing-3) * 1px)) + calc(var(--orvain-border-width-sm) * 1px));
+}
+
 .ticks .yAxis {
-  margin-block: calc(var(--chart-tick-size, 36px) / -2);
+  margin-block: calc(var(--chart-tick-size) / -2);
   padding-block: 0 var(--chart-below-plot);
 }
 
@@ -207,7 +199,10 @@
 /* ── labelStyle="text": plain muted labels (Area Chart's "Chart Footer
  * Date": Label/Medium Medium 14, muted) ─────────────────────────────────── */
 .text {
-  --chart-tick-size: 35.6px;           /* 8 + 19.6 (14 × 1.4) + 8 */
+  /* padding 8 + 14 × 1.4 + 8, from the tokens */
+  --chart-tick-size: calc(
+    var(--orvain-global-spacing-2) * 2px + var(--orvain-typography-font-size-sm) * var(--orvain-typography-line-height-ratio140) * 1px
+  );
 }
 
 .text .xLabels {
@@ -221,34 +216,24 @@
   padding-inline: 0;
 }
 
+/* A ChartAxisLabel in the frame: the label sets the type and colour, the frame
+   its box (padding, centring, an ellipsis when the slot is too narrow). */
 .tick {
+  display: block;
   box-sizing: border-box;
   margin: 0;
   padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px);        /* spacing.xs / spacing.md */
-  color: var(--orvain-color-content-muted);
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-  font-weight: var(--orvain-typography-font-weight-medium);
   line-height: var(--orvain-typography-line-height-ratio140); /* 1.4 */
-  letter-spacing: -0.21px;  /* -1.5% */
   text-align: center;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* labelSize="sm": the 11px tick of the metric charts and blocks (ChartAxisLabel sm) */
+/* labelSize="sm": the 12px tick of the metric charts and blocks (ChartAxisLabel sm) */
 .labelSm {
-  --chart-tick-size: 31.4px;           /* 8 + 15.4 (11 × 1.4) + 8 */
-}
-
-.labelSm .tick {
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  letter-spacing: normal;
-}
-
-.tickSelected {
-  color: var(--orvain-color-content-primary);
-  font-weight: var(--orvain-typography-font-weight-bold);
+  --chart-tick-size: calc(
+    var(--orvain-global-spacing-2) * 2px + var(--orvain-typography-font-size-xs) * var(--orvain-typography-line-height-ratio140) * 1px
+  );
 }
 
 /* xLabelLayout="scale": each label sits at the x of the point it names
@@ -260,7 +245,7 @@
   position: relative;
   display: block;
   min-block-size: 0;
-  block-size: var(--chart-tick-size, 36px);
+  block-size: var(--chart-tick-size);
 }
 
 .xLabelSlot {
@@ -275,6 +260,24 @@
 
 .xLabelSlot > * {
   min-inline-size: 0;
+}
+
+/* Centred marks: a category label is centred on its slot (a label that fits its slot never runs past the
+ * plot), as wide as the slots it spans (xLabelEvery) and ending in an ellipsis beyond that. */
+.xLabelsCentred .xLabelSlot {
+  max-inline-size: calc(100% * var(--chart-label-span, 1) / var(--chart-label-count, 1));
+  transform: translate(-50%, -50%);
+}
+
+/* the slot is the label's box: no side padding (it would cut a narrow slot down to an ellipsis) */
+.text .xLabelsCentred .xLabelSlot > .tick {
+  padding-inline: 0;
+}
+
+@media (max-width: 767px) { /* breakpoint.mobile.max: dense axes show every other label */
+  .xLabelsCentred:has(> :nth-child(8)) .xLabelSlot {
+    max-inline-size: calc(100% * max(var(--chart-label-span, 1), 2) / var(--chart-label-count, 1));
+  }
 }
 
 /* xLabelEvery: a skipped label keeps its slot. */
@@ -299,13 +302,40 @@
   pointer-events: none;
 }
 
+/* ── state: loading / empty / error ──────────────────────────────────────── *
+ * The plot and axes give way to one box of the same size, so the chart does
+ * not jump when its data arrives. */
+/* The state (ChartState) keeps the plot's size: its height is the plot plus the label row. */
+.stateBox {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-inline-size: 0;
+}
+
+.root .stateBox {
+  --chart-state-h: calc(var(--chart-plot-height) + var(--chart-below-plot));
+}
+
+.fill > .stateBox {
+  --chart-state-h: 0;
+}
+
+/* The empty and error picture at a normal size in a chart frame's tall plot (the compact one is the small
+ * in-card picture), and never cut at its own edge: the artwork's faint floor lines run past the view box. */
+.root .stateBox.stateBox [data-orvain-illustration] {
+  inline-size: calc(var(--orvain-global-spacing-20) * 2px);
+  block-size: auto;
+  aspect-ratio: 320 / 260; /* the artwork's own view box */
+  overflow: visible;
+}
+
 /* Visually hidden data table / text, shared by every chart's hidden data table. */
 .srOnly {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
-  inline-size: 1px;
-  block-size: 1px;
+  inline-size: calc(var(--orvain-border-width-sm) * 1px);
+  block-size: calc(var(--orvain-border-width-sm) * 1px);
   padding: 0;
   margin: 0; /* a negative margin at the end edge pushed it 1px past the container */
   overflow: hidden;
@@ -320,7 +350,7 @@
   border-collapse: collapse;
 }
 .srOnly :is(caption, th, td) {
-  max-inline-size: 1px;
+  max-inline-size: calc(var(--orvain-border-width-sm) * 1px);
   padding: 0;
   overflow: hidden;
 }

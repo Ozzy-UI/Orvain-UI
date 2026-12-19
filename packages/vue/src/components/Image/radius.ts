@@ -1,4 +1,4 @@
-export type ImageFit = 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+export type ImageFit = 'cover' | 'contain' | 'fill' | 'none';
 export type ImageRadiusToken = 'none' | 'tag' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 /** A radius token, or a corner in px (scaled by `--orvain-corner-scale`, like token corners). */
 export type ImageRadius = ImageRadiusToken | number;

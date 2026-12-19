@@ -6,6 +6,8 @@
  * the markup and the state; nothing here touches a framework.
  */
 
+import { motionEasing, motionTiming, prefersReducedMotion } from '../motion';
+
 /* ── data ───────────────────────────────────────────────────────── */
 
 /** Tint of a letter mark or a glyph square. */
@@ -177,11 +179,10 @@ export function radioTarget(key: string, index: number, count: number): number |
 
 /* ── DOM helpers ────────────────────────────────────────────────── */
 
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Milliseconds the motion takes: nothing when the person asked for less motion. */
 export function accountMs(n: number): number {
-  return reduced() ? 0 : n;
+  return prefersReducedMotion() ? 0 : n;
 }
 
 function isRenderedElement(el: Element | null | undefined): el is HTMLElement {
@@ -272,8 +273,8 @@ export function layoutThumb(host: HTMLElement, thumb: HTMLElement, snap = false)
 }
 
 /** Plays `node` from where `from` was to where it is now (the shared-element move). */
-export function flipFrom(node: HTMLElement | null | undefined, from: DOMRect | null | undefined, duration = 480): void {
-  if (!node || !from || reduced() || typeof node.animate !== 'function') return;
+export function flipFrom(node: HTMLElement | null | undefined, from: DOMRect | null | undefined, duration?: number): void {
+  if (!node || !from || prefersReducedMotion() || typeof node.animate !== 'function') return;
   const to = node.getBoundingClientRect();
   if (!to.width) return;
   node.animate(
@@ -281,7 +282,7 @@ export function flipFrom(node: HTMLElement | null | undefined, from: DOMRect | n
       { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, transformOrigin: '0 0' },
       { transform: 'none', transformOrigin: '0 0' },
     ],
-    { duration, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    duration === undefined ? motionTiming(node, 'slowest', 'standard') : { duration, easing: motionEasing(node, 'standard') },
   );
 }
 

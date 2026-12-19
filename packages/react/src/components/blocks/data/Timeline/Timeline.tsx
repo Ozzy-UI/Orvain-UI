@@ -3,19 +3,19 @@ import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import type { OrvainTranslate } from '@orvain/utils';
 import { Badge } from '../../../Badge';
-import { Checkbox } from '../../../Checkbox';
-import { FileTile } from '../../../FileTile';
+import { DisclosureRow } from '../../../DisclosureRow';
+import { Fold } from '../../../Fold';
 import { FileTypeIcon, type FileTypeIconType } from '../../../FileTypeIcon';
 import { IconBase } from '../../../Icon/IconBase';
-import { iconTimelineArrowUpRight, iconTimelineCalendar, iconTimelineCancel, iconTimelineChevronDown, iconTimelineChevronUp, iconTimelineHourglass, iconTimelineProgressDashed, iconTimelineTick, type IconDefinition } from '@orvain/icons';
-import { GroupedTimelineBlock, type TimelineQuotePart } from '../GroupedTimelineBlock';
+import { iconTimelineArrowUpRight, iconTimelineCalendar, iconTimelineCancel, iconAlertTriangle, iconClock, iconMinus, iconTimelineProgressDashed, iconTimelineTick, type IconDefinition } from '@orvain/icons';
+import type { TimelineQuotePart } from '../GroupedTimelineBlock';
 import { TimelineIconWithLine } from '../TimelineIconWithLine';
 import { TimelineMessageLabel, type TimelineMessageLabelProps } from '../TimelineMessageLabel';
 import { TimelineConnectorLine, type TimelineProgressState } from '../TimelineConnectorLine';
-import { TimelineStatusIcon } from '../TimelineStatusIcon';
-import { FlatButton } from '../../../FlatButton';
+import { TimelineStatusIcon, type TimelineStatusIconState } from '../TimelineStatusIcon';
+import { TimelineState } from '../TimelineParts/TimelineState';
+import { AttachmentList, AttachmentRow, LinkChip, LoadMoreRow, MentionChip, QuoteBlock, TaskRow, TimeStamp, TimelineRow } from '../TimelineParts';
 import { IconButton } from '../../../IconButton';
-import { Tag } from '../../../Tag';
 import { enCommon, enDataTimeline } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import styles from '@orvain/styles/components/blocks/data/Timeline/Timeline.module.css';
@@ -32,7 +32,7 @@ export type TimelineVariant = 'dot' | 'v1' | 'v2' | 'v3';
 
 /** Figma "Overall Content Type [1.0]" types used by Timeline [v1].
  *  - `content`: title + secondary description (Type=Content).
- *  - `list`: rows separated by dashed dividers (Type=List).
+ *  - `list`: rows separated by hairlines (Type=List).
  *  - `text`: long primary-colour text, no title (Type4).
  *  - `collapsed`: a "3 Tasks / Click to see details" disclosure that reveals
  *    the tasks as a list (Type=Collapsed List). */
@@ -46,12 +46,10 @@ export type TimelineSize = 'sm' | 'md';
  *  a reasoning log). */
 export type TimelineTone = 'default' | 'quiet';
 
-/** v1 density: `compact` (default, the Day checklist look: 32px time chip,
- *  12px task rows) or `comfortable` (the Figma 37px chip and 16px rows). */
+/** v1 density: `compact` (default) or `comfortable` (roomier rows). */
 export type TimelineDensity = 'compact' | 'comfortable';
 
-/** v3 node: the Figma 32px `circle` tile or a 24px rounded `square` on a 1px
- *  rail (the Timeline Events look). */
+/** v3 node: the 32px `circle` or a 24px rounded `square`. */
 export type TimelineNodeShape = 'circle' | 'square';
 
 export interface TimelineItem {
@@ -88,7 +86,7 @@ export interface TimelineTask {
   /** Secondary body text (`content`/`list`) or the long text (`text`).
    *  A string array renders one paragraph per entry. */
   description?: ReactNode | string[];
-  /** Dark pill tag, e.g. "2 days" (Figma 1st Tag). */
+  /** Soft pill tag, e.g. "2 days". */
   tag?: ReactNode;
   /** Progress badge, e.g. 1 / 4 (Figma 2nd Tag). */
   progress?: { value: number; total: number };
@@ -143,15 +141,12 @@ export interface TimelineAttachment {
 }
 
 /** One Message Label Item of a v3 sentence. */
-export interface TimelineLabel extends Omit<TimelineMessageLabelProps, 'size'> {
+export interface TimelineLabel extends TimelineMessageLabelProps {
   key?: string;
   /** A "·" style separator: dropped when the timeline is narrower than 420px,
    *  where the sentence wraps anyway. */
   separator?: boolean;
 }
-
-/** Labels that wrap as one unit (e.g. an avatar and its name, or "·" and the time). */
-export type TimelineLabelGroup = TimelineLabel[];
 
 /** One row of the v2 / v3 timeline. */
 export interface TimelineEntry {
@@ -176,10 +171,11 @@ export interface TimelineEntry {
   subLabel?: ReactNode;
   /** v2 attachments (`attachment` / `info` / `attachment-list`). */
   attachments?: TimelineAttachment[];
-  /** Glyph tone: the v3 icon tile, or the v2 node glyph. Default `neutral`. */
+  /** Colour of the node glyph (the rail and the tile stay grey): `brand` reads as current, `success` as done,
+   *  `yellow` as in progress. Without a `state` it picks the node's state. Default `neutral`. */
   tone?: TimelineEntryTone;
   /** v3 sentence of Message Label Items; an inner array never breaks across lines. */
-  labels?: (TimelineLabel | TimelineLabelGroup)[];
+  labels?: (TimelineLabel | TimelineLabel[])[];
   /** v3: a free node drawn in the tile in place of the icon (an avatar, a
    *  logo tile, a small dot). */
   node?: ReactNode;
@@ -230,8 +226,14 @@ export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
   density?: TimelineDensity;
   /** v3: `circle` (default) or `square`. */
   node?: TimelineNodeShape;
-  /** v2: width of the time column, e.g. `72` (px) or `'6rem'`. Default 100px. */
+  /** v2: width of the time column, e.g. `72` (px) or `'6rem'`. Default 80px. */
   timeColumn?: number | string;
+  /** Shows the shared loading, empty or could-not-load box in place of the list. */
+  state?: 'loading' | 'empty' | 'error';
+  /** The grey Retry pill shows in the `error` state; default: when `onRetry` is set. */
+  retry?: boolean;
+  /** Retry was pressed in the `error` state. */
+  onRetry?: () => void;
 }
 
 const defaultStatus = (t: OrvainTranslate): Partial<Record<TimelineDot, string>> => ({
@@ -244,10 +246,10 @@ const defaultStatus = (t: OrvainTranslate): Partial<Record<TimelineDot, string>>
 const STATE_GLYPH: Record<TimelineProgressState, IconDefinition> = {
   default: iconTimelineProgressDashed,
   active: iconTimelineProgressDashed,
-  'in-progress': iconTimelineHourglass,
+  'in-progress': iconAlertTriangle,
   error: iconTimelineCancel,
   success: iconTimelineTick,
-  disabled: iconTimelineCancel,
+  disabled: iconMinus,
 };
 
 /** Status text read before a v2 entry, so the state is not colour-only. */
@@ -260,12 +262,30 @@ const stateStatus = (t: OrvainTranslate): Record<TimelineProgressState, string> 
   disabled: t('data.timeline.cancelled'),
 });
 
-const TONE_CLASS: Record<TimelineEntryTone, string | undefined> = {
-  neutral: undefined,
-  brand: styles.toneBrand,
-  purple: styles.tonePurple,
-  yellow: styles.toneYellow,
-  success: styles.toneSuccess,
+/** The glyph colour of a v2 / v3 node comes from the node's state; a tone picks one when no state is given. */
+const TONE_STATE: Record<TimelineEntryTone, TimelineProgressState> = {
+  neutral: 'default',
+  brand: 'default',
+  purple: 'default',
+  yellow: 'default',
+  success: 'success',
+};
+
+/** Node state of a `dot` item without a `state`. */
+const DOT_STATE: Record<TimelineDot, TimelineStatusIconState> = {
+  default: 'default',
+  brand: 'active',
+  success: 'success',
+  warning: 'in-progress',
+  error: 'error',
+};
+const ICON_STATE: Record<TimelineProgressState, TimelineStatusIconState> = {
+  default: 'default',
+  active: 'active',
+  'in-progress': 'in-progress',
+  error: 'error',
+  success: 'success',
+  disabled: 'cancelled',
 };
 
 /** Inserts a date row before the first entry of each `group`. */
@@ -292,7 +312,7 @@ const groupEntries = (entries: TimelineEntry[]): TimelineEntry[] => {
 const isParagraphs = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((v) => typeof v === 'string');
 
-export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
+const TimelineList = forwardRef<HTMLOListElement, Omit<TimelineProps, 'state' | 'onRetry' | 'retry'>>(
   (
     {
       items = [],
@@ -324,6 +344,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
     const uid = useId();
     const [openState, setOpenState] = useState<Record<string, boolean>>({});
     const [doneState, setDoneState] = useState<Record<string, boolean>>({});
+    const [checkState, setCheckState] = useState<Record<string, boolean>>({});
     const rows = groupByDate ? groupEntries(entries) : entries;
     // Rendered after the <ol> (not a list item), so the entry count stays right.
     const timeColumnVar =
@@ -331,129 +352,88 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
         ? ({ '--tl-time-col': typeof timeColumn === 'number' ? `${timeColumn}px` : timeColumn } as CSSProperties)
         : undefined;
     const loadMore = hasMore ? (
-      <div
+      <LoadMoreRow
         className={clsx(styles.loadMore, variant === 'v3' && styles.loadMoreV3)}
         style={variant === 'v2' ? timeColumnVar : undefined}
-      >
-        <FlatButton pill
-          depth="raised"
-          variant="secondary"
-          intent="neutral"
-          size="sm"
-          leftIcon={false}
-          rightIcon={false}
-          {...(onLoadMore ? { onClick: onLoadMore } : {})}
-        >
-          {loadMoreLabel}
-        </FlatButton>
-      </div>
+        label={loadMoreLabel}
+        {...(onLoadMore ? { onClick: onLoadMore } : {})}
+      />
     ) : null;
 
     if (variant === 'v1') {
-      const renderTask = (section: TimelineSection, task: TimelineTask, index: number, type: TimelineBlockType) => {
+      const renderTask = (section: TimelineSection, task: TimelineTask, type: TimelineBlockType) => {
         const titleId = `${uid}-${section.key}-${task.key}-title`;
         const actionId = `${uid}-${section.key}-${task.key}-action`;
-        // The hidden "Open" text joins the task title in the action's name.
-        const actionGlyph = (
-          <>
-            <span id={actionId} hidden>{task.actionLabel ?? t('data.timeline.open')}</span>
-            <IconBase icon={iconTimelineArrowUpRight} size={24} />
-          </>
-        );
-        const linked = task.href != null || task.onAction != null;
         const hasTitle = task.title != null && task.title !== '';
-        return (
-          <li key={task.key} className={styles.taskItem}>
-            {type === 'list' && index > 0 ? <span className={styles.separator} aria-hidden="true" /> : null}
-            <div
-              className={clsx(
-                styles.task,
-                linked && styles.taskLinked,
-                task.description == null && task.tag == null && !task.progress && styles.taskSingle,
-              )}
-            >
-              {task.checkbox !== false ? (
-                <Checkbox
-                  className={styles.taskCheck}
-                  checked={task.checked}
-                  defaultChecked={task.checked === undefined ? task.defaultChecked : undefined}
-                  aria-labelledby={hasTitle ? titleId : undefined}
-                  aria-label={hasTitle ? undefined : (task.checkboxLabel ?? t('common.done'))}
-                  onChange={(e) => onTaskCheckedChange?.(task.key, e.currentTarget.checked)}
-                />
-              ) : null}
-              <div className={styles.content}>
-                {hasTitle ? (
-                  <div id={titleId} className={styles.taskTitle}>{task.title}</div>
-                ) : null}
-                {task.description != null ? (
-                  <div className={type === 'text' ? styles.taskText : styles.taskDesc}>
-                    {isParagraphs(task.description)
-                      ? task.description.map((p, i) => <p key={i}>{p}</p>)
-                      : task.description}
-                  </div>
-                ) : null}
-                {task.tag != null || task.progress ? (
-                  <div className={styles.meta}>
-                    {task.tag != null ? (
-                      <Badge intent="neutral" appearance="soft" pill>{task.tag}</Badge>
-                    ) : null}
-                    {task.progress ? (
-                      <Badge
-                        intent="neutral"
-                        appearance="lighter"
-                        type="leftIcon"
-                        pill
-                        leadingIcon={<IconBase icon={iconTimelineProgressDashed} size={14} />}
-                      >
-                        <span aria-hidden="true">
-                          <span className={styles.progressValue}>{task.progress.value}</span>
-                          {` / ${task.progress.total}`}
-                        </span>
-                        <VisuallyHidden>
-                          {`${task.progress.value} of ${task.progress.total}`}
-                        </VisuallyHidden>
-                      </Badge>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-              {task.href != null ? (
-                <IconButton shape="round"
-                  look="tertiary"
-                  intent="brand"
-                  size="xs"
-                  aria-label={task.actionLabel ?? t('data.timeline.open')}
-                  className={styles.action}
-                  href={task.href}
-                  onClick={() => {
-                    task.onAction?.();
-                    onTaskAction?.(task.key);
-                  }}
-                  aria-labelledby={hasTitle ? `${actionId} ${titleId}` : actionId}
-                >
-                  {actionGlyph}
-                </IconButton>
-              ) : task.onAction != null ? (
-                <IconButton shape="round"
-                  look="tertiary"
-                  intent="brand"
-                  size="xs"
-                  aria-label={task.actionLabel ?? t('data.timeline.open')}
-                  className={styles.action}
-                  onClick={() => {
-                    task.onAction?.();
-                    onTaskAction?.(task.key);
-                  }}
-                  aria-labelledby={hasTitle ? `${actionId} ${titleId}` : actionId}
-                >
-                  {actionGlyph}
-                </IconButton>
-              ) : (
-                <span className={clsx(styles.action, styles.actionSpacer)} aria-hidden="true" />
-              )}
+        const linked = task.href != null || task.onAction != null;
+        const checked = task.checked ?? checkState[task.key] ?? task.defaultChecked ?? false;
+        const nodeTag = task.tag != null && typeof task.tag !== 'string';
+        const fire = () => {
+          task.onAction?.();
+          onTaskAction?.(task.key);
+        };
+        const description =
+          task.description == null ? undefined : (
+            <div className={type === 'text' ? styles.taskText : undefined}>
+              {isParagraphs(task.description)
+                ? task.description.map((p, i) => <p key={i}>{p}</p>)
+                : task.description}
             </div>
-          </li>
+          );
+        return (
+          <TaskRow
+            key={task.key}
+            {...(hasTitle ? { title: <span id={titleId}>{task.title}</span> } : {})}
+            checkboxLabel={typeof task.title === 'string' && task.title !== '' ? task.title : (task.checkboxLabel ?? t('common.done'))}
+            checkbox={task.checkbox !== false}
+            done={checked}
+            onDoneChange={(next) => {
+              if (task.checked === undefined) setCheckState((s) => ({ ...s, [task.key]: next }));
+              onTaskCheckedChange?.(task.key, next);
+            }}
+            description={description}
+            due={typeof task.tag === 'string' ? task.tag : undefined}
+            /* Only when there is a badge: an empty fragment would still open TaskRow's meta row (and its gap). */
+            badges={
+              nodeTag || task.progress ? (
+                <>
+                  {nodeTag ? <Badge intent="neutral" appearance="soft" size="2xs" pill>{task.tag}</Badge> : null}
+                  {task.progress ? (
+                    <Badge
+                      intent="neutral"
+                      appearance="soft"
+                      size="2xs"
+                      pill
+                      leadingIcon={<IconBase icon={iconTimelineProgressDashed} size={12} />}
+                    >
+                      <span aria-hidden="true">
+                        <span className={styles.progressValue}>{task.progress.value}</span>
+                        {` / ${task.progress.total}`}
+                      </span>
+                      <VisuallyHidden>{`${task.progress.value} of ${task.progress.total}`}</VisuallyHidden>
+                    </Badge>
+                  ) : null}
+                </>
+              ) : undefined
+            }
+            actions={
+              linked ? (
+                <IconButton
+                  shape="round"
+                  look="tertiary"
+                  intent="brand"
+                  size="xs"
+                  aria-label={task.actionLabel ?? t('data.timeline.open')}
+                  {...(task.href != null ? { href: task.href } : {})}
+                  onClick={fire}
+                  aria-labelledby={hasTitle ? `${actionId} ${titleId}` : actionId}
+                >
+                  <span id={actionId} hidden>{task.actionLabel ?? t('data.timeline.open')}</span>
+                  <IconBase icon={iconTimelineArrowUpRight} size={16} />
+                </IconButton>
+              ) : undefined
+            }
+          />
         );
       };
 
@@ -471,53 +451,36 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
               }
               onSectionExpandedChange?.(section.key, !open);
             };
-            const summaryId = `${uid}-${section.key}-summary`;
             const listId = `${uid}-${section.key}-tasks`;
+            const taskList = (
+              <ul id={collapsible ? undefined : listId} className={styles.tasks}>
+                {section.tasks.map((task) => renderTask(section, task, collapsible ? 'list' : type))}
+              </ul>
+            );
             return (
               <li key={section.key} className={styles.section}>
-                <time className={styles.timeBadge} dateTime={section.dateTime}>
-                  <Tag dashed size="lg" className={styles.timeChip}>
-                    {section.time}
-                  </Tag>
-                </time>
+                <TimeStamp className={styles.timeBadge} dateTime={section.dateTime}>
+                  {section.time}
+                </TimeStamp>
                 <div className={styles.block}>
-                  <span className={styles.connector} aria-hidden="true" />
+                  <TimelineConnectorLine className={styles.connector} />
                   <div className={styles.blockBody}>
                     {collapsible ? (
-                      /* Pointer convenience: the whole row toggles (hit layer); the button
-                         is the keyboard / AT control (APG disclosure). */
-                      <div className={clsx(styles.task, styles.dropdown, open && styles.dropdownOpen)}>
-                        <span className={styles.dropdownHit} aria-hidden="true" onClick={toggle} />
-                        <div className={styles.content}>
-                          <div id={summaryId} className={styles.taskTitle}>{section.summary?.title}</div>
-                          {section.summary?.description != null ? (
-                            <div className={styles.dropdownDesc}>{section.summary.description}</div>
-                          ) : null}
-                        </div>
-                        <FlatButton
-                          depth="raised"
-                          className={styles.dropdownButton!}
-                          variant={open ? 'secondary' : 'primary'}
-                          intent="neutral"
-                          size="xs"
-                          pill
-                          iconOnly
-                          aria-expanded={open}
-                          aria-controls={listId}
-                          aria-labelledby={summaryId}
-                          swapSoloIcon={<IconBase icon={open ? iconTimelineChevronUp : iconTimelineChevronDown} size={12} />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggle();
-                          }}
+                      <>
+                        <DisclosureRow
+                          className={styles.summary}
+                          size="lg"
+                          title={section.summary?.title}
+                          description={section.summary?.description}
+                          open={open}
+                          controls={listId}
+                          onOpenChange={toggle}
                         />
-                      </div>
-                    ) : null}
-                    <ul id={listId} className={styles.tasks} hidden={!open}>
-                      {section.tasks.map((task, index) =>
-                        renderTask(section, task, index, collapsible ? 'list' : type),
-                      )}
-                    </ul>
+                        <Fold open={open} id={listId}>{taskList}</Fold>
+                      </>
+                    ) : (
+                      taskList
+                    )}
                   </div>
                 </div>
               </li>
@@ -528,37 +491,42 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
     }
 
     if (variant === 'v2') {
-      const renderFile = (entry: TimelineEntry, file: TimelineAttachment) => {
-        const id = `${entry.key}:${file.key}`;
-        const done = toggleAttachments ? (doneState[id] ?? file.done !== false) : file.done !== false;
+      const renderFiles = (entry: TimelineEntry) => {
+        const files = entry.attachments ?? [];
         if (!toggleAttachments) {
           return (
-            <li key={file.key} className={styles.v2File}>
-              <FileTile
-                layout="row"
-                className={styles.v2FileRow}
-                name={file.name}
-                type={file.fileType ?? 'PDF'}
-                tick={done ? true : undefined}
-                tickLabel={t('common.done')}
-              />
-            </li>
+            <AttachmentList
+              className={styles.v2Files}
+              items={files.map((file) => ({
+                id: file.key,
+                name: file.name,
+                fileType: file.fileType ?? 'PDF',
+                done: file.done !== false,
+              }))}
+            />
           );
         }
         return (
-          <li key={file.key}>
-            {/* The tick slot keeps its width while the tick is off, so the file never shifts. */}
-            <FileTile
-              layout="row"
-              name={file.name}
-              type={file.fileType ?? 'PDF'}
-              tick={done}
-              onClick={() => {
-                setDoneState((s) => ({ ...s, [id]: !done }));
-                onAttachmentDoneChange?.(entry.key, file.key, !done);
-              }}
-            />
-          </li>
+          <ul className={styles.v2Files}>
+            {files.map((file) => {
+              const id = `${entry.key}:${file.key}`;
+              const done = doneState[id] ?? file.done !== false;
+              return (
+                <li key={file.key}>
+                  <AttachmentRow
+                    name={file.name}
+                    fileType={file.fileType ?? 'PDF'}
+                    done={done}
+                    aria-pressed={done}
+                    onClick={() => {
+                      setDoneState((s) => ({ ...s, [id]: !done }));
+                      onAttachmentDoneChange?.(entry.key, file.key, !done);
+                    }}
+                  />
+                </li>
+              );
+            })}
+          </ul>
         );
       };
       return (
@@ -572,66 +540,46 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
           {rows.map((entry, index) => {
             // The rail runs from each node to the next and stops at the last entry.
             const last = index === rows.length - 1;
+            const timeCol = (
+              <span className={styles.v2Time}>
+                {entry.kind !== 'date' && entry.time != null ? (
+                  <TimeStamp dateTime={entry.dateTime}>{entry.time}</TimeStamp>
+                ) : null}
+              </span>
+            );
             if (entry.kind === 'date') {
               return (
-                <li key={entry.key} className={clsx(styles.v2Row, styles.v2Date)}>
-                  <span className={styles.v2Time} aria-hidden="true" />
-                  <span className={styles.v2Rail}>
-                    <time className={styles.v2DateBadge} dateTime={entry.dateTime}>
-                      <Badge intent="neutral" appearance="tint" size="xs">{entry.time}</Badge>
-                    </time>
-                    {last ? null : <TimelineConnectorLine className={styles.railBar} />}
-                  </span>
+                <li key={entry.key} className={styles.v2Item}>
+                  <TimelineRow className={styles.v2Row} time={timeCol} icon={iconTimelineCalendar} last={last}>
+                    <TimeStamp className={styles.dateStamp} dateTime={entry.dateTime}>{entry.time}</TimeStamp>
+                  </TimelineRow>
                 </li>
               );
             }
-            const state = entry.state ?? 'default';
+            const state = entry.state ?? TONE_STATE[entry.tone ?? 'neutral'];
             const content = entry.content ?? 'tooltip';
             const status = entry.statusLabel ?? stateStatus(t)[state];
-            const tooltip = content === 'tooltip';
-            // Below 420px the time leaves its column and heads the content
-            // instead; only one of the two is displayed at a time.
-            const time = (cls: string | undefined) =>
-              entry.time != null ? <time className={cls} dateTime={entry.dateTime}>{entry.time}</time> : null;
             return (
-              <li key={entry.key} className={clsx(styles.v2Row, tooltip && styles.v2Center)}>
-                {time(styles.v2Time) ?? <span className={styles.v2Time} />}
-                <TimelineIconWithLine
-                  className={clsx(styles.v2Icon, TONE_CLASS[entry.tone ?? 'neutral'], state === 'default' && styles.v2IconRest)}
+              <li key={entry.key} className={styles.v2Item}>
+                <TimelineRow
+                  className={styles.v2Row}
+                  time={timeCol}
                   state={state}
-                  lines={tooltip ? (last ? 'top' : 'both') : last ? 'none' : 'bottom'}
-                  icon={entry.icon}
-                />
-                <div className={styles.v2Body}>
+                  icon={entry.icon ?? (entry.state === 'default' ? iconClock : undefined)}
+                  last={last}
+                >
                   {status ? <VisuallyHidden>{`${status}: `}</VisuallyHidden> : null}
-                  {tooltip ? null : time(styles.v2TimeInline)}
-                  {tooltip ? (
-                    <GroupedTimelineBlock content="tooltip" container label={entry.title} />
-                  ) : (
-                    <div className={styles.v2Attach}>
-                      <div className={styles.v2Head}>
-                        <span className={styles.v2Title}>{entry.title}</span>
-                        {content !== 'attachment' && entry.subLabel != null ? (
-                          <span className={styles.v2Sub}>
-                            <FileTypeIcon type="PDF" size={18} />
-                            {entry.subLabel}
-                          </span>
-                        ) : null}
-                      </div>
-                      {entry.attachments?.length ? (
-                        <ul
-                          className={clsx(
-                            styles.v2Files,
-                            content === 'attachment-list' && styles.v2FilesList,
-                            toggleAttachments && styles.v2FilesToggle,
-                          )}
-                        >
-                          {entry.attachments.map((file) => renderFile(entry, file))}
-                        </ul>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
+                  <div className={styles.v2Head}>
+                    <span className={styles.v2Title}>{entry.title}</span>
+                    {content !== 'tooltip' && content !== 'attachment' && entry.subLabel != null ? (
+                      <span className={styles.v2Sub}>
+                        <FileTypeIcon type="PDF" size={18} />
+                        {entry.subLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  {content !== 'tooltip' && entry.attachments?.length ? renderFiles(entry) : null}
+                </TimelineRow>
               </li>
             );
           })}
@@ -642,47 +590,66 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
     }
 
     if (variant === 'v3') {
-      const renderLabel = ({ key, type = 'primary', separator, ...label }: TimelineLabel, i: number) => (
-        <TimelineMessageLabel
-          key={key ?? i}
-          type={type}
-          size="md"
-          {...label}
-          {...(separator ? { className: clsx(label.className, styles.v3Separator) } : {})}
-        />
-      );
+      const renderLabel = ({ key, type = 'primary', separator, ...label }: TimelineLabel, i: number) => {
+        const cls = separator ? styles.v3Separator : undefined;
+        if (type === 'tag' && typeof label.label === 'string') {
+          return <MentionChip key={key ?? i} name={label.label} className={cls} />;
+        }
+        if (type === 'action' && typeof label.label === 'string') {
+          return (
+            <LinkChip
+              key={key ?? i}
+              label={label.label}
+              icon={label.icon}
+              href={label.href}
+              external={label.external ?? true}
+              className={cls}
+              {...(label.onClick ? { onClick: label.onClick } : {})}
+            />
+          );
+        }
+        return (
+          <TimelineMessageLabel
+            key={key ?? i}
+            type={type}
+            {...label}
+            {...(separator ? { className: clsx(label.className, styles.v3Separator) } : {})}
+          />
+        );
+      };
       return (
         <>
         <ol ref={ref} className={clsx(styles.root, styles.v3, node === 'square' && styles.v3Square, className)} style={style} {...rest}>
           {rows.map((entry, index) => {
+            const last = index === rows.length - 1;
+            const date = entry.kind === 'date';
+            const nodeState = ICON_STATE[entry.state ?? TONE_STATE[entry.tone ?? 'neutral']];
             const tile = (
-              <span className={clsx(styles.v3Rail, TONE_CLASS[entry.tone ?? 'neutral'])}>
+              <span className={styles.v3Rail}>
                 <TimelineStatusIcon
-                  appearance="tint"
-                  state="default"
-                  icon={entry.icon ?? (entry.kind === 'date' ? iconTimelineCalendar : undefined)}
+                  appearance="soft"
+                  state={nodeState}
+                  icon={entry.icon ?? (date ? iconTimelineCalendar : entry.state === 'default' ? iconClock : undefined)}
                   {...(node === 'square' ? { shape: 'square' as const, size: 'sm' as const } : {})}
                 >
                   {entry.node}
                 </TimelineStatusIcon>
                 {/* The rail runs on to the next tile and stops at the last entry. */}
-                {index === rows.length - 1 ? null : <TimelineConnectorLine className={styles.railBar} />}
+                {last ? null : <TimelineConnectorLine className={styles.railBar} />}
               </span>
             );
-            if (entry.kind === 'date') {
+            if (date) {
               return (
-                <li key={entry.key} className={clsx(styles.v3Row, styles.v3Date)}>
+                <li key={entry.key} className={styles.v3Row}>
                   {tile}
-                  <span className={styles.v3DateWrap}>
-                    <time className={styles.v3DateBadge} dateTime={entry.dateTime}>
-                      <Badge intent="neutral" appearance="outlineColored" size="xs" pill>{entry.time}</Badge>
-                    </time>
+                  <span className={clsx(styles.v3Body, styles.v3DateWrap)}>
+                    <TimeStamp dateTime={entry.dateTime}>{entry.time}</TimeStamp>
                   </span>
                 </li>
               );
             }
             return (
-              <li key={entry.key} className={clsx(styles.v3Row, styles.v3Event)}>
+              <li key={entry.key} className={styles.v3Row}>
                 {tile}
                 <div className={styles.v3Body}>
                   <div className={styles.v3Labels}>
@@ -697,9 +664,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
                       ),
                     )}
                   </div>
-                  {entry.quote?.length ? (
-                    <GroupedTimelineBlock content="caption" quote={entry.quote} />
-                  ) : null}
+                  {entry.quote?.length ? <QuoteBlock parts={entry.quote} /> : null}
                 </div>
               </li>
             );
@@ -710,6 +675,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
       );
     }
 
+    const nodeSize = size === 'sm' ? 'sm' : 'md';
     return (
       <ol
         ref={ref}
@@ -721,6 +687,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
       >
         {items.map((item, index) => {
           const dot = item.dot ?? 'default';
+          const last = index === items.length - 1;
           const status = item.statusLabel ?? (item.state ? stateStatus(t)[item.state] : defaultStatus(t)[dot]);
           const tag =
             item.tag == null ? null : typeof item.tag === 'string' || typeof item.tag === 'number' ? (
@@ -733,15 +700,19 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
               {item.state ? (
                 <TimelineIconWithLine
                   className={styles.stateNode}
-                  // Quiet: the node keeps its glyph but draws as a resting
-                  // (uncoloured) node, so neither it nor its line is filled.
+                  size={nodeSize}
+                  // Quiet: the node keeps its glyph but draws as a resting node,
+                  // so neither it nor its line carries a state colour.
                   state={tone === 'quiet' ? 'default' : item.state}
-                  lines={index === items.length - 1 ? 'none' : 'bottom'}
+                  lines={last ? 'none' : 'bottom'}
                   icon={item.stateIcon ?? STATE_GLYPH[item.state]}
                 />
               ) : (
-                <span className={clsx(styles.dot, styles[`dot-${dot}`])} aria-hidden="true">
-                  {item.icon}
+                <span className={styles.dot} aria-hidden="true">
+                  <TimelineStatusIcon size={nodeSize} state={tone === 'quiet' ? 'default' : DOT_STATE[dot]}>
+                    {item.icon}
+                  </TimelineStatusIcon>
+                  {last ? null : <TimelineConnectorLine className={styles.railBar} />}
                 </span>
               )}
               <div className={styles.body}>
@@ -749,7 +720,11 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
                 <div className={styles.titleRow}>
                   <span className={styles.title}>{item.title}</span>
                   {tag != null ? <span className={styles.tag}>{tag}</span> : null}
-                  {item.time ? <span className={styles.time}>{item.time}</span> : null}
+                  {item.time ? (
+                    <span className={styles.time}>
+                      {typeof item.time === 'string' ? <TimeStamp>{item.time}</TimeStamp> : item.time}
+                    </span>
+                  ) : null}
                 </div>
                 {item.description ? <p className={styles.desc}>{item.description}</p> : null}
                 {item.content != null ? <div className={styles.itemContent}>{item.content}</div> : null}
@@ -760,5 +735,10 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
       </ol>
     );
   },
+);
+TimelineList.displayName = 'TimelineList';
+
+export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(({ state, retry, onRetry, className, style, ...rest }, ref) =>
+  state ? <TimelineState state={state} retry={retry} onRetry={onRetry} className={className} style={style} /> : <TimelineList ref={ref} className={className} style={style} {...rest} />,
 );
 Timeline.displayName = 'Timeline';

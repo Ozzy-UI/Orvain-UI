@@ -24,11 +24,10 @@
   --gtb-face-height: 52px;
   --gtb-face-radius: calc(var(--orvain-border-radius-xl) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-5) * 1px);
-  --gtb-content-spacing: 8px;
-  --gtb-face-spread: 1.5px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-2) * 1px);
   --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   --gtb-font-weight: var(--orvain-button-typography-font-weight);
-  --gtb-icon: 20px;
+  --gtb-icon: calc(var(--orvain-global-spacing-5) * 1px);
 
   /* Visual — equal-width columns sized to the widest label (flex: 1 0 0 in an
      inline-flex sizes segments to the average, truncating longer labels). */
@@ -42,7 +41,7 @@
   padding: var(--gtb-padding);
   border: 0;
   border-radius: var(--gtb-container-radius);
-  background: var(--gtb-track, var(--orvain-color-overlay-light-x2)); /* Neutrals/Overlays/Light x2 */
+  background: var(--gtb-track, var(--orvain-color-surface-softer));
   box-shadow: none;
   box-sizing: border-box;
   max-width: 100%;
@@ -63,11 +62,10 @@
   --gtb-padding: calc(var(--orvain-global-spacing-2) * 1px);
   --gtb-gap: calc(var(--orvain-global-spacing-2) * 1px);
   --gtb-container-radius: calc(var(--orvain-border-radius-xl) * 1px);
-  --gtb-face-height: 48px;
+  --gtb-face-height: calc(var(--orvain-global-spacing-12) * 1px);
   --gtb-face-radius: calc(var(--orvain-border-radius-lg) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
-  --gtb-content-spacing: 8px;
-  --gtb-face-spread: 1.5px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-2) * 1px);
 }
 
 .scaleSm {
@@ -77,30 +75,27 @@
   --gtb-face-height: 44px;
   --gtb-face-radius: calc(var(--orvain-border-radius-lg) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px);
-  --gtb-content-spacing: 6px;
-  --gtb-face-spread: 1px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
 
 .scaleXs {
   --gtb-padding: calc(var(--orvain-global-spacing-1) * 1px);
   --gtb-gap: calc(var(--orvain-global-spacing-1) * 1px);
   --gtb-container-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  --gtb-face-height: 40px;
+  --gtb-face-height: calc(var(--orvain-global-spacing-10) * 1px);
   --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
-  --gtb-content-spacing: 4px;
-  --gtb-face-spread: 1px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-1) * 1px);
 }
 
 .scaleXxs {
   --gtb-padding: calc(var(--orvain-global-spacing-1) * 1px);
   --gtb-gap: calc(var(--orvain-global-spacing-1) * 1px);
   --gtb-container-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  --gtb-face-height: 32px;
+  --gtb-face-height: calc(var(--orvain-global-spacing-8) * 1px);
   --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
-  --gtb-content-spacing: 4px;
-  --gtb-face-spread: 1px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-1) * 1px);
   --gtb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   --gtb-font-weight: var(--orvain-button-typography-font-weight);
   --gtb-icon: 28px;
@@ -114,10 +109,9 @@
   --gtb-face-height: 28px;
   --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
-  --gtb-content-spacing: 6px;
-  --gtb-face-spread: 1px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
   --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --gtb-icon: 16px;
+  --gtb-icon: calc(var(--orvain-global-spacing-4) * 1px);
 }
 
 /* 36: the capsule of the website blocks (progress, alerts, time, tabs): a 36px
@@ -130,10 +124,9 @@
   --gtb-face-height: 30px;
   --gtb-face-radius: calc(var(--orvain-border-radius-full) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
-  --gtb-content-spacing: 6px;
-  --gtb-face-spread: 0.5px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
   --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --gtb-icon: 16px;
+  --gtb-icon: calc(var(--orvain-global-spacing-4) * 1px);
   --gtb-track: var(--orvain-color-surface-muted);
 }
 
@@ -145,17 +138,16 @@
   --gtb-face-height: 34px;
   --gtb-face-radius: calc(var(--orvain-border-radius-full) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
-  --gtb-content-spacing: 6px;
-  --gtb-face-spread: 0.5px;
+  --gtb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
   --gtb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --gtb-icon: 16px;
+  --gtb-icon: calc(var(--orvain-global-spacing-4) * 1px);
   --gtb-track: var(--orvain-color-surface-muted);
 }
 
 .scale36.shadowed .face,
 .scale40.shadowed .face,
 .root.thumbSoft.shadowed .face {
-  box-shadow: var(--orvain-shadow-hairline), var(--orvain-shadow-ring);
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 
 /* tone="ink": the thumb is the dark surface and the chosen label is the on-solid text (a bar that
@@ -181,29 +173,28 @@
   --gtb-padding: calc(var(--orvain-global-spacing-0-5) * 1px);
   --gtb-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   --gtb-container-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --gtb-face-height: 24px;
+  --gtb-face-height: calc(var(--orvain-global-spacing-6) * 1px);
   --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px);
   --gtb-h-padding: calc(var(--orvain-global-spacing-2) * 1px);
   --gtb-content-spacing: 0px;
-  --gtb-face-spread: 0px;
   --gtb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --gtb-icon: 14px;
+  --gtb-icon: calc(var(--orvain-global-spacing-3-5) * 1px);
 }
 
 /* appearance="tinted": the track is a wash of the text colour, so it reads on a grey surface. */
 .root.appearanceTinted {
-  --gtb-track: var(--orvain-color-overlay-soft);
+  --gtb-track: var(--orvain-color-surface-soft);
 }
 
 /* appearance="quiet": no fill, a hairline around the track, and a flat chip with its own hairline as the thumb. */
 .root.appearanceQuiet {
   --gtb-track: transparent;
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
 }
 
 .root.appearanceQuiet .face {
   background: var(--orvain-color-surface-subtle);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
 }
 
 .appearanceQuiet .item {
@@ -212,7 +203,7 @@
 
 .appearanceQuiet .item:hover:not(.itemActive):not(.itemDisabled) {
   color: var(--orvain-color-content-secondary);
-  background: var(--orvain-color-overlay-light-x2);
+  background: var(--orvain-color-surface-softer);
 }
 
 .appearanceQuiet .itemActive,
@@ -228,7 +219,7 @@
 }
 
 .root.appearanceBare .face {
-  background: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-elevation-highlight) 16%); /* lifts off the card in dark mode too */
+  background: var(--orvain-color-surface-default);
 }
 
 .appearanceBare .item {
@@ -237,7 +228,7 @@
 
 .appearanceBare .item:hover:not(.itemActive):not(.itemDisabled) {
   color: var(--orvain-color-content-secondary);
-  background: var(--orvain-color-overlay-light-x2);
+  background: var(--orvain-color-surface-softer);
 }
 
 .appearanceBare .itemActive,
@@ -277,6 +268,7 @@
 .scaleSm.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-5) * 1px); }
 .scaleXs.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px); }
 .scaleXxs.pill { --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px); }
+.scale24.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-2) * 1px); }
 .scale3xs.pill { --gtb-h-padding: calc(var(--orvain-global-spacing-3-5) * 1px); }
 .scale36.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-3) * 1px); }
 .scale40.pill  { --gtb-h-padding: calc(var(--orvain-global-spacing-4) * 1px); }
@@ -377,6 +369,10 @@
   overflow: hidden;
 }
 
+/* A renamed item holds a text field in its thumb; the field fills the item. */
+.itemEditing { overflow: visible; cursor: text; }
+.itemEditing > :not(.face) { position: relative; z-index: calc(var(--orvain-z-index-raised) + 1); min-width: 0; }
+
 /* The selected item lets its face overhang while it slides in. */
 .item:has(> .face) {
   overflow: visible;
@@ -442,7 +438,7 @@
 .itemCount {
   flex: none;
   font-weight: var(--orvain-typography-font-weight-medium);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--orvain-roll-text-numeric, tabular-nums);
   color: var(--orvain-color-content-muted-on-fill);
   z-index: calc(var(--orvain-z-index-raised) + 1);
 }
@@ -479,7 +475,6 @@
   font-size: calc(var(--orvain-typography-font-size-md) * 1px);
   font-weight: var(--orvain-typography-font-weight-bold);
   line-height: 20px;
-  letter-spacing: -0.2px;
   color: var(--orvain-color-content-secondary);
 }
 
@@ -524,12 +519,11 @@
   overflow: hidden;
   font-size: var(--gtb-stack-figure, calc(var(--orvain-typography-font-size-xl) * 1px));
   line-height: var(--gtb-stack-figure-lh, 26px);
-  letter-spacing: -0.4px;
 }
 
 .stacked.stackLabel .itemDot {
-  width: 6px;
-  height: 6px;
+  width: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
 
 /* note: a small second line under the label. The item grows to its two lines: centred, or left-aligned
@@ -561,6 +555,22 @@
   min-height: var(--gtb-face-height);
   flex-direction: column;
   gap: 0;
+}
+
+/* A two-line item that is not stacked keeps its face, label and count (or tag) on one line and puts the
+   note under them, so an item is never more than two lines tall. */
+.twoLine:not(.stacked) .item {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  column-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding-block: calc(var(--orvain-global-spacing-2) * 1px);
+}
+
+.twoLine:not(.stacked) .itemNote {
+  flex-basis: 100%;
+  order: 1;
+  text-align: center;
 }
 
 .twoLine .itemLabel,
@@ -607,8 +617,8 @@
 .itemDot {
   --gtb-dot: var(--orvain-color-content-muted);
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: calc(var(--orvain-global-spacing-1) * 1.75px);
+  height: calc(var(--orvain-global-spacing-1) * 1.75px);
   border-radius: 50%;
   background: var(--gtb-dot);
   z-index: calc(var(--orvain-z-index-raised) + 1);
@@ -630,7 +640,7 @@
 
 .item:hover:not(.itemActive):not(.itemDisabled) {
   color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
-  background: var(--orvain-color-overlay-white); /* Neutrals/Overlays/White — Items set State=Hover */
+  background: var(--orvain-color-surface-default);
 }
 
 .item:active:not(.itemActive):not(.itemDisabled) {
@@ -671,14 +681,8 @@
 }
 
 .shadowed .face {
-  /* Figma Skeuomorphic Button Effects/Clear - Default (5245:22845), in Figma
-     order: inner #FFFFFF1F 0/1/2; Neutrals/Border/Subtle spread
-     (Button/Scale-Primary+Secondary/Effect-Spread = 1); #07070714 0/1.5/3;
-     #0707070F 0/4/4; #0707070A 0/12/6; #07070705 0/16/8. */
-  box-shadow:
-    var(--orvain-shadow-raised),
-    0 0 0 var(--gtb-face-spread) var(--orvain-color-border-subtle),
-    var(--orvain-shadow-lift-soft);
+  /* the one soft shadow: no 3D highlight, no ring around the thumb (Ozzy 2026-12-08) */
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 
 /* Active focus = additive: the face keeps its stack; the item adds a 2px
@@ -754,7 +758,6 @@
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   line-height: var(--orvain-typography-line-height-ratio140);
   font-weight: var(--orvain-typography-font-weight-medium);
-  letter-spacing: -0.21px;
   color: var(--orvain-color-content-primary); /* Neutrals/Content/Primary */
 }
 
@@ -769,7 +772,6 @@
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   line-height: var(--orvain-typography-line-height-ratio140);
   font-weight: var(--orvain-typography-font-weight-regular);
-  letter-spacing: -0.154px;
   color: var(--orvain-color-content-secondary-on-fill); /* Neutrals/Content/Secondary */
 }
 
@@ -833,7 +835,7 @@
    TONE: ink (light on the dark header of the agent blocks)
    ============================================================ */
 .ink {
-  --gtb-icon: 14px;
+  --gtb-icon: calc(var(--orvain-global-spacing-3-5) * 1px);
   background: var(--orvain-agent-ink-hover);
   box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-agent-ink-line);
 }

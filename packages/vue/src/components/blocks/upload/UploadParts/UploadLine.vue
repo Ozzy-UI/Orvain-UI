@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { clsx } from 'clsx';
-import { UploadLineMotion, type UploadLineFrame, type UploadLineStatus, type UploadState } from '@orvain/utils';
+import { UploadLineMotion, type UploadLineFrame, type UploadLineStatus, type UploadState, prefersReducedMotion } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/upload/UploadParts/UploadParts.module.css';
 
 /**
@@ -47,7 +47,7 @@ let ro: ResizeObserver | undefined;
 let first = true;
 let prev: UploadState = props.state;
 let prevKink = false;
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => prefersReducedMotion();
 
 onMounted(() => {
   const el = host.value;
@@ -132,7 +132,7 @@ const sw = computed(() => props.sw ?? 2);
     <svg :class="styles.lns" aria-hidden="true" :width="frame.width" :height="frame.height" :viewBox="`0 0 ${frame.width} ${frame.height}`">
       <path :class="styles.lm" :d="frame.main" :stroke-width="sw" fill="none" stroke-linecap="round" stroke-linejoin="round" />
       <path :class="styles.le" :d="frame.err" :stroke-width="sw" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-      <path v-if="props.streak" :class="styles.lk" :d="frame.streak" :stroke-width="sw" fill="none" stroke-linecap="round" :path-length="100" />
+      <path v-if="props.streak" :class="styles.lk" :d="frame.streak" :stroke-width="sw" fill="none" stroke-linecap="round" :pathLength="100" />
       <g v-if="showHead && frame.head" :class="styles.lhd" :transform="`translate(${frame.head.x.toFixed(1)} ${frame.head.y.toFixed(2)})`">
         <circle :class="styles.lha" :r="(props.head ?? 0) * 0.9" :cx="0" :cy="0" />
         <circle :class="styles.ldt" :r="(props.head ?? 0) / 2" :cx="0" :cy="0" />

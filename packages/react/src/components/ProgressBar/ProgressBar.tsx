@@ -28,7 +28,9 @@ export type ProgressBarTimerDirection = 'down' | 'up';
 export type ProgressBarScale = 'linear' | 'log';
 
 /** Look of the `ghost` preview: a pale fill (`soft`, default) or diagonal stripes (`striped`). */
-export type ProgressBarGhostStyle = 'soft' | 'striped';
+export type ProgressBarGhostStyle = 'soft' | 'striped' | 'line';
+/** Look of the `mark`: a small ringed `tick` (default), a `dotted` line across the bar or a hollow `ring` dot. */
+export type ProgressBarMarkStyle = 'tick' | 'dotted' | 'ring';
 
 /** One part of a stacked fill (`values`). */
 export interface ProgressBarValue {
@@ -75,6 +77,12 @@ export interface ProgressBarProps
   /** Texture of the unfilled part, or of the unlit dashes (`hatch`, `stripes`, `dots`, `gradient`). */
   remainderTexture?: ChartTexture;
   /**
+   * Look of the whole track: `solid` (default) or `striped`, the same fine diagonal stripes as
+   * `remainderStyle="striped"` across the full track, under the fill, the band and the marks.
+   * Ignored with `segments`.
+   */
+  trackStyle?: ProgressBarRemainderStyle;
+  /**
    * Look of the unfilled part of a solid bar: `solid` (default, the flat track) or `striped`
    * (thin diagonal stripes in the neutral overlay, from the end of the fill to the end of the
    * track; none at 100%). `remainderTexture` wins when both are set. Ignored with `segments`
@@ -85,6 +93,8 @@ export interface ProgressBarProps
   target?: number;
   /** Text over the target marker (e.g. "Goal"); it also describes the bar. */
   targetLabel?: string;
+  /** Look of `targetLabel`: `text` (default) or `tag`, a small ink tag over the marker. */
+  targetLabelStyle?: 'text' | 'tag';
   /** Bar thickness (default: 6px bar, 4px dashes, 20px ticks). */
   size?: ProgressBarSize;
   /** Track tone: `light` (default, 6% ink) or `soft` (8% ink). */
@@ -136,6 +146,10 @@ export interface ProgressBarProps
   pending?: number;
   /** A small ringed tick at this value (where your team sits). `--progress-bar-mark` paints it, `--progress-bar-mark-ring` rings it. */
   mark?: number;
+  /** Look of the `mark`: `tick` (default), `dotted` (a dotted line across the bar like the target's) or `ring` (a hollow dot). */
+  markStyle?: ProgressBarMarkStyle;
+  /** Text under the `mark` (e.g. "Today's pace $560"); near an end it lines up with that end. */
+  markLabel?: string;
   /** The fill grows from `from` (or the start) when the bar first shows (default false; none with reduced motion). */
   grow?: boolean;
   /** Where values sit along the track (default `linear`); `log` keeps small values apart. */
@@ -147,7 +161,7 @@ export interface ProgressBarProps
    * `--progress-bar-ghost` paints it, `--progress-bar-ghost-edge` draws a divider at its start.
    */
   ghost?: number | [number, number];
-  /** Look of the `ghost` (default `soft`, a pale fill); `striped` draws diagonal stripes. */
+  /** Look of the `ghost` (default `soft`, a pale fill); `striped` draws diagonal stripes, `line` a 2px line on the centre line. */
   ghostStyle?: ProgressBarGhostStyle;
   /** With `values`: the index of a part to pick out; the others dim (`--progress-bar-dim`). */
   highlightPart?: number | null;
@@ -233,6 +247,11 @@ const TEXTURE_CLASS: Record<ChartTexture, string | undefined> = {
   gradient: texture.gradient,
 };
 
+/** A label near an end of the bar lines up with that end instead of centring past it. */
+function edgeOf(pct: number): 'start' | 'end' | undefined {
+  return pct >= 95 ? 'end' : pct <= 5 ? 'start' : undefined;
+}
+
 /** Paint of the fill: over the limit, then the thresholds, then `color` (none = the intent). */
 function fillPaint(
   value: number,
@@ -268,9 +287,11 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       thresholds,
       overColor,
       remainderTexture,
+      trackStyle = 'solid',
       remainderStyle = 'solid',
       target,
       targetLabel,
+      targetLabelStyle = 'text',
       size,
       track = 'light',
       label,
@@ -289,6 +310,8 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       from,
       pending,
       mark,
+      markStyle = 'tick',
+      markLabel,
       grow = false,
       scale = 'linear',
       ghost,
@@ -322,7 +345,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
     const growing = plain && grow && !timer && !indeterminate;
     const driven = plain && !!valueVar && !timer && !indeterminate;
     // ghost: a preview from the end of the fill to a value, or between two values.
-    const hasGhost = ghost != null && (plain || !!parts) && !timer && !indeterminate;
+    const hasGhost = ghost != null && (plain || banded || !!parts) && !timer && !indeterminate;
     const ghostEnds = !hasGhost
       ? undefined
       : Array.isArray(ghost)
@@ -352,7 +375,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
     const namedByLabel = head && label != null && typeof label !== 'string' && !ariaLabel && !ariaLabelledby;
     const hasTarget = target !== undefined && Number.isFinite(target);
     const hasMarker = marker !== undefined && Number.isFinite(marker);
-    const hasMark = plain && mark !== undefined && Number.isFinite(mark);
+    const hasMark = (plain || banded) && mark !== undefined && Number.isFinite(mark);
     const targetId = `${uid}-target`;
     const remainderClass = remainderTexture ? TEXTURE_CLASS[remainderTexture] : undefined;
     const striped = remainderStyle === 'striped' && !remainderClass && !indeterminate && segments == null && !banded && !timer;
@@ -376,8 +399,10 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
     const own = head ? undefined : style;
     const barStyle = Object.keys(vars).length > 0 ? ({ ...vars, ...own } as CSSProperties) : own;
 
+    const trackStriped = trackStyle === 'striped' && segments == null;
     const remainderLayers = (
       <>
+        {trackStriped ? <span className={clsx(styles.stripes, styles.trackStripes)} aria-hidden="true" /> : null}
         {striped && pct < 100 ? (
           <span
             className={styles.stripes}
@@ -510,7 +535,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           />
         ) : null}
         {hasTarget ? (
-          <span className={styles.target} aria-hidden="true">
+          <span className={styles.target} aria-hidden="true" data-edge={edgeOf(at(target!))} data-label={targetLabelStyle === 'tag' ? 'tag' : undefined}>
             {targetLabel ? (
               <span id={targetId} className={styles.targetLabel}>
                 {targetLabel}
@@ -518,7 +543,15 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
             ) : null}
           </span>
         ) : null}
-        {hasMark ? <span className={styles.mark} style={{ insetInlineStart: `${at(mark!)}%` }} /> : null}
+        {hasMark ? (
+          <span className={styles.mark} data-look={markStyle === 'tick' ? undefined : markStyle} data-edge={edgeOf(at(mark!))} style={{ insetInlineStart: `${at(mark!)}%` }}>
+            {markLabel ? (
+              <span className={styles.markLabel} aria-hidden="true">
+                {markLabel}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         {hasMarker ? <span className={styles.marker} style={{ insetInlineStart: `${at(marker!)}%` }} /> : null}
       </Tag>
     );

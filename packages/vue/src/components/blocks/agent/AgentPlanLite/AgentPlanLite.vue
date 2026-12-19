@@ -4,14 +4,15 @@ import { computed } from 'vue';
 import type { IconSource } from '@orvain/icons';
 import { enGeneralAgent, formatRunClock } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
-import AiMark from '../../../AiMark/AiMark.vue';
 import type { AiMarkState } from '../../../AiMark/AiMark.vue';
 import AiShimmerText from '../../../AiShimmerText/AiShimmerText.vue';
 import IconBase from '../../../Icon/IconBase.vue';
 import SegmentedProgress from '../../../SegmentedProgress/SegmentedProgress.vue';
 import StatusIcon from '../../../StatusIcon/StatusIcon.vue';
 import AgentEmptyLine from '../AgentShellParts/AgentEmptyLine.vue';
-import AgentPill from '../AgentShellParts/AgentPill.vue';
+import AgentHeader from '../AgentShellParts/AgentHeader.vue';
+import BlockBodyState from '../../state/BlockBodyState/BlockBodyState.vue';
+import type { BlockBodyStateName } from '../../state/BlockBodyState/BlockBodyState.vue';
 import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
 import styles from '@orvain/styles/components/blocks/agent/AgentPlanLite/AgentPlanLite.module.css';
 import Fold from '../../../Fold/Fold.vue';
@@ -36,7 +37,7 @@ export interface AgentPlanLiteStep {
  * ticks itself off. The step at work opens in place to show the tool it is
  * using. No editing, no Run plan bar, no approvals and no result card.
  *
- * @deprecated Use the `lite` option of AgentPlan: `<AgentPlan lite … />` shows this same cut. AgentPlanLite stays so the free package, the website and existing code keep working.
+ * The same cut as `<AgentPlan lite … />`; this is the implementation behind the free-pack export of AgentPlanLite.
  */
 export interface AgentPlanLiteProps {
   /** The goal ("Move billing to Stripe"). */
@@ -46,9 +47,12 @@ export interface AgentPlanLiteProps {
   steps: AgentPlanLiteStep[];
   /** Seconds since it started; shows a clock on the right of the header. */
   elapsed?: number;
+  /** Replaces the card body: a skeleton while it loads, the empty picture, or the error with a Retry pill (`retry` event). */
+  state?: BlockBodyStateName;
 }
 
 const props = defineProps<AgentPlanLiteProps>();
+const emit = defineEmits<{ /** Retry pressed on the error state. */ retry: [] }>();
 const t = useMessages(enGeneralAgent);
 const two = (n: number) => String(n).padStart(2, '0');
 
@@ -57,7 +61,7 @@ const allDone = computed(
   () => props.steps.length > 0 && props.steps.every((s) => s.status === 'done'),
 );
 const failed = computed(() => props.steps.some((s) => s.status === 'failed'));
-const state = computed<AiMarkState>(() =>
+const markState = computed<AiMarkState>(() =>
   currentIndex.value >= 0 ? 'thinking' : allDone.value ? 'done' : 'idle',
 );
 const blockStatus = computed(() =>
@@ -78,24 +82,21 @@ const segments = computed(() =>
 </script>
 
 <template>
-  <div :class="shell.tray" data-agent-block="" :data-status="blockStatus">
-    <div :class="shell.header" :data-tone="currentIndex >= 0 ? 'running' : 'idle'">
-      <div :class="shell.top">
-        <AiMark appearance="star" size="md" :state="state" />
-        <div :class="shell.titles">
-          <span :class="shell.title">{{ title }}</span>
-          <span :class="shell.sub" role="status">{{ sub }}</span>
-        </div>
-        <AgentPill v-if="elapsed != null" tone="clock">{{
-          formatRunClock(elapsed)
-        }}</AgentPill>
-      </div>
-      <div :class="shell.strip" :style="{ marginTop: '14px' }">
-        <SegmentedProgress tone="ink" :label="t('general.agent.plan')" :segments="segments" />
-      </div>
-    </div>
+  <div :class="[shell.tray, shell.amber]" data-agent-block="" :data-status="blockStatus">
+    <AgentHeader
+      :blank="!!state"
+      :mark="{ state: markState }"
+      :title="title"
+      :tone="currentIndex >= 0 ? 'running' : 'idle'"
+      :pill="elapsed != null ? { tone: 'clock', label: formatRunClock(elapsed) } : undefined"
+    >
+      <template #subtitle><span role="status">{{ sub }}</span></template>
+      <template #strip><SegmentedProgress tone="ink" :label="t('general.agent.plan')" :segments="segments" /></template>
+    </AgentHeader>
 
     <div :class="[shell.card, styles.card]">
+      <BlockBodyState v-if="state" :state="state" illustration="tasks-filled-floor" :empty-title="t('general.agent.state.plan.title')" :empty-text="t('general.agent.state.plan.text')" @retry="emit('retry')" />
+      <template v-else>
       <AgentEmptyLine v-if="steps.length === 0">{{ t('general.agent.plan.empty') }}</AgentEmptyLine>
       <ol :class="styles.list" :aria-label="t('general.agent.plan')">
         <li
@@ -118,13 +119,14 @@ const segments = computed(() =>
             }}</AiShimmerText>
             <Fold v-if="s.tool" :open="s.status === 'running'">
               <Text as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="mono" :class="styles.tool">
-                <IconBase v-if="s.icon != null" :icon="s.icon" :size="15" aria-hidden="true" />
+                <IconBase v-if="s.icon != null" :icon="s.icon"  size="sm" aria-hidden="true" />
                 <span>{{ s.tool }}</span>
               </Text>
             </Fold>
           </div>
         </li>
       </ol>
+      </template>
     </div>
   </div>
 </template>

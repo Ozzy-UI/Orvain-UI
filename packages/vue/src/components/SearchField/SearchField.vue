@@ -13,21 +13,15 @@ import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/SearchField/SearchField.module.css';
 
 export type SearchFieldState = 'default' | 'error';
-/**
- * @deprecated Use a pixel height ({@link FieldHeight}): `md` = `60`, `sm` = `40`.
- */
-export type SearchFieldSize = 'sm' | 'md';
 
 export interface SearchFieldProps {
   /** Figma "State" axis. */
   state?: SearchFieldState;
-  /** Figma "Pill" axis — full-radius field when true. */
+  /** Figma "Pill" axis — full-radius field when true. Ignored when `shortcut` is set: a field with a keycap inside keeps the default radius. */
   pill?: boolean;
-  /** @deprecated Use `size` (`36`, `40`, `44`, `48`), which draws the same field. */
-  fieldSize?: 36 | 40 | 44 | 48;
   /** Field height in px: `32`, `36`, `40`, `44` (default), `48` or `60`, as Input.
-   *  The names `sm` (40) and `md` (60) still work but are deprecated. */
-  size?: FieldHeight | SearchFieldSize;
+   */
+  size?: FieldHeight;
   /** Figma "Shadow" axis — adds the xs drop shadow on the field (as Input). */
   shadow?: boolean;
   /** Header title text. Header is shown when `label` is set. */
@@ -40,9 +34,6 @@ export interface SearchFieldProps {
   showLabelInfo?: boolean;
   /** Figma "Field Header Label [1.0]" Fancy Button = Yes: the info-circle is drawn in Neutrals/Content/Primary instead of the faint default. Default `false`. */
   labelInfoFancy?: boolean;
-  /** @deprecated Use `message`. The hint is drawn under the box (one field anatomy);
-   *  `hint` shows there when `message` is not set. */
-  hint?: string;
   /** Hint line under the box (an error message when `state="error"`), left of the info note. */
   message?: string;
   /** Trailing note at the end of the hint line under the box (right-aligned). */
@@ -159,7 +150,7 @@ useShortcut(
   },
 );
 const keys = computed(() => (props.shortcut ? shortcutAria(props.shortcut) : undefined));
-const footer = computed(() => props.message ?? props.hint);
+const footer = computed(() => props.message);
 const interactive = computed(() => !props.trigger && !props.disabled && !props.readOnly);
 
 function onValue(v: string) {
@@ -195,8 +186,7 @@ function onActionClick(event: MouseEvent) {
     :aria-keyshortcuts="keys"
     :data-trigger="trigger || undefined"
     :state="state"
-    :pill="pill"
-    :field-size="fieldSize"
+    :pill="pill && !shortcut"
     :size="size"
     :shadow="shadow"
     :label="label"

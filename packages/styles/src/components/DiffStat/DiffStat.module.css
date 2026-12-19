@@ -1,0 +1,22 @@
+/* ============================================================
+   DiffStat — "+12 −3": lines added and removed, in the success and
+   error content colours, tabular figures. Code only.
+
+   Hooks (set on `className`): --diff-stat-gap, --diff-stat-size,
+   --diff-stat-weight.
+   ============================================================ */
+
+.root {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  gap: var(--diff-stat-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+  font-size: var(--diff-stat-size, inherit);
+  font-weight: var(--diff-stat-weight, var(--orvain-typography-font-weight-medium));
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.add { color: var(--orvain-color-success-content-default); }
+.del { color: var(--orvain-color-error-content-default); }

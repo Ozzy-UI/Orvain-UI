@@ -19,6 +19,7 @@
 }
 
 .cell {
+  composes: tint from '../../internal/Motion.module.css';
   box-sizing: border-box;
   /* Retain the existing sizing hook used by composed sign-in blocks. */
   width: var(--otp-cell-size, var(--orvain-otp-input-geometry-cell-size));
@@ -35,17 +36,11 @@
   font-size: var(--orvain-text-field-size-60-font-size);
   font-weight: var(--orvain-typography-font-weight-medium);
   line-height: var(--orvain-typography-line-height-ratio140);
-  letter-spacing: var(--orvain-text-field-size-60-letter-spacing);
-  text-transform: uppercase;
+  letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em);
   color: var(--orvain-color-content-primary);
   caret-color: currentColor;
   outline: none;
   appearance: none;
-  transition:
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .root.shadow .cell { box-shadow: var(--orvain-text-field-shadow-xs); }
@@ -109,28 +104,10 @@
   height: var(--orvain-text-field-space-border);
 }
 
-.shaking .cells {
-  animation: otpShake var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
-}
-@keyframes otpShake {
-  15% { transform: translateX(calc(var(--orvain-global-spacing-1) * -1px)); }
-  35% { transform: translateX(calc(var(--orvain-global-spacing-1) * 1px)); }
-  55% { transform: translateX(calc(var(--orvain-border-width-md) * -1px)); }
-  75% { transform: translateX(calc(var(--orvain-border-width-md) * 1px)); }
+.shake {
+  composes: shake from '../../internal/Motion.module.css';
 }
 
 .root.busy:not(.disabled) .cell {
-  animation: otpWave calc(var(--orvain-motion-duration-slower) * 2) var(--orvain-motion-easing-standard) infinite;
-}
-.root.busy .cell:nth-of-type(2) { animation-delay: var(--orvain-motion-duration-instant); }
-.root.busy .cell:nth-of-type(3) { animation-delay: calc(var(--orvain-motion-duration-instant) * 2); }
-.root.busy .cell:nth-of-type(4) { animation-delay: calc(var(--orvain-motion-duration-instant) * 3); }
-.root.busy .cell:nth-of-type(5) { animation-delay: calc(var(--orvain-motion-duration-instant) * 4); }
-.root.busy .cell:nth-of-type(6) { animation-delay: calc(var(--orvain-motion-duration-instant) * 5); }
-@keyframes otpWave {
-  50% { color: var(--orvain-color-content-secondary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shaking .cells,
-  .root.busy:not(.disabled) .cell { animation: none; }
+  color: var(--orvain-color-content-secondary);
 }

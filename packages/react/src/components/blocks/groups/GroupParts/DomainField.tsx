@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { FlatButton } from '../../../FlatButton';
 import { clsx } from 'clsx';
 import { Input } from '../../../Input';
-import { bgCheckDomain, bgCleanDomain, enButtonGroups } from '@orvain/utils';
+import { bgCheckDomain, bgCleanDomain, enButtonGroups, prefersReducedMotion } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useCopyDone } from '../../../../internal/useCopyDone';
 import { GGlyph, groupDd as dd, groupStyles as styles, useMenuPop } from './GroupParts';
 import { type DomainFieldProps, type DomainStatus } from './FieldPartsKit';
+const SAVED_TICK_MS = 1400;
 
 export function DomainField({
   defaultValue,
@@ -98,7 +99,7 @@ export function DomainField({
     }
     setStatus('checking');
     const reduce =
-      typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      prefersReducedMotion();
     timer.current = setTimeout(() => setStatus(bgCheckDomain(v)), reduce ? 60 : 450);
   };
   const save = () => {
@@ -108,7 +109,7 @@ export function DomainField({
     refocus.current = true;
     setSavedTick(true);
     clearTimeout(savedTimer.current);
-    savedTimer.current = setTimeout(() => setSavedTick(false), 1400);
+    savedTimer.current = setTimeout(() => setSavedTick(false), SAVED_TICK_MS);
     onSave?.(text);
     say(t('groups.savedSays', { domain: text }));
   };

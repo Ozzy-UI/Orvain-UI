@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { usePresence } from '../../../../internal/usePresence';
 import { useDismiss } from '../../../../internal/useDismiss';
 import { useOverlayOpen } from '../../../../internal/useOverlayOpen';
+import { focusQuietly } from '@orvain/utils';
 import type { OverlayCloseReason, OverlayOpenChangeDetails } from '@orvain/utils';
 import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/Popover.module.css';
@@ -15,9 +16,10 @@ export type { PopoverAlign, PopoverPlacement };
  *  or follow-up popover; put inverse-on-dark controls inside). */
 export type PopoverAppearance = 'default' | 'inverse';
 
-/** Panel card: `default` (Figma Context Popover: 10% lift, 16x8 tail) or
- *  `raised` (the blocks' card: inset highlight, 22% lift, 17px caret). */
-export type PopoverLook = 'default' | 'raised';
+/** Panel card: `default` (Figma Context Popover: 10% lift, 16x8 tail),
+ *  `raised` (the blocks' card: inset highlight, 22% lift, 17px caret) or
+ *  `bare` (no padding, hairline or fill: the content brings its own card). */
+export type PopoverLook = 'default' | 'raised' | 'bare';
 
 export interface PopoverProps {
   /** Controlled open state (`v-model:open`). The trigger is yours: open it from its click. */
@@ -265,7 +267,7 @@ watch(
     if (!panel || panel.contains(active)) return;
     if (!triggerWrapRef.value?.contains(active)) return;
     const target = (props.initialFocus && panel.querySelector<HTMLElement>(props.initialFocus)) || panel;
-    target.focus({ preventScroll: true });
+    focusQuietly(target, { preventScroll: true });
   },
   { flush: 'post' },
 );
@@ -313,6 +315,7 @@ const panelStyle = computed(() => [
         styles[`placement-${resolved}`],
         arrow && !raised && styles.withArrow,
         raised && styles.raised,
+        look === 'bare' && styles.bare,
         inline && styles.inline,
         appearance === 'inverse' && styles.inverse,
         (attrs.class as string) || undefined,

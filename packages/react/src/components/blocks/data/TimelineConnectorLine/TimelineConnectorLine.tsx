@@ -6,63 +6,44 @@ import styles from '@orvain/styles/components/blocks/data/TimelineConnectorLine/
 export type TimelineProgressState = 'default' | 'active' | 'in-progress' | 'error' | 'success' | 'disabled';
 
 export interface TimelineConnectorLineProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Figma "State". Default `default` (grey track, no fill). */
-  state?: TimelineProgressState;
-  /** `solid` (default) or `dashed`: an upcoming segment, the track drawn as
-   *  dashes (`--tpb-dash` / `--tpb-gap`). */
+  /** `solid` (default). `dashed` is kept for compatibility only and draws the same solid hairline:
+   *  a rail is never dotted or dashed (the road ahead reads from its empty nodes). */
   look?: TimelineConnectorLineLook;
   /** `vertical` (default) or `horizontal` (a row of steps). */
   orientation?: 'vertical' | 'horizontal';
-  /** Thickness: `thin` 1px, `fine` 1.5px or `regular` 2px. Unset keeps the 2px default (or `--tpb-width`). */
+  /** Thickness: `fine` is a slightly firmer line. Unset keeps the hairline (or `--tpb-width`). */
   weight?: TimelineConnectorLineWeight;
-  /** Length of the segment: `sm` 48px, `md` 64px, `lg` 80px, or `fill` to take the room it is given.
-   *  Unset keeps the 80px default (or `--tpb-length`). */
+  /** Length of the segment: `sm` 48px or `md` 64px. Unset keeps the 80px default (or `--tpb-length`,
+   *  `auto` to take the room it is given). */
   length?: TimelineConnectorLineLength;
-  /** Track colour. Unset keeps the subtle default (or `--tpb-track`). */
+  /** Track colour: `subtle` (default, border-subtle) or `soft`. Unset keeps the subtle default (or `--tpb-track`). */
   tone?: TimelineConnectorLineTone;
   /** Rounding of the two ends: `round` (pill), `soft` or `square`. Unset keeps the pill (or `--tpb-radius`). */
   ends?: TimelineConnectorLineEnds;
 }
 
 /** Thickness of the rail. */
-export type TimelineConnectorLineWeight = 'thin' | 'fine' | 'regular';
+export type TimelineConnectorLineWeight = 'fine';
 /** Length of one rail segment. */
-export type TimelineConnectorLineLength = 'sm' | 'md' | 'lg' | 'fill';
+export type TimelineConnectorLineLength = 'sm' | 'md';
 /** Track colour of the rail. */
-export type TimelineConnectorLineTone = 'subtle' | 'soft' | 'default' | 'strong' | 'ink' | 'brand';
+export type TimelineConnectorLineTone = 'subtle' | 'soft';
 /** Rounding of the rail's ends. */
 export type TimelineConnectorLineEnds = 'round' | 'soft' | 'square';
 
-/** Stroke of the rail: a solid track or dashes. */
+/** Stroke of the rail. Always drawn solid; `dashed` is accepted for compatibility (@deprecated: use `solid`). */
 export type TimelineConnectorLineLook = 'solid' | 'dashed';
 
-const STATE_CLASS: Record<TimelineProgressState, string | undefined> = {
-  default: undefined,
-  active: styles.active,
-  'in-progress': styles.inProgress,
-  error: styles.error,
-  success: styles.success,
-  disabled: styles.disabled,
-};
-
 const WEIGHT_CLASS: Record<TimelineConnectorLineWeight, string | undefined> = {
-  thin: styles.weightThin,
   fine: styles.weightFine,
-  regular: styles.weightRegular,
 };
 const LENGTH_CLASS: Record<TimelineConnectorLineLength, string | undefined> = {
   sm: styles.lengthSm,
   md: styles.lengthMd,
-  lg: styles.lengthLg,
-  fill: styles.lengthFill,
 };
 const TONE_CLASS: Record<TimelineConnectorLineTone, string | undefined> = {
   subtle: styles.toneSubtle,
   soft: styles.toneSoft,
-  default: styles.toneDefault,
-  strong: styles.toneStrong,
-  ink: styles.toneInk,
-  brand: styles.toneBrand,
 };
 const ENDS_CLASS: Record<TimelineConnectorLineEnds, string | undefined> = {
   round: styles.endsRound,
@@ -70,19 +51,18 @@ const ENDS_CLASS: Record<TimelineConnectorLineEnds, string | undefined> = {
   square: styles.endsSquare,
 };
 
-/** Figma "Timeline Progress Bar." (7236:2096): the decorative 2px connector,
+/** Figma "Timeline Progress Bar." (7236:2096): the decorative connector, a grey hairline,
  *  and the shared rail of the Timeline family (blocks size and colour it with
  *  `--tpb-width`, `--tpb-length`, `--tpb-track`, `--tpb-radius`, or with the
  *  `weight`, `length`, `tone` and `ends` options).
  *  Hidden from assistive tech; the status is announced by the timeline item. */
 export const TimelineConnectorLine = forwardRef<HTMLSpanElement, TimelineConnectorLineProps>(
-  ({ state = 'default', look = 'solid', orientation = 'vertical', weight, length, tone, ends, className, ...rest }, ref) => (
+  ({ look = 'solid', orientation = 'vertical', weight, length, tone, ends, className, ...rest }, ref) => (
     <span
       ref={ref}
       aria-hidden="true"
       className={clsx(
         styles.root,
-        STATE_CLASS[state],
         look === 'dashed' && styles.dashed,
         orientation === 'horizontal' && styles.horizontal,
         weight && WEIGHT_CLASS[weight],

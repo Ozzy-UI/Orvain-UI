@@ -59,7 +59,7 @@ defineSlots<{ default?(): unknown }>();
 const emit = defineEmits<{ select: [link: MegaMenuLinkItem] }>();
 
 const titled = computed(() => props.columns.some((c) => c.title));
-const logos = computed(() => props.columns.length > 0 && props.columns.every((c) => c.links.every((l) => l.logoSrc)));
+const logos = computed(() => props.columns.length > 0 && props.columns.every((c) => c.links.every((l) => l.logoSrc || l.logo)));
 </script>
 
 <template>

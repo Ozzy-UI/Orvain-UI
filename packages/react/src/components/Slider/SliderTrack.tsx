@@ -16,7 +16,7 @@ import { useTrackDrag } from '../../internal/useTrackDrag';
 import styles from '@orvain/styles/components/Slider/SliderTrack.module.css';
 import railStyles from '@orvain/styles/components/Slider/Slider.module.css';
 import type { SliderProps } from './Slider';
-import type { SliderRange, SliderThumb, SliderValue } from './types';
+import type { SliderMarkLabel, SliderRange, SliderThumb, SliderValue } from './types';
 import { SliderFields } from './SliderFields';
 
 export type SliderTrackProps = SliderProps;
@@ -25,6 +25,8 @@ const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 /** Left edge of stop `k` of `n`, with the pointer mapping's inset. */
 const stopAt = (k: number, n: number, inset: number) => `calc(${inset}px + (100% - ${inset * 2}px) * ${n > 1 ? k / (n - 1) : 0})`;
+/** Left edge of a value `f` (0..1) along the track, with the pointer mapping's inset. */
+const fracAt = (f: number, inset: number) => `calc(${inset}px + (100% - ${inset * 2}px) * ${f})`;
 
 /**
  * The track looks (track / slim / thin / segments / fader) on the WAI-ARIA slider engine: `role="slider"` knobs with
@@ -44,6 +46,7 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
     steps,
     marks,
     markLabels,
+    markStyle = 'dots',
     snap = false,
     band = false,
     draw = false,
@@ -52,6 +55,7 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
     emptyValueText,
     trackSize,
     inset: insetProp,
+    orientation = 'horizontal',
     thumbSize,
     thumbWidth,
     thumbContent,
@@ -139,6 +143,8 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
   const [bandHeld, setBandHeld] = useState(false);
 
   const vertical = look === 'fader';
+  // A thin range stood up: the same engine, measured along y (the lower value at the bottom).
+  const upright = look === 'thin' && orientation === 'vertical';
   const valueAt = (f: number) => min + f * (max - min);
   const singleAt = (f: number) =>
     look === 'segments' && !offAtMin
@@ -157,7 +163,7 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
     fraction: (e: PointerEvent<HTMLElement>) => {
       const r = trk.current?.getBoundingClientRect();
       if (!r) return 0;
-      return vertical ? trackFraction(e.clientY, r.top, r.height, inset, true) : trackFraction(e.clientX, r.left, r.width, inset);
+      return vertical || upright ? trackFraction(e.clientY, r.top, r.height, inset, true) : trackFraction(e.clientX, r.left, r.width, inset);
     },
     ignore: () => disabled || locked,
     onDown: (e, f) => {
@@ -270,6 +276,7 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
       'aria-valuetext': text(v),
       'aria-disabled': disabled || undefined,
       'aria-readonly': locked || undefined,
+      ...(upright ? { 'aria-orientation': 'vertical' as const } : {}),
       onKeyDown: onRangeKey(which),
       onFocus: () => onActiveThumbChange?.(which),
       onBlur: () => onActiveThumbChange?.(null),
@@ -277,7 +284,32 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
   };
 
   // Thin: ticks only between the rail's ends (its ends are the first and last stop).
-  const dots = markCount ? (
+  // markLabels as { value, label } entries: ticks and labels at their own values (not evenly spaced stops).
+  const valued = markLabels && (look === 'track' || look === 'thin' || look === 'segments') && !isRange && markLabels.length > 0 && typeof markLabels[0] !== 'string' ? (markLabels as readonly SliderMarkLabel[]) : null;
+  // Ruler (track look): the marks draw as ticks under the track, not dots in it.
+  const ruler = markStyle === 'ruler' && look === 'track' && !isRange;
+  const valuedFrac = (v: number) => (max > min ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0);
+  const valuedTicks =
+    valued && !markCount && !ruler ? (
+      <span className={styles.dots} aria-hidden="true">
+        {valued.map((m, k) => (
+          <i key={k} className={m.value <= single ? styles.on : undefined} style={{ left: fracAt(valuedFrac(m.value), inset) }} />
+        ))}
+      </span>
+    ) : null;
+  // Bands (segments look, ruler): each labelled band of values under a bracket across its segments.
+  const bands = markStyle === 'ruler' && look === 'segments' && valued && valued.every((m) => m.band) ? valued : null;
+  const segAt = (v: number) => Math.round((v - min) / step) - (offAtMin ? 1 : 0);
+  const nearest = valued ? valued.reduce((b, m) => (Math.abs(m.value - single) < Math.abs(b.value - single) ? m : b), valued[0]!) : null;
+  const rulerTicks = ruler ? (
+    <span className={styles.ruler} aria-hidden="true">
+      {Array.from({ length: markCount }, (_, k) => {
+        const v = markCount > 1 ? min + ((max - min) * k) / (markCount - 1) : min;
+        return <i key={k} className={valued?.some((m) => Math.abs(m.value - v) < step / 2) ? styles.mj : undefined} style={{ left: stopAt(k, markCount, inset) }} />;
+      })}
+    </span>
+  ) : null;
+  const dots = markCount && !ruler ? (
     <span className={styles.dots} aria-hidden="true">
       {Array.from({ length: markCount }, (_, k) =>
         thin && (k === 0 || k === markCount - 1) ? null : <i key={k} className={k < idx ? styles.on : undefined} style={{ left: stopAt(k, markCount, inset) }} />,
@@ -349,13 +381,14 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
     control = (
       <div
         ref={trk}
-        className={clsx(styles.trk, styles.rng, slim && styles.slim, thin && styles.thin, meter && styles.meter, brush && styles.brush, band && isRange && styles.band, thumbSize != null && styles.sized, dragging && styles.drag, dragging && bandHeld && styles.dragBand)}
+        className={clsx(styles.trk, styles.rng, slim && styles.slim, thin && styles.thin, meter && styles.meter, brush && styles.brush, upright && styles.vert, band && isRange && styles.band, thumbSize != null && styles.sized, dragging && styles.drag, dragging && bandHeld && styles.dragBand)}
         style={{ '--lo': loF, '--hi': hiF, ...(thin ? { '--_in': `${inset}px` } : {}), ...sized } as CSSProperties}
         {...(isRange ? { role: 'group', 'aria-label': accessible } : {})}
         {...handlers}
       >
         <span className={styles.fil} />
         {dots}
+        {thin ? valuedTicks : null}
         {isRange ? (
           <span {...knobProps('lo')} />
         ) : null}
@@ -397,6 +430,7 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
       >
         <span className={styles.fil} />
         {dots}
+        {valuedTicks}
         <span
           ref={knob}
           className={styles.knob}
@@ -460,9 +494,49 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
       ) : null}
       {backdrop}
       {control}
-      {markLabels && look === 'track' && !isRange ? (
+      {rulerTicks}
+      {bands ? (
+        <div className={styles.bands} aria-hidden="true">
+          {bands.map((m, k) => {
+            const a = Math.max(0, segAt(m.band![0]));
+            const b = Math.min(segCount - 1, segAt(m.band![1]));
+            const on = single > min && single >= m.band![0] && single <= m.band![1];
+            return (
+              <span
+                key={k}
+                className={on ? styles.on : undefined}
+                style={{ left: `calc(var(--_sg) + (100% - var(--_sg)) * ${a / segCount})`, width: `calc((100% - var(--_sg)) * ${(b - a + 1) / segCount} - var(--_sg))` }}
+              >
+                {m.label}
+              </span>
+            );
+          })}
+        </div>
+      ) : valued ? (
+        <div className={clsx(styles.names, styles.valued, thin && styles.edge, ruler && styles.ruled)} aria-hidden="true">
+          {valued.map((m, k) => (
+            <button
+              key={k}
+              type="button"
+              tabIndex={-1}
+              dir="auto"
+              disabled={disabled || undefined}
+              className={clsx((ruler ? m === nearest : Math.abs(m.value - single) < step / 2) && styles.on, m.value <= min && styles.lo, m.value >= max && styles.hi)}
+              style={{ left: fracAt(valuedFrac(m.value), inset) }}
+              onClick={() => {
+                if (locked) return;
+                setSingle(clamp(m.value, min, max));
+                knob.current?.focus();
+                commit();
+              }}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      ) : markLabels && look === 'track' && !isRange ? (
         <div className={clsx(styles.names, styles.fit)} aria-hidden="true">
-          {markLabels.map((n, k) => (
+          {(markLabels as readonly string[]).map((n, k) => (
             <button
               key={k}
               type="button"

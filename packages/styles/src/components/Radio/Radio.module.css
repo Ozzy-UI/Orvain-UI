@@ -61,12 +61,12 @@
   /* Inner elevated disc — hidden by default. */
   --cmp-inner-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
   --cmp-inner-display: none;
-  --cmp-inner-shadow: var(--orvain-radio-inner-shadow); /* Normal Shadows/Default */
+  --cmp-inner-shadow: var(--orvain-shadow-lift-soft); /* the one shadow */
 
   /* Floating dot — hidden by default. Only :checked + Shadow=Yes shows it. */
   --cmp-dot-bg: var(--orvain-color-surface-light); /* neutrals/surface/clear */
   --cmp-dot-display: none;
-  --cmp-dot-shadow: var(--orvain-radio-inner-shadow); /* Normal Shadows/Default */
+  --cmp-dot-shadow: var(--orvain-shadow-lift-soft); /* the one shadow */
 
   position: relative;
   display: inline-flex;
@@ -116,6 +116,7 @@
 }
 
 .inner {
+  composes: tint from '../../internal/Motion.module.css';
   position: absolute;
   inset: 0;
   width: var(--cmp-inner);
@@ -126,9 +127,6 @@
   box-shadow: var(--cmp-inner-shadow);
   display: var(--cmp-inner-display);
   pointer-events: none;
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .dot {
@@ -143,14 +141,7 @@
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
   /* Replays each time the dot is shown (it is display: none otherwise). */
-  animation: radio-dot-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard) both;
-}
-
-@keyframes radio-dot-in {
-  from {
-    opacity: 0;
-    scale: var(--orvain-radio-mark-enter-scale);
-  }
+  composes: iconIn from '../../internal/Motion.module.css';
 }
 
 /* The control gives a little while pressed, from its own circle or from its
@@ -165,10 +156,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot {
-    animation: none;
-  }
-
   .root:has(> .input:active:not(:disabled)) {
     scale: none;
   }
@@ -180,7 +167,7 @@
 
 /* Resting / Hover (neutral). */
 .input:where(:hover:not(:checked):not(:disabled)) ~ .box {
-  --cmp-bg: var(--orvain-color-overlay-light); /* matches Checkbox hover tint */
+  --cmp-bg: var(--orvain-color-surface-softer); /* matches Checkbox hover tint */
 }
 
 /* Active / Default (neutral) — hollow ring, centre stays the resting bg (NOT filled). */
@@ -215,7 +202,7 @@
 .root[data-brand='true']
   .input:where(:hover:checked:not(:disabled))
   ~ .box {
-  --cmp-bg: var(--orvain-color-brand-surface-clear); /* brand/surface/clear */
+  --cmp-bg: var(--orvain-color-surface-softer); /* grey, the accent stays on the ring */
   --cmp-bc: var(--orvain-color-brand-surface-hover); /* brand/border/dark */
 }
 
@@ -237,7 +224,8 @@
   .input:where(:not(:checked):not(:disabled))
   ~ .box {
   --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
-  --cmp-bw: var(--cmp-bw-none);
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-control); /* the control edge, same as Shadow=No: the circle reads on any page */
 }
 
 .root[data-shadow='true']
@@ -296,7 +284,7 @@
 .root[data-brand='true'][data-shadow='true']
   .input:where(:hover:checked:not(:disabled))
   ~ .dot {
-  --cmp-dot-bg: var(--orvain-color-brand-surface-clear); /* brand/surface/clear — diverges from the white dot used elsewhere */
+  --cmp-dot-bg: var(--orvain-color-surface-light); /* the white dot, as neutral */
 }
 
 /* ── Invalid (error) ─────────────────────────────────────────
@@ -342,13 +330,14 @@
 /* Resting + Disabled + Shadow=Yes: Figma keeps a raised disabled disc on the
    disabled base, with a soft drop shadow. */
 .root[data-shadow='true'] .input:disabled:not(:checked) ~ .box {
-  --cmp-bw: var(--cmp-bw-none);
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-subtle);
 }
 
 .root[data-shadow='true'] .input:disabled:not(:checked) ~ .inner {
   --cmp-inner-display: block;
   --cmp-inner-bg: var(--orvain-color-surface-subtle);
-  --cmp-inner-shadow: var(--orvain-radio-inner-shadow-disabled);
+  --cmp-inner-shadow: var(--orvain-shadow-lift-soft);
 }
 
 .root[data-shadow='true'] .input:disabled:checked ~ .box {
@@ -379,7 +368,7 @@
 }
 
 .root[data-decorative]:where(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *):where(:not([data-checked], [data-disabled], [data-readonly])) .box {
-  --cmp-bg: var(--orvain-color-overlay-light);
+  --cmp-bg: var(--orvain-color-surface-softer);
 }
 
 .root[data-decorative]:where([data-checked]) .box {
@@ -398,14 +387,15 @@
 }
 
 .root[data-decorative]:where([data-brand='true'][data-checked]):where(:is([role='radio'], [role='menuitemradio']):not([aria-disabled='true']):hover *) .box {
-  --cmp-bg: var(--orvain-color-brand-surface-clear);
+  --cmp-bg: var(--orvain-color-surface-softer);
   --cmp-bc: var(--orvain-color-brand-surface-hover);
 }
 
 /* Shadow=Yes, decorative: the raised disc when resting, the solid fill + floating dot when chosen. */
 .root[data-decorative]:where([data-shadow='true']:not([data-checked])) .box {
   --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-bw: var(--cmp-bw-none);
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-subtle);
 }
 
 .root[data-decorative]:where([data-shadow='true']:not([data-checked], [data-disabled])) .inner {
@@ -444,7 +434,8 @@
 
 .root[data-decorative]:where([data-shadow='true'][data-disabled]) .box {
   --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-bw: var(--cmp-bw-none);
+  --cmp-bw: var(--cmp-bw-rest);
+  --cmp-bc: var(--orvain-color-border-subtle);
 }
 
 .root[data-decorative]:where([data-shadow='true'][data-disabled][data-checked]) .dot {
@@ -469,7 +460,7 @@
   --r18-bg: var(--orvain-color-surface-light);
   --r18-line: var(--r18-ring);
 
-  transition: scale var(--orvain-motion-duration-fast);
+  transition: scale var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .root[data-size='18'][data-brand='true'] {
@@ -482,8 +473,8 @@
   background: var(--r18-bg);
   box-shadow: inset 0 0 0 var(--orvain-radio-size18-ring-width) var(--r18-line), var(--cmp-ring);
   transition:
-    background-color var(--orvain-motion-duration-exit),
-    box-shadow var(--orvain-motion-duration-exit);
+    background-color var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard);
 }
 
 .root[data-size='18'] .inner {
@@ -499,8 +490,8 @@
   background: var(--r18-on);
   box-shadow: none;
   animation: none;
-  transform: scale(0);
-  transition: transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* Hover (enabled): the ring darkens; chosen, the fill takes its hover tone. */
@@ -518,8 +509,8 @@
 }
 
 .root[data-size='18']:where([data-checked], :has(> .input:checked)) .dot {
-  transform: scale(1);
-  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--orvain-radio-size18-dot-delay);
+  opacity: 1;
+  transition: opacity var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--orvain-radio-size18-dot-delay);
 }
 
 /* Invalid (unchosen): the ring takes the error colour. */
@@ -530,7 +521,7 @@
 /* Disabled (last): subtle grey with a soft ring, chosen or not. */
 .root[data-size='18']:where([data-disabled], :has(> .input:disabled)) {
   --r18-bg: var(--orvain-color-surface-subtle);
-  --r18-line: var(--orvain-color-overlay-soft);
+  --r18-line: var(--orvain-color-border-subtle);
   --r18-on: var(--orvain-color-border-subtle); /* the chosen dot: the same grey as the 16px disabled ring */
 }
 
@@ -633,11 +624,11 @@
 }
 
 .root[data-hit-area='container'][data-size='18'] .dot {
-  transform: scale(0);
+  opacity: 0;
 }
 
 .root[data-hit-area='container'][data-size='18']:where(:has(> .input:checked)) .dot {
-  transform: scale(1);
+  opacity: 1;
 }
 
 .root[data-hit-area='container'] .input {

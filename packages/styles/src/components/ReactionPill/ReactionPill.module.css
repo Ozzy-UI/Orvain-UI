@@ -1,7 +1,7 @@
 /* ============================================================
    ReactionPill — the count chip that stays under a message after people react:
-   a small emoji and a count. 28px high. Yours is tinted brand (no ring); a second
-   press takes your reaction back. Hover: muted wash. Focus: blue outline.
+   a small emoji and a count. 28px high. Yours is the selected grey fill (one step past hover) with ink text (no ring, no brand tint);
+   a second press takes your reaction back. Hover: the lightest grey wash. Focus: blue outline.
    ============================================================ */
 
 .root {
@@ -9,13 +9,13 @@
   align-items: center;
   gap: calc(var(--orvain-global-spacing-1) * 1px);
   box-sizing: border-box;
-  block-size: 28px;
+  block-size: var(--orvain-chat-message-layout-reaction-pill-height);
   padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-1-5) * 1px);
   margin: 0;
   border: 0;
   border-radius: calc(var(--orvain-border-radius-full) * 1px);                                   /* full */
   background: var(--orvain-color-surface-light);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle);
   color: var(--orvain-color-content-secondary);
   font-family: var(--orvain-typography-font-family-primary);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
@@ -23,29 +23,33 @@
   line-height: var(--orvain-typography-line-height-none);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  --rc-lh: 16px;
+  --rc-lh: calc(var(--orvain-global-spacing-4) * 1px);
 }
 
 .emoji {
   display: block;
   flex: none;
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: var(--orvain-chat-message-layout-reaction-emoji-size);
+  block-size: var(--orvain-chat-message-layout-reaction-emoji-size);
 }
 
 .root:is(:hover, .stateHover) {
-  background: var(--orvain-color-surface-muted);
+  background: var(--orvain-color-surface-softer);
 }
 
 .root:is([aria-pressed='true'], .mine) {
-  background: var(--orvain-color-brand-surface-tint);
+  background: var(--orvain-color-surface-muted);
   box-shadow: none;
-  color: var(--orvain-color-brand-content-on-tint);
+  color: var(--orvain-color-content-primary);
+}
+
+.root:is([aria-pressed='true'], .mine):is(:hover, .stateHover) {
+  background: var(--orvain-color-surface-muted-strong);
 }
 
 .root:is(:focus-visible, .stateFocus) {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);   /* #1A6EF8 */
-  outline-offset: 2px;
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: calc(var(--orvain-global-spacing-0-5) * 1px);
 }
 
 .root:disabled {
@@ -61,15 +65,15 @@
 /* 24: the pill under a chat bubble (gap 4, 12px / 600, 14px emoji). */
 .root[data-size='24'] {
   gap: calc(var(--orvain-global-spacing-1) * 1px);
-  block-size: 24px;
+  block-size: calc(var(--orvain-global-spacing-6) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-2) * 1px) 0 calc(var(--orvain-global-spacing-1-5) * 1px);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
 }
 
 .root[data-size='24'] .emoji {
-  inline-size: 14px;
-  block-size: 14px;
+  inline-size: calc(var(--orvain-global-spacing-3-5) * 1px);
+  block-size: calc(var(--orvain-global-spacing-3-5) * 1px);
 }
 
 /* ── Stacked faces (`faces`): up to three emoji overlapped in round white tiles, then the
@@ -87,9 +91,9 @@
 .faces > i {
   display: grid;
   place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: 50%;
+  inline-size: calc(var(--orvain-global-spacing-5) * 1px);
+  block-size: calc(var(--orvain-global-spacing-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-surface-light);
 }
 
@@ -107,70 +111,24 @@
 }
 
 .root[data-size='24'] .faces > i {
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: var(--orvain-chat-message-layout-reaction-emoji-size);
+  block-size: var(--orvain-chat-message-layout-reaction-emoji-size);
 }
 
-/* ── Motion: a pill grows in when it is added, shrinks out when the last reaction is taken
-   back, and pops once when its count changes (two names so a second change replays). ── */
-@media (prefers-reduced-motion: no-preference) {
-  .root {
-    transition:
-      background-color var(--orvain-motion-duration-fast),
-      color var(--orvain-motion-duration-fast),
-      scale var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-  }
-
-  .root:active:not(:disabled) {
-    scale: var(--orvain-motion-press-scale-small);
-  }
-
-  .enter {
-    animation: ods-reaction-pill-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
-  }
-
-  .leave {
-    pointer-events: none;
-    animation: ods-reaction-pill-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
-  }
-
-  .pop {
-    animation: ods-reaction-pill-pop var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
-  }
-
-  .pop2 {
-    animation: ods-reaction-pill-pop2 var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring);
-  }
+/* ── Motion: a pill settles in when it is added and leaves with the remove recipe when the last
+   reaction is taken back; the emoji of a reaction turned on plays the like pop. ── */
+.root {
+  composes: tint from '../../internal/Motion.module.css';
 }
 
-@keyframes ods-reaction-pill-in {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
+.enter {
+  composes: settle from '../../internal/Motion.module.css';
 }
 
-@keyframes ods-reaction-pill-out {
-  to {
-    opacity: 0;
-    scale: 0.6;
-  }
+.leave {
+  composes: remove from '../../internal/Motion.module.css';
 }
 
-@keyframes ods-reaction-pill-pop {
-  40% {
-    scale: 1.12;
-  }
-}
-
-@keyframes ods-reaction-pill-pop2 {
-  40% {
-    scale: 1.12;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .root {
-    transition: none;
-  }
+.emojiOn {
+  composes: like from '../../internal/Motion.module.css';
 }

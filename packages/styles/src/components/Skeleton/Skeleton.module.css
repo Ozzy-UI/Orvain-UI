@@ -14,9 +14,9 @@
        `height` / `lines` / `radius` (inline custom properties
        --skl-width / --skl-h / --skl-radius).
 
-   Fill + shimmer are shared: the fill is the token
+   The fill is shared: the token
    --orvain-skeleton-color-fill (Neutrals/Surface/Subtle, follows dark
-   mode) and the motion is the `sweep` class of internal/Shimmer.module.css.
+   mode) and the placeholder stays a plain still bar (no sweep, no pulse).
    Other placeholders (Image) reuse both. A block may set
    --orvain-skeleton-color-fill on a wrapper to tint its skeletons.
 
@@ -42,8 +42,8 @@
 
   /* Base = "lg" (desktop). Steps down with the container queries
      below when no `size` is given. */
-  --skl-bar-h:           16px;        /* skeleton.geometry.barHeight.lg */
-  --skl-circle:          48px;        /* skeleton.geometry.avatarSize.lg */
+  --skl-bar-h:           calc(var(--orvain-global-spacing-4) * 1px);        /* skeleton.geometry.barHeight.lg */
+  --skl-circle:          calc(var(--orvain-global-spacing-12) * 1px);        /* skeleton.geometry.avatarSize.lg */
   --skl-bars-gap:        calc(var(--orvain-global-spacing-2) * 1px);         /* skeleton.geometry.barsGap.lg */
   --skl-row-gap:         calc(var(--orvain-global-spacing-2) * 1px);         /* skeleton.geometry.rowGap (constant) */
   --skl-outer-gap:       calc(var(--orvain-global-spacing-2) * 1px);         /* doubleText / avatar default; card overrides */
@@ -67,15 +67,15 @@
    ancestor; with none, the base (lg) stays. */
 @container (max-width: 1023px) /* breakpoint.tablet.max */ {
   .root {
-    --skl-bar-h:    12px;             /* skeleton.geometry.barHeight.md */
-    --skl-circle:   40px;             /* skeleton.geometry.avatarSize.md */
+    --skl-bar-h:    calc(var(--orvain-global-spacing-3) * 1px);             /* skeleton.geometry.barHeight.md */
+    --skl-circle:   calc(var(--orvain-global-spacing-10) * 1px);             /* skeleton.geometry.avatarSize.md */
     --skl-bars-gap: calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.barsGap.md */
   }
 }
 @container (max-width: 767px) /* breakpoint.mobile.max */ {
   .root {
-    --skl-bar-h:    8px;              /* skeleton.geometry.barHeight.sm */
-    --skl-circle:   24px;             /* skeleton.geometry.avatarSize.sm */
+    --skl-bar-h:    calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.barHeight.sm */
+    --skl-circle:   calc(var(--orvain-global-spacing-6) * 1px);             /* skeleton.geometry.avatarSize.sm */
     --skl-bars-gap: calc(var(--orvain-global-spacing-1) * 1px);              /* skeleton.geometry.barsGap.sm */
   }
 }
@@ -84,18 +84,18 @@
    After the container queries, same specificity (0-1-0) → an explicit
    size wins at every container width. */
 .size-lg {
-  --skl-bar-h:    16px;               /* skeleton.geometry.barHeight.lg */
-  --skl-circle:   48px;               /* skeleton.geometry.avatarSize.lg */
+  --skl-bar-h:    calc(var(--orvain-global-spacing-4) * 1px);               /* skeleton.geometry.barHeight.lg */
+  --skl-circle:   calc(var(--orvain-global-spacing-12) * 1px);               /* skeleton.geometry.avatarSize.lg */
   --skl-bars-gap: calc(var(--orvain-global-spacing-2) * 1px);                /* skeleton.geometry.barsGap.lg */
 }
 .size-md {
-  --skl-bar-h:    12px;               /* skeleton.geometry.barHeight.md */
-  --skl-circle:   40px;               /* skeleton.geometry.avatarSize.md */
+  --skl-bar-h:    calc(var(--orvain-global-spacing-3) * 1px);               /* skeleton.geometry.barHeight.md */
+  --skl-circle:   calc(var(--orvain-global-spacing-10) * 1px);               /* skeleton.geometry.avatarSize.md */
   --skl-bars-gap: calc(var(--orvain-global-spacing-2) * 1px);                /* skeleton.geometry.barsGap.md */
 }
 .size-sm {
-  --skl-bar-h:    8px;                /* skeleton.geometry.barHeight.sm */
-  --skl-circle:   24px;               /* skeleton.geometry.avatarSize.sm */
+  --skl-bar-h:    calc(var(--orvain-global-spacing-2) * 1px);                /* skeleton.geometry.barHeight.sm */
+  --skl-circle:   calc(var(--orvain-global-spacing-6) * 1px);               /* skeleton.geometry.avatarSize.sm */
   --skl-bars-gap: calc(var(--orvain-global-spacing-1) * 1px);                /* skeleton.geometry.barsGap.sm */
 }
 
@@ -119,36 +119,36 @@
 }
 /* Avatar fixed total height per size (matches the circle Ø),
    container-driven (lg → md → sm). */
-.intent-avatar { height: 48px; } /* skeleton.geometry.avatarSize.lg */
-@container (max-width: 1023px) /* breakpoint.tablet.max */ { .intent-avatar { height: 40px; } } /* skeleton.geometry.avatarSize.md */
-@container (max-width: 767px) /* breakpoint.mobile.max */ { .intent-avatar { height: 24px; } } /* skeleton.geometry.avatarSize.sm */
+.intent-avatar { height: calc(var(--orvain-global-spacing-12) * 1px); } /* skeleton.geometry.avatarSize.lg */
+@container (max-width: 1023px) /* breakpoint.tablet.max */ { .intent-avatar { height: calc(var(--orvain-global-spacing-10) * 1px); } } /* skeleton.geometry.avatarSize.md */
+@container (max-width: 767px) /* breakpoint.mobile.max */ { .intent-avatar { height: calc(var(--orvain-global-spacing-6) * 1px); } } /* skeleton.geometry.avatarSize.sm */
 /* Explicit size: compound (0-2-0) beats the container rules above. */
-.intent-avatar.size-lg { height: 48px; } /* skeleton.geometry.avatarSize.lg */
-.intent-avatar.size-md { height: 40px; } /* skeleton.geometry.avatarSize.md */
-.intent-avatar.size-sm { height: 24px; } /* skeleton.geometry.avatarSize.sm */
+.intent-avatar.size-lg { height: calc(var(--orvain-global-spacing-12) * 1px); } /* skeleton.geometry.avatarSize.lg */
+.intent-avatar.size-md { height: calc(var(--orvain-global-spacing-10) * 1px); } /* skeleton.geometry.avatarSize.md */
+.intent-avatar.size-sm { height: calc(var(--orvain-global-spacing-6) * 1px); } /* skeleton.geometry.avatarSize.sm */
 
 /* Card: column with fixed total height; image area is flex-1.
    Container-driven (lg → md → sm). */
 .intent-card {
   --skl-outer-gap: calc(var(--orvain-global-spacing-3) * 1px);               /* skeleton.geometry.cardOuterGap.lg */
-  height: 177px;                       /* skeleton.geometry.cardHeight.lg */
+  height: calc(var(--orvain-global-spacing-1) * 44.25px);                       /* skeleton.geometry.cardHeight.lg */
 }
 @container (max-width: 1023px) /* breakpoint.tablet.max */ {
   .intent-card {
     --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.cardOuterGap.md */
-    height: 131px;                     /* skeleton.geometry.cardHeight.md */
+    height: calc(var(--orvain-global-spacing-1) * 32.75px);                     /* skeleton.geometry.cardHeight.md */
   }
 }
 @container (max-width: 767px) /* breakpoint.mobile.max */ {
   .intent-card {
     --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);              /* skeleton.geometry.cardOuterGap.sm */
-    height: 100px;                     /* skeleton.geometry.cardHeight.sm */
+    height: calc(var(--orvain-global-spacing-1) * 25px);                     /* skeleton.geometry.cardHeight.sm */
   }
 }
 /* Explicit size: compound (0-2-0) beats the container rules above. */
-.intent-card.size-lg { --skl-outer-gap: calc(var(--orvain-global-spacing-3) * 1px); height: 177px; } /* skeleton.geometry.cardOuterGap.lg / cardHeight.lg */
-.intent-card.size-md { --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);  height: 131px; } /* skeleton.geometry.cardOuterGap.md / cardHeight.md */
-.intent-card.size-sm { --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);  height: 100px; } /* skeleton.geometry.cardOuterGap.sm / cardHeight.sm */
+.intent-card.size-lg { --skl-outer-gap: calc(var(--orvain-global-spacing-3) * 1px); height: calc(var(--orvain-global-spacing-1) * 44.25px); } /* skeleton.geometry.cardOuterGap.lg / cardHeight.lg */
+.intent-card.size-md { --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);  height: calc(var(--orvain-global-spacing-1) * 32.75px); } /* skeleton.geometry.cardOuterGap.md / cardHeight.md */
+.intent-card.size-sm { --skl-outer-gap: calc(var(--orvain-global-spacing-2) * 1px);  height: calc(var(--orvain-global-spacing-1) * 25px); } /* skeleton.geometry.cardOuterGap.sm / cardHeight.sm */
 
 /* ── Inner elements ────────────────────────────────────────── */
 
@@ -244,9 +244,7 @@
   border-radius: var(--skl-radius, var(--skl-circle-radius));
 }
 
-/* ── Loading shimmer — a soft light band sweeps across each shape, then rests
-   before the next pass (the `sweep` class of the shared internal
-   Shimmer.module.css, also used by AiShimmerText). The shapes clip it. ── */
+/* ── Shapes clip their content ── */
 .bar,
 .circle,
 .block {

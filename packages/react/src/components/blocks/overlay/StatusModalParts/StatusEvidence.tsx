@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
-import { IconBase } from '../../../Icon/IconBase';
 import { SegmentedProgress } from '../../../SegmentedProgress';
+import { IconTile } from '../../../IconTile';
+import { Tag } from '../../../Tag';
+import type { IconTileIntent } from '../../../IconTile';
 import type { StatusEvidence as Evidence, StatusKey } from '@orvain/utils';
 import { STATUS_ICON } from './icons';
 import styles from '@orvain/styles/components/blocks/overlay/StatusModalBlock/StatusModalBlock.module.css';
@@ -13,6 +15,9 @@ export interface StatusEvidenceProps {
 }
 
 /** One segment per seat in use; the ones over the limit are failed. */
+/** Information is neutral: no brand colour in a notice. */
+const TILE_INTENT: Record<StatusKey, IconTileIntent> = { error: 'error', warning: 'warning', success: 'success', info: 'neutral' };
+
 const seats = (used: number, limit: number) => Array.from({ length: used }, (_, i) => ({ key: String(i), status: i >= limit ? ('failed' as const) : ('done' as const) }));
 
 export function StatusEvidence({ status, evidence }: StatusEvidenceProps) {
@@ -32,9 +37,7 @@ export function StatusEvidence({ status, evidence }: StatusEvidenceProps) {
 
   const head = (big: React.ReactNode, name?: string) => (
     <div className={styles.evTop}>
-      <span className={styles.sq}>
-        <IconBase icon={STATUS_ICON[status]} size={17} />
-      </span>
+      <IconTile icon={STATUS_ICON[status]} appearance="tone" intent={TILE_INTENT[status]} size={32} shape="rounded" />
       <span className={styles.evK}>{evidence.label}</span>
       <span className={styles.big} role={name ? "img" : undefined} aria-label={name}>
         {big}
@@ -74,12 +77,9 @@ export function StatusEvidence({ status, evidence }: StatusEvidenceProps) {
         )}
         <div className={styles.chips}>
           {evidence.chips.map((c) => (
-            <span key={c} className={styles.chip}>
-              <i />
-              {c}
-            </span>
+            <Tag key={c} size="sm">{c}</Tag>
           ))}
-          <span className={clsx(styles.chip, styles.chipMore)}>{evidence.more}</span>
+          <Tag size="sm" tone="neutral" className={styles.chipMore}>{evidence.more}</Tag>
         </div>
       </>
     );

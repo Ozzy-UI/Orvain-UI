@@ -11,15 +11,26 @@ describe(c.name, () => {
     expect(chip).not.toBeNull();
     expect(chip.textContent).toBe('pnpm dev');
     expect(chip.classList.contains(styles.root as string)).toBe(true);
-    for (const k of ['sizeXs', 'sizeSm', 'sizeMd'] as const) expect(chip.classList.contains(styles[k] as string)).toBe(false);
+    for (const k of ['sizeSm', 'sizeMd', 'toneSuccess', 'toneError'] as const) expect(chip.classList.contains(styles[k] as string)).toBe(false);
   });
 
   it(c.sizes, () => {
-    const map = { xs: styles.sizeXs, sm: styles.sizeSm, md: styles.sizeMd } as const;
+    const map = { sm: styles.sizeSm, md: styles.sizeMd } as const;
     for (const [size, cls] of Object.entries(map)) {
       const chip = render(<InlineCode size={size as keyof typeof map}>main</InlineCode>).container.querySelector('code') as HTMLElement;
       expect(chip.classList.contains(cls as string)).toBe(true);
     }
+  });
+
+  it(c.tones, () => {
+    const map = { success: styles.toneSuccess, error: styles.toneError } as const;
+    for (const [tone, cls] of Object.entries(map)) {
+      const chip = render(<InlineCode tone={tone as keyof typeof map}>200</InlineCode>).container.querySelector('code') as HTMLElement;
+      expect(chip.classList.contains(cls as string)).toBe(true);
+    }
+    const neutral = render(<InlineCode tone="neutral">x</InlineCode>).container.querySelector('code') as HTMLElement;
+    expect(neutral.classList.contains(styles.toneSuccess as string)).toBe(false);
+    expect(neutral.classList.contains(styles.toneError as string)).toBe(false);
   });
 
   it(c.passThrough, () => {

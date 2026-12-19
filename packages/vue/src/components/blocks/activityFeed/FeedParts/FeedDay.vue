@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useId } from 'vue';
-import parts from '@orvain/styles/components/blocks/lists/ListParts/ListParts.module.css';
+import DayLabel from './DayLabel.vue';
 import styles from '@orvain/styles/components/blocks/activityFeed/FeedParts/FeedParts.module.css';
 
-/** A day of the feed: a small overline and its rows. Internal to the activity feed blocks. */
+/** A day of the feed: its DayLabel and its rows. Internal to the activity feed blocks. */
 const props = defineProps<{ label: string }>();
 defineSlots<{ default(): unknown }>();
 const id = useId();
@@ -11,7 +11,7 @@ const id = useId();
 
 <template>
   <div :class="styles.day">
-    <span :id="id" :class="parts.ovl">{{ props.label }}</span>
+    <DayLabel :id="id" :label="props.label" />
   </div>
   <div :class="styles.group" role="group" :aria-labelledby="id"><slot /></div>
 </template>

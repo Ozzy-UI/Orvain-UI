@@ -1,8 +1,7 @@
 import { forwardRef, useEffect, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { allotTicks, enGeneralAgent, pagerKeyTarget } from '@orvain/utils';
+import { allotTicks, enGeneralAgent, pagerKeyTarget, statusWordKey } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
-import { statusWordKey } from '../StatusIcon/statusWords';
 import styles from '@orvain/styles/components/SegmentedProgress/SegmentedProgress.module.css';
 
 /** A segment's state. */

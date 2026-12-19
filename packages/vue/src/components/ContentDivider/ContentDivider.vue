@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Comment, computed, Fragment, Text, type VNode } from 'vue';
 import { clsx } from 'clsx';
+import FlatButton from '../FlatButton/FlatButton.vue';
+import IconButton from '../IconButton/IconButton.vue';
 import styles from '@orvain/styles/components/ContentDivider/ContentDivider.module.css';
 
 /** Figma "Type" axis — one value per Figma variant, camelCased from the Figma name. */
@@ -14,7 +16,7 @@ export type ContentDividerType =
   | 'textButton'
   | 'groupedIconButtons'
   | 'groupedTextButtons';
-/** Figma "Solid/Dashed" axis. */
+/** @deprecated The line is always solid; `dashed` is ignored. */
 export type ContentDividerPattern = 'solid' | 'dashed';
 
 /** Label size of `leftLabelDivider`: `md` (default, 14px) or `sm`, the 12px bold overline for a day line in a feed. */
@@ -39,7 +41,7 @@ export interface ContentDividerGroupItem {
 export interface ContentDividerProps {
   /** Figma "Type" axis — content layout (line only, centred label, orb, buttons, etc). */
   type?: ContentDividerType;
-  /** Figma "Solid/Dashed" axis. */
+  /** @deprecated The line is always solid; this is ignored. */
   pattern?: ContentDividerPattern;
   /** Figma "Show Dash" — renders the trailing line on `leftLabelDivider` / `solidTextDivider`. */
   showDash?: boolean;
@@ -67,7 +69,6 @@ const CONTROL_TYPES: ReadonlySet<ContentDividerType> = new Set([
 
 const props = withDefaults(defineProps<ContentDividerProps>(), {
   type: 'sectionDivider',
-  pattern: 'solid',
   showDash: true,
   labelSize: 'md',
   tone: 'default',
@@ -134,7 +135,6 @@ const rootClass = computed(() =>
   clsx(
     styles.root,
     TYPE_CLASS[props.type],
-    props.pattern === 'dashed' && styles['pattern-dashed'],
     props.labelSize === 'sm' && styles.labelSm,
     props.tone === 'brand' && styles.toneBrand,
   ),
@@ -148,7 +148,6 @@ const rootClass = computed(() =>
     :aria-label="labelText()"
     :class="rootClass"
     :data-type="type"
-    :data-pattern="pattern"
     :data-tone="tone === 'brand' ? tone : undefined"
   >
     <!-- leftLabelDivider / solidTextDivider: label first, then an optional trailing line. -->
@@ -162,37 +161,54 @@ const rootClass = computed(() =>
       <span :class="styles.line" aria-hidden="true" />
       <span v-if="type === 'centerLabelDivider'" :class="styles.centerLabel"><slot /></span>
       <span v-if="type === 'orbDivider'" :class="styles.orb" aria-hidden="true" />
-      <button
-        v-if="type === 'iconButton' || type === 'textButton'"
-        type="button"
-        :class="type === 'iconButton' ? styles.iconButton : styles.textButton"
+      <IconButton
+        v-if="type === 'iconButton'"
+        look="secondary"
+        intent="neutral"
+        size="sm"
+        shape="round"
         :aria-label="buttonAriaLabel"
-        @click="(e) => emit('buttonClick', e)"
+        @click="(e: MouseEvent) => emit('buttonClick', e)"
       >
         <slot />
-      </button>
+      </IconButton>
+      <FlatButton
+        v-else-if="type === 'textButton'"
+        variant="secondary"
+        intent="neutral"
+        size="xs"
+        pill
+        :aria-label="buttonAriaLabel"
+        @click="(e: MouseEvent) => emit('buttonClick', e)"
+      >
+        <slot />
+      </FlatButton>
       <div v-if="isGrouped" :class="styles.groupContainer" role="group" :aria-label="groupAriaLabel">
         <template v-if="type === 'groupedIconButtons'">
-          <button
+          <IconButton
             v-for="item in groupItems ?? []"
             :key="item.key"
-            type="button"
-            :class="styles.groupButton"
+            look="secondary"
+            intent="neutral"
+            size="sm"
+            shape="round"
             :aria-label="item['aria-label']"
             :disabled="item.disabled"
-            @click="(e) => item.onClick?.(e)"
-          ><slot name="icon" :item="item" /></button>
+            @click="(e: MouseEvent) => item.onClick?.(e)"
+          ><slot name="icon" :item="item" /></IconButton>
         </template>
         <template v-else>
-          <button
+          <FlatButton
             v-for="item in groupItems ?? []"
             :key="item.key"
-            type="button"
-            :class="styles.groupTextButton"
+            variant="secondary"
+            intent="neutral"
+            size="xs"
+            pill
             :aria-label="item['aria-label']"
             :disabled="item.disabled"
-            @click="(e) => item.onClick?.(e)"
-          >{{ item.text }}</button>
+            @click="(e: MouseEvent) => item.onClick?.(e)"
+          >{{ item.text }}</FlatButton>
         </template>
       </div>
       <span v-if="hasCenterSlot" :class="styles.line" aria-hidden="true" />

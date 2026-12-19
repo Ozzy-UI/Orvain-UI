@@ -9,11 +9,11 @@ import { Checkbox, type CheckboxProps } from '../Checkbox';
 import { FieldLabel } from '../FieldLabel';
 import { FieldHintText } from '../FieldHintText';
 import { Badge } from '../Badge';
-import { LinkButton } from '../LinkButton';
+import { Link } from '../Link';
 import styles from '@orvain/styles/components/CheckboxWithLabel/CheckboxWithLabel.module.css';
 
 /* The row draws its header with FieldLabel (title, sublabel, badge, required / optional,
-   description as the hint line), the error with FieldHintText and the link with LinkButton;
+   description as the hint line), the error with FieldHintText and the link with Link;
    the mark-only and size options stay on Checkbox (pass them through `checkboxProps`). */
 export interface CheckboxWithLabelProps
   extends Omit<
@@ -32,7 +32,7 @@ export interface CheckboxWithLabelProps
    *  `invalid` (error border + aria-invalid) and the message is linked through
    *  `aria-describedby`. Not in Figma — QA review (required consent boxes). */
   errorText?: ReactNode;
-  /** Inline link (a LinkButton) rendered below the description. */
+  /** Inline link (a standalone Link) rendered below the description. */
   linkLabel?: ReactNode;
   /** When provided, the link renders as an `<a>` with this href. */
   linkHref?: string;
@@ -89,10 +89,11 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
     };
 
     const linkCommon = {
-      intent: 'neutral',
-      defaultUnderline: true,
-      leftIcon: false,
-      rightIcon: false,
+      variant: 'standalone',
+      tone: 'muted',
+      underline: 'always',
+      leadingIcon: 'none',
+      trailingIcon: 'none',
       disabled: disabled ?? false,
       className: styles.link,
       onClick: handleLinkClick,
@@ -143,13 +144,13 @@ export const CheckboxWithLabel = forwardRef<HTMLInputElement, CheckboxWithLabelP
           />
           {errorText != null && <FieldHintText state="error" hint={errorText} id={errorId} />}
           {linkLabel != null &&
-            // A disabled link is not a link (APG): it renders as a disabled LinkButton (no href).
+            // A disabled link is not a link (APG): it renders as a disabled standalone Link (no href).
             (linkHref != null && !disabled ? (
-              <LinkButton {...linkCommon} href={linkHref}>
+              <Link {...linkCommon} href={linkHref}>
                 {linkLabel}
-              </LinkButton>
+              </Link>
             ) : (
-              <LinkButton {...linkCommon}>{linkLabel}</LinkButton>
+              <Link {...linkCommon}>{linkLabel}</Link>
             ))}
         </div>
       </div>

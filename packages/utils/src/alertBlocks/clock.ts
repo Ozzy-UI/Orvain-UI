@@ -4,8 +4,9 @@
  * The views (React and Vue) draw everything; the machines next to this file hold the state.
  */
 
-export const reducedMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+import type { HoldClock } from '../clock';
+import { motionEasing, motionMs } from '../motion';
+export { prefersReducedMotion as reducedMotion } from '../progress/core';
 
 export const raf2 = (f: () => void): void => {
   requestAnimationFrame(() => requestAnimationFrame(f));
@@ -39,8 +40,8 @@ export class Store<S> {
 /** Anything with a timer: the alerts, the toasters, the island, the tray and the insight queue. */
 export interface Ticker {
   tick(dt: number): void;
-  /** True while the block is on screen (set by `watchVisible`). */
-  vis?: boolean;
+  /** The hover / focus / visibility rule of the block (`watchVisible` and `swipe` write to it). */
+  clock?: HoldClock;
   alive?(): boolean;
   focusNewest?(prev: Element | null): void;
 }
@@ -67,7 +68,7 @@ const loop = (t: number) => {
 const onKey = (e: KeyboardEvent) => {
   if (!((e.altKey && e.code === 'KeyT') || e.key === 'F6')) return;
   const cands = TICKERS.filter((x) => x.focusNewest && x.alive?.());
-  const t = activeT && cands.includes(activeT) ? activeT : (cands.find((x) => x.vis) ?? cands[0]);
+  const t = activeT && cands.includes(activeT) ? activeT : (cands.find((x) => x.clock?.vis) ?? cands[0]);
   if (!t) return;
   e.preventDefault();
   t.focusNewest?.(document.activeElement);
@@ -101,7 +102,7 @@ export function setActiveTicker(t: Ticker | null): void {
 }
 
 /** Keeps `obj.vis` true while `el` is on screen, so off-screen blocks neither run timers nor take the shortcut; `onSeen` fires each time it comes into view. */
-export function watchVisible(obj: { vis?: boolean; onSeen?: () => void }, el: Element): () => void {
+export function watchVisible(obj: HoldClock, el: Element): () => void {
   obj.vis = false;
   if (typeof IntersectionObserver === 'undefined') {
     obj.vis = true;
@@ -179,12 +180,13 @@ export function heightFrom(el: HTMLElement, from: number, clip = true): () => vo
     el.style.overflowClipMargin = '24px';
   }
   void el.offsetHeight;
-  el.style.transition = 'height .3s cubic-bezier(.22,1,.36,1)';
+  const ms = motionMs(el, 'slow');
+  el.style.transition = `height ${ms}ms ${motionEasing(el, 'standard')}`;
   el.style.height = `${to}px`;
   const id = setTimeout(() => {
     el.style.height = '';
     el.style.overflow = '';
     el.style.transition = '';
-  }, 340);
+  }, ms);
   return () => clearTimeout(id);
 }

@@ -3,17 +3,19 @@ import { clsx } from 'clsx';
 import { CmAskController, enDataCommandMenus, type CmSayPart } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 import { Tag } from '../../../Tag';
+import { KbdKey } from '../../../KbdKey';
 import { useMessages } from '../../../../internal/useMessages';
 import {
   CmGl,
+  CM_LEAD_PX,
   CmLeadView,
+  cmLeadPx,
   CmList,
   cmItem,
   CmPalette,
-  CmText,
-  cmOption,
   useCmController,
 } from '../CommandMenusParts';
+import { CommandMenuGroup } from '../../../CommandMenu/CommandMenuGroup';
 import { CommandMenuItem } from '../../../CommandMenu/CommandMenuItem';
 import { NarrowDash } from '../../../NarrowDash';
 
@@ -26,10 +28,23 @@ export interface SuggestedAskProps {
 
 function Token({ part }: { part: Extract<CmSayPart, { tok: string }> }) {
   return (
-    <span className={clsx(styles.tk, !part.lead && !part.glyph && styles.tkNp)}>
-      {part.lead ? <CmLeadView lead={part.lead} px={part.lead.file ? 20 : 20} /> : null}
-      {part.glyph ? <CmGl name={part.glyph} /> : null}
-      <span>{part.tok}</span>
+    <Tag
+      variant="soft"
+      size="sm"
+      {...(part.lead ? { avatar: <CmLeadView lead={part.lead} px={CM_LEAD_PX.chip} /> } : {})}
+      {...(part.glyph ? { leading: <CmGl name={part.glyph} /> } : {})}
+    >
+      {part.tok}
+    </Tag>
+  );
+}
+
+/** The "↵ Run / Open" hint at the end of a row: the keycap and its word. */
+function Ret({ label }: { label: string }) {
+  return (
+    <span className={styles.ret} aria-hidden="true">
+      <KbdKey size="xs" quiet label="↵" />
+      {label}
     </span>
   );
 }
@@ -61,14 +76,15 @@ export function SuggestedAsk({ onRun, globalShortcut, defaultOpen, className }: 
       ]}
       above={
         tries.length ? (
-          <div className={styles.tries} role="group" aria-label={t('data.commandMenus.tryTyping')}>
-            <p className={styles.ovl}>{t('data.commandMenus.tryTyping')}</p>
-            {tries.map(([a, b]) => (
-              <Tag key={a + b} variant="soft" size="sm" shape="rounded" action className={styles.tryChip} onClick={() => ctrl.tryType(a + b)}>
-                <i>{a.trim()}</i>&nbsp;{b}
-              </Tag>
-            ))}
-          </div>
+          <CommandMenuGroup labelId={`${lid}-tries`} label={t('data.commandMenus.tryTyping')}>
+            <div className={styles.strip}>
+              {tries.map(([a, b]) => (
+                <Tag key={a + b} variant="soft" size="sm" action className={styles.tryChip} onClick={() => ctrl.tryType(a + b)}>
+                  <i>{a.trim()}</i>&nbsp;{b}
+                </Tag>
+              ))}
+            </div>
+          </CommandMenuGroup>
         ) : null
       }
     >
@@ -80,36 +96,34 @@ export function SuggestedAsk({ onRun, globalShortcut, defaultOpen, className }: 
         renderRow={(row, i) => {
           if (row.hit)
             return (
-              <div {...cmOption(ctrl, lid, s, row, i, styles.mi, styles.hitrow)}>
-                <CmLeadView lead={row} px={32} className={styles.lead} />
-                <span className={styles.t}>
+              <CommandMenuItem
+                {...cmItem(ctrl, lid, s, row, i, clsx(styles.two, styles.hitrow))}
+                lead={<CmLeadView lead={row} px={CM_LEAD_PX.two} />}
+                title={
                   <span className={styles.say}>
                     {(row.say ?? []).map((part, pi) =>
                       'b' in part ? <b key={pi}>{part.b}</b> : <Token key={pi} part={part} />,
                     )}
                   </span>
-                </span>
-                <span className={styles.ret} aria-hidden="true">
-                  <CmGl name="enter" />
-                  {t('data.commandMenus.run')}
-                </span>
-              </div>
+                }
+                end={<Ret label={t('data.commandMenus.run')} />}
+              />
             );
           if (row.top)
             return (
-              <div {...cmOption(ctrl, lid, s, row, i, styles.mi, styles.hitrow)}>
-                <CmLeadView lead={row} px={40} />
-                <CmText title={row.t} meta={row.m} query={q} />
-                <span className={styles.ret} aria-hidden="true">
-                  <CmGl name="enter" />
-                  {t('data.commandMenus.open')}
-                </span>
-              </div>
+              <CommandMenuItem
+                {...cmItem(ctrl, lid, s, row, i, clsx(styles.two, styles.hitrow))}
+                lead={<CmLeadView lead={row} px={CM_LEAD_PX.two} />}
+                title={row.t}
+                subtitle={row.m ? <NarrowDash text={row.m} spaced decorative /> : undefined}
+                query={q}
+                end={<Ret label={t('data.commandMenus.open')} />}
+              />
             );
           return (
             <CommandMenuItem
               {...cmItem(ctrl, lid, s, row, i, styles.two)}
-              lead={<CmLeadView lead={row} px={32} />}
+              lead={<CmLeadView lead={row} px={cmLeadPx(row.m)} />}
               title={row.t}
               subtitle={row.m ? <NarrowDash text={row.m} spaced decorative /> : undefined}
               query={q}

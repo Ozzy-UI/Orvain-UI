@@ -211,6 +211,8 @@ export interface NfOptions {
   incoming?: readonly Omit<NfItem, 'id' | 'at' | 'unread'>[] | undefined;
   /** Scheduled snooze times for the clock skip: `later` is due at this hour (default 18). */
   laterHour?: number | undefined;
+  /** The row that starts open (the open-in-place look). */
+  openId?: string | undefined;
   /** Told about what the person did: `open`, `read`, `unread`, `archive`, `snooze`, `unsnooze`, `markAll`, `react`, `follow`, `join`, `reply`, `handle`. */
   onEvent?: ((type: NfEventType, id: string | null, value?: string) => void) | undefined;
 }
@@ -238,7 +240,7 @@ export class NotificationsStore extends TaStore<NfState> {
       openStacks: [],
       tab: tabs[0] ?? 'all',
       selected: null,
-      openId: null,
+      openId: opts.openId ?? null,
       leaving: [],
       linger: [],
       fresh: [],

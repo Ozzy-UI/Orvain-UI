@@ -26,6 +26,13 @@
   color: var(--orvain-color-content-on-light);
   vertical-align: middle;
 }
+/* data-tone: the tile keeps its own centring grid even when a host slot
+   styles its children (`.slot > * { display: block }`), so the art never
+   drops to the top of the tile. */
+.tile[data-tone] {
+  display: inline-grid;
+  place-items: center;
+}
 .tile[data-tone] > svg { /* data-tone: wins over a parent block's own `.x svg` sizing */
   display: block;
   width: var(--lt-art);
@@ -33,13 +40,13 @@
 }
 
 .sizeXs { --lt-size: 18px; --lt-radius: calc(var(--orvain-border-radius-tag) * 1px); --lt-art: 11px; }
-.sizeSm { --lt-size: 24px; --lt-radius: calc(var(--orvain-border-radius-md) * 1px); --lt-art: 14px; }
+.sizeSm { --lt-size: calc(var(--orvain-global-spacing-6) * 1px); --lt-radius: calc(var(--orvain-border-radius-md) * 1px); --lt-art: calc(var(--orvain-global-spacing-3-5) * 1px); }
 .sizeMd { --lt-size: 30px; --lt-radius: calc(var(--orvain-border-radius-md) * 1px); --lt-art: 17px; }
 .sizeLg { --lt-size: 36px; --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 21px; }
-.sizeXl { --lt-size: 40px; --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 23px; }
+.sizeXl { --lt-size: calc(var(--orvain-global-spacing-10) * 1px); --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 23px; }
 .size2xl { --lt-size: 44px; --lt-radius: calc(var(--orvain-border-radius-lg) * 1px); --lt-art: 26px; }
 .sizeFill { width: 100%; height: 100%; border-radius: inherit; --lt-art: 58%; }
-.size3xl { --lt-size: 48px; --lt-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); --lt-art: 28px; }
+.size3xl { --lt-size: calc(var(--orvain-global-spacing-12) * 1px); --lt-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); --lt-art: 28px; }
 .size4xl { --lt-size: 52px; --lt-radius: calc(var(--orvain-border-radius-xl) * 1px); --lt-art: 30px; }
 
 .ink {
@@ -66,9 +73,14 @@
   width: 100%;
   height: 100%;
 }
+/* Art drawn with a 1.75 / 28 margin (Linear, App Store): scaled by 28 / 24.5
+   so it fills the tile like the others; the tile's corners clip it. */
+.brandInset[data-tone] > svg {
+  transform: scale(calc(8 / 7));
+}
 
 /* muted: a tile that is not in play yet (a later step, an app not used). */
-.muted > svg { filter: grayscale(1); opacity: 0.5; }
+.muted { filter: grayscale(1); opacity: 0.5; }
 
 /* monogram: a site or app without a logo (the open web in a search answer):
    its first letter set in the light tile. */
@@ -77,7 +89,5 @@
   font-size: calc(var(--lt-size) * 0.46);
   font-weight: var(--orvain-typography-font-weight-bold);
   line-height: var(--orvain-typography-line-height-none);
-  letter-spacing: -0.02em;
   color: var(--orvain-agent-tile-ink-top); /* the tile stays light in both themes */
-  text-transform: uppercase;
 }

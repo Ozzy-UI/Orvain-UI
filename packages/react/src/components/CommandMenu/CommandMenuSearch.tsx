@@ -24,13 +24,12 @@ export interface CommandMenuSearchProps
   /** Content after the field (a Cancel button). */
   after?: ReactNode;
   /** Class of the header row (the field takes `className`). */
-  headerClassName?: string | undefined;
 }
 
 /** The search header: a glyph and a bare 38px field at 15.5/500 that owns `role="combobox"`. */
 export const CommandMenuSearch = forwardRef<HTMLInputElement, CommandMenuSearchProps>(
-  ({ listId, activeId, icon, before, after, headerClassName, className, ...rest }, ref) => (
-    <div className={clsx(styles.search, headerClassName)}>
+  ({ listId, activeId, icon, before, after, className, ...rest }, ref) => (
+    <div className={styles.search}>
       <span className={styles.searchIcon} aria-hidden="true">
         {icon ?? <IconBase icon={iconSearch} size={18} />}
       </span>

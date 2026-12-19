@@ -27,6 +27,11 @@
   text-align: start;
 }
 
+/* rows keep their height: a long list scrolls inside the card instead of squeezing every row */
+.root > * {
+  flex-shrink: 0;
+}
+
 /* width: a fixed width (the `width` prop sets --menu-width); without it the popup that owns the card sizes it. */
 .sized {
   width: var(--menu-width);

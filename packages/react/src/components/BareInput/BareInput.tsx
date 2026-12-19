@@ -13,6 +13,7 @@ import { iconClose } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
 import { applyInputFormat, defaultFieldHeight, enCommon, type InputFormat } from '@orvain/utils';
 import { IconBase } from '../Icon/IconBase';
+import { IconButton } from '../IconButton';
 import { useControllableState } from '../../internal/useControllableState';
 import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/BareInput/BareInput.module.css';
@@ -197,9 +198,15 @@ export const BareInput = forwardRef<HTMLInputElement, BareInputProps>(
           </span>
         ) : null}
         {canClear && (
-          <button type="button" className={styles.clear} aria-label={clearLabel ?? t('common.clearSearch')} onClick={clear}>
-            <IconBase icon={iconClose} size={size === 48 || size === 60 ? 14 : 12} aria-hidden="true" />
-          </button>
+          <IconButton
+            className={styles.clear}
+            icon={iconClose}
+            size={size === 48 || size === 60 ? 24 : 20}
+            shape="round"
+            look="tertiary"
+            aria-label={clearLabel ?? t('common.clearSearch')}
+            onClick={clear}
+          />
         )}
       </span>
     );

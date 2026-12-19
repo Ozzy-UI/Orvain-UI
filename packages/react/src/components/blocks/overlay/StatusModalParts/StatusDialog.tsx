@@ -2,8 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   attachHold,
-  FOLD_BACK_MS,
-  FOLD_TOAST_MS,
   morphIn,
   morphOut,
   type OrvainTranslate,
@@ -12,6 +10,7 @@ import {
   type StatusModalController,
   type StatusModalLook,
   type StatusModalState,
+  motionMs,
 } from '@orvain/utils';
 import { IconBase } from '../../../Icon/IconBase';
 import { FlatButton } from '../../../FlatButton';
@@ -88,7 +87,7 @@ export function StatusDialog({ look, status, demo, state, ctrl, t, trigger, toas
       trigger.removeAttribute('data-ghost');
       ctrl.finish();
     };
-    morphOut(card, inner, scrim, target, getComputedStyle(target).backgroundColor, toast ? FOLD_TOAST_MS : FOLD_BACK_MS, done);
+    morphOut(card, inner, scrim, target, getComputedStyle(target).backgroundColor, motionMs(card, toast ? 'slower' : 'slow'), done);
   }, [state.phase, state.animated, state.leaving, ctrl, trigger, toastHost]);
 
   // Press and hold (stakes, destructive).
@@ -120,7 +119,7 @@ export function StatusDialog({ look, status, demo, state, ctrl, t, trigger, toas
         pill
         leftIcon={false}
         rightIcon={false}
-        className={clsx(styles.btn, styles.btnSoft)}
+        className={styles.btn}
         data-autofocus={!okFocus ? '' : undefined}
         onClick={() => ctrl.cancel(mute)}
       >
@@ -157,14 +156,11 @@ export function StatusDialog({ look, status, demo, state, ctrl, t, trigger, toas
       open
       contained
       sheet
-      look="status"
       role={demo.role}
-      align={demo.centred ? 'center' : 'left'}
-      // Morph is the 400px card; stakes leads with its evidence and draws no tile.
-      {...(look === 'morph' ? { size: 'sm' as const } : null)}
+      // Stakes leads with its evidence and draws no tile; every other look is the same Modal card.
       {...(look === 'stakes'
         ? { lead: <StatusEvidence status={status} evidence={demo.evidence} /> }
-        : { tone: status, icon: <IconBase icon={STATUS_ICON[status]} size={look === 'morph' ? 20 : 22} /> })}
+        : { tone: status, icon: <IconBase icon={STATUS_ICON[status]} size={22} /> })}
       title={copy.title}
       description={copy.body}
       footerStart={check}
@@ -177,7 +173,7 @@ export function StatusDialog({ look, status, demo, state, ctrl, t, trigger, toas
       onOpenChange={(next) => {
         if (!next) ctrl.cancel(muteRef.current);
       }}
-      className={clsx(styles.dlg, look === 'morph' && styles.morph, look === 'stakes' && styles.stakes, demo.centred && styles.ctr)}
+      className={clsx(styles.dlg, look === 'morph' && styles.morph, look === 'stakes' && styles.stakes)}
       data-status={status}
       data-closing={closing ? '' : undefined}
     />

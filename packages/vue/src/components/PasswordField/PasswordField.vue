@@ -5,7 +5,7 @@ import { enFormsShared, type FieldHeight } from '@orvain/utils';
 import IconBase from '../Icon/IconBase.vue';
 import type { IconProps } from '../Icon/Icon.vue';
 import Input from '../Input/Input.vue';
-import type { InputAppearance, InputSize, InputState, InputTextSize } from '../Input/Input.vue';
+import type { InputAppearance, InputState, InputTextSize } from '../Input/Input.vue';
 import FieldEdgeButton from '../../internal/FieldEdgeButton.vue';
 import { useControllableState } from '../../internal/useControllableState';
 import { useMessages } from '../../internal/useMessages';
@@ -30,10 +30,8 @@ export interface PasswordFieldProps {
   state?: InputState;
   /** Full-radius field. */
   pill?: boolean;
-  /** Field height in px (32 / 36 / 40 / 44 / 48 / 60), or a deprecated name. */
-  size?: FieldHeight | InputSize;
-  /** @deprecated Use `size`. */
-  fieldSize?: 36 | 40 | 44 | 48;
+  /** Field height in px (32 / 36 / 40 / 44 / 48 / 60). */
+  size?: FieldHeight;
   /** Field look: `outline`, `filled` or `ghost`. */
   appearance?: InputAppearance;
   /** Value text size. */
@@ -48,8 +46,6 @@ export interface PasswordFieldProps {
   errorText?: string;
   /** Success message under the field. */
   successText?: string;
-  /** Hint line under the label. */
-  hint?: string;
   /** Info icon after the label. */
   showLabelInfo?: boolean;
   /** Dark info icon. */
@@ -122,7 +118,6 @@ const inputProps = computed(() => ({
   state: props.state,
   pill: props.pill,
   size: props.size,
-  fieldSize: props.fieldSize,
   appearance: props.appearance,
   textSize: props.textSize,
   shadow: props.shadow,
@@ -131,7 +126,6 @@ const inputProps = computed(() => ({
   helperText: props.helperText,
   errorText: props.errorText,
   successText: props.successText,
-  hint: props.hint,
   showLabelInfo: props.showLabelInfo,
   labelInfoFancy: props.labelInfoFancy,
   infoNote: props.infoNote,

@@ -3,7 +3,7 @@ import { computed, useId } from 'vue';
 import { CmSuggestedController, enDataCommandMenus } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 import { useMessages } from '../../../../internal/useMessages';
-import { CmEmpty, CmGl, CmLeadView, CmList, CmPalette, useCmController, cmItem } from '../CommandMenusParts';
+import { CmEmpty, CmGl, CmLeadView, CmList, CmPalette, cmLeadPx, useCmController, cmItem } from '../CommandMenusParts';
 import CommandMenuItem from '../../../CommandMenu/CommandMenuItem.vue';
 import NarrowDash from '../../../NarrowDash/NarrowDash.vue';
 
@@ -40,7 +40,7 @@ const q = computed(() => s.value.q.trim());
     <CmList v-if="rows.length" :rows="rows" :lid="lid" :label="t('data.commandMenus.suggestions')" :active="s.act">
       <template #row="{ row, i }">
         <CommandMenuItem v-bind="cmItem(ctrl, lid, s, row, i, styles.two)" :title="row.t" :query="q">
-          <template #lead><CmLeadView :lead="row" :px="32" /></template>
+          <template #lead><CmLeadView :lead="row" :px="cmLeadPx(row.m)" /></template>
           <template v-if="row.m" #subtitle><NarrowDash :text="row.m" spaced decorative /></template>
           <template #end><CmGl name="right" :class-name="styles.go" /></template>
         </CommandMenuItem>

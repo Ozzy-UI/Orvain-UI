@@ -34,7 +34,6 @@ export interface CommandMenuItemProps
    *  highlight under the pointer and wants the ring only for keyboard moves. Default false. */
   keyboard?: boolean;
   /** Class of the title block. */
-  textClassName?: string | undefined;
 }
 
 /**
@@ -58,7 +57,6 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
       disabled,
       keyboard = false,
       className,
-      textClassName,
       ...rest
     },
     ref,
@@ -81,7 +79,7 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
         {...(lead != null ? { leading: <span className={styles.lead}>{lead}</span> } : {})}
         className={clsx(styles.option, activeFill && styles.activeFill, subtitle != null && styles.twoLine, className)}
         label={
-          <span className={clsx(styles.text, textClassName)}>
+          <span className={styles.text}>
             <span className={styles.title}>
               {typeof title === 'string' ? <CommandMenuMatch text={title} query={query} /> : title}
             </span>

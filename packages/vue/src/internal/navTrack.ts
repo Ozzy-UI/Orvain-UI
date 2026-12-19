@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import styles from '@orvain/styles/internal/NavTrack.module.css';
+import { prefersReducedMotion } from '@orvain/utils';
 
 /** One link of a nav row (see NavTrack.vue). */
 export interface NavTrackItem {
@@ -44,4 +45,4 @@ export function navTrackCx(partClasses: () => Readonly<Record<string, string>> |
 }
 
 export const navTrackReduced = (): boolean =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  prefersReducedMotion();

@@ -46,7 +46,7 @@
 
   /* Inner tile — hidden by default. Only Resting + Shadow=Yes + !disabled shows it. */
   --cmp-inner-bg: var(--orvain-color-surface-light);
-  --cmp-inner-shadow: var(--orvain-checkbox-shadow); /* normal-shadows/soft */
+  --cmp-inner-shadow: var(--orvain-shadow-lift-soft); /* the one shadow */
   --cmp-inner-display: none;
 
   position: relative;
@@ -81,6 +81,7 @@
 }
 
 .box {
+  composes: tint from '../../internal/Motion.module.css';
   position: absolute;
   inset: var(--cmp-inset);
   border-radius: var(--cmp-radius);
@@ -88,10 +89,6 @@
   border: var(--cmp-border);
   box-shadow: var(--cmp-ring);
   pointer-events: none;
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .inner {
@@ -105,6 +102,7 @@
 }
 
 .iconWrapper {
+  composes: tint from '../../internal/Motion.module.css';
   position: absolute;
   inset: calc((var(--cmp-size) - var(--cmp-icon)) / 2);
   display: none; /* shown only when Active or Unspecified */
@@ -112,7 +110,6 @@
   justify-content: center;
   color: var(--cmp-icon-color);
   pointer-events: none;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .iconCheck,
@@ -121,16 +118,9 @@
   width: 100%;
   height: 100%;
   stroke-width: var(--orvain-checkbox-icon-stroke-width);
-  /* The mark pops in each time the box is checked (the wrapper is
+  /* The tick draws itself each time the box is checked (the wrapper is
      display: none while unchecked, so this replays on every check). */
-  animation: checkbox-mark-in var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring) both;
-}
-
-@keyframes checkbox-mark-in {
-  from {
-    opacity: 0;
-    scale: var(--orvain-checkbox-mark-enter-scale);
-  }
+  composes: draw from '../../internal/Motion.module.css';
 }
 
 /* The control gives a little while pressed, from its own box or from its
@@ -145,11 +135,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .iconCheck,
-  .iconMinus {
-    animation: none;
-  }
-
   .root:has(> .input:active:not(:disabled)) {
     scale: none;
   }
@@ -165,7 +150,7 @@
 
 /* Resting / Hover (neutral) — :hover only counts when NOT checked / indeterminate. */
 .input:where(:hover:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
-  --cmp-bg: var(--orvain-color-overlay-light); /* neutrals/overlays/light */
+  --cmp-bg: var(--orvain-color-surface-softer); /* neutrals/overlays/light */
 }
 
 /* Resting / Focused. */
@@ -240,7 +225,7 @@
 
 .root[data-shadow='true'] .input:where(:not(:checked):not(:indeterminate):not(:disabled)) ~ .box {
   --cmp-bg: var(--orvain-color-surface-subtle); /* neutrals/surface/subtle */
-  --cmp-border: none;
+  --cmp-border: var(--cmp-border-w) solid var(--orvain-color-border-control); /* same stroke as Shadow=No so the box reads on light and dark */
 }
 
 .root[data-shadow='true']
@@ -319,9 +304,9 @@
 
 .root[data-size='18'] .box {
   transition:
-    background-color var(--orvain-motion-duration-exit),
-    box-shadow var(--orvain-motion-duration-exit),
-    transform var(--orvain-motion-duration-fast);
+    background-color var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* The glyph is always laid out so the tick and the dash can animate between states. */
@@ -345,13 +330,13 @@
 .glyph18Check {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset var(--orvain-motion-duration-instant);
+  transition: stroke-dashoffset var(--orvain-motion-duration-instant) var(--orvain-motion-easing-standard);
 }
 
 .glyph18Dash {
   transform-origin: center;
   transform: scaleX(0);
-  transition: transform var(--orvain-motion-duration-instant);
+  transition: transform var(--orvain-motion-duration-instant) var(--orvain-motion-easing-standard);
 }
 
 .input:where(:checked:not(:indeterminate)) ~ .iconWrapper .glyph18Check,
@@ -394,7 +379,7 @@
 
 .root[data-size='18'] .input:disabled ~ .box {
   --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-color-overlay-soft);
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-color-border-subtle);
 }
 
 .root[data-size='18'] .input:disabled ~ .iconWrapper {
@@ -510,7 +495,7 @@
 
 .root[data-decorative='true'][data-size='18'][data-disabled='true'] .box {
   --cmp-bg: var(--orvain-color-surface-subtle);
-  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-color-overlay-soft);
+  --cmp-ring: inset 0 0 0 var(--orvain-checkbox-size18-ring-width) var(--orvain-color-border-subtle);
 }
 
 .root[data-decorative='true'][data-size='18'][data-disabled='true'] .iconWrapper {
@@ -521,7 +506,7 @@
 :where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):hover
   .root[data-decorative='true']:not([data-size='18']):not([data-checked]):not([data-indeterminate]):not([data-disabled]):not([data-readonly])
   .box {
-  --cmp-bg: var(--orvain-color-overlay-light); /* as the 16px input's resting hover */
+  --cmp-bg: var(--orvain-color-surface-softer); /* as the 16px input's resting hover */
 }
 
 :where([role='checkbox'], [role='menuitemcheckbox'], [role='option']):where(:not([aria-disabled='true']):not([aria-readonly='true'])):hover

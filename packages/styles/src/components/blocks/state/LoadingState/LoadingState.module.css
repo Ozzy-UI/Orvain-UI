@@ -1,0 +1,7 @@
+.root { width: 100%; }
+/* The presets are library Skeleton layouts (shared fill + Shimmer sweep, static under
+   reduced motion); this sheet only arranges them. */
+.list, .page { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); }
+.table { display: flex; flex-direction: column; }
+.tableRow { display: flex; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) 0; border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-faint); align-items: center; }
+.cell { flex: 1; min-width: 0; }

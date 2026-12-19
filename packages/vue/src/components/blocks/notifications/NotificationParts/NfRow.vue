@@ -14,6 +14,7 @@ export interface NfRowProps {
   selected: boolean;
   open?: boolean;
   tabIndex?: number;
+  /** Arrived just now: fades and slides in. */
   fresh?: boolean;
   /** A row inside a stack: less padding. */
   compact?: boolean;
@@ -23,14 +24,15 @@ export interface NfRowProps {
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { iconArchive, iconBook, iconCheck, iconChevronDown, iconClock, iconRocket, iconUndo } from '@orvain/icons';
-import { enDataNotifications, feedPlain } from '@orvain/utils';
+import { enDataNotifications, feedPlain, formatAbsoluteTime } from '@orvain/utils';
 import Badge from '../../../Badge/Badge.vue';
 import IconBase from '../../../Icon/IconBase.vue';
 import { useMessages } from '../../../../internal/useMessages';
 import FeedSentence from '../../activityFeed/FeedParts/FeedSentence.vue';
 import FeedRow from '../../../FeedRow/FeedRow.vue';
 import IconTile from '../../../IconTile/IconTile.vue';
-import ListTip from '../../lists/ListParts/ListTip.vue';
+import MediaTile from '../../../MediaTile/MediaTile.vue';
+import FeedTip from '../../activityFeed/FeedParts/FeedTip.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
 import ReactionPill from '../../../ReactionPill/ReactionPill.vue';
@@ -67,9 +69,11 @@ const onClick = (e: MouseEvent) => {
 
 <template>
   <FeedRow
-    :class="[styles.row, props.open && styles.rowOpen, props.fresh && styles.fresh]"
+    :class="[styles.row, props.open && styles.rowOpen, props.fresh && styles.arrive]"
     role="article"
     :tabindex="props.tabIndex"
+    :time-date-time="props.item.at.toISOString()"
+    :time-full="formatAbsoluteTime(props.item.at)"
     data-nf-row=""
     :data-id="props.item.id"
     :aria-labelledby="`${id}-s`"
@@ -95,7 +99,7 @@ const onClick = (e: MouseEvent) => {
     v-on="fileOf ? { fileClick: () => props.store.opening(props.item.id, fileOf!.name) } : {}"
   >
     <template v-if="!props.item.duo && !props.item.face" #lead>
-      <IconTile appearance="lit" :intent="props.item.tile?.tone === 'green' ? 'success' : 'purple'" :size="36" aria-hidden="true"><IconBase :icon="props.item.tile?.icon === 'deploy' ? iconRocket : iconBook" :size="18" :stroke-width="1.6" /></IconTile>
+      <IconTile appearance="soft" :intent="props.item.tile?.tone === 'green' ? 'success' : 'purple'" :size="36" aria-hidden="true"><IconBase :icon="props.item.tile?.icon === 'deploy' ? iconRocket : iconBook" :size="18" :stroke-width="1.6" /></IconTile>
     </template>
     <template #sentence><FeedSentence :segs="props.item.sentence" /></template>
     <template v-if="props.item.replied" #line>
@@ -104,38 +108,40 @@ const onClick = (e: MouseEvent) => {
     <template v-else-if="inPlace && props.item.quote" #line>“<span :class="styles.mn">{{ props.item.quote?.mention }}</span> {{ props.item.quote?.text }}”</template>
     <template v-else-if="props.item.line" #line><FeedSentence :segs="props.item.line ?? []" /></template>
     <template v-if="props.item.thumb" #media>
-      <span :class="styles.thumb" role="img" :aria-label="t('data.notifications.postPhoto')">
-        <svg viewBox="0 0 44 44" aria-hidden="true">
-          <rect width="44" height="44" fill="var(--orvain-color-brand-surface-tint)" />
-          <circle cx="30" cy="14" r="5.5" fill="var(--orvain-color-surface-light)" />
-          <path d="M0 33c6-8 12-12 17-12s9 5 13 8 8 3 14-3v18H0Z" fill="var(--orvain-color-brand-surface-tint-strong)" />
-          <path d="M0 38c6-5 10-7 16-5s8 5 14 4 10-3 14-7v14H0Z" fill="var(--orvain-color-brand-surface-solid)" />
-        </svg>
-      </span>
+      <MediaTile framed :class="styles.thumb" role="img" :aria-label="t('data.notifications.postPhoto')">
+        <template #media>
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+              <rect width="44" height="44" fill="var(--orvain-color-brand-surface-tint)" />
+              <circle cx="30" cy="14" r="5.5" fill="var(--orvain-color-surface-light)" />
+              <path d="M0 33c6-8 12-12 17-12s9 5 13 8 8 3 14-3v18H0Z" fill="var(--orvain-color-brand-surface-tint-strong)" />
+              <path d="M0 38c6-5 10-7 16-5s8 5 14 4 10-3 14-7v14H0Z" fill="var(--orvain-color-brand-surface-solid)" />
+            </svg>
+        </template>
+      </MediaTile>
     </template>
     <template v-if="props.item.quote && !inPlace && !props.item.replied" #quote><span :class="styles.mn">{{ props.item.quote.mention }}</span> {{ props.item.quote.text }}</template>
     <template #time><NfTime :id="`${id}-t`" :at="props.item.at" :now="props.now" :rel="props.rel" /></template>
     <template v-if="props.acts !== 'none'" #actions>
-      <ListTip v-if="props.acts === 'expand'" :label="props.open ? t('data.notifications.closeLabel') : t('data.notifications.openLabel')" :shortcut="props.open ? 'Esc' : '↵'">
+      <FeedTip v-if="props.acts === 'expand'" :label="props.open ? t('data.notifications.closeLabel') : t('data.notifications.openLabel')" :shortcut="props.open ? 'Esc' : '↵'">
         <IconButton :size="28" shape="round" :icon="iconChevronDown" :class="styles.chev" data-act="xp" :tabindex="-1" :aria-expanded="props.open" :aria-controls="`${id}-xp`" :aria-label="props.open ? t('data.notifications.closeLabel') : t('data.notifications.openLabel')" @click="props.store.toggleOpen(props.item.id)" />
-      </ListTip>
+      </FeedTip>
       <NfSnooze v-if="props.acts === 'snooze-archive'" :store="props.store" :item="props.item" :now="props.now" @hold="(v: boolean) => (hold = v)" />
-      <ListTip v-if="props.acts === 'unsnooze-archive'" :label="t('data.notifications.backToInbox')">
+      <FeedTip v-if="props.acts === 'unsnooze-archive'" :label="t('data.notifications.backToInbox')">
         <IconButton :size="28" shape="round" :icon="iconUndo" data-act="unsnz" :tabindex="-1" :aria-label="t('data.notifications.unsnooze')" @click="props.store.unsnooze(props.item.id)" />
-      </ListTip>
-      <ListTip :label="t('data.notifications.archive')" shortcut="E">
+      </FeedTip>
+      <FeedTip :label="t('data.notifications.archive')" shortcut="E">
         <IconButton :size="28" shape="round" :icon="iconArchive" data-act="arch" :tabindex="-1" :aria-label="t('data.notifications.archive')" @click="props.store.archive(props.item.id)" />
-      </ListTip>
+      </FeedTip>
     </template>
     <div v-if="props.item.reactions?.length" :class="styles.rxs" role="group" :aria-label="t('data.notifications.reactions')">
-      <ListTip v-for="r in props.item.reactions" :key="r.emoji" :label="r.me ? t('data.notifications.removeYours') : t('data.notifications.reactWith', { name: rxName(r.emoji).toLowerCase() })">
+      <FeedTip v-for="r in props.item.reactions" :key="r.emoji" :label="r.me ? t('data.notifications.removeYours') : t('data.notifications.reactWith', { name: rxName(r.emoji).toLowerCase() })">
         <ReactionPill :size="24" :asset="reactionAsset(r.emoji)" :label="rxName(r.emoji)" :count="r.n" :pressed="!!r.me" data-act="rx" :tabindex="-1" :aria-label="t('data.notifications.reactionLabel', { name: rxName(r.emoji), count: r.n })" @click="props.store.react(props.item.id, r.emoji)" />
-      </ListTip>
+      </FeedTip>
     </div>
     <div v-if="props.item.follow && !inPlace" :class="styles.ctl"><NfFollow :store="props.store" :item="props.item" /></div>
     <div v-if="props.item.join" :class="styles.ctl">
       <span v-if="props.item.joined" :class="styles.res">
-        <Badge type="withDot" dot-size="md" :intent="props.item.joined === 'Accepted' ? 'success' : 'neutral'" appearance="tint" size="2xs" pill :class="styles.dt">{{ props.item.joined === 'Accepted' ? t('data.notifications.accepted') : t('data.notifications.declined') }}</Badge>
+        <Badge :intent="props.item.joined === 'Accepted' ? 'success' : 'neutral'" appearance="soft" size="2xs" pill>{{ props.item.joined === 'Accepted' ? t('data.notifications.accepted') : t('data.notifications.declined') }}</Badge>
         <FlatButton variant="tertiary" intent="neutral" size="3xs" pill :right-icon="false" data-act="unjoin" :tabindex="-1" @click="props.store.answerJoin(props.item.id, null)"><template #swapLeftIcon><IconBase :icon="iconUndo" :size="15" /></template>{{ t('data.notifications.undo') }}</FlatButton>
       </span>
       <template v-else>
@@ -143,10 +149,10 @@ const onClick = (e: MouseEvent) => {
         <FlatButton variant="primary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" data-act="accept" :tabindex="-1" @click="props.store.answerJoin(props.item.id, 'Accepted')">{{ t('data.notifications.accept') }}</FlatButton>
       </template>
     </div>
-    <div v-if="props.item.snooze" :class="styles.ctl"><Badge type="leftIcon" intent="neutral" appearance="tint" size="xs" pill><template #leadingIcon><IconBase :icon="iconClock" :size="12" /></template>{{ x.back(props.item.snooze, props.now) }}</Badge></div>
-    <div v-if="props.item.back" :class="styles.ctl"><Badge type="leftIcon" intent="brand" appearance="tint" size="xs" pill><template #leadingIcon><IconBase :icon="iconClock" :size="12" /></template>{{ t('data.notifications.backFromSnooze') }}</Badge></div>
+    <div v-if="props.item.snooze" :class="styles.ctl"><Badge type="leftIcon" intent="neutral" appearance="soft" size="xs" pill><template #leadingIcon><IconBase :icon="iconClock" :size="12" /></template>{{ x.back(props.item.snooze, props.now) }}</Badge></div>
+    <div v-if="props.item.back" :class="styles.ctl"><Badge type="leftIcon" intent="brand" appearance="soft" size="xs" pill><template #leadingIcon><IconBase :icon="iconClock" :size="12" /></template>{{ t('data.notifications.backFromSnooze') }}</Badge></div>
     <slot name="controls" />
-    <Fold v-if="inPlace" :id="`${id}-xp`" :open="props.open" data-xp="">
+    <Fold v-if="inPlace" :id="`${id}-xp`" :open="props.open" :class="styles.xp" data-xp="">
       <div :class="styles.xpIn"><NfPanel :open="props.open" :store="props.store" :item="props.item" /></div>
     </Fold>
     <VisuallyHidden>{{ props.item.unread ? t('data.notifications.unreadPrefix') : '' }}</VisuallyHidden>

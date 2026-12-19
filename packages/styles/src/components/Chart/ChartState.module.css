@@ -1,0 +1,182 @@
+/* ChartState — the one in-block state of every chart, frame and metric card: loading
+ * (a DS Skeleton shaped like the chart's family), empty and error (EmptyState /
+ * ErrorState, compact, full width). It keeps the plot's height (`--chart-state-h`),
+ * so nothing jumps. Its own sheet, so the Chart and ChartFrame sheets need not load each other.
+ */
+
+/* ---- states: loading, empty and error keep the plot's height, so nothing jumps ---- */
+.state {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--chart-state-h, 0);
+}
+.stateLoading {
+  align-items: stretch;
+  /* bars read on grey panels in dark (zinc-800 on zinc-925/950) and in light */
+  --orvain-skeleton-color-fill: var(--orvain-color-surface-muted-strong);
+}
+
+/* the message fills the plot's width (a narrow card included): tight padding, words wrap at their own breaks */
+.state .stateMsg {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px);
+}
+.state .stateMsg > * { max-inline-size: 100%; }
+.state .stateMsg { text-wrap: balance; overflow-wrap: break-word; }
+
+/* one line high (a sparkline, or a box too narrow for the icon tile): the text and the pill, side by side, never past the box */
+.stateLine {
+  flex-wrap: nowrap;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  block-size: 100%;
+  overflow: hidden;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  text-align: center;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+/* the isometric picture of a one-line state: as tall as the box allows, never more than a 48px tile */
+.stateLinePic {
+  flex: none;
+  inline-size: auto;
+  block-size: min(100%, calc(var(--orvain-global-spacing-12) * 1px));
+  max-block-size: calc(var(--orvain-global-spacing-12) * 1px);
+}
+/* the title and the pill beside the picture: one row when there is room, else the pill wraps under the title */
+.stateLineBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  min-inline-size: 0;
+}
+.stateLineText { color: var(--orvain-color-content-secondary); font-weight: var(--orvain-typography-font-weight-medium); overflow-wrap: break-word; min-inline-size: 0; }
+.skelStripe { inline-size: 100%; block-size: 100%; display: flex; }
+.skelStripe > * { inline-size: 100%; block-size: 100%; }
+
+/* a skeleton shaped like the chart's family: axis and bars, a line's area, a ring, a grid of cells */
+.skelPlot {
+  display: grid;
+  grid-template-columns: calc(var(--orvain-global-spacing-8) * 1px) 1fr;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  inline-size: 100%;
+  padding-block: calc(var(--orvain-global-spacing-2) * 1px);
+}
+.skelAxis { display: flex; flex-direction: column; justify-content: space-between; }
+.skelCols { display: flex; align-items: flex-end; gap: calc(var(--orvain-global-spacing-2) * 1px); }
+.skelCols > * { flex: 1 1 0; min-inline-size: 0; }
+.skelArea { display: flex; align-items: flex-end; }
+/* a brush chart: the plot over its overview strip */
+.skelBrush { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(var(--orvain-global-spacing-3) * 1px); inline-size: 100%; }
+.skelArea > * { inline-size: 100%; }
+.skelRadial { display: flex; align-items: center; justify-content: center; gap: calc(var(--orvain-global-spacing-6) * 1px); inline-size: 100%; }
+.skelDisc {
+  --skel-disc: min(var(--chart-state-h, calc(var(--orvain-global-spacing-12) * 3px)), calc(var(--orvain-global-spacing-12) * 3px));
+  flex: none;
+  /* a donut: the disc with its middle cut out (the mask's alpha only, no colour) */
+  mask: radial-gradient(circle closest-side, transparent 0 56%, currentColor 57%);
+}
+.skelKey { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-3) * 1px); inline-size: calc(var(--orvain-global-spacing-12) * 2px); }
+/* hairline rows of cells, like the table loading state */
+.skelTable { display: flex; flex-direction: column; inline-size: 100%; }
+.skelTableRow {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-faint);
+}
+.skelTableRow > * { flex: 1 1 0; min-inline-size: 0; }
+/* the tile grid map's tiles in its own shape: an 11 by 8 grid of radius-md wells, 4px apart */
+.skelTiles {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  /* square tiles: as tall as the state allows, never wider than the box */
+  block-size: var(--chart-state-h, calc(var(--orvain-global-spacing-12) * 6px));
+  inline-size: min(100%, calc(var(--chart-state-h, calc(var(--orvain-global-spacing-12) * 6px)) * 11 / 8));
+  margin-inline: auto;
+}
+/* one soft block (a map, a graph, a flow): the line skeleton without its axis */
+.skelBlock { display: flex; inline-size: 100%; padding-block: calc(var(--orvain-global-spacing-2) * 1px); }
+.skelBlock > * { inline-size: 100%; }
+/* one thin soft line (a slot line) */
+.skelThin { align-items: center; }
+.skelThin > * { block-size: calc(var(--orvain-global-spacing-3) * 1px); }
+/* one row of tick bars (a slot meter, slot ticks) */
+.skelTicks { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); inline-size: 100%; block-size: calc(var(--orvain-global-spacing-8) * 1px); align-self: center; }
+.skelTicks > * { flex: 1 1 0; min-inline-size: 0; }
+/* horizontal bars: a short label stub, then a bar of its own length */
+.skelRows { display: flex; flex-direction: column; justify-content: space-around; gap: calc(var(--orvain-global-spacing-3) * 1px); inline-size: 100%; padding-block: calc(var(--orvain-global-spacing-2) * 1px); }
+.skelRow { display: grid; grid-template-columns: calc(var(--orvain-global-spacing-12) * 1px) 1fr; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); flex: 1 1 0; max-block-size: calc(var(--orvain-global-spacing-8) * 1px); }
+.skelRow > :last-child { block-size: 60%; }
+
+/* rows: a feed, list, timeline or inbox. 6 rows are drawn; the box clips what does not fit */
+/* column wrap: a row that does not fully fit moves to a second column out of view, so the box never shows half a row */
+.skelList { display: flex; flex-flow: column wrap; align-content: flex-start; inline-size: 100%; min-inline-size: 0; block-size: var(--chart-state-h, 100%); overflow: hidden; }
+.skelListRow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding-block: calc(var(--orvain-global-spacing-3) * 1px);
+  padding-inline: calc(var(--orvain-global-spacing-4) * 1px);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+.skelListRow + .skelListRow { border-block-start: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle); }
+.skelList .skelAvatar { --skl-circle: calc(var(--orvain-global-spacing-8) * 1px); }
+.skelListText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); flex: 1 1 0; min-inline-size: 0; }
+
+/* lines: code. A gutter bar and one text bar per line */
+.skelLines {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px); /* the column gap equals the inset, so a wrapped line starts past the clip */
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--chart-state-h, 100%);
+  padding: calc(var(--orvain-global-spacing-4) * 1px);
+  overflow: hidden;
+}
+.skelLine { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); flex: 0 0 auto; inline-size: 100%; }
+.skelLine > :first-child { flex: 0 0 auto; }
+
+/* media: one rect filling the box; the radius is the box's own */
+.skelMedia { display: flex; inline-size: 100%; min-inline-size: 0; block-size: 100%; min-block-size: var(--chart-state-h, 0); }
+.skelMedia { border-radius: inherit; }
+.skelMedia .skelMediaRect { inline-size: 100%; block-size: 100%; border-radius: inherit; }
+/* a box with no height of its own (only a min height) leaves a percent height nothing to resolve against: the rect stretches instead */
+.skelMedia .skelMediaRect.skelMediaRect { block-size: auto; align-self: stretch; }
+
+/* panel: billing and card bodies, left aligned, never wider than the box */
+.skelPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: calc(var(--orvain-global-spacing-5) * 1px);
+  overflow: hidden;
+}
+.skelPanelHead { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); inline-size: 100%; }
+
+/* the isometric picture fits the plot: the room left after the title and the pill (96px), at least 64px so a short slot or ranked chart still shows it, the full 128px from a 224px plot up */
+.state.state .stateMsg [data-orvain-illustration] {
+  inline-size: auto;
+  block-size: clamp(calc(var(--orvain-global-spacing-16) * 1px), calc(var(--chart-state-h, calc(var(--orvain-global-spacing-16) * 4px)) - (var(--orvain-global-spacing-16) + var(--orvain-global-spacing-8)) * 1px), calc(var(--orvain-global-spacing-16) * 2px));
+  max-inline-size: 100%;
+}

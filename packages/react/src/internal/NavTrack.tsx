@@ -26,11 +26,16 @@ import {
   shapeBox,
   sumCounts,
   type NavShape,
+  prefersReducedMotion,
 } from '@orvain/utils';
-import { iconChevronDown, iconMoreHorizontal, type IconSource } from '@orvain/icons';
+import { iconMoreHorizontal, type IconSource } from '@orvain/icons';
 import { IconBase } from '../components/Icon/IconBase';
+import { Badge } from '../components/Badge';
 import { DropdownMenuItem } from '../components/DropdownMenuItem';
+import { HorizontalTabItem } from '../components/HorizontalTabItem';
 import { LiveRegion } from '../components/LiveRegion';
+import { Menu } from '../components/Menu';
+import { VerticalTabItem } from '../components/VerticalTabItem';
 import { VisuallyHidden } from '../components/VisuallyHidden';
 import { RollText } from '../components/RollText';
 import { Text } from '../components/Text';
@@ -57,16 +62,17 @@ export interface NavTrackItem {
   group?: string | undefined;
 }
 
-/** The look of the links: `subtle` (40px links, radius 12, a grey pill slides), `pill` (radius
- *  20, padding 10/16), `underline` (52px links on a rule, a bar under the current one) or
- *  `dashboard` (full-width vertical rows). */
+/** The look of the links: `subtle` (a soft pill slides), `pill` (the same, rounder), `underline`
+ *  (links on a hairline, a bar under the current one) or `dashboard` (full-width vertical rows).
+ *  The links are the library `HorizontalTabItem` (underline, pill, subtle) and `VerticalTabItem`
+ *  (dashboard), drawn as links. */
 export type NavTrackLook = 'subtle' | 'pill' | 'underline' | 'dashboard';
 /** The shape of the current link's indicator: `fill` (the whole link), `line` (a bar on the rule,
  *  inset 10px), `lineFull` (the link's full width), `tick` (a short vertical tick at the left
  *  edge) or `dash` (an 18px bar under the label's start). */
 export type NavTrackIndicator = 'fill' | 'line' | 'lineFull' | 'tick' | 'dash';
-/** How counts are drawn: a grey `pill`, a `brand` pill, a `dot` on the link or a small pill
- *  `stack`ed on the icon (the label then sits under the icon). */
+/** How counts are drawn: the soft `pill` Badge after the label (`brand` is the same pill: counts are
+ *  neutral), a `dot` on the link or a small Badge `stack`ed on the icon (the label then sits under the icon). */
 export type NavTrackCountLook = 'pill' | 'brand' | 'dot' | 'stack';
 
 const shapeOf: Record<NavTrackIndicator, NavShape> = { fill: 'pill', line: 'bar', lineFull: 'barWide', tick: 'tick', dash: 'headline' };
@@ -81,14 +87,11 @@ export interface NavTrackProps extends HTMLAttributes<HTMLElement> {
   onLinkClick?: ((index: number, event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void) | undefined;
   look?: NavTrackLook | undefined;
   orientation?: 'horizontal' | 'vertical' | undefined;
-  tone?: 'ink' | 'brand' | undefined;
   lineWidth?: 2 | 3 | undefined;
   indicator?: NavTrackIndicator | undefined;
   elastic?: boolean | undefined;
   fold?: boolean | undefined;
-  glide?: boolean | undefined;
   countLook?: NavTrackCountLook | undefined;
-  focusRing?: 'brand' | 'neutral' | undefined;
   /** Class names added to the parts, by part name (see NavTrack.module.css). */
   partClasses?: Readonly<Record<string, string>> | undefined;
   start?: ReactNode;
@@ -112,27 +115,41 @@ export interface NavTrackMore {
   pick: (index: number) => void;
 }
 
-const reduced = () =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type Cx = (...keys: (string | false | null | undefined)[]) => string;
 
-function NavCount({ n, hot, cx }: { n: number; hot?: boolean; cx: Cx }) {
+export interface NavCountProps {
+  n: number;
+  /** `err`: the red soft badge for things that need you; anything else is neutral (`hot` is the same as none). */
+  tone?: 'hot' | 'err' | undefined;
+  /** A plain muted number with no pill, for totals in a sidebar row. */
+  quiet?: boolean | undefined;
+  className?: string | undefined;
+}
+
+/** A count in a nav row: the soft neutral Badge (pill, 20px) with rolling digits; it closes in place at zero. */
+export function NavCount({ n, tone, quiet, className }: NavCountProps) {
   const t = useMessages(enNavigationTabNav);
+  const plain = quiet === true && tone !== 'err';
   return (
-    <span className={cx('cnt', hot && 'hot', n === 0 && 'zero')}>
-      <RollText look="chars" direction="up" value={n ? formatNavCount(n) : ''} decorative className={cx('roll')} />
+    <Badge
+      className={clsx(styles.cnt, plain && styles.cntQ, n === 0 && styles.zero, className)}
+      size="2xs"
+      pill
+      type="numberOnly"
+      intent={tone === 'err' ? 'error' : 'neutral'}
+      appearance={plain ? 'plain' : 'soft'}
+    >
+      <RollText look="chars" direction="up" value={n ? formatNavCount(n) : ''} decorative className={styles.roll} />
       <VisuallyHidden>{n ? t('navigation.tabNav.unread', { count: formatNavCount(n) }) : ''}</VisuallyHidden>
-    </span>
+    </Badge>
   );
 }
 
 /**
  * The link row behind `HorizontalTabMenu as="nav"` and `VerticalTabMenu appearance="dashboard"`:
- * links in a nav landmark with `aria-current="page"`, one sliding indicator (optionally
- * elastic), a pointer glide, rolling counts and an optional fold into "More".
+ * links (the library tab items, drawn as links) in a nav landmark with `aria-current="page"`, one
+ * sliding indicator (optionally elastic), rolling counts and an optional fold into "More".
  */
 export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack(props, ref) {
   const {
@@ -142,14 +159,11 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
     onLinkClick,
     look = 'subtle',
     orientation = 'horizontal',
-    tone = 'ink',
     lineWidth = 2,
     indicator,
     elastic = false,
     fold = false,
-    glide = true,
     countLook = 'pill',
-    focusRing = 'brand',
     partClasses,
     start,
     end,
@@ -167,9 +181,8 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
   useImperativeHandle(ref, () => navRef.current as HTMLElement, []);
   const trkRef = useRef<HTMLDivElement>(null);
   const indRef = useRef<HTMLSpanElement>(null);
-  const glRef = useRef<HTMLSpanElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
-  const links = useRef(new Map<number, HTMLAnchorElement>());
+  const links = useRef(new Map<number, HTMLElement>());
   const [hidden, setHidden] = useState<number[]>([]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [said, setSaid] = useState('');
@@ -208,7 +221,7 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
         shape === 'headline' ? parseFloat(getComputedStyle(inner).paddingLeft) || 12 : undefined,
         shape === 'bar' || shape === 'barWide' ? thick : 3,
       );
-      if (elastic && !snap) placeIndicatorElastic(ind, r, reduced());
+      if (elastic && !snap) placeIndicatorElastic(ind, r, prefersReducedMotion());
       else placeIndicator(ind, r, snap);
     },
     [shape, elastic, countLook, thick],
@@ -257,24 +270,6 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
     };
   }, [refit, place, itemsKey]);
 
-  // the pointer glide: a lighter wash that follows the pointer over the links
-  useEffect(() => {
-    const host = trkRef.current;
-    const g = glRef.current;
-    if (!host || !g || !glide) return;
-    const over = (e: PointerEvent) => {
-      const t = (e.target as Element).closest<HTMLElement>('[data-it]');
-      if (t && host.contains(t) && navVisible(t)) placeIndicator(g, relBox(t, host));
-    };
-    const leave = () => hideIndicator(g);
-    host.addEventListener('pointerover', over);
-    host.addEventListener('pointerleave', leave);
-    return () => {
-      host.removeEventListener('pointerover', over);
-      host.removeEventListener('pointerleave', leave);
-    };
-  }, [glide]);
-
   function choose(index: number) {
     const it = items[index];
     if (!it || it.disabled) return;
@@ -305,53 +300,75 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
     }
   }
 
-  const ring = focusRing === 'neutral' ? 'nf' : 'bf';
+  const vertical = look === 'dashboard';
+  const tabLook = look === 'underline' ? 'underline' : 'pill';
   const renderLink = (it: NavTrackItem, index: number) => {
     const n = it.count;
-    const glyph = it.icon ? <IconBase icon={it.icon} /> : null;
+    const glyph = it.icon ? <IconBase icon={it.icon} size={18} /> : null;
     const aria =
       countLook === 'stack' && n ? `${it.label}, ${tn('navigation.tabNav.unread', { count: formatNavCount(n) })}` : undefined;
-    return (
-      // eslint-disable-next-line jsx-a11y/role-supports-aria-props, jsx-a11y/anchor-is-valid -- aria-description is global in ARIA 1.3 (the plugin's role data predates it); a disabled link drops its href
-      <a
+    const current = index === value;
+    const count = n !== undefined && countLook !== 'stack' ? <NavCount n={n} className={cx('cnt')} /> : null;
+    const common = {
+      ref: (el: HTMLElement | null) => {
+        if (el) links.current.set(index, el);
+        else links.current.delete(index);
+      },
+      ...(it.disabled ? {} : { href: it.href ?? '#' }),
+      active: current,
+      disabled: it.disabled,
+      nav: true,
+      className: cx('it'),
+      'data-it': '',
+      'data-index': index,
+      'aria-description': aria,
+      hidden: hidden.includes(index),
+      onClick: (e: MouseEvent<HTMLButtonElement>) => {
+        onLinkClick?.(index, e);
+        if (it.disabled) {
+          e.preventDefault();
+          return;
+        }
+        choose(index);
+      },
+    };
+    const dot = countLook === 'dot' && n ? <span className={cx('dot')} aria-hidden="true" /> : null;
+    const label = <span className={cx('lb')}>{it.label}</span>;
+    return vertical ? (
+      <VerticalTabItem
         key={index}
-        ref={(el) => {
-          if (el) links.current.set(index, el);
-          else links.current.delete(index);
-        }}
-        href={it.disabled ? undefined : (it.href ?? '#')}
-        className={cx('it', ring)}
-        data-it=""
-        data-index={index}
-        aria-current={index === value ? 'page' : undefined}
-        aria-disabled={it.disabled || undefined}
-        aria-description={aria}
-        hidden={hidden.includes(index)}
-        onClick={(e) => {
-          onLinkClick?.(index, e);
-          if (it.disabled) {
-            e.preventDefault();
-            return;
-          }
-          choose(index);
-        }}
+        {...common}
+        row="sidebar"
+        highlight="shared"
+        labelTone="primary"
+        leftIcon={!!glyph}
+        leadingIcon={glyph}
+        trailing={count}
       >
-        {countLook === 'dot' && n ? <span className={cx('dot')} aria-hidden="true" /> : null}
-        {countLook === 'stack' ? (
-          <span className={cx('icw')} data-icw="">
-            {glyph}
-            {n ? (
-              <span className={cx('cntp')} aria-hidden="true">
-                <RollText look="chars" direction="up" value={formatNavCount(n)} decorative className={cx('roll')} />
-              </span>
-            ) : null}
-          </span>
-        ) : (
-          glyph
-        )}
-        <span className={cx('lb')}>{it.label}</span>
-        {countLook !== 'stack' && n !== undefined ? <NavCount n={n} hot={countLook === 'brand'} cx={cx} /> : null}
-      </a>
+        {label}
+      </VerticalTabItem>
+    ) : (
+      <HorizontalTabItem
+        key={index}
+        {...common}
+        look={tabLook}
+        leftIcon={!!glyph || countLook === 'stack'}
+        rightIcon={false}
+        leadingIcon={
+          countLook === 'stack' ? (
+            <span className={cx('icw')} data-icw="">
+              {glyph}
+              {n ? <NavCount n={n} className={cx('cntp')} /> : null}
+            </span>
+          ) : (
+            glyph
+          )
+        }
+      >
+        {dot}
+        {label}
+        {count}
+      </HorizontalTabItem>
     );
   };
 
@@ -365,7 +382,7 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
     });
     body = groups.map((g) => (
       <div key={g.name} className={cx('grpWrap')}>
-        <Text as="p" variant="overlineUi" tone="inherit" className={cx('ovl', 'grpl')}>{g.name}</Text>
+        <Text as="p" size={12} weight="semiBold" tone="muted" className={cx('grpl')}>{g.name}</Text>
         <div className={cx('grp')} role="group" aria-label={g.name}>
           {g.rows.map(([it, i]) => renderLink(it, i))}
         </div>
@@ -404,7 +421,6 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
         look === 'pill' && styles.lookPill,
         look === 'subtle' && styles.lookSubtle,
         look === 'dashboard' && styles.lookDashboard,
-        tone === 'brand' && styles.toneBrand,
         lineWidth === 3 && styles.line3,
         className,
       )}
@@ -413,19 +429,18 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
       {start}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- APG: arrows, Home and End on the links bubble to the track */}
       <div ref={trkRef} className={cx('trk', orientation === 'vertical' && 'v')} onKeyDown={onKeyDown}>
-        <span ref={glRef} className={cx('gl')} aria-hidden="true" />
         <span ref={indRef} className={cx('ind')} data-indicator="" aria-hidden="true" />
         {body}
         {fold ? (
-          // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3; the plugin's role data predates it
-          <button
+          <HorizontalTabItem
             ref={moreRef}
-            type="button"
-            className={cx('it', 'more', ring)}
+            look={tabLook}
+            menu
+            open={moreOpen}
+            className={cx('it', 'more')}
             data-it=""
             data-more=""
             aria-haspopup="true"
-            aria-expanded={moreOpen}
             aria-description={
               hidden.length
                 ? hiddenSum
@@ -434,19 +449,18 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
                 : undefined
             }
             hidden={hidden.length === 0}
+            leadingIcon={<IconBase icon={iconMoreHorizontal} size={18} />}
             onClick={() => setMoreOpen((o) => !o)}
           >
-            <IconBase icon={iconMoreHorizontal} className={cx('dots')} />
             <span className={cx('lb')}>{tt('navigation.tabs.more')}</span>
-            <NavCount n={hiddenSum} hot cx={cx} />
-            <IconBase icon={iconChevronDown} className={cx('chev')} />
-          </button>
+            <NavCount n={hiddenSum} className={cx('cnt')} />
+          </HorizontalTabItem>
         ) : null}
       </div>
       {end}
       <LiveRegion message={said} role="status" />
       {menuPresent ? (
-        <div ref={menuRef} role="menu" aria-label={tt('navigation.tabs.more')} className={clsx(floatingClass, styles.menu)}>
+        <Menu ref={menuRef} aria-label={tt('navigation.tabs.more')} className={clsx(floatingClass, styles.menu)}>
           {hiddenItems.map(([it, index], k) => {
             const { ref: register, ...roving } = menuNav.getItemProps(k);
             return (
@@ -454,12 +468,11 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
                 key={index}
                 ref={register as ((el: HTMLButtonElement | null) => void) | undefined}
                 href={it.href ?? '#'}
-                rowSize={36}
                 label={it.label}
                 showLeading={!!it.icon}
                 leading={it.icon ? <IconBase icon={it.icon} size={16} /> : undefined}
                 showCheckbox={false}
-                trailing={it.count ? formatNavCount(it.count) : undefined}
+                trailing={it.count ? <NavCount n={it.count} /> : undefined}
                 aria-current={index === value ? 'page' : undefined}
                 {...roving}
                 onKeyDown={(e) => {
@@ -475,7 +488,7 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
               />
             );
           })}
-        </div>
+        </Menu>
       ) : null}
     </nav>
   );
@@ -485,7 +498,7 @@ export const NavTrack = forwardRef<HTMLElement, NavTrackProps>(function NavTrack
       {nav}
       {fold && moreOpen && hiddenItems.length
         ? renderMore({
-            anchor: moreRef.current,
+            anchor: moreRef.current as HTMLButtonElement | null,
             items: hiddenItems.map(([item, index]) => ({ item, index })),
             current: value,
             close: closeMore,

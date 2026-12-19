@@ -1,52 +1,54 @@
 /* ============================================================
    RatingBar — CSS Module
    Figma "Rating Bar [1.0]" (5288:222): Type = Emoji / Number / Star /
-   Heart × Selected Off/On. Five "Rating Bar Items [1.0]" cells
-   (RatingBarOption, 64 × 36) stretched to the 44px row.
+   Heart × Selected Off/On. Five RatingCell cells (shape "bar", 64 × 36)
+   stretched to the 44px row; the tray and round looks draw RatingCell's
+   "tray" / "round" shapes.
 
-   Borders: Figma's row and cell strokes (1px Neutrals/Border/Subtle) sit
-   inside and overlap, so the visible result is a 1px outer ring plus a 1px
-   line between cells. CSS draws both as inset box-shadows so they take no
-   layout space and the 20px glyph stays centred in each 64px cell exactly
-   like Figma.
+   One soft track: the Number / Star / Heart row (and the grid Emoji look) is the same rounded
+   track as the Emoji tray (a borderless `surface-softer` track, radius xl, 4px inset) holding
+   five rounded cells (radius lg, concentric with the track). No cell borders, so no hairline
+   doubles; the chosen Number / Emoji cell is a flat light tile like the tray's thumb, and
+   Star / Heart pick with the glyph colour.
 
-   Each cell is a RatingBarOption, which draws its own full 1px ring when
-   used alone. Here `.root .cell` (two classes) replaces that ring with the
-   row ring + dividers; `.root .cell:focus-visible` wins over
-   `.root .cell + .cell` by source order.
+   Each grid cell is a RatingCell, which draws its own hairline ring when used alone. Here
+   `.root .cell` (two classes) replaces that ring with the track.
    ============================================================ */
 
 .root {
   display: flex;
-  width: 320px; /* Figma Rating Bar [1.0] row width (5 × Sizing/64) */
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  width: calc(var(--orvain-global-spacing-20) * 4 * 1px); /* Figma Rating Bar [1.0] row width (5 × Sizing/64) */
   max-width: 100%; /* fluid below 320px (cells shrink) */
-  height: 44px; /* Figma Rating Bar [1.0] row height */
+  height: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* Figma Rating Bar [1.0] row height */
   box-sizing: border-box;
-  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle, Border/1 */
-  overflow: hidden;
+  padding: calc(var(--orvain-global-spacing-1) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-softer);
+  /* the unpicked outline glyphs sit on this grey track, where content-faint all but vanished */
+  --rating-cell-off: var(--orvain-color-content-muted);
 }
 
 .root .cell {
   flex: 1 0 0;
   width: auto;
   min-width: 0;
-  background-color: transparent; /* the row's white + ring show through */
+  min-height: 0;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: none; /* the track shows through */
+  box-shadow: none; /* the track replaces the cell's own ring */
+}
+
+/* Number / Emoji: the pick is a flat light tile (the tray's thumb, the Segmented Control's face): no shadow. */
+.root .cell.cellPick[aria-checked='true'],
+.root .cell.cellPick[aria-checked='true']:hover {
+  background: var(--orvain-color-surface-light);
   box-shadow: none;
 }
 
-/* Emoji / Number Selected: RatingBarOption's grey cell, restored over the
-   transparent reset above. */
-.root .cellSelected {
-  background-color: var(--orvain-color-surface-disabled); /* Neutrals/Surface/Disabled */
-}
-
-.root .cell + .cell {
-  box-shadow: inset 1px 0 0 var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle — cell divider */
-}
-
-.root .cell + .cell:dir(rtl) {
-  box-shadow: inset -1px 0 0 var(--orvain-color-border-subtle);
+.root:not([aria-readonly='true']) .cell:not([aria-checked='true']):hover {
+  background: var(--orvain-color-surface-muted);
 }
 
 .root .cell:focus-visible {
@@ -55,137 +57,61 @@
 }
 
 /* ── Tray: the Emoji picker's default look (`look="tray"`, owner call 2026-11-24) ──
-   The rating blocks' face picker: a borderless tray (radius 16, Neutrals/Surface/Softer
-   #F8F8F9, 4px inset) of five 52px cells with 30px faces. A white thumb slides under the
-   pick; once there is a pick the other faces fade and desaturate until hovered.
-   Hooks: --rating-bar-index (set inline, the picked cell, 0..4), --rating-bar-tray-max-width (440px). */
+   The rating blocks' face picker: a borderless tray (radius 16, Neutrals/Surface/Softer,
+   4px inset) of five 52px RatingCell "tray" cells with 30px faces. A white thumb slides
+   under the pick; once there is a pick the other faces fade until hovered.
+   Hook: --rating-bar-index (set inline, the picked cell, 0..4). */
 .root.tray {
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  gap: 0;
   width: auto;
-  max-width: var(--rating-bar-tray-max-width, 440px);   /* the blocks' tray: five 86px cells + 4px inset */
+  max-width: calc(var(--orvain-global-spacing-20) * 5.5 * 1px);   /* the blocks' tray: five 86px cells + 4px inset */
   height: auto;
   padding: calc(var(--orvain-global-spacing-1) * 1px);
+  border: 0;
   border-radius: calc(var(--orvain-border-radius-xl) * 1px);
   background: var(--orvain-color-surface-softer);
-  box-shadow: none;
   overflow: visible;
 }
 
 .thumb {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  inset-inline-start: 4px;
-  width: calc((100% - 8px) / 5);
+  top: calc(var(--orvain-global-spacing-1) * 1px);
+  bottom: calc(var(--orvain-global-spacing-1) * 1px);
+  inset-inline-start: calc(var(--orvain-global-spacing-1) * 1px);
+  width: calc((100% - var(--orvain-global-spacing-2) * 1px) / 5);
   border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  background: var(--orvain-color-surface-light);
-  box-shadow: var(--orvain-shadow-hairline), var(--orvain-shadow-ring);
+  background: var(--orvain-color-surface-light); /* flat, as the Segmented Control's face: no shadow */
   transform: translateX(calc(var(--rating-bar-index, 0) * 100%));
-  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
   opacity: 0;
 }
 
 [dir='rtl'] .thumb { transform: translateX(calc(var(--rating-bar-index, 0) * -100%)); }
 .trayPicked .thumb { opacity: 1; }
 
-.trayCell {
-  position: relative;
-  z-index: var(--orvain-z-index-raised);
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  height: 52px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  transition: background-color var(--orvain-motion-duration-fast);
-}
-
-.trayCell:hover { background: var(--orvain-color-overlay-light); }
-.trayCell[aria-checked='true']:hover,
-.trayReadOnly .trayCell:hover { background: none; }
-.trayReadOnly .trayCell { cursor: default; }
-
-.trayCell:focus-visible {
-  outline: none;
-  box-shadow: var(--orvain-shadow-focus); /* color.focus.ring */
-}
-
-.face {
-  display: block;
-  width: 30px;
-  height: 30px;
-  pointer-events: none;
-  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring), opacity var(--orvain-motion-duration-base), filter var(--orvain-motion-duration-base);
-}
-
-.face svg,
-.face img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.trayCell:hover .face { transform: scale(1.1); }
-.trayCell:active .face { transform: scale(0.92); }
-.trayPicked .trayCell:not([aria-checked='true']) .face { opacity: 0.55; filter: saturate(0.35); }
-.trayPicked .trayCell:not([aria-checked='true']):hover .face { opacity: 1; filter: none; }
-.trayCell[aria-checked='true'] .face { transform: scale(1.12); }
-.trayReadOnly .trayCell:hover .face,
-.trayReadOnly .trayCell:active .face { transform: none; }
-.trayReadOnly .trayCell[aria-checked='true'] .face { transform: scale(1.12); }
+/* With a pick, the other faces go grey (desaturated, not dimmed) until hovered or focused. */
+.trayPicked .trayCell:not([aria-checked='true']) { filter: grayscale(1); }
+.trayPicked:not(.trayReadOnly) .trayCell:not([aria-checked='true']):hover,
+.trayPicked .trayCell:not([aria-checked='true']):focus-visible { filter: none; }
 
 /* ── Round: the compact Emoji picker (`look="round"`) ──
-   Five 44px round cells, 2px apart, with 26px faces and no tray; the pick is a raised disc
-   (the light surface, a hairline ring and the light shadow). Keys, hover and the fade of the
-   other faces are the tray's. Hooks: --rating-bar-cell-size (44px), --rating-bar-face-size (26px),
-   --rating-bar-cell-radius (round); a block can change them, the cells grow or shrink to them. */
+   Five 44px round RatingCell cells, 2px apart, with 26px faces and no tray; the pick is a raised disc
+   (the light surface and a hairline, flat). Keys, hover and the muting of the other faces are
+   the tray's. Hooks: --rating-bar-cell-size (44px), --rating-bar-face-size (26px), --rating-bar-cell-radius
+   (round); a block can change them, the cells grow or shrink to them. */
 .root.round {
   display: flex;
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   width: auto;
   height: auto;
+  border: 0;
   background: none;
-  box-shadow: none;
   overflow: visible;
 }
 
-.round .trayCell {
-  flex: none;
-  width: var(--rating-bar-cell-size, 44px);
-  height: var(--rating-bar-cell-size, 44px);
-  border-radius: var(--rating-bar-cell-radius, calc(var(--orvain-border-radius-full) * 1px));
-  transition:
-    background-color var(--orvain-motion-duration-fast),
-    box-shadow var(--orvain-motion-duration-fast),
-    width var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
-    height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard),
-    border-radius var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard);
-}
-
-.round .trayCell[aria-checked='true'] {
-  background: var(--orvain-color-surface-light);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft), var(--orvain-shadow-light);
-}
-
-.round .trayCell:focus-visible {
-  box-shadow: var(--orvain-shadow-focus); /* color.focus.ring */
-}
-
-.round .face {
-  width: var(--rating-bar-face-size, 26px);
-  height: var(--rating-bar-face-size, 26px);
-}
-
-.round .trayCell[aria-checked='true'] .face { transform: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .thumb, .face, .round .trayCell { transition: none; }
+  .thumb { transition: none; }
 }

@@ -115,9 +115,8 @@ async function provider(k: ProviderKey) {
     </div>
     <div :class="styles.slot">
       <AuthAlert v-if="slot === 'reset'" tone="info" :title="t('data.signIn.resetTitle')">{{ t('data.signIn.resetBody', { num: ph.num }) }}</AuthAlert>
-      <AuthAlert v-if="slot === 'mismatch'" tone="error" :title="t('data.signIn.mismatchTitle')">
+      <AuthAlert v-if="slot === 'mismatch'" tone="error" :title="t('data.signIn.mismatchTitle')" :action="{ label: t('data.signIn.textCode'), onClick: () => { slot = null; step = 'code'; } }">
         {{ t('data.signIn.mismatchBody') }}
-        <template #actions><Link :size="12" :class="styles.lnk" @click="() => { slot = null; step = 'code'; }">{{ t('data.signIn.textCode') }}</Link></template>
       </AuthAlert>
     </div>
     <AuthButton type="submit" :busy="busy" :busy-label="t('data.signIn.signingIn')">{{ t('data.signIn.signIn') }}</AuthButton>

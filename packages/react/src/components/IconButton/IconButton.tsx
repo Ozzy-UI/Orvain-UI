@@ -277,7 +277,15 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           children
         ) : (
           <span className={styles.glyph} aria-hidden="true">
-            {children ?? <IconBase icon={shownDone ? iconCheck : icon} size={SIZE_GLYPH[box as IconButtonSize] ?? 16} aria-hidden="true" />}
+            {children ??
+              (isCopy ? (
+                <>
+                  <IconBase icon={icon} size={SIZE_GLYPH[box as IconButtonSize] ?? 16} aria-hidden="true" className={styles.icon} data-hidden={shownDone ? '' : undefined} />
+                  <IconBase icon={iconCheck} size={SIZE_GLYPH[box as IconButtonSize] ?? 16} aria-hidden="true" className={styles.icon} data-hidden={shownDone ? undefined : ''} />
+                </>
+              ) : (
+                <IconBase icon={icon} size={SIZE_GLYPH[box as IconButtonSize] ?? 16} aria-hidden="true" />
+              ))}
           </span>
         )}
         {isCopy ? <CopyNote text={note} tip={copyTip} say={copyAnnounce} /> : null}

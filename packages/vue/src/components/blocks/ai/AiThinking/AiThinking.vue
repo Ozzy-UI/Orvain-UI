@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import Text from '../../../Text/Text.vue';
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
-import { iconCheckCircle, iconChevronDown, iconLoaderTimer, iconWarningCircle, type IconSource } from '@orvain/icons';
+import { iconPause, iconStop, iconTimelineCancel, iconTimelineHourglass, iconTimelineTick, type IconDefinition, type IconSource } from '@orvain/icons';
 import { enCommon, enGeneralAiThinking, type OrvainMessageKey } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import SourceTile from '../../../../internal/SourceTile.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconBase from '../../../Icon/IconBase.vue';
-import SpinnerInline from '../../../Spinner/SpinnerInline.vue';
 import AiShimmerText from '../../../AiShimmerText/AiShimmerText.vue';
 import Avatar from '../../../Avatar/Avatar.vue';
+import StatusIcon from '../../../StatusIcon/StatusIcon.vue';
+import TimelineStatusIcon from '../../data/TimelineStatusIcon/TimelineStatusIcon.vue';
+import AnimatedNumber from '../../../AnimatedNumber/AnimatedNumber.vue';
+import SpinnerInline from '../../../Spinner/SpinnerInline.vue';
+import Tag from '../../../Tag/Tag.vue';
 import type { PersonaId } from '../../../Avatar/personas';
 import Timeline from '../../data/Timeline/Timeline.vue';
 import type { TimelineItem } from '../../data/Timeline/Timeline.vue';
@@ -28,16 +32,15 @@ export type AiThinkingStatus = 'working' | 'done' | 'error';
 export type AiThinkingStepState = 'done' | 'active' | 'pending' | 'error' | 'paused' | 'stopped';
 
 /** `inline`: the person on a steer step (the DS Avatar at 24). */
-export interface AiThinkingPerson {
+interface AiThinkingPerson {
   name?: string;
   /** Photo URL. */
   src?: string;
   /** A built-in persona photo. */
   persona?: PersonaId;
 }
-/** `default`: a toggle over a compact Timeline. `timeline`: the steps always
- *  shown as a quiet timeline (an outline icon and a grey sentence per step,
- *  joined by a 1px line, details as grey chips), no toggle, box or shadow. */
+/** `default`: a toggle over a compact Timeline. `timeline`: the same compact
+ *  Timeline rows always shown, no toggle, box or shadow. */
 export type AiThinkingAppearance = 'default' | 'timeline' | 'inline';
 
 /** `inline`: a source a step reads, as a chip with its app tile. */
@@ -66,10 +69,6 @@ export interface AiThinkingStep {
   detail?: string;
   /** Small chip after the step text, e.g. where it searched ("Drive"). */
   tag?: string;
-  /** `timeline` only: the step's 20px outline icon (name or definition), e.g.
-   *  `search`. Default a small dot; an active step spins the loader and an
-   *  error shows a warning. */
-  icon?: IconSource;
   /** `inline` only: the sources it reads, as chips that light up, one after
    *  another, once the step is reached. */
   sources?: AiThinkingSource[];
@@ -149,7 +148,7 @@ const listId = `${useId()}-steps`;
 const working = computed(() => props.status === 'working');
 
 /* Steps draw on Timeline's compact state list: done / working / upcoming /
-   error map to its progress states (a tick, an hourglass, a dashed ring, a
+   error map to its progress states (a tick, an hourglass, an empty node, a
    cross), with the status text read first (the glyph alone is not announced). */
 const STEP_STATE: Record<AiThinkingStepState, TimelineProgressState> = {
   done: 'success',
@@ -158,6 +157,17 @@ const STEP_STATE: Record<AiThinkingStepState, TimelineProgressState> = {
   error: 'error',
   paused: 'default',
   stopped: 'default',
+};
+/* The inline list marks each step with the same check-circle family as the rows above. */
+/** The glyph of a step's node: the same set the Timeline rows draw (inline steps look like the other appearances). */
+/* An upcoming step is an empty node (no dotted ring); a paused one shows the pause mark. */
+const GLYPH: Record<AiThinkingStepState, IconDefinition | undefined> = {
+  done: iconTimelineTick,
+  active: iconTimelineHourglass,
+  pending: undefined,
+  error: iconTimelineCancel,
+  paused: iconPause,
+  stopped: iconStop,
 };
 const STEP_STATUS = {
   done: 'common.done',
@@ -182,6 +192,20 @@ const items = computed<TimelineItem[]>(() =>
 
 const detailOf = (key: string) => props.steps.find((step) => step.key === key)?.detail;
 
+// appearance="timeline": the same rows, always shown. Without steps the live line (or the summary) is the one step.
+const timelineItems = computed<TimelineItem[]>(() =>
+  props.steps.length
+    ? items.value
+    : [
+        {
+          key: 'status',
+          state: STEP_STATE[statusStepState.value],
+          statusLabel: t(STEP_STATUS[statusStepState.value]),
+          title: working.value ? (props.label ?? t('general.aiThinking.thinking')) : summaryText.value,
+        },
+      ],
+);
+
 const summaryText = computed(
   () =>
     props.summary ??
@@ -192,12 +216,8 @@ const summaryText = computed(
 const statusStepState = computed<AiThinkingStepState>(() =>
   working.value ? 'active' : props.status === 'error' ? 'error' : 'done',
 );
-const stepGlyph = (state: AiThinkingStepState, icon?: IconSource) =>
-  state === 'active' ? iconLoaderTimer : state === 'error' ? iconWarningCircle : icon;
 
-const statusIcon = computed(() =>
-  working.value ? iconLoaderTimer : props.status === 'error' ? iconWarningCircle : iconCheckCircle,
-);
+const statusMark = computed(() => (working.value ? 'running' : props.status === 'error' ? 'failed' : 'done'));
 
 // ── One polite status: throttled live line, then "Done thinking" ──
 /** The live line is announced at most this often. */
@@ -237,47 +257,11 @@ const inlinePhase = computed(() =>
 
 <template>
   <div v-if="appearance === 'timeline'" :class="styles.root" :data-status="status" data-appearance="timeline">
-    <ol :class="styles.timeline">
-      <template v-if="steps.length">
-        <li v-for="step in steps" :key="step.key" :class="styles.tlStep" :data-state="step.state ?? 'done'">
-          <span :class="styles.tlIcon" aria-hidden="true">
-            <SpinnerInline v-if="step.state === 'active'" type="icon" :size="20" aria-hidden="true" />
-            <IconBase
-              v-else-if="stepGlyph(step.state ?? 'done', step.icon) != null"
-              :icon="stepGlyph(step.state ?? 'done', step.icon)!"
-              :size="20"
-              aria-hidden="true"
-            />
-            <span v-else :class="styles.tlDot" />
-          </span>
-          <div :class="styles.tlMain">
-            <span>
-              <VisuallyHidden>{{ t(STEP_STATUS[step.state ?? 'done']) }}: </VisuallyHidden>
-              <AiShimmerText v-if="step.state === 'active'">{{ step.text }}</AiShimmerText>
-              <template v-else>{{ step.text }}</template>
-            </span>
-            <span v-if="step.tag != null || step.detail != null" :class="styles.tlChips">
-              <Text v-if="step.tag != null" as="span" :size="12" weight="inherit" :leading="20" tone="inherit" family="inherit" :class="styles.tlChip">{{ step.tag }}</Text>
-              <Text v-if="step.detail != null" as="span" :size="12" weight="inherit" :leading="20" tone="inherit" family="inherit" :class="styles.tlChip">{{ step.detail }}</Text>
-            </span>
-          </div>
-        </li>
+    <Timeline :class="styles.steps" variant="dot" size="sm" tone="quiet" :items="timelineItems">
+      <template #content="{ item }">
+        <template v-if="detailOf(item.key) != null">{{ detailOf(item.key) }}</template>
       </template>
-      <li v-else :class="styles.tlStep" :data-state="statusStepState">
-        <span :class="styles.tlIcon" aria-hidden="true">
-          <SpinnerInline v-if="working" type="icon" :size="20" aria-hidden="true" />
-          <IconBase v-else-if="stepGlyph(statusStepState) != null" :icon="stepGlyph(statusStepState)!" :size="20" aria-hidden="true" />
-          <span v-else :class="styles.tlDot" />
-        </span>
-        <div :class="styles.tlMain">
-          <span>
-            <VisuallyHidden>{{ t(STEP_STATUS[statusStepState]) }}: </VisuallyHidden>
-            <AiShimmerText v-if="working"><slot name="label">{{ label ?? t('general.aiThinking.thinking') }}</slot></AiShimmerText>
-            <slot v-else name="summary">{{ summaryText }}</slot>
-          </span>
-        </div>
-      </li>
-    </ol>
+    </Timeline>
     <VisuallyHidden live>{{ announcement }}</VisuallyHidden>
   </div>
   <div v-else-if="appearance === 'inline'" :class="styles.root" :data-status="status" data-appearance="inline" :data-open="(isOpen && steps.length > 0) || undefined">
@@ -300,7 +284,7 @@ const inlinePhase = computed(() =>
           <AiShimmerText v-if="working"><slot name="label">{{ inlinePhase }}</slot></AiShimmerText>
           <slot v-else name="summary">{{ inlinePhase }}</slot>
         </span>
-        <Text v-if="working && seconds != null" as="span" :size="12" weight="inherit" leading="inherit" tone="muted" family="mono" numeric :class="styles.seconds">{{ seconds }}s</Text>
+        <Text v-if="working && seconds != null" as="span" variant="caption" tone="muted" numeric :class="styles.seconds"><AnimatedNumber :value="seconds" :format="(v: number) => `${Math.round(v)}s`" /></Text>
         <span v-if="$slots.after" :class="styles.after" aria-hidden="true"><slot name="after" /></span>
       </span>
     </FlatButton>
@@ -320,11 +304,14 @@ const inlinePhase = computed(() =>
           </span>
           <Stack :gap="6">
             <span :class="styles.quote"><VisuallyHidden>{{ `${t('general.aiThinking.steer')}: ` }}</VisuallyHidden>{{ step.text }}</span>
-            <Text v-if="step.detail != null" as="span" :size="12" weight="inherit" leading="inherit" tone="muted" family="inherit" :class="styles.quoteMeta">{{ step.detail }}</Text>
+            <Text v-if="step.detail != null" as="span" variant="caption" tone="muted" :class="styles.quoteMeta">{{ step.detail }}</Text>
           </Stack>
         </li>
         <li v-else :class="styles.item" :data-state="step.state ?? 'done'">
-          <span :class="styles.dot" aria-hidden="true" />
+          <span :class="styles.marker" aria-hidden="true">
+            <TimelineStatusIcon v-if="step.state === 'active'" size="sm" state="default"><SpinnerInline type="arc" :size="12" tone="brand" aria-hidden="true" /></TimelineStatusIcon>
+            <TimelineStatusIcon v-else size="sm" state="default" :icon="GLYPH[step.state ?? 'done']" />
+          </span>
           <Stack :gap="6">
             <span>
               <VisuallyHidden>{{ t(STEP_STATUS[step.state ?? 'done']) }}: </VisuallyHidden>
@@ -332,13 +319,11 @@ const inlinePhase = computed(() =>
               <template v-else>{{ step.text }}</template>
             </span>
             <span v-if="step.sources?.length" :class="styles.sources">
-              <span v-for="(src, i) in step.sources" :key="src.key" :class="styles.source" :data-pending="src.pending || undefined" :style="{ '--source-index': i }">
-                <SourceTile v-if="src.app || src.monogram" :app="src.app" :monogram="src.monogram" size="xs" />
-                <IconBase v-else-if="src.icon" :class="styles.sourceIcon" :icon="src.icon" :size="14" aria-hidden="true" />
-                <span v-else :class="styles.dot" />
-                <span :class="styles.sourceName">{{ src.name }}</span>
-                <Text v-if="src.meta != null" as="span" size="inherit" weight="inherit" leading="inherit" tone="muted" family="inherit" numeric :class="styles.sourceMeta">{{ src.meta }}</Text>
-              </span>
+              <Tag v-for="(src, i) in step.sources" :key="src.key" size="sm" :style="{ '--ai-thinking-i': i }" :title="src.meta != null ? `${src.name} ${src.meta}` : src.name" :count="src.meta">
+                <template v-if="src.app || src.monogram" #avatar><SourceTile :app="src.app" :monogram="src.monogram" size="xs" /></template>
+                <template v-else-if="src.icon" #leading><IconBase :icon="src.icon" size="sm" aria-hidden="true" /></template>
+                {{ src.name }}
+              </Tag>
             </span>
             <span v-if="step.detail != null">{{ step.detail }}</span>
           </Stack>
@@ -354,23 +339,16 @@ const inlinePhase = computed(() =>
       intent="neutral"
       size="xs"
       pill
-      :aria-expanded="isOpen"
+      chevron
+      :expanded="isOpen"
       :aria-controls="listId"
       @click="setOpen(!isOpen)"
     >
       <template #swapLeftIcon>
-        <span :class="styles.statusIcon">
-          <SpinnerInline v-if="working" type="icon" :size="16" aria-hidden="true" />
-          <IconBase v-else :icon="statusIcon" :size="16" aria-hidden="true" />
-        </span>
+        <span :class="styles.statusIcon"><StatusIcon :status="statusMark" aria-hidden="true" /></span>
       </template>
       <AiShimmerText v-if="working"><slot name="label">{{ label ?? t('general.aiThinking.thinking') }}</slot></AiShimmerText>
       <slot v-else name="summary">{{ summaryText }}</slot>
-      <template #swapRightIcon>
-        <span :class="styles.chevron">
-          <IconBase :icon="iconChevronDown" :size="16" aria-hidden="true" />
-        </span>
-      </template>
     </FlatButton>
     <VisuallyHidden live>{{ announcement }}</VisuallyHidden>
     <Timeline :id="listId" :class="styles.steps" variant="dot" size="sm" tone="quiet" :items="items" :hidden="!isOpen">

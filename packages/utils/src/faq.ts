@@ -51,6 +51,16 @@ export interface FaqInline {
   href?: string;
 }
 
+/** Only these link targets are kept: http(s), mailto, tel, and relative (/, #, ?). */
+const SAFE_HREF = /^(?:https?:|mailto:|tel:|\/|#|\?)/i;
+
+function safeHref(raw: string): string | undefined {
+  // Browsers ignore tabs/newlines/control chars inside a scheme (`java\tscript:`).
+  // eslint-disable-next-line no-control-regex
+  const href = raw.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  return SAFE_HREF.test(href) ? href : undefined;
+}
+
 /** Reads `**bold**` and `[label](href)` out of a line of answer text. */
 export function faqInline(text: string): FaqInline[] {
   const out: FaqInline[] = [];
@@ -60,7 +70,10 @@ export function faqInline(text: string): FaqInline[] {
   while ((m = re.exec(text))) {
     if (m.index > last) out.push({ text: text.slice(last, m.index) });
     if (m[1] != null) out.push({ text: m[1], bold: true });
-    else out.push({ text: m[2]!, href: m[3]! });
+    else {
+      const href = safeHref(m[3]!);
+      out.push(href === undefined ? { text: m[2]! } : { text: m[2]!, href });
+    }
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });

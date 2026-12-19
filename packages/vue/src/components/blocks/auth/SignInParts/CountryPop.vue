@@ -10,6 +10,7 @@ import CountryFlag from './CountryFlag.vue';
 import Input from '../../../Input/Input.vue';
 import { glideTo, useDismiss, whenShown } from './popParts';
 import { KbdKey } from '../../../KbdKey';
+import EmptyState from '../../state/EmptyState/EmptyState.vue';
 
 /** The country card: a search field that owns the focus (combobox), a listbox of circle flags with dial codes, APG keys, a highlight that glides. */
 const props = defineProps<{ selected: string; trigger: HTMLElement | null; anchor: HTMLElement | null; listId: string }>();
@@ -95,7 +96,9 @@ function onKey(e: KeyboardEvent) {
           <IconBase :icon="iconCheck" :size="16" :stroke-width="2.2" :class="styles.optOk" />
         </div>
       </template>
-      <div v-else :class="styles.none">{{ t('data.signIn.noMatch', { term: term.trim() }) }}</div>
+      <div v-else :class="styles.none" role="presentation">
+        <EmptyState compact illustration="search-filled-floor" :title="t('data.signIn.noMatch', { term: term.trim() })" />
+      </div>
     </div>
     <div :class="styles.popFt">
       <span :class="styles.k"><KbdKey quiet size="2xs" label="↑" /><KbdKey quiet size="2xs" label="↓" /> {{ t('data.signIn.hintMove') }}</span>

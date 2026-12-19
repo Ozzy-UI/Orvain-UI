@@ -3,12 +3,13 @@ import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import { enGeneralAgent, formatRunClock } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
-import { AiMark, type AiMarkState } from '../../../AiMark';
+import type { AiMarkState } from '../../../AiMark';
 import { AiShimmerText } from '../../../AiShimmerText';
 import { IconBase } from '../../../Icon/IconBase';
 import { SegmentedProgress } from '../../../SegmentedProgress';
 import { StatusIcon } from '../../../StatusIcon';
-import { AgentEmptyLine, AgentPill } from '../AgentShellParts';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
+import { AgentEmptyLine, AgentHeader } from '../AgentShellParts';
 import { Text } from '../../../Text';
 import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
 import styles from '@orvain/styles/components/blocks/agent/AgentPlanLite/AgentPlanLite.module.css';
@@ -34,7 +35,7 @@ export interface AgentPlanLiteStep {
  * ticks itself off. The step at work opens in place to show the tool it is
  * using. No editing, no Run plan bar, no approvals and no result card.
  *
- * @deprecated Use the `lite` option of AgentPlan: `<AgentPlan lite … />` shows this same cut. AgentPlanLite stays so the free package, the website and existing code keep working.
+ * The same cut as `<AgentPlan lite … />`; this is the implementation behind the free-pack export of AgentPlanLite.
  */
 export interface AgentPlanLiteProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The goal ("Move billing to Stripe"). */
@@ -44,17 +45,21 @@ export interface AgentPlanLiteProps extends Omit<HTMLAttributes<HTMLDivElement>,
   steps: AgentPlanLiteStep[];
   /** Seconds since it started; shows a clock on the right of the header. */
   elapsed?: number;
+  /** Replaces the card body: a skeleton while it loads, the empty picture, or the error with a Retry pill. */
+  state?: BlockBodyStateName;
+  /** Retry on the error state. */
+  onRetry?: () => void;
 }
 
 const two = (n: number) => String(n).padStart(2, '0');
 
 export const AgentPlanLite = forwardRef<HTMLDivElement, AgentPlanLiteProps>(
-  ({ title, subtitle, steps, elapsed, className, ...rest }, ref) => {
+  ({ title, subtitle, steps, elapsed, state, onRetry, className, ...rest }, ref) => {
     const t = useMessages(enGeneralAgent);
     const currentIndex = steps.findIndex((s) => s.status === 'running');
     const allDone = steps.length > 0 && steps.every((s) => s.status === 'done');
     const failed = steps.some((s) => s.status === 'failed');
-    const state: AiMarkState = currentIndex >= 0 ? 'thinking' : allDone ? 'done' : 'idle';
+    const markState: AiMarkState = currentIndex >= 0 ? 'thinking' : allDone ? 'done' : 'idle';
     const sub =
       subtitle ??
       (currentIndex >= 0
@@ -66,40 +71,32 @@ export const AgentPlanLite = forwardRef<HTMLDivElement, AgentPlanLiteProps>(
     return (
       <div
         ref={ref}
-        className={clsx(shell.tray, className)}
+        className={clsx(shell.tray, shell.amber, className)}
         data-agent-block=""
         data-status={currentIndex >= 0 ? 'running' : allDone ? 'done' : failed ? 'failed' : 'draft'}
         {...rest}
       >
-        <div className={shell.header} data-tone={currentIndex >= 0 ? 'running' : 'idle'}>
-          <div className={shell.top}>
-            <AiMark appearance="star" size="md" state={state} />
-            <div className={shell.titles}>
-              <span className={shell.title}>{title}</span>
-              <span className={shell.sub} role="status">
-                {sub}
-              </span>
-            </div>
-            {elapsed != null && (
-              <AgentPill tone="clock">
-                {formatRunClock(elapsed)}
-              </AgentPill>
-            )}
-          </div>
-          <div className={shell.strip} style={{ marginTop: 14 }}>
+        <AgentHeader
+          blank={!!state}
+          mark={{ state: markState }}
+          title={title}
+          subtitle={<span role="status">{sub}</span>}
+          tone={currentIndex >= 0 ? 'running' : 'idle'}
+          {...(elapsed != null ? { pill: { tone: 'clock', label: formatRunClock(elapsed) } } : {})}
+          strip={
             <SegmentedProgress
               tone="ink"
               label={t('general.agent.plan')}
-              segments={steps.map((s) => ({
-                key: s.key,
-                status: s.status ?? 'pending',
-                label: s.title,
-              }))}
+              segments={steps.map((s) => ({ key: s.key, status: s.status ?? 'pending', label: s.title }))}
             />
-          </div>
-        </div>
+          }
+        />
 
         <div className={clsx(shell.card, styles.card)}>
+          {state ? (
+            <BlockBodyState state={state} illustration="tasks-filled-floor" emptyTitle={t('general.agent.state.plan.title')} emptyText={t('general.agent.state.plan.text')} {...(onRetry ? { onRetry } : {})} />
+          ) : (
+            <>
           {steps.length === 0 && <AgentEmptyLine>{t('general.agent.plan.empty')}</AgentEmptyLine>}
           <ol className={styles.list} aria-label={t('general.agent.plan')}>
             {steps.map((s, i) => {
@@ -129,7 +126,7 @@ export const AgentPlanLite = forwardRef<HTMLDivElement, AgentPlanLiteProps>(
                       <Fold open={status === 'running'}>
                         <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="mono" className={styles.tool}>
                           {s.icon != null && (
-                            <IconBase icon={s.icon} size={15} aria-hidden="true" />
+                            <IconBase icon={s.icon} size="sm" aria-hidden="true" />
                           )}
                           <span>{s.tool}</span>
                         </Text>
@@ -140,6 +137,8 @@ export const AgentPlanLite = forwardRef<HTMLDivElement, AgentPlanLiteProps>(
               );
             })}
           </ol>
+            </>
+          )}
         </div>
       </div>
     );

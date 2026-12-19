@@ -13,6 +13,7 @@
 }
 
 .layer {
+  composes: travel from './Motion.module.css';
   position: absolute;
   inset: 0 auto auto 0;
   z-index: -1;
@@ -22,11 +23,6 @@
   background: var(--orvain-color-overlay-soft);
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
-    width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
-    height var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
-    opacity var(--orvain-motion-duration-fast);
 }
 
 .layer[data-on] {
@@ -38,11 +34,6 @@
   transition: opacity var(--orvain-motion-duration-fast);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .layer {
-    transition: none;
-  }
-}
 
 /* The rows do not paint their own hover / focus surface while the layer does.
    A keyboard focus ring (outline / box-shadow) is left alone. */

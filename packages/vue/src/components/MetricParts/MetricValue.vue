@@ -25,7 +25,8 @@ const digits = computed(() => metricDigits(shown.value));
       <span v-if="roll" :class="styles.digits">
         <template v-for="(c, i) in digits" :key="digits.length - i">
           <span v-if="c.strip.length" :class="styles.digit">
-            <span :class="styles.strip" :style="{ transform: `translateY(${-Number(c.char) * 1.1}em)`, '--delay': `${i * 30}ms` }">
+            <span :class="styles.sizer">{{ c.char }}</span>
+            <span :class="styles.strip" :style="{ '--digit': Number(c.char), '--i': i }">
               <span v-for="d in c.strip" :key="d">{{ d }}</span>
             </span>
           </span>

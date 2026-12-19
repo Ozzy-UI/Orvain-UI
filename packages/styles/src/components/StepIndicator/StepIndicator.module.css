@@ -1,92 +1,25 @@
 /* ============================================================
-   StepIndicator — CSS Module
-   Unified step indicator consolidating FormStepsIndicator /
-   StepProgress / StepNav visuals.
+   StepIndicator: a track of step bullets joined by grey hairlines.
+   The look lives in three parts: StepBullet (the bullet), StepConnector (the line) and StepCopy
+   (the text). This file only lays them out.
 
-   Variant axes:
-     • state:       default | active | completed | error   (per step)
-     • style:       default | numbered | icon | dot | line
-     • shape:       circle | square
-     • orientation: horizontal | vertical
-     • fancy:       false | true (glow ring on the active marker)
-
-   CSS architecture:
-     - `.root` defines size-driven custom properties (`--si-marker-size`,
-       `--si-gap`, `--si-radius`), viewport-driven via the media queries
-       below instead of a `size` prop, that shape modifiers override.
-       Exceptions: variant=dot uses Figma's fixed `size` prop via
-       `[data-size]` (sm 8/10px, xs 4/6px) — see the dot section — and
-       markers with a `size` prop use the fixed `.size-*` scale.
-     - State color is driven entirely by `.state-*` custom properties
-       read by `.marker` / `.lineBar` / `.connector` / `.label` — no
-       per-state × per-style duplication.
+     numbered  horizontal: the bullet on a line, its label under it, centred.
+               vertical:   the copy beside the bullet, the line running down.
+     ring      numbered with the copy beside the bullet in a row (under it in a narrow container).
+     rail      a vertical navigation rail; each step is a button or a link. `fold` turns it into a
+               row of bullets in a narrow container.
+     dot       step dots (SegmentedProgress dots; clickable dots are buttons painted the same).
    ============================================================ */
 
 .root {
-  /* Mobile-first base = sm size. Grows via the media queries below
-     instead of a `size` prop — see breakpoint table there. */
-  --si-marker-size: 24px;
-  --si-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  --si-radius: 999px; /* shape=circle default */
-  --si-line-thickness: 4px;
-  --si-connector-thickness: 2px;
-
   font-family: var(--orvain-typography-font-family-primary);
 }
 
-/* ── Size axis — viewport-driven, replaces the old `size` prop ──
-   Figma breakpoints: sm(24) on mobile → lg(40) on tablet → xl(48) on
-   desktop. (The md 32px tier sat on an off-token 640px query; it
-   was folded into mobile.) */
-@media (min-width: 768px) { /* breakpoint.tablet.min */
-  .root { --si-marker-size: 40px; --si-gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
-}
-@media (min-width: 1024px) { /* breakpoint.desktop.min */
-  .root { --si-marker-size: 48px; --si-gap: calc(var(--orvain-global-spacing-3) * 1px); }
-}
-
-/* ── Fixed `size` (markers only) — Figma "Form Stepper Items" Size ──
-   Medium 40px / Small 32px / x-Small 24px markers; number = Label Bold,
-   label = Label Medium of the matching scale (l 16 / md 14 / sm 12).
-   Two classes so it beats the viewport media queries above. */
-.root.size-md {
-  --si-marker-size: 40px;
-  --si-num-size: 16px;      /* TypeScale/Label-l-Semi-Bold/Size */
-  --si-num-lh: 1.4;
-  --si-num-ls: -0.24px;
-  --si-label-size: 16px;    /* TypeScale/Label-l-Medium/Size */
-  --si-label-lh: 1.4;
-  --si-label-ls: -0.24px;   /* -1.5% */
-}
-.root.size-sm {
-  --si-marker-size: 32px;
-  --si-num-size: 14px;      /* TypeScale/Label-md-Bold/Size */
-  --si-num-lh: 1.4;
-  --si-num-ls: -0.21px;
-  --si-label-size: 14px;    /* TypeScale/Label-md-Medium/Size */
-  --si-label-lh: 1.4;
-  --si-label-ls: -0.21px;
-}
-.root.size-xs {
-  --si-marker-size: 24px;
-  --si-num-size: 12px;      /* TypeScale/Label-sm-Semi-Bold/Size */
-  --si-num-lh: 1.5;
-  --si-num-ls: 0;
-  --si-label-size: 12px;    /* TypeScale/Label-sm-Medium/Size */
-  --si-label-lh: 1.5;
-  --si-label-ls: 0;
-}
-
-/* Visually hidden text — the "Step N of M" summary of a static dot stepper. */
+/* Visually hidden text, such as the "Step N of M" summary of a static dot stepper. */
 .srOnly {
   composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
-/* ── Shape axis ─────────────────────────────────────────────────── */
-.shape-circle { --si-radius: 999px; }
-.shape-square { --si-radius: calc(var(--orvain-border-radius-md) * 1px); }
-
-/* ── List / step layout ─────────────────────────────────────────── */
 .list {
   display: flex;
   flex-direction: row;
@@ -96,526 +29,246 @@
   padding: 0;
 }
 
-.root.orientationVertical .list {
+.vertical > .list {
   flex-direction: column;
+  align-items: stretch;
 }
 
+/* ── numbered / ring ─────────────────────────────────────────────── */
 .step {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  flex: 1 1 0;
+  display: grid;
   min-width: 0;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    'before bullet after'
+    'copy copy copy';
+  column-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  row-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  align-items: center;
 }
 
-.root.orientationVertical .step {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--si-gap);
+.bullet { grid-area: bullet; }
+.copy { grid-area: copy; }
+.before { grid-area: before; }
+.after { grid-area: after; }
+
+/* ring: the copy beside the bullet, the line after it */
+.ring:not(.vertical) .step {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas: 'bullet copy after';
+  column-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.ring:not(.vertical) .step { align-items: start; }
+.ring:not(.vertical) .before { display: none; }
+/* The line sits on the bullet's centre line, whatever the copy's height. */
+.ring:not(.vertical) .after {
+  align-self: start;
+  margin-block-start: calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin-inline-end: calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.ring:not(.vertical)[data-size='sm'] .after { margin-block-start: calc(var(--orvain-global-spacing-3) * 1px); }
+
+/* vertical: the copy beside the bullet, the line down the bullet's column */
+.vertical .step {
   flex: none;
-  padding-bottom: calc(var(--orvain-global-spacing-6) * 1px);
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'bullet copy'
+    'after copy';
+  column-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  row-gap: 0;
+  align-items: start;
+}
+.vertical .before { display: none; }
+.vertical .copy {
+  padding-top: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.vertical .step:not(:last-child) .copy {
+  padding-bottom: calc(var(--orvain-global-spacing-4) * 1px);
+}
+.vertical .after {
+  margin-block: calc(var(--orvain-global-spacing-1) * 1px);
+  justify-self: center;
 }
 
-.root.orientationVertical .step:last-child {
-  padding-bottom: 0;
+/* A ring in a narrow container sets its copy under the bullet, like numbered. */
+@container (max-width: 560px) { /* bp-md */
+  .ring:not(.vertical) .step {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      'before bullet after'
+      'copy copy copy';
+    column-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  }
+  .ring:not(.vertical) .before { display: block; }
+  .ring:not(.vertical) .step { align-items: center; }
+  .ring:not(.vertical) .after { align-self: center; margin-block-start: 0; margin-inline-end: 0; }
+  .ring:not(.vertical) .copy { align-items: center; text-align: center; }
 }
 
-/* ── Marker slot (marker + trailing connector) ─────────────────── */
-.markerSlot {
-  position: relative;
+/* ── dot ─────────────────────────────────────────────────────────── */
+.dotList {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.root.orientationVertical .markerSlot {
-  flex-direction: column;
-  align-self: stretch;
-}
+.dotStep { display: flex; }
 
-/* ── Marker (default/numbered/icon styles) ───────────────────────── */
-.marker {
-  --si-marker-bg: var(--orvain-color-surface-subtle);          /* stepIndicator.color.markerBgDefault */
-  --si-marker-text: var(--orvain-color-content-subtle);        /* stepIndicator.color.markerTextDefault */
-  --si-marker-border: var(--orvain-color-border-default);      /* stepIndicator.color.markerBorderDefault */
-  /* Transparent shadow, not `none`: `none` inside the focus ring's
-     shadow list makes the whole declaration invalid (no ring). */
-  --si-marker-shadow: 0 0 transparent;
-
-  box-sizing: border-box;
+/* Clickable dots: a 24px hit target (WCAG 2.5.8) with the visible dot drawn inside, in the
+   SegmentedProgress dot look: round, the current one a longer pill. */
+.dotButton {
+  --si-dot-size: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --si-dot-wide: calc(var(--orvain-global-spacing-4) * 1px);
+  appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--si-marker-size);
-  height: var(--si-marker-size);
-  flex-shrink: 0;
-  border-radius: var(--si-radius);
-  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--si-marker-border);
-  background: var(--si-marker-bg);
-  color: var(--si-marker-text);
-  font-size: var(--si-num-size, calc(var(--orvain-typography-font-size-sm) * 1px));
-  font-weight: var(--orvain-typography-font-weight-semi-bold);
-  line-height: var(--orvain-typography-line-height-none);
-  letter-spacing: var(--si-num-ls, normal);
-  box-shadow: var(--si-marker-shadow);
-  cursor: default;
-  /* A step changing state (upcoming → active → completed) cross-fades. */
-  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
-  z-index: var(--orvain-z-index-raised);
-}
-
-button.marker {
-  cursor: pointer;
+  box-sizing: border-box;
+  min-width: calc(var(--orvain-global-spacing-6) * 1px);
+  height: calc(var(--orvain-global-spacing-6) * 1px);
+  margin: 0;
   padding: 0;
-  /* Family only: `font: inherit` would reset the marker's size/weight. */
-  font-family: inherit;
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: transparent;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-button.marker:active {
-  scale: var(--orvain-motion-press-scale-small);
-  transition-duration: var(--orvain-motion-duration-instant);
-}
-
-button.marker:focus-visible {
-  outline: none;
-  box-shadow: var(--orvain-shadow-focus), var(--si-marker-shadow);
-}
-
-/* ── Dot style — small filled indicator, no glyph ────────────────── */
-/* Figma "Stepper Dot" Size: Small = 8px dot / 10px gap (default),
-   X-Small = 4px / 6px. Fixed sizes — not viewport-driven. */
-.root.style-dot { --si-dot-size: 8px; --si-dot-gap: calc(var(--orvain-global-spacing-2-5) * 1px); }
-.root.style-dot[data-size='xs'] { --si-dot-size: 4px; --si-dot-gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
-
-.style-dot .list {
-  gap: var(--si-dot-gap);
-  align-items: center;
-}
-
-.style-dot .step {
-  flex: none;
-  gap: 0;
-}
-
-/* Vertical dots use the same gap token as horizontal ones. */
-.root.orientationVertical.style-dot .step {
-  padding-bottom: 0;
-}
-
-:where(.style-dot) .marker {
-  width: var(--si-dot-size);
-  height: var(--si-dot-size);
-  border-width: 0;
-}
-
-/* Clickable dots: 24×24 hit target (WCAG 2.5.8), the visible dot is
-   drawn inside via ::before. Targets sit edge to edge (24px pitch). */
-.style-dot .list:has(button.marker) {
-  gap: 0;
-}
-
-.style-dot button.marker {
-  width: 24px;
-  height: 24px;
-  background: transparent;
-}
-
-.style-dot button.marker,
-.style-dot button.marker:focus-visible {
-  box-shadow: none;
-}
-
-.style-dot button.marker::before {
+.dotButton::before {
   content: '';
   width: var(--si-dot-size);
   height: var(--si-dot-size);
-  border-radius: inherit;
-  background: var(--si-marker-bg);
-  box-shadow: var(--si-marker-shadow);
-  transition: inherit;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-border-soft);
 }
 
-/* Focus ring hugs the visible dot so it never collides with neighbours. */
-.style-dot button.marker:focus-visible::before {
-  box-shadow: var(--orvain-shadow-focus), var(--si-marker-shadow);
+.dotDone::before {
+  background: var(--orvain-color-content-primary);
 }
 
-/* Clickable dots (not in Figma — approved proposal): the whole ramp shifts one step
-   darker than the read-only #F2F2F2 so the targets are visible on white
-   (#8F8F8F = 3.26:1, WCAG 1.4.11). Read-only (non-button) markers keep Figma's colour. */
-.style-dot :where(.state-default, .state-completed) button.marker::before {
-  background: var(--orvain-color-content-subtle);
+.dotCurrent::before {
+  width: var(--si-dot-wide);
+  background: var(--orvain-color-content-primary);
 }
 
-.style-dot :where(.state-default, .state-completed) button.marker:hover::before {
-  background: var(--orvain-color-content-secondary);
+.dotButton:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus);
 }
 
-.style-dot :where(.state-default, .state-completed) button.marker:active::before {
-  background: var(--orvain-color-surface-dark);
+@media (prefers-reduced-motion: no-preference) {
+  .dotButton::before {
+    transition:
+      width var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+      background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  }
 }
 
-/* ── Line style — flat bar instead of a discrete marker ──────────── */
-.lineBar {
-  display: block;
-  width: 100%;
-  height: var(--si-line-thickness);
-  border-radius: var(--si-line-thickness);
-  background: var(--orvain-color-surface-subtle); /* stepIndicator.color.connectorDefault */
-  cursor: default;
-  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
-}
-
-.root.orientationVertical .lineBar {
-  width: var(--si-line-thickness);
-  height: 100%;
-  min-height: var(--si-marker-size);
-}
-
-[role='button'].lineBar {
-  cursor: pointer;
-}
-
-[role='button'].lineBar:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
-  outline-offset: var(--orvain-focus-gap-width);
-}
-
-/* ── Connector between steps ──────────────────────────────────────── */
-/* The filled colour is painted as a sized gradient layer over the track so a
-   completed step fills its connector from the leading edge instead of
-   switching colour at once. */
-.connector {
-  --si-connector-fill: var(--orvain-color-brand-surface-base);
-  --si-connector-progress: 0%;
-  position: absolute;
-  background:
-    linear-gradient(var(--si-connector-fill), var(--si-connector-fill)) left top / var(--si-connector-progress) 100% no-repeat,
-    var(--orvain-color-surface-subtle); /* stepIndicator.color.connectorDefault */
-  z-index: var(--orvain-z-index-base);
-  transition: background-size var(--orvain-motion-duration-slow) var(--orvain-motion-easing-in-out);
-}
-.root.orientationVertical .connector {
-  background-size: 100% var(--si-connector-progress), auto;
-}
-
-.root:not(.orientationVertical):not(.style-line) .connector {
-  top: 50%;
-  left: 50%;
-  width: calc(100% - var(--si-marker-size));
-  height: var(--si-connector-thickness);
-  transform: translate(calc(var(--si-marker-size) / 2), -50%);
-}
-
-/* Right to left: the connector runs from this step's centre towards the next one, on the left. */
-.root:not(.orientationVertical):not(.style-line) .connector:dir(rtl) {
-  left: auto;
-  right: 50%;
-  transform: translate(calc(var(--si-marker-size) / -2), -50%);
-}
-
-.root.orientationVertical:not(.style-line) .connector {
-  top: var(--si-marker-size);
-  left: 50%;
-  width: var(--si-connector-thickness);
-  height: calc(100% - var(--si-marker-size));
-  transform: translateX(-50%);
-}
-
-/* Line style: the bar itself IS the connector, so no separate segment. */
-.style-line .connector {
-  display: none;
-}
-
-/* ── Copy (label + description) ───────────────────────────────────── */
-.copy {
+/* ── rail ────────────────────────────────────────────────────────── */
+.railList {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
-  text-align: center;
-  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.root.orientationVertical .copy {
+.railStep {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.railButton {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'bullet copy'
+    'line copy';
+  column-gap: calc(var(--orvain-global-spacing-3) * 1px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   text-align: start;
-  padding-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  font-family: inherit;
+  color: inherit;
 }
 
-.label {
-  font-size: var(--si-label-size, calc(var(--orvain-typography-font-size-sm) * 1px)); /* stepIndicator.typography.label.size */
-  font-weight: var(--orvain-typography-font-weight-medium);
-  line-height: var(--si-label-lh, 1.4);
-  letter-spacing: var(--si-label-ls, -0.21px);
-  color: var(--orvain-color-content-subtle);               /* stepIndicator.color.labelDefault */
-  white-space: nowrap;
-  transition: color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+.railButton[aria-disabled='true'],
+.railStatic {
+  cursor: default;
 }
 
-.root.orientationVertical .label {
-  white-space: normal;
+.railBullet { grid-area: bullet; }
+.railLine {
+  grid-area: line;
+  margin-block: calc(var(--orvain-global-spacing-1) * 1px);
+  justify-self: center;
+}
+.railCopy {
+  grid-area: copy;
+  padding-top: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.railStep:not(:last-child) .railCopy {
+  padding-bottom: calc(var(--orvain-global-spacing-4) * 1px);
 }
 
-.description {
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);             /* stepIndicator.typography.description.size */
-  font-weight: var(--orvain-typography-font-weight-regular);
-  line-height: var(--orvain-typography-line-height-ratio140);
-  color: var(--orvain-color-content-subtle);               /* stepIndicator.color.descriptionDefault */
+.railButton:not([aria-disabled='true']):not(.railStatic):hover .railBullet:not([data-state='done']) {
+  background: var(--orvain-color-surface-softer);
 }
 
-/* ── numbered / icon = Figma "Form Stepper Items [1.0]" (5325:60011) ──
-   Borderless #F2F2F2 disc with a #2A2A2A bold number / 24px glyph; the
-   label stays Neutrals/Content/Primary in every state. Same specificity
-   as the state rules below, which come later and so still win. */
-:where(.style-numbered, .style-icon) .marker {
-  --si-marker-bg: var(--orvain-color-surface-disabled);      /* Neutrals/Surface/Disabled */
-  --si-marker-text: var(--orvain-color-content-primary);    /* Neutrals/Content/Primary */
-  --si-marker-border: transparent;
-  border-width: 0;
-  font-weight: var(--orvain-typography-font-weight-bold);             /* TypeScale/Label-*-Semi-Bold/Weight */
-  line-height: var(--si-num-lh, 1);
-}
-:where(.style-numbered, .style-icon) .label {
-  color: var(--orvain-color-content-primary);               /* Neutrals/Content/Primary */
+.railDone > .railButton:hover .railCopy > :first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--orvain-color-border-subtle);
+  text-underline-offset: calc(var(--orvain-global-spacing-0-5) * 1px);
 }
 
-/* ── Label beside the marker — Figma "Vertical/Horizontal" = Yes ────
-   8px between marker and label; the connector becomes an in-flow flex
-   segment after the label (the marker slot dissolves via display:contents). */
-.root.labelBeside:not(.orientationVertical) .step {
-  flex-direction: row;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-2) * 1px);
-}
-.root.labelBeside:not(.orientationVertical) .step:last-child {
-  flex: none;
-}
-.root.labelBeside:not(.orientationVertical) .markerSlot {
-  display: contents;
-}
-.root.labelBeside:not(.orientationVertical) .copy {
-  order: 1;
-  text-align: start;
-}
-.root.labelBeside:not(.orientationVertical) .connector {
-  position: static;
-  order: 2;
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 16px;
-  margin-inline-end: calc(var(--orvain-global-spacing-2) * 1px);
-  transform: none;
-}
-
-/* ── State axis — flattened via :where() so it wins over style/shape ── */
-:where(.state-active) .marker {
-  --si-marker-bg: var(--orvain-color-brand-surface-base);      /* stepIndicator.color.markerBgActive */
-  --si-marker-text: var(--orvain-color-brand-content-on-solid);    /* stepIndicator.color.markerTextActive */
-  --si-marker-border: var(--orvain-color-brand-border-default);
-}
-:where(.state-active) .lineBar { background: var(--orvain-color-brand-surface-base); }
-:where(.state-active) .label { color: var(--orvain-color-content-primary); }         /* stepIndicator.color.labelActive */
-
-:where(.state-completed) .marker {
-  --si-marker-bg: var(--orvain-color-brand-surface-base);      /* stepIndicator.color.markerBgCompleted */
-  --si-marker-text: var(--orvain-color-brand-content-on-solid);    /* stepIndicator.color.markerTextCompleted */
-  --si-marker-border: var(--orvain-color-brand-border-default);
-}
-:where(.state-completed) .lineBar { background: var(--orvain-color-brand-surface-base); }
-:where(.state-completed) .connector { --si-connector-progress: 100%; } /* stepIndicator.color.connectorFilled — fills the segment LEAVING a completed step */
-:where(.state-completed) .label { color: var(--orvain-color-content-primary); }       /* stepIndicator.color.labelCompleted */
-
-/* Figma Stepper Dot: only the active dot is brand blue — completed dots
-   stay #F2F2F2 so the current step stays distinguishable. */
-:where(.style-dot) :where(.state-completed) .marker {
-  --si-marker-bg: var(--orvain-color-surface-disabled);      /* Neutrals/Surface/Disabled */
-  --si-marker-border: var(--orvain-color-border-subtle);
-}
-
-/* dotTone="ink" (code only): a filled count — completed dots in ink, the rest hollow rings. */
-.root[data-dot-tone='ink'] .marker {
-  --si-marker-bg: transparent;
-  --si-marker-border: var(--orvain-color-border-default);
-  border-width: calc(var(--orvain-border-width-sm) * 1px);
-}
-.root[data-dot-tone='ink'] :where(.state-completed) .marker {
-  --si-marker-bg: var(--orvain-color-content-primary);
-  --si-marker-border: var(--orvain-color-content-primary);
-}
-
-:where(.state-error) .marker {
-  --si-marker-bg: var(--orvain-color-error-surface-solid);     /* stepIndicator.color.markerBgError, darkened for the white label */
-  --si-marker-text: var(--orvain-color-brand-content-on-solid);    /* stepIndicator.color.markerTextError */
-  --si-marker-border: var(--orvain-color-error-border-focused);
-}
-:where(.state-error) .lineBar { background: var(--orvain-color-error-surface-base); }
-:where(.state-error) .connector { --si-connector-fill: var(--orvain-color-error-surface-base); --si-connector-progress: 100%; }  /* stepIndicator.color.connectorError */
-:where(.state-error) .label { color: var(--orvain-color-error-content-default); }          /* stepIndicator.color.labelError */
-
-/* ── Fancy — glow ring around the active marker ───────────────────── */
-.fancy :where(.state-active) .marker,
-.fancy :where(.state-active) .lineBar {
-  --si-marker-shadow: 0 0 0 calc(var(--orvain-border-width-lg) * 1px) color-mix(in srgb, var(--orvain-color-brand-border-soft) 50%, transparent); /* stepIndicator.color.fancyRing @ 0.5 */
-  box-shadow: var(--si-marker-shadow);
-}
-
-/* ── Narrow viewports ─────────────────
-   Figma draws no mobile stepper. Below the tablet breakpoint the step
-   labels wrap inside their column instead of running into the next step
-   (one long word breaks as a last resort), and label-beside rows fall
-   back to the label-below layout: four markers + labels + connectors
-   can't sit side by side in 320px. Tablet and desktop are unchanged. */
-@media (max-width: 767px) { /* breakpoint.mobile.max */
-  .label {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    hyphens: auto;
-  }
-  .root.labelBeside:not(.orientationVertical) .step {
-    flex-direction: column;
-    align-items: center;
-    gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  }
-  .root.labelBeside:not(.orientationVertical) .step:last-child {
-    flex: 1 1 0;
-  }
-  .root.labelBeside:not(.orientationVertical) .markerSlot {
-    display: flex;
-  }
-  .root.labelBeside:not(.orientationVertical) .copy {
-    order: 0;
-    text-align: center;
-  }
-  .root.labelBeside:not(.orientationVertical) .connector {
-    position: absolute;
-    order: 0;
-    flex: none;
-    min-width: 0;
-    margin-inline-end: 0;
-    width: calc(100% - var(--si-marker-size));
-    transform: translate(calc(var(--si-marker-size) / 2), -50%);
-  }
-  .root.labelBeside:not(.orientationVertical) .connector:dir(rtl) {
-    transform: translate(calc(var(--si-marker-size) / -2), -50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marker,
-  .lineBar,
-  .connector,
-  .label { transition: none; }
-  button.marker:active { scale: none; }
-}
-
-/* ============================================================
-   variant="ring" — the StepBullet look (was StepProgress)
-   A 28px StepBullet, a 14/600 label with a description line, and a
-   connector that fills from the leading edge once the step is done.
-   StepProgress renders this list on its own, so these rules are the
-   StepProgress rules unchanged (renamed with a `ring` prefix).
-   ============================================================ */
-.ringRoot { list-style: none; margin: 0; padding: 0; display: flex; gap: 0; font-family: var(--orvain-typography-font-family-primary); }
-.ringHorizontal { flex-direction: row; align-items: flex-start; }
-.ringVertical   { flex-direction: column; }
-.ringStep { position: relative; display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-2-5) * 1px); flex: 1 1 0; min-width: 0; }
-.ringVertical .ringStep { padding-bottom: calc(var(--orvain-global-spacing-4) * 1px); }
-
-.ringCopy  { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); padding-top: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; }
-.ringLabel { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
-.ringDesc  { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); }
-
-/* Done steps fill their connector from the leading edge (a sized gradient
-   layer over the track) instead of switching colour at once. */
-.ringConnector {
-  --sp-connector-progress: 0%;
-  background:
-    linear-gradient(var(--orvain-color-brand-surface-base), var(--orvain-color-brand-surface-base)) left top / var(--sp-connector-progress) 100% no-repeat,
-    var(--orvain-color-border-muted);
-  transition: background-size var(--orvain-motion-duration-slow) var(--orvain-motion-easing-in-out);
-}
-/* Horizontal: the line fills the space after the label and stops short of the
-   next bullet, so it never runs through the step's copy. */
-.ringHorizontal .ringConnector {
-  flex: 1 1 16px; min-width: 16px; height: 2px;
-  margin-top: calc(var(--orvain-global-spacing-3) * 1px); margin-inline-end: calc(var(--orvain-global-spacing-2-5) * 1px); /* centred on the 28px bullet */
-}
-.ringHorizontal .ringCopy { flex: 0 1 auto; }
-.ringVertical   .ringConnector { position: absolute; top: 32px; bottom: -16px; left: 13px; width: 2px; background-size: 100% var(--sp-connector-progress), auto; }
-.ringDone .ringConnector { --sp-connector-progress: 100%; }
-
-/* Narrow viewports: a horizontal step's
-   copy sits under its bullet instead of beside it, so labels get the
-   whole column width; long words break as a last resort. */
-@media (max-width: 767px) /* breakpoint.mobile.max */ { /* breakpoint.mobile.max */
-  .ringHorizontal .ringStep { flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
-  .ringHorizontal .ringCopy { padding-top: 0; }
-  /* Copy sits under the bullet here, so the line runs beside the bullet again. */
-  .ringHorizontal .ringConnector { position: absolute; top: 14px; left: 38px; right: 0; margin: 0; }
-  .ringHorizontal .ringLabel,
-  .ringHorizontal .ringDesc { overflow-wrap: anywhere; hyphens: auto; }
-}
-@container (max-width: 767px) /* breakpoint.mobile.max */ { /* breakpoint.mobile.max */
-  .ringHorizontal .ringStep { flex-direction: column; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
-  .ringHorizontal .ringCopy { padding-top: 0; }
-  /* Copy sits under the bullet here, so the line runs beside the bullet again. */
-  .ringHorizontal .ringConnector { position: absolute; top: 14px; left: 38px; right: 0; margin: 0; }
-  .ringHorizontal .ringLabel,
-  .ringHorizontal .ringDesc { overflow-wrap: anywhere; hyphens: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ringConnector { transition: none; }
-}
-
-/* ============================================================
-   variant="rail" — the vertical step rail (ApplicationFormRailBlock)
-   28px bullets: upcoming = a 1px hairline ring with the step's icon
-   (or number) in muted ink; current = a brand ring (the StepBullet
-   brand); done = a brand fill with a check. A 1px line joins the
-   bullets and fills down in brand once a step is done. Each step is a
-   button or a link: label 14/19 600, a 12.5/17 description line or a
-   two-line summary. `fold` turns it into a row of bullets when the
-   surrounding container is under 700px wide.
-   ============================================================ */
-.railList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.railStep { position: relative; box-sizing: border-box; }
-.railStep::before { content: ''; position: absolute; left: 13.5px; top: 34px; bottom: -2px; width: calc(var(--orvain-border-width-sm) * 1px); background: var(--orvain-color-border-muted-strong); border-radius: calc(var(--orvain-border-radius-xs) * 1px); }
-.railStep::after { content: ''; position: absolute; left: 13.5px; top: 34px; bottom: -2px; width: calc(var(--orvain-border-width-sm) * 1px); background: var(--orvain-color-brand-surface-base); border-radius: calc(var(--orvain-border-radius-xs) * 1px); transform: scaleY(0); transform-origin: top; transition: transform var(--orvain-motion-duration-slower) var(--orvain-motion-ui-easing); }
-.railDone::after { transform: none; }
-.railStep:last-child::before, .railStep:last-child::after { display: none; }
-.railButton { box-sizing: border-box; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: calc(var(--orvain-global-spacing-3) * 1px); align-items: start; width: 100%; margin: 0; padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) 0; border: 0; background: none; text-align: start; text-decoration: none; cursor: pointer; border-radius: calc(var(--orvain-border-radius-md-plus) * 1px); font-family: inherit; color: var(--orvain-color-content-primary); }
-.railButton[aria-disabled='true'], .railStatic { cursor: default; }
-.railBullet { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--orvain-color-surface-light); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-bold); color: var(--orvain-color-content-muted-on-fill); position: relative; transition: background-color var(--orvain-motion-duration-base), box-shadow var(--orvain-motion-duration-base), color var(--orvain-motion-duration-base); }
-.railGlyph, .railCheck { width: 14px; height: 14px; position: absolute; transition: opacity var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-slow) cubic-bezier(0.34, 1.4, 0.64, 1); }
-.railNum { width: auto; height: auto; font-family: var(--orvain-typography-font-family-primary); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-typography-line-height-none); font-variant-numeric: tabular-nums; }
-.railCheck { width: 13px; height: 13px; opacity: 0; transform: scale(0.5); }
-.railDone > .railButton .railBullet { background: var(--orvain-color-brand-surface-base); box-shadow: none; color: var(--orvain-color-brand-content-on-solid); }
-.railDone > .railButton .railGlyph { opacity: 0; transform: scale(0.5); }
-.railDone > .railButton .railCheck { opacity: 1; transform: none; }
-.railCurrent > .railButton .railBullet { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-brand-border-default); color: var(--orvain-color-brand-content-default); }
-.railText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; padding-top: calc(var(--orvain-global-spacing-1) * 1px); }
-.railLabel { font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-snug) var(--orvain-typography-font-family-primary); color: var(--orvain-color-content-muted-on-fill); transition: color var(--orvain-motion-duration-base); overflow-wrap: anywhere; }
-.railDone > .railButton .railLabel, .railCurrent > .railButton .railLabel { color: var(--orvain-color-content-primary); }
-.railLine { font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary); color: var(--orvain-color-content-muted-on-fill); overflow-wrap: anywhere; }
-.railSummary { color: var(--orvain-color-content-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.railDone > .railButton:hover .railLabel { text-decoration: underline; text-decoration-color: var(--orvain-color-overlay-bold); text-underline-offset: 3px; }
 .railButton:focus-visible { outline: none; }
 .railButton:focus-visible .railBullet { box-shadow: var(--orvain-shadow-focus); }
-.railCurrent > .railButton:focus-visible .railBullet { box-shadow: var(--orvain-shadow-focus), inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-brand-border-default); }
-@container (max-width: 700px) {
-  .railFold { flex-direction: row; gap: 0; }
+
+/* fold: a row of bullets in a narrow container, the text kept for assistive tech */
+@container (max-width: 560px) { /* bp-md */
+  .railFold { flex-direction: row; }
   .railFold > .railStep { flex: 1 1 0; min-width: 0; }
-  .railFold > .railStep::before, .railFold > .railStep::after { left: 34px; right: 4px; top: 13.5px; bottom: auto; width: auto; height: calc(var(--orvain-border-width-sm) * 1px); transform-origin: left; }
-  .railFold > .railDone::after { transform: none; }
-  .railFold > .railStep:not(.railDone)::after { transform: scaleX(0); }
-  .railFold .railButton { display: block; padding: 0; width: 28px; }
-  .railFold .railText { display: none; }
+  .railFold .railButton {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--orvain-global-spacing-2) * 1px);
+    width: auto;
+  }
+  .railFold .railLine {
+    flex: 1 1 auto;
+    align-self: center;
+    margin: 0;
+    width: auto;
+    min-height: 0;
+    height: calc(var(--orvain-border-width-hair) * 1px);
+  }
+  .railFold .railCopy,
+  .railFold .railStep:not(:last-child) .railCopy {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    width: calc(var(--orvain-border-width-hair) * 1px);
+    height: calc(var(--orvain-border-width-hair) * 1px);
+    padding: 0;
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .railStep::after { transition: none; }
-}
-/* ── end variant="rail" ── */
+
+/* Step dots: a done step keeps the ink of the bar (a filled count reads "2 of 4"), the current
+   step is the longer ink pill, the rest stay in the track. */
+.root[data-style='dot'] { --sp-dot-done: var(--orvain-color-content-primary); }

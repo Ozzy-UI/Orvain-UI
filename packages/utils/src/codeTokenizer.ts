@@ -202,6 +202,24 @@ function tokenizeScript(src: string, push: Push, jsx: boolean, start = 0, stopAt
 
 /** Tokenizes one JSX element (and its children) starting at `<`. Returns the index after it. */
 function tokenizeJsxElement(src: string, start: number, push: Push): number {
+  // Script and JSX call each other; past this depth the rest is left as plain text.
+  if (jsxNesting >= MAX_JSX_NESTING) {
+    push(src.slice(start), 'plain');
+    return src.length;
+  }
+  jsxNesting += 1;
+  try {
+    return tokenizeJsxElementAt(src, start, push);
+  } finally {
+    jsxNesting -= 1;
+  }
+}
+
+/** Deepest JSX-in-script nesting that is still coloured (real code is a handful of levels). */
+const MAX_JSX_NESTING = 200;
+let jsxNesting = 0;
+
+function tokenizeJsxElementAt(src: string, start: number, push: Push): number {
   let i = start;
   let depth = 0;
   while (i < src.length) {
@@ -418,6 +436,8 @@ function tokenizeCss(src: string, push: Push, start = 0, end = src.length): void
 
 function tokenizeHtml(src: string, push: Push): void {
   let i = 0;
+  /** Lowercased once: every <script>/<style> looks its closing tag up here. */
+  let lower: string | undefined;
   while (i < src.length) {
     if (src.startsWith('<!--', i)) {
       let j = src.indexOf('-->', i + 4);
@@ -463,7 +483,8 @@ function tokenizeHtml(src: string, push: Push): void {
       }
       // Embedded <script> / <style> bodies use their own tokenizer.
       if (!closing && (name === 'script' || name === 'style')) {
-        let end = src.toLowerCase().indexOf(`</${name}`, i);
+        lower ??= src.toLowerCase();
+        let end = lower.indexOf(`</${name}`, i);
         if (end === -1) end = src.length;
         if (name === 'style') tokenizeCss(src, push, i, end);
         else tokenizeScript(src.slice(0, end), push, false, i);

@@ -12,7 +12,7 @@
   --kbd-gap: calc(var(--orvain-global-spacing-1) * 1px);       /* Button/Scale-Primary+Secondary/Content Spacing */
   --kbd-radius: calc(var(--orvain-border-radius-md) * 1px);    /* Button/Radius/Radius-Box */
   --kbd-bg: var(--orvain-color-surface-light);        /* Neutrals/Surface/Clear */
-  --kbd-border: var(--orvain-color-border-default);    /* Neutrals/Border/Default */
+  --kbd-border: var(--orvain-color-border-subtle);
   --kbd-ink: var(--orvain-color-content-secondary);       /* Neutrals/Content/Secondary */
   /* Skeuomorphic Button Effects/Clear - Default — applied only on .shadow.
      Layer order matters: CSS paints the FIRST box-shadow on top. The dark
@@ -20,7 +20,7 @@
      edge and blend into a single soft edge — otherwise the light ring sits on
      top of the drops and reads as a doubled bottom border. Matches the rest of
      the DS skeuo stacks (e.g. AccordionV2). Same Figma values, just ordered. */
-  --kbd-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-raised);
+  --kbd-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -35,7 +35,6 @@
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);    /* TypeScale/Label-md-Medium/Size (14) */
   font-weight: var(--orvain-typography-font-weight-medium);        /* TypeScale/Label-md-Medium/Weight */
   line-height: var(--orvain-typography-line-height-ratio140);      /* Label/Medium Medium lineHeight */
-  letter-spacing: calc(var(--orvain-type-scale-desktop-caption-md-letter-spacing) * 0.01em); /* -1.5% (the 14px caption tracking) */
   max-width: 100%; /* never wider than its container; siblings don't squeeze it */
   white-space: nowrap;
   font-feature-settings: 'calt' 0, 'liga' 0;
@@ -79,7 +78,7 @@
 }
 
 /* Interactive cap (`interactive`): the <kbd> sits inside a <button>. Press
-   feedback darkens the cap face and shrinks it slightly. */
+   feedback darkens the cap face. */
 .button {
   all: unset;
   display: inline-flex;
@@ -100,10 +99,6 @@
   background-image: linear-gradient(var(--orvain-color-overlay-soft), var(--orvain-color-overlay-soft)); /* Neutrals/Overlays/Soft */
 }
 
-.button:active {
-  transform: scale(0.94);
-}
-
 .button:focus-visible {
   outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); /* neutral button ring */
   outline-offset: calc(var(--orvain-border-width-sm) * 1px);
@@ -115,9 +110,6 @@
     transition: none;
   }
 
-  .button:active {
-    transform: none;
-  }
 }
 
 /* ══ Small caps (code only): size xs (20px) and 2xs (18px) ═══════════════
@@ -136,7 +128,6 @@
   border-width: calc(var(--orvain-border-width-sm) * 1px);
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-none) var(--orvain-typography-font-family-primary); /* no token: 11px (typography.font.size.xs is 12), line-height 1 */
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.2px; /* no token */
   font-feature-settings: normal;
 }
 
@@ -157,7 +148,7 @@
    The keycaps of dropdown rows and keyboard-hint footers, usually with the
    small sizes. First used by the dropdown blocks. */
 .quiet {
-  --kbd-bg: var(--orvain-color-overlay-light);
+  --kbd-bg: var(--orvain-color-surface-softer);
   --kbd-border: transparent;
   --kbd-ink: var(--orvain-color-content-muted-on-fill);
 }
@@ -165,15 +156,12 @@
 /* ══ Ink surface (`surface="ink"`) ═══════════════════════════════════════
    A cap for a dark surface: a primary or ink FlatButton, a dark tooltip, an
    ink panel. The cap takes the surface's own on-dark content colour (its
-   text), with a light wash of it as the face and a stronger one as the
-   hairline, so it reads on any dark fill and still follows a fill that turns
-   light in dark mode (the neutral and ink primary buttons). The wash and
-   hairline amounts are color.overlay.onColor.hover (16%) and
-   color.overlay.white (24%). */
+   text), with the on-colour wash (color.overlay.onColor.hover) as the face and
+   no hairline, so it reads on any dark fill. */
 .surfaceInk {
   --kbd-ink: currentColor;
-  --kbd-bg: color-mix(in srgb, currentColor 16%, transparent);
-  --kbd-border: color-mix(in srgb, currentColor 24%, transparent);
+  --kbd-bg: var(--orvain-color-overlay-on-color-hover);
+  --kbd-border: transparent;
   --kbd-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--kbd-border);
 }
 

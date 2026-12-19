@@ -314,7 +314,6 @@ export const AvatarGroup = forwardRef<HTMLSpanElement, AvatarGroupProps>(
             pop={pop}
             className={clsx(styles.item, motion && nudge === i && styles.nudge)}
             data-state={state}
-            style={{ zIndex: i + 1 }}
           >
             {state === 'empty' ? null : (
               <Avatar
@@ -330,7 +329,6 @@ export const AvatarGroup = forwardRef<HTMLSpanElement, AvatarGroupProps>(
             key={childKey(child, i)}
             pop={pop}
             className={clsx(styles.item, motion && nudge === i && styles.nudge)}
-            style={{ zIndex: i + 1 }}
           >
             {child}
           </Seat>
@@ -344,7 +342,6 @@ export const AvatarGroup = forwardRef<HTMLSpanElement, AvatarGroupProps>(
             role={renderCounter ? 'img' : undefined}
             aria-label={renderCounter ? `${remaining} more` : undefined}
             aria-hidden={renderCounter ? undefined : true}
-            style={{ zIndex: variant === 'tight' ? 0 : visibleCount + 1 }}
           >
             {renderCounter && (
               <span className={styles.counterLabel} aria-hidden="true">

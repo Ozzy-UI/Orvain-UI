@@ -1,4 +1,6 @@
-import { MINUS, ellipsize, fmtInt, fmtK, fmtPct, fmtTrim, measure, niceTicks, thin } from './kit';
+import { MINUS, ellipsize, fmtInt, fmtK, fmtPct, fmtTrim, measure, niceTicks } from './kit';
+import { BADGE, INK_HATCH, INK_PLAIN, STAGGER, STROKE, stagger } from './constants';
+import { catAxis, catLabel, fitText, rectBox, segment, tickLabel, track, type LabelBox } from './sceneLabels';
 import { aspect, type ChartSpec } from './spec';
 import type { ChartMarkFill, ChartNode, ChartTipRow, ChartTone } from './scene';
 
@@ -55,7 +57,8 @@ const verticalBar: ChartSpec<VerticalBarData> = {
     const last = n - 1;
     const slot = (f.x1 - f.x0) / n;
     const bw = Math.min(30, slot * 0.64);
-    const step = thin(d.items.map((i) => i.label), slot);
+    const obstacles: LabelBox[] = [];
+    const axisY = f.top + f.ph + 17;
     d.items.forEach((it, i) => {
       const cx = f.x0 + slot * (i + 0.5);
       const cur = i === last;
@@ -63,18 +66,21 @@ const verticalBar: ChartSpec<VerticalBarData> = {
       const rows: ChartTipRow[] = [sw(cur ? 'acc' : 't3', d.measure, fmtInt(it.value))];
       if (prev) rows.push(row(`vs ${prev.label}`, signed(it.value - prev.value, fmtPct((Math.abs(it.value - prev.value) / prev.value) * 100, 1))));
       const m = k.mark('series', { title: it.name, rows }, [f.x0 + slot * i, f.top - 30, slot, f.yb - f.top + 30]);
+      // striped bar: thin ticks up from the zero baseline for a gain and down for a loss
+      const neg = it.value < 0;
       const children: ChartNode[] = [];
-      k.ticks(children, cx - bw / 2, f.y(it.value), cx + bw / 2, f.yb, cur ? 'acc' : 't3', { gap: bw > 22 ? 3 : 2 });
-      m.nodes.push({ t: 'g', grow: 'y', dl: i * 35, children });
-      if ((last - i) % step === 0) k.text(k.bg, cx, f.yb + 17, it.label, { anchor: 'middle', strong: cur });
+      k.ticks(children, cx - bw / 2, neg ? f.yb : f.y(it.value), cx + bw / 2, neg ? f.y(it.value) : f.yb, cur ? 'acc' : 't3', { gap: bw > 22 ? 3 : 2 });
+      m.nodes.push({ t: 'g', grow: neg ? 'yneg' : 'y', dl: stagger(i), children });
+      obstacles.push(rectBox(cx - bw / 2, Math.min(f.y(it.value), f.yb), cx + bw / 2, Math.max(f.y(it.value), f.yb)));
     });
-    if (d.reference) {
-      const rv = d.reference.value ?? d.items.reduce((a, b) => a + b.value, 0) / n;
-      k.rule(f.y(rv), f.x0, f.x1, d.bare ? '' : `${d.reference.label} ${pre}${fmtK(rv)}`);
-    }
+    catAxis(k, d.items.map((it, i) => ({ cx: f.x0 + slot * (i + 0.5), s: it.label, strong: i === last })), axisY, { slot, W: k.W });
     const lx = f.x0 + slot * (last + 0.5);
     const lastItem = d.items[last]!;
-    k.callout(lx, 14, f.y(lastItem.value) - 1, `${pre}${fmtK(lastItem.value)}`, d.bare ? null : lastItem.name, { half: bw / 2 });
+    const card = k.callout(lx, 14, (lastItem.value < 0 ? f.yb : f.y(lastItem.value)) - 1, `${pre}${fmtK(lastItem.value)}`, d.bare ? null : lastItem.name, { half: bw / 2 });
+    if (d.reference) {
+      const rv = d.reference.value ?? d.items.reduce((a, b) => a + b.value, 0) / n;
+      k.rule(f.y(rv), f.x0, f.x1, d.bare ? '' : d.reference.label, { value: d.bare ? undefined : `${pre}${fmtK(rv)}`, avoid: [...obstacles, card] });
+    }
   },
 };
 
@@ -92,7 +98,7 @@ const horizontalBar: ChartSpec<HorizontalBarData> = {
   id: 'horizontal-bar',
   name: 'Horizontal bar',
   use: 'Use it for ranking many categories, or when names are too long for a column.',
-  accent: 'purple',
+  accent: 'blue',
   variants: [['rank', 'Ranked'], ['az', 'A–Z'], ['order', 'As listed']],
   legend: (_v, d) => (d.reference ? [{ label: d.reference.label, tone: 'ink' as const, texture: 'dash' as const }] : []),
   summary: 'Weekly active users by feature. Dashboards lead with 48.2k, sandboxes are lowest at 2.6k.',
@@ -109,30 +115,36 @@ const horizontalBar: ChartSpec<HorizontalBarData> = {
     const rows = listed ? d.items.slice() : d.items.slice().sort(variant === 'az' ? (a, b) => a.label.localeCompare(b.label) : (a, b) => b.value - a.value);
     const lead = Math.max(...d.items.map((r) => r.value));
     const gut = colGut(d.items.map((r) => r.label), k.W, 0.36);
-    const rg = Math.ceil(measure(fmtK(lead), 11, 600)) + 12;
+    const rg = Math.max(...d.items.map((r) => Math.ceil(measure(fmtK(r.value), 11, 600)))) + 12;
     const x0 = gut;
     const x1 = k.W - rg;
-    const max = axisOf(d.axis, () => niceTicks(0, lead, 4)).hi;
-    const x = (v: number) => x0 + (v / max) * (x1 - x0);
+    const ax = axisOf(d.axis, () => niceTicks(Math.min(0, ...d.items.map((r) => r.value)), lead, 4));
+    const x = (v: number) => x0 + ((v - ax.lo) / (ax.hi - ax.lo)) * (x1 - x0);
+    const zero = x(0);
+    // a negative axis: the zero baseline splits the bars, the labels stay in their column on the left
+    if (ax.lo < 0) k.piece.rule(k.bg, { kind: 'base', x1: Math.round(zero) + 0.5, y1: 0, x2: Math.round(zero) + 0.5, y2: k.H - 4 });
     const rh = (k.H - 4) / rows.length;
     const bh = Math.min(18, rh * 0.56);
     rows.forEach((r, i) => {
       const cy = rh * (i + 0.5);
-      const xv = x(r.value);
+      const xv = Math.min(x1, Math.max(x0, x(r.value)));
       const top = listed ? i === rows.length - 1 : r.value === lead;
       const m = k.mark('series', { title: r.label, rows: [sw(top ? 'acc' : 't3', d.measure, fmtInt(r.value)), row('Share of leader', fmtPct((r.value / lead) * 100))] }, [0, rh * i, k.W, rh]);
       const g: ChartNode[] = [];
-      k.text(g, gut - 10, 4, ellipsize(r.label, gut - 12, 12), { anchor: 'end', kind: 'cat' });
-      k.ticks(g, x0, -bh / 2, x1, bh / 2, (tx, kk) => (tx + 1 <= xv || kk === 0 ? (top ? 'acc' : 't3') : 't1'), { center: false, fade: true, dl: (_tx, kk) => i * 40 + kk * 6 });
-      k.text(g, k.W, 4, fmtK(r.value), { anchor: 'end', strong: top });
+      const cut = fitText(r.label, gut - 12, 12);
+      catLabel(k, g, gut - 10, 4, cut.s, { anchor: 'end', title: cut.title });
+      // striped bar: ticks across the track, coloured between the zero baseline and the value (left of it for a loss)
+      const neg = r.value < 0;
+      const lo = neg ? xv : zero;
+      const hi = neg ? zero : xv;
+      k.ticks(g, x0, -bh / 2, x1, bh / 2, (tx) => (tx + 2 > lo && tx < hi ? (top ? 'acc' : 't3') : 't1'), { center: false, fade: true, dl: () => stagger(i) });
+      tickLabel(k, g, k.W, 4, fmtK(r.value), { anchor: 'end', strong: top });
       m.nodes.push({ t: 'g', children: g, ty: cy });
     });
     if (d.reference) {
       const rv = d.reference.value ?? d.items.reduce((a, b) => a + b.value, 0) / d.items.length;
-      const ax = Math.round(x(rv)) + 0.5;
-      const rule: ChartNode[] = [];
-      k.line(rule, ax, 0, ax, k.H - 4, 'ref', { stroke: 'ink', sw: 1.25 });
-      k.fg.push({ t: 'g', children: rule, fade: true, dl: 600 });
+      const rx = Math.round(x(rv)) + 0.5;
+      k.piece.rule(k.fg, { kind: 'average', x1: rx, y1: 0, x2: rx, y2: k.H - 4, fade: true, dl: STAGGER.late });
     }
   },
 };
@@ -153,6 +165,14 @@ export interface GroupedBarData {
   /** Call out one bar: its value over the bar, with `label` under it ("best day"). */
   callout?: { series: number; index: number; label: string } | undefined;
 }
+/** The look of series j: the data's own `look`, the plan trio for up to three, else a hue per series with a texture per round of four. */
+const MANY_TONES = ['acc', 'purple', 'orange', 'green'] as const;
+const MANY_FILLS = ['tick', 'hatch', 'solid'] as const;
+function groupedLook(d: GroupedBarData, j: number): { fill: 'tick' | 'hatch' | 'solid'; tone: ChartTone } {
+  if (d.look) return { fill: d.look.fill[j % d.look.fill.length]!, tone: d.look.tone[j % d.look.tone.length] ?? 't3' };
+  if (d.series.length > 3) return { fill: MANY_FILLS[Math.floor(j / 4) % 3]!, tone: MANY_TONES[j % 4]! };
+  return { fill: (['tick', 'hatch', 'solid'] as const)[j]!, tone: (['t3', 'acc', 'acc'] as const)[j]! };
+}
 const groupedBar: ChartSpec<GroupedBarData> = {
   id: 'grouped-bar',
   name: 'Grouped, stacked and 100% bar',
@@ -172,11 +192,17 @@ const groupedBar: ChartSpec<GroupedBarData> = {
       { key: 'ent', name: 'Enterprise', values: [3.1, 3.4, 4.2, 4.9] },
     ],
   },
-  legend: () => [
-    { key: 'starter', label: 'Starter', tone: 't3', texture: 'tick' },
-    { key: 'pro', label: 'Pro', tone: 'acc', texture: 'hatch' },
-    { key: 'ent', label: 'Enterprise', tone: 'acc' },
-  ],
+  legend: (_v, d) =>
+    d.series.length > 3 || d.look
+      ? d.series.map((s, j) => {
+          const l = groupedLook(d, j);
+          return { key: s.key, label: s.name, tone: l.tone, texture: l.fill === 'solid' ? ('solid' as const) : l.fill };
+        })
+      : [
+          { key: 'starter', label: 'Starter', tone: 't3', texture: 'tick' },
+          { key: 'pro', label: 'Pro', tone: 'acc', texture: 'hatch' },
+          { key: 'ent', label: 'Enterprise', tone: 'acc' },
+        ],
   table: (d) => ({
     caption: d.caption,
     columns: ['Category', ...d.series.map((s) => s.name)],
@@ -184,13 +210,19 @@ const groupedBar: ChartSpec<GroupedBarData> = {
   }),
   build(k, { data: d, variant: v }) {
     const nS = d.series.length;
-    const money = (x: number) => `${d.unit.prefix}${trim(x.toFixed(1))}${d.unit.suffix}`;
+    const money = (x: number) => `${x < 0 ? MINUS : ''}${d.unit.prefix}${trim(Math.abs(x).toFixed(1))}${d.unit.suffix}`;
     const sums = d.categories.map((_c, i) => d.series.reduce((a, s) => a + s.values[i]!, 0));
-    const mk = (fill: 'tick' | 'hatch' | 'solid', tone: 'acc' | 't3'): ChartMarkFill => (fill === 'tick' ? k.tickPat(tone) : fill === 'hatch' ? k.hatch(tone, 5, 1.4, 0.07) : tone);
-    const fills: ChartMarkFill[] = d.look ? d.look.fill.map((f, j) => mk(f, d.look!.tone[j] ?? 't3')) : [k.tickPat('t3'), k.hatch('acc', 5, 1.4, 0.07), 'acc'];
-    const swc: ChartTone[] = d.look ? d.look.tone.map((t) => t) : ['t3', 'acc', 'acc'];
-    const max = v === 'g' ? Math.max(...d.series.map((s) => Math.max(...s.values))) : v === 's' ? Math.max(...sums) : 100;
-    const gMax = d.axis ? { lo: 0, hi: d.axis.max, t: Array.from({ length: Math.round(d.axis.max / d.axis.step) + 1 }, (_x, q) => q * d.axis!.step), step: d.axis.step } : niceTicks(0, max, 3);
+    // shares need magnitudes; grouped and stacked bars keep their sign (a loss draws below the zero baseline)
+    const mags = d.categories.map((_c, i) => d.series.reduce((a, s) => a + Math.abs(s.values[i]!), 0));
+    const ups = d.categories.map((_c, i) => d.series.reduce((a, s) => a + Math.max(0, s.values[i]!), 0));
+    const downs = d.categories.map((_c, i) => d.series.reduce((a, s) => a + Math.min(0, s.values[i]!), 0));
+    const mk = (fill: 'tick' | 'hatch' | 'solid', tone: ChartTone): ChartMarkFill => (fill === 'solid' ? tone : k.piece.texture(fill, tone, fill === 'tick' ? INK_PLAIN : INK_HATCH));
+    const looks = d.series.map((_s, j) => groupedLook(d, j));
+    const fills: ChartMarkFill[] = looks.map((l) => mk(l.fill, l.tone));
+    const swc: ChartTone[] = looks.map((l) => l.tone);
+    const max = v === 'g' ? Math.max(...d.series.map((s) => Math.max(...s.values))) : v === 's' ? Math.max(...ups) : 100;
+    const min = v === 'g' ? Math.min(0, ...d.series.map((s) => Math.min(...s.values))) : v === 's' ? Math.min(0, ...downs) : 0;
+    const gMax = d.axis && min >= 0 ? { lo: 0, hi: d.axis.max, t: Array.from({ length: Math.round(d.axis.max / d.axis.step) + 1 }, (_x, q) => q * d.axis!.step), step: d.axis.step } : niceTicks(min, max, 3);
     const f = k.vframe({
       max,
       top: 30,
@@ -205,42 +237,57 @@ const groupedBar: ChartSpec<GroupedBarData> = {
     d.categories.forEach((q, i) => {
       const cx = f.x0 + slot * (i + 0.5);
       let cum = 0;
+      let cumNeg = 0;
+      const lastUp = d.series.reduce((a, s, jj) => (s.values[i]! >= 0 ? jj : a), -1);
+      const lastDown = d.series.reduce((a, s, jj) => (s.values[i]! < 0 ? jj : a), -1);
       d.series.forEach((s, j) => {
         const val = s.values[i]!;
-        const rows: ChartTipRow[] = d.series.map((p, jj) => sw(swc[jj % 3]!, p.name, v === 'p' ? fmtPct((p.values[i]! / sums[i]!) * 100, 1) : money(p.values[i]!)));
-        rows.push(row('Total', money(sums[i]!)));
+        const rows: ChartTipRow[] = d.series.map((p, jj) => sw(swc[jj]!, p.name, v === 'p' ? fmtPct((Math.abs(p.values[i]!) / mags[i]!) * 100, 1) : money(p.values[i]!)));
+        rows.push({ ...row('Total', money(sums[i]!)), total: true });
         const m = k.mark(s.key, { title: `${q} ${d.period} · ${s.name}`, rows });
         let x0: number;
         let x1: number;
         let y0: number;
         let y1: number;
-        let end = 't';
+        let end: string;
+        let neg = val < 0;
         if (v === 'g') {
           const bw = (gw - 2 * (nS - 1)) / nS;
           x0 = cx - gw / 2 + j * (bw + 2);
           x1 = x0 + bw;
-          y0 = f.y(val);
-          y1 = f.yb;
+          y0 = neg ? f.yb : f.y(val);
+          y1 = neg ? f.y(val) : f.yb;
+          end = neg ? 'b' : 't';
         } else {
           const bw = Math.min(gw * 0.62, 56);
-          const a = v === 'p' ? (cum / sums[i]!) * 100 : cum;
-          const b = v === 'p' ? ((cum + val) / sums[i]!) * 100 : cum + val;
+          neg = v !== 'p' && val < 0;
+          const size = v === 'p' ? (Math.abs(val) / mags[i]!) * 100 : val;
+          const from = neg ? cumNeg : cum;
+          const a = from;
+          const b = from + size;
           x0 = cx - bw / 2;
           x1 = cx + bw / 2;
-          y0 = f.y(b) + (j < nS - 1 ? 1 : 0);
-          y1 = f.y(a) - (j > 0 ? 1 : 0);
-          end = j === nS - 1 ? 't' : 'n';
-          cum += val;
+          if (neg) {
+            y0 = f.y(a) + (cumNeg < 0 ? 1 : 0);
+            y1 = f.y(b);
+            end = j === lastDown ? 'b' : 'n';
+            cumNeg += size;
+          } else {
+            y0 = f.y(b) + (v === 'p' ? (j < nS - 1 ? 1 : 0) : j !== lastUp ? 1 : 0);
+            y1 = f.y(a) - (a > 0 ? 1 : 0);
+            end = (v === 'p' ? j === nS - 1 : j === lastUp) ? 't' : 'n';
+            cum += size;
+          }
         }
-        k.bar(m.nodes, x0, y0, x1, y1, end, fills[j % 3]!, { grow: 'y', dl: i * 60 + j * 90 });
-        if (i === (d.callout?.index ?? last) && j === (d.callout?.series ?? nS - 1)) lab = [(x0 + x1) / 2, y0];
+        k.piece.bar(m.nodes, x0, y0, x1, y1, { end, fill: fills[j]!, tone: swc[j], grow: neg ? 'yneg' : 'y', dl: stagger(i * nS + j, { step: 'tight', max: STAGGER.late - 200 }) });
+        if (i === (d.callout?.index ?? last) && j === (d.callout?.series ?? nS - 1)) lab = [(x0 + x1) / 2, neg ? f.yb : y0];
       });
-      k.text(k.bg, cx, f.yb + 17, q, { anchor: 'middle', strong: i === last });
+      tickLabel(k, k.bg, cx, f.top + f.ph + 17, q, { anchor: 'middle', strong: i === last });
     });
     if (v !== 'p' && lab) {
       const lastS = d.series[nS - 1]!;
-      if (d.callout) k.callout(lab[0], 12, lab[1], money(d.series[d.callout.series]!.values[d.callout.index]!), d.callout.label, { noDot: true, dl: 600 });
-      else k.callout(lab[0], 12, lab[1], v === 'g' ? money(lastS.values[last]!) : money(sums[last]!), v === 'g' ? `${lastS.name}, ${d.categories[last]}` : `${d.categories[last]} total`, { noDot: true, dl: 600 });
+      if (d.callout) k.callout(lab[0], 12, lab[1], money(d.series[d.callout.series]!.values[d.callout.index]!), d.callout.label, { noDot: true, dl: STAGGER.late });
+      else k.callout(lab[0], 12, lab[1], v === 'g' ? money(lastS.values[last]!) : money(ups[last]!), v === 'g' ? `${lastS.name}, ${d.categories[last]}` : `${d.categories[last]} ${downs[last]! < 0 ? 'before losses' : 'total'}`, { noDot: true, dl: STAGGER.late });
     }
   },
 };
@@ -281,18 +328,19 @@ const divergingBar: ChartSpec<DivergingBarData> = {
   build(k, { data: d }) {
     const Lm = Math.max(...d.rows.map((r) => r.values[0] + r.values[1] + r.values[2] / 2));
     const Rm = Math.max(...d.rows.map((r) => r.values[3] + r.values[4] + r.values[2] / 2));
-    const pad = Math.ceil(measure('100%', 11, 600)) + 10;
+    const pad = Math.ceil(measure('100%', 12, 600)) + 10;
     const x = (v: number) => pad + ((v + Lm) / (Lm + Rm)) * (k.W - 2 * pad);
-    const fills: ChartMarkFill[] = ['purple', k.hatch('purple', 5, 1.4, 0.07), k.tickPat('t2'), k.hatch('acc', 5, 1.4, 0.07), 'acc'];
+    const fills: ChartMarkFill[] = ['purple', k.piece.texture('hatch', 'purple', INK_HATCH), k.piece.texture('tick', 't2', INK_PLAIN), k.piece.texture('hatch', 'acc', INK_HATCH), 'acc'];
     const swc: ChartTone[] = ['purple', 'purple', 't2', 'acc', 'acc'];
     const inks: (ChartTone | null)[] = ['onPurple', null, null, null, 'onAcc'];
     const rh = k.H / d.rows.length;
     const bh = 18;
     const xm = Math.round(x(0)) + 0.5;
-    k.line(k.bg, xm, 16, xm, k.H - 4, 'drop');
     d.rows.forEach((r, i) => {
       const y = rh * i;
-      k.text(k.fg, pad, y + 13, ellipsize(r.label, k.W - pad, 12), { kind: 'cat' });
+      // the zero line runs only across this row's bar band, so it never strikes through the row titles above the bars
+      k.piece.rule(k.bg, { kind: 'drop', x1: xm, y1: y + 18, x2: xm, y2: y + 20 + bh + 2 });
+      catLabel(k, k.fg, pad, y + 13, ellipsize(r.label, k.W - pad, 12));
       const by = y + 20;
       let a = -(r.values[0] + r.values[1] + r.values[2] / 2);
       const agree = r.values[3] + r.values[4];
@@ -302,14 +350,15 @@ const divergingBar: ChartSpec<DivergingBarData> = {
         const x1 = x(a + v) - (j < 4 ? 1 : 0);
         const rows: ChartTipRow[] = d.scale.map((l, kk) => sw(swc[kk]!, l, `${r.values[kk]}%`));
         const m = k.mark(`lk${j}`, { title: r.label, rows: [...rows, row('Agree overall', `${agree}%`), row('Disagree overall', `${dis}%`)] });
-        k.bar(m.nodes, x0, by, x1, by + bh, j === 0 ? 'l' : j === 4 ? 'r' : 'n', fills[j]!, { grow: j < 2 ? 'xneg' : j === 2 ? 's' : 'x', dl: i * 60 + Math.abs(j - 2) * 80 });
+        k.piece.bar(m.nodes, x0, by, x1, by + bh, { end: j === 0 ? 'l' : j === 4 ? 'r' : 'n', fill: fills[j]!, tone: swc[j], grow: j < 2 ? 'xneg' : j === 2 ? 's' : 'x', dl: stagger(i + Math.abs(j - 2), { step: 'wide' }) });
         const lab = `${v}%`;
         const ink = inks[j];
-        if (ink && x1 - x0 >= measure(lab, 11, 600) + 10) k.text(m.nodes, (x0 + x1) / 2, by + 13, lab, { anchor: 'middle', kind: 'vl', tone: ink, fade: true, dl: 400 + i * 60 });
+        if (ink && x1 - x0 >= measure(lab, 12, 600) + 10) k.piece.valueLabel(m.nodes, (x0 + x1) / 2, by + 13, lab, { anchor: 'middle', size: 'tick', tone: ink, fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late }) });
         a += v;
       });
-      k.text(k.fg, x(-(r.values[0] + r.values[1] + r.values[2] / 2)) - 6, by + 13, `${dis}%`, { anchor: 'end', fade: true, dl: 500 + i * 60 });
-      k.text(k.fg, x(a) + 6, by + 13, `${agree}%`, { strong: true, fade: true, dl: 500 + i * 60 });
+      // the totals sit in two fixed columns, one at each end of the plot, so every row reads on one line
+      tickLabel(k, k.fg, x(-Lm) - 6, by + 13, `${dis}%`, { anchor: 'end', fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late }) });
+      tickLabel(k, k.fg, x(Rm) + 6, by + 13, `${agree}%`, { strong: true, fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late }) });
     });
   },
 };
@@ -338,24 +387,29 @@ export const lollipop: ChartSpec<LollipopData> = {
   build(k, { data: d }) {
     const best = Math.max(...d.items.map((r) => r.value));
     const gut = colGut(d.items.map((r) => r.label), k.W, 0.36);
-    const rg = Math.ceil(measure(`${best}${d.unit}`, 11, 600)) + 12;
-    const x0 = gut;
+    const rg = Math.max(...d.items.map((r) => Math.ceil(measure(`${r.value}${d.unit}`, 12, 600)))) + 12;
+    const min = Math.floor(Math.min(0, ...d.items.map((r) => r.value)));
+    const x0 = gut + (min < 0 ? 12 : 0);
     const x1 = k.W - rg;
     const max = Math.ceil(best);
-    const x = (v: number) => x0 + (v / max) * (x1 - x0);
+    // the label column stays on the left; a negative value runs left from the zero baseline inside the plot
+    const x = (v: number) => x0 + ((v - min) / (max - min)) * (x1 - x0);
+    const zero = x(0);
     const rh = (k.H - 8) / d.items.length;
-    k.line(k.bg, x0 + 0.5, 4, x0 + 0.5, k.H - 4, 'base');
+    k.piece.rule(k.bg, { kind: 'base', x1: Math.round(zero) + 0.5, y1: 4, x2: Math.round(zero) + 0.5, y2: k.H - 4 });
     d.items.forEach((r, i) => {
       const cy = rh * (i + 0.5) + 4;
       const xv = x(r.value);
       const top = i === 0;
-      k.text(k.bg, gut - 10, cy + 4, r.label, { anchor: 'end', kind: 'cat', strong: top });
+      const cut = fitText(r.label, gut - 12, 12);
+      catLabel(k, k.bg, gut - 10, cy + 4, cut.s, { anchor: 'end', strong: top, title: cut.title });
+      const neg = r.value < 0;
       const m = k.mark('series', { title: r.label, rows: [sw(top ? 'acc' : 'ink', d.measure, `${r.value}${d.unit}`), row('vs best', top ? 'Best' : `${MINUS}${trim((best - r.value).toFixed(1))} pts`)] }, [0, rh * i + 4, k.W, rh]);
-      if (xv + 10 < x1) k.line(m.nodes, xv + 10, cy, x1, cy, 'track');
-      k.bar(m.nodes, x0 + 1, cy - (top ? 1 : 0.75), xv, cy + (top ? 1 : 0.75), 'n', top ? 'acc' : 't3', { grow: 'x', dl: i * 40, r: 0 });
-      if (top) k.circle(m.nodes, xv, cy, 7, 'acc', { grow: 's', dl: 350, halo: true });
-      k.circle(m.nodes, xv, cy, top ? 4 : 3.5, top ? 'acc' : 'ink', { grow: 's', dl: 350 + i * 40 });
-      k.text(m.nodes, k.W, cy + 4, `${r.value}${d.unit}`, { anchor: 'end', strong: top, fade: true, dl: 400 + i * 40 });
+      if (!neg && xv + 10 < x1) track(k, m.nodes, xv + 10, cy, x1, cy);
+      if (neg && xv - 10 > x0) track(k, m.nodes, xv - 10, cy, x0, cy);
+      k.piece.bar(m.nodes, neg ? xv : zero + 0.5, cy - (top ? 1 : 0.75), neg ? zero : xv, cy + (top ? 1 : 0.75), { end: 'n', tone: top ? 'acc' : 't3', grow: neg ? 'xneg' : 'x', dl: stagger(i) });
+      k.piece.point(m.nodes, xv, cy, { tone: top ? 'acc' : 'ink', size: top ? 'lg' : 'hover', grow: 's', dl: stagger(i, { from: STAGGER.late / 2 }) });
+      tickLabel(k, m.nodes, k.W, cy + 4, `${r.value}${d.unit}`, { anchor: 'end', strong: top, fade: true, dl: stagger(i, { from: STAGGER.late / 2 }) });
     });
   },
 };
@@ -406,21 +460,22 @@ const dotPlot: ChartSpec<DotPlotData> = {
     let best: [number, number, number] | null = null;
     d.rows.forEach((r, i) => {
       const cy = top + rh * (i + 0.5);
-      k.text(k.bg, gut - 10, cy + 4, ellipsize(r.label, gut - 12, 12), { anchor: 'end', kind: 'cat' });
-      k.line(k.bg, gut, cy, k.W - 8, cy, 'track');
+      catLabel(k, k.bg, gut - 10, cy + 4, ellipsize(r.label, gut - 12, 12), { anchor: 'end' });
+      k.piece.rule(k.bg, { kind: 'grid', x1: gut, y1: Math.round(cy) + 0.5, x2: k.W - 8, y2: Math.round(cy) + 0.5 });
       const lo = Math.min(...r.values);
       const hi = Math.max(...r.values);
-      k.line(k.bg, s.x(lo), cy, s.x(hi), cy, 'plain', { stroke: 't2', sw: 2, fade: true, dl: i * 60 });
+      segment(k, k.bg, s.x(lo), cy, s.x(hi), cy, 't2', 'line', { fade: true, dl: stagger(i, { step: 'wide' }) });
       const rows = d.series.map((n, kk) => sw(SC[kk]!, n, String(r.values[kk])));
       d.series.forEach((n, kk) => {
         const x = s.x(r.values[kk]!);
         const m = k.mark(`s${kk}`, { title: `${r.label} · ${n}`, rows }, [x - 12, cy - 12, 24, 24]);
-        if (kk === 2) k.circle(m.nodes, x, cy, 4, 'card', { grow: 's', dl: i * 60 + kk * 90, outline: 'ink' });
-        else k.circle(m.nodes, x, cy, kk === 0 ? 5 : 4, SC[kk]!, { grow: 's', dl: i * 60 + kk * 90, ring: true });
+        const dl = stagger(i * 3 + kk, { step: 'wide' });
+        if (kk === 2) k.piece.point(m.nodes, x, cy, { kind: 'hollow', tone: 'ink', size: 'hover', grow: 's', dl });
+        else k.piece.point(m.nodes, x, cy, { kind: 'ring', tone: SC[kk]!, size: kk === 0 ? 'lg' : 'hover', grow: 's', dl });
         if (kk === 0 && (!best || r.values[0] > best[2])) best = [x, cy, r.values[0]];
       });
     });
-    if (best) k.callout((best as [number, number, number])[0], 10, (best as [number, number, number])[1], String((best as [number, number, number])[2]), null, { dl: 800, series: 's0' });
+    if (best) k.callout((best as [number, number, number])[0], 10, (best as [number, number, number])[1], String((best as [number, number, number])[2]), null, { dl: STAGGER.late, series: 's0' });
   },
 };
 
@@ -430,6 +485,8 @@ export interface DumbbellData {
   unit: string;
   before: string;
   after: string;
+  /** A rise is the good change (default: a fall is, as for days, cost or churn): sets the colour of the change pill. */
+  higherIsBetter?: boolean | undefined;
   rows: { label: string; before: number; after: number }[];
 }
 export const dumbbell: ChartSpec<DumbbellData> = {
@@ -457,7 +514,9 @@ export const dumbbell: ChartSpec<DumbbellData> = {
   }),
   build(k, { data: d }) {
     const gut = colGut(d.rows.map((r) => r.label), k.W, 0.34);
-    const rg = 46;
+    const chg = (r: { before: number; after: number }) => `${r.after < r.before ? MINUS : '+'}${fmtPct(Math.abs(((r.after - r.before) / r.before) * 100))}`;
+    // the change is the shared trend pill (the Badge soft pill), so the right column is as wide as the widest pill
+    const rg = Math.max(...d.rows.map((r) => Math.ceil(measure(chg(r), 12, 500)) + 16 + BADGE.glyph + BADGE.gap)) + 10;
     const bot = k.H - 26;
     const rh = bot / d.rows.length;
     const hiV = Math.max(...d.rows.map((r) => Math.max(r.before, r.after)));
@@ -466,16 +525,16 @@ export const dumbbell: ChartSpec<DumbbellData> = {
     d.rows.forEach((r, i) => {
       const cy = rh * (i + 0.5);
       const hi = i === 0;
-      k.text(k.bg, gut - 10, cy + 4, r.label, { anchor: 'end', kind: 'cat', strong: hi });
+      catLabel(k, k.bg, gut - 10, cy + 4, r.label, { anchor: 'end', strong: hi });
       const ch = ((r.after - r.before) / r.before) * 100;
       const m = k.mark('row', { title: r.label, rows: [sw('t3', 'Before', `${r.before} ${d.unit}`), sw('acc', 'After', `${r.after} ${d.unit}`), row('Change', `${MINUS}${trim(Math.abs(r.after - r.before).toFixed(1))} ${d.unit} (${MINUS}${fmtPct(Math.abs(ch))})`)] }, [gut, rh * i, k.W - gut, rh]);
       const xa = s.x(r.after);
       const xb = s.x(r.before);
-      k.line(m.nodes, xa + 8, cy, xb - 7, cy, hi ? 'dropAcc' : 'drop', { series: 'before', fade: true, dl: 200 + i * 60 });
-      k.circle(m.nodes, xb, cy, 4, 'card', { grow: 's', dl: i * 60, outline: 'ink', series: 'before' });
-      if (hi) k.circle(m.nodes, xa, cy, 7.5, 'acc', { grow: 's', dl: 300, halo: true, series: 'after' });
-      k.circle(m.nodes, xa, cy, 4.5, 'acc', { grow: 's', dl: 300 + i * 60, series: 'after' });
-      k.text(m.nodes, k.W, cy + 4, `${MINUS}${fmtPct(Math.abs(ch))}`, { anchor: 'end', strong: hi, fade: true, dl: 500 + i * 60 });
+      k.piece.rule(m.nodes, { kind: 'link', tone: hi ? 'acc' : 't3', x1: xa + 8, y1: cy, x2: xb - 7, y2: cy, series: 'before', fade: true, dl: stagger(i, { step: 'wide' }) });
+      k.piece.point(m.nodes, xb, cy, { kind: 'hollow', tone: 'ink', size: 'hover', grow: 's', dl: stagger(i, { step: 'wide' }), series: 'before' });
+      k.piece.point(m.nodes, xa, cy, { tone: 'acc', size: 'lg', grow: 's', dl: stagger(i, { step: 'wide' }), series: 'after' });
+      const good = d.higherIsBetter ? r.after > r.before : r.after < r.before;
+      k.piece.badge(m.nodes, k.W, cy, chg(r), { anchor: 'end', tone: r.after === r.before ? 'neutral' : good ? 'success' : 'error', ...(r.after === r.before ? {} : { trend: r.after > r.before ? 'up' as const : 'down' as const }), fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late }) });
     });
   },
 };
@@ -487,13 +546,19 @@ export interface BulletData {
 }
 const bulletFmt = (f: BulletData['rows'][number]['format'], v: number): string =>
   f === 'usd' ? `$${trim(v.toFixed(1))}M` : f === 'compact' ? fmtK(v, 2) : f === 'percent' ? fmtPct(v) : trim(v.toFixed(1));
+/** Bullet rows stack (label and % over a full-width bar) below this drawing width. */
+const BULLET_STACK = 440;
+const BULLET_ZONES = ['Poor', 'Fair', 'Good'] as const;
+const BULLET_BAND: readonly ChartTone[] = ['band1', 'band2', 'band3'];
+const bulletZone = (b: BulletData['rows'][number]): number => (b.actual < b.bands[0] ? 0 : b.actual < b.bands[1] ? 1 : 2);
+const bulletRaw = (b: BulletData['rows'][number]): string => `${bulletFmt(b.format, b.actual)} of ${bulletFmt(b.format, b.target)}`;
 export const bullet: ChartSpec<BulletData> = {
   id: 'bullet',
   name: 'Bullet chart',
   use: 'Use it for one measure against a target, read on qualitative bands from poor to good.',
   accent: 'blue',
   summary: 'Five quarter metrics against target. New customers and net revenue retention beat target; revenue, gross margin and satisfaction fall short.',
-  height: (_w, d) => d.rows.length * 52,
+  height: (w, d) => d.rows.length * (w < BULLET_STACK ? 76 : 56),
   demo: {
     caption: 'Quarter metrics against target',
     rows: [
@@ -506,32 +571,55 @@ export const bullet: ChartSpec<BulletData> = {
   },
   legend: () => [
     { key: 'actual', label: 'Actual', tone: 'acc' },
-    { key: 'target', label: 'Target', tone: 'text', texture: 'target' },
-    { label: 'Poor', tone: 't3', texture: 'tick' },
-    { label: 'Fair', tone: 't2', texture: 'tick' },
-    { label: 'Good', tone: 't1', texture: 'tick' },
+    { key: 'target', label: 'Target', tone: 'ink', texture: 'target' },
+    ...BULLET_ZONES.map((label, i) => ({ label, tone: BULLET_BAND[i]! })),
   ],
   table: (d) => ({
     caption: d.caption,
-    columns: ['Metric', 'Actual', 'Target', 'Poor below', 'Good above'],
-    rows: d.rows.map((b) => [b.label + (b.unit ? ` (${b.unit})` : ''), bulletFmt(b.format, b.actual), bulletFmt(b.format, b.target), bulletFmt(b.format, b.bands[0]), bulletFmt(b.format, b.bands[1])]),
+    columns: ['Metric', 'Actual', 'Target', 'Of target', 'Zone', 'Poor below', 'Good above'],
+    rows: d.rows.map((b) => [b.label + (b.unit ? ` (${b.unit})` : ''), bulletFmt(b.format, b.actual), bulletFmt(b.format, b.target), fmtPct((b.actual / b.target) * 100), BULLET_ZONES[bulletZone(b)]!, bulletFmt(b.format, b.bands[0]), bulletFmt(b.format, b.bands[1])]),
   }),
   build(k, { data: d }) {
+    /* Split ruler: one row per metric. The bar fills a lightest-grey pill track; the three
+       qualitative bands sit under it as a thin ruler (darkest = Poor); a short ink target
+       crosses both. The headline is % of target, the raw pair under it. */
+    const stack = k.W < BULLET_STACK;
     const rh = k.H / d.rows.length;
-    const bh = 18;
+    const pad = 12;
+    const pctW = Math.ceil(Math.max(...d.rows.map((b) => Math.max(measure(fmtPct((b.actual / b.target) * 100), 14, 600), measure(bulletRaw(b), 12)))));
+    const gut = stack ? 0 : Math.min(colGut(d.rows.map((b) => b.label), k.W, 0.3) + 4, 176);
+    const x0 = stack ? pad : pad + gut + 16;
+    const x1 = stack ? k.W - pad : k.W - pad - pctW - 16;
+    const labMax = stack ? k.W - 2 * pad - pctW - 12 : gut;
     d.rows.forEach((b, i) => {
       const y = rh * i;
-      k.text(k.bg, 0, y + 13, b.label, { kind: 'cat' });
-      if (b.unit) k.text(k.bg, measure(b.label, 12) + 6, y + 13, b.unit);
-      const by = y + 22;
       const max = b.bands[2];
-      const x = (v: number) => (v / max) * k.W;
-      k.text(k.bg, k.W, y + 13, bulletFmt(b.format, b.actual), { anchor: 'end', strong: true, suffix: ` of ${bulletFmt(b.format, b.target)}` });
-      k.ticks(k.bg, 0, by, k.W, by + bh, (tx) => (tx < x(b.bands[0]) ? 't3' : tx < x(b.bands[1]) ? 't2' : 't1'), { center: false });
-      const m = k.mark('row', { title: b.label, rows: [sw('acc', 'Actual', bulletFmt(b.format, b.actual)), sw('text', 'Target', bulletFmt(b.format, b.target)), row('Of target', fmtPct((b.actual / b.target) * 100))] }, [0, y, k.W, rh]);
-      k.bar(m.nodes, 0, by + 5, x(Math.min(b.actual, max)), by + 13, 'r', 'acc', { grow: 'x', dl: i * 80, ring: true, series: 'actual' });
+      const x = (v: number) => x0 + (Math.min(Math.max(v, 0), max) / max) * (x1 - x0);
+      const pct = fmtPct((b.actual / b.target) * 100);
+      const z = bulletZone(b);
+      const m = k.mark('row', { title: b.label, rows: [sw('acc', 'Actual', bulletFmt(b.format, b.actual)), sw('text', 'Target', bulletFmt(b.format, b.target)), sw(BULLET_BAND[z]!, 'Zone', BULLET_ZONES[z]!), row('Of target', pct)] }, [4, y + 2, k.W - 8, rh - 4]);
+      m.wash = true;
+      const dl = stagger(i, { step: 'wide' });
+      // text: label (+ unit under it) left; % of target (+ raw pair under it) right
+      const ty = stack ? y + 22 : y + rh / 2 - 3;
+      catLabel(k, m.nodes, pad, b.unit || stack ? ty : ty + 8, ellipsize(b.label, labMax, 12), { strong: true, title: b.label });
+      if (b.unit) tickLabel(k, m.nodes, pad, ty + 16, b.unit);
+      k.piece.valueLabel(m.nodes, k.W - pad, ty, pct, { anchor: 'end' });
+      tickLabel(k, m.nodes, k.W - pad, ty + 16, bulletRaw(b), { anchor: 'end' });
+      // the bar on its track
+      const by = stack ? y + rh - 26 : y + rh / 2 - 8;
+      k.piece.bar(m.nodes, x0, by, x1, by + 10, { role: 'fill', tone: 'wash', radius: 'md' });
+      k.piece.bar(m.nodes, x0, by, x(b.actual), by + 10, { tone: 'acc', radius: 'md', grow: 'x', dl, series: 'actual' });
+      // the band ruler: three steps with 2px gaps, pill ends
+      const edges = [x0, x(b.bands[0]), x(b.bands[1]), x1];
+      BULLET_BAND.forEach((tone, j) => {
+        const a = edges[j]! + (j > 0 ? 1 : 0);
+        const e = edges[j + 1]! - (j < 2 ? 1 : 0);
+        if (e - a > 0.5) k.piece.bar(m.nodes, a, by + 14, e, by + 18, { tone, radius: 'md', fade: true, dl });
+      });
+      // the target: a short ink rule across bar and ruler
       const tx = Math.round(x(b.target)) + 0.5;
-      k.line(m.nodes, tx, by - 4, tx, by + bh + 4, 'plain', { stroke: 'text', sw: 2, fade: true, dl: 300 + i * 80, series: 'target' });
+      segment(k, m.nodes, tx, by - 4, tx, by + 22, 'ink', 'line', { fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late / 2 }), series: 'target' });
     });
   },
 };
@@ -594,11 +682,9 @@ export const waterfall: ChartSpec<WaterfallData> = {
     const n = d.items.length;
     const slot = (f.x1 - f.x0) / n;
     const bw = Math.min(44, slot - Math.max(4, slot * 0.3));
-    const fills: Record<string, ChartMarkFill> = { start: k.tickPat('t3'), up: 't3', down: k.hatch('t3', 5, 1.2), total: 'acc' };
+    const fills: Record<string, ChartMarkFill> = { start: k.piece.texture('tick', 't3', INK_PLAIN), up: 't3', down: k.piece.texture('hatch', 't3', { strength: 'full', ground: false, look: 'light' }), total: 'acc' };
     const swc: Record<string, ChartTone> = { start: 't3', up: 't3', down: 't3', total: 'acc' };
-    const step = thin(d.items.map((b) => b.short), slot);
     let run = 0;
-    const showVal = slot >= measure('$12.4M', 11, 600) + 4;
     d.items.forEach((b, i) => {
       const cx = f.x0 + slot * (i + 0.5);
       let a: number;
@@ -619,14 +705,18 @@ export const waterfall: ChartSpec<WaterfallData> = {
       const m = k.mark(kind, { title: b.label, rows: [sw(swc[kind]!, b.total ? 'Total' : kind === 'up' ? 'Increase' : 'Decrease', b.total ? money(b.value) : signedMoney(b.value)), row('Running total', money(run))] }, [f.x0 + slot * i, f.top - 16, slot, f.yb - f.top + 16]);
       const y0 = f.y(Math.max(a, z));
       const y1 = f.y(Math.min(a, z));
-      k.bar(m.nodes, cx - bw / 2, y0, cx + bw / 2, y1, kind === 'down' ? 'b' : 't', fills[kind]!, { grow: kind === 'down' ? 'yneg' : 'y', dl: i * 90 });
-      if (showVal || b.total) k.text(m.nodes, cx, y0 - 7, lab, { anchor: 'middle', kind: kind === 'total' ? 'vlab' : 'tick', fade: true, dl: 300 + i * 90 });
+      k.piece.bar(m.nodes, cx - bw / 2, y0, cx + bw / 2, y1, { end: kind === 'down' ? 'b' : 't', fill: fills[kind]!, tone: swc[kind], grow: kind === 'down' ? 'yneg' : 'y', dl: stagger(i, { step: 'wide' }) });
+      // each change shows its own short label ("+2.1") when that label fits its slot; the totals always show
+      if (b.total || measure(lab, 12) + 4 <= slot) {
+        if (kind === 'total') k.piece.valueLabel(m.nodes, cx, y0 - 7, lab, { anchor: 'middle', size: 'label', fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late / 2 }) });
+        else tickLabel(k, m.nodes, cx, y0 - 7, lab, { anchor: 'middle', fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late / 2 }) });
+      }
       if (i < n - 1) {
         const yy = Math.round(f.y(run)) + 0.5;
-        k.line(k.bg, cx + bw / 2 + 2, yy, cx + slot - bw / 2 - 2, yy, 'drop', { fade: true, dl: 400 + i * 90 });
+        k.piece.rule(k.bg, { kind: 'drop', x1: cx + bw / 2 + 2, y1: yy, x2: cx + slot - bw / 2 - 2, y2: yy, fade: true, dl: stagger(i, { step: 'wide', from: STAGGER.late / 2 }) });
       }
-      if (i % step === 0 || i === n - 1) k.text(k.bg, cx, f.yb + 17, b.short, { anchor: 'middle', strong: kind === 'total' });
     });
+    catAxis(k, d.items.map((b, i) => ({ cx: f.x0 + slot * (i + 0.5), s: b.short, strong: !!b.total && i > 0 })), f.yb + 17, { slot, W: k.W });
   },
 };
 
@@ -664,16 +754,18 @@ export const pareto: ChartSpec<ParetoData> = {
     const tot = d.items.reduce((a, t) => a + t.value, 0);
     const rgut = Math.ceil(measure('100%')) + 14;
     const t = axisOf(d.axis, () => niceTicks(0, Math.max(...d.items.map((i) => i.value)), 3));
-    const f = k.vframe({ max: t.hi, fmt: (v) => fmtK(v), right: rgut, top: 30, ticks: { lo: 0, hi: t.hi, t: [0, t.hi / 2, t.hi], step: t.hi / 2 } });
+    // Narrow plots: the short names would be cut to a few letters, so they take two rows (every other one lower) and show whole.
+    const roughSlot = (k.W - (Math.ceil(measure(fmtK(t.hi))) + 14) - rgut) / d.items.length;
+    const twoRows = Math.max(...d.items.map((i) => measure(i.short))) + 10 > roughSlot;
+    const f = k.vframe({ max: t.hi, fmt: (v) => fmtK(v), right: rgut, top: 30, bottom: twoRows ? 42 : 26, ticks: { lo: 0, hi: t.hi, t: [0, t.hi / 2, t.hi], step: t.hi / 2 } });
     const y2 = (v: number) => f.y((v / 100) * t.hi);
-    [0, 50, 100].forEach((p) => k.text(k.bg, k.W, Math.round(y2(p)) + 4, `${p}%`, { anchor: 'end' }));
+    [0, 50, 100].forEach((p) => tickLabel(k, k.bg, k.W, Math.round(y2(p)) + 4, `${p}%`, { anchor: 'end' }));
     const ry = Math.round(y2(80)) + 0.5;
-    k.line(k.bg, f.x0, ry, f.x1, ry, 'ref');
+    k.piece.rule(k.bg, { kind: 'target', x1: f.x0, y1: ry, x2: f.x1, y2: ry });
     const n = d.items.length;
     const slot = (f.x1 - f.x0) / n;
     const bw = Math.min(40, slot - Math.max(4, slot * 0.28));
-    const step = thin(d.items.map((i) => i.short), slot);
-    const tp = k.tickPat('t3');
+    const tp = k.piece.texture('tick', 't3', INK_PLAIN);
     let c = 0;
     const pts: [number, number][] = [];
     let idx80 = -1;
@@ -690,14 +782,21 @@ export const pareto: ChartSpec<ParetoData> = {
       const few = i <= idx80;
       pts.push([cx, y2(p)]);
       const m = k.mark('cat', { title: it.label, rows: [sw(few ? 'acc' : 't3', d.measure, fmtInt(it.value)), row('Share', fmtPct((it.value / tot) * 100, 1)), sw('ink', 'Cumulative', fmtPct(p, 1))] }, [f.x0 + slot * i, f.top, slot, f.yb - f.top]);
-      k.bar(m.nodes, cx - bw / 2, f.y(it.value), cx + bw / 2, f.yb, 't', few ? 'acc' : tp, { grow: 'y', dl: i * 45, series: 'tickets' });
-      if (i % step === 0) k.text(k.bg, cx, f.yb + 17, it.short, { anchor: 'middle' });
+      k.piece.bar(m.nodes, cx - bw / 2, f.y(it.value), cx + bw / 2, f.yb, { end: 't', tone: few ? 'acc' : 't3', ...(few ? {} : { fill: tp }), grow: 'y', dl: stagger(i), series: 'tickets' });
       const pt = pts[i]!;
       const prev = i > 0 ? pts[i - 1]! : null;
-      if (prev) m.nodes.push({ t: 'path', d: `M${prev[0].toFixed(1)},${prev[1].toFixed(1)} L${pt[0].toFixed(1)},${pt[1].toFixed(1)}`, stroke: 'ink', sw: 1.5, draw: true, dl: 380 + i * 70, series: 'cum' });
-      k.circle(m.nodes, pt[0], pt[1], i === idx80 ? 3.5 : 2.5, i === idx80 ? 'acc' : 'ink', { dl: 400 + i * 70, series: 'cum' });
+      if (prev) k.piece.seriesLine(m.nodes, `M${prev[0].toFixed(1)},${prev[1].toFixed(1)} L${pt[0].toFixed(1)},${pt[1].toFixed(1)}`, { tone: 'ink', width: 'mark', draw: true, dl: stagger(i, { step: 'wide' }), series: 'cum' });
+      k.piece.point(m.nodes, pt[0], pt[1], { tone: i === idx80 ? 'acc' : 'ink', size: i === idx80 ? 'hover' : 'md', dl: stagger(i, { step: 'wide' }), series: 'cum' });
     });
-    if (idx80 >= 0) k.callout(pts[idx80]![0], 12, pts[idx80]![1], fmtPct((d.items.slice(0, idx80 + 1).reduce((a, t) => a + t.value, 0) / tot) * 100), `top ${idx80 + 1} reasons`, { dl: 900, series: 'cum' });
+    if (twoRows) {
+      d.items.forEach((it, i) => {
+        const per = 2 * slot - 6;
+        const cut = fitText(it.short, per, 12);
+        const w = Math.min(measure(it.short), per);
+        tickLabel(k, k.bg, Math.min(k.W - w / 2, Math.max(w / 2, f.x0 + slot * (i + 0.5))), f.yb + 17 + (i % 2) * 14, cut.s, { anchor: 'middle', title: cut.title });
+      });
+    } else catAxis(k, d.items.map((it, i) => ({ cx: f.x0 + slot * (i + 0.5), s: it.short })), f.yb + 17, { slot, W: k.W });
+    if (idx80 >= 0) k.callout(pts[idx80]![0], 12, pts[idx80]![1], fmtPct((d.items.slice(0, idx80 + 1).reduce((a, t) => a + t.value, 0) / tot) * 100), `top ${idx80 + 1} reasons`, { dl: STAGGER.late, series: 'cum' });
   },
 };
 
@@ -717,7 +816,7 @@ export const rangeBar: ChartSpec<RangeBarData> = {
   accent: 'orange',
   variants: [['hi', 'By high'], ['sp', 'By spread']],
   summary: 'Average July low and high temperatures by city. Dubai is hottest at 30 to 42 °C; Sydney, in winter, is coolest at 8 to 17 °C.',
-  height: (_w, d) => d.rows.length * 30 + 30,
+  height: (_w, d) => d.rows.length * 36 + 30,
   demo: {
     axis: [0, 15, 30, 45],
     caption: 'Average July temperature by city (°C)',
@@ -725,26 +824,44 @@ export const rangeBar: ChartSpec<RangeBarData> = {
     context: 'in July',
     rows: [['Reykjavik', 9, 14], ['London', 14, 24], ['Paris', 15, 26], ['Madrid', 19, 33], ['Cairo', 23, 35], ['Dubai', 30, 42], ['Singapore', 25, 31], ['Tokyo', 23, 30], ['Sydney', 8, 17]].map(([label, low, high]) => ({ label: label as string, low: low as number, high: high as number })),
   },
-  table: (d) => ({ caption: d.caption, columns: ['Category', 'Low', 'High'], rows: d.rows.map((r) => [r.label, `${r.low} ${d.unit}`, `${r.high} ${d.unit}`]) }),
+  legend: () => [
+    { key: 'low', label: 'Low', tone: 'ink', texture: 'ring' },
+    { key: 'high', label: 'High', tone: 'ink' },
+  ],
+  table: (d) => ({ caption: d.caption, columns: ['Category', 'Low', 'High', 'Spread'], rows: d.rows.map((r) => [r.label, `${r.low} ${d.unit}`, `${r.high} ${d.unit}`, `${r.high - r.low} ${d.unit}`]) }),
   build(k, { data: d, variant }) {
+    /* Endpoints (the Dumbbell's marks): a hairline rule per row, a 2px link from a hollow Low
+       to a solid High. The sort leader is the one accent row and shows its values; any other
+       row shows them while hovered or focused (pins), on the surface-softer row wash. */
     const rows = d.rows.slice().sort(variant === 'sp' ? (a, b) => b.high - b.low - (a.high - a.low) : (a, b) => b.high - a.high);
     const gut = colGut(d.rows.map((r) => r.label), k.W, 0.34);
+    const room = Math.ceil(Math.max(...d.rows.map((r) => Math.max(measure(`${r.low}°`, 12, 600), measure(`${r.high}°`, 12, 600))))) + 12;
     const bot = k.H - 26;
     const rh = bot / rows.length;
-    const bh = Math.min(12, rh * 0.42);
     const t = axisOf(d.axis, () => niceTicks(Math.min(0, ...d.rows.map((r) => r.low)), Math.max(...d.rows.map((r) => r.high)), 3));
-    const s = k.hscale(gut, k.W - 8, t.lo, t.hi, (v) => `${v}°`, 0, bot, { noBase: true, ticks: t });
+    const x0 = gut + room;
+    const x1 = k.W - room;
+    const s = k.hscale(x0, x1, t.lo, t.hi, (v) => `${v}°`, 0, bot, { noBase: true, ticks: t });
     rows.forEach((r, i) => {
       const cy = rh * (i + 0.5);
       const lead = i === 0;
-      k.text(k.bg, gut - 10, cy + 4, r.label, { anchor: 'end', kind: 'cat', strong: lead });
-      k.ticks(k.bg, gut, cy - bh / 2 - 2, k.W - 8, cy + bh / 2 + 2, 't1', { tw: 1.5, gap: 3.5, center: false });
-      const m = k.mark('t', { title: `${r.label} ${d.context}`, rows: [sw(lead ? 'acc' : 't3', 'Low', `${r.low} ${d.unit}`), sw(lead ? 'acc' : 't3', 'High', `${r.high} ${d.unit}`), row('Spread', `${r.high - r.low} ${d.unit}`)] }, [gut, rh * i, k.W - gut, rh]);
-      k.bar(m.nodes, s.x(r.low), cy - bh / 2, s.x(r.high), cy + bh / 2, 'a', lead ? 'acc' : 't3', { grow: 's', dl: i * 45, r: bh / 2, ring: true });
-      if (lead) {
-        k.text(m.nodes, s.x(r.low) - 6, cy + 4, `${r.low}°`, { anchor: 'end', strong: true, fade: true, dl: 500 });
-        k.text(m.nodes, s.x(r.high) + 6, cy + 4, `${r.high}°`, { strong: true, fade: true, dl: 500 });
-      }
+      const tone: ChartTone = lead ? 'acc' : 't3';
+      const xl = s.x(r.low);
+      const xh = s.x(r.high);
+      const dl = stagger(i);
+      const m = k.mark('t', { title: `${r.label} ${d.context}`, rows: [sw(tone, 'Low', `${r.low} ${d.unit}`), sw(tone, 'High', `${r.high} ${d.unit}`), row('Spread', `${r.high - r.low} ${d.unit}`)] }, [4, rh * i + 2, k.W - 8, rh - 4]);
+      m.wash = true;
+      // label and hairline ride with the mark, so they sit on top of its hover wash
+      catLabel(k, m.nodes, gut - 10, cy + 4, r.label, { anchor: 'end', strong: lead });
+      k.piece.rule(m.nodes, { kind: 'grid', x1: x0, y1: Math.round(cy) + 0.5, x2: x1, y2: Math.round(cy) + 0.5 });
+      k.piece.rule(m.nodes, { kind: 'link', tone: lead ? 'acc' : 't2', sw: STROKE.line, x1: xl, y1: cy, x2: xh, y2: cy, fade: true, dl, series: 'high' });
+      k.piece.point(m.nodes, xl, cy, { kind: 'hollow', tone, size: 'lg', grow: 's', dl, series: 'low' });
+      k.piece.point(m.nodes, xh, cy, { tone, size: 'lg', grow: 's', dl, series: 'high' });
+      const ends: ChartNode[] = [];
+      tickLabel(k, ends, xl - 10, cy + 4, `${r.low}°`, { anchor: 'end', strong: true });
+      tickLabel(k, ends, xh + 10, cy + 4, `${r.high}°`, { strong: true });
+      if (lead) m.nodes.push({ t: 'g', children: ends, fade: true, dl: STAGGER.late });
+      else m.pins = ends;
     });
   },
 };
@@ -800,13 +917,14 @@ const smallMultiples: ChartSpec<SmallMultiplesData> = {
       const rw = Math.floor(ri / cols);
       const px = gut + col * (pw + gx);
       const py = rw * (ph + gy);
-      k.text(k.bg, px, py + 12, ellipsize(g.label, pw, 12), { kind: 'ttl' });
+      const cut = fitText(g.label, pw, 12);
+      k.piece.axisLabel(k.bg, px, py + 12, cut.s, { kind: 'ttl', title: cut.title });
       const top = py + 40;
       const yb = py + ph - 20;
       const y = (v: number) => yb - (v / hi) * (yb - top);
       [0, hi].forEach((v) => {
         k.hgrid(px, px + pw, y(v), v === 0);
-        if (col === 0) k.text(k.bg, gut - 8, Math.round(y(v)) + 4, v ? `${v}${d.unit}` : '0', { anchor: 'end' });
+        if (col === 0) tickLabel(k, k.bg, gut - 8, Math.round(y(v)) + 4, v ? `${v}${d.unit}` : '0', { anchor: 'end' });
       });
       const slot = pw / nCat;
       const bw = Math.max(4, Math.min(18, slot - Math.max(3, slot * 0.34)));
@@ -815,11 +933,12 @@ const smallMultiples: ChartSpec<SmallMultiplesData> = {
         const cx = px + slot * (i + 0.5);
         const peak = i === pk;
         const m = k.mark('o', { title: `${g.label} · ${d.categories[i]}`, rows: [sw(peak ? 'acc' : 't3', d.measure, `${v}${d.unit}`), ...(peak ? [row('Busiest', 'Yes')] : [])] }, [px + slot * i, top - 16, slot, yb - top + 16]);
+        // striped bar; the draw-in is capped, so a panel far down a long grid is never caught half drawn
         const kids: ChartNode[] = [];
         k.ticks(kids, cx - bw / 2, y(v), cx + bw / 2, yb, peak ? 'acc' : 't3', { gap: 2 });
-        m.nodes.push({ t: 'g', grow: 'y', dl: ri * 70 + i * 25, children: kids });
-        if (peak) k.text(m.nodes, cx, y(v) - 6, `${v}${d.unit}`, { anchor: 'middle', strong: true, fade: true, dl: 600 + ri * 70 });
-        k.text(k.bg, cx, yb + 14, d.categories[i]!.charAt(0), { anchor: 'middle', strong: peak });
+        m.nodes.push({ t: 'g', grow: 'y', dl: stagger(ri * nCat + i, { step: 'tight', max: STAGGER.late / 2 }), children: kids });
+        if (peak) tickLabel(k, m.nodes, cx, y(v) - 6, `${v}${d.unit}`, { anchor: 'middle', strong: true, fade: true, dl: stagger(ri, { step: 'wide', from: STAGGER.late }) });
+        tickLabel(k, k.bg, cx, yb + 14, d.categories[i]!.charAt(0), { anchor: 'middle', strong: peak });
       });
     });
   },

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ButtonGroup } from '../../../ButtonGroup';
-import styles from '@orvain/styles/components/blocks/groups/GroupBlocks/GroupBlocks.module.css';
 import GGlyph from './GGlyph.vue';
 import type { GroupGlyph } from './glyphs';
 
@@ -36,7 +35,6 @@ const glyph = (key: string) => props.items.find((it) => it.key === key)?.glyph;
 
 <template>
   <ButtonGroup
-    :class="styles.bg"
     :label="label"
     :items="cells"
     selection="multi"

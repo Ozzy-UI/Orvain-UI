@@ -1,5 +1,5 @@
 import { titleWhenCut } from '@orvain/utils';
-import { forwardRef, useId, useRef, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { forwardRef, useId, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import type { IconProps } from '../Icon';
@@ -9,11 +9,11 @@ import { useControllableState } from '../../internal/useControllableState';
 import { enNavigationTabs } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
 import { useListNavigation } from '../../internal/useListNavigation';
-import { GlideLayer, glideHostClass, useGlideHighlight } from '../../internal/useGlideHighlight';
 import { NavTrack, type NavTrackIndicator } from '../../internal/NavTrack';
+import { Text } from '../Text';
 import styles from '@orvain/styles/components/VerticalTabMenu/VerticalTabMenu.module.css';
 
-/** Figma "🧩 Type" axis — Card (bordered, padded, rounded, shadowed) vs List (bare stack). */
+/** Figma "🧩 Type" axis — Card (hairline-framed, padded, rounded) vs List (bare stack). */
 export type VerticalTabMenuType = 'card' | 'list';
 
 /** Semantics: `tabs` (APG vertical tabs — switch views) or `nav` (sidebar page
@@ -33,7 +33,7 @@ export interface VerticalTabMenuEntry {
   label: string;
   /** Figma "swap left" — leading glyph (defaults to the item's dashboard glyph). */
   icon?: IconSource;
-  /** Figma "number" — count rendered in the red badge. */
+  /** Figma "number" — count rendered in a soft Badge. */
   count?: number;
   /** Figma "tooltip" — full text shown on hover (native `title`), e.g. for a
    *  wrapped label. */
@@ -41,7 +41,7 @@ export interface VerticalTabMenuEntry {
   /** Link target — `as="nav"` only; the item renders as `<a href>`. */
   href?: string;
   /** `appearance="dashboard"`: the heading of the group this row sits in; consecutive rows with
-   *  the same group share one small uppercase heading. */
+   *  the same group share one small heading. */
   group?: string;
   /** Greys the item out; arrow keys and Home/End skip it. */
   disabled?: boolean;
@@ -59,8 +59,6 @@ interface VerticalTabMenuBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** `appearance="dashboard"`: shape of the current row's indicator, `fill` (default) or a
    *  `tick` at the left edge. */
   indicator?: NavTrackIndicator;
-  /** `appearance="dashboard"`: focus ring colour, `neutral` ink (default) or `brand`. */
-  focusRing?: 'brand' | 'neutral';
   /** `appearance="dashboard"`: every click on a row, before it becomes current. Call
    *  `event.preventDefault()` to stay on the page. */
   onLinkClick?: (index: number, event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
@@ -75,7 +73,7 @@ interface VerticalTabMenuBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    *  `${idPrefix}-panel-0`, …) — for linking panels or labels rendered
    *  elsewhere. Defaults to a `useId()` value. */
   idPrefix?: string;
-  /** Header label text (Figma "OR"). Rendered uppercase via CSS; it is also the
+  /** Header label text (Figma "OR"). A small muted heading in normal case; it is also the
    *  menu's accessible name, so give it a real name. Default `navigation.tabs.menu` ("Menu"). */
   label?: string;
   /** The items, top-to-bottom (Figma "✌️ Quantity" = `items.length`). A string
@@ -88,15 +86,6 @@ interface VerticalTabMenuBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultValue?: number;
   /** Fires with the newly-selected item index. */
   onValueChange?: (index: number) => void;
-  /** One highlight layer glides to the hovered or focused tab instead of each tab painting its own
-   *  hover fill (the motion of the website's nav tiles); the selected tab keeps its own fill.
-   *  `as="tabs"` only. Off by default; no animation under `prefers-reduced-motion`. */
-  glide?: boolean;
-  /** Who paints the selected tab: each tab its own fill (`own`, default), or one shared
-   *  highlight that rests on the selected tab and slides to the hovered or focused one
-   *  (`slide`; the tabs then use `highlight="shared"`). `as="tabs"` only; no animation
-   *  under `prefers-reduced-motion`. */
-  highlight?: 'own' | 'slide';
   /** Renders the tab panel (`role="tabpanel"`) for the given tab, beside the
    *  menu. When set, each tab is linked to its panel via `aria-controls` /
    *  `aria-labelledby`. Ignored when `as="nav"`. */
@@ -105,12 +94,12 @@ interface VerticalTabMenuBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    *  @example <VerticalTabMenu iconProps={{ size: 32, strokeWidth: 2 }} /> */
   iconProps?: Partial<IconProps>;
   /** Overrides forwarded to the inner `<VerticalTabItem>`.
-   *  @example <VerticalTabMenu tabMenuVerticalItemProps={{ variant: 'fill', appearance: 'grey' }} /> */
+   *  @example <VerticalTabMenu tabMenuVerticalItemProps={{ appearance: 'light' }} /> */
   tabMenuVerticalItemProps?: Partial<VerticalTabItemProps>;
 }
 
 interface VerticalTabMenuNaming {
-  /** Figma "divider" — render the overline label header. It names the
+  /** Figma "divider" — render the label header. It names the
    *  tablist / nav; with `divider={false}`, pass `aria-label` or
    *  `aria-labelledby` (else `label` names it). */
   divider?: boolean;
@@ -134,7 +123,6 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
       header: headerSlot,
       footer: footerSlot,
       indicator,
-      focusRing = 'neutral',
       onLinkClick,
       partClasses,
       as = 'tabs',
@@ -145,8 +133,6 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
       value,
       defaultValue = 0,
       onValueChange,
-      glide = false,
-      highlight = 'own',
       renderPanel,
       className,
       iconProps,
@@ -167,16 +153,6 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
     const entries = items.map(toEntry);
     const isNav = as === 'nav';
     const withPanels = !isNav && renderPanel != null;
-    const tabsRef = useRef<HTMLDivElement>(null);
-    const slideOn = highlight === 'slide' && !isNav;
-    const glideOn = (glide || slideOn) && !isNav;
-    const glideLayer = useGlideHighlight(
-      tabsRef,
-      glideOn,
-      slideOn
-        ? { items: '[role="tab"]', rest: '[aria-selected="true"]' }
-        : { items: '[role="tab"]', skip: '[aria-selected="true"]' },
-    );
 
     const [active, setActive] = useControllableState({
       value,
@@ -222,7 +198,6 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
           className={styles.item}
           {...navEntryItemProps(entry, { iconClassName: styles.icon, iconProps, defaultGlyph: true, nav: isNav })}
           active={isActive}
-          {...(slideOn && { highlight: 'shared' as const })}
           {...(!isNav && {
             id: tabId(index),
             'aria-controls': withPanels ? panelId(index) : undefined,
@@ -245,7 +220,6 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
           look="dashboard"
           orientation="vertical"
           {...(indicator && { indicator })}
-          focusRing={focusRing}
           partClasses={partClasses}
           start={headerSlot}
           end={footerSlot}
@@ -258,9 +232,9 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
     }
 
     const header = divider && (
-      <div id={headerId} className={styles.header} onPointerEnter={titleWhenCut}>
+      <Text as="div" id={headerId} size={12} weight="semiBold" tone="muted" truncate className={styles.header} onPointerEnter={titleWhenCut}>
         {label}
-      </div>
+      </Text>
     );
     const menuClass = clsx(styles.menu, styles[type]);
 
@@ -282,10 +256,8 @@ export const VerticalTabMenu = forwardRef<HTMLDivElement, VerticalTabMenuProps>(
               role="tablist"
               aria-orientation="vertical"
               {...nameProps}
-              ref={tabsRef}
-              className={clsx(styles.tabs, glideOn && glideHostClass)}
+              className={styles.tabs}
             >
-              {glideOn && <GlideLayer layerRef={glideLayer} />}
               {entries.map(renderItem)}
             </div>
           </div>

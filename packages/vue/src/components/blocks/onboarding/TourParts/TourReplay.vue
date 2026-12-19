@@ -6,8 +6,8 @@ import { tourParts } from './styles';
 
 /**
  * The replay pill at the foot of a tour stage, shown once the tour is left: replay from the start, or resume
- * where it was left (the label is the default slot). Shared by the three tour families; a family sets its layer
- * with --tour-replay-z.
+ * where it was left (the label is the default slot). Shared by the three tour families; the kit pins it
+ * (`.replay`).
  */
 const props = withDefaults(
   defineProps<{

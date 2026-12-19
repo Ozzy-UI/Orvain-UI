@@ -15,8 +15,8 @@ const pick = () => {
   if (props.row.preview) emit('preview', props.row.preview);
 };
 
-/** The tile intents of the navbar tones (IconTile `flat` fills). */
-const TILE_INTENT: Record<Exclude<NavbarTone, ''>, NonNullable<MegaMenuLinkTile['intent']>> = { brand: 'brand', violet: 'purple', success: 'green', warning: 'orange' };
+/** The tile intents of the navbar tones (IconTile `tone` fills). */
+const TILE_INTENT: Record<Exclude<NavbarTone, ''>, NonNullable<MegaMenuLinkTile['intent']>> = { brand: 'brand', violet: 'purple', success: 'success', warning: 'warning' };
 const tile = computed<Partial<MegaMenuLinkTile>>(() => {
   const r = props.row;
   const icon = NAV_ICONS[r.icon];

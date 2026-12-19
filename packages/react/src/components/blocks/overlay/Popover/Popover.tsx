@@ -14,6 +14,7 @@ import { usePresence } from '../../../../internal/usePresence';
 import { useDismiss } from '../../../../internal/useDismiss';
 import { useOverlayOpen } from '../../../../internal/useOverlayOpen';
 import { floatingClass, useFloating } from '../../../../internal/useFloating';
+import { focusQuietly } from '@orvain/utils';
 import type { FloatingAlign, FloatingSide, OverlayCloseReason, OverlayOpenChangeDetails } from '@orvain/utils';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 import styles from '@orvain/styles/components/blocks/overlay/Popover/Popover.module.css';
@@ -27,9 +28,10 @@ export type PopoverAlign = FloatingAlign;
  *  or follow-up popover; put inverse-on-dark controls inside). */
 export type PopoverAppearance = 'default' | 'inverse';
 
-/** Panel card: `default` (Figma Context Popover: 10% lift, 16x8 tail) or
- *  `raised` (the blocks' card: inset highlight, 22% lift, 17px caret). */
-export type PopoverLook = 'default' | 'raised';
+/** Panel card: `default` (Figma Context Popover: 10% lift, 16x8 tail),
+ *  `raised` (the blocks' card: inset highlight, 22% lift, 17px caret) or
+ *  `bare` (no padding, hairline or fill: the content brings its own card). */
+export type PopoverLook = 'default' | 'raised' | 'bare';
 
 /** The tail is 8px tall and stays 24px clear of the panel's 16px corners. */
 const TAIL_HEIGHT = 8;
@@ -87,7 +89,8 @@ export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   appearance?: PopoverAppearance;
   /** `raised` draws the blocks' card: an inset top highlight, a deeper
    *  0 12 32 -12 22% lift and a 17px caret (radius 3) instead of the 16x8 tail.
-   *  Default `default`. */
+   *  `bare` strips the card (padding, hairline, fill) for content that draws
+   *  its own. Default `default`. */
   look?: PopoverLook;
   /** Where the tail (or caret) points, in px from the panel's start edge
    *  (from its top on the left / right sides), instead of the alignment's
@@ -238,7 +241,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       if (!panel || panel.contains(active)) return;
       if (!triggerWrapRef.current?.contains(active)) return;
       const target = (initialFocus && panel.querySelector<HTMLElement>(initialFocus)) || panel;
-      target.focus({ preventScroll: true });
+      focusQuietly(target, { preventScroll: true });
     }, [open, focusOnOpen, initialFocus]);
 
     // Placed in the top layer next to the trigger; flips and shifts to stay
@@ -294,6 +297,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
                 styles[`placement-${resolved}`],
                 arrow && !raised && styles.withArrow,
                 raised && styles.raised,
+                look === 'bare' && styles.bare,
                 inline && styles.inline,
                 appearance === 'inverse' && styles.inverse,
                 className,

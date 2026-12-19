@@ -71,8 +71,6 @@ export interface TextAreaProps {
   maxLength?: number;
   /** Hide the counter even when `maxLength` is set. */
   hideCounter?: boolean;
-  /** @deprecated No effect: the field has no drag handle any more, it grows with its text. */
-  hideResizeHandle?: boolean;
   /** Disabled state — grey fill, no line, faint text. */
   disabled?: boolean;
   /** Read-only: the value shows and can be selected and copied, not edited. Same as `state="readonly"`. */
@@ -109,7 +107,6 @@ const props = withDefaults(defineProps<TextAreaProps>(), {
   showLabelInfo: true,
   labelInfoFancy: false,
   hideCounter: false,
-  hideResizeHandle: false,
   disabled: false,
   readOnly: false,
   modelValue: undefined,
@@ -125,7 +122,7 @@ const slots = defineSlots<{
 }>();
 
 // React spreads `...rest` onto the native control; route aria-* / name /
-// autocomplete there too (e.g. `<FormField>`'s aria-describedby), keep class,
+// autocomplete there too (e.g. a field wrapper's aria-describedby), keep class,
 // style, data-* and listeners on the root.
 defineOptions({ inheritAttrs: false });
 const { controlAttrs, rootAttrs } = useInputAttrs();

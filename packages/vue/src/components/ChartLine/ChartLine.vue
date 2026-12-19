@@ -15,15 +15,18 @@ import {
 import { useChartScale } from '../ChartFrame/chartScale';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 import ChartTextureDefs from '../../internal/ChartTextureDefs.vue';
+import dash from '@orvain/styles/internal/ChartDash.module.css';
 import textureStyles from '@orvain/styles/internal/ChartTexture.module.css';
 import styles from '@orvain/styles/components/ChartLine/ChartLine.module.css';
 
 /** How points are joined: Figma's smooth curve (Area Chart v1/v3), straight segments, or plateaus (v2). */
 export type ChartLineCurve = 'smooth' | 'linear' | 'step';
-/** `dashed` = the Area Chart v1 line (1.5px, 4.8 / 2.9 dashes). */
+/** `dashed` = the Area Chart v1 line (1.5px, the shared dash). */
 export type ChartLineStyle = 'solid' | 'dashed';
-/** Point nodes: none, on every point, or on the last one. */
-export type ChartLinePoints = 'none' | 'all' | 'last';
+/** Point nodes: none, on every point, on the last one, or on the point at one index. */
+export type ChartLinePoints = 'none' | 'all' | 'last' | number;
+/** A point node: `hollow` (the card colour with a series ring, default) or `solid` (the series colour with a card-coloured ring). */
+export type ChartLinePointStyle = 'hollow' | 'solid';
 /**
  * Where the area gradient starts: the series `soft` tint (Area Chart v1/v3)
  * or its `accent` shade (v2), each fading to the surface; or `color`, the
@@ -52,10 +55,10 @@ export interface ChartLineProps {
   gradientFrom?: ChartLineGradientFrom;
   /** Opacity of the area (default 1). */
   areaOpacity?: number;
-  /** Point nodes (default `none`). */
+  /** Point nodes (default `none`): every point, the last one, or the one at an index. */
   points?: ChartLinePoints;
-  /** Figma v3's soft glow under the line (three drop shadows at 40%, default false). */
-  glow?: boolean;
+  /** Look of the point nodes (default `hollow`). */
+  pointStyle?: ChartLinePointStyle;
   /** Outside a ChartFrame: the value at the bottom of the plot (default 0). */
   min?: number;
   /** Outside a ChartFrame: the value at the top (default the largest value). */
@@ -73,18 +76,12 @@ const props = withDefaults(defineProps<ChartLineProps>(), {
   gradientFrom: 'soft',
   areaOpacity: 1,
   points: 'none',
-  glow: false,
+  pointStyle: 'hollow',
   min: undefined,
   max: undefined,
 });
 
 const VB = 1000;
-/** Figma v3 line glow: [offset y, blur std-deviation] in px (CSS box of the overlay). */
-const GLOW_SHADOWS: [number, number][] = [
-  [3, 1.5],
-  [6, 4.5],
-  [9, 9],
-];
 /* Hatch, stripes and dots are the shared CSS textures, clipped to the area:
    an SVG pattern would stretch with the plot. */
 const CSS_TEXTURE: Partial<Record<ChartTexture, string | undefined>> = {
@@ -110,7 +107,8 @@ const geometry = computed(() => {
   const count = Math.max(scale.count, props.values.length, 1);
   const edge = scale.placement === 'edge';
   const step = edge ? (count > 1 ? VB / (count - 1) : 0) : VB / count;
-  const xOf = (i: number) => (edge ? i * step : (i + 0.5) * step);
+  // A lone point on an edge scale sits mid-plot.
+  const xOf = (i: number) => (edge ? (count > 1 ? i * step : VB / 2) : (i + 0.5) * step);
   const pts = props.values.map((v, i) =>
     v === null || !Number.isFinite(v) ? null : { x: xOf(i), y: VB - scale.toRatio(v) * VB },
   );
@@ -131,6 +129,7 @@ const geometry = computed(() => {
   return { pts, full, head, tail, lastIndex, area: props.area ? areaPath(full, run, VB) : '' };
 });
 
+const dashedClass = clsx(styles.dashed, dash.dashed, dash.svgDashed);
 const allDashed = computed(() => props.dashFrom === 0 || props.lineStyle === 'dashed');
 const fillId = `${uid}-fill`;
 const clipId = `${uid}-clip`;
@@ -160,7 +159,7 @@ const pct = (n: number) => `${(n / VB) * 100}%`;
       :style="{ clipPath: `url(#${clipId})`, opacity: areaOpacity }"
     />
     <svg
-      v-if="geometry.area || (hasLines && !glow)"
+      v-if="geometry.area || hasLines"
       :class="styles.svg"
       :viewBox="`0 0 ${VB} ${VB}`"
       preserveAspectRatio="none"
@@ -178,52 +177,17 @@ const pct = (n: number) => `${(n / VB) * 100}%`;
           <path v-if="texture === 'gradient'" :d="geometry.area" :fill="`url(#${fillId})`" :fill-opacity="areaOpacity" />
           <path v-else-if="texture === 'solid'" :class="styles.areaSolid" :d="geometry.area" :fill-opacity="areaOpacity" />
         </template>
-        <template v-if="line && !glow">
-          <path v-if="geometry.head" :class="clsx(styles.line, allDashed && styles.dashed)" :d="geometry.head" />
-          <path v-if="geometry.tail" :class="clsx(styles.line, styles.dashed)" :d="geometry.tail" />
+        <template v-if="line">
+          <path v-if="geometry.head" :class="clsx(styles.line, allDashed && dashedClass)" :d="geometry.head" />
+          <path v-if="geometry.tail" :class="clsx(styles.line, dashedClass)" :d="geometry.tail" />
         </template>
       </g>
-    </svg>
-    <svg
-      v-if="glow && line && geometry.full"
-      :class="styles.svg"
-      :viewBox="`0 0 ${VB} ${VB}`"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-      :style="{ filter: `url(#${uid}-glow)` }"
-    >
-      <defs>
-        <filter
-          :id="`${uid}-glow`"
-          x="-5%"
-          y="-20%"
-          width="110%"
-          height="160%"
-          color-interpolation-filters="sRGB"
-        >
-          <template v-for="([dy, blur], k) in GLOW_SHADOWS" :key="k">
-            <feGaussianBlur in="SourceAlpha" :stdDeviation="blur" :result="`b${k}`" />
-            <feOffset :in="`b${k}`" :dy="dy" :result="`o${k}`" />
-            <feFlood :class="styles.glowFlood" :result="`c${k}`" />
-            <feComposite :in="`c${k}`" :in2="`o${k}`" operator="in" :result="`s${k}`" />
-          </template>
-          <feMerge>
-            <feMergeNode in="s0" />
-            <feMergeNode in="s1" />
-            <feMergeNode in="s2" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      <path v-if="geometry.head" :class="clsx(styles.line, allDashed && styles.dashed)" :d="geometry.head" />
-      <path v-if="geometry.tail" :class="clsx(styles.line, styles.dashed)" :d="geometry.tail" />
     </svg>
     <template v-if="points !== 'none'">
       <template v-for="(p, i) in geometry.pts" :key="i">
         <span
-          v-if="p && (points === 'all' || i === geometry.lastIndex)"
-          :class="styles.node"
+          v-if="p && (points === 'all' || (points === 'last' ? i === geometry.lastIndex : i === points))"
+          :class="clsx(styles.node, pointStyle === 'solid' && styles.nodeSolid)"
           :style="{ left: pct(p.x), top: pct(p.y) }"
         />
       </template>

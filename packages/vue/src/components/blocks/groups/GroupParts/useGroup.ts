@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
+import { motionMs, prefersReducedMotion } from '@orvain/utils';
 import { TOOLBAR_CONTROLS, useToolbarRoving } from '../../../../internal/useToolbarRoving';
 
 /** A polite live region's message and counter, and the function that speaks into it. */
@@ -19,7 +20,7 @@ export function useTween(onFrame: (n: number) => void) {
   return (from: number, to: number, done?: () => void) => {
     cancelAnimationFrame(raf);
     const reduce =
-      typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      prefersReducedMotion();
     if (reduce) {
       onFrame(to);
       done?.();
@@ -27,7 +28,7 @@ export function useTween(onFrame: (n: number) => void) {
     }
     const t0 = performance.now();
     const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / 420);
+      const k = Math.min(1, (now - t0) / motionMs(null, 'slower'));
       onFrame(from + (to - from) * (1 - (1 - k) ** 3));
       if (k < 1) raf = requestAnimationFrame(step);
       else done?.();

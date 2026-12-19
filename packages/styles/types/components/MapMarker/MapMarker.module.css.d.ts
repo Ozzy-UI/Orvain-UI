@@ -1,0 +1,33 @@
+// Generated from src/components/MapMarker/MapMarker.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly bezel: string;
+  readonly chip: string;
+  readonly core: string;
+  readonly face: string;
+  readonly flash: string;
+  readonly free: string;
+  readonly glyph: string;
+  readonly halo: string;
+  readonly hit: string;
+  readonly hub: string;
+  readonly hubLabel: string;
+  readonly label: string;
+  readonly landing: string;
+  readonly name: string;
+  readonly pad: string;
+  readonly pinCore: string;
+  readonly placeLabel: string;
+  readonly puck: string;
+  readonly puckLabel: string;
+  readonly ring: string;
+  readonly ringFill: string;
+  readonly ringTrack: string;
+  readonly root: string;
+  readonly stem: string;
+  readonly tag: string;
+  readonly tile: string;
+  readonly tileCheck: string;
+  readonly tileIcon: string;
+  readonly value: string;
+};
+export default styles;

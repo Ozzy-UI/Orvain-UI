@@ -22,7 +22,7 @@ defineSlots<{
 </script>
 
 <template>
-  <EmptyState inline :illustration="false" :title="title ?? ''" :description="description" :class="styles.empty">
+  <EmptyState inline compact :title="title ?? ''" :description="description" :class="styles.empty">
     <template v-if="$slots.icon" #icon><slot name="icon" /></template>
     <template v-if="$slots.title" #title><slot name="title" /></template>
     <template v-if="$slots.description" #description><slot name="description" /></template>

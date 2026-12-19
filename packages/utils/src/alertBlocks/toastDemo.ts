@@ -3,14 +3,17 @@
 export type ToastIntent = 'info' | 'warning' | 'success' | 'error' | 'update';
 export const TOAST_INTENTS: readonly ToastIntent[] = ['info', 'warning', 'success', 'error', 'update'];
 
-/** The glyph each intent draws on its square. */
-export const TOAST_GLYPH: Record<string, string> = {
+/** The glyph name each status draws on its square: the one map the alerts, the insight cards and the toasts read. */
+export const STATUS_GLYPH = {
   info: 'info-circle',
   warning: 'warning',
   success: 'check-circle-01',
   error: 'warning-octagon',
   update: 'refresh',
-};
+} as const;
+
+/** The toast blocks' name for `STATUS_GLYPH`, indexable by any string. */
+export const TOAST_GLYPH: Record<string, string> = STATUS_GLYPH;
 
 export interface ToastMessage {
   k: ToastIntent;

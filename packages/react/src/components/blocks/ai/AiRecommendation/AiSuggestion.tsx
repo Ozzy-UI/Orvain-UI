@@ -1,22 +1,25 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { iconChevronLeft, iconChevronRight, iconClose } from '@orvain/icons';
-import { enGeneralAiSuggestion } from '@orvain/utils';
+import { enGeneralAiSuggestion, enGeneralAiPanelState } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import { useMessages } from '../../../../internal/useMessages';
 import { AiMark } from '../../../AiMark';
 import { AiShimmerText } from '../../../AiShimmerText';
 import { Logo } from '../../../Asset';
 import { Badge } from '../../../Badge';
+import { Divider } from '../../../Divider';
 import { FlatButton } from '../../../FlatButton';
+import { Heading } from '../../../Heading';
 import { IconButton } from '../../../IconButton';
-import { IconBase } from '../../../Icon/IconBase';
-import { StatusIcon } from '../../../StatusIcon';
 import { Text } from '../../../Text';
+import { AiReceipt } from '../AiReceipt';
+import { AiReveal } from '../AiReveal';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
 import styles from '@orvain/styles/components/blocks/ai/AiRecommendation/AiSuggestion.module.css';
 
-/** `on`: it was done (a green check on the app tile). `snoozed`: it comes back later. */
-export type AiSuggestionReceiptTone = 'on' | 'snoozed';
+/** `on`: it was done (a green tick). `snoozed`: it comes back later (a grey minus). */
+type AiSuggestionReceiptTone = 'on' | 'snoozed';
 
 /** What the card folds to once answered. */
 export interface AiSuggestionReceipt {
@@ -31,7 +34,7 @@ export interface AiSuggestionReceipt {
   detail?: ReactNode;
 }
 
-export interface AiSuggestionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+interface AiSuggestionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The kicker. Default "Suggestion". */
   label?: string;
   /** The app it is about: its tile after the kicker. */
@@ -69,10 +72,14 @@ export interface AiSuggestionProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   after?: ReactNode;
   /** Answered: the body folds to this receipt row. */
   receipt?: AiSuggestionReceipt;
-  /** The receipt's buttons (Undo, Open, Next). */
+  /** The receipt's buttons (Undo, Open, Next), after the receipt line. */
   receiptActions?: ReactNode;
   /** Under the receipt's detail (an outcome strip). */
   receiptExtra?: ReactNode;
+  /** Loading, nothing to show, or failed: the header stays, the body becomes the shared state. */
+  state?: BlockBodyStateName;
+  /** The error state's Retry. */
+  onRetry?: () => void;
 }
 
 /**
@@ -80,10 +87,10 @@ export interface AiSuggestionProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * Rising star, "Suggestion", the app's tile and name, a "1 of 3" stepper, ×),
  * a title that names the action, one sentence of why with the deciding fact
  * in bold, the evidence and its basis, then Not now, a secondary action and
- * the ink action. Answered, the body folds to a receipt row: the app tile
- * with a check (or a pause when snoozed), what is now true and what happens
- * next, with Undo. Used by AiRecommendation, and wherever a block suggests
- * one thing to do (a budget, a cost, an autonomy level).
+ * the ink action. Answered, the body folds to a receipt: the app tile and an
+ * AiReceipt (a tick, or a minus when snoozed) with what is now true and what
+ * happens next, with Undo. Used by AiRecommendation, and wherever a block
+ * suggests one thing to do (a budget, a cost, an autonomy level).
  */
 export const AiSuggestion = forwardRef<HTMLDivElement, AiSuggestionProps>(
   (
@@ -111,129 +118,94 @@ export const AiSuggestion = forwardRef<HTMLDivElement, AiSuggestionProps>(
       receipt,
       receiptActions,
       receiptExtra,
+      state,
+      onRetry,
       className,
       ...rest
     },
     ref,
   ) => {
-    const t = useMessages(enGeneralAiSuggestion);
+    const t = useMessages(enGeneralAiSuggestion, enGeneralAiPanelState);
     const stepper = index != null && total != null && total > 1;
     return (
       <div ref={ref} className={clsx(styles.root, className)} data-answered={receipt ? receipt.tone : undefined} data-busy={busy ? '' : undefined} {...rest}>
         <div className={styles.head}>
-          <AiMark appearance="star" size="xs" state={busy ? 'thinking' : receipt?.tone === 'on' ? 'done' : 'idle'} />
-          <Text as="span" size={12} weight="semiBold" leading="inherit" tone="inherit" family="inherit" className={styles.kicker}>{label ?? t('general.aiSuggestion.label')}</Text>
+          <AiMark appearance="star" shape="round" size="xs" state={busy ? 'thinking' : receipt?.tone === 'on' ? 'done' : 'idle'} />
+          <Text as="span" size={12} weight="semiBold" className={styles.kicker}>{label ?? t('general.aiSuggestion.label')}</Text>
           {(app || source) && (
-            <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" className={styles.source}>
-              {app && <Logo name={app} appearance="tile" tileSize="xs" />}
-              {source}
-            </Text>
+            <>
+              <Divider orientation="dot" />
+              <Text as="span" size={12} tone="muted" className={styles.source}>
+                {app && <Logo name={app} appearance="tile" tileSize="xs" />}
+                {source != null && <span className={styles.sourceText}>{source}</span>}
+              </Text>
+            </>
           )}
           <span className={styles.headEnd}>
             {stepper && (
-              <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric className={styles.stepper}>
-                <IconButton
-                  look="tertiary"
-                  intent="neutral"
-                  size="2xs"
-                  aria-label={t('general.aiSuggestion.prev')}
-                  disabled={!onPrev || index! <= 1}
-                  onClick={onPrev}
-                >
-                  <IconBase icon={iconChevronLeft} size={14} aria-hidden="true" />
-                </IconButton>
+              <Text as="span" size={12} tone="muted" numeric className={styles.stepper}>
+                <IconButton look="tertiary" intent="neutral" size="2xs" shape="round" icon={iconChevronLeft} aria-label={t('general.aiSuggestion.prev')} disabled={!onPrev || index! <= 1} onClick={onPrev} />
                 <span className={styles.count} aria-live="polite">
                   {t('general.aiSuggestion.of', { index: index!, total: total! })}
                 </span>
-                <IconButton
-                  look="tertiary"
-                  intent="neutral"
-                  size="2xs"
-                  aria-label={t('general.aiSuggestion.next')}
-                  disabled={!onNext || index! >= total!}
-                  onClick={onNext}
-                >
-                  <IconBase icon={iconChevronRight} size={14} aria-hidden="true" />
-                </IconButton>
+                <IconButton look="tertiary" intent="neutral" size="2xs" shape="round" icon={iconChevronRight} aria-label={t('general.aiSuggestion.next')} disabled={!onNext || index! >= total!} onClick={onNext} />
               </Text>
             )}
-            {onDismiss && !receipt && (
-              <IconButton
-                look="tertiary"
-                intent="neutral"
-                size="2xs"
-                aria-label={t('general.aiSuggestion.dismiss')}
-                onClick={onDismiss}
-              >
-                <IconBase icon={iconClose} size={14} aria-hidden="true" />
-              </IconButton>
-            )}
+            {onDismiss && !receipt && <IconButton look="tertiary" intent="neutral" size="2xs" shape="round" icon={iconClose} aria-label={t('general.aiSuggestion.dismiss')} onClick={onDismiss} />}
           </span>
         </div>
 
-        {receipt ? (
-          <div className={styles.receipt} role="status">
-            <span className={styles.receiptTile}>
-              {app ? <Logo name={app} appearance="tile" tileSize="md" /> : <AiMark appearance="star" size="md" />}
-              <StatusIcon className={styles.pip} status={receipt.tone === 'on' ? 'done' : 'paused'} appearance="badge" />
-            </span>
+        {state ? (
+          <BlockBodyState state={state} {...(onRetry ? { onRetry } : {})} emptyTitle={t('general.aiPanelState.suggestionEmptyTitle')} emptyText={t('general.aiPanelState.suggestionEmptyText')} />
+        ) : receipt ? (
+          <div className={styles.receipt}>
+            <span className={styles.receiptTile}>{app ? <Logo name={app} appearance="tile" tileSize="md" /> : <AiMark appearance="star" shape="round" size="md" />}</span>
             <span className={styles.receiptMain}>
-              {receipt.kicker != null && <Text as="span" size={12} weight="inherit" leading={16} tone="inherit" family="inherit" className={styles.receiptKicker}>{receipt.kicker}</Text>}
-              <span className={styles.receiptTitle}>
-                <b>{receipt.title}</b>
-                {receipt.tag != null && (
-                  <Badge className={styles.tag} size="2xs" intent="neutral" appearance="soft">
-                    {receipt.tag}
-                  </Badge>
-                )}
-              </span>
-              {receipt.detail != null && <span className={styles.receiptDetail}>{receipt.detail}</span>}
+              {receipt.kicker != null && <Text as="span" variant="caption" size={12} truncate>{receipt.kicker}</Text>}
+              <AiReceipt
+                tone={receipt.tone === 'on' ? 'done' : 'undone'}
+                detail={receipt.detail}
+                action={receiptActions}
+              >
+                <span className={styles.receiptTitle}>
+                  {receipt.title}
+                  {receipt.tag != null && (
+                    <Badge size="2xs" intent="neutral" appearance="soft" pill>
+                      {receipt.tag}
+                    </Badge>
+                  )}
+                </span>
+              </AiReceipt>
               {receiptExtra}
             </span>
-            {receiptActions != null && <span className={styles.receiptActs}>{receiptActions}</span>}
           </div>
         ) : (
           <>
-            <h3 className={styles.title}>
-              {title.split(' ').map((w, i) => (
-                <span key={`${title}-${i}`} className={styles.word} style={{ animationDelay: `${i * 30}ms` }}>
-                  {i > 0 ? ' ' : ''}
-                  {w}
-                </span>
-              ))}
-            </h3>
-            {reason != null && <p className={styles.reason}>{reason}</p>}
+            <Heading as="h3" size={20} weight="semiBold" tracking="none" leading={28} balance className={styles.title}>
+              <AiReveal key={title} text={title} />
+            </Heading>
+            {reason != null && (
+              <Text as="p" size={14} tone="secondary" leading="normal" pretty className={styles.reason}>
+                {reason}
+              </Text>
+            )}
             {children}
-            {basis != null && <div className={styles.basis}>{basis}</div>}
+            {basis != null && (
+              <Text as="div" variant="caption" size={12} className={styles.basis}>
+                {basis}
+              </Text>
+            )}
             {extra}
             {(onNotNow || secondary != null || actionLabel != null) && (
               <div className={styles.foot}>
                 {onNotNow && (
-                  <FlatButton
-                    className={styles.quiet}
-                    variant="tertiary"
-                    intent="neutral"
-                    size="sm"
-                    leftIcon={false}
-                    rightIcon={false}
-                    aria-expanded={notNowOpen ?? false}
-                    onClick={onNotNow}
-                  >
+                  <FlatButton variant="tertiary" intent="neutral" size="sm" pill leftIcon={false} rightIcon={false} pressed={notNowOpen ?? false} expanded={notNowOpen ?? false} onClick={onNotNow}>
                     {t('general.aiSuggestion.notNow')}
                   </FlatButton>
                 )}
                 {secondary}
                 {actionLabel != null && (
-                  <FlatButton
-                    className={styles.go}
-                    variant="primary"
-                    intent="neutral"
-                    size="sm"
-                    leftIcon={false}
-                    rightIcon={false}
-                    disabled={busy}
-                    onClick={onAccept}
-                  >
+                  <FlatButton className={styles.go} variant="primary" intent="neutral" size="sm" pill leftIcon={false} rightIcon={false} disabled={busy} onClick={onAccept}>
                     {busy ? <AiShimmerText>{actionLabel}</AiShimmerText> : actionLabel}
                   </FlatButton>
                 )}

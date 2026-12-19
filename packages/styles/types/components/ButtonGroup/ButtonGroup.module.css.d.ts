@@ -1,0 +1,30 @@
+// Generated from src/components/ButtonGroup/ButtonGroup.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly bordered: string;
+  readonly cells: string;
+  readonly chev: string;
+  readonly divider: string;
+  readonly dividers: string;
+  readonly full: string;
+  readonly iconOnly: string;
+  readonly joined: string;
+  readonly onBrand: string;
+  readonly root: string;
+  readonly round: string;
+  readonly separated: string;
+  readonly size24: string;
+  readonly size28: string;
+  readonly size32: string;
+  readonly size36: string;
+  readonly size40: string;
+  readonly size44: string;
+  readonly split: string;
+  readonly tick: string;
+  readonly toneDark: string;
+  readonly toneGlass: string;
+  readonly toneGrey: string;
+  readonly toneInk: string;
+  readonly toneWhite: string;
+  readonly tray: string;
+};
+export default styles;

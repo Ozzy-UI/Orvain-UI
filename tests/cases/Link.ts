@@ -11,6 +11,5 @@ export const link = {
   sizes: 'size sets the type size in both presets (standalone adds no class at its own 16)',
   external: 'external opens a new tab safely and says so to screen readers, in either preset',
   disabled: 'disabled drops the href, sets aria-disabled, leaves the tab order and blocks the click',
-  wrappers: 'the deprecated LinkButton draws exactly what Link draws',
   axe: 'has no axe violations',
 } as const;

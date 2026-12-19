@@ -14,7 +14,7 @@ const emit = defineEmits<{ undo: [] }>();
   <SavedNote v-if="toast" :key="toast.id" variant="chip">
     <template #label><b>{{ toast.message }}</b></template>
     <template v-if="toast.undo" #action>
-      <FlatButton pill size="xs" variant="secondary" intent="neutral" :left-icon="false" :right-icon="false" @click="emit('undo')">{{ undoLabel }}</FlatButton>
+      <FlatButton pill size="xsm" variant="soft" :left-icon="false" :right-icon="false" @click="emit('undo')">{{ undoLabel }}</FlatButton>
     </template>
   </SavedNote>
 </template>

@@ -17,7 +17,7 @@ import { LiveRegion } from '../../../LiveRegion';
 import { ScrollFade } from '../../../ScrollFade';
 import {
   DD_GLYPHS,
-  DotTag,
+  TagPill,
   Gl,
   KeyFoot,
   Hint,
@@ -134,10 +134,9 @@ export function DropdownFieldBlock({
   return (
     <div
       ref={rootRef}
-      className={clsx(styles.root, className)}
+      className={clsx(styles.root, styles.rootField, className)}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
-      style={{ '--dd-stage': '580px', paddingTop: 44 } as React.CSSProperties}
     >
       <div className={styles.col}>
         <div className={clsx(styles.fld, err && styles.fldErr)}>
@@ -162,7 +161,7 @@ export function DropdownFieldBlock({
           <div className={styles.anchor} ref={anchorRef}>
             <FieldTrigger
               ref={boxRef}
-              size="xs"
+              size={40}
               className={styles.box}
               state={err ? 'error' : 'default'}
               role="combobox"
@@ -219,7 +218,7 @@ export function DropdownFieldBlock({
                         aria-selected={i === s.sel}
                         tabIndex={-1}
                         label={<span className={styles.t}>{o.title}</span>}
-                        {...(o.tag ? { tag: <DotTag>{o.tag}</DotTag> } : {})}
+                        {...(o.tag ? { tag: <TagPill>{o.tag}</TagPill> } : {})}
                         secondLine={o.description}
                         showSubLabel={false}
                         showCheckbox={false}

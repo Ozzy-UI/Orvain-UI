@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
-import { taReducedMotion } from '@orvain/utils';
+import { taReducedMotion, motionMs } from '@orvain/utils';
 
 /** Closes on a press outside the card and the thing that opened it; plays the exit first. */
 export function useDismiss(getTrigger: () => HTMLElement | null, getAnchor: () => HTMLElement | null | undefined, getPop: () => HTMLElement | null, onClose: (refocus: boolean) => void) {
@@ -14,7 +14,7 @@ export function useDismiss(getTrigger: () => HTMLElement | null, getAnchor: () =
     if (taReducedMotion()) onClose(refocus);
     else {
       out.value = true;
-      setTimeout(() => onClose(refocus), 140);
+      setTimeout(() => onClose(refocus), motionMs(undefined, 'fast'));
     }
   };
   const down = (e: PointerEvent) => {

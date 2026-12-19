@@ -11,8 +11,9 @@ export const kanbanColumnDragClasses = {
 
 <script setup lang="ts">
 import { clsx } from 'clsx';
+import Badge from '../Badge/Badge.vue';
 import Text from '../Text/Text.vue';
-import type { KanbanCardRadius } from '../KanbanCard';
+import EmptyState from '../blocks/state/EmptyState/EmptyState.vue';
 import styles from '@orvain/styles/components/KanbanColumn/KanbanColumn.module.css';
 
 /**
@@ -45,8 +46,8 @@ export interface KanbanColumnProps {
   listClassName?: string | undefined;
   /** The one line shown while the column has no cards. Also a slot. */
   empty?: string | undefined;
-  /** The corner of the cards in this column, so the drop placeholder matches. Default `lg`. */
-  cardRadius?: KanbanCardRadius | undefined;
+  /** How many cards, drawn as a soft Badge. The `count` slot replaces it. */
+  count?: number | string | undefined;
 }
 
 const props = withDefaults(defineProps<KanbanColumnProps>(), {
@@ -60,7 +61,7 @@ const props = withDefaults(defineProps<KanbanColumnProps>(), {
   status: undefined,
   listClassName: undefined,
   empty: undefined,
-  cardRadius: 'lg',
+  count: undefined,
 });
 defineSlots<{
   /** The cards. */
@@ -69,7 +70,7 @@ defineSlots<{
   title?(): unknown;
   /** In front of the title: a status or stage glyph. */
   glyph?(): unknown;
-  /** After the title: how many cards (a Badge, a count pill). */
+  /** After the title: how many cards (replaces `count`). */
   count?(): unknown;
   /** At the end of the header: the add button, a menu. */
   headerEnd?(): unknown;
@@ -94,7 +95,6 @@ defineSlots<{
         props.look === 'filled' && styles.filled,
         props.look === 'outlined' && styles.outlined,
         props.look === 'divided' && styles.divided,
-        props.cardRadius === 'lgPlus' && styles.radiusLgPlus,
       )
     "
     :data-tb-col="props.columnId"
@@ -103,9 +103,13 @@ defineSlots<{
     <header :class="clsx(styles.head, props.headerClassName)">
       <slot name="glyph" />
       <component :is="`h${props.headingLevel}`" :id="props.titleId" :class="styles.title">
-        <slot name="title">{{ props.title }}</slot>
+        <slot name="title">
+          <Text as="span" truncate full-text-on-hover size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit">{{ props.title }}</Text>
+        </slot>
       </component>
-      <slot name="count" />
+      <slot name="count">
+        <Badge v-if="props.count != null" appearance="soft" intent="neutral" size="2xs" pill>{{ props.count }}</Badge>
+      </slot>
       <span :class="styles.spacer" />
       <slot name="headerEnd" />
     </header>
@@ -119,12 +123,14 @@ defineSlots<{
       :aria-label="props.listLabel ?? props.title"
     >
       <slot />
-      <div v-if="$slots.empty || props.empty != null" :class="styles.empty">
-        <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric :class="styles.emptyText">
+      <EmptyState v-if="$slots.empty || props.empty != null" line compact illustration="tasks-filled-floor" :class="styles.empty">
+        <template #title>
           <slot name="empty">{{ props.empty }}</slot>
-        </Text>
-        <span v-if="$slots.emptyAction" :class="styles.emptyAction"><slot name="emptyAction" /></span>
-      </div>
+          <template v-if="$slots.emptyAction">
+            {{ ' ' }}<span aria-hidden="true">·</span> <slot name="emptyAction" />
+          </template>
+        </template>
+      </EmptyState>
     </div>
     <slot name="footer" />
   </section>

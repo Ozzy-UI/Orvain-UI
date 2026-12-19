@@ -1,9 +1,11 @@
 import { useId, useRef, type KeyboardEvent } from 'react';
 import { clsx } from 'clsx';
-import { DotTag } from '../../dropdowns/DropdownParts';
+import { Badge, type BadgeIntent } from '../../../Badge';
 import { groupStyles as styles } from './GroupPartsKit';
 import { PlanPrice } from './PlanPrice';
 import { Radio } from '../../../Radio';
+
+const TAG_INTENT: Record<string, BadgeIntent> = { acc: 'brand', b: 'brand', ok: 'success', or: 'warning' };
 
 export interface RadioRow {
   value: string;
@@ -66,9 +68,9 @@ export function RadioRows({ label, value, onChange, rows }: RadioRowsProps) {
                 {r.title}
               </span>
               {r.tags?.map((g) => (
-                <DotTag key={g.label} tint={g.tint}>
+                <Badge key={g.label} size="2xs" pill appearance="soft" intent={TAG_INTENT[g.tint ?? ''] ?? 'neutral'}>
                   {g.label}
-                </DotTag>
+                </Badge>
               ))}
             </span>
             <span className={styles.rcD} id={`${id}-d${i}`}>

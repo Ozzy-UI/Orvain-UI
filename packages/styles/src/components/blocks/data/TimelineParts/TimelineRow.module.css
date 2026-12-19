@@ -1,0 +1,52 @@
+/* One row of a timeline: [time] [node on the rail] [content] [trailing].
+   The node column stretches to the row, so the grey rail runs on to the next row's node. */
+.root {
+  --tlr-node: calc(var(--orvain-global-spacing-8) * 1px);
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  box-sizing: border-box;
+  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-lg) * var(--orvain-corner-scale, 1) * 1px);
+  color: var(--orvain-color-content-primary);
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.time {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-block-size: var(--tlr-node);
+  /* One width for every row so the nodes line up; blocks may set --tlr-time-col. */
+  inline-size: var(--tlr-time-col, calc(var(--orvain-global-spacing-20) * 1px));
+  padding-block-start: calc(var(--orvain-global-spacing-1) * 1px);
+  box-sizing: border-box;
+}
+.node.node { --tpb-length: auto; align-self: stretch; height: auto; }
+.content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  min-width: 0;
+  min-block-size: var(--tlr-node);
+  padding-block-end: calc(var(--orvain-global-spacing-4) * 1px);
+}
+/* A row with a trailing chip: the content takes only its own width, so the chip sits right next to it. */
+.hug { flex: 0 1 auto; }
+.trailing {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  min-block-size: var(--tlr-node);
+}
+
+/* Hover and focus only when the row does something. */
+.root[data-interactive] { cursor: pointer; }
+.root[data-interactive]:hover { background: var(--orvain-color-surface-softer); }
+.root[data-interactive]:focus-visible { outline: none; box-shadow: var(--orvain-shadow-focus); }
+
+@media (prefers-reduced-motion: reduce) {
+  .root { transition: none; }
+}

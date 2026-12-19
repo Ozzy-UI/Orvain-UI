@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
 import { focusDialogInitial, trapFocus, type OverlayOpenChangeDetails } from '@orvain/utils';
-import CloseButton from '../../../../internal/CloseButton.vue';
+import DialogHeader from '../../../../internal/DialogHeader.vue';
 import DialogFooter from '../../../../internal/DialogFooter.vue';
 import IconTile from '../../../IconTile/IconTile.vue';
 import Scrim from '../../../Scrim/Scrim.vue';
@@ -20,8 +20,8 @@ export type DrawerHeaderSize = 'sm' | 'lg';
 export type DrawerFooterLayout = 'fit' | 'stretch';
 /** Panel width for left/right drawers: sm 400 (forms) · md 480 · lg 560 (records) · xl 720 (record with activity). */
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
-/** 'docked' (flush to its edge, default) or 'floating' (inset rounded card; docked under 768px).
- *  With side="bottom", 'floating' is the bottom sheet at every width: 8px inset, radius 20,
+/** 'docked' (flush to its edge, default) or 'floating' (inset rounded card; docked under 760px).
+ *  With side="bottom", 'floating' is the bottom sheet at every width: 8px inset, the card radius,
  *  as tall as its content. */
 export type DrawerAppearance = 'docked' | 'floating';
 
@@ -35,19 +35,17 @@ export interface DrawerProps {
   description?: string;
   /** Figma Drawer Header Size. Defaults to 'lg' when a description is given, else 'sm'. */
   headerSize?: DrawerHeaderSize;
-  /** Figma Fancy=Yes — adds the soft drop shadow to the Large Left Icon circle. */
-  fancy?: boolean;
   /** Figma Drawer Footer Type=Information — short note with an info-circle glyph at the footer start. */
   footerNote?: string;
   /** Figma Drawer Footer Basic Fit ('fit', default) or Basic Stretch ('stretch': actions share the footer width). */
   footerLayout?: DrawerFooterLayout;
   side?: DrawerSide;
   /** Panel width for left/right drawers: 'sm' 400px, 'md' 480px, 'lg' 560px, 'xl' 720px,
-   *  always capped at the viewport and full width under 768px. Omitted: 420px on tablets,
+   *  always capped at the viewport and full width under 760px. Omitted: 420px on tablets,
    *  560px on desktop. Set the width here, not through `class`. */
   size?: DrawerSize;
   /** 'docked' (default) sits flush to its edge; 'floating' sits 12px (16px from 1024px)
-   *  from the top, bottom and its edge as a rounded, bordered card. Docked under 768px. */
+   *  from the top, bottom and its edge as a rounded, bordered card. Docked under 760px. */
   appearance?: DrawerAppearance;
   /** Small muted line above the title for breadcrumb or status context ("Project / In review").
    *  The `headerContext` slot overrides it. */
@@ -73,7 +71,6 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<DrawerProps>(), {
   open: undefined,
   defaultOpen: false,
-  fancy: false,
   footerLayout: 'fit',
   side: 'right',
   appearance: 'docked',
@@ -249,45 +246,36 @@ function handleCancel(event: Event) {
       @cancel="handleCancel"
       @keydown="handleKeydown"
     >
-      <Scrim v-if="contained" :class="styles.scrim" />
+      <Scrim v-if="contained" />
       <div :class="styles.surface" data-part="surface">
         <span v-if="handle" :class="styles.handle" aria-hidden="true" data-part="handle" />
-        <header
+        <DialogHeader
           v-if="hasTitle() || showCloseButton || $slots.headerActions || hasHeaderContext()"
-          :class="clsx(styles.header, size() === 'lg' && styles.headerLarge)"
-          data-part="header"
+          ruled="drawer"
+          :top="size() === 'lg'"
+          :title-id="titleId"
+          :desc-id="descId"
+          :closable="showCloseButton"
+          :has-lead="Boolean($slots.icon)"
+          :has-context="hasHeaderContext()"
+          :has-title="hasTitle()"
+          :has-description="hasDescription()"
+          :has-actions="Boolean($slots.headerActions)"
+          @close="requestClose('close')"
         >
-          <!-- Figma Key Icons [1.0] through IconTile: Small = bare 24px glyph,
-               Large = Stroke × Large (48px circle); Fancy=No drops the shadow. -->
-          <IconTile
-            v-if="$slots.icon"
-            :appearance="size() === 'lg' ? 'outline' : 'bare'"
-            size="lg"
-            :class="clsx(styles.leadIcon, size() === 'lg' && !fancy && styles.leadIconFlat)"
-          ><slot name="icon" /></IconTile>
-          <div :class="styles.text">
-            <p v-if="hasHeaderContext()" :class="styles.context"><slot name="headerContext">{{ headerContext }}</slot></p>
-            <h2 v-if="hasTitle()" :id="titleId" :class="styles.title"><slot name="title">{{ title }}</slot></h2>
-            <p v-if="hasDescription()" :id="descId" :class="styles.desc"><slot name="description">{{ description }}</slot></p>
-          </div>
-          <div v-if="$slots.headerActions" :class="styles.headerActions">
-            <slot name="headerActions" />
-            <CloseButton
-              v-if="showCloseButton"
-              size="2xs"
-              :glyph="16"
-              data-dialog-close=""
-              @click="requestClose('close')"
-            />
-          </div>
-          <CloseButton
-            v-else-if="showCloseButton"
-            size="2xs"
-            :glyph="16"
-            data-dialog-close=""
-            @click="requestClose('close')"
-          />
-        </header>
+          <template #lead>
+            <!-- Key Icons [1.0] through IconTile: Small = bare 24px glyph, Large = outline 48px circle (no shadow). -->
+            <IconTile
+              v-if="$slots.icon"
+              :appearance="size() === 'lg' ? 'outline' : 'bare'"
+              size="lg"
+            ><slot name="icon" /></IconTile>
+          </template>
+          <template #context><slot name="headerContext">{{ headerContext }}</slot></template>
+          <template #title><slot name="title">{{ title }}</slot></template>
+          <template #description><slot name="description">{{ description }}</slot></template>
+          <template #actions><slot name="headerActions" /></template>
+        </DialogHeader>
         <div :class="styles.body" data-part="body"><slot /></div>
         <DialogFooter
           v-if="$slots.footer || $slots.footerStart || hasFooterNote()"

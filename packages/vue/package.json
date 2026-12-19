@@ -91,7 +91,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/fix-declarations.mjs dist && pnpm run build:free",
+    "build": "vite build && node --max-old-space-size=6144 node_modules/vue-tsc/bin/vue-tsc.js --declaration --emitDeclarationOnly --outDir dist && node ../../scripts/fix-declarations.mjs dist && pnpm run build:free",
     "dev": "vite build --watch",
     "test": "vitest run",
     "test:types": "vue-tsc -p tsconfig.test.json",
@@ -142,8 +142,8 @@
     "jsdom": "^24.1.1",
     "rimraf": "^6.0.1",
     "typescript": "^5.5.4",
-    "vite": "^5.4.0",
-    "vitest": "^2.0.5",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12",
     "vitest-axe": "^0.1.0",
     "vue": "^3.5.43",
     "vue-tsc": "^2.0.29"

@@ -7,6 +7,8 @@
  * thing from one model.
  */
 
+import { MOTION_FALLBACK, motionEasing, motionMs, motionTiming, timeToMs } from '../motion';
+
 export type StatusKey = 'error' | 'warning' | 'success' | 'info';
 export type StatusModalLook = 'refined' | 'morph' | 'stakes';
 
@@ -48,7 +50,7 @@ export interface StatusScene {
   triggerIcon?: 'delete';
   /** Label of the trigger while the action runs before the dialog opens (success). */
   pre?: string;
-  overline: string;
+  eyebrow: string;
   rows: StatusSceneRow[];
 }
 
@@ -61,7 +63,6 @@ export type StatusEvidence =
 
 export interface StatusDemo {
   role: 'dialog' | 'alertdialog';
-  centred: boolean;
   /** Which action gets focus when the dialog opens (an alert dialog puts it on the safe one). */
   focus: 'ok' | 'cancel';
   /** The primary destroys something: solid red, and press-and-hold in the stakes look. */
@@ -82,7 +83,6 @@ export const STATUS_APP: StatusAppFrame = { workspace: 'Northwind design', initi
 export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
   error: {
     role: 'alertdialog',
-    centred: false,
     focus: 'ok',
     copy: {
       title: 'This workspace is over its seat limit',
@@ -99,7 +99,7 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
       meta: '22 of 20 seats · Team plan',
       trigger: 'Invite people',
       triggerLook: 'primary',
-      overline: 'People',
+      eyebrow: 'People',
       rows: [
         { lead: 'initials', mark: 'AR', name: 'Ana Ruiz', meta: 'Admin' },
         { lead: 'initials', mark: 'KS', name: 'Kenji Sato', meta: 'Editor' },
@@ -110,7 +110,6 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
   },
   warning: {
     role: 'alertdialog',
-    centred: false,
     focus: 'cancel',
     danger: true,
     copy: {
@@ -131,7 +130,7 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
       trigger: 'Delete',
       triggerLook: 'secondary',
       triggerIcon: 'delete',
-      overline: 'Used in',
+      eyebrow: 'Used in',
       rows: [
         { lead: 'dot', name: 'Checkout', meta: '12 places' },
         { lead: 'dot', name: 'Sign in', meta: '6 places' },
@@ -142,7 +141,6 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
   },
   success: {
     role: 'dialog',
-    centred: true,
     focus: 'ok',
     copy: {
       title: 'Orvain UI 2.4 is published',
@@ -160,7 +158,7 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
       trigger: 'Publish 2.4',
       triggerLook: 'primary',
       pre: 'Publishing…',
-      overline: 'In this release',
+      eyebrow: 'In this release',
       rows: [
         { lead: 'dot', name: 'Combobox', meta: 'New' },
         { lead: 'dot', name: 'Date picker', meta: 'Updated' },
@@ -171,7 +169,6 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
   },
   info: {
     role: 'dialog',
-    centred: true,
     focus: 'ok',
     copy: {
       title: 'Maintenance on Sunday at 02:00 UTC',
@@ -188,7 +185,7 @@ export const STATUS_DEMO: Record<StatusKey, StatusDemo> = {
       meta: 'All systems normal · maintenance on Sunday',
       trigger: 'View notice',
       triggerLook: 'secondary',
-      overline: 'Services',
+      eyebrow: 'Services',
       rows: [
         { lead: 'good', name: 'Editor', meta: 'Operational' },
         { lead: 'good', name: 'Exports', meta: 'Operational' },
@@ -253,7 +250,6 @@ export const STATUS_DEMO_LONG: Record<StatusKey, StatusDemoOverride> = {
 /** Any part of a status's demo can be replaced; what is left out keeps the demo. */
 export interface StatusDemoOverride {
   role?: StatusDemo['role'];
-  centred?: boolean;
   focus?: StatusDemo['focus'];
   danger?: boolean;
   copy?: Partial<StatusModalCopy>;
@@ -270,7 +266,6 @@ export function resolveStatusDemo(status: StatusKey, content?: StatusModalConten
   return {
     ...base,
     ...(over.role ? { role: over.role } : null),
-    ...(over.centred != null ? { centred: over.centred } : null),
     ...(over.focus ? { focus: over.focus } : null),
     ...(over.danger != null ? { danger: over.danger } : null),
     copy: { ...base.copy, ...over.copy },
@@ -652,9 +647,6 @@ export function attachHold(button: HTMLElement, { duration = 900, onComplete, di
 
 /* ── Shared-element motion (morph look) ───────────────────────────────── */
 
-const EASE_OUT = 'cubic-bezier(.22,1,.36,1)';
-const EASE_IN_OUT = 'cubic-bezier(.4,0,.2,1)';
-
 interface Box {
   cx: number;
   cy: number;
@@ -690,7 +682,7 @@ const fade = (inner: MorphInner, ...args: Parameters<HTMLElement['animate']>) =>
 export function morphIn(dialog: HTMLElement, inner: MorphInner, trigger: HTMLElement, reduced: boolean) {
   if (typeof dialog.animate !== 'function') return;
   if (reduced) {
-    dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+    dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionMs(dialog, 'fast') });
     return;
   }
   const a = box(trigger);
@@ -702,9 +694,9 @@ export function morphIn(dialog: HTMLElement, inner: MorphInner, trigger: HTMLEle
       { transform: f.transform, borderRadius: f.borderRadius, background: getComputedStyle(trigger).backgroundColor },
       { transform: 'none', borderRadius: '20px' },
     ],
-    { duration: 460, easing: EASE_OUT },
+    motionTiming(dialog, 'slowest', 'standard'),
   );
-  fade(inner, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 460, easing: 'linear' });
+  fade(inner, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: motionMs(dialog, 'slowest'), easing: 'linear' });
 }
 
 /** Folds the dialog back into a target (the trigger, or the toast) and fades the scrim. */
@@ -733,10 +725,11 @@ export function morphOut(
       { transform: 'none', borderRadius: '20px' },
       { transform: f.transform, borderRadius: f.borderRadius, background },
     ],
-    { duration, easing: EASE_IN_OUT, fill: 'forwards' },
+    { duration, easing: motionEasing(dialog, 'in-out'), fill: 'forwards' },
   );
   an.onfinish = done;
 }
 
-export const FOLD_BACK_MS = 340;
-export const FOLD_TOAST_MS = 380;
+/** The fold's length for a plain close and for a close into the toast (the `slow` / `slower` steps' fallbacks; read live with `motionMs`). */
+export const FOLD_BACK_MS = timeToMs(MOTION_FALLBACK['duration-slow']);
+export const FOLD_TOAST_MS = timeToMs(MOTION_FALLBACK['duration-slower']);

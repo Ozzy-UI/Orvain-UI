@@ -15,6 +15,7 @@ import {
   type TableSelection,
   type TableSort,
   enDataTablesTb,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import { useCopyDone } from '../../../../internal/useCopyDone';
 import { useMessages } from '../../../../internal/useMessages';
@@ -29,6 +30,7 @@ import { TableSelectionBar } from '../TableParts/TableSelectionBar';
 import { TableSkeleton } from '../TableParts/TableSkeleton';
 import { TableToolbar } from '../TableParts/TableToolbar';
 import { flipRows, rowTops } from '../TableParts/flipRows';
+import { Text } from '../../../Text';
 import parts from '@orvain/styles/components/blocks/tables/TableParts/TableParts.module.css';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
 import { CompactBlank } from './CompactBlank';
@@ -36,6 +38,7 @@ import { CompactTip } from './CompactTip';
 import { useRovingGrid } from './useRovingGrid';
 import type { CompactProject, CompactRowsBlockProps, CompactTab } from './types';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const REFRESHING_MS = 1100;
 
 const TABS: CompactTab[] = ['all', 'active', 'inactive'];
 const TAB_LABEL = { all: 'data.tablesTb.crTabAll', active: 'data.tablesTb.crTabActive', inactive: 'data.tablesTb.crTabInactive' } as const;
@@ -63,7 +66,7 @@ const ownerKey = (r: CompactProject) => (r.owner ? r.owner.toLowerCase() : r.own
  * is one tab stop with a roving focus (APG grid). On a phone each row is a
  * card and a row of sort chips replaces the header.
  */
-export function CompactRowsBlock({ rows, title, defaultTab = 'all', loading: loadingProp = false, className, ...events }: CompactRowsBlockProps) {
+export function CompactRowsBlock({ rows, title, defaultTab = 'all', loading: loadingProp = false, error = false, onRetry, className, ...events }: CompactRowsBlockProps) {
   const t = useMessages(enDataTablesTb);
   const uid = useId();
   const heading = title ?? t('data.tablesTb.crProjects');
@@ -146,14 +149,14 @@ export function CompactRowsBlock({ rows, title, defaultTab = 'all', loading: loa
     if (refreshing) return;
     setRefreshing(true);
     announce(t('data.tablesTb.crRefreshing'));
-    refreshTimer.current = window.setTimeout(() => setRefreshing(false), 1100);
+    refreshTimer.current = window.setTimeout(() => setRefreshing(false), REFRESHING_MS);
   };
 
   const remove = (ids: string[]) => {
     const list = all.filter((r) => ids.includes(r.id));
     const at = list.map((r) => all.indexOf(r));
     setLeaving(new Set(ids));
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersReducedMotion();
     window.setTimeout(() => {
       setAll((a) => a.filter((r) => !ids.includes(r.id)));
       setLeaving(new Set());
@@ -247,15 +250,17 @@ export function CompactRowsBlock({ rows, title, defaultTab = 'all', loading: loa
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 2)}
           >
             <TableHeaderRow selectAllLabel={t('data.tablesTb.crSelectAllShown')} cols={heads} sort={sort} onSort={headSort} tri={triAll} onToggleAll={toggleAll} />
-            {loading ? (
+            {error ? (
+              <TableEmpty tone="error" onRetry={onRetry} />
+            ) : loading ? (
               <TableSkeleton cells={6} passiveAt={[1, 2]} />
             ) : shown.length === 0 ? (
               <TableEmpty
                 query={query}
                 tab={tab}
                 hasRows={all.length > 0}
-                title={query ? t('data.tablesTb.crNoMatch', { query }) : t('data.tablesTb.crNoneHere')}
-                hint={query ? t('data.tablesTb.crTrySearch') : t('data.tablesTb.crOtherTab')}
+                title={query ? t('data.tablesTb.crNoMatch', { query }) : undefined}
+                hint={query ? t('data.tablesTb.crTrySearch') : undefined}
                 onClearQuery={() => setQuery('')}
                 onShowAll={() => setTab('all')}
               />
@@ -276,22 +281,22 @@ export function CompactRowsBlock({ rows, title, defaultTab = 'all', loading: loa
                       <TableCheck checked={on} label={t('data.tablesTb.crSelectRow', { name: r.name })} onToggle={(shift) => toggle(r.id, shift)} />
                     </div>
                     <div className={clsx(parts.c, parts.cStop, styles.cName)} role="rowheader" {...stop(1)}>
-                      <span className={clsx(styles.cellTxt, styles.leadName)}>{r.name}</span>
+                      <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover className={styles.leadName}>{r.name}</Text>
                     </div>
                     <div className={clsx(parts.c, parts.passive, parts.cStop, styles.mut)} role="gridcell" {...stop(2)}>
-                      <span className={styles.cellTxt}>{r.description}</span>
+                      <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover>{r.description}</Text>
                     </div>
                     <div className={clsx(parts.c, parts.passive, parts.cStop, styles.mut, parts.num)} role="gridcell" {...stop(3)}>
                       {t(r.team === 1 ? 'data.tablesTb.crPersonOne' : 'data.tablesTb.crPersonMany', { count: r.team })}
                     </div>
                     <div className={clsx(parts.c, parts.cStop, parts.num, styles.cDue)} role="gridcell" {...stop(4)}>
-                      <CompactBlank value={r.due} what={t('data.tablesTb.crColDeadline')}>{(d) => <span className={styles.cellTxt}>{tableFormatDate(d)}</span>}</CompactBlank>
+                      <CompactBlank value={r.due} what={t('data.tablesTb.crColDeadline')}>{(d) => <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover>{tableFormatDate(d)}</Text>}</CompactBlank>
                     </div>
                     <div className={clsx(parts.c, parts.cStop, styles.cOwn)} role="gridcell" {...stop(5)}>
                       <CompactBlank value={r.owner} what={t('data.tablesTb.crColOwner')} />
                     </div>
                     <div className={clsx(parts.c, parts.act, styles.cActs)} role="gridcell">
-                      <span className={parts.qa}>
+                      <span className={clsx(parts.qa, styles.qaRest)}>
                         <CompactTip label={t('data.tablesTb.crDelete')}>
                           <IconButton shape="round" icon={iconTrash} data-stop="" tabIndex={-1} aria-label={t('data.tablesTb.crDeleteRow', { name: r.name })} onClick={() => remove([r.id])} />
                         </CompactTip>

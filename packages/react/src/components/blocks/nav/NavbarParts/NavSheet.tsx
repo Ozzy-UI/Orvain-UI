@@ -1,13 +1,13 @@
 import { useIsClient } from '../../../../internal/useIsClient';
 import { useNavbarEnv } from './context';
-import { useLeave } from './hooks';
+import { NAV_MS, useLeave } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
-import { sheetRows } from '@orvain/utils';
+import { focusQuietly, sheetRows } from '@orvain/utils';
 import { clsx } from 'clsx';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Drawer } from '../../overlay/Drawer';
-import { BrandMark } from './BrandMark';
+import { BrandLockup } from './BrandLockup';
 import { GlideBox } from './GlideBox';
 import { IconButton } from '../../../IconButton';
 import { iconCancel01 } from '@orvain/icons';
@@ -43,7 +43,7 @@ const focusable = (root: HTMLElement) =>
  */
 export function NavSheet({ open, entries, cta, onClose, onGo, onClick, sheetId }: NavSheetProps) {
   const { content, t, root } = useNavbarEnv();
-  const { mounted, leaving } = useLeave(open, 180);
+  const { mounted, leaving } = useLeave(open, NAV_MS.sheet);
   const el = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const uid = useId();
@@ -56,7 +56,7 @@ export function NavSheet({ open, entries, cta, onClose, onGo, onClick, sheetId }
   }, [open]);
   useEffect(() => {
     if (!open) return;
-    const id = requestAnimationFrame(() => el.current?.querySelector<HTMLElement>(`.${styles.secH}`)?.focus());
+    const id = requestAnimationFrame(() => focusQuietly(el.current?.querySelector<HTMLElement>(`.${styles.secH}`)));
     return () => cancelAnimationFrame(id);
   }, [open]);
 
@@ -64,7 +64,6 @@ export function NavSheet({ open, entries, cta, onClose, onGo, onClick, sheetId }
   const host = root.current;
   if (!isClient) return null;
   if (!mounted || !host) return null;
-  const bar = content.brand;
   return createPortal(
     <Drawer
       contained
@@ -118,8 +117,7 @@ export function NavSheet({ open, entries, cta, onClose, onGo, onClick, sheetId }
         }}
       >
         <div className={styles.fsH}>
-          <BrandMark />
-          <b>{bar.name}</b>
+          <BrandLockup />
           <span className={styles.sp} />
           <IconButton size={40} shape="round" icon={iconCancel01} className={clsx(styles.nbIb, styles.nf)} data-close aria-label={t('data.navbar.closeMenu')} />
         </div>

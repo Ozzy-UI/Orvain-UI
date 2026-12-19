@@ -11,7 +11,7 @@ import toastStyles from '@orvain/styles/components/blocks/overlay/Toast/Toast.mo
 import chipStyles from '@orvain/styles/components/blocks/overlay/Toast/ToastChip.module.css';
 import { linksAccess as la, popover as po, popoverLooks as pl, toast as to, tooltip as c } from '../../../../tests/cases/Overlay';
 import popoverStyles from '@orvain/styles/components/blocks/overlay/Popover/Popover.module.css';
-import bannerStyles from '@orvain/styles/components/Alert/AlertTint.module.css';
+import alertCardStyles from '@orvain/styles/components/Alert/AlertCard.module.css';
 import { axe, cls } from './utils';
 
 afterEach(() => {
@@ -278,39 +278,22 @@ describe(to.name, () => {
   it(to.tint, async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const onClick = vi.fn();
-    const { rerender } = render(
-      <ToastProvider appearance="tint">
+    render(
+      <ToastProvider>
         <Fire input={{ title: 'Export ready', intent: 'success', action: { label: 'Open', onClick } }} />
       </ToastProvider>,
     );
     await fire();
     const region = screen.getByRole('region', { name: 'Notifications' });
     const toast = within(region).getByRole('status');
-    const banner = toast.firstElementChild as HTMLElement;
-    expect(banner).toHaveAttribute('data-appearance', 'tint');
-    expect(banner).toHaveAttribute('data-shape', 'pill');
-    expect(banner).toHaveAttribute('data-composition', 'label');
-    expect(banner).toHaveClass(cls(bannerStyles, 'intent-success'));
+    const card = toast.firstElementChild as HTMLElement;
+    expect(card).toHaveClass(cls(alertCardStyles, 'root'), cls(alertCardStyles, 'st-success'));
     expect(toast).toHaveAccessibleName('Export ready');
     // One action, always dismissible.
     expect(within(toast).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Open', 'Dismiss']);
     await userEvent.click(within(toast).getByRole('button', { name: 'Open' }));
     expect(onClick).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
-
-    await fire();
-    within(region).getByRole('button', { name: 'Dismiss' }).focus();
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
-
-    // The default appearance is unchanged: no banner inside the toast.
-    rerender(
-      <ToastProvider>
-        <Fire input={{ title: 'Saved' }} />
-      </ToastProvider>,
-    );
-    await fire();
-    expect(screen.getByRole('status').querySelector('[data-appearance]')).toBeNull();
     vi.useRealTimers();
   });
   it(to.island, async () => {
@@ -361,8 +344,7 @@ describe(to.name, () => {
     const { rerender, container } = render(<ToastChip title="Conversation archived" action={{ label: 'Undo', onClick: undo }} />);
     const chip = screen.getByRole('status');
     expect(chip).toHaveTextContent('Conversation archived');
-    expect(chip).toHaveClass(cls(chipStyles, 'chip'), cls(chipStyles, 'ink'), cls(chipStyles, 'hasAction'));
-    expect(chip).not.toHaveClass(cls(chipStyles, 'md'));
+    expect(chip).toHaveClass(cls(chipStyles, 'chip'), cls(chipStyles, 'hasAction'));
     // No provider, no region, no dismiss: the action is its only button, and pressing it leaves the chip alone.
     expect(screen.queryByRole('region')).toBeNull();
     expect(within(chip).getAllByRole('button').map((b) => b.textContent)).toEqual(['Undo']);
@@ -370,17 +352,16 @@ describe(to.name, () => {
     expect(undo).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('status')).toBe(chip);
     rerender(
-      <ToastChip tone="surface" size="md" tick title="New order" description="Maya Chen" leaving action={[{ label: 'Undo', onClick: undo }, { label: 'View', look: 'tint', onClick: view }]} />,
+      <ToastChip tick title="New order" description="Maya Chen" action={[{ label: 'Undo', onClick: undo }, { label: 'View', onClick: view }]} />,
     );
-    expect(chip).toHaveClass(cls(chipStyles, 'surface'), cls(chipStyles, 'md'), cls(chipStyles, 'hasMark'), cls(chipStyles, 'twoLine'), cls(chipStyles, 'leaving'));
+    expect(chip).toHaveClass(cls(chipStyles, 'twoLine'));
     expect(chip).toHaveTextContent('New orderMaya Chen');
-    expect(chip.querySelector(`.${cls(chipStyles, 'tick')}`)).not.toBeNull();
+    expect(chip.querySelector(`.${cls(chipStyles, 'ring')}`)).not.toBeNull();
     expect(within(chip).getAllByRole('button').map((b) => b.textContent)).toEqual(['Undo', 'View']);
-    // A picture takes the tick's place; glass is the third tone.
-    rerender(<ToastChip tone="glass" tick leading={<i data-testid="pic" />} title="Saved" />);
+    // A picture takes the ring's place.
+    rerender(<ToastChip tick leading={<i data-testid="pic" />} title="Saved" />);
     expect(chip).toHaveClass(cls(chipStyles, 'hasLeading'));
-    expect(chip).toHaveAttribute('data-tone', 'glass');
-    expect(chip.querySelector(`.${cls(chipStyles, 'tick')}`)).toBeNull();
+    expect(chip.querySelector(`.${cls(chipStyles, 'ring')}`)).toBeNull();
     expect(within(chip).queryByRole('button')).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });

@@ -1,16 +1,17 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus --
-   The options are not focusable on purpose: focus stays on the combobox (aria-activedescendant,
-   WAI-ARIA APG), which owns the keyboard; the pointer clicks are the mouse path to the same pick. */
 import { useEffect, useId, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { CmActionsController, enDataCommandMenus } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 import { useMessages } from '../../../../internal/useMessages';
+import { iconChevronRight } from '@orvain/icons';
 import { Fold } from '../../../Fold';
+import { IconButtonFace } from '../../../IconButton/IconButtonFace';
+import { Tag } from '../../../Tag';
 import {
   CmEmpty,
   CmGl,
   CmLeadView,
+  cmLeadPx,
   CmList,
   cmItem,
   CmPalette,
@@ -19,6 +20,7 @@ import {
 import { CommandMenuItem } from '../../../CommandMenu/CommandMenuItem';
 import { NarrowDash } from '../../../NarrowDash';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const DWELL_280_MS = 280;
 
 export interface SuggestedActionsProps {
   onRun?: ((key: string) => void) | undefined;
@@ -37,12 +39,12 @@ export function SuggestedActions({
   const lid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [ctrl, s] = useCmController(() => new CmActionsController({ open: defaultOpen }), onRun);
-  const [, bump] = useState(0);
+  const [tick, bump] = useState(0);
   const rows = ctrl.rows();
   const q = s.q.trim();
   // the highlight is re-placed once the row has finished unfolding
   useEffect(() => {
-    const id = setTimeout(() => bump((n) => n + 1), 280);
+    const id = setTimeout(() => bump((n) => n + 1), DWELL_280_MS);
     return () => clearTimeout(id);
   }, [s.unfolded]);
   return (
@@ -70,14 +72,18 @@ export function SuggestedActions({
           lid={lid}
           label={t('data.commandMenus.suggestions')}
           active={s.act}
+          refresh={tick}
           renderRow={(row, i) => {
             const open = s.unfolded === row.k;
             const acts = ctrl.actions(row);
             return (
               <div className={clsx(styles.rg, open && styles.rgOpen)}>
                 <CommandMenuItem
-                  {...cmItem(ctrl, lid, s, row, i, styles.two)}
-                  lead={<CmLeadView lead={row} px={32} />}
+                  {...cmItem(ctrl, lid, s, row, i, styles.two, () => {
+                    ctrl.setActive(i);
+                    ctrl.toggle(row.k);
+                  })}
+                  lead={<CmLeadView lead={row} px={cmLeadPx(row.m)} />}
                   title={row.t}
                   subtitle={row.m ? <NarrowDash text={row.m} spaced decorative /> : undefined}
                   query={q}
@@ -86,16 +92,12 @@ export function SuggestedActions({
                       <VisuallyHidden>
                         {t('data.commandMenus.actionsHint', { n: acts.length })}
                       </VisuallyHidden>
-                      <span
-                        aria-hidden="true"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          ctrl.setActive(i);
-                          ctrl.toggle(row.k);
-                        }}
-                      >
-                        <CmGl name="right" className={styles.rchev} />
-                      </span>
+                      <IconButtonFace
+                        data-own=""
+                        size={24}
+                        icon={iconChevronRight}
+                        className={styles.rchev}
+                      />
                     </>
                   }
                 />
@@ -104,21 +106,26 @@ export function SuggestedActions({
                     {acts.map((a, j) => {
                       const on = i === s.act && s.sub === j;
                       return (
-                        <span
+                        <Tag
                           key={a.k}
+                          variant="soft"
+                          size="30"
+                          action
+                          tone={on ? 'ink' : 'neutral'}
+                          state={on ? 'hover' : 'default'}
                           role="option"
                           id={`${lid}-${row.k}-a${j}`}
                           aria-selected={on}
-                          className={clsx(styles.ab, on && styles.abAct)}
+                          tabIndex={-1}
+                          leading={<CmGl name={a.glyph} />}
                           onPointerDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
                             ctrl.run(i, a.k);
                           }}
                         >
-                          <CmGl name={a.glyph} />
                           {a.label}
-                        </span>
+                        </Tag>
                       );
                     })}
                   </div>

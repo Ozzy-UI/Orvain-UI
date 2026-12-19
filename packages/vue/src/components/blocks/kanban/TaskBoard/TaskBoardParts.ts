@@ -7,12 +7,10 @@ import {
   type TaskBoardStatus,
 } from '@orvain/utils';
 import { iconTaskStatusDoing, iconTaskStatusDone, iconTaskStatusReview, iconTaskStatusTodo, type IconDefinition } from '@orvain/icons';
-import Avatar from '../../../Avatar/Avatar.vue';
-import type { AvatarProps } from '../../../Avatar';
 import IconBase from '../../../Icon/IconBase.vue';
 import ProgressRing from '../../../ProgressRing/ProgressRing.vue';
 import { VisuallyHidden } from '../../../VisuallyHidden';
-import type { PersonaId } from '../../../Avatar/personas';
+import { kanbanFaceProps } from '../KanbanParts';
 import AvatarGroup from '../../../AvatarGroup/AvatarGroup.vue';
 import type { AvatarGroupItem, AvatarGroupSize } from '../../../AvatarGroup';
 import styles from '@orvain/styles/components/blocks/kanban/TaskBoard/TaskBoard.module.css';
@@ -66,44 +64,17 @@ export const PriorityBars = defineComponent({
 export const priorityClass = (p: TaskBoardPriority | null | undefined) =>
   p === 'urgent' ? styles.prUrgent : p === 'high' ? styles.prHigh : undefined;
 
-/** A person as an Avatar item: their photo (or persona), else their initials. */
-export const faceProps = (p: TaskBoardPerson): AvatarProps => ({
-  variant: p.src || p.persona ? 'image' : 'text',
-  name: p.name,
-  alt: '',
-  ...(p.src ? { src: p.src } : {}),
-  ...(p.persona ? { persona: p.persona as PersonaId } : {}),
-});
-
-/** One face (Avatar): 20 in a menu, 28 on a filter button. */
-export const Face = defineComponent({
-  name: 'TaskBoardFace',
-  props: {
-    person: { type: Object as PropType<TaskBoardPerson | undefined>, default: undefined },
-    size: { type: Number as PropType<20 | 24 | 28>, default: 24 },
-    extraClass: { type: String, default: undefined },
-  },
-  setup(props) {
-    return () => {
-      const p = props.person;
-      if (!p) return null;
-      return h(Avatar, { size: props.size, ...faceProps(p), class: clsx(styles.face, props.extraClass) });
-    };
-  },
-});
-
 /** Overlapping faces (AvatarGroup, tight) with a "+n" when there are more than `max`. */
 export const Faces = defineComponent({
   name: 'TaskBoardFaces',
   props: {
     people: { type: Array as PropType<(TaskBoardPerson | undefined)[]>, required: true },
     max: { type: Number, default: 3 },
-    /** The faces' size on the Avatar ladder: 24 on a card, 20 in a corner, 28 for the team. */
+    /** The faces' size on the Avatar ladder: 20 on a card, 24 in a menu and for the team. */
     size: { type: Number as PropType<AvatarGroupSize>, default: 24 },
     /** The stack opens a little while its card is hovered or holds focus. */
     spread: { type: Boolean, default: false },
     label: { type: String, required: true },
-    pop: { type: String as PropType<string | null>, default: null },
     extraClass: { type: String, default: undefined },
   },
   setup(props, { slots }) {
@@ -118,7 +89,7 @@ export const Faces = defineComponent({
         spreadOnHover: props.spread,
         max: list.length > props.max ? props.max - 1 : props.max,
         total: list.length,
-        avatars: list.map((p): AvatarGroupItem => ({ ...faceProps(p), ...(p.id === props.pop ? { class: styles.pop } : {}) }) as AvatarGroupItem),
+        avatars: list.map((p): AvatarGroupItem => ({ ...kanbanFaceProps(p) }) as AvatarGroupItem),
       });
     };
   },

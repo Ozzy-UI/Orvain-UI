@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type Hsva, type Rgb, colorFromHex, hsvaCss, hsvaHex, hsvaRgb, hsvaWithHex, hsvaWithRgb } from '@orvain/utils';
+const DWELL_800_MS = 800;
 
 export type ColorSource = 'init' | 'area' | 'hue' | 'alpha' | 'field' | 'pct' | 'swatch' | 'drop' | 'stop' | 'ext' | 'ui' | 'tone' | 'clear';
 
@@ -47,7 +48,7 @@ export function useColorModel(
   }, []);
   const commitSoon = useCallback(() => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => commit(), 800);
+    timer.current = window.setTimeout(() => commit(), DWELL_800_MS);
   }, [commit]);
   return useMemo(
     () => ({

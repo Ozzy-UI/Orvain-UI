@@ -20,6 +20,21 @@
                 "value": "{button.skeuomorphic.focusRing.inverseOnDarkGap}",
                 "type": "color",
                 "description": "Dark gap inside focus.onColor. White alone is below 3:1 on the lighter fills (2.2:1 on Warning #ff9000); the dark gap keeps the ring visible on every fill. Same in dark."
+            },
+            "success": {
+                "value": "{color.success.border.focused}",
+                "type": "color",
+                "description": "Focus ring on Success buttons and links: the ring takes the button's own colour (Ozzy 2026-12-13). Green-800 #229a14 light (3.7:1 on white), green-700 dark. Use through shadow.focus-success."
+            },
+            "warning": {
+                "value": "{color.warning.border.focused}",
+                "type": "color",
+                "description": "Focus ring on Warning buttons and links: the ring takes the button's own colour (Ozzy 2026-12-13). Orange-800 #be6a00 light (4.0:1 on white), orange-700 dark. Use through shadow.focus-warning."
+            },
+            "error": {
+                "value": "{color.error.border.focused}",
+                "type": "color",
+                "description": "Focus ring on Error buttons and links: the ring takes the button's own colour (Ozzy 2026-12-13). Red-700 #ec0d33 light (4.5:1 on white), red-600 dark. Use through shadow.focus-error."
             }
         },
         "elevation": {
@@ -27,6 +42,11 @@
                 "value": "rgba(7, 7, 7, 0)",
                 "type": "color",
                 "description": "Hairline edge for raised surfaces (cards, popovers, menus, modals). Transparent in light, so adding it changes nothing there; rgba(252,252,252,0.08) in dark, where shadows alone no longer separate a surface from the page. Use as `box-shadow: 0 0 0 1px var(--orvain-color-elevation-edge), var(--orvain-shadow-…)` or as a border colour."
+            },
+            "rim": {
+                "value": "color-mix(in srgb, {color.elevation.highlight} 90%, transparent)",
+                "type": "color",
+                "description": "Bright top rim of a lifted card (`inset 0 1px 0 var(--orvain-color-elevation-rim)`). The highlight at 90% in light; transparent in dark, where a white rim reads as glow: dark cards are flat with their hairline edge (color.elevation.edge)."
             },
             "drop": {
                 "slate3": {
@@ -114,6 +134,36 @@
             "value": "inset 0 0 0 {focus.ringWidth} {color.focus.ring}",
             "type": "shadow",
             "description": "Focus ring drawn inside the edge: rows, tabs, cells, anything that sits edge to edge and would clip an outer ring."
+        },
+        "focus-success": {
+            "value": "0 0 0 {focus.gapWidth} {color.focus.gap}, 0 0 0 calc({focus.gapWidth} + {focus.ringWidth}) {color.focus.success}",
+            "type": "shadow",
+            "description": "shadow.focus in the Success colour: same gap and ring, for Success buttons and controls."
+        },
+        "focus-inside-success": {
+            "value": "inset 0 0 0 {focus.ringWidth} {color.focus.success}",
+            "type": "shadow",
+            "description": "shadow.focus-inside in the Success colour (tertiary Success buttons)."
+        },
+        "focus-warning": {
+            "value": "0 0 0 {focus.gapWidth} {color.focus.gap}, 0 0 0 calc({focus.gapWidth} + {focus.ringWidth}) {color.focus.warning}",
+            "type": "shadow",
+            "description": "shadow.focus in the Warning colour: same gap and ring, for Warning buttons and controls."
+        },
+        "focus-inside-warning": {
+            "value": "inset 0 0 0 {focus.ringWidth} {color.focus.warning}",
+            "type": "shadow",
+            "description": "shadow.focus-inside in the Warning colour (tertiary Warning buttons)."
+        },
+        "focus-error": {
+            "value": "0 0 0 {focus.gapWidth} {color.focus.gap}, 0 0 0 calc({focus.gapWidth} + {focus.ringWidth}) {color.focus.error}",
+            "type": "shadow",
+            "description": "shadow.focus in the Error colour: same gap and ring, for Error buttons and controls."
+        },
+        "focus-inside-error": {
+            "value": "inset 0 0 0 {focus.ringWidth} {color.focus.error}",
+            "type": "shadow",
+            "description": "shadow.focus-inside in the Error colour (tertiary Error buttons)."
         },
         "focus-on-color": {
             "value": "0 0 0 {focus.gapWidth} {color.focus.onColorGap}, 0 0 0 calc({focus.gapWidth} + {focus.ringWidth}) {color.focus.onColor}",

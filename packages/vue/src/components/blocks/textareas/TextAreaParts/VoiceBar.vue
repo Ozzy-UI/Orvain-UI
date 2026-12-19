@@ -86,7 +86,7 @@ function onKey(e: KeyboardEvent) {
         shortcut="Escape"
         shortcut-text="esc"
         tip-side="top"
-        :class="styles.recBtn"
+        on-ink :class="styles.recBtn"
         @click="emit('cancel')"
       >
         <IconBase :icon="iconClose" :size="16" />
@@ -96,7 +96,7 @@ function onKey(e: KeyboardEvent) {
         variant="toolbar"
         :name="t('data.textAreaBlocks.stopRecording')"
         tip-side="top"
-        :class="clsx(styles.recBtn, styles.recKeep)"
+        on-ink :class="clsx(styles.recBtn, styles.recKeep)"
         @click="stop"
       >
         <i :class="styles.recSquare" />

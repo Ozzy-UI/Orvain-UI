@@ -1,10 +1,12 @@
 /* ============================================================
-   StepBullet: the 28px round bullet of a step track. Upcoming: a hairline ring with the number
-   in secondary text. Current: a brand ring and brand number. Done: a brand fill with a check.
-   Press shrinks it a little. Focus ring: #1A6EF8.
+   StepBullet: the round bullet of a step track (md 28px, sm 24px). Upcoming: a hairline ring
+   with the number (or icon) in secondary text. Current: a brand ring and brand number. Done: a
+   brand fill with a check. Error: an error ring with an alert glyph. The glyphs cross-fade in
+   place. Focus: --orvain-shadow-focus.
    ============================================================ */
 
 .root {
+  --sb-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
   appearance: none;
   position: relative;
   box-sizing: border-box;
@@ -12,12 +14,12 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: var(--sb-size);
+  height: var(--sb-size);
   margin: 0;
   padding: 0;
-  border: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-border-muted-strong);
-  border-radius: 50%;
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-surface-light);
   color: var(--orvain-color-content-secondary);
   font-family: var(--orvain-typography-font-family-primary);
@@ -28,46 +30,75 @@
   cursor: pointer;
 }
 
+.sm {
+  --sb-size: calc(var(--orvain-global-spacing-6) * 1px);
+}
+
 .current {
-  border-color: var(--orvain-color-brand-border-default);
+  border-color: var(--orvain-color-border-subtle);
   color: var(--orvain-color-brand-content-default);
 }
 
 .done {
-  border-color: var(--orvain-color-brand-border-default);
+  border-color: var(--orvain-color-brand-surface-base);
   background: var(--orvain-color-brand-surface-base);
   color: var(--orvain-color-brand-content-on-solid);
 }
 
-.root:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);       /* #1A6EF8 */
-  outline-offset: 2px;
+.error {
+  border-color: var(--orvain-color-error-border-focused);
+  color: var(--orvain-color-error-content-default);
 }
 
-.root:disabled {
+.root:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus);
+}
+
+.root:disabled,
+.static {
   cursor: default;
 }
 
-.check {
-  display: block;
+/* The number / icon, the check and the alert glyph share the bullet's centre; the state shows one. */
+.layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
 }
 
-/* the number a done bullet still names itself with */
+.layerBase,
+.done .layerCheck,
+.error .layerAlert {
+  opacity: 1;
+}
+
+.done .layerBase,
+.error .layerBase {
+  opacity: 0;
+}
+
+/* the number a done or error bullet still names itself with */
 .sr {
   composes: root from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .root {
+  .root,
+  .layer {
     transition:
       background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
       border-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
       color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
-      scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+      box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+      opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
   }
+}
 
-  .root:active:not(:disabled) {
-    scale: var(--orvain-motion-press-scale-small);
-    transition-duration: var(--orvain-motion-duration-instant);
-  }
+/* hover on a pressable, not yet done bullet: the soft grey */
+button.root:hover:not(:disabled):not(.done) {
+  background: var(--orvain-color-surface-softer);
 }

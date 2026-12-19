@@ -9,6 +9,3 @@ export function defaultSteps(t: OrvainTranslate): TourSpotlightStep[] {
     { key: 'copy', target: 'copy', hero: 'code', side: 'bottom', align: 'end', title: t('data.tourSpotlight.copyTitle'), body: t('data.tourSpotlight.copyBody'), act: t('data.tourSpotlight.copyAct'), okText: t('data.tourSpotlight.copyOk'), short: t('data.tourSpotlight.copyShort'), time: t('data.tourSpotlight.copyTime') },
   ];
 }
-
-/** The tint a step's picture sits on, so the card's tail reads as one shape with it. */
-export const TONE: Record<string, string> = { photo: 'photo', devices: 'blue', code: 'green' };

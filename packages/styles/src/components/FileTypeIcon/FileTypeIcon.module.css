@@ -1,7 +1,7 @@
 /* ============================================================
    FileTypeIcon — CSS Module
    The approved file icon (the Tone set): a same-hue tile with a faint
-   top highlight, a hairline and a big glyph a step darker. The markup is
+   top highlight and a big glyph (no outline) a step darker. The markup is
    built by @orvain/utils `fileIconMarkup`; it reads the --fi-* colours set
    here, one family class per hue.
 
@@ -12,7 +12,6 @@
 
 .root {
   /* fileIcon.* (pending tokens) */
-  --fi-hair: color-mix(in srgb, var(--orvain-color-elevation-shadow) 10%, transparent);
   --fi-hi: 0.24;
 
   display: inline-block;
@@ -30,14 +29,18 @@
 }
 
 /* Family hues: tile top, tile base, large glyph, small glyph. */
-.fiPdf { --fi-top: #d73e53; --fi-base: #cd2a40; --fi-gl: #901d2d; --fi-gs: #771825; }
-.fiDoc { --fi-top: #4b78e0; --fi-base: #3164dc; --fi-gl: #22469a; --fi-gs: #1c3a80; }
-.fiSheet { --fi-top: #199655; --fi-base: #157c46; --fi-gl: #0f5731; --fi-gs: #0c4829; }
-.fiSlides { --fi-top: #d85018; --fi-base: #bc4615; --fi-gl: #84310f; --fi-gs: #6d290c; }
-.fiImage { --fi-top: #0e958e; --fi-base: #0b7973; --fi-gl: #085550; --fi-gs: #064643; }
-.fiAudio { --fi-top: #bf6e00; --fi-base: #a05c00; --fi-gl: #704000; --fi-gs: #5d3500; }
-.fiVideo { --fi-top: #7a73e1; --fi-base: #625adc; --fi-gl: #453f9a; --fi-gs: #393480; }
-.fiArchive { --fi-top: #7f7c75; --fi-base: #6f6c66; --fi-gl: #4e4c47; --fi-gs: #403f3b; }
-.fiDesign { --fi-top: #a05ed9; --fi-base: #9145d3; --fi-gl: #663094; --fi-gs: #54287a; }
-.fiSlate { --fi-top: #667d9e; --fi-base: #596e8d; --fi-gl: #3e4d63; --fi-gs: #344052; }
-.fiCode { --fi-top: #45454c; --fi-base: #323238; --fi-gl: #141416; --fi-gs: #0d0d0e; }
+.fiPdf { --fi-top: var(--orvain-file-type-icon-pdf-top); --fi-base: var(--orvain-file-type-icon-pdf-base); --fi-gl: var(--orvain-file-type-icon-pdf-glyph); --fi-gs: var(--orvain-file-type-icon-pdf-glyph-small); }
+.fiDoc { --fi-top: var(--orvain-file-type-icon-doc-top); --fi-base: var(--orvain-file-type-icon-doc-base); --fi-gl: var(--orvain-file-type-icon-doc-glyph); --fi-gs: var(--orvain-file-type-icon-doc-glyph-small); }
+.fiSheet { --fi-top: var(--orvain-file-type-icon-sheet-top); --fi-base: var(--orvain-file-type-icon-sheet-base); --fi-gl: var(--orvain-file-type-icon-sheet-glyph); --fi-gs: var(--orvain-file-type-icon-sheet-glyph-small); }
+.fiSlides { --fi-top: var(--orvain-file-type-icon-slides-top); --fi-base: var(--orvain-file-type-icon-slides-base); --fi-gl: var(--orvain-file-type-icon-slides-glyph); --fi-gs: var(--orvain-file-type-icon-slides-glyph-small); }
+.fiImage { --fi-top: var(--orvain-file-type-icon-image-top); --fi-base: var(--orvain-file-type-icon-image-base); --fi-gl: var(--orvain-file-type-icon-image-glyph); --fi-gs: var(--orvain-file-type-icon-image-glyph-small); }
+.fiAudio { --fi-top: var(--orvain-file-type-icon-audio-top); --fi-base: var(--orvain-file-type-icon-audio-base); --fi-gl: var(--orvain-file-type-icon-audio-glyph); --fi-gs: var(--orvain-file-type-icon-audio-glyph-small); }
+.fiVideo { --fi-top: var(--orvain-file-type-icon-video-top); --fi-base: var(--orvain-file-type-icon-video-base); --fi-gl: var(--orvain-file-type-icon-video-glyph); --fi-gs: var(--orvain-file-type-icon-video-glyph-small); }
+.fiArchive { --fi-top: var(--orvain-file-type-icon-archive-top); --fi-base: var(--orvain-file-type-icon-archive-base); --fi-gl: var(--orvain-file-type-icon-archive-glyph); --fi-gs: var(--orvain-file-type-icon-archive-glyph-small); }
+.fiDesign { --fi-top: var(--orvain-file-type-icon-design-top); --fi-base: var(--orvain-file-type-icon-design-base); --fi-gl: var(--orvain-file-type-icon-design-glyph); --fi-gs: var(--orvain-file-type-icon-design-glyph-small); }
+.fiSlate { --fi-top: var(--orvain-file-type-icon-slate-top); --fi-base: var(--orvain-file-type-icon-slate-base); --fi-gl: var(--orvain-file-type-icon-slate-glyph); --fi-gs: var(--orvain-file-type-icon-slate-glyph-small); }
+.fiCode { --fi-top: var(--orvain-file-type-icon-code-top); --fi-base: var(--orvain-file-type-icon-code-base); --fi-gl: var(--orvain-file-type-icon-code-glyph); --fi-gs: var(--orvain-file-type-icon-code-glyph-small); }
+
+/* In dark the code tile is a mid grey, so a near-black glyph vanishes on it: the glyph goes light instead of a step darker. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .fiCode { --fi-top: var(--orvain-color-surface-soft); --fi-base: var(--orvain-color-surface-soft); --fi-gl: var(--orvain-color-content-primary); --fi-gs: var(--orvain-color-content-secondary); } }
+:global([data-theme='dark']) .fiCode { --fi-top: var(--orvain-color-surface-soft); --fi-base: var(--orvain-color-surface-soft); --fi-gl: var(--orvain-color-content-primary); --fi-gs: var(--orvain-color-content-secondary); }

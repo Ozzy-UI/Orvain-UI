@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useRef, useState, type CSSProperties, type FocusEvent, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type FocusEvent, type HTMLAttributes, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { clsx } from 'clsx';
 import { enGeneralChatMessage } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
@@ -8,6 +8,8 @@ import { Avatar, type AvatarProps } from '../Avatar';
 import { Link } from '../Link';
 import { Text } from '../Text';
 import { SpinnerInline } from '../Spinner/SpinnerInline';
+import { floatingClass, useFloating } from '../../internal/useFloating';
+import { usePresence } from '../../internal/usePresence';
 import styles from '@orvain/styles/components/ChatMessage/ChatMessage.module.css';
 
 /** Avatar height in px. */
@@ -18,6 +20,15 @@ export type ChatMessageSize = 'md' | 'sm';
 /** `message` (default): a chat bubble. `ask`: the question put to an assistant, used with `own`: a soft grey
  *  bubble with regular 14px text, the tight corner at the bottom end and the avatar level with the bubble's foot. */
 export type ChatMessageAppearance = 'message' | 'ask';
+
+/** The incoming bubble's fill: `soft` (default) on a plain page, `light` on a grey panel or card. */
+export type ChatMessageSurface = 'soft' | 'light';
+
+/** `sent` (default), or `sending`: the message is on its way, the bubble is quieter and the row is `aria-busy`. */
+export type ChatMessageStatus = 'sent' | 'sending';
+
+/** Attributes and handlers for the pressable bubble button: native button attributes plus `data-*`. */
+export type ChatMessageBubbleProps = ButtonHTMLAttributes<HTMLButtonElement> & { 'aria-description'?: string | undefined; [key: `data-${string}`]: string | undefined };
 
 export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The message: plain text, or text with highlighted parts (mentions, links). */
@@ -49,16 +60,35 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   reactions?: ReactNode;
   /** A line under the message, such as "Seen" and an AvatarGroup. */
   meta?: ReactNode;
-  /** Tools shown beside the bubble on hover or focus (a ButtonGroup of react · reply · more). */
+  /** Tools that float beside the bubble on hover or focus (a ButtonGroup of react · reply · more). A message with tools takes keyboard focus; Tab goes on into them. */
   actions?: ReactNode;
   /**
-   * The tools sit above the bubble instead of beside it (no room beside it). `auto` measures the
-   * room on hover and focus and moves them above when they would not fit; while hidden they wait
-   * inside the bubble, so they never widen the page.
+   * The tools sit above the bubble instead of beside it. By default (and with `auto`) they sit beside it and
+   * the shared floating engine flips them above when there is no room.
    */
   actionsAbove?: boolean | 'auto';
+  /** The incoming bubble's fill. `light` is for a message on a grey panel (an assistant block). Default `soft`. */
+  surface?: ChatMessageSurface | undefined;
+  /** A hairline round the bubble (a bubble that sits on a panel of its own colour). */
+  bordered?: boolean | undefined;
+  /** Indents an `ask` row from the start, so a short question sits towards the end of a wide column. */
+  indent?: boolean | undefined;
+  /** `sending` quiets the bubble while the message goes out. Default `sent`. */
+  status?: ChatMessageStatus | undefined;
+  /** Names the typing dots for a screen reader ("Pam is typing"). */
+  typingLabel?: string | undefined;
   /** The bubble's text size. Default `md` (16px). */
   size?: ChatMessageSize | undefined;
+  /** The bubble is a button (it opens a menu or takes a tap): a soft wash on hover and while its menu is open, its own focus ring. Give it `aria-*`, `data-*` and handlers in `bubbleProps`. */
+  pressable?: boolean | undefined;
+  /** Attributes and handlers for the pressable bubble button (`aria-haspopup`, `aria-expanded`, `onClick`, `data-*`). Only used with `pressable`. */
+  bubbleProps?: ChatMessageBubbleProps | undefined;
+  /** Receives the bubble element: the button when `pressable`, else the bubble box. */
+  bubbleRef?: ((el: HTMLElement | null) => void) | undefined;
+  /** Pinned on the bubble's bottom end corner (a stacked ReactionPill). */
+  badge?: ReactNode;
+  /** The bubble spans the whole row instead of fitting its content (a voice note, a wide card). */
+  fill?: boolean | undefined;
   /** After the time on the author line: an "Edited" note, an unread dot. */
   headerEnd?: ReactNode;
   /** The content is its own surface (a File Tile, a picture): no bubble fill or padding around it. */
@@ -100,7 +130,17 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
       meta,
       actions,
       actionsAbove = false,
+      surface = 'soft',
+      bordered = false,
+      indent = false,
+      status = 'sent',
+      typingLabel,
       size = 'md',
+      pressable = false,
+      bubbleProps,
+      bubbleRef,
+      badge,
+      fill = false,
       headerEnd,
       bare = false,
       clampLines,
@@ -111,7 +151,10 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
       lessLabel,
       className,
       onPointerEnter,
+      onPointerLeave,
       onFocus,
+      onBlur,
+      tabIndex,
       ...rest
     },
     ref,
@@ -119,13 +162,12 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
     const t = useMessages(enGeneralChatMessage);
     const header = showAuthor && (author != null || time != null || headerEnd != null);
     const wrap = useRef<HTMLDivElement>(null);
-    const text = useRef<HTMLDivElement>(null);
+    const tools = useRef<HTMLDivElement>(null);
+    const text = useRef<HTMLElement>(null);
     const [open, setOpen] = useControllableState<boolean>({ value: expanded, defaultValue: defaultExpanded, onChange: onExpandedChange });
     const [long, setLong] = useState(false);
-    const [noRoom, setNoRoom] = useState(false);
-    const auto = actionsAbove === 'auto';
-    const above = auto ? noRoom : actionsAbove;
     const clamped = clampLines != null && !open;
+    const hasActions = actions != null && actions !== false;
 
     // A folded message that does not fit its lines gets the link; once shown it stays (it also folds the message back).
     useIsomorphicLayoutEffect(() => {
@@ -141,53 +183,84 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
       return () => ro.disconnect();
     }, [clamped, children]);
 
-    // `actionsAbove="auto"`: is there room for the tools beside the bubble, inside the message's column?
-    const place = useCallback(
-      (root: HTMLElement) => {
-        if (!auto) return;
-        const w = wrap.current;
-        const tools = w?.querySelector<HTMLElement>(`:scope > .${styles.actions}`);
-        if (!w || !tools) return;
-        const outer = root.getBoundingClientRect();
-        const inner = w.getBoundingClientRect();
-        const room = own ? inner.left - outer.left : outer.right - inner.right;
-        setNoRoom(room < tools.offsetWidth + 6);
-      },
-      [auto, own],
-    );
+    // The tools float beside the bubble while the message is hovered or holds focus; the floating engine flips them above when there is no room.
+    const [hot, setHot] = useState(false);
+    const timer = useRef<ReturnType<typeof setTimeout>>();
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const show = useCallback(() => {
+      clearTimeout(timer.current);
+      setHot(true);
+    }, []);
+    const hide = useCallback((root: HTMLElement) => {
+      clearTimeout(timer.current);
+      const check = () => {
+        // A menu opened from the tools keeps them; so does focus inside the message.
+        if (tools.current?.querySelector('[aria-expanded="true"]') || root.matches(':focus-within')) {
+          timer.current = setTimeout(check, 100);
+          return;
+        }
+        setHot(false);
+      };
+      timer.current = setTimeout(check, 100);
+    }, []);
+    const { present } = usePresence(hot && hasActions, tools);
+    const beside = actionsAbove !== true;
+    useFloating({
+      open: present,
+      anchor: wrap,
+      floating: tools,
+      side: beside ? (own ? 'inline-start' : 'inline-end') : 'top',
+      align: beside ? 'start' : own ? 'start' : 'end',
+      flip: beside ? ['top'] : true,
+      shift: 'both',
+    });
 
     return (
       <div
         ref={ref}
+        tabIndex={tabIndex ?? (hasActions ? 0 : undefined)}
+        aria-busy={status === 'sending' ? true : undefined}
         onPointerEnter={(e: PointerEvent<HTMLDivElement>) => {
-          place(e.currentTarget);
+          show();
           onPointerEnter?.(e);
         }}
+        onPointerLeave={(e: PointerEvent<HTMLDivElement>) => {
+          hide(e.currentTarget);
+          onPointerLeave?.(e);
+        }}
         onFocus={(e: FocusEvent<HTMLDivElement>) => {
-          place(e.currentTarget);
+          show();
           onFocus?.(e);
+        }}
+        onBlur={(e: FocusEvent<HTMLDivElement>) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hide(e.currentTarget);
+          onBlur?.(e);
         }}
         className={clsx(
           styles.root,
           own && styles.own,
           appearance === 'ask' && styles.ask,
           avatar && styles.hasAvatar,
-          avatar && styles[`av${avatarSize}`],
-          header && styles.withHeader,
           continued && styles.continued,
-          above && styles.actionsAbove,
-          auto && styles.actionsAuto,
-          size === 'sm' && styles.sizeSm,
+          surface === 'light' && styles.surfaceLight,
+          bordered && styles.bordered,
+          indent && styles.indent,
+          fill && styles.fill,
+          status === 'sending' && styles.sending,
           className,
         )}
         {...rest}
       >
-        {avatar ? <div className={styles.avatar}>{showAvatar ? <Avatar variant="soft" alt="" {...avatar} size={avatarSize} aria-hidden="true" /> : null}</div> : null}
+        {avatar ? (
+          <div className={styles.avatar}>
+            <Avatar variant="soft" alt="" {...avatar} size={avatarSize} aria-hidden="true" className={clsx(avatar.className, !showAvatar && styles.ghost)} />
+          </div>
+        ) : null}
         <div className={styles.body}>
           {header ? (
             <div className={styles.header}>
               {author != null ? (
-                <Text as="b" size={14} weight="semiBold" leading="snug" tone="primary" truncate className={styles.author}>
+                <Text as="b" size={14} weight="semiBold" leading="snug" tone="primary" truncate fullTextOnHover className={styles.author}>
                   {author}
                 </Text>
               ) : null}
@@ -196,22 +269,50 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
                   · {time}
                 </Text>
               ) : null}
-              {headerEnd != null ? <span className={styles.headerEnd}>{headerEnd}</span> : null}
+              {headerEnd != null ? (
+                <Text as="span" size={14} weight="medium" leading="snug" tone="mutedOnFill" className={styles.headerEnd}>
+                  {headerEnd}
+                </Text>
+              ) : null}
             </div>
           ) : null}
           <div ref={wrap} className={styles.bubbleWrap}>
-            <div className={clsx(styles.bubble, typing && styles.typing, bare && !typing && styles.bare)}>
-              {typing ? (
-                <SpinnerInline type="dots" size={24} aria-hidden="true" />
-              ) : clampLines != null ? (
-                <div ref={text} className={clsx(styles.text, clamped && styles.clamp)} style={{ '--cm-lines': clampLines } as CSSProperties}>
-                  {children}
-                </div>
-              ) : (
+            {(() => {
+              const content = typing ? (
+                <SpinnerInline type="dots" size={24} label={typingLabel} />
+              ) : bare ? (
                 children
-              )}
-            </div>
-            {actions ? <div className={styles.actions}>{actions}</div> : null}
+              ) : (
+                <Text
+                  ref={text}
+                  as={pressable ? 'span' : 'div'}
+                  size={size === 'sm' || appearance === 'ask' ? 14 : 16}
+                  weight={appearance === 'ask' ? 'regular' : 'medium'}
+                  leading="normal"
+                  tone="inherit"
+                  {...(clamped && clampLines ? { lines: clampLines } : {})}
+                  className={styles.text}
+                >
+                  {children}
+                </Text>
+              );
+              const bubbleClass = clsx(styles.bubble, typing && styles.typing, bare && !typing && styles.bare);
+              return pressable ? (
+                <button type="button" data-chat-bubble="" {...bubbleProps} ref={bubbleRef as Ref<HTMLButtonElement>} className={clsx(bubbleClass, styles.pressable, bubbleProps?.className)}>
+                  {content}
+                </button>
+              ) : (
+                <div ref={bubbleRef as Ref<HTMLDivElement>} data-chat-bubble="" className={bubbleClass}>
+                  {content}
+                </div>
+              );
+            })()}
+            {badge != null && badge !== false ? <span className={styles.badge}>{badge}</span> : null}
+            {hasActions ? (
+              <div ref={tools} className={clsx(floatingClass, styles.actions, present ? styles.live : styles.idle)}>
+                {actions}
+              </div>
+            ) : null}
           </div>
           {clampLines != null && !typing && (long || open) ? (
             <Link className={styles.more} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -219,7 +320,11 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
             </Link>
           ) : null}
           {reactions ? <div className={styles.reactions}>{reactions}</div> : null}
-          {meta ? <div className={styles.meta}>{meta}</div> : null}
+          {meta ? (
+            <Text as="div" size={12} weight="medium" leading="snug" tone="mutedOnFill" className={styles.meta}>
+              {meta}
+            </Text>
+          ) : null}
         </div>
       </div>
     );

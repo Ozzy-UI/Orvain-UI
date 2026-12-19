@@ -4,18 +4,21 @@
  * series colour at 100% / 20% / 8% ("Theme"), and an optional 4px accent
  * border on the top or bottom edge ("Border"). Stacked/Grouped items and the
  * v2 interaction column are built from it.
+ *
+ * `state` is the shared chart state vocabulary (default, hover, focus, selected,
+ * dimmed, projected, over); see the State block at the end.
  */
 
 .root {
-  --segment-radius: calc(var(--orvain-border-radius-lg) * 1px); /* sm 12 */
+  --segment-radius: calc(var(--orvain-border-radius-lg) * 1px); /* 12 */
   --segment-opacity: 1;
 
   position: relative;
   display: block;
   flex-shrink: 0;
   box-sizing: border-box;
-  inline-size: 60px;  /* Figma item frame 60×136 */
-  block-size: 136px;
+  inline-size: calc((var(--orvain-global-spacing-16) - var(--orvain-global-spacing-1)) * 1px);  /* Figma item frame 60×136 */
+  block-size: calc((var(--orvain-global-spacing-20) + var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px);
   overflow: clip;
   border-radius: var(--segment-radius);
   border: 0 solid var(--chart-accent, var(--orvain-color-brand-border-subtle)); /* Brand/Border/Subtle #3582FF */
@@ -23,11 +26,11 @@
 
 /* ↕️ Border (only drawn on the "Border" states) */
 .accentTop {
-  border-block-start-width: 4px; /* spacing.xxl (4) */
+  border-block-start-width: calc(var(--orvain-border-width-lg) * 1px); /* 4 */
 }
 
 .accentBottom {
-  border-block-end-width: 4px;
+  border-block-end-width: calc(var(--orvain-border-width-lg) * 1px);
 }
 
 .base,
@@ -40,16 +43,13 @@
   background: var(--segment-base, var(--orvain-color-surface-subtle)); /* Neutrals/Surface/Subtle #F2F2F2; hook: --segment-base */
 }
 
-/* "Stylish": Neutrals/Overlays/Soft rgba(7,7,7,.08), layer opacity 80%, 45°
-   lines 7.4px every 12.5px: the shared hatch texture at its token defaults
-   (internal ChartTexture.module.css). */
-.pattern .base {
-  --chart-hatch-ink: var(--orvain-color-overlay-soft);
-}
+/* "Stylish": the shared hatch texture at its token ink, opacity, angle, line
+   and pitch (internal ChartTexture.module.css): `.pattern` only adds the
+   texture class to the base, it overrides nothing. */
 
 /* shape="round": a pill, or a dot on a square block. */
 .round {
-  --segment-radius: 999px; /* radius.999 */
+  --segment-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
 .color {
@@ -62,24 +62,63 @@
 }
 
 /* 🎨 Theme */
-/* Website match: extra single-hue heatmap steps between Ghost 20% and Solid. */
-.ghost64 {
-  --segment-opacity: 0.64;
-}
-
+/* Website match: an extra single-hue heatmap step between Ghost 20% and Solid. */
 .ghost40 {
-  --segment-opacity: 0.4;
+  --segment-opacity: var(--orvain-chart-canvas-opacity-dim);
 }
 
 .ghost20 {
-  --segment-opacity: 0.2; /* Ghost 20% */
+  --segment-opacity: var(--orvain-chart-ghost-20); /* Ghost 20% */
 }
 
 .ghost8 {
-  --segment-opacity: 0.08; /* Ghost 8% */
+  --segment-opacity: var(--orvain-chart-ghost-8); /* Ghost 8% */
+}
+
+/* ── State ───────────────────────────────────────────────────────────────── *
+ * The shared chart state vocabulary, the same on every mark:
+ *   default    as drawn
+ *   hover      the one soft lift shadow
+ *   focus      the focus ring
+ *   selected   the lightest grey base and a hairline
+ *   dimmed     the ghost opacity (another segment is in the spotlight)
+ *   projected  not yet true: the colour is outlined and hatched
+ *   over       past a limit: the warm tone (the component swaps the colour)
+ * Hooks: --chart-dimmed-opacity. */
+.root {
+  transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.stateHover {
+  box-shadow: var(--orvain-shadow-lift-soft);
+}
+
+.stateFocus,
+.root:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus);
+}
+
+.stateSelected {
+  outline: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
+}
+
+.stateSelected .base {
+  background: var(--orvain-color-surface-softer);
+}
+
+.stateDimmed {
+  opacity: var(--chart-dimmed-opacity, var(--orvain-chart-ghost-20));
+}
+
+.stateProjected .color {
+  background: var(--chart-color-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--chart-color);
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .root,
   .color {
     transition: none;
   }

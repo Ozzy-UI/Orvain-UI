@@ -156,6 +156,8 @@ export const enDataAccount = {
   'data.account.canEditAnnounce': '{name} can edit',
   'data.account.removedPlain': '{name} removed',
   'data.account.groupPeople': '{count} people',
+  'data.account.switchStateTitle': 'No other accounts',
+  'data.account.switchStateText': 'Add another account to switch between them.',
 } as const;
 
 export const enDataAccordionItems = {
@@ -212,6 +214,8 @@ export const enDataDayChecklist = {
   'data.dayChecklist.foldShow': '{count} done · Show',
   'data.dayChecklist.foldHide': '{count} done · Hide',
   'data.dayChecklist.dayProgress': 'Day progress',
+  'data.dayChecklist.empty': 'Nothing on the calendar for this day.',
+  'data.dayChecklist.loading': 'Loading the day',
 } as const;
 
 export const enDataDeliveryTracker = {
@@ -256,6 +260,7 @@ export const enDataDeliveryTracker = {
   'data.deliveryTracker.expectedAt': 'expected {time}',
   'data.deliveryTracker.atYourDoor': 'At your door',
   'data.deliveryTracker.nowOn': 'Now on {street}, {time}',
+  'data.deliveryTracker.nowAt': 'Now {time}',
   'data.deliveryTracker.latestUpdate': 'Latest update',
   'data.deliveryTracker.allUpdates': 'All {count} updates',
   'data.deliveryTracker.latestOnly': 'Latest only',
@@ -273,6 +278,8 @@ export const enDataDeliveryTracker = {
   'data.deliveryTracker.earlierOne': '1 earlier update',
   'data.deliveryTracker.earlierLabel': 'Earlier updates',
   'data.deliveryTracker.todayUpdates': 'Today’s updates',
+  'data.deliveryTracker.loading': 'Loading the delivery',
+  'data.deliveryTracker.noUpdates': 'No updates yet',
   'data.deliveryTracker.dayHeading': 'Today',
   'data.deliveryTracker.routeLabel': 'Today’s timeline',
   'data.deliveryTracker.updateExpected': 'Update: {title}. Now expected at {time}.',
@@ -450,7 +457,6 @@ export const enDataTaskBoard = {
   'data.taskBoard.doneYesterday': 'Done yesterday',
   'data.taskBoard.draftHelp': 'Enter adds the task. Shift Enter starts a new line. {mod} Enter adds it and keeps a new draft open. Escape closes.',
   'data.taskBoard.draftLabel': 'New task in {column}',
-  'data.taskBoard.dropIn': 'Drop in {column}',
   'data.taskBoard.dropped': 'Dropped {title} in {position}.',
   'data.taskBoard.due': 'Due',
   'data.taskBoard.dueCleared': '{title}: no due date.',
@@ -550,6 +556,45 @@ export const enDataMetricCard = {
   'data.metricCard.actions': '{title} actions',
 } as const;
 
+export const enDataKpiMetricBlocks = {
+  // Cash flow
+  'data.kpiMetricBlocks.cashFlowTitle': 'Cash flow',
+  'data.kpiMetricBlocks.cashFlowFooter': 'Closed months only · Updated today',
+  'data.kpiMetricBlocks.cashFlowLink': 'View ledger',
+  'data.kpiMetricBlocks.cashFlowMoneyIn': 'Money in',
+  'data.kpiMetricBlocks.cashFlowMoneyOut': 'Money out',
+  'data.kpiMetricBlocks.cashFlowMonthsAtLoss': 'Months at a loss',
+  'data.kpiMetricBlocks.cashFlowNetUnit': 'k net',
+  'data.kpiMetricBlocks.cashFlowNetSpoken': '{amount} thousand dollars net',
+  // Figure strip
+  'data.kpiMetricBlocks.stripTitle': 'Store performance',
+  'data.kpiMetricBlocks.stripFooter': 'Store time, Europe/Berlin · Updated 2 min ago',
+  'data.kpiMetricBlocks.stripLink': 'View report',
+  'data.kpiMetricBlocks.stripCaption': '{label}: {now} {nowPeriod} against {before} {beforePeriod}',
+  // Forecast target
+  'data.kpiMetricBlocks.forecastTitle': 'Year-end forecast',
+  'data.kpiMetricBlocks.forecastFooter': 'Forecast from the last 90 days',
+  'data.kpiMetricBlocks.forecastLink': 'See the plan',
+  'data.kpiMetricBlocks.forecastAgainst': 'against the {target} target',
+  'data.kpiMetricBlocks.forecastRange': 'Likely range',
+  'data.kpiMetricBlocks.forecastRangeValue': '{low}–{high}',
+  'data.kpiMetricBlocks.forecastToDate': 'Actual to date',
+  // Hour heatmap
+  'data.kpiMetricBlocks.heatmapTitle': 'Busiest hours',
+  'data.kpiMetricBlocks.heatmapFooter': 'Updated 2 min ago',
+  'data.kpiMetricBlocks.heatmapLink': 'View report',
+  'data.kpiMetricBlocks.heatmapSessions': 'sessions',
+  'data.kpiMetricBlocks.heatmapWeek': 'Week',
+  'data.kpiMetricBlocks.heatmapPeak': 'Peak',
+  'data.kpiMetricBlocks.heatmapQuietest': 'Quietest',
+  'data.kpiMetricBlocks.heatmapPeakValue': '{day} {hour} · {value}',
+  'data.kpiMetricBlocks.heatmapQuietestValue': '{day} {hour}',
+  // KPI card row
+  'data.kpiMetricBlocks.kpiRowLabel': 'Period for all four cards',
+  'data.kpiMetricBlocks.kpiRowTitle': 'Key figures',
+  'data.kpiMetricBlocks.kpiRowSeconds': '{count} seconds',
+} as const;
+
 export const enDataMetricBlocks = {
   'data.metricBlocks.areaLink': 'View earnings',
   'data.metricBlocks.areaTitle': 'Earnings',
@@ -617,7 +662,8 @@ export const enDataMetricBlocks = {
   'data.metricBlocks.points': '{n} pt',
   'data.metricBlocks.hours': 'h',
   'data.metricBlocks.weeks': 'Week',
-  'data.metricBlocks.rankedFooter': 'Synced from 14 people',
+  'data.metricBlocks.rankedFooter': 'Synced from {count} people',
+  'data.metricBlocks.measure': 'Measure',
   'data.metricBlocks.planFooter': 'Edited by Maya Chen 1 h ago',
   'data.metricBlocks.uptimeFooter': 'Checked every minute',
   'data.metricBlocks.earned': 'Earned',
@@ -628,9 +674,12 @@ export const enDataMetricBlocks = {
 } as const;
 
 export const enDataMetricParts = {
+  'data.metricParts.empty': 'No data yet',
   'data.metricParts.loading': 'Loading {title}',
   'data.metricParts.period': '{title} period',
   'data.metricParts.retry': 'Retry',
+  'data.metricParts.noData': 'No data',
+  'data.metricParts.loadFailed': "Couldn't load",
   'data.metricParts.updated': 'Updated {time}',
 } as const;
 
@@ -727,7 +776,9 @@ export const enDataTimeline = {
   'data.timeline.error': 'Error',
   'data.timeline.inProgress': 'In progress',
   'data.timeline.loadMore': 'Load more',
+  'data.timeline.now': 'Now',
   'data.timeline.open': 'Open',
+  'data.timeline.showMore': 'Show {count} more',
   'data.timeline.success': 'Success',
   'data.timeline.upcoming': 'Upcoming',
   'data.timeline.warning': 'Warning',
@@ -750,6 +801,8 @@ export const enDataParameterTree = {
   'data.parameterTree.defaultOf': 'Default value of {name}',
   'data.parameterTree.defaultTag': 'Default',
   'data.parameterTree.descriptionOf': 'Description of {name}',
+  'data.parameterTree.emptyText': 'Add a parameter to the request body and it shows up here.',
+  'data.parameterTree.emptyTitle': 'No parameters yet',
   'data.parameterTree.expandAll': 'Expand all',
   'data.parameterTree.isDefault': '{value} is the default',
   'data.parameterTree.isOptional': '{name} is optional',
@@ -768,8 +821,10 @@ export const enDataTimelineEvents = {
   'data.timelineEvents.automatedMany': '{count} automated updates',
   'data.timelineEvents.automatedOne': '{count} automated update',
   'data.timelineEvents.cancelReply': 'Cancel reply',
+  'data.timelineEvents.empty': 'No activity yet',
   'data.timelineEvents.eventsMany': '{count} events',
   'data.timelineEvents.eventsOne': '{count} event',
+  'data.timelineEvents.loading': 'Loading activity',
   'data.timelineEvents.notReviewed': 'Not reviewed',
   'data.timelineEvents.replyPlaceholder': 'Reply to {name}…',
   'data.timelineEvents.replyTo': 'Reply to {name}',
@@ -868,6 +923,17 @@ export const enDataGanttChart = {
   'data.ganttChart.status.atRisk': 'At risk',
   'data.ganttChart.status.late': 'Late',
   'data.ganttChart.weekOf': 'Week of {date}',
+  'data.ganttChart.status.done': 'Done',
+  'data.ganttChart.status.inProgress': 'In progress',
+  'data.ganttChart.status.planned': 'Planned',
+  'data.ganttChart.length': 'Length',
+  'data.ganttChart.days': '{count} days',
+  'data.ganttChart.left': 'Left',
+  'data.ganttChart.over': 'Over by',
+  'data.ganttChart.scale': 'Scale',
+  'data.ganttChart.week': 'Week',
+  'data.ganttChart.month': 'Month',
+  'data.ganttChart.showToday': 'Today',
 } as const;
 
 export const enDataHeatmapTable = {
@@ -875,6 +941,7 @@ export const enDataHeatmapTable = {
   'data.heatmapTable.row': 'Row',
   'data.heatmapTable.size': 'Size',
   'data.heatmapTable.noData': 'no data',
+  'data.heatmapTable.vsRow': 'vs row average',
 } as const;
 
 export const enDataGaugeArc = {
@@ -956,6 +1023,8 @@ export const enDataSettingsPanel = {
 // cards:begin
 export const enDataCards = {
   'data.cards.copied': 'Copied',
+  'data.cards.jobPost.empty': 'No job to show yet. Post a role and it shows here.',
+  'data.cards.profileStats.empty': 'No stats yet. They show here once the profile has views.',
   'data.cards.copy': 'Copy',
   'data.cards.undo': 'Undo',
   'data.cards.stay.save': 'Save {name}',
@@ -1454,6 +1523,7 @@ export const enDataDealBoard = {
   'data.dealBoard.hidden': '{count} hidden by filters',
   'data.dealBoard.hot': 'Hot: 70% or more',
   'data.dealBoard.hotSr': ', hot',
+  'data.dealBoard.hotLabel': 'Hot',
   'data.dealBoard.inDays': 'in {count}d',
   'data.dealBoard.inThirtyDays': 'In 30 days',
   'data.dealBoard.inTwoWeeks': 'In 2 weeks',
@@ -1494,6 +1564,7 @@ export const enDataDealBoard = {
   'data.dealBoard.viewAll': 'All deals',
   'data.dealBoard.viewMine': 'Mine',
   'data.dealBoard.viewMonth': 'Closing this month',
+  'data.dealBoard.viewMonthShort': 'Month',
   'data.dealBoard.website': 'Website',
   'data.dealBoard.wonOn': 'Won {date}',
   'data.dealBoard.you': '{name} (you)',
@@ -1580,6 +1651,8 @@ export const enDataDropdownBlocks = {
   'data.dropdownBlocks.credit': 'credit',
   'data.dropdownBlocks.credits': 'credits',
   'data.dropdownBlocks.providerModels': 'Models',
+  'data.dropdownBlocks.actionsStateTitle': 'No actions yet',
+  'data.dropdownBlocks.actionsStateText': 'Actions you can run show up here.',
 } as const;
 
 export const enDataLists = {
@@ -1604,6 +1677,7 @@ export const enDataLists = {
   'data.lists.markRead': 'Mark as read',
   'data.lists.markUnread': 'Mark as unread',
   'data.lists.archive': 'Archive',
+  'data.lists.rowActions': 'Row actions',
   'data.lists.archived': 'Archived: {name}',
   'data.lists.restored': 'Restored',
   'data.lists.allMarkedRead': 'All marked as read',
@@ -2151,10 +2225,19 @@ export const enDataAlertBlocks = {
 // <afd-i18n>
 export const enDataActivityFeed = {
   'data.activityFeed.activity': 'Activity',
+  'data.activityFeed.fdNow': 'now',
+  'data.activityFeed.fdHighlighted': 'Highlighted',
+  'data.activityFeed.fdRetrying': 'Trying again',
   'data.activityFeed.newCount': '{count} new',
   'data.activityFeed.allRead': 'All read',
   'data.activityFeed.markAllRead': 'Mark all read',
   'data.activityFeed.allMarkedRead': 'All marked read',
+  'data.activityFeed.emptyTitle': 'Nothing here yet',
+  'data.activityFeed.emptyHint': 'New activity shows up here as it happens.',
+  'data.activityFeed.errorTitle': 'Couldn’t load the activity',
+  'data.activityFeed.errorHint': 'Check your connection and try again.',
+  'data.activityFeed.tryAgain': 'Try again',
+  'data.activityFeed.loading': 'Loading activity',
   'data.activityFeed.markedUnread': 'Marked unread',
   'data.activityFeed.unreadPrefix': 'Unread.',
   'data.activityFeed.actions': 'Actions',
@@ -2332,6 +2415,12 @@ export const enDataActivityFeed = {
   'data.activityFeed.thReplyingIn': 'Replying in {name}’s thread',
   'data.activityFeed.thReplyingInThread': 'Replying in the thread',
   'data.activityFeed.thReplyingTo': 'Replying to {name}’s thread',
+  'data.activityFeed.sendSending': "Sending…",
+  'data.activityFeed.sendNotSent': "Not sent",
+  'data.activityFeed.sendRetry': "Retry",
+  'data.activityFeed.sendSentSr': "Sent",
+  'data.activityFeed.sendFailedSr': "Message not sent. Press Retry to send it again.",
+  'data.activityFeed.sendRetryingSr': "Sending again",
   'data.activityFeed.thRequested': 'requested changes',
   'data.activityFeed.thRerun': 'Re-run',
   'data.activityFeed.thResolve': 'Resolve',
@@ -2345,11 +2434,17 @@ export const enDataActivityFeed = {
   'data.activityFeed.thSquashed': 'squashed and merged {n} commits into',
   'data.activityFeed.thStatus': 'Status',
   'data.activityFeed.thStatusSet': 'Status set to {status}',
+  'data.activityFeed.thStatusEvent': "You set status to {status}",
+  'data.activityFeed.thOverSr': "{n} characters over",
   'data.activityFeed.thThread': 'Thread',
   'data.activityFeed.thThreadOnLine': 'Comment thread on line {no}',
   'data.activityFeed.thThreadOpened': 'Thread opened.',
   'data.activityFeed.thUndoSr': 'Merge undone. The pull request is open again.',
   'data.activityFeed.thWaiting': 'Waiting for checks',
+  'data.activityFeed.prCommentOldLine': "Comment on old line {no}",
+  'data.activityFeed.prReopen': "Reopen",
+  'data.activityFeed.prThreadResolved': "Thread resolved",
+  'data.activityFeed.prReopenedToast': "Thread reopened",
   'data.activityFeed.thWantsMerge': '{name} wants to merge {n} commits into',
   'data.activityFeed.thYouApproved': 'You approved {ref}',
 } as const;
@@ -3222,6 +3317,8 @@ export const enDataCarousels = {
   'data.carousels.viewStay': 'View stay',
   'data.carousels.featuredStay': 'Featured stay',
   'data.carousels.weekendPick': 'Weekend pick',
+  'data.carousels.empty': 'Nothing to show yet',
+  'data.carousels.emptyHint': 'Slides appear here once there are some.',
 } as const;
 
 /** Slider blocks (budget range, skill levels, stepped, gradient, paddle and option sliders). */
@@ -3501,6 +3598,8 @@ export const enDataCombobox = {
   'data.combobox.shareReachWorkspaceComment': 'Anyone in {workspace} with the link can comment.',
   'data.combobox.shareReachWorkspaceView': 'Anyone in {workspace} with the link can view.',
   'data.combobox.shareSharedMsg': 'Shared with {who}',
+  'data.combobox.tagsStateTitle': 'No tags yet',
+  'data.combobox.tagsStateText': 'Tags you create show up here.',
 } as const;
 
 export const enDataAutocomplete = {
@@ -3595,6 +3694,8 @@ export const enDataAutocomplete = {
   'data.autocomplete.accountXpArr': 'ARR',
   'data.autocomplete.accountXpDeals': 'Open deals',
   'data.autocomplete.accountXpOwner': 'Owner',
+  'data.autocomplete.accountStateTitle': 'No accounts yet',
+  'data.autocomplete.accountStateText': 'Accounts you add show up here.',
 } as const;
 
 export const enDataRatings = {
@@ -3683,6 +3784,9 @@ export const enDataRatings = {
   'data.ratings.unloved': "Removed. {count} people love this",
   'data.ratings.peopleLove': "people love this",
   'data.ratings.someOfThem': "Some of them",
+  'data.ratings.yourChatWith': "Your chat with",
+  'data.ratings.chatQuestion': "How was your chat with {name}?",
+  'data.ratings.amongThem': ", {a}, {b} and {c} among them",
   'data.ratings.seeWho': "See who",
   'data.ratings.opensPeople': "Opens the list of people",
   'data.ratings.lovedSentence': "Loved {value} out of 5 by {count} guests",
@@ -3698,6 +3802,7 @@ export const enDataTourStep = {
   'data.tourStep.stepAnnounce': "Step {current} of {total}: {title}",
   'data.tourStep.countOf': "{current} of {total}",
   'data.tourStep.stepWord': "Step",
+  'data.tourStep.stepOfTotal': "of {total}",
   'data.tourStep.tourFinished': "Tour finished.",
   'data.tourStep.tourClosed': "Tour closed.",
   'data.tourStep.next': "Next",
@@ -3739,7 +3844,7 @@ export const enDataTourRail = {
   'data.tourRail.finish': "Finish",
   'data.tourRail.count': "{current} of {total}",
   'data.tourRail.stepWord': "Step",
-  'data.tourRail.stepOfTotal': "/ {total}",
+  'data.tourRail.stepOfTotal': "of {total}",
   'data.tourRail.stepNumber': "Step {current}",
   'data.tourRail.tryIt': "Try it",
   'data.tourRail.announce': "Step {current} of {total}: {title}",
@@ -3805,6 +3910,7 @@ export const enDataTourSpotlight = {
   'data.tourSpotlight.skipFinish': "Skip and finish",
   'data.tourSpotlight.stepOf': "{current} of {total}",
   'data.tourSpotlight.stepWord': "Step",
+  'data.tourSpotlight.stepOfTotal': "of {total}",
   'data.tourSpotlight.stepN': "Step {current}",
   'data.tourSpotlight.tryIt': "Try it",
   'data.tourSpotlight.liveStep': "Step {current} of {total}: {title}",
@@ -4021,6 +4127,8 @@ export const enDataNotifications = {
   'data.notifications.zeroInboxHint': 'Snoozed notifications come back here on time.',
   'data.notifications.zeroLaterTitle': 'Nothing snoozed',
   'data.notifications.zeroLaterHint': 'Snooze a notification and it waits here until its time.',
+  'data.notifications.errorTitle': 'Couldn’t load your notifications',
+  'data.notifications.errorHint': 'Check your connection and try again.',
   'data.notifications.zeroNeedsTitle': 'Nothing needs you',
   'data.notifications.zeroNeedsHint': 'Likes and follows are below; the next request lands here.',
   'data.notifications.postPhoto': 'Post photo: a hill at dawn',
@@ -4063,7 +4171,6 @@ export const enDataContextMenus = {
   'data.contextMenus.sayTeam': 'Team: {team}',
   'data.contextMenus.messageActions': 'Message actions',
   'data.contextMenus.messageFrom': 'Message from {name}. Open actions',
-  'data.contextMenus.reactWith': 'React with {emoji}',
   'data.contextMenus.moreReactions': 'More reactions',
   'data.contextMenus.rxName0': 'red heart',
   'data.contextMenus.rxName1': 'grinning face with smiling eyes',

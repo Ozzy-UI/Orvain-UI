@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { clsx } from 'clsx';
-import IconBase from '../../../Icon/IconBase.vue';
+import IconTile from '../../../IconTile/IconTile.vue';
+import Tag from '../../../Tag/Tag.vue';
 import SegmentedProgress from '../../../SegmentedProgress/SegmentedProgress.vue';
 import type { StatusEvidence as Evidence, StatusKey } from '@orvain/utils';
+import type { IconTileIntent } from '../../../IconTile/IconTile.vue';
 import { STATUS_ICON } from './icons';
 import styles from '@orvain/styles/components/blocks/overlay/StatusModalBlock/StatusModalBlock.module.css';
 
@@ -25,6 +27,9 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(b);
 });
 
+/** Information is neutral: no brand colour in a notice. */
+const TILE_INTENT: Record<StatusKey, IconTileIntent> = { error: 'error', warning: 'warning', success: 'success', info: 'neutral' };
+
 const pct = (n: number, span: number) => `${(n / span) * 100}%`;
 /** One segment per seat in use; the ones over the limit are failed. */
 const seats = (used: number, limit: number) => Array.from({ length: used }, (_, i) => ({ key: String(i), status: i >= limit ? ('failed' as const) : ('done' as const) }));
@@ -33,7 +38,7 @@ const seats = (used: number, limit: number) => Array.from({ length: used }, (_, 
 <template>
   <div :class="styles.ev" :data-status="status">
     <div :class="styles.evTop">
-      <span :class="styles.sq"><IconBase :icon="STATUS_ICON[status]" :size="17" /></span>
+      <IconTile :icon="STATUS_ICON[status]" appearance="tone" :intent="TILE_INTENT[status]" :size="32" shape="rounded" />
       <span :class="styles.evK">{{ evidence.label }}</span>
       <template v-if="evidence.kind === 'meter'">
         <span :class="styles.big">{{ evidence.used }}<small>/ {{ evidence.limit }}</small></span>
@@ -64,8 +69,8 @@ const seats = (used: number, limit: number) => Array.from({ length: used }, (_, 
     </template>
     <template v-else-if="evidence.kind === 'chips'">
       <div :class="styles.chips">
-        <span v-for="c in evidence.chips" :key="c" :class="styles.chip"><i />{{ c }}</span>
-        <span :class="clsx(styles.chip, styles.chipMore)">{{ evidence.more }}</span>
+        <Tag v-for="c in evidence.chips" :key="c" size="sm">{{ c }}</Tag>
+        <Tag size="sm" tone="neutral" :class="styles.chipMore">{{ evidence.more }}</Tag>
       </div>
     </template>
     <template v-else-if="evidence.kind === 'roll'">

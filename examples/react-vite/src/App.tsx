@@ -6,7 +6,7 @@ import {
   FlatButton,
   Input,
   SegmentedControl,
-  SwitchWithLabel,
+  Switch,
   Table,
   TableCell,
   TableHeaderCell,
@@ -75,7 +75,8 @@ export function App() {
           value={visibility}
           onValueChange={setVisibility}
         />
-        <SwitchWithLabel
+        <Switch
+          labelLayout="beside"
           label="Email me about activity"
           subLabel="A short summary when something changes."
           checked={notify}

@@ -4,14 +4,11 @@
    with 8px between tile and text. Brand rows (integrations grid) are 64px with 8px
    padding; picture rows (Sub List banner) lead with a 44px tile.
 
-   Hover: grey wash + subtle shadow, the visual grows to 108%.
-   Pressed: darker wash + inset stroke. Focus: #1A6EF8 inset stroke
-   (picture rows: 2px ring outside), :focus-visible only.
+   Hover and pressed: the lightest grey wash, no shadow. Focus: the
+   focus ring only (picture rows: ring outside), :focus-visible only.
    ============================================================ */
 
 .root {
-  --mmc-dur: var(--orvain-mega-menu-motion-duration, 220ms);
-  --mmc-ease: var(--orvain-mega-menu-motion-easing, cubic-bezier(0.22, 1, 0.36, 1));
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -29,18 +26,18 @@
   text-align: start;
   text-decoration: none;
   -webkit-font-smoothing: antialiased;
-  transition: background-color var(--mmc-dur) var(--mmc-ease), box-shadow var(--mmc-dur) var(--mmc-ease);
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
 .root[data-type='leftIcon'] {
   column-gap: calc(var(--orvain-global-spacing-2) * 1px);                                  /* xs — tile ↔ text */
-  min-height: 74px;
+  min-height: calc(var(--orvain-global-spacing-10) * 1.85 * 1px);
 }
 
 /* Integrations grid: 64px rows, 8px padding, logo top-aligned 10px from the text. */
 .root[data-type='brand'] {
   align-items: flex-start;
-  min-height: 64px;
+  min-height: calc(var(--orvain-global-spacing-16) * 1px);
   padding: calc(var(--orvain-global-spacing-2) * 1px);                                     /* xs */
   column-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
 }
@@ -49,20 +46,14 @@
   cursor: pointer;
 }
 
-.interactive:hover {
-  background: var(--orvain-color-overlay-light-x2);                  /* Neutrals/Overlays/Light x2 */
-  box-shadow: var(--orvain-shadow-hairline);        /* Normal Shadows/Subtle */
-}
-
+.interactive:hover,
 .interactive:active {
-  background: var(--orvain-color-overlay-soft);                  /* Neutrals/Overlays/Soft */
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-light);
+  background: var(--orvain-color-surface-softer);
 }
 
 .interactive:focus-visible {
   outline: none;
-  background: var(--orvain-color-surface-light);                              /* Neutrals/Surface/Clear */
-  box-shadow: var(--orvain-shadow-focus-inside), var(--orvain-shadow-light);
+  box-shadow: var(--orvain-shadow-focus-inside);
 }
 
 /* ── Leading visual ── */
@@ -75,21 +66,15 @@
 }
 
 .root > .visual {
-  --icon-tile-icon-size: var(--orvain-mega-menu-tile-icon-size, 20px);
-  transition: scale var(--mmc-dur) var(--mmc-ease);
-}
-
-.interactive:hover > .visual {
-  scale: var(--orvain-mega-menu-tile-hover-scale, 1.08);
+  --icon-tile-icon-size: var(--orvain-mega-menu-tile-icon-size, calc(var(--orvain-global-spacing-5) * 1px));
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
+  width: calc(var(--orvain-global-spacing-10) * 1px);
+  height: calc(var(--orvain-global-spacing-10) * 1px);
 }
 
 .logo > * {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -124,43 +109,11 @@
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
-/* Badges [1.0] at the "01" mode: 20 tall, 8px pill padding, 10px label. */
-.badge {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  height: 20px;                                     /* 01/Height */
-  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);                                   /* 01/Equal Padding Pill */
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);                             /* Pill */
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  font-weight: var(--orvain-typography-font-weight-medium);
-  line-height: var(--orvain-typography-line-height-none);
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-  font-feature-settings: 'calt' 0, 'liga' 0;
-}
-
-.badgeBrand {
-  background: var(--orvain-color-brand-surface-clear);
-  color: var(--orvain-color-brand-content-default);
-}
-
-.badgeSuccess {
-  background: var(--orvain-color-success-surface-clear);
-  color: var(--orvain-color-success-content-default);
-}
-
-.badgeNeutral {
-  background: var(--orvain-color-surface-subtle);                              /* Neutrals/Surface/Subtle */
-  color: var(--orvain-color-content-primary);                                   /* Neutrals/Content/Primary */
-}
-
 .description {
   color: var(--orvain-color-content-secondary);                                   /* Neutrals/Content/Secondary */
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                                  /* TypeScale/Body-sm/Size */
   font-weight: var(--orvain-typography-font-weight-regular);
   line-height: var(--orvain-typography-line-height-ratio140);
-  letter-spacing: -0.084px;                         /* Body/Small -0.6% */
   overflow-wrap: anywhere;
   font-feature-settings: 'calt' 0, 'liga' 0;
 }
@@ -179,11 +132,16 @@
 }
 
 .imageFrame {
-  width: 44px;
-  height: 44px;
+  width: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
+  height: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
   overflow: hidden;
   border-radius: calc(var(--orvain-border-radius-xl) * 1px);                              /* Radius/16 */
-  background: var(--orvain-color-surface-placeholder) content-box;                  /* image placeholder fill */
+  background: var(--orvain-color-surface-softer) content-box;                  /* image placeholder fill */
+}
+
+/* A media node (an Avatar) keeps its own shape: no frame, no placeholder fill. */
+.mediaFrame {
+  display: inline-flex;
 }
 
 .imageFrame > img {
@@ -195,6 +153,7 @@
 }
 
 .image .text {
+  align-items: flex-start;                          /* the badge keeps its own width */
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
 }
 
@@ -208,49 +167,31 @@
 .image .description {
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);                                  /* Body/XS */
   line-height: var(--orvain-typography-line-height-ratio130);
-  letter-spacing: 0;
 }
 
-.image .badge {
-  align-self: flex-start;
-}
-
-/* Focus: a 2px #1A6EF8 ring 2px outside, following the radius. */
+/* Focus: the focus ring 2px outside, following the radius. */
 .image.interactive:focus-visible {
   outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
   outline-offset: var(--orvain-focus-gap-width);
-  background: transparent;
   box-shadow: none;
 }
 
-.image.interactive:hover {
-  background: var(--orvain-color-surface-light);
-  box-shadow: none;
-}
-
+.image.interactive:hover,
 .image.interactive:active {
-  background: color-mix(in srgb, var(--orvain-color-surface-light) 70%, transparent);
-  box-shadow: none;
-  transition-duration: var(--orvain-mega-menu-motion-press-duration, 80ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .interactive:hover > .visual {
-    scale: 1;
-  }
+  background: var(--orvain-color-surface-light);
 }
 
 /* ── compact size (begin) ─────────────────────────────────────
    size="compact": the rows of the navbar mega panels (Marketing and
    Compact navbar blocks). 53px rows: 8px / 10px padding, 12px radius,
-   a 36px solid tile (IconTile `flat`, 10px corners, 18px glyph) 12px
+   a 36px solid tile (IconTile `tone`, 10px corners, 18px glyph) 12px
    before a 14/18 title over a 12.5/17 muted line, 2px apart. No own
    lift: hover washes the row (or, with data-shared-highlight, a parent
-   glider does), the tile rises 1px; focus is a 2px inset blue ring.
+   glider does); focus is the inset focus ring.
    Type and smoothing come from the host. */
 .compact {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px) minmax(0, 1fr);
   align-items: center;
   gap: calc(var(--orvain-global-spacing-3) * 1px);
   padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
@@ -267,13 +208,12 @@
 }
 
 .compact > .visual {
-  --icon-tile-icon-size: 18px;
+  --icon-tile-icon-size: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
   border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
-  transition: translate var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
 .root > .tileRing {
-  --icon-tile-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-medium);
+  --icon-tile-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
 }
 
 .compact .text {
@@ -284,7 +224,6 @@
   flex-wrap: wrap;
   gap: calc(var(--orvain-global-spacing-1-5) * 1px);
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
-  letter-spacing: -0.1px;
   overflow-wrap: anywhere;
 }
 
@@ -292,7 +231,6 @@
   min-width: auto;
   overflow: visible;
   font: inherit;
-  letter-spacing: inherit;
   white-space: normal;
   font-feature-settings: inherit;
 }
@@ -300,18 +238,7 @@
 .compact .description {
   color: var(--orvain-color-content-muted-on-fill);
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px)/var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
-  letter-spacing: normal;
   font-feature-settings: inherit;
-}
-
-.compact.interactive:hover {
-  background: var(--orvain-color-overlay-light);
-  box-shadow: none;
-}
-
-.compact.interactive:active {
-  background: var(--orvain-color-overlay-light);
-  box-shadow: none;
 }
 
 .compact.interactive[data-shared-highlight]:hover,
@@ -319,15 +246,7 @@
   background: none;
 }
 
-.compact.interactive:hover > .visual,
-.compact.interactive:focus-visible > .visual {
-  scale: none;
-  translate: 0 -1px;
-}
-
 .compact.interactive:focus-visible {
-  outline: none;
   background: none;
-  box-shadow: var(--orvain-shadow-focus-inside);
 }
 /* ── compact size (end) ── */

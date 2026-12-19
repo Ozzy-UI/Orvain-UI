@@ -490,7 +490,7 @@ export function App() {
                 <div>
                   <dt>Status</dt>
                   <dd>
-                    <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="xs" pill />
+                    <Badge label="Handed off" intent="error" appearance="lighterOutline" size="xs" pill />
                   </dd>
                 </div>
               </dl>
@@ -531,7 +531,7 @@ export function App() {
                     title={q.id}
                   />
                   <TableCell size="lg" title={q.title} />
-                  <TableCell size="lg" columnLabel="Agent" bodyText={<Tag variant="v1" appearance="stroke" pill>{q.tag}</Tag>} />
+                  <TableCell size="lg" columnLabel="Agent" bodyText={<Tag>{q.tag}</Tag>} />
                   <TableCell size="lg" columnLabel="Customer" bodyText={q.customer} />
                   <TableCell
                     size="lg"

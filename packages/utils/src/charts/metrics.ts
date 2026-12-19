@@ -1,7 +1,10 @@
 import { fmtInt, fmtK, measure, niceTicks } from './kit';
 import { type ChartSpec } from './spec';
-import type { ChartMarkFill, ChartTipRow, ChartTone } from './scene';
-import { MON, r2 } from './trendlib';
+import type { ChartMarkFill, ChartNode, ChartTipRow, ChartTone } from './scene';
+import { MON } from './trendlib';
+import { BADGE, CHART_SIZE, DOT, TEXT_SIZE, TICK_SIZE, stagger, type ChartDotSize } from './constants';
+import { REVEAL } from './trends';
+import { fitText } from './sceneLabels';
 
 /**
  * Charts the metric blocks lean on: ranked bars split by series, a stack of
@@ -52,7 +55,8 @@ const rankedBars: ChartSpec<RankedBarsData> = {
     const R = [...d.rows].sort((a, b) => tot(b) - tot(a));
     const narrow = w < 440;
     const rh = narrow ? 44 : 32;
-    const Lw = narrow ? 0 : 96;
+    // the label column fits the longest name up to a third of the chart (longer names are cut with an ellipsis)
+    const Lw = narrow ? 0 : clamp(Math.ceil(Math.max(...R.map((r) => measure(r.label, TEXT_SIZE.tick, 500)))) + 12, 96, w * 0.34);
     const Rw = narrow ? 0 : 56;
     const tw = w - Lw - Rw - (narrow ? 0 : 8);
     const bh = 12;
@@ -60,30 +64,31 @@ const rankedBars: ChartSpec<RankedBarsData> = {
     const nt = niceTicks(0, mx, narrow ? 3 : 5);
     const sx = (v: number) => (v / nt.hi) * tw;
     const gy1 = R.length * rh;
+    // every nth axis label so each has its own gap (long units like "800h" in a narrow card)
+    const tickStep = thinStep(nt.t.map((t) => `${fmtK(t)}${d.unit}`), tw / Math.max(1, nt.t.length - 1), TEXT_SIZE.tick, 400);
     nt.t.forEach((t, i) => {
       const gx = Lw + sx(t);
-      k.line(k.bg, gx, 0, gx, gy1, 'drop');
-      if (!narrow || i % 2 === 0) k.text(k.bg, gx, gy1 + 14, `${fmtK(t)}${d.unit}`, { anchor: i === 0 ? 'start' : gx + 16 > w ? 'end' : 'middle' });
+      k.piece.rule(k.bg, { kind: 'grid', x1: gx, y1: 0, x2: gx, y2: gy1 });
+      if (i % tickStep === 0) k.piece.axisLabel(k.bg, gx, gy1 + 14, `${fmtK(t)}${d.unit}`, { anchor: i === 0 ? 'start' : gx + 16 > w ? 'end' : 'middle' });
     });
     R.forEach((r, i) => {
       const ry = i * rh;
       const by = narrow ? ry + 22 : ry + (rh - bh) / 2;
       const total = tot(r);
-      if (narrow) {
-        k.text(k.bg, 0, ry + 14, r.label, { kind: 'ttl' });
-        k.text(k.bg, w, ry + 14, `${fmtInt(total)}${d.unit}`, { anchor: 'end', kind: 'ttl', strong: true });
-      } else {
-        k.text(k.bg, 0, by + bh / 2 + 4, r.label, { kind: 'ttl' });
-        k.text(k.bg, w, by + bh / 2 + 4, `${fmtInt(total)}${d.unit}`, { anchor: 'end', kind: 'ttl', strong: true });
-      }
+      const ly = narrow ? ry + 14 : by + bh / 2 + 4;
+      // the name keeps to its column (one line, ellipsis, full text in the title): a bar never runs over it
+      const totalText = `${fmtInt(total)}${d.unit}`;
+      const cut = fitText(r.label, (narrow ? w - measure(totalText, TEXT_SIZE.tick, 600) - 12 : Lw - 10), TEXT_SIZE.tick);
+      k.piece.axisLabel(k.bg, 0, ly, cut.s, { kind: 'ttl', title: cut.title });
+      k.piece.valueLabel(k.bg, w, ly, totalText, { size: 'tick', anchor: 'end' });
       let x = Lw;
       d.series.forEach((s, si) => {
         const bw = sx(r.values[si] ?? 0);
         const gx = x + (si && x > Lw ? 2 : 0);
         const gw = Math.max(2, bw - (si && x > Lw ? 2 : 0));
         const m = k.mark(s.key, { title: `${r.label} · ${s.name}`, rows: [sw(si ? 't3' : 'acc', s.name, `${fmtInt(r.values[si] ?? 0)}${d.unit}`), row('Share of row', `${Math.round(((r.values[si] ?? 0) / total) * 100)}%`), row('Rank', `${i + 1} of ${R.length}`)] }, [gx, by - 3, gw, bh + 6]);
-        if (si === 0) m.nodes.push({ t: 'rect', x: r2(gx), y: r2(by), w: r2(gw), h: bh, r: 3, fill: 'acc', grow: 'x', dl: i * 60 });
-        else k.ticks(m.nodes, gx, by, gx + gw, by + bh, 't3', { tw: 2, gap: 2, center: false, fade: true, dl: (_x, kk) => i * 60 + kk * 5 });
+        if (si === 0) k.piece.bar(m.nodes, gx, by, gx + gw, by + bh, { grow: 'x', dl: stagger(i, { step: 'wide' }) });
+        else k.piece.bar(m.nodes, gx, by, gx + gw, by + bh, { fill: k.piece.texture('tick', 't3'), fade: true, dl: stagger(i, { step: 'wide' }) });
         x += bw;
       });
     });
@@ -105,13 +110,27 @@ export interface DotStackData {
   /** A day's goal in dots, drawn as a rule. */
   target?: { dots: number; label: string } | undefined;
 }
+/** Room at the right for the target pill, so it never covers a column of dots. */
+const targetPill = (d: DotStackData, w: number): string => {
+  if (!d.target) return '';
+  const full = d.target.label;
+  const gut = (t: string) => Math.ceil(measure(t, BADGE.fontSize, 500)) + BADGE.paddingInline * 2 + 10;
+  // a compact pill (the last word, "8h") when the full one would take over a fifth of the plot; the legend keeps the full name
+  return gut(full) > w * 0.2 ? full.split(' ').slice(-1)[0]! : full;
+};
+const targetGutter = (d: DotStackData, w: number): number => (d.target ? Math.ceil(measure(targetPill(d, w), BADGE.fontSize, 500)) + BADGE.paddingInline * 2 + 10 : 0);
+/** Every nth label so each shown one has its own `band`-wide slot. */
+const thinStep = (labels: string[], band: number, size: number, weight: number): number => {
+  const widest = Math.max(0, ...labels.map((l) => measure(l, size, weight))) + 10;
+  return Math.max(1, Math.ceil(widest / band));
+};
 const dotStack: ChartSpec<DotStackData> = {
   id: 'dot-stack',
   name: 'Dot stack',
   use: 'Use it for a week split into what filled each day, counted in units.',
   accent: 'blue',
   summary: 'Tracked time per day, each dot half an hour: Monday 8.5 hours, Tuesday 8.5, Wednesday 8, Thursday 9, Friday 7, Saturday 30 minutes, Sunday nothing.',
-  height: (w) => Math.round(Math.min(12, w / 7 / 3.2) * 10 + 48),
+  height: (w, d) => Math.round(Math.min(12, (w - targetGutter(d, w)) / 7 / 3.2) * 10 + 48),
   legend: (_v, d) => [
     ...d.series.map((s, i) => ({ key: s.key, label: s.name, tone: i ? ('t3' as const) : ('acc' as const), texture: 'solid' as const })),
     { label: `Each dot ${d.unitMinutes} min`, tone: 't1', texture: 'solid' },
@@ -127,16 +146,26 @@ const dotStack: ChartSpec<DotStackData> = {
   table: (d) => ({ caption: d.caption, columns: ['Day', ...d.series.map((s) => s.name), 'Total'], rows: d.days.map((day) => [day.title, ...day.values.map((v) => hmin(v * d.unitMinutes) || '0 min'), hmin(day.values.reduce((a, b) => a + b, 0) * d.unitMinutes) || '0 min']) }),
   build(k, { data: d, w, h }) {
     const n = d.days.length;
-    const band = w / n;
+    const gut = targetGutter(d, w);
+    const band = (w - gut) / n;
     const p = Math.min(12, band / 3.2);
-    const r = p * 0.34;
+    // the dot size on the marker ladder nearest to a third of the pitch
+    const dot = (Object.keys(DOT) as ChartDotSize[]).reduce((a, b) => (Math.abs(DOT[b] - p * 0.34) < Math.abs(DOT[a] - p * 0.34) ? b : a));
     const base = 24 + p * 10;
-    if (d.target) k.rule(base - (d.target.dots / 2) * p, 0, w, d.target.label, { dl: 500 });
+    if (d.target) {
+      const ty = Math.round(base - (d.target.dots / 2) * p) + 0.5;
+      const tg: ChartNode[] = [];
+      k.piece.rule(tg, { kind: 'target', x1: 0, y1: ty, x2: w - gut + 6, y2: ty });
+      k.piece.badge(tg, w, ty, targetPill(d, w), { tone: 'neutral', anchor: 'end' });
+      k.fg.push({ t: 'g', children: tg, fade: true, dl: REVEAL.forecast });
+    }
     const tones: ChartTone[] = ['acc', 't3'];
+    const vStep = thinStep(d.days.map((day) => fmtHalf(day.values.reduce((a, b) => a + b, 0) * d.unitMinutes)), band, TICK_SIZE, 600);
+    const lStep = thinStep(d.days.map((day) => day.label), band, TICK_SIZE, 600);
     d.days.forEach((day, i) => {
       const cx = band * (i + 0.5);
       const total = day.values.reduce((a, b) => a + b, 0);
-      const rows: ChartTipRow[] = [...d.series.map((s, si) => sw(tones[si] ?? 't3', s.name, hmin((day.values[si] ?? 0) * d.unitMinutes) || '0 min')), row('Total', total ? hmin(total * d.unitMinutes) : 'Nothing tracked')];
+      const rows: ChartTipRow[] = [...d.series.map((s, si) => sw(tones[si] ?? 't3', s.name, hmin((day.values[si] ?? 0) * d.unitMinutes) || '0 min')), { ...row('Total', total ? hmin(total * d.unitMinutes) : 'Nothing tracked'), total: true }];
       const m = k.mark('day', { title: day.title, rows }, [cx - p, base - p * 10, p * 2, p * 10 + 4]);
       for (let q = 0; q < 20; q++) {
         const rr = Math.floor(q / 2);
@@ -147,10 +176,15 @@ const dotStack: ChartSpec<DotStackData> = {
           if (q >= acc && q < acc + (day.values[si] ?? 0)) tone = tones[si] ?? 't3';
           acc += day.values[si] ?? 0;
         });
-        k.circle(m.nodes, cx + (cc - 0.5) * p, base - rr * p - p / 2, r, tone, { grow: 's', dl: i * 50 + rr * 30 });
+        k.piece.point(m.nodes, cx + (cc - 0.5) * p, base - rr * p - p / 2, { tone, size: dot, grow: 's', dl: stagger(i * 2 + rr, { step: 'tight' }) });
       }
-      k.text(m.nodes, cx, 12, total ? `${fmtHalf(total * d.unitMinutes)}` : '–', { anchor: 'middle', strong: total > 0 });
-      k.text(k.bg, cx, h - 4, day.label, { anchor: 'middle', strong: !!day.today });
+      if (i % vStep === 0) {
+        if (total) k.piece.valueLabel(m.nodes, cx, 12, fmtHalf(total * d.unitMinutes), { size: 'tick', anchor: 'middle' });
+        else k.piece.axisLabel(m.nodes, cx, 12, '–', { anchor: 'middle' });
+      }
+      if (i % lStep !== 0) return;
+      if (day.today) k.piece.valueLabel(k.bg, cx, h - 4, day.label, { size: 'tick', anchor: 'middle' });
+      else k.piece.axisLabel(k.bg, cx, h - 4, day.label, { anchor: 'middle' });
     });
     k.start = 0;
   },
@@ -179,7 +213,10 @@ export interface UptimeData {
 const KIND_TONE: Record<'degraded' | 'outage', ChartTone> = { degraded: 'orange', outage: 'red' };
 const KIND_LABEL: Record<'degraded' | 'outage', string> = { degraded: 'Degraded', outage: 'Outage' };
 const STATUS_LABEL = { ok: 'Operational', degraded: 'Degraded', outage: 'Outage' } as const;
-const STATUS_TONE: Record<'ok' | 'degraded' | 'outage', ChartTone> = { ok: 'green', degraded: 'orange', outage: 'red' };
+/** The soft badge tone of each service status. */
+const STATUS_TONE = { ok: 'success', degraded: 'warning', outage: 'error' } as const;
+/** Height of a service: the header (name, status badge, uptime), then the strip. */
+const SERVICE_ROW = CHART_SIZE.serviceRow;
 
 function uptimeDemo(): UptimeData {
   const n = 90;
@@ -219,7 +256,7 @@ export const uptime: ChartSpec<UptimeData> = {
   use: 'Use it for the health of a few services day by day, with the incidents behind it.',
   accent: 'green',
   summary: 'Service uptime over 90 days: API 99.99%, Dashboard 99.95%, Webhooks 99.97%, Auth 99.99%, Payments 99.99%. Webhooks is degraded now.',
-  height: (_w, d) => d.services.length * 54 + 14,
+  height: (_w, d) => d.services.length * SERVICE_ROW + 14,
   legend: () => [
     { label: 'No incidents', tone: 't2', texture: 'box' },
     { label: 'Degraded', tone: 'orange', texture: 'box' },
@@ -237,23 +274,22 @@ export const uptime: ChartSpec<UptimeData> = {
     const tw = clamp(pitch * 0.62, 1.5, 6);
     const th = 24;
     d.services.forEach((s, si) => {
-      const ry = si * 54;
-      const ty = ry + 22;
-      k.text(k.bg, 0, ry + 13, s.name, { kind: 'vlab' });
-      const sx = measure(s.name, 13, 600) + 14;
-      k.circle(k.bg, sx, ry + 9, 3.5, STATUS_TONE[s.status]);
-      k.text(k.bg, sx + 8, ry + 13, STATUS_LABEL[s.status], {});
-      k.text(k.bg, w, ry + 13, `${s.uptime.toFixed(2)}%`, { anchor: 'end', kind: 'ttl', strong: true });
+      const ry = si * SERVICE_ROW;
+      const ty = ry + 30;
+      k.piece.valueLabel(k.bg, 0, ry + 17, s.name);
+      k.piece.badge(k.bg, measure(s.name, TEXT_SIZE.label, 600) + 14, ry + 12, STATUS_LABEL[s.status], { tone: STATUS_TONE[s.status], anchor: 'start', fade: false });
+      k.piece.valueLabel(k.bg, w, ry + 17, `${s.uptime.toFixed(2)}%`, { size: 'tick', anchor: 'end' });
       s.incidents.forEach((c, i) => {
         const x = i * pitch + (pitch - tw) / 2;
         const rows: ChartTipRow[] = c ? [sw(KIND_TONE[c.kind], KIND_LABEL[c.kind], `${hmin(c.minutes)}${c.open ? ' so far' : ''}`), row(c.title, '')] : [sw('t2', 'No incidents', '')];
         const m = k.mark(s.name, { title: `${s.name} · ${d.slots[i]!}`, rows }, [x - (pitch - tw) / 2, ty - 4, pitch, th + 8]);
-        m.nodes.push({ t: 'rect', x: r2(x), y: ty, w: r2(tw), h: th, r: Math.min(1.5, tw / 2), fill: c ? KIND_TONE[c.kind] : 't2', grow: 'y', dl: i * 6 + si * 30 });
+        // calm motion: the strip fades in as one, in place (no staggered grow that leaves bars half drawn)
+        k.piece.bar(m.nodes, x, ty, x + tw, ty + th, { tone: c ? KIND_TONE[c.kind] : 't2', radius: 'xs', fade: true });
       });
     });
-    const ay = d.services.length * 54 + 8;
-    k.text(k.bg, 0, ay, d.ends[0]);
-    k.text(k.bg, w, ay, d.ends[1], { anchor: 'end' });
+    const ay = d.services.length * SERVICE_ROW + 8;
+    k.piece.axisLabel(k.bg, 0, ay, d.ends[0]);
+    k.piece.axisLabel(k.bg, w, ay, d.ends[1], { anchor: 'end' });
     k.columns = n;
     k.start = d.services.length * n - 1;
   },

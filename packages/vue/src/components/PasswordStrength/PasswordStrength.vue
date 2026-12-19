@@ -68,8 +68,6 @@ export interface PasswordStrengthProps {
   columns?: 1 | 2 | undefined;
   /** Code only: `md` sets the rules at 14px with a wider icon gap, for forms that read at 14px. Default `sm`. */
   textSize?: 'sm' | 'md' | undefined;
-  /** @deprecated Use `textSize` (the same values). */
-  size?: 'sm' | 'md' | undefined;
 }
 
 const props = withDefaults(defineProps<PasswordStrengthProps>(), {
@@ -87,7 +85,6 @@ const props = withDefaults(defineProps<PasswordStrengthProps>(), {
   score: undefined,
   columns: 1,
   textSize: undefined,
-  size: undefined,
 });
 const t = useMessages(enFormsPasswordStrength);
 const { ariaLabel } = useAriaLabel(() => t('forms.passwordStrength.label'));
@@ -155,7 +152,7 @@ const showStages = computed(() => props.type === 'iconText');
 const barPattern = computed(() => BAR_PATTERN[props.strength]);
 const criterionPattern = computed(() => CRITERION_PATTERN[props.strength]);
 
-const rootClass = computed(() => clsx(styles.root, TYPE_CLASS[props.type], (props.textSize ?? props.size) === 'md' && styles.sizeMd));
+const rootClass = computed(() => clsx(styles.root, TYPE_CLASS[props.type], props.textSize === 'md' && styles.sizeMd));
 
 function criterionStateAt(i: number): CriterionState {
   return criterionPattern.value[i] ?? 'idle';

@@ -19,8 +19,6 @@ export interface MonthSwitcherProps extends Omit<HTMLAttributes<HTMLDivElement>,
   fill?: boolean;
   /** Figma "Pill" — pill radius on the container. The nav buttons are always round. */
   pill?: boolean;
-  /** @deprecated No effect: the nav buttons are DS IconButtons (secondary, round) and carry their own look. */
-  shadow?: boolean;
   /** Called when the previous (left) nav button is activated. */
   onPrevious?: () => void;
   /** Called when the next (right) nav button is activated. */
@@ -46,7 +44,6 @@ export const MonthSwitcher = forwardRef<HTMLDivElement, MonthSwitcherProps>(
       rightIcon = false,
       fill = false,
       pill = false,
-      shadow: _shadow = false,
       onPrevious,
       onNext,
       previousLabel: previousLabelProp,

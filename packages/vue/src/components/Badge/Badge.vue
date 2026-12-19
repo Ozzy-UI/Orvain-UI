@@ -2,7 +2,6 @@
 import { titleWhenCut } from '@orvain/utils';
 import { computed, useAttrs, useSlots } from 'vue';
 import { clsx } from 'clsx';
-import { chartColorVar, type ChartPaint } from '@orvain/utils';
 import RollText from '../RollText/RollText.vue';
 import styles from '@orvain/styles/components/Badge/Badge.module.css';
 
@@ -26,7 +25,7 @@ export type BadgeAppearance =
   | 'outlineColoredIcon'
   /** Card-page "on image" badge: Neutrals/Surface/Clear, no stroke (Spicy Choice, Prime Pick). */
   | 'clear'
-  /** Card-page "on image" badge: translucent Neutrals/Overlays/White, white label (Guest Favorite on Vacation v1). */
+  /** Card-page "on image" badge: a dark see-through chip with a white label (Guest Favorite on Vacation v1). */
   | 'overlay'
   /** Pale intent fill with a darker label (dense status chips; a stat delta is a ChangeSummary). */
   | 'soft'
@@ -34,9 +33,9 @@ export type BadgeAppearance =
    *  Always a pill, white label, the same in light and dark. The intent does not colour it. */
   | 'onPhoto'
   /** A quiet outlined pill for an ink / black surface that is dark in both themes (a run status in a dark header).
-   *  Always a pill with a 12px label. The intent colours the status dot; `warning` also gets an amber wash and edge. */
+   *  Always a pill with a 12px label. The intent colours the label; `warning` also gets a soft amber wash. */
   | 'onDark'
-  /** No fill, stroke or side padding: a dot (or icon) and a word that sit in running text or a table cell. */
+  /** No fill, stroke or side padding: an icon and a word that sit in running text or a table cell. */
   | 'plain';
 
 /**
@@ -48,26 +47,14 @@ export type BadgeAppearance =
  */
 export type BadgeSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
-/** Figma "🧩 Type" axis — the leading/trailing/dot composition. */
+/** Figma "🧩 Type" axis — the leading/trailing composition. */
 export type BadgeType =
   | 'label'
   | 'leftIcon'
   | 'rightIcon'
   | 'iconOnly'
   | 'numberOnly'
-  | 'withDot'
-  | 'withDotV2'
   | 'empty';
-
-/** Dot size for `withDot` / `withDotV2`: `sm` (Figma, 3.5 / 5.5px, default) or `md` (6 / 8px, readable in table rows). */
-export type BadgeDotSize = 'sm' | 'md';
-
-/**
- * Colour of the `withDot` / `withDotV2` dot: an intent (its content colour,
- * `neutral` = muted grey) or a chart paint such as `green` or `var(--brand-lime)`.
- * The intents win where the names overlap (`neutral`, `purple`).
- */
-export type BadgeDotColor = BadgeIntent | ChartPaint;
 
 /** How a `count` moves when it changes: `digits` an odometer (each digit slides to its value), `chars` only the changed characters roll in. */
 export type BadgeRollCount = 'digits' | 'chars';
@@ -79,23 +66,12 @@ export interface BadgeProps {
   appearance?: BadgeAppearance;
   /** Figma "🧩 Type" axis — drives layout and which slot renders. */
   type?: BadgeType;
-  /** Figma "💊 Pill" axis — full-radius pill when true. */
+  /** Figma "💊 Pill" axis — full-radius pill (the default); `pill: false` gives the square-cornered badge. */
   pill?: boolean;
   /** Figma Badges [1.0] size mode. Default `md` (26px); `2xs` 20px with a 12px label, `xs` 24px with a 12px label, `sm` 24px, `lg` 32px. */
   size?: BadgeSize;
   /**
-   * A 6px status dot in front of the label, in the intent's status colour (override with `dotColor`).
-   * Works with the label types (`label`, `rightIcon`); the `withDot` types and the square types draw their own slot.
-   */
-  statusDot?: boolean;
-  /** `withDot` / `withDotV2`: dot size (default `sm`, as in Figma; `md` = 6px). */
-  dotSize?: BadgeDotSize;
-  /** `withDot` / `withDotV2`: dot colour, independent of the label's intent (default: the intent's dot). */
-  dotColor?: BadgeDotColor | undefined;
-  /** `withDot` / `withDotV2`: an animated ring on the dot for live states ("Live"). Static under reduced motion. */
-  pulse?: boolean;
-  /**
-   * Badge label. Required for label/leftIcon/rightIcon/withDot(V2)/numberOnly types.
+   * Badge label. Required for label/leftIcon/rightIcon/numberOnly types.
    * The default slot takes precedence when both are set.
    */
   label?: string;
@@ -117,17 +93,14 @@ const props = withDefaults(defineProps<BadgeProps>(), {
   intent: 'brand',
   appearance: 'tint',
   type: 'label',
-  pill: false,
+  pill: true,
   size: 'md',
-  statusDot: false,
-  dotSize: 'sm',
-  pulse: false,
   rollCount: false,
   hideZero: false,
 });
 
 defineSlots<{
-  /** Badge label. Required for label/leftIcon/rightIcon/withDot* types. */
+  /** Badge label. Required for label/leftIcon/rightIcon types. */
   default?(): unknown;
   /** Overrides `label`; the default slot still wins (React `children ?? label`). */
   label?(): unknown;
@@ -185,31 +158,7 @@ const APPEARANCE_HAS_BORDER: Record<BadgeAppearance, boolean> = {
   plain:              false,
 };
 
-const DOT_INTENT: Record<BadgeIntent, string> = {
-  black:    'var(--orvain-color-content-primary)',
-  brand:    'var(--orvain-color-brand-content-default)',
-  neutral:  'var(--orvain-color-content-muted)',
-  success:  'var(--orvain-color-success-content-default)',
-  warning:  'var(--orvain-color-warning-content-default)',
-  error:    'var(--orvain-color-error-content-default)',
-  purple:   'var(--orvain-color-purple-content-default)',
-  disabled: 'var(--orvain-color-content-disabled)',
-};
-
-// The dot colour rides on --bdg-dot, which every dot reads before its intent default.
-const dotStyle = computed(() => {
-  const c = props.dotColor;
-  if (!c) return undefined;
-  return { '--bdg-dot': c in DOT_INTENT ? DOT_INTENT[c as BadgeIntent] : chartColorVar(c as ChartPaint, 'dot') };
-});
-
-const hasLeadingSlot = computed(
-  () =>
-    props.type === 'leftIcon' ||
-    props.type === 'iconOnly' ||
-    props.type === 'withDot' ||
-    props.type === 'withDotV2',
-);
+const hasLeadingSlot = computed(() => props.type === 'leftIcon' || props.type === 'iconOnly');
 const hasTrailingSlot = computed(() => props.type === 'rightIcon');
 const isSquare = computed(
   () => props.type === 'iconOnly' || props.type === 'numberOnly' || props.type === 'empty',
@@ -233,8 +182,6 @@ const showLabel = computed(
 // Label-less badges (iconOnly / empty): named ones are exposed as an image so the
 // aria-label is spoken; unnamed ones are decorative and hidden. Consumer attrs
 // (e.g. an explicit `role`) fall through after these and still win.
-const hasStatusDot = computed(() => props.statusDot && !hasLeadingSlot.value && !isSquare.value);
-
 const labelless = computed(() => props.type === 'iconOnly' || props.type === 'empty');
 const named = computed(() => attrs['aria-label'] != null || attrs['aria-labelledby'] != null);
 
@@ -248,14 +195,11 @@ const rootClass = computed(() =>
     props.size === 'sm' && styles.sizeSm,
     props.size === 'xs' && styles.sizeXs,
     props.size === '2xs' && styles.size2xs,
-    hasStatusDot.value && styles.hasStatusDot,
     hasLeadingSlot.value && styles.hasLeading,
     hasTrailingSlot.value && styles.hasTrailing,
     isSquare.value && styles.square,
     APPEARANCE_HAS_BORDER[props.appearance] && styles.outlineBorder,
     props.type === 'numberOnly' && styles.numeric,
-    props.dotSize === 'md' && styles.dotMd,
-    props.pulse && styles.pulse,
     closes.value && styles.hidesZero,
     closed.value && styles.zero,
   ),
@@ -265,26 +209,19 @@ const rootClass = computed(() =>
 <template>
   <span
     :class="rootClass"
-    :style="dotStyle"
     :data-intent="intent"
     :data-appearance="appearance"
     :data-type="type"
     :data-pill="pill || undefined"
     :data-size="size"
-    :data-status-dot="hasStatusDot || undefined"
-    :data-dot-size="dotSize === 'md' ? dotSize : undefined"
-    :data-pulse="pulse || undefined"
     :data-zero="closed || undefined"
     :role="labelless && named ? 'img' : undefined"
     :aria-hidden="(labelless && !named) || closed ? 'true' : undefined"
     :aria-disabled="intent === 'disabled' ? 'true' : undefined"
   >
     <span v-if="hasLeadingSlot" :class="styles.leading" aria-hidden="true">
-      <span v-if="type === 'withDot'" :class="styles.dot" />
-      <span v-else-if="type === 'withDotV2'" :class="clsx(styles.dot, styles.dotV2)" />
-      <slot v-else name="leadingIcon" />
+      <slot name="leadingIcon" />
     </span>
-    <span v-if="hasStatusDot" :class="styles.statusDot" aria-hidden="true" />
     <span v-if="showLabel" :class="styles.label" @pointerenter="titleWhenCut">
       <template v-if="counting">
         <span v-if="closes" :class="styles.figure">

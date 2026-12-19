@@ -3,13 +3,15 @@
  * functions that turn a period and a focused mark into the key figure, the change
  * and the meta pairs. No markup lives here; React and Vue render the same model.
  */
-import type { ChartData } from './charts';
+import type { ChartData, LineData } from './charts';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** `$1,234` for a whole-number amount. */
 export const metricMoney = (v: number): string => `$${Math.round(v).toLocaleString('en-US')}`;
+/** `$12.4k` for an amount counted in thousands, to `dp` decimals. */
+export const metricThousands = (k: number, dp = 1): string => `$${k.toFixed(dp)}k`;
 const pct = (cur: number, prev: number) => ((cur - prev) / prev) * 100;
 const sum = (a: readonly number[]) => a.reduce((s, v) => s + v, 0);
 const isoDay = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
@@ -113,7 +115,7 @@ export function monthlyRowsView(p: MonthlyRowsPeriod): MonthlyRowsView {
   const b = MON[(p.firstMonth + p.values.length - 1) % 12]!;
   return {
     chart: {
-      axis: [0, 100, 200, 300, 400],
+      axis: [0, 100000, 200000, 300000, 400000],
       caption: `Subscription revenue by month, ${a} to ${b} ${p.year}`,
       measure: 'Revenue',
       items: p.values.map((value, i) => ({ label: MON[(p.firstMonth + i) % 12]!, value: value * 1000 })),
@@ -146,7 +148,7 @@ export const AREA_TREND_DEMO: AreaTrendPeriod[] = [
   { id: '2026', label: '2026', year: 2026, values: [14.2, 15.8, 17.1, 16.4, 19.2, 20.6, 19.8, 22.4, 23.1, 24.9, 25.6, 27.2], actual: 10, previous: 152.8, against: 'Jan–Oct 2025' },
 ];
 export interface AreaTrendView {
-  chart: ChartData<'line'>;
+  chart: LineData;
   earned: number;
   /** The forecast months after the last actual one, in $k. */
   forecastRest: number;
@@ -226,8 +228,26 @@ export const LAUNCH_PLAN_PERIODS = [
   { id: '4', label: '4 weeks', from: 21, to: 49 },
 ];
 export type LaunchPlanStatus = 'Done' | 'Late' | 'At risk' | 'On track' | 'Not started';
+/** One row of the launch plan as the Gantt chart draws it: a bar from `start` to `end`, or a milestone (no `end`). */
+export interface LaunchPlanRow {
+  label: string;
+  /** ISO date. */
+  start: string;
+  /** ISO date of the last day; left out for a milestone. */
+  end?: string;
+  /** Done part of the bar, 0 to 100. */
+  progress?: number;
+  status?: 'on-track' | 'at-risk' | 'late';
+  group?: string;
+}
 export interface LaunchPlanView {
-  chart: ChartData<'gantt'>;
+  /** The rows, milestones first, then the tasks by group. */
+  rows: LaunchPlanRow[];
+  /** First and last day shown (ISO). */
+  from: string;
+  to: string;
+  /** Today (ISO). */
+  today: string;
   percentDone: number;
   /** Points ahead (positive) or behind (negative) the plan for today. */
   ahead: number;
@@ -254,16 +274,25 @@ export function launchPlanView(plan: LaunchPlanData, win: { from: number; to: nu
   });
   const percentDone = (done / total) * 100;
   return {
-    chart: {
-      caption: 'Launch plan',
-      today: at(plan.today),
-      start: at(win.from),
-      end: at(win.to),
-      workstreams: plan.groups.map((g) => ({ id: g, name: g })),
-      tasks: plan.tasks.map((t) => ({ id: t.id, name: t.name, workstream: t.group, start: at(t.start), end: at(t.end), progress: t.done / 100 })),
-      deps: [],
-      milestones: plan.milestones.map((m) => ({ name: m.name, date: at(m.day) })),
-    },
+    rows: [
+      ...plan.milestones.map((m): LaunchPlanRow => ({ label: m.name, start: at(m.day), group: 'Milestones' })),
+      ...plan.tasks.map((t): LaunchPlanRow => {
+        const len = t.end - t.start;
+        const behind = Math.min(1, Math.max(0, (plan.today - t.start) / len)) * 100 - t.done;
+        const late = t.done < 100 && plan.today > t.end;
+        return {
+          label: t.name,
+          start: at(t.start),
+          end: at(t.end),
+          progress: t.done,
+          status: late ? 'late' : behind > 15 ? 'at-risk' : 'on-track',
+          group: t.group,
+        };
+      }),
+    ],
+    from: at(win.from),
+    to: at(win.to),
+    today: at(plan.today),
     percentDone,
     ahead: percentDone - (expected / total) * 100,
     tasksDone: `${finished} of ${plan.tasks.length}`,
@@ -289,6 +318,13 @@ const hmin = (m: number): string => {
 /** Minutes as "6h 40m" for the key figure. */
 export const metricDuration = hmin;
 export const metricSigned = (n: number, dp = 1): string => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(dp)}`;
+/** 1,234 or 1,234.50: grouped, with a fixed number of decimals. */
+export const metricNumber = (v: number, decimals = 0): string => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+/** `$1,234k` for an amount in thousands; `signed` adds the direction (`+$12k`, `−$12k`). */
+export const metricMoneyK = (v: number, signed = false): string => {
+  const amount = `$${metricNumber(Math.abs(v))}k`;
+  return signed ? `${v < 0 ? '−' : '+'}${amount}` : `${v < 0 ? '−' : ''}${amount}`;
+};
 const metricCompact = (v: number): string => `$${v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${(v / 1000).toFixed(v >= 1e5 ? 0 : 1)}k`}`;
 
 /* ------------------------------------------------------------------ ranked bars */
@@ -300,11 +336,13 @@ export interface RankedBarsPeriod {
   rows: [string, number, number][];
   previousTotal: number;
   days: number;
+  /** How many people the hours come from. */
+  people: number;
 }
 export const RANKED_BARS_SERIES = ['Windows', 'macOS'];
 export const RANKED_BARS_DEMO: RankedBarsPeriod[] = [
-  { id: '30', label: '30 days', days: 30, previousTotal: 2404, rows: [['Programming', 386, 344], ['Design', 412, 298], ['Meetings', 240, 188], ['Research', 162, 141], ['Writing', 118, 96], ['Support', 84, 61]] },
-  { id: '90', label: '90 days', days: 90, previousTotal: 7012, rows: [['Programming', 1121, 987], ['Design', 1148, 866], ['Meetings', 731, 560], ['Research', 455, 402], ['Writing', 361, 268], ['Support', 259, 182]] },
+  { id: '30', label: '30 days', days: 30, people: 14, previousTotal: 2404, rows: [['Programming', 386, 344], ['Design', 412, 298], ['Meetings', 240, 188], ['Research', 162, 141], ['Writing', 118, 96], ['Support', 84, 61]] },
+  { id: '90', label: '90 days', days: 90, people: 16, previousTotal: 7012, rows: [['Programming', 1121, 987], ['Design', 1148, 866], ['Meetings', 731, 560], ['Research', 455, 402], ['Writing', 361, 268], ['Support', 259, 182]] },
 ];
 export interface RankedBarsView {
   chart: ChartData<'ranked-bars'>;
@@ -317,7 +355,7 @@ export interface RankedBarsView {
   summary: string;
 }
 /** `visible` says which of the two series are shown (at least one). */
-export function rankedBarsView(p: RankedBarsPeriod, visible: [boolean, boolean], people = 14): RankedBarsView {
+export function rankedBarsView(p: RankedBarsPeriod, visible: [boolean, boolean], people = p.people): RankedBarsView {
   const idx = [0, 1].filter((k) => visible[k as 0 | 1]);
   const rows = p.rows.map(([label, a, b]) => ({ label, values: idx.map((k) => (k === 0 ? a : b)) }));
   const total = sum(rows.map((r) => sum(r.values)));
@@ -418,7 +456,7 @@ export interface DonutView {
   chart: ChartData<'pie'>;
   total: number;
   change: number;
-  legend: { key: string; label: string; value: string; share: string; shade?: number }[];
+  legend: { key: string; label: string; value: string; share: string; tone?: 'n1' | 'n2' | 'n3' | 'n4' }[];
   largest: string;
   summary: string;
 }
@@ -437,7 +475,7 @@ export function donutView(p: DonutPeriod): DonutView {
     },
     total,
     change: pct(total, p.previousTotal),
-    legend: p.items.map(([label, value], i) => ({ key: label, label, value: metricCompact(value), share: `${Math.round((value / total) * 100)}%`, ...(i && i !== last ? { shade: DONUT_SHADES[i - 1] ?? 0.14 } : {}) })),
+    legend: p.items.map(([label, value], i) => ({ key: label, label, value: metricCompact(value), share: `${Math.round((value / total) * 100)}%`, ...(i && i !== last ? { tone: (tones[i] ?? 'n4') as 'n1' | 'n2' | 'n3' | 'n4' } : {}) })),
     largest: `${p.items[0]![0].split(' ')[0]}, ${Math.round((p.items[0]![1] / total) * 100)}%`,
     summary: `Spend by category: ${p.items.map(([l, v]) => `${l} ${metricMoney(v)} (${Math.round((v / total) * 100)}%)`).join(', ')}.`,
   };
@@ -460,7 +498,8 @@ export const FUNNEL_DEMO: FunnelPeriod[] = [
   { id: '90', label: '90d', days: 90, previousRate: 3.22, values: [76300, 28100, 21600, 15200, 6620, 2720] },
 ];
 export interface FunnelView {
-  chart: ChartData<'funnel'>;
+  /** The steps, first to last, as the Funnel chart takes them. */
+  steps: { label: string; value: number }[];
   rate: number;
   /** Points against the period before. */
   change: number;
@@ -472,7 +511,7 @@ export function funnelView(p: FunnelPeriod): FunnelView {
   const v = p.values;
   const rate = (v[v.length - 1]! / v[0]!) * 100;
   return {
-    chart: { caption: 'Sign-up funnel', unit: 'People', steps: v.map((value, i) => ({ label: FUNNEL_STEPS[i]!, value })) },
+    steps: v.map((value, i) => ({ label: FUNNEL_STEPS[i]!, value })),
     rate,
     change: rate - p.previousRate,
     visitors: v[0]!,

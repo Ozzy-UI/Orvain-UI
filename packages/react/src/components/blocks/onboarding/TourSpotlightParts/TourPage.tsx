@@ -5,9 +5,14 @@ import type { OrvainTranslate } from '@orvain/utils';
 import { SegmentedControl } from '../../../SegmentedControl';
 import { AvatarButton } from '../../../AvatarButton';
 import { IconBase } from '../../../Icon/IconBase';
+import { Card } from '../../../Card';
 import { FlatButton } from '../../../FlatButton';
+import { PriceTag } from '../../../PriceTag';
+import { Text } from '../../../Text';
+import { TourIcon, tourParts } from '../TourParts';
 import { styles } from './styles';
 import type { TourTargetName } from './types';
+const COPIED_MS = 1800;
 
 export type TourDevice = 'desktop' | 'tablet' | 'phone';
 const DEVICES: readonly TourDevice[] = ['desktop', 'tablet', 'phone'];
@@ -36,16 +41,16 @@ export function TourPage({ t, avatarSrc, setTarget, onWhatsNew, onDevice, onCopy
   const copy = () => {
     setCopied(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1800);
+    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
     onCopy?.();
   };
   const label = (d: TourDevice) => t(`data.tourSpotlight.${d}`);
   return (
     <>
-      <div className={styles.bar}>
-        <span className={styles.bm} aria-hidden="true"><IconBase icon={iconLayers02} size={16} /></span>
-        <span className={styles.crumbs}><span>{t('data.tourSpotlight.blocks')}</span><b>{t('data.tourSpotlight.pageTitle')}</b></span>
-        <FlatButton variant="soft" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} swapLeftIcon={<i className={styles.wnDot} aria-hidden="true" />} ref={setTarget('whatsNew')} className={styles.wn} onClick={(e) => onWhatsNew(e.currentTarget)}>{t('data.tourSpotlight.whatsNew')}</FlatButton>
+      <div className={tourParts.bar}>
+        <TourIcon icon={iconLayers02} />
+        <span className={styles.crumbs}><Text as="span" size={14} weight="semiBold" tone="muted">{t('data.tourSpotlight.blocks')}</Text><Text as="b" size={14} weight="bold">{t('data.tourSpotlight.pageTitle')}</Text></span>
+        <FlatButton variant="soft" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} ref={setTarget('whatsNew')} className={styles.wn} onClick={(e) => onWhatsNew(e.currentTarget)}>{t('data.tourSpotlight.whatsNew')}</FlatButton>
         <AvatarButton
           size={32}
           presence="online"
@@ -59,29 +64,30 @@ export function TourPage({ t, avatarSrc, setTarget, onWhatsNew, onDevice, onCopy
           ref={(el) => { group.current = el as HTMLDivElement | null; setTarget('device')(el); }}
           size="36"
           tabs
+          pill
           fullWidth={false}
           aria-label={t('data.tourSpotlight.previewWidth')}
           items={DEVICES.map((d) => ({ value: d, label: label(d) }))}
           value={device}
           onValueChange={(v) => pick(v as TourDevice)}
         />
-        <span className={styles.sp} />
+        <span className={tourParts.sp} />
         <FlatButton variant="soft" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} swapLeftIcon={<IconBase icon={copied ? iconCheck : iconCommand} size={16} />} ref={setTarget('copy')} className={styles.gbtn} aria-label={copied ? t('data.tourSpotlight.copied') : t('data.tourSpotlight.copyCode')} onClick={copy}>
           <span className={styles.lb}>{copied ? t('data.tourSpotlight.copied') : t('data.tourSpotlight.copyCode')}</span>
         </FlatButton>
       </div>
       <div className={styles.pv} role="tabpanel" aria-label={t('data.tourSpotlight.preview')}>
         <div className={clsx(styles.pvf, device === 'tablet' && styles.pvfTablet, device === 'phone' && styles.pvfPhone)}>
-          <div className={styles.price}>
-            <span className={styles.ovl}>{t('data.tourSpotlight.planTeam')}</span>
-            <div className={styles.amt}>{t('data.tourSpotlight.price')} <small>{t('data.tourSpotlight.perSeat')}</small></div>
+          <Card variant="flat" radius="xl" padding="md" className={styles.price}>
+            <Text size={12} weight="semiBold" tone="muted">{t('data.tourSpotlight.planTeam')}</Text>
+            <PriceTag amount={Number.parseFloat(t('data.tourSpotlight.price').replace(/[^\d.]/g, '')) || 0} symbol={t('data.tourSpotlight.price').replace(/[\d\s.,]/g, '')} unit={t('data.tourSpotlight.perSeat')} size="lg" animate={false} />
             <ul className={styles.feats}>
               {(['featUnlimited', 'featLibrary', 'featSupport'] as const).map((k) => (
-                <li key={k}><IconBase icon={iconCheck} size={16} />{t(`data.tourSpotlight.${k}`)}</li>
+                <li key={k}><IconBase icon={iconCheck} size={16} /><Text size={12} weight="medium" tone="secondary">{t(`data.tourSpotlight.${k}`)}</Text></li>
               ))}
             </ul>
             <FlatButton variant="primary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} className={styles.pbtn}>{t('data.tourSpotlight.startTrial')}</FlatButton>
-          </div>
+          </Card>
         </div>
       </div>
     </>

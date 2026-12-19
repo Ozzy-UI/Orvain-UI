@@ -15,20 +15,20 @@
   --tbl-wash: var(--orvain-color-surface-softer);
   --tbl-wash2: var(--orvain-color-surface-softer);
   --tbl-sel: var(--orvain-color-surface-softer);
-  --tbl-sel-hover: var(--orvain-color-surface-soft);
+  --tbl-sel-hover: var(--orvain-color-surface-muted);
   /* sizes: a sum of spacing steps (4px each) */
   --tbl-row: calc(var(--orvain-global-spacing-16) * 1px); /* 64 */
-  --tbl-row-compact: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* 44 */
+  --tbl-row-compact: var(--orvain-table-layout-row-height-compact); /* 44 */
   --tbl-head: calc(var(--orvain-global-spacing-10) * 1px); /* 40 */
-  --tbl-cell-check: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); /* 28 */
+  --tbl-cell-check: var(--orvain-table-layout-check-column-width); /* 28 */
   --tbl-tile: calc(var(--orvain-global-spacing-8) * 1px); /* 32 */
-  --tbl-tile-lg: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px); /* 44 */
-  --tbl-panel: calc((var(--orvain-global-spacing-20) * 4 + var(--orvain-global-spacing-5)) * 1px); /* 340 */
-  --tbl-max-height: calc(var(--orvain-global-spacing-20) * 6px); /* 480; a block passes its own by prop */
+  --tbl-tile-lg: var(--orvain-table-layout-tile-large-size); /* 44 */
+  --tbl-panel: var(--orvain-table-layout-inspector-panel-width);
   --tbl-ibtn: calc(var(--orvain-global-spacing-8) * 1px); /* 32 */
+  --tbl-narrow-min: var(--orvain-table-layout-narrow-min-width); /* 400: below this width a narrow grid scrolls sideways in its card, a block opts in with --tbl-min-inline */
   container-type: inline-size;
   width: 100%;
-  max-width: var(--tbl-width, calc(var(--orvain-global-spacing-20) * 13px));
+  max-width: var(--tbl-width, var(--orvain-table-layout-table-max-width));
   min-width: 0;
   box-sizing: border-box;
   font-family: var(--orvain-typography-font-family-primary);
@@ -51,7 +51,7 @@
 /* ─── Header and toolbar ─── */
 
 .hd { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
-.hdText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; flex: 1 1 calc(var(--orvain-global-spacing-20) * 2.75px); }
+.hdText { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-0-5) * 1px); min-width: 0; flex: 1 1 var(--orvain-table-layout-header-text-basis); }
 /* the title and the line under it are the library Heading and Text; these only keep them wrapping */
 .hdTitle, .hdLine { margin: 0; overflow-wrap: anywhere; }
 .hdLine { font-variant-numeric: tabular-nums; }
@@ -71,7 +71,7 @@
 .grow { flex: 1 1 0; min-width: 0; }
 
 /* the toolbar search is the library SearchField (36, pill); the toolbar alone sizes it */
-.field.field { min-width: calc(var(--orvain-global-spacing-20) * 2.5px); width: calc(var(--orvain-global-spacing-20) * 3.25px); max-width: 100%; }
+.field.field { min-width: var(--orvain-table-layout-field-min-width); width: var(--orvain-table-layout-field-width); max-width: 100%; }
 
 /* row icon buttons are the library IconButton; these are only hooks (.ibtn, .menuBtn) the blocks add.
    A row menu trigger takes IconButton's own pressed look while its menu is open. */
@@ -90,17 +90,21 @@
 
 .tbl { container-type: inline-size; min-width: 0; position: relative; }
 .gx {
-  display: flex; flex-direction: column; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); max-height: var(--tbl-max-height);
-  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; outline: none;
+  /* The card height snaps to whole rows: the header, --tbl-rows rows (default 6) and the bottom padding, so no row is ever half shown. */
+  --tbl-snap: calc(var(--tbl-head) + var(--tbl-rows, 6) * var(--tbl-row) + var(--orvain-global-spacing-1-5) * 1px);
+  display: flex; flex-direction: column; padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px); max-height: var(--tbl-max-height, var(--tbl-snap));
+  overflow-y: auto; overflow-x: auto; scrollbar-width: thin; overscroll-behavior: contain; outline: none;
   scroll-padding-top: calc(var(--tbl-head) + var(--orvain-global-spacing-1) * 1px); scroll-padding-bottom: calc(var(--orvain-global-spacing-2) * 1px);
 }
 .gr {
   flex: none;
   position: relative; display: grid; grid-template-columns: var(--tbl-cols); align-items: center; column-gap: calc(var(--orvain-global-spacing-4) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-3-5) * 1px) 0 calc(var(--orvain-global-spacing-3) * 1px); min-height: var(--tbl-row); border-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  transition: background-color var(--orvain-motion-duration-fast), opacity var(--orvain-motion-duration-base);
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
-.grHead { position: sticky; top: 0; z-index: var(--orvain-z-index-sticky); min-height: var(--tbl-head); background: var(--orvain-color-surface-light); border-radius: 0; transition: box-shadow var(--orvain-motion-duration-base); }
+/* A narrow table keeps its columns whole and scrolls sideways inside the card instead of cutting cells. */
+.gx > .gr { min-inline-size: var(--tbl-min-inline, 0); }
+.grHead { position: sticky; top: 0; z-index: var(--orvain-z-index-sticky); min-height: var(--tbl-head); background: var(--orvain-color-surface-light); border-radius: 0; transition: box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
 .gxScrolled .grHead { box-shadow: 0 calc(var(--orvain-border-width-hair) * 1px) 0 var(--tbl-line); }
 .grBody { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .grBody:hover { background: var(--tbl-wash); }
@@ -108,7 +112,7 @@
 .grBody[aria-selected='true']:hover { background: var(--tbl-sel-hover); }
 .grBody + .grBody::before, .grHead + .grBody::before {
   content: ''; position: absolute; left: calc(var(--orvain-global-spacing-3-5) * 1px); right: calc(var(--orvain-global-spacing-3-5) * 1px); top: calc(var(--orvain-border-width-hair) * -1px); height: calc(var(--orvain-border-width-hair) * 1px); background: var(--tbl-line);
-  transition: opacity var(--orvain-motion-duration-fast);
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .grHead + .grBody::before { opacity: 0; }
 .grBody:hover::before, .grBody:hover + .grBody::before, .grBody[aria-selected='true']::before, .grBody[aria-selected='true'] + .grBody::before, .grCur::before, .grCur + .grBody::before { opacity: 0; }
@@ -130,7 +134,7 @@
 /* ─── Cell content ─── */
 
 .two { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-px) * 1px); min-width: 0; flex: 1; }
-.t1l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.t1l { min-width: 0; }
 .ttl { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-primary); }
 .sub { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-muted); font-weight: var(--orvain-typography-font-weight-medium); }
 .num { font-variant-numeric: tabular-nums; }
@@ -139,7 +143,7 @@
 /* the presence dot is the Avatar's own (`presence`): nothing to override here */
 
 /* hover actions: a reserved column, shown on hover or focus */
-.qa { display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); opacity: 0; transition: opacity var(--orvain-motion-duration-fast); }
+.qa { display: flex; gap: calc(var(--orvain-global-spacing-0-5) * 1px); opacity: 0; transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
 .grBody:hover .qa, .grBody:focus-within .qa, .grCur .qa { opacity: 1; }
 .act { justify-content: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); }
 
@@ -150,9 +154,6 @@
 
 /* ─── Empty and loading ─── */
 
-.empty { display: flex; flex-direction: column; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); padding: calc(var(--orvain-global-spacing-10) * 1px) calc(var(--orvain-global-spacing-5) * 1px); text-align: center; color: var(--orvain-color-content-muted); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); }
-.empty b { font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--orvain-color-content-primary); }
-.emptyIcon { display: grid; place-items: center; width: calc((var(--orvain-global-spacing-10)) * 1px); height: calc((var(--orvain-global-spacing-10)) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-softer); margin-bottom: calc(var(--orvain-global-spacing-1) * 1px); }
 .skel { pointer-events: none; }
 /* the placeholder shapes are the library Skeleton (shared fill + Shimmer sweep) */
 .skC32 { flex-shrink: 0; }
@@ -165,7 +166,7 @@
 /* ─── Selection bar and toast: an ink pill inside the card ─── */
 
 .slot { height: 0; transition: height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard); }
-.slotOn { height: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px); }
+.slotOn { height: var(--orvain-table-layout-selection-slot-height); }
 .selbar {
   position: absolute; left: 50%; bottom: calc(var(--orvain-global-spacing-3-5) * 1px); z-index: var(--orvain-z-index-raised); display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   padding: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--orvain-color-surface-inverse); color: var(--orvain-color-content-inverted);

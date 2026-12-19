@@ -5,8 +5,6 @@ import IconBase from '../Icon/IconBase.vue';
 import type { IconProps } from '../Icon/Icon.vue';
 import { iconArrowDownRounded, iconArrowRightSm, iconDashboard } from '@orvain/icons';
 import Badge from '../Badge/Badge.vue';
-import RollText from '../RollText/RollText.vue';
-import { rollingCountClass } from '../../internal/rollingCount';
 import styles from '@orvain/styles/components/HorizontalTabItem/HorizontalTabItem.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 
@@ -18,19 +16,12 @@ export type HorizontalTabItemWeight = 'default' | 'thick';
 export type HorizontalTabItemState = 'default' | 'hover';
 
 /**
- * Look of the tab. `line` (default) is Figma's: a brand underline 14px below the row, in a
+ * Look of the tab. `line` (default) is Figma's: an ink underline 14px below the row, in a
  * ruled strip. `underline` is the quiet text tab (34px, ink text, a 2px ink line directly under
  * the active tab, a wash on hover). `pill` is a 32px tab whose active tab sits on a soft pill
- * that slides between tabs. In both, a count is a muted figure, not the red badge.
+ * that slides between tabs. In every look a count is the library soft Badge.
  */
 export type HorizontalTabItemLook = 'line' | 'underline' | 'pill';
-
-/**
- * How the count of an `underline` or `pill` tab is drawn: `plain` a muted figure (default),
- * `pill` a small grey pill, `brand` the same pill in the brand fill. The `line` look always
- * draws Figma's red badge.
- */
-export type HorizontalTabItemCountLook = 'plain' | 'pill' | 'brand';
 
 export interface HorizontalTabItemProps {
   /** Label text (Figma "edit text"). Overridden by the default slot when provided. */
@@ -43,20 +34,16 @@ export interface HorizontalTabItemProps {
   leftIcon?: boolean;
   /** Figma "right icon" — render the trailing chevron. */
   rightIcon?: boolean;
-  /** Figma "number" — count rendered in the red badge. Shown when provided. */
+  /** Figma "number" — count rendered in a soft neutral Badge. Shown when provided. */
   count?: number;
   /** Look of the tab, see {@link HorizontalTabItemLook}. Default `line`. */
   look?: HorizontalTabItemLook;
-  /** How the count is drawn in the `underline` and `pill` looks, see {@link HorizontalTabItemCountLook}. Default `plain`. */
-  countLook?: HorizontalTabItemCountLook;
   /**
    * A 5px dot after the label, for a tab that holds something (a section with text). `true`
    * shows it, `false` keeps its place empty so the tab does not change width when it appears,
    * omitted draws no dot. Decoration: name the state in the label or the panel.
    */
   dot?: boolean;
-  /** The count rolls: its digits slide to the new figure. Needs `count`. */
-  rollCount?: boolean;
   /** Force a transient visual state (stories / design parity). */
   state?: HorizontalTabItemState;
   type?: 'button' | 'submit' | 'reset';
@@ -87,9 +74,7 @@ const props = withDefaults(defineProps<HorizontalTabItemProps>(), {
   leftIcon: true,
   rightIcon: true,
   look: 'line',
-  countLook: 'plain',
   dot: undefined,
-  rollCount: false,
   state: 'default',
   type: 'button',
   disabled: false,
@@ -147,24 +132,18 @@ const elementAttrs = computed(() => ({
   >
     <template v-if="leftIcon">
       <slot name="leadingIcon">
-        <IconBase :icon="iconDashboard" :size="20" :stroke-width="1.5" :class="styles.leadingIcon" v-bind="iconProps ?? {}" />
+        <IconBase :icon="iconDashboard" :size="20" :class="styles.leadingIcon" v-bind="iconProps ?? {}" />
       </slot>
     </template>
     <span :class="styles.text">
       <span :class="styles.label"><slot>{{ label }}</slot></span>
-      <template v-if="count != null">
-        <Badge v-if="look === 'line'" :class="styles.countBadge" intent="error" appearance="fill" type="numberOnly" pill :count="count" :roll-count="rollCount" />
-        <span v-else :class="clsx(styles.badge, countLook === 'pill' && styles.countPill, countLook === 'brand' && styles.countBrand)">
-          <RollText v-if="rollCount" look="digits" :value="count" :class="rollingCountClass" />
-          <template v-else>{{ count }}</template>
-        </span>
-      </template>
+      <Badge v-if="count != null" :class="styles.count" intent="neutral" appearance="soft" type="numberOnly" size="2xs" pill :count="count" />
     </span>
     <span v-if="dot !== undefined" :class="clsx(styles.dot, dot && styles.dotOn)" aria-hidden="true" />
     <span v-if="rightIcon" :class="styles.arrow" aria-hidden="true">
       <slot name="trailingIcon">
-        <IconBase v-if="menu" :icon="iconArrowDownRounded" :size="14" :stroke-width="1.6" v-bind="iconProps ?? {}" />
-        <IconBase v-else :icon="iconArrowRightSm" :size="16" :stroke-width="1" v-bind="iconProps ?? {}" />
+        <IconBase v-if="menu" :icon="iconArrowDownRounded" :size="14" v-bind="iconProps ?? {}" />
+        <IconBase v-else :icon="iconArrowRightSm" :size="16" v-bind="iconProps ?? {}" />
       </slot>
     </span>
     <span v-if="active" :class="styles.indicator" data-tab-indicator="" aria-hidden="true" />

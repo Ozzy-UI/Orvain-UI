@@ -1,0 +1,21 @@
+/* MapCalloutParts — what the callouts of the map blocks share (code only):
+   the body's padding, a head (title, meta, close), a figure (a big value with
+   a small unit and something at the end) and a spark (a 12-week line with
+   its axis). Normal case, no letter-spacing, token sizes only. */
+
+.body { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); }
+
+.head { display: flex; align-items: baseline; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.title { min-width: 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.meta { flex: 1; min-width: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--map-muted); }
+.close { margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0; align-self: center; flex-shrink: 0; }
+
+.figure { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--orvain-global-spacing-2) * 1px); margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
+.figure[data-bare] { margin-top: calc(var(--orvain-global-spacing-1-5) * 1px); }
+.value { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); line-height: var(--orvain-typography-line-height-none); font-weight: var(--orvain-typography-font-weight-light); font-variant-numeric: tabular-nums; }
+.unit { margin-inline-start: calc(var(--orvain-global-spacing-px) * 1px); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); color: var(--map-muted); }
+.trailing { display: inline-flex; align-items: center; min-width: 0; }
+
+.spark { --sparkline-dot: var(--map-accent); --sparkline-ring: transparent; inline-size: auto; margin: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px) 0; }
+.axis { display: flex; justify-content: space-between; align-items: center; margin-top: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--map-muted); }
+.middle { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-0-5) * 1px); color: var(--map-ink-2); }

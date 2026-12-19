@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { clsx } from 'clsx';
-import { iconChevronDown, iconPlusMinus } from '@orvain/icons';
-import IconBase from '../Icon/IconBase.vue';
 import Text from '../Text/Text.vue';
+import DisclosureMark from './DisclosureMark.vue';
 import styles from '@orvain/styles/components/DisclosureRow/DisclosureRow.module.css';
 
 /**
@@ -37,6 +36,8 @@ export interface DisclosureRowProps {
   size?: DisclosureRowSize | undefined;
   /** Default `chevron`. */
   mark?: DisclosureRowMark | undefined;
+  /** `soft` puts a quiet disc behind a chevron or a plain plus. Default `plain`. */
+  markFace?: 'plain' | 'soft' | undefined;
   /** Where the mark sits. At the `start` a chevron points along the line while closed and down while open. Default `end`. */
   markPosition?: 'start' | 'end' | undefined;
   /** Default `wash`. */
@@ -67,6 +68,7 @@ const props = withDefaults(defineProps<DisclosureRowProps>(), {
   size: 'md',
   mark: 'chevron',
   markPosition: 'end',
+  markFace: 'plain',
   look: 'wash',
   tone: 'default',
   inline: false,
@@ -131,7 +133,6 @@ function press(event: MouseEvent) {
         props.flush && styles.flush,
         props.align === 'start' && styles.alignStart,
         props.justify === 'center' && styles.justifyCenter,
-        props.markPosition === 'start' && styles.markStart,
       )
     "
     :data-open="isOpen ? '' : undefined"
@@ -140,14 +141,15 @@ function press(event: MouseEvent) {
     :aria-disabled="props.disabled ? true : undefined"
     @click="press"
   >
-    <span
+    <DisclosureMark
       v-if="props.mark !== 'none' && props.markPosition === 'start'"
-      :class="clsx(styles.mark, props.mark === 'plusFilled' && styles.plusFilled)"
-      aria-hidden="true"
-    >
-      <IconBase v-if="props.mark === 'chevron'" :icon="iconChevronDown" :size="big ? 20 : 16" :stroke-width="1.6" :class="styles.chevron" />
-      <IconBase v-else :color="null" :icon="iconPlusMinus" :size="16" :stroke-width="1.6" :class="styles.plusMinus" />
-    </span>
+      :kind="props.mark === 'chevron' ? 'chevron' : props.mark === 'plusFilled' ? 'plusFilled' : 'plusMinus'"
+      :face="props.markFace"
+      :open="isOpen"
+      :disabled="props.disabled"
+      :size="props.mark === 'chevron' && big ? 20 : 16"
+      :along="props.mark === 'chevron'"
+    />
     <span v-if="$slots.leading" :class="styles.leading"><slot name="leading" /></span>
     <span :class="styles.text">
       <Text as="span" :size="type.size" :weight="type.weight" tone="inherit" :truncate="props.truncate" :class="styles.title">
@@ -161,13 +163,13 @@ function press(event: MouseEvent) {
       <slot name="meta">{{ props.meta }}</slot>
     </Text>
     <span v-if="$slots.trailing" :class="styles.trailing"><slot name="trailing" /></span>
-    <span
+    <DisclosureMark
       v-if="props.mark !== 'none' && props.markPosition === 'end'"
-      :class="clsx(styles.mark, props.mark === 'plusFilled' && styles.plusFilled)"
-      aria-hidden="true"
-    >
-      <IconBase v-if="props.mark === 'chevron'" :icon="iconChevronDown" :size="big ? 20 : 16" :stroke-width="1.6" :class="styles.chevron" />
-      <IconBase v-else :color="null" :icon="iconPlusMinus" :size="16" :stroke-width="1.6" :class="styles.plusMinus" />
-    </span>
+      :kind="props.mark === 'chevron' ? 'chevron' : props.mark === 'plusFilled' ? 'plusFilled' : 'plusMinus'"
+      :face="props.markFace"
+      :open="isOpen"
+      :disabled="props.disabled"
+      :size="props.mark === 'chevron' && big ? 20 : 16"
+    />
   </button>
 </template>

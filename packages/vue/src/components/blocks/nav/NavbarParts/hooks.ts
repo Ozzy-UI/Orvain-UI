@@ -2,8 +2,53 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref, type Shal
 
 /** A template ref or computed holding an element. */
 export type ElRef = { readonly value: HTMLElement | null };
-import { attachDisclosure, attachFit, attachGlide, type Disclosure, type FitState, type Glide, type NavbarNotification } from '@orvain/utils';
+import { attachDisclosure, attachFit, attachGlide, motionMs, type Disclosure, type FitState, type Glide, type NavbarNotification } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
+
+/**
+ * How long each navbar animation runs, in ms. The JS timers that keep a surface mounted (or wait
+ * for a pass to finish) read these, so one number per animation mirrors its CSS duration.
+ */
+const rootEl = (): Element | null => (typeof document === 'undefined' ? null : document.documentElement);
+
+export const NAV_MS = {
+  /** An account / notifications popover leaving (the menu recipe's exit). */
+  get popover() { return motionMs(rootEl(), 'fast'); },
+  /** The phone nav sheet leaving (the sheet recipe's exit). */
+  get sheet() { return motionMs(rootEl(), 'slow'); },
+  /** A search results list leaving. */
+  get combo() { return motionMs(rootEl(), 'fast'); },
+  /** The mega panel fading out before its panes are dropped. */
+  get panelOut() { return motionMs(rootEl(), 'fast'); },
+  /** A mega pane sliding out as the next one slides in. */
+  get panePass() { return motionMs(rootEl(), 'slow'); },
+  /** A preview miniature cross-fading over the last one. */
+  get preview() { return motionMs(rootEl(), 'slow'); },
+  /** Sign up: the field takes focus once it has grown. */
+  get signupFocus() { return motionMs(rootEl(), 'instant'); },
+  /** Sign up: the account is "created" (a pretend wait, not a motion). */
+  signupBusy: 900,
+  /** Sign up: the field folds back before the new account shows. */
+  get signupDone() { return motionMs(rootEl(), 'slow'); },
+  /** Compact search: the field takes focus once it has grown. */
+  get searchFocus() { return motionMs(rootEl(), 'base'); },
+  /** App bar: the sliding search field takes focus once it has grown. */
+  get sgrFocus() { return motionMs(rootEl(), 'fast'); },
+  /** App bar: the command field takes focus once it has moved. */
+  get cmdFocus() { return motionMs(rootEl(), 'base'); },
+  /** App bar: how long the "g then letter" jump chord stays armed. */
+  chord: 1200,
+  /** App bar: how long a new-order toast stays before it leaves. */
+  toast: 2300,
+  /** Customers panel: how long a quote stays. */
+  quote: 5000,
+  /** Customers panel: a quote fading before the next one shows. */
+  get quoteFade() { return motionMs(rootEl(), 'fast'); },
+  /** Icon miniature: an icon swapping out. */
+  get iconSwap() { return motionMs(rootEl(), 'base'); },
+  /** Icon miniature: the pause between swaps. */
+  iconTick: 1100,
+};
 
 /** A highlight `g` that slides over the `[data-gi]` items of `host` (pointer and keyboard focus). */
 export function useGlide(host: ElRef, g: ElRef, home?: string): ShallowRef<Glide | null> {
@@ -87,7 +132,7 @@ export function usePrefersReducedMotion(): Ref<boolean> {
 }
 
 /** Keeps a surface mounted for `ms` after `open` turns false, so its exit can play. */
-export function useLeave(open: () => boolean, ms = 170): { mounted: Ref<boolean>; leaving: Ref<boolean> } {
+export function useLeave(open: () => boolean, ms: number = NAV_MS.popover): { mounted: Ref<boolean>; leaving: Ref<boolean> } {
   const mounted = ref(open());
   const leaving = ref(false);
   let timer: ReturnType<typeof setTimeout> | undefined;

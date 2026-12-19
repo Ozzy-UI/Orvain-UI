@@ -1,6 +1,6 @@
 /* ============================================================
    FieldLabel — Figma "Field Header Label [1.0]" (4992:29547): the header of
-   every text field (Input, SearchField, PhoneNumberField, TextArea, FormField).
+   every text field (Input, SearchField, PhoneNumberField, TextArea).
    One label for the whole library, in the look most blocks already draw
    (owner call, forms brief 2026-11-24):
      title 14/600 (line 18px), red asterisk 2px after the title,
@@ -34,7 +34,7 @@
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);          /* TypeScale/Label-md */
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   line-height: var(--orvain-text-field-label-line-height);
-  letter-spacing: var(--orvain-text-field-label-letter-spacing);
+  letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 0.01em);
   color: var(--orvain-color-content-primary);           /* Neutrals/Content/Primary */
   overflow-wrap: anywhere;
 }
@@ -54,8 +54,8 @@
 .info {
   display: inline-flex;
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
   color: var(--orvain-color-content-disabled);          /* Figma Icons/info-circle (Neutrals/Content/Faint) */
 }
 

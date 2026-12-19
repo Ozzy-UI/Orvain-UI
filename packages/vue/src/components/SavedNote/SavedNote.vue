@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { motionMs } from '@orvain/utils';
 import { onBeforeUnmount, ref, useSlots } from 'vue';
 import { clsx } from 'clsx';
 import { iconCheck } from '@orvain/icons';
 import IconBase from '../Icon/IconBase.vue';
 import styles from '@orvain/styles/components/SavedNote/SavedNote.module.css';
+const PHASE_MS = 1500;
 
 /**
  * SavedNote — the quiet "Saved" note that settles beside a heading or a row
@@ -52,8 +54,8 @@ const phase = ref<'in' | 'out' | 'gone'>('in');
 let a: ReturnType<typeof setTimeout> | undefined;
 let b: ReturnType<typeof setTimeout> | undefined;
 if (props.autoHide) {
-  a = setTimeout(() => (phase.value = 'out'), 1500);
-  b = setTimeout(() => (phase.value = 'gone'), 2000);
+  a = setTimeout(() => (phase.value = 'out'), PHASE_MS);
+  b = setTimeout(() => (phase.value = 'gone'), PHASE_MS + motionMs(undefined, 'slowest'));
 }
 onBeforeUnmount(() => {
   clearTimeout(a);

@@ -5,6 +5,7 @@ import { iconClose } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
 import { applyInputFormat, defaultFieldHeight, enCommon, type InputFormat } from '@orvain/utils';
 import IconBase from '../Icon/IconBase.vue';
+import IconButton from '../IconButton/IconButton.vue';
 import { useControllableState } from '../../internal/useControllableState';
 import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/BareInput/BareInput.module.css';
@@ -199,8 +200,15 @@ defineExpose({ focus: () => input.value?.focus(), input });
       @keydown="onKeydown"
     />
     <span v-if="suffix" :class="styles.suffix" aria-hidden="true">{{ suffix }}</span>
-    <button v-if="canClear" type="button" :class="styles.clear" :aria-label="clearName" @click="clear">
-      <IconBase :icon="iconClose" :size="size === 48 || size === 60 ? 14 : 12" aria-hidden="true" />
-    </button>
+    <IconButton
+      v-if="canClear"
+      :class="styles.clear"
+      :icon="iconClose"
+      :size="size === 48 || size === 60 ? 24 : 20"
+      shape="round"
+      look="tertiary"
+      :aria-label="clearName"
+      @click="clear"
+    />
   </span>
 </template>

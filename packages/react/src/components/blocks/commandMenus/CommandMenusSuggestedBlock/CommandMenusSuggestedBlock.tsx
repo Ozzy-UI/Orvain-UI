@@ -1,5 +1,3 @@
-import { type CmFace } from '@orvain/utils';
-import { CmFacesContext } from '../CommandMenusParts';
 import { SuggestedRefined } from './SuggestedRefined';
 import { SuggestedAsk } from './SuggestedAsk';
 import { SuggestedActions } from './SuggestedActions';
@@ -9,8 +7,6 @@ export type CommandMenusSuggestedDirection = 'refined' | 'ask' | 'actions';
 export interface CommandMenusSuggestedBlockProps {
   /** Which menu: `refined` (three groups that run), `ask` (type what you want; the sentence becomes the command) or `actions` (→ opens a row's own actions in place). Default `refined`. */
   direction?: CommandMenusSuggestedDirection;
-  /** Images for the demo faces; without them the faces draw initials. */
-  faces?: Partial<Record<CmFace, string>>;
   /** A row ran (its key). */
   onRun?: (key: string) => void;
   /** ⌘ K (Ctrl K) focuses the field of the block nearest the middle of the screen. Default `true`. */
@@ -29,7 +25,6 @@ export interface CommandMenusSuggestedBlockProps {
  */
 export function CommandMenusSuggestedBlock({
   direction = 'refined',
-  faces = {},
   onRun,
   globalShortcut = true,
   defaultOpen = true,
@@ -37,14 +32,12 @@ export function CommandMenusSuggestedBlock({
 }: CommandMenusSuggestedBlockProps) {
   const p = { onRun, globalShortcut, defaultOpen, className };
   return (
-    <CmFacesContext.Provider value={faces}>
-      {direction === 'ask' ? (
-        <SuggestedAsk {...p} />
-      ) : direction === 'actions' ? (
-        <SuggestedActions {...p} />
-      ) : (
-        <SuggestedRefined {...p} />
-      )}
-    </CmFacesContext.Provider>
+    direction === 'ask' ? (
+      <SuggestedAsk {...p} />
+    ) : direction === 'actions' ? (
+      <SuggestedActions {...p} />
+    ) : (
+      <SuggestedRefined {...p} />
+    )
   );
 }

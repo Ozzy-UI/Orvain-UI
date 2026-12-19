@@ -1,54 +1,34 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance } from 'vue';
+import { getCurrentInstance } from 'vue';
 import AlertBar from './AlertBar.vue';
-import type { BannerAppearance, BannerIntent, BannerShape } from './AlertBar.vue';
-import AlertTint from './AlertTint.vue';
-import type { PremiumBannerAppearance, PremiumBannerIntent, PremiumBannerShape } from './AlertTint.vue';
+import type { BannerAppearance, BannerIntent } from './AlertBar.vue';
 import AlertCard from './AlertCard.vue';
 import type { AlertActionsPlacement, AlertCardStatus, AlertExpandable } from './AlertCard.vue';
-import AlertInsight from './AlertInsight.vue';
 
 /**
- * `tint` (default): the inline alert, a tinted card with a white icon chip, title, body and link actions.
- * `bar`: the full-width page banner (Figma "Banner"), one line with icon, title, description, link and ×.
- * `card`: a white raised card with a 32px tinted status square, pill actions, an optional expandable body.
- * `wash`: the same card tinted in the status colour, with a solid status square.
- * `insight`: a raised insight card with a 40px solid square, one title and one line.
+ * One Alert, one anatomy: a status square, the title and body, pill actions and a round ×.
+ * `wash` (default): the soft alert, the lightest grey, flat; it sits in the page or a card.
+ * `card`: the raised alert, white with the one soft shadow; it floats over content (toasts use it).
+ * `bar`: the full-width page banner, one line with icon, title, description, link and ×.
+ * A one-line alert is `wash` or `card` with `actionsPlacement="inline"` and no body.
  */
-export type AlertLook = 'tint' | 'bar' | 'card' | 'wash' | 'insight';
-/** The status. `update` is the feature / what's-new intent; `insight` the one-sentence AI insight. */
+export type AlertLook = 'wash' | 'card' | 'bar';
+/** The status. `update` is the feature / what's-new intent; `insight` the one-sentence AI insight (bar). */
 export type AlertIntent = 'info' | 'success' | 'warning' | 'error' | 'update' | 'insight';
-/** `tint` look: `tint` · `solid` · `neutral`. `bar` look: `filled` · `light` · `lighter` · `stroke`. */
-export type AlertAppearance = 'tint' | 'solid' | 'neutral' | 'filled' | 'light' | 'lighter' | 'stroke';
-/** `tint` look: `content` (title, body, link actions) or `label` (one line with a small button). */
-export type AlertComposition = 'content' | 'label';
-/** `tint` look: `rounded` · `pill`. `bar` look: `bar` (full width) · `card` (the inline tip). */
-export type AlertShape = 'rounded' | 'pill' | 'bar' | 'card';
+/** `bar` look: `soft` (default, the lightest grey) or `solid` (filled with the status colour, for loud page-wide news). */
+export type AlertAppearance = 'soft' | 'solid';
 export type { AlertActionsPlacement, AlertExpandable };
 
-export interface AlertAction {
-  label: string;
-  onClick: () => void;
-}
-
 export interface AlertProps {
-  /** Which alert to draw. Default `tint`. */
+  /** Which alert to draw. Default `wash`. */
   look?: AlertLook;
-  /** Status. Default per look: `info` (tint, card, wash, insight), `error` (bar). */
+  /** Status. Default `info` (`wash`, `card`), `error` (`bar`). */
   intent?: AlertIntent;
-  /** `tint` and `bar` looks. Default `tint` / `filled`. */
+  /** `bar` look: `soft` (default) or `solid`. */
   appearance?: AlertAppearance;
-  /** `tint` look. Default `content`. */
-  composition?: AlertComposition;
-  /** `tint` and `bar` looks. */
-  shape?: AlertShape;
   /** Title line. */
   title?: string;
-  /** `tint` look: primary link action, or the Label button. */
-  primaryAction?: AlertAction;
-  /** `tint` look: secondary link action. */
-  secondaryAction?: AlertAction;
-  /** `tint` look: make it a live region (`status` / `alert`). */
+  /** Makes the alert a live region: `alert` for error and warning, `status` otherwise. Static by default. */
   live?: boolean;
   /** `bar` look: show the leading status icon. Default true. */
   leftIcon?: boolean;
@@ -60,13 +40,13 @@ export interface AlertProps {
   linkButton?: boolean;
   /** `bar` look: link button label. */
   actionLabel?: string;
-  /** `bar`, `card`, `wash`, `insight`: show the ×. Default true. */
+  /** Show the ×. Default: with `wash` and `card`, only when there is a `@dismiss` listener; `bar` always. */
   dismissIcon?: boolean;
   /** Accessible name of the ×. Default `common.dismiss` ("Dismiss"). */
   dismissAriaLabel?: string;
   /** `bar` look: visually hidden prefix read before the title. */
   intentLabel?: string;
-  /** Live-region role (every look; on `tint` it replaces what `live` picks). */
+  /** Live-region role (wins over `live`). */
   role?: string;
   /** `card` and `wash` looks: `below` the text (default), in a `footer` row with `meta`, or `inline` on the title line. */
   actionsPlacement?: AlertActionsPlacement;
@@ -83,14 +63,14 @@ export interface AlertProps {
   hideDetailsLabel?: string;
   /** `card` and `wash` looks: class on the ×. */
   dismissClassName?: string;
+  /** `card` and `wash` looks: extra attributes on the × (a block's data hook). */
+  dismissAttrs?: Record<string, unknown>;
   /** `card` and `wash` looks: a new key draws the content again (its entry animation replays). */
   contentKey?: string | number;
 }
 
 const props = withDefaults(defineProps<AlertProps>(), {
-  look: 'tint',
-  primaryAction: undefined,
-  secondaryAction: undefined,
+  look: 'wash',
   live: undefined,
   leftIcon: undefined,
   description: undefined,
@@ -106,9 +86,9 @@ const slots = defineSlots<{
   default?(): unknown;
   /** Replaces `title`. */
   title?(): unknown;
-  /** Leading icon override. */
+  /** Leading icon override: the glyph inside the status square (`wash`, `card`), e.g. the AI star for an insight. */
   icon?(): unknown;
-  /** Slot after the text: `tint` (content composition) and `bar`. */
+  /** `bar` look: a slot after the text. */
   action?(): unknown;
   /** `bar` look: replaces the status icon. */
   swapLeftIcon?(): unknown;
@@ -135,11 +115,9 @@ const slots = defineSlots<{
 }>();
 const slotNames = () => Object.keys(slots) as (keyof typeof slots)[];
 
-/** `dismiss`: the × was pressed (`tint` shows the × only with a `@dismiss` listener). `action`: the `bar` link
- *  button was pressed. `toggle`: the expandable chevron or header was pressed, with the open state asked for. */
+/** `dismiss`: the × was pressed (`wash` and `card` show the × only with a `@dismiss` listener, unless `dismissIcon` is set). `toggle`: the expandable chevron or header was pressed, with the open state asked for. */
 const emit = defineEmits<{
   (e: 'dismiss'): void;
-  (e: 'action', event: MouseEvent): void;
   (e: 'toggle', open: boolean): void;
 }>();
 const instance = getCurrentInstance();
@@ -154,20 +132,12 @@ const BAR_INTENT: Record<AlertIntent, BannerIntent> = {
   update: 'feature',
   insight: 'insight',
 };
-const TINT_INTENT: Record<AlertIntent, PremiumBannerIntent> = {
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  error: 'error',
-  update: 'update',
-  insight: 'info',
-};
 const CARD_STATUS: Record<AlertIntent, AlertCardStatus> = {
   info: 'info',
   success: 'success',
   warning: 'warning',
   error: 'error',
-  update: 'info',
+  update: 'update',
   insight: 'info',
 };
 
@@ -183,36 +153,20 @@ const barProps = () =>
   defined({
     intent: props.intent ? BAR_INTENT[props.intent] : undefined,
     appearance: props.appearance as BannerAppearance | undefined,
-    shape: props.shape as BannerShape | undefined,
     title: props.title,
     leftIcon: props.leftIcon,
     description: props.description,
     descriptionText: props.descriptionText,
     linkButton: props.linkButton,
     actionLabel: props.actionLabel,
-    onAction: listens('onAction') ? (e: MouseEvent) => emit('action', e) : undefined,
     dismissIcon: props.dismissIcon,
     onDismiss: listens('onDismiss') ? onDismiss : undefined,
     dismissAriaLabel: props.dismissAriaLabel,
     intentLabel: props.intentLabel,
-    role: props.role,
+    role: role(),
   });
-const tintProps = () => ({
-  ...defined({
-    intent: props.intent ? TINT_INTENT[props.intent] : undefined,
-    appearance: props.appearance as PremiumBannerAppearance | undefined,
-    composition: props.composition,
-    shape: props.shape as PremiumBannerShape | undefined,
-    title: props.title,
-    primaryAction: props.primaryAction,
-    secondaryAction: props.secondaryAction,
-    live: props.live,
-    role: props.role,
-  }),
-  // The tint look shows its × only when a dismiss listener is there.
-  onDismiss: listens('onDismiss') ? onDismiss : undefined,
-});
-const cardProps = computed(() =>
+const role = () => props.role ?? (props.live ? (props.intent === 'error' || props.intent === 'warning' ? 'alert' : 'status') : undefined);
+const cardProps = () =>
   defined({
     look: props.look,
     status: CARD_STATUS[props.intent ?? 'info'],
@@ -220,44 +174,28 @@ const cardProps = computed(() =>
     clampBody: props.clampBody,
     actionsPlacement: props.actionsPlacement,
     busy: props.busy,
-    showDismiss: props.dismissIcon ?? true,
+    showDismiss: props.dismissIcon ?? listens('onDismiss'),
     onDismiss,
     dismissAriaLabel: props.dismissAriaLabel,
     dismissClassName: props.dismissClassName,
+    dismissAttrs: props.dismissAttrs,
     expandable: props.expandable,
     open: props.open,
     onToggle: () => emit('toggle', !props.open),
     showDetailsLabel: props.showDetailsLabel,
     hideDetailsLabel: props.hideDetailsLabel,
     contentKey: props.contentKey,
-    role: props.role,
-  }),
-);
-const insightProps = computed(() =>
-  defined({
-    status: CARD_STATUS[props.intent ?? 'info'],
-    title: props.title,
-    showDismiss: props.dismissIcon ?? true,
-    onDismiss,
-    dismissAriaLabel: props.dismissAriaLabel,
-    role: props.role,
-  }),
-);
+    role: role(),
+  });
 </script>
 
-<!-- One alert for every inline message: the tinted inline alert (default), the page banner bar, the raised alert
-     card and its tinted wash, and the insight card. Banner and PremiumBanner are kept as deprecated wrappers. -->
+<!-- One alert for every message: the soft alert (default) that sits in the page, the raised alert that floats
+     over content (and draws every toast card), and the page banner bar. -->
 <template>
   <AlertBar v-if="look === 'bar'" v-bind="barProps()">
     <template v-for="name in slotNames()" :key="name" #[name]><slot :name="name" /></template>
   </AlertBar>
-  <AlertCard v-else-if="look === 'card' || look === 'wash'" v-bind="cardProps as any">
+  <AlertCard v-else v-bind="cardProps() as any">
     <template v-for="name in slotNames()" :key="name" #[name]><slot :name="name" /></template>
   </AlertCard>
-  <AlertInsight v-else-if="look === 'insight'" v-bind="insightProps as any">
-    <template v-for="name in slotNames()" :key="name" #[name]><slot :name="name" /></template>
-  </AlertInsight>
-  <AlertTint v-else v-bind="tintProps()">
-    <template v-for="name in slotNames()" :key="name" #[name]><slot :name="name" /></template>
-  </AlertTint>
 </template>

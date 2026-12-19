@@ -10,8 +10,7 @@
    no global step are radioBlocks.parts tokens.
    ============================================================ */
 
-.sw { animation: rdSwap var(--orvain-motion-duration-slow) var(--cb-ease); }
-@keyframes rdSwap { from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)); } }
+.sw { composes: swapIn from '../../../../internal/Motion.module.css';}
 
 /* ─── frame ─── */
 .hd { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-6) * 1px) 0; }
@@ -43,8 +42,7 @@
 .cardWrap { display: contents; }
 .card.card { width: 100%; min-width: 0; }
 .card.mid { align-items: center; }
-.nudge { animation: rdNudge var(--orvain-motion-duration-slow) var(--cb-ease); }
-@keyframes rdNudge { 20% { transform: translateX(calc(var(--orvain-global-spacing-0-5) * -1px)); } 45% { transform: translateX(calc(var(--orvain-global-spacing-0-5) * 1px)); } 70% { transform: translateX(calc(var(--orvain-global-spacing-px) * -1px)); } }
+.nudge { composes: shake from '../../../../internal/Motion.module.css';}
 /* the second line of a card (a role, an email) and its description, inside the card's hint line */
 .card .mt, .card .cd { display: block; }
 /* after the title: the muted timing, then the Badges, spaced like the card's own sub-label and badge */
@@ -62,7 +60,7 @@
 @container (max-width: 520px) { .grid3.c1 { grid-template-columns: minmax(0, 1fr); } }
 
 /* the option fold is the shared Fold (shared pace); its content rises in once open */
-.moreIn { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-1) * -1px)); transition: opacity var(--orvain-motion-duration-base), transform var(--orvain-motion-duration-slow) var(--cb-ease); }
+.moreIn { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-1) * -1px)); transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), transform var(--orvain-motion-duration-slow) var(--cb-ease); }
 .more[data-open] .moreIn { opacity: 1; transform: none; transition-delay: var(--orvain-motion-duration-instant); }
 
 /* small choice groups (time, day, dates): SegmentedControls */
@@ -92,8 +90,7 @@
 .wkC { display: flex; flex-direction: column-reverse; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); width: 100%; height: calc(var(--orvain-global-spacing-20) * 1px); padding: calc(var(--orvain-global-spacing-1) * 1px) 0; border-radius: calc(var(--orvain-border-radius-md) * 1px); background: var(--cb-fill); overflow: hidden; }
 .env { flex-shrink: 0; width: min(calc(var(--orvain-global-spacing-6) * 1px), 64%); height: calc(var(--orvain-global-spacing-1) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--cb-acc); opacity: var(--orvain-radio-blocks-parts-opacity-envelope); transform-origin: 50% 100%; }
 .envBig { height: calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); }
-.envIn { animation: rdEnv var(--orvain-motion-duration-slower) var(--cb-spring) backwards; animation-delay: calc(var(--rd-day, 0) * var(--orvain-radio-blocks-parts-stagger-day) + var(--rd-bar, 0) * var(--orvain-radio-blocks-parts-stagger-bar)); }
-@keyframes rdEnv { from { transform: scale(var(--orvain-radio-blocks-parts-scale-envelope)); opacity: 0; } }
+.envIn { composes: pop from '../../../../internal/Motion.module.css';animation-delay: calc(var(--rd-day, 0) * var(--orvain-radio-blocks-parts-stagger-day) + var(--rd-bar, 0) * var(--orvain-radio-blocks-parts-stagger-bar)); }
 .wkL { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-radio-blocks-parts-line-height-solid); color: var(--cb-muted); }
 .wkT { min-height: calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio120); color: var(--cb-muted); font-variant-numeric: tabular-nums; text-align: center; }
 
@@ -102,8 +99,7 @@
 .nmCard.nmCard { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(var(--orvain-global-spacing-3) * 1px); min-height: var(--orvain-radio-blocks-parts-size-86); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border: 0; border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--cb-fill); box-shadow: none; }
 .nmCard.nmOff { background: transparent; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--cb-line2); }
 .nmIn { display: flex; flex: 1 1 100%; gap: calc(var(--orvain-global-spacing-3) * 1px); min-width: 0; }
-.nmArrive { animation: rdArrive var(--orvain-motion-duration-slower) var(--cb-ease); }
-@keyframes rdArrive { from { opacity: 0; transform: translateY(calc(var(--orvain-global-spacing-2) * -1px)) scale(var(--orvain-motion-enter-scale)); } }
+.nmArrive { composes: settle from '../../../../internal/Motion.module.css';}
 .nmB { flex: 1; min-width: 0; }
 .nmFrom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(var(--orvain-global-spacing-0-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--cb-ink); }
 .nmWhen { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
@@ -118,7 +114,7 @@
 .pl.pl { padding: calc(var(--orvain-global-spacing-4) * 1px); }
 .feat { list-style: none; margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-1) * 1px); }
 .feat li { display: flex; align-items: flex-start; gap: calc(var(--orvain-global-spacing-2) * 1px); min-width: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); overflow-wrap: anywhere; }
-.fi { display: inline-flex; flex-shrink: 0; margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); color: var(--cb-faint); transition: color var(--orvain-motion-duration-base); }
+.fi { display: inline-flex; flex-shrink: 0; margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); color: var(--cb-faint); transition: color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
 .card:has(input:checked) .feat li { color: var(--cb-ink2); }
 .card:has(input:checked) .fi { color: var(--cb-acc); }
 .pr { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); text-align: end; }
@@ -155,8 +151,7 @@
 .dlRem { color: var(--cb-muted); }
 .dlRem .t { text-decoration: line-through; text-decoration-color: var(--cb-line2); }
 .dlRem .sg { background: var(--cb-err-wash); color: var(--cb-err-ink); }
-.dlIn { animation: rdLi var(--orvain-motion-duration-slow) var(--cb-spring) backwards; animation-delay: calc(var(--rd-step, 0) * var(--orvain-radio-blocks-parts-stagger-line)); }
-@keyframes rdLi { from { opacity: 0; transform: translateX(calc(var(--orvain-global-spacing-1) * -1px)); } }
+.dlIn { composes: settle from '../../../../internal/Motion.module.css';animation-delay: calc(var(--rd-step, 0) * var(--orvain-radio-blocks-parts-stagger-line)); }
 .tot { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--orvain-global-spacing-0-5) * 1px); margin-inline-start: auto; text-align: end; }
 .totBig { font-size: calc(var(--orvain-typography-font-size-2xl) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio120); }
 .totS { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-snug); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
@@ -170,8 +165,7 @@
 .sent { margin: 0 0 calc(var(--orvain-global-spacing-4) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); background: var(--cb-fill); font-size: calc(var(--orvain-typography-font-size-sm) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-radio-blocks-parts-line-height-loose); color: var(--cb-muted); }
 .tok { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); vertical-align: middle; max-width: 100%; height: calc(var(--orvain-global-spacing-8) * 1px); padding: 0 calc(var(--orvain-global-spacing-3) * 1px) 0 calc(var(--orvain-global-spacing-1) * 1px); margin: 0 calc(var(--orvain-global-spacing-0-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--cb-surface); color: var(--cb-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); line-height: var(--orvain-radio-blocks-parts-line-height-solid); }
 .tokNm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tokIn { animation: rdTok var(--orvain-motion-duration-slower) var(--cb-spring); }
-@keyframes rdTok { from { opacity: 0; transform: scale(var(--orvain-motion-exit-scale)); } }
+.tokIn { composes: pop from '../../../../internal/Motion.module.css';}
 .sentEnd { margin-inline-start: calc(var(--orvain-global-spacing-0-5) * -1px); }
 .cmp .card.card { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); gap: calc(var(--orvain-global-spacing-2) * 1px); }
 
@@ -184,10 +178,10 @@
 .ico { position: relative; display: grid; place-items: center; width: var(--orvain-radio-blocks-parts-size-56); height: var(--orvain-radio-blocks-parts-size-56); }
 .ico .av.av { --avatar-size: var(--orvain-radio-blocks-parts-size-52); --avatar-text-size: calc(var(--orvain-typography-font-size-md) * 1px); }
 .tile52.tile52 { --lt-size: var(--orvain-radio-blocks-parts-size-52); --lt-radius: calc(var(--orvain-border-radius-lg-plus) * 1px); }
-.ring { position: absolute; inset: calc(var(--orvain-global-spacing-1) * -1px); width: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); height: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); overflow: visible; pointer-events: none; visibility: hidden; transition: visibility 0s var(--orvain-motion-duration-fast); }
+.ring { position: absolute; inset: calc(var(--orvain-global-spacing-1) * -1px); width: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); height: calc(100% + calc(var(--orvain-global-spacing-2) * 1px)); overflow: visible; pointer-events: none; visibility: hidden; transition: visibility 0s var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
 /* hidden until chosen, so the round cap of the undrawn ring does not show as a dot */
 .card:has(input:checked) .ring { visibility: visible; transition: none; }
-.ring circle, .ring rect { fill: none; stroke: var(--cb-acc); stroke-width: var(--orvain-border-width-md); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--orvain-motion-duration-fast); }
+.ring circle, .ring rect { fill: none; stroke: var(--orvain-color-content-primary); /* ink, not brand: the blue stays on the radio itself */ stroke-width: var(--orvain-border-width-md); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
 .card:has(input:checked) .ring circle, .card:has(input:checked) .ring rect { stroke-dashoffset: 0; transition: stroke-dashoffset var(--orvain-radio-blocks-parts-duration-ring) var(--cb-ease) var(--orvain-motion-duration-instant); }
 .tTag { display: flex; justify-content: center; margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
 @container (max-width: 460px) { .tl3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl3 .tile3.tile3 { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); } }
@@ -197,11 +191,11 @@
 .pm.cmp .card.card { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
 .dots { margin: 0 calc(var(--orvain-global-spacing-px) * 1px); color: var(--cb-muted); }
 .wal { position: relative; width: 100%; max-width: var(--orvain-radio-blocks-parts-size-300); aspect-ratio: var(--orvain-radio-blocks-parts-wallet-ratio); margin: calc(var(--orvain-global-spacing-1) * 1px) auto calc(var(--orvain-global-spacing-4) * 1px); }
-.face { --rd-depth: 0; position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: var(--orvain-radio-blocks-parts-wallet-card-ratio); margin: 0 auto; padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); color: var(--orvain-color-brand-content-on-solid); transform: translateY(calc(var(--rd-depth) * -1 * var(--orvain-radio-blocks-parts-wallet-step))) scale(calc(1 - var(--rd-depth) * var(--orvain-radio-blocks-parts-wallet-shrink))); filter: brightness(calc(1 - var(--rd-depth) * var(--orvain-radio-blocks-parts-wallet-dim))); transform-origin: 50% 100%; transition: transform var(--orvain-motion-duration-slower) var(--cb-ease), opacity var(--orvain-motion-duration-slower), filter var(--orvain-motion-duration-slower); }
+.face { --rd-depth: 0; position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: var(--orvain-radio-blocks-parts-wallet-card-ratio); margin: 0 auto; padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: calc(var(--orvain-border-radius-xl) * 1px); color: var(--orvain-color-brand-content-on-solid); transform: translateY(calc(var(--rd-depth) * -1 * var(--orvain-radio-blocks-parts-wallet-step))) scale(calc(1 - var(--rd-depth) * var(--orvain-radio-blocks-parts-wallet-shrink))); filter: brightness(calc(1 - var(--rd-depth) * var(--orvain-radio-blocks-parts-wallet-dim))); transform-origin: 50% 100%; transition: transform var(--orvain-motion-duration-slower) var(--cb-ease), opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard), filter var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard); }
 .faceR1 { display: flex; justify-content: space-between; align-items: flex-start; }
 .faceR1 svg { width: auto; height: calc(var(--orvain-global-spacing-6) * 1px); }
 .faceR1 .faceWordmark { height: calc(var(--orvain-global-spacing-3) * 1px); margin-top: calc(var(--orvain-global-spacing-2) * 1px); }
-.chipm { width: calc(var(--orvain-global-spacing-8) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--orvain-color-overlay-white); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-white-medium); }
+.chipm { width: calc(var(--orvain-global-spacing-8) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-sm) * 1px); background: var(--orvain-color-overlay-on-color-pressed); }
 .defTag { display: inline-flex; } /* the Default Badge's flight box (Vue) */
 .chipmOff { visibility: hidden; }
 .faceNum { font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); font-variant-numeric: tabular-nums; }
@@ -209,19 +203,16 @@
 .faceR3 b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-brand-content-on-solid); }
 .faceL { min-width: 0; }
 .faceE { text-align: end; }
-.faceVisa { background: #1a3bd1; } /* Visa card colour */
+.faceVisa { background: var(--rd-brand); } /* Visa card colour (utils/brandLogos) */
 .faceMc { background: var(--orvain-color-surface-static-dark); } /* Mastercard face: the static dark surface */
-.facePp { background: var(--orvain-color-brand-content-on-solid); color: #003087; box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-soft), inset 0 calc(var(--orvain-border-width-hair) * 1px) 0 var(--orvain-color-elevation-highlight); } /* PayPal card colours: a white face, PayPal navy ink */
-.facePp .faceR3 { color: color-mix(in srgb, #003087 64%, var(--orvain-color-brand-content-on-solid)); } .facePp .faceR3 b { color: #003087; }
-.faceAx { background: #1f72cd; } /* American Express card colour */
+.facePp { background: var(--orvain-color-brand-content-on-solid); color: var(--rd-brand); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle); } /* PayPal card colours: a white face, PayPal navy ink (utils/brandLogos) */
+.facePp .faceR3, .facePp .faceR3 b { color: var(--rd-brand); }
+.faceAx { background: var(--rd-brand); } /* American Express card colour (utils/brandLogos) */
 .walN { margin: calc(var(--orvain-global-spacing-1) * -1px) 0 calc(var(--orvain-global-spacing-3) * 1px); text-align: center; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
 .walN b, .nx b { color: var(--cb-ink); font-weight: var(--orvain-typography-font-weight-semi-bold); }
 .nx { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin: 0 0 calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); line-height: var(--orvain-typography-line-height-ratio140); color: var(--cb-muted); font-variant-numeric: tabular-nums; }
 .nx svg { width: calc(var(--orvain-global-spacing-4) * 1px); height: calc(var(--orvain-global-spacing-4) * 1px); }
-.undoBar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); overflow: hidden; background: var(--cb-bar); color: var(--cb-bar-ink); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); animation: rdSwap var(--orvain-motion-duration-slow) var(--cb-ease); }
-.undoBar .m { flex: 1 1 var(--orvain-radio-blocks-parts-size-180); min-width: 0; overflow-wrap: anywhere; }
-.drain { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--orvain-border-width-md) * 1px); background: currentColor; opacity: var(--orvain-radio-blocks-parts-opacity-drain); transform-origin: left; animation: rdDrain var(--rd-undo, var(--orvain-radio-blocks-parts-duration-undo)) linear forwards; }
-@keyframes rdDrain { to { transform: scaleX(0); } }
+.undoSlot { composes: swapIn from '../../../../internal/Motion.module.css'; display: flex; justify-content: center; margin-top: calc(var(--orvain-global-spacing-3) * 1px); } /* holds the shared island toast under the list */
 
 /* ─── Radio card ─── */
 .one { display: flex; flex-direction: column; gap: calc(var(--orvain-global-spacing-2) * 1px); width: 100%; max-width: var(--orvain-radio-blocks-parts-size-420); }
@@ -230,7 +221,7 @@
 .solo.solo[data-appearance]:not(:has(input:focus-visible)) { box-shadow: var(--cb-sh); }
 .soloTop.soloTop { align-items: flex-start; }
 /* the hand-off: a Card that holds the person's RadioCard and, once chosen, how long and for what */
-.grow.grow { width: 100%; border: 0; border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--cb-surface); box-shadow: var(--cb-sh); transition: background-color var(--orvain-motion-duration-exit), box-shadow var(--orvain-motion-duration-exit); }
+.grow.grow { width: 100%; border: 0; border-radius: calc(var(--orvain-border-radius-xl) * 1px); background: var(--cb-surface); box-shadow: var(--cb-sh); transition: background-color var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard); }
 .growOn.growOn { background: var(--orvain-radio-card-color-soft-checked-bg); }
 .growCard.growCard { align-items: center; padding: calc(var(--orvain-global-spacing-4) * 1px); border-radius: inherit; background: transparent !important; }
 .grow.grow:has(.growCard input:focus-visible) { box-shadow: var(--orvain-shadow-focus), var(--cb-sh); }
@@ -247,7 +238,7 @@
 /* the face's diameter: 64 when chosen, 44 otherwise; the button and its Avatar follow it */
 .fc .fcBtn { --rd-face: calc(var(--orvain-global-spacing-16) * 1px); width: var(--rd-face); height: var(--rd-face); transition: width var(--orvain-motion-duration-slower) var(--cb-ease), height var(--orvain-motion-duration-slower) var(--cb-ease); }
 .fc .fcBtn[aria-checked='false'] { --rd-face: var(--orvain-radio-blocks-parts-size-44); }
-.fc .fcBtn > [data-size] { --avatar-size: var(--rd-face); width: var(--rd-face); height: var(--rd-face); transition: width var(--orvain-motion-duration-slower) var(--cb-ease), height var(--orvain-motion-duration-slower) var(--cb-ease), opacity var(--orvain-motion-duration-base); }
+.fc .fcBtn > [data-size] { --avatar-size: var(--rd-face); width: var(--rd-face); height: var(--rd-face); transition: width var(--orvain-motion-duration-slower) var(--cb-ease), height var(--orvain-motion-duration-slower) var(--cb-ease), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
 /* unpicked faces keep their fade on the photo */
 .fc .fcBtn[aria-checked='false'] > [data-size] { opacity: var(--orvain-radio-blocks-parts-opacity-face); }
 .fc .fcBtn[aria-checked='false']:hover > [data-size] { opacity: 1; }
@@ -256,21 +247,17 @@
 /* a chosen face that has focus keeps its brand ring, drawn just outside the focus ring */
 .fc .fcBtn[aria-checked='true']:focus-visible > [data-size] { box-shadow: var(--orvain-shadow-focus); outline: calc(var(--orvain-border-width-md) * 1px) solid var(--cb-acc); outline-offset: calc(var(--orvain-focus-gap-width) + var(--orvain-focus-ring-width)); }
 /* the tick: an AvatarStatusBadge (20px) on the chosen face's corner, cut out by a ring of the surface */
-.fc .fcOk { position: absolute; right: calc(var(--orvain-global-spacing-0-5) * -1px); bottom: calc(var(--orvain-global-spacing-0-5) * -1px); width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); border-radius: calc(var(--orvain-border-radius-full) * 1px); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cb-surface); pointer-events: none; transform: scale(0); transition: transform var(--orvain-motion-duration-base) var(--cb-ease); }
-.fc:has([aria-checked='true']) .fcOk { transform: scale(1); transition: transform var(--orvain-motion-duration-slower) var(--cb-spring) var(--orvain-motion-duration-fast); }
+.fc .fcOk { position: absolute; right: calc(var(--orvain-global-spacing-0-5) * -1px); bottom: calc(var(--orvain-global-spacing-0-5) * -1px); width: calc(var(--orvain-global-spacing-5) * 1px); height: calc(var(--orvain-global-spacing-5) * 1px); pointer-events: none; opacity: 0; transition: opacity var(--orvain-motion-duration-base) var(--cb-ease); }
+.fc:has([aria-checked='true']) .fcOk { opacity: 1; transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) var(--orvain-motion-duration-fast); }
 .who { padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px); text-align: center; }
 .whoN { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-md) * 1px); font-weight: var(--orvain-typography-font-weight-bold); line-height: var(--orvain-typography-line-height-ratio130); overflow-wrap: anywhere; }
 .whoR { margin-top: calc(var(--orvain-global-spacing-0-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-medium); color: var(--cb-muted); overflow-wrap: anywhere; }
 .whoD { max-width: var(--orvain-radio-blocks-parts-measure-note); margin: calc(var(--orvain-global-spacing-2) * 1px) auto 0; font-size: calc(var(--orvain-typography-font-size-sm) * 1px); line-height: var(--orvain-typography-line-height-normal); color: var(--cb-muted); overflow-wrap: anywhere; }
-.whoX { animation: rdSwap var(--orvain-motion-duration-slow) var(--cb-ease); }
+.whoX { composes: swapIn from '../../../../internal/Motion.module.css';}
 .cen { text-align: center; margin-bottom: calc(var(--orvain-global-spacing-3) * 1px); }
 
 /* nested surfaces: panel 24 corner minus its 16-24 inset, snapped to md; the plan tray cards take sm when narrow */
 .nmCard.nmCard, .sum.sum, .sent, .pcs { border-radius: calc(var(--orvain-border-radius-md) * 1px); }
 @container (max-width: 560px) {
   .pc.pc[data-appearance] { --cmp-radius: calc(var(--orvain-border-radius-sm) * 1px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .face, .moreIn, .more, .envIn, .nmArrive, .dlIn, .tokIn, .sw, .whoX, .undoBar, .drain, .ring circle, .ring rect, .fcBtn, .fcBtn > [data-size], .fcOk, .nudge { animation-duration: calc(var(--orvain-motion-duration-instant) / 80) !important; transition-duration: calc(var(--orvain-motion-duration-instant) / 80) !important; transition-delay: 0s !important; }
 }

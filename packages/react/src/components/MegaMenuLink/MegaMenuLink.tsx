@@ -1,6 +1,7 @@
 import { forwardRef, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { iconMegaChevronRight } from '@orvain/icons';
+import { Badge, type BadgeIntent } from '../Badge';
 import { IconTile, type IconTileProps } from '../IconTile';
 import { Image } from '../Image';
 import { IconBase } from '../Icon/IconBase';
@@ -46,14 +47,18 @@ export interface MegaMenuLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'on
   /** Content right after the title, in the title line (a "New" tag). */
   titleEnd?: ReactNode;
   /**
-   * `leftIcon`: the tile. Defaults to a 40px neutral ghost tile with the chevron
-   * (`sm`: a 36px solid brand tile, IconTile `flat`).
+   * `leftIcon`: the tile. Defaults to a 40px solid neutral tile with the chevron
+   * (`sm`: a 36px solid brand tile, IconTile `tone`).
    */
   tile?: Partial<MegaMenuLinkTile>;
   /** `brand`: logo image URL (decorative). */
   logoSrc?: string;
+  /** `brand`: a logo node (a `Logo`), drawn in the visual box instead of the `logoSrc` image. */
+  logo?: ReactNode;
   /** `image`: picture URL (decorative). */
   imageSrc?: string;
+  /** `image`: a media node (an `Avatar`, an `Image`), drawn in the picture frame instead of the `imageSrc` image. */
+  media?: ReactNode;
   /** Renders a link. */
   href?: string;
   /** Renders a button (when there is no `href`). */
@@ -66,27 +71,23 @@ export interface MegaMenuLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'on
   id?: string;
 }
 
-const BADGE_CLASS: Record<MegaMenuLinkBadgeTone, string> = {
-  brand: styles.badgeBrand,
-  success: styles.badgeSuccess,
-  neutral: styles.badgeNeutral,
-};
+const BADGE_INTENT: Record<MegaMenuLinkBadgeTone, BadgeIntent> = { brand: 'brand', success: 'success', neutral: 'neutral' };
 
-const DEFAULT_TILE: MegaMenuLinkTile = { appearance: 'soft', intent: 'neutral', size: 40, shape: 'rounded', icon: iconMegaChevronRight };
-/* Compact: the solid squares of the navbar panels (IconTile `flat`, 36px, 10px corners, 18px glyph). */
-const COMPACT_TILE: MegaMenuLinkTile = { appearance: 'flat', intent: 'brand', size: 36, shape: 'rounded', icon: iconMegaChevronRight };
+const DEFAULT_TILE: MegaMenuLinkTile = { appearance: 'tone', intent: 'neutral', size: 40, shape: 'rounded', icon: iconMegaChevronRight };
+/* Compact: the solid squares of the navbar panels (IconTile `tone`, 36px, 10px corners, 18px glyph). */
+const COMPACT_TILE: MegaMenuLinkTile = { appearance: 'tone', intent: 'brand', size: 36, shape: 'rounded', icon: iconMegaChevronRight };
 
 /**
  * MegaMenuLink — one row of a mega-menu panel: a leading visual (icon tile,
  * logo or picture), the label with an optional badge, and a description.
  * `href` renders a link, `onClick` a button (or `as` picks the element);
- * otherwise a static row. Hover washes the row and grows its visual a little;
- * focus draws the #1A6EF8 ring. `size="sm"` is the navbar panels' scale.
+ * otherwise a static row. Hover washes the row in the lightest grey;
+ * focus draws the focus ring. `size="sm"` is the navbar panels' scale.
  * Other attributes (data-*, pointer and focus handlers, tabIndex) reach the row.
  */
 export const MegaMenuLink = forwardRef<HTMLElement, MegaMenuLinkProps>(
   (
-    { type = 'leftIcon', size = 'lg', label, description, badge, badgeTone = 'success', titleEnd, tile, logoSrc, imageSrc, href, onClick, as, sharedHighlight = false, className, id, ...rest },
+    { type = 'leftIcon', size = 'lg', label, description, badge, badgeTone = 'brand', titleEnd, tile, logoSrc, logo, imageSrc, media, href, onClick, as, sharedHighlight = false, className, id, ...rest },
     ref,
   ) => {
     const compact = size === 'sm';
@@ -106,13 +107,15 @@ export const MegaMenuLink = forwardRef<HTMLElement, MegaMenuLinkProps>(
       );
     } else {
       visual = (
-        <span className={clsx(styles.visual, type === 'image' ? styles.imageFrame : styles.logo)} aria-hidden="true">
-          {type === 'image' ? imageSrc && <Image src={imageSrc} alt="" loading="eager" /> : logoSrc && <img src={logoSrc} alt="" />}
+        <span className={clsx(styles.visual, type === 'image' ? (media ? styles.mediaFrame : styles.imageFrame) : styles.logo)} aria-hidden="true">
+          {type === 'image'
+            ? (media ?? (imageSrc && <Image src={imageSrc} alt="" loading="eager" />))
+            : (logo ?? (logoSrc && <img src={logoSrc} alt="" />))}
         </span>
       );
     }
 
-    const badgeEl = badge && <span className={clsx(styles.badge, BADGE_CLASS[badgeTone])}>{badge}</span>;
+    const badgeEl = badge && <Badge appearance="soft" intent={BADGE_INTENT[badgeTone]} size="2xs" pill label={badge} />;
     const content = (
       <>
         {visual}

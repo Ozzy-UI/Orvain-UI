@@ -63,6 +63,11 @@ export interface SegmentedControlItem {
    * the item an `aria-label` when the unfolded words are part of its name.
    */
   reveal?: string;
+  /**
+   * The item is being renamed: it draws the `editor` slot (a text field) in place of its button, in the
+   * same thumb. The field owns its own keys.
+   */
+  editing?: boolean;
   /** Accessible name for icon-only items. */
   'aria-label'?: string;
   /** DOM id of the item's button, so a tab panel can name itself after its tab. */
@@ -97,6 +102,7 @@ export interface SegmentedControlProps {
   defaultValue?: string;
   /** Figma "Scale" axis. Defaults to `2xs` (32px). */
   size?: SegmentedControlSize;
+  /** Fully round track and thumb. Defaults to `true`, or `false` when `fullWidth` (a bar spanning its block keeps rounded corners). */
   pill?: boolean;
   shadow?: boolean;
   /** Colour of the thumb, see {@link SegmentedControlTone}. Default `default`. */
@@ -110,8 +116,8 @@ export interface SegmentedControlProps {
   /** `36` (radius 9) and `40` (radius 14) only: a rounded-rectangle track and thumb instead of fully round ones. */
   rounded?: boolean;
   /**
-   * `equal` (default) gives every item an equal share of the track; `content` sizes each item to its own
-   * words (a hugging track that wraps when it runs out of room).
+   * `content` (default) sizes each item to its own words (a hugging track that wraps when it runs out of
+   * room); `equal` gives every item an equal share of the track (the default when `fullWidth`).
    */
   fit?: SegmentedControlFit;
   /**
@@ -122,8 +128,8 @@ export interface SegmentedControlProps {
   disabled?: boolean;
   /**
    * Fills the width of its container (Figma "Segmented Control [1.0]": the track
-   * spans the field, items share it equally). `false` hugs the content, as the
-   * "Grouped Toggle Button/Tabs" looks do.
+   * spans the field, items share it equally, rounded not pill corners). Default `false`
+   * (`true` with `rounded`): the track hugs its labels and is fully round.
    */
   fullWidth?: boolean;
   /** Phones (viewport ≤ 767px, `breakpoint.mobile.max`): the track wraps into
@@ -176,17 +182,18 @@ export interface SegmentedControlProps {
 
 const props = withDefaults(defineProps<SegmentedControlProps>(), {
   size: '2xs',
-  pill: false,
+  // undefined = follow fullWidth (see pillOn / fitOn below)
+  pill: undefined,
   shadow: true,
   tone: 'default',
   appearance: 'default',
   mono: false,
   thumbShadow: 'full',
   rounded: false,
-  fit: 'equal',
+  fit: undefined,
   keepFocus: false,
   disabled: false,
-  fullWidth: true,
+  fullWidth: undefined,
   tabs: false,
   rollCount: false,
   stacked: false,
@@ -209,6 +216,8 @@ const slots = defineSlots<{
   /** Overrides `hint`; it still describes the group. */
   hint?(): unknown;
   item?(props: { item: SegmentedControlItem; isActive: boolean; index: number }): unknown;
+  /** The field of an item that is `editing` (a rename), drawn in place of its button. */
+  editor?(props: { item: SegmentedControlItem }): unknown;
   /** Icon rendered before the label for a given item (or alone, for icon-only items). */
   icon?(props: { item: SegmentedControlItem; isActive: boolean; index: number }): unknown;
   /** Replaces the figure of an item's `count` (still shown only when the item has a `count`), e.g. a Badge. */
@@ -255,11 +264,18 @@ const sizeClass = computed(() => {
   }
 });
 
+// Default look (Ozzy 2026-12-09): round and hugging its labels. A bar that spans its block
+// (`fullWidth`, which a `rounded` 36/40 track is by default) keeps rounded corners and equal
+// cells unless it asks otherwise.
+const fullOn = computed(() => props.fullWidth ?? props.rounded);
+const pillOn = computed(() => props.pill ?? !(fullOn.value || props.rounded));
+const fitOn = computed(() => props.fit ?? (fullOn.value ? 'equal' : 'content'));
+
 const rootClass = computed(() =>
   clsx(
     styles.root,
     sizeClass.value,
-    props.pill && styles.pill,
+    pillOn.value && styles.pill,
     props.shadow && styles.shadowed,
     props.tone === 'ink' && styles.toneInk,
     props.appearance === 'quiet' && styles.appearanceQuiet,
@@ -274,9 +290,9 @@ const rootClass = computed(() =>
     props.items.some((it) => it.note) && styles.twoLine,
     props.iconOnly && styles.iconOnly,
     props.labelWhenSelected && styles.labelWhenSelected,
-    props.fit === 'content' && styles.fitContent,
+    fitOn.value === 'content' && styles.fitContent,
     props.disabled && styles.disabled,
-    props.fullWidth && styles.fullWidth,
+    fullOn.value && styles.fullWidth,
     props.mobileColumns != null && styles.mobileWrap,
   ),
 );
@@ -402,7 +418,12 @@ function handleKeyDown(event: KeyboardEvent) {
       :aria-disabled="disabled || undefined"
     >
       <SegmentedTip v-for="(item, index) in items" :key="item.value" :tip="item.tip" :wrapper-class="styles.tipWrap" :key-class="styles.tipKey">
+      <span v-if="item.editing && $slots.editor" role="presentation" :class="[styles.item, styles.itemActive, styles.itemEditing]">
+        <span v-if="isActive(item)" :class="styles.face" aria-hidden="true" />
+        <slot name="editor" :item="item" />
+      </span>
       <button
+        v-else
         :id="item.id"
         :ref="(el) => setItemRef(item.value, el)"
         type="button"
@@ -413,6 +434,7 @@ function handleKeyDown(event: KeyboardEvent) {
         :aria-controls="tabs ? item.panelId : undefined"
         :aria-disabled="isItemDisabled(item) || undefined"
         :aria-label="item['aria-label'] ?? (labelWhenSelected && !isActive(item) ? item.label : undefined)"
+        :title="!item.label && item['aria-label'] ? item['aria-label'] : undefined"
         :aria-keyshortcuts="item.keyshortcuts"
         :tabindex="!keepFocus && item.value === tabStopValue ? 0 : -1"
         v-bind="dataAttributes(item.dataset)"
@@ -458,7 +480,12 @@ function handleKeyDown(event: KeyboardEvent) {
     :aria-disabled="disabled || undefined"
   >
     <SegmentedTip v-for="(item, index) in items" :key="item.value" :tip="item.tip" :wrapper-class="styles.tipWrap" :key-class="styles.tipKey">
+    <span v-if="item.editing && $slots.editor" role="presentation" :class="[styles.item, styles.itemActive, styles.itemEditing]">
+      <span v-if="isActive(item)" :class="styles.face" aria-hidden="true" />
+      <slot name="editor" :item="item" />
+    </span>
     <button
+      v-else
       :id="item.id"
       :ref="(el) => setItemRef(item.value, el)"
       type="button"
@@ -471,6 +498,7 @@ function handleKeyDown(event: KeyboardEvent) {
       :aria-label="item['aria-label']"
       :aria-keyshortcuts="item.keyshortcuts"
       :tabindex="!keepFocus && item.value === tabStopValue ? 0 : -1"
+      v-bind="dataAttributes(item.dataset)"
       :data-value="item.value"
       @pointerenter="titleWhenCut"
       @click="(event) => handleClick(event, item)"

@@ -1,0 +1,90 @@
+/* ChartDash — the ONE dash definition of the chart parts: the dash that
+ * MEANS something (an average, a target, a limit, a forecast split).
+ * AverageLine and ChartLine (dotted / dashed) draw their lines from it
+ * (grid lines are always solid hairlines); nothing else keeps its own gradient copy.
+ *
+ *   dashed   spacing-1 on, spacing-1 off, square ends
+ *   dotted   the same pitch drawn as a 2px rule with round caps
+ *
+ * The pattern (`--chart-dash-on`, `--chart-dash-gap`) is defined once, in the
+ * shared rule below, from the spacing scale; no caller sets its own numbers.
+ *
+ * The H classes run along the inline axis, the V classes down the block axis.
+ * The ink is `--chart-dash-ink` (default the current colour). `--chart-dash-on`
+ * and `--chart-dash-gap` are the pattern; an SVG <line> reads them through
+ * `.svgDashed`.
+ */
+
+.dashed,
+.dotted {
+  --chart-dash-on: calc(var(--orvain-global-spacing-1) * 1px);
+  --chart-dash-gap: calc(var(--orvain-global-spacing-1) * 1px);
+  --chart-dash-pitch: calc(var(--chart-dash-on) + var(--chart-dash-gap));
+  --chart-dash-cap: calc(var(--orvain-border-width-sm) * 1px); /* round cap radius of the dotted rule (half its 2px weight) */
+}
+
+.dashedH {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--chart-dash-ink, currentColor) 0 var(--chart-dash-on),
+    transparent var(--chart-dash-on) var(--chart-dash-pitch)
+  );
+}
+
+.dashedV {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--chart-dash-ink, currentColor) 0 var(--chart-dash-on),
+    transparent var(--chart-dash-on) var(--chart-dash-pitch)
+  );
+}
+
+/* A 4px dash with a round 1px cap each end, every 8px: a straight middle and two dots. */
+.dottedH {
+  background:
+    radial-gradient(
+      circle at var(--chart-dash-cap) 50%,
+      var(--chart-dash-ink, currentColor) calc(var(--chart-dash-cap) * 0.75),
+      transparent calc(var(--chart-dash-cap) * 1.05)
+    ),
+    radial-gradient(
+      circle at calc(var(--chart-dash-on) + var(--chart-dash-cap)) 50%,
+      var(--chart-dash-ink, currentColor) calc(var(--chart-dash-cap) * 0.75),
+      transparent calc(var(--chart-dash-cap) * 1.05)
+    ),
+    linear-gradient(
+      90deg,
+      transparent var(--chart-dash-cap),
+      var(--chart-dash-ink, currentColor) var(--chart-dash-cap) calc(var(--chart-dash-on) + var(--chart-dash-cap)),
+      transparent calc(var(--chart-dash-on) + var(--chart-dash-cap))
+    );
+  background-size: var(--chart-dash-pitch) 100%;
+  background-repeat: repeat-x;
+}
+
+.dottedV {
+  background:
+    radial-gradient(
+      circle at 50% var(--chart-dash-cap),
+      var(--chart-dash-ink, currentColor) calc(var(--chart-dash-cap) * 0.75),
+      transparent calc(var(--chart-dash-cap) * 1.05)
+    ),
+    radial-gradient(
+      circle at 50% calc(var(--chart-dash-on) + var(--chart-dash-cap)),
+      var(--chart-dash-ink, currentColor) calc(var(--chart-dash-cap) * 0.75),
+      transparent calc(var(--chart-dash-cap) * 1.05)
+    ),
+    linear-gradient(
+      180deg,
+      transparent var(--chart-dash-cap),
+      var(--chart-dash-ink, currentColor) var(--chart-dash-cap) calc(var(--chart-dash-on) + var(--chart-dash-cap)),
+      transparent calc(var(--chart-dash-on) + var(--chart-dash-cap))
+    );
+  background-size: 100% var(--chart-dash-pitch);
+  background-repeat: repeat-y;
+}
+
+/* An SVG <line>: the same pattern as a stroke-dasharray. */
+.svgDashed {
+  stroke-dasharray: var(--chart-dash-on) var(--chart-dash-gap);
+}

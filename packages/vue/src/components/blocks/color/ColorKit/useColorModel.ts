@@ -1,5 +1,6 @@
 import { onBeforeUnmount, shallowRef } from 'vue';
 import { type Hsva, type Rgb, colorFromHex, hsvaCss, hsvaHex, hsvaRgb, hsvaWithHex, hsvaWithRgb } from '@orvain/utils';
+const DWELL_800_MS = 800;
 
 export type ColorSource = 'init' | 'area' | 'hue' | 'alpha' | 'field' | 'pct' | 'swatch' | 'drop' | 'stop' | 'ext' | 'ui' | 'tone' | 'clear';
 
@@ -50,7 +51,7 @@ export function useColorModel(initial: { hex: string; a?: number }, on?: { chang
     commit,
     commitSoon: () => {
       clearTimeout(timer);
-      timer = setTimeout(() => commit(), 800);
+      timer = setTimeout(() => commit(), DWELL_800_MS);
     },
   };
 }

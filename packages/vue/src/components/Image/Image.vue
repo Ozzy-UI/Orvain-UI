@@ -78,7 +78,7 @@ const onError = () => {
     :alt="props.alt"
     :loading="props.loading"
     :decoding="props.decoding"
-    :class="clsx(styles.root, props.fill && styles.fill, props.placeholder === true && styles.placeholder, props.fadeIn && styles.fadeIn)"
+    :class="clsx(styles.root, props.fill && styles.fill, props.placeholder === true && styles.placeholder, props.fadeIn && styles.fadeIn, props.fadeIn && loaded && styles.fadeInLoaded)"
     :style="inlineStyle"
     :data-loaded="props.fadeIn && loaded ? '' : undefined"
     :data-fallback="useFallback ? '' : undefined"

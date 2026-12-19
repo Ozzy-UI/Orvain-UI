@@ -14,6 +14,7 @@ import {
   watchVisible,
   type Ticker,
 } from './clock';
+import { HoldClock } from '../clock';
 import type { UploadFile } from './toastDemo';
 
 export interface ToastItem {
@@ -63,12 +64,8 @@ export interface ToasterOptions {
 const BLANK: FocusRequest = { n: 0, target: 'none' };
 
 abstract class ToastBase<S extends { items: ToastItem[]; focusReq: FocusRequest }> extends Store<S> implements Ticker {
-  vis = false;
-  drag = false;
-  hover = false;
-  focusWithin = false;
+  readonly clock = new HoldClock();
   returnTo: HTMLElement | null = null;
-  onSeen?: () => void;
   protected hooks: ToasterHooks | null = null;
   protected stop: (() => void) | undefined;
   protected frames = new Set<(item: ToastItem, p: number) => void>();
@@ -96,15 +93,28 @@ abstract class ToastBase<S extends { items: ToastItem[]; focusReq: FocusRequest 
     this.stop = addTicker(this);
   }
   watch(el: Element): () => void {
-    return watchVisible(this, el);
+    return watchVisible(this.clock, el);
   }
   alive() {
     return this.snap.items.length > 0;
   }
   abstract tick(dt: number): void;
   get paused(): boolean {
-    return !this.vis || document.hidden || this.drag || this.hover || this.focusWithin;
+    return this.clock.paused;
   }
+  setHover(on: boolean) {
+    if (this.clock.hover === on) return;
+    this.clock.hover = on;
+    this.hoverChanged();
+  }
+  setFocusWithin(on: boolean) {
+    if (this.clock.focusWithin === on) return;
+    this.clock.focusWithin = on;
+    if (on) setActiveTicker(this);
+    this.hoverChanged();
+  }
+  /** Hook for what a change of hover or focus redraws. */
+  protected hoverChanged(): void {}
   onFrame(fn: (item: ToastItem, p: number) => void): () => void {
     this.frames.add(fn);
     return () => {
@@ -143,26 +153,15 @@ export class ToasterMachine extends ToastBase<ToasterSnapshot> {
   constructor(opt: ToasterOptions) {
     super({ items: [], leaving: [], focusReq: BLANK }, opt);
   }
-  get paused(): boolean {
-    return super.paused;
-  }
   /** Hover or focus fans the stack out (and so does a toast held open). */
   get expanded(): boolean {
-    return this.hover || this.focusWithin || this.snap.items.some((i) => i.hold);
+    return this.clock.held || this.snap.items.some((i) => i.hold);
   }
-  setHover(on: boolean) {
-    if (this.hover === on) return;
-    this.hover = on;
-    this.set({ items: [...this.snap.items] });
-  }
-  setFocusWithin(on: boolean) {
-    if (this.focusWithin === on) return;
-    this.focusWithin = on;
-    if (on) setActiveTicker(this);
+  protected override hoverChanged() {
     this.set({ items: [...this.snap.items] });
   }
   focusNewest(prev: Element | null) {
-    if (!prev || !this.focusWithin) this.returnTo = (prev as HTMLElement | null) ?? this.returnTo;
+    if (!prev || !this.clock.focusWithin) this.returnTo = (prev as HTMLElement | null) ?? this.returnTo;
     const first = this.snap.items[0];
     if (first) this.set({ focusReq: this.focusReq({ target: 'item', id: first.id }) });
   }
@@ -287,15 +286,8 @@ export class IslandMachine extends ToastBase<IslandSnapshot> {
   snapshotTop(): ToastItem | undefined {
     return this.snap.items[0];
   }
-  setHover(on: boolean) {
-    this.hover = on;
-  }
-  setFocusWithin(on: boolean) {
-    this.focusWithin = on;
-    if (on) setActiveTicker(this);
-  }
   focusNewest(prev: Element | null) {
-    if (!this.focusWithin) this.returnTo = (prev as HTMLElement | null) ?? this.returnTo;
+    if (!this.clock.focusWithin) this.returnTo = (prev as HTMLElement | null) ?? this.returnTo;
     this.set({ focusReq: this.focusReq({ target: 'item', id: this.snap.items[0]?.id ?? '' }) });
   }
   toggleOpen() {
@@ -388,11 +380,8 @@ export interface TrayOptions {
 }
 
 export class TrayMachine extends Store<TraySnapshot> implements Ticker {
-  vis = false;
-  hover = false;
-  focusWithin = false;
+  readonly clock = new HoldClock();
   returnTo: HTMLElement | null = null;
-  onSeen?: () => void;
   private stop: (() => void) | undefined;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private left = 0;
@@ -418,7 +407,7 @@ export class TrayMachine extends Store<TraySnapshot> implements Ticker {
     this.stop = addTicker(this);
   }
   watch(el: Element) {
-    return watchVisible(this, el);
+    return watchVisible(this.clock, el);
   }
   alive() {
     return this.snap.open;
@@ -434,7 +423,7 @@ export class TrayMachine extends Store<TraySnapshot> implements Ticker {
     return to;
   }
   get paused() {
-    return !this.vis || document.hidden || this.hover || this.focusWithin;
+    return this.clock.paused;
   }
   private later(fn: () => void, ms: number) {
     const t = setTimeout(() => {
@@ -474,10 +463,10 @@ export class TrayMachine extends Store<TraySnapshot> implements Ticker {
     this.set({ folded: on, ...(focus ? { focusReq: { n: ++this.focusN, target: 'fold' as const } } : {}) });
   }
   setHover(on: boolean) {
-    this.hover = on;
+    this.clock.hover = on;
   }
   setFocusWithin(on: boolean) {
-    this.focusWithin = on;
+    this.clock.focusWithin = on;
     if (on) setActiveTicker(this);
   }
   remove(id: number, focusNext: { id?: number } | null) {
@@ -540,7 +529,7 @@ export class TrayMachine extends Store<TraySnapshot> implements Ticker {
   }
 
   tick(dt: number) {
-    if (!this.snap.open || !this.vis) return;
+    if (!this.snap.open || !this.clock.vis) return;
     let ch = false;
     this.snap.files.forEach((f) => {
       if (f.st !== 'run') return;

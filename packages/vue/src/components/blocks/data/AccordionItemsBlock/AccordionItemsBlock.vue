@@ -4,9 +4,9 @@ import AccordionItemsView from '../AccordionItemsParts/AccordionItemsView.vue';
 import type { AccordionItemsItem } from '../AccordionItemsParts/types';
 
 export interface AccordionItemsBlockProps {
-  /** The items: title, answer paragraphs and, per variant, an info mark, a dot tag, a copyable value or a command. */
+  /** The items: title, answer paragraphs and, per variant, an info mark, a soft tag, a copyable value or a command. */
   items: AccordionItemsItem[];
-  /** The anatomy of an item: boxed rows, a number column, header card over body card, a dot tag with a key field, or no box at all. */
+  /** The anatomy of an item: boxed rows, a number column, header card over body card, a soft tag with a key field, or no box at all. */
   variant?: AccordionItemsVariant;
   /** `multiple` lets any number of items stay open; `single` closes the others. */
   type?: 'single' | 'multiple';

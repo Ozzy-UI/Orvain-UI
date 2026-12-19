@@ -2,11 +2,13 @@ export { CodeSnippet } from './CodeSnippet';
 export type {
   CodeSnippetProps,
   CodeSnippetTheme,
-  CodeSnippetRadius,
+  CodeSnippetSize,
   CodeSnippetLanguage,
   CodeSnippetToken,
   CodeSnippetAppearance,
   CodeSnippetLine,
   CodeSnippetLineKind,
+  CodeSnippetLineState,
+  CodeSnippetHeaderProps,
   CodeSnippetElementProps,
 } from './CodeSnippet';

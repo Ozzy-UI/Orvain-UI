@@ -1,35 +1,87 @@
+<script lang="ts">
+/** What the card hangs from, in the plot's own coordinates (scroll included): the pointer (a point) or the focused mark (its box). */
+export interface ChartTipAnchor {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** A mark's box (above it, 10px off) rather than the pointer (above it, 14px off). */
+  mark: boolean;
+}
+</script>
+
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import type { ChartTip } from '@orvain/utils';
+import { computed, ref, watch } from 'vue';
+import { chartConstants, requestFloatingUpdate, type ChartTip, type ChartTone, type FloatingAnchor } from '@orvain/utils';
 import ChartTooltip from '../ChartTooltip/ChartTooltip.vue';
+import LegendMarker from '../LegendMarker/LegendMarker.vue';
+import { TONE_PAINT } from './tonePaint';
+import { floatingClass, useFloating } from '../../internal/useFloating';
 import styles from '@orvain/styles/components/Chart/Chart.module.css';
 
-const props = defineProps<{ tip: ChartTip | undefined; pos: { left: number; top: number } | null }>();
+const props = defineProps<{
+  tip: ChartTip | undefined;
+  /** Where the card hangs; `null` hides it. */
+  at: ChartTipAnchor | null;
+  /** The plot the anchor's coordinates belong to. */
+  plot: HTMLElement | null;
+}>();
 
-// The value card that follows the pointer or the focused mark: a compact ChartTooltip.
-// A hidden card drops its position and goes back to the plot's corner, so it never widens the scroll area.
+const { pointerGap: POINTER_GAP, markGap: MARK_GAP } = chartConstants.CHART_SIZE;
+
+// The value card that follows the pointer or the focused mark: the ChartTooltip floated with
+// `useFloating` from a virtual anchor, so it flips and shifts at the viewport's edges and is never placed by hand.
 const card = ref<InstanceType<typeof ChartTooltip> | null>(null);
 const el = computed(() => (card.value?.$el as HTMLDivElement | undefined) ?? null);
 defineExpose({ el });
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const swatch = (s: string) => (s.startsWith('p:') ? undefined : (styles as Record<string, string>)[`f${cap(s)}`]);
+const open = computed(() => !!props.tip && !!props.at);
+
+// A virtual anchor read on demand: the plot's box plus the stored spot, so a scroll keeps it in place.
+function anchor(): FloatingAnchor | null {
+  const plot = props.plot;
+  if (!plot || !props.at) return null;
+  return {
+    contextElement: plot,
+    getBoundingClientRect: () => {
+      const a = props.at;
+      const r = plot.getBoundingClientRect();
+      return { left: r.left + (a?.x ?? 0) - plot.scrollLeft, top: r.top + (a?.y ?? 0), width: a?.w ?? 0, height: a?.h ?? 0 } as DOMRect;
+    },
+  };
+}
+useFloating({
+  open: () => open.value,
+  anchor,
+  floating: () => card.value,
+  options: () => ({ side: 'top', align: 'center', offset: props.at?.mark ? MARK_GAP : POINTER_GAP, flip: true, shift: true }),
+});
+// the spot moved while the card stayed open: place it again
+watch(
+  () => [open.value, props.at?.x, props.at?.y, props.at?.w, props.at?.h],
+  () => {
+    if (open.value) requestFloatingUpdate();
+  },
+  { flush: 'post' },
+);
+
+// the shared legend key, painted with the series tone (a pattern swatch takes the neutral grey)
+const swatch = (s: string | undefined) => (s && !s.startsWith('p:') && s !== 'none' ? TONE_PAINT[s as Exclude<ChartTone, 'none'>] : 'grey');
 const rows = computed(() => props.tip?.rows ?? []);
-const items = computed(() => rows.value.map((r) => ({ label: r.label, value: r.value, active: r.active, marker: !!r.swatch })));
+const items = computed(() => rows.value.map((r) => ({ label: r.label, value: r.value, active: r.active, total: r.total, marker: !!r.swatch })));
 </script>
 
 <template>
   <ChartTooltip
     ref="card"
-    variant="compact"
-    :class="[styles.tip, tip && pos && styles.tipShow]"
-    :style="tip && pos ? { left: `${pos.left}px`, top: `${pos.top}px` } : undefined"
+    :class="[floatingClass, styles.tip, open && styles.tipShow]"
     aria-hidden="true"
     :title="tip?.title"
+    :badge="tip?.badge ? { label: tip.badge.label, intent: tip.badge.tone ?? 'brand' } : undefined"
     :items="items"
   >
     <template #marker="{ index }">
-      <svg :class="styles.swatch" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle :class="swatch(rows[index]!.swatch!)" cx="4" cy="4" r="4" /></svg>
+      <LegendMarker type="flat-dot" :color="swatch(rows[index]?.swatch)" />
     </template>
   </ChartTooltip>
 </template>

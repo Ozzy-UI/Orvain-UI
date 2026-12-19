@@ -6,9 +6,7 @@ import { useListNavigation } from '../../internal/useListNavigation';
 import { FormValue, useFocusOut, useFormReset, type FormAssociatedProps } from '../../internal/formField';
 import { enDataRatingBar, enDataShared } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
-import { Asset } from '../Asset';
-import { RatingBarOption } from '../RatingBarOption';
-import { ratingFaceFor } from '../../internal/ratingFaces';
+import { RatingCell } from '../RatingCell';
 import styles from '@orvain/styles/components/RatingBar/RatingBar.module.css';
 
 /** Figma "Rating Bar [1.0]" (5288:222) Type axis. */
@@ -164,38 +162,17 @@ export const RatingBar = forwardRef<HTMLButtonElement, RatingBarProps>(function 
           else if (ref) (ref as MutableRefObject<HTMLButtonElement | null>).current = node;
         };
         const label = getOptionLabel ? getOptionLabel(n) : optionLabel(t, type, n);
-        const hover = onHoverChange
-          ? { onPointerEnter: () => onHoverChange(n), onPointerLeave: () => onHoverChange(0) }
-          : {};
-        if (tray) {
-          // Tray cell: a 52px button with a 30px face; the thumb under the pick is the selected look.
-          const src = emojis?.[index];
-          return (
-            <button
-              key={n}
-              ref={setRef}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              aria-label={label}
-              tabIndex={tabIndex}
-              className={styles.trayCell}
-              onClick={() => select(n)}
-              onKeyDown={handleKeyDown}
-              {...hover}
-            >
-              <span className={styles.face} aria-hidden="true">
-                {src ? <img src={src} alt="" /> : <Asset asset={ratingFaceFor(n)} size={30} />}
-              </span>
-            </button>
-          );
-        }
+        // One RatingCell draws every pick: the tray / round faces, and the grid's face, number, star and heart.
         return (
-          <RatingBarOption
+          <RatingCell
             key={n}
             ref={setRef}
+            shape={tray ? (round ? 'round' : 'tray') : 'bar'}
+            glyph={tray ? 'solid' : 'outline'}
+            toggle={false}
             type={type}
-            state={selected ? 'selected' : previewsHover && n <= hovered ? 'hover' : 'default'}
+            active={tray ? checked : selected}
+            state={!tray && !selected && previewsHover && n <= hovered ? 'hover' : 'default'}
             value={n}
             emoji={emojis?.[index]}
             readOnly={readOnly}
@@ -203,7 +180,7 @@ export const RatingBar = forwardRef<HTMLButtonElement, RatingBarProps>(function 
             aria-checked={checked}
             aria-label={label}
             tabIndex={tabIndex}
-            className={clsx(styles.cell, !fillsUpTo && checked && styles.cellSelected)}
+            className={tray ? styles.trayCell : clsx(styles.cell, (type === 'number' || type === 'emoji') && styles.cellPick)}
             onClick={() => select(n)}
             onPointerEnter={() => {
               if (previewsHover) setHovered(n);

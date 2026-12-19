@@ -1,26 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { clsx } from 'clsx';
-import IconBase from '../../../Icon/IconBase.vue';
-import { iconCheckCircle, iconInfoCircle, iconWarningCircle } from './icons';
-import { styles } from './shell';
+import Alert from '../../../Alert/Alert.vue';
+import FlatButton from '../../../FlatButton/FlatButton.vue';
 import type { AuthTone } from './glyphs';
 
-/** The approved status message: a tinted square, a title, a line and optional actions. Errors are announced; the rest are polite. */
-const props = defineProps<{ tone: AuthTone; title: string }>();
-defineSlots<{ default?(): unknown; actions?(): unknown }>();
-const icon = computed(() => (props.tone === 'error' ? iconWarningCircle : props.tone === 'success' ? iconCheckCircle : iconInfoCircle));
-const el = ref<HTMLElement | null>(null);
-defineExpose({ el });
+/** The sign-in status message: the DS Alert (soft look, status intent) with its status icon. Errors are announced; the rest are polite. */
+const props = defineProps<{ tone: AuthTone; title: string; /** One link action under the text. */ action?: { label: string; onClick: () => void } }>();
+defineSlots<{ default?(): unknown }>();
 </script>
 
 <template>
-  <div ref="el" :class="clsx(styles.sal, props.tone === 'error' ? styles.stError : props.tone === 'success' ? styles.stSuccess : styles.stInfo)" :role="props.tone === 'error' ? 'alert' : 'status'" tabindex="-1">
-    <span :class="styles.salTile" aria-hidden="true"><IconBase :icon="icon" :size="16" /></span>
-    <div :class="styles.salTxt">
-      <p :class="styles.salTtl">{{ props.title }}</p>
-      <p v-if="$slots.default" :class="styles.salBd"><slot /></p>
-      <div v-if="$slots.actions" :class="styles.salAct"><slot name="actions" /></div>
-    </div>
-  </div>
+  <Alert
+    look="wash"
+    :intent="props.tone"
+    :role="props.tone === 'error' ? 'alert' : 'status'"
+    tabindex="-1"
+    :dismiss-icon="false"
+    :title="props.title"
+  >
+    <slot />
+    <template v-if="props.action" #actions>
+      <FlatButton variant="soft" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="props.action.onClick()">{{ props.action.label }}</FlatButton>
+    </template>
+  </Alert>
 </template>

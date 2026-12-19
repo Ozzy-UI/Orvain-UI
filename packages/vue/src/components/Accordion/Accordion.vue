@@ -133,7 +133,7 @@ const paragraphs = (body: string | readonly string[] | undefined) => (body == nu
 
 <template>
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- roving Arrow/Home/End keys for the APG accordion; the focusable targets are the header buttons -->
-  <div ref="list" :class="clsx(styles.root, props.mark === 'plus' && styles.plus)" role="group" @keydown="onKeyDown">
+  <div ref="list" :class="clsx(styles.root)" role="group" @keydown="onKeyDown">
     <AccordionSection
       v-for="(entry, i) in props.items ?? []"
       :key="entry.id"

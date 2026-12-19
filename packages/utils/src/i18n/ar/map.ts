@@ -95,6 +95,8 @@ export const map = {
   'general.map.zones.usedOf': '{value} من {capacity}',
   'general.map.zones.nearFull': '{count} شبه ممتلئة',
   'general.map.zones.closed': 'مغلقة',
+  'general.map.zones.empty': 'لا توجد مناطق للعرض',
+  'general.map.sales.empty': 'لا توجد أماكن للعرض',
   'general.map.zones.steady': 'مستقر',
   'general.map.zones.rising': 'في ارتفاع',
   'general.map.zones.easing': 'في انخفاض',

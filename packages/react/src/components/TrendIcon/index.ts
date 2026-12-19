@@ -1,3 +1,3 @@
 export { TrendIcon } from './TrendIcon';
 export type { TrendIconProps, TrendIconSize } from './TrendIcon';
-export type { TrendIconType } from './icons';
+export type { TrendIconType, TrendIconDirection } from './icons';

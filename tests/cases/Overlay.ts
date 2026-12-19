@@ -41,9 +41,9 @@ export const toast = {
   autoDismiss: 'auto-dismisses after its duration (fake timers); hover pauses the timer',
   action: 'an action button runs its handler and dismisses; action toasts are sticky',
   max: 'keeps at most `max` toasts (oldest dropped)',
-  tint: 'appearance="tint" renders each toast as a tint pill Premium Banner in its intent, with one action and a dismiss',
+  tint: 'the default toast is the raised Alert card in its intent, with one pill action and a dismiss',
   island: 'appearance="island" shows one ink pill at a time: a newer toast takes it over, with its intent, one action and a dismiss',
   contained: 'contained places the viewport inside the provider\'s own box; without it the page-corner viewport is unchanged',
-  chip: 'ToastChip is a plain polite status with no dismiss button: tone, size, tick, a second line and one or two actions that only run their handler',
+  chip: 'ToastChip is the ink island pill, a polite status with no dismiss button: tick, a second line and one or two actions that only run their handler',
   chipDuration: 'ToastChip with a duration reports the time is up once (fake timers); the pointer on it holds the clock',
 } as const;

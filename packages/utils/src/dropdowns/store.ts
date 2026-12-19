@@ -3,6 +3,8 @@
  * snapshots, a subscribe function React (`useSyncExternalStore`) and Vue
  * (a `shallowRef`) can both follow. Plain TypeScript, no framework imports.
  */
+
+import { prefersReducedMotion } from '../motion';
 export class DDStore<S extends object> {
   protected state: S;
   private listeners = new Set<() => void>();
@@ -93,7 +95,7 @@ export const clampIndex = (i: number, delta: number, n: number) =>
 export const reducedMotionNow = (): boolean => {
   try {
     return (
-      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      prefersReducedMotion()
     );
   } catch {
     return false;

@@ -9,6 +9,8 @@ export const enEditorCodeSnippet = {
   'editor.codeSnippet.copiedAnnouncement': 'Code copied to clipboard',
   'editor.codeSnippet.fileCode': '{fileName} code',
   'editor.codeSnippet.labelWithFile': '{label} {fileName}',
+  'editor.codeSnippet.view': 'View',
+  'editor.codeSnippet.diffStat': '{additions} lines added, {deletions} lines removed',
 } as const;
 
 export const enEditorSnippetCodeBlock = {

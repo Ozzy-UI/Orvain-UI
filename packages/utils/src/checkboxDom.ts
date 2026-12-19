@@ -1,7 +1,8 @@
 /** DOM helpers of the checkbox blocks (animations that need measuring). Browser only. */
+import { motionEasing, motionMs, prefersReducedMotion } from './motion';
 
 export const reducedMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  prefersReducedMotion();
 
 /** Slides a capsule's thumb under the checked button. `instant` skips the glide. */
 export function placeThumb(seg: HTMLElement | null, thumb: HTMLElement | null, instant = false): void {
@@ -40,7 +41,8 @@ export interface FlightHandle {
  * x and y ride different curves for a gentle arc, the copy scales with y.
  * `onFinish` runs when it lands (not when cancelled).
  */
-export function flyTile(source: HTMLElement, to: DOMRect, flyerClass: string, onFinish: () => void, duration = 520): FlightHandle {
+export function flyTile(source: HTMLElement, to: DOMRect, flyerClass: string, onFinish: () => void, duration?: number): FlightHandle {
+  const ms = duration ?? motionMs(source, 'slowest');
   const a = source.getBoundingClientRect();
   const outer = document.createElement('div');
   outer.className = flyerClass;
@@ -59,8 +61,8 @@ export function flyTile(source: HTMLElement, to: DOMRect, flyerClass: string, on
   const dx = to.left - a.left;
   const dy = to.top - a.top;
   const sc = to.width / a.width;
-  const ax = outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-  const ay = inner.animate([{ transform: 'translateY(0) scale(1)' }, { transform: `translateY(${dy}px) scale(${sc})` }], { duration, easing: 'cubic-bezier(.3,.6,.25,1)', fill: 'forwards' });
+  const ax = outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration: ms, easing: motionEasing(source, 'standard'), fill: 'forwards' });
+  const ay = inner.animate([{ transform: 'translateY(0) scale(1)' }, { transform: `translateY(${dy}px) scale(${sc})` }], { duration: ms, easing: motionEasing(source, 'standard'), fill: 'forwards' });
   let done = false;
   const end = () => {
     if (done) return false;

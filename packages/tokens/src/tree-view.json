@@ -55,7 +55,20 @@
       "stagger": { "value": "40ms", "type": "other", "description": "Delay between consecutive children entering (orvain.dev --ui-stagger)." },
       "easing": { "value": "{motion.easing.standard}", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint): fast start, soft settle." },
       "chevron": { "value": "280ms", "type": "other", "description": "Chevron quarter turn." },
-      "chevronEasing": { "value": "{motion.easing.spring}", "type": "other", "description": "Chevron quarter turn with a slight overshoot." }
+      "chevronEasing": { "value": "{motion.easing.standard}", "type": "other", "description": "Chevron quarter turn: calm, no overshoot (the spring is for small wins only)." }
+    },
+    "layout": {
+      "progressBasis": { "value": "240", "type": "dimension", "description": "Flex basis of the parameter progress cell." },
+      "progressBarBasis": { "value": "200", "type": "dimension", "description": "Flex basis of the parameter progress bar." },
+      "progressBarBasisCompact": { "value": "120", "type": "dimension", "description": "Flex basis of the parameter progress bar in a compact container." },
+      "searchThreadWidth": { "value": "420", "type": "dimension", "description": "Width of the search thread." },
+      "searchBranchesWidth": { "value": "600", "type": "dimension", "description": "Width of the search thread with branches." },
+      "searchHistoryWidth": { "value": "560", "type": "dimension", "description": "Width of the search thread history." },
+      "searchStepCompact": { "value": "9", "type": "dimension", "description": "Indent of one search thread step in a compact thread." },
+      "searchStep": { "value": "22", "type": "dimension", "description": "Indent of one search thread step." },
+      "searchActionBasis": { "value": "180", "type": "dimension", "description": "Flex basis of a search thread action." },
+      "searchThreadBranchBasis": { "value": "200", "type": "dimension", "description": "Flex basis of a search thread branch." },
+      "parameterRuleOffset": { "value": "3", "type": "dimension", "description": "How far the hairline between top-level parameters sits above the next one." }
     }
   }
 }

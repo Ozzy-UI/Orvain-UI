@@ -1,6 +1,10 @@
 import { fmtTrim, measure } from './kit';
+import { BADGE, HIT, INK_PLAIN, NODE, OPACITY, RADIUS, STAGGER, STROKE, stagger } from './constants';
+import { bubbleDisc } from './bubbles';
+import { tickLabel, titleLabel } from './sceneLabels';
+import { discBox, firstClear, fit, inside, textBox, type Box } from './labelFit';
 import { type ChartSpec } from './spec';
-import type { ChartMark, ChartNode, ChartTipRow, ChartTone } from './scene';
+import type { ChartMark, ChartMarkFill, ChartNode, ChartTipRow, ChartTone } from './scene';
 
 /* ---------- helpers ---------- */
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -16,9 +20,15 @@ const row = (label: string, value: string): ChartTipRow => ({ label, value });
 const sw = (swatch: ChartTone, label: string, value: string): ChartTipRow => ({ swatch, label, value });
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
+/** Most line segments one arc is drawn with (a full circle needs about 105). */
+const MAX_ARC_SEGMENTS = 200;
+/** Most nodes and links the network layout reads; the rest are dropped. */
+export const MAX_NETWORK_NODES = 500;
+export const MAX_NETWORK_LINKS = 2000;
+
 /** Points of a circular arc as line segments, so a path holds only coordinate pairs. */
 function arcPts(r: number, a0: number, a1: number): string {
-  const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.06));
+  const n = clamp(Math.ceil(Math.abs(a1 - a0) / 0.06), 2, MAX_ARC_SEGMENTS);
   let d = '';
   for (let i = 0; i <= n; i++) {
     const a = a0 + ((a1 - a0) * i) / n;
@@ -180,13 +190,23 @@ export const sankey: ChartSpec<SankeyData> = {
   },
   build(k, { w, h, data: d }) {
     const narrow = w < 520;
-    const G = sankeyLayout(d, { x0: 0, y0: 6, x1: narrow ? w : w - 128, y1: h - 6 }, 10, narrow ? 16 : 22);
+    // The outcome labels sit right of the last column: room for the longest, up to a third of the card.
+    const lastCol = Math.max(...d.nodes.map((n) => n.col));
+    const sumAll = sum(d.nodes.filter((n) => n.col === 0).map((n) => d.links.filter((l) => l.source === n.id).reduce((a, l) => a + l.value, 0)));
+    const endLabel = (n: { name: string; id: string }) => {
+      const v = d.links.filter((l) => l.target === n.id).reduce((a, l) => a + l.value, 0);
+      return measure(n.name, 12, 600) + measure(` ${fm(v)}${narrow ? '' : ` · ${Math.round((v / (sumAll || 1)) * 100)}%`}`, 12, 600) + 16;
+    };
+    const endW = Math.max(0, ...d.nodes.filter((n) => n.col === lastCol).map(endLabel));
+    // narrow cards keep the outcome names in the right margin too, never on top of the flows
+    const margin = narrow ? clamp(endW, 96, w * 0.4) : clamp(endW, 128, w * 0.4);
+    const G = sankeyLayout(d, { x0: 0, y0: 6, x1: w - margin, y1: h - 6 }, 10, narrow ? 16 : 22);
     const last = Math.max(...d.nodes.map((n) => n.col));
     const total = sum(G.nodes.filter((n) => n.col === 0).map((n) => n.value));
     const pct = (v: number, of: number) => `${Math.round((v / of) * 100)}%`;
-    const hn = k.hatch('ink', 5, 1.2, 0, { op: 0.26 });
+    const hn = k.piece.texture('hatch', 'ink', { strength: 'wash', ground: false, look: 'light' });
     const outLook = (id: string): { fill: string; op: number; tone: ChartTone } =>
-      id === 'signup' ? { fill: 'acc', op: 0.62, tone: 'acc' } : id === 'trial' ? { fill: 'acc', op: 0.24, tone: 'acc' } : { fill: hn, op: 1, tone: 't3' };
+      id === 'signup' ? { fill: 'acc', op: OPACITY.inkSoft, tone: 'acc' } : id === 'trial' ? { fill: 'acc', op: OPACITY.areaStrong, tone: 'acc' } : { fill: hn, op: 1, tone: 't3' };
     const nodeTone = (n: SNode): ChartTone => (n.col < last ? 'ink' : n.id === 'left' ? 't3' : 'acc');
     const mid = (a: number, b: number) => (a + b) / 2;
     const fromOf = (n: SNode) => n.inn.map((l) => row(`From ${l.s.name}`, fm(l.value)));
@@ -198,7 +218,7 @@ export const sankey: ChartSpec<SankeyData> = {
           ? [sw('ink', d.nodes.length ? 'Visits' : '', fm(n.value)), row('Share of traffic', pct(n.value, total))]
           : [sw(nodeTone(n), 'Total', fm(n.value)), row('Share of visits', pct(n.value, total)), ...fromOf(n)];
       const m = k.mark(series, { title: n.name, rows }, [n.x0 - 3, n.y0 - 2, n.x1 - n.x0 + 6, n.y1 - n.y0 + 4]);
-      k.bar(m.nodes, n.x0, n.y0, n.x1, Math.max(n.y1, n.y0 + 1), 'a', n.id === 'trial' ? k.tickPat('acc', 2, 2) : nodeTone(n), { r: 2, grow: 'y', dl: n.col * 260 });
+      k.piece.bar(m.nodes, n.x0, n.y0, n.x1, Math.max(n.y1, n.y0 + 1), { tone: nodeTone(n), ...(n.id === 'trial' ? { fill: k.piece.texture('tick', 'acc', INK_PLAIN) } : {}), radius: 'xs', grow: 'y', dl: stagger(n.col, { step: 'wide' }) });
     });
     // links
     G.links.forEach((l, i) => {
@@ -213,15 +233,39 @@ export const sankey: ChartSpec<SankeyData> = {
         title: `${l.s.name} → ${l.t.name}`,
         rows: [sw(look ? look.tone : 'ink', d.unit, fm(l.value)), row(`Of ${l.s.name}`, pct(l.value, l.s.value))],
       });
-      m.nodes.push({ t: 'path', d: d1, fill: (look ? look.fill : 'ink') as never, fillOpacity: look ? (look.fill.startsWith('p:') ? undefined : look.op) : 0.09, grow: 'x', dl: l.s.col * 260 + (i % 10) * 12 });
+      m.nodes.push({ t: 'path', d: d1, fill: (look ? look.fill : 'ink') as never, fillOpacity: look ? (look.fill.startsWith('p:') ? undefined : look.op) : OPACITY.groundStrong, grow: 'x', dl: stagger(l.s.col * 5 + (i % 10), { step: 'tight' }) });
     });
-    // labels
-    G.nodes.forEach((n) => {
-      const right = n.x0 < w / 2 || (!narrow && n.col === last);
+    // labels: one line, cut to the room before the next column (or the card edge), and spread apart where nodes are short
+    const colX0 = (c: number) => Math.min(...G.nodes.filter((n) => n.col === c).map((n) => n.x0));
+    const colX1 = (c: number) => Math.max(...G.nodes.filter((n) => n.col === c).map((n) => n.x1));
+    const labels = G.nodes.map((n) => {
+      const right = n.x0 < w / 2 || n.col === last;
       const tx = right ? n.x1 + 6 : n.x0 - 6;
       const showVal = !narrow || n.value > 9000 || n.col === last;
-      const suffix = showVal ? ` ${fm(n.value)}${n.col === last && !narrow ? ` · ${pct(n.value, total)}` : ''}` : undefined;
-      k.text(k.fg, tx, (n.y0 + n.y1) / 2 + 4, n.name, { anchor: right ? 'start' : 'end', kind: 'ttl', strong: n.id === 'signup', halo: true, fade: true, dl: 600, ...(suffix ? { suffix } : {}) });
+      let suffix = showVal ? ` ${fm(n.value)}${n.col === last && !narrow ? ` · ${pct(n.value, total)}` : ''}` : undefined;
+      const room = right ? (n.col === last ? w : colX0(n.col + 1)) - tx - 4 : tx - (n.col ? colX1(n.col - 1) + 4 : 2);
+      if (suffix && room - measure(suffix, 12) < 40) suffix = undefined;
+      const wt = suffix || n.id === 'signup' ? 600 : 400;
+      const name = fit(n.name, room - (suffix ? measure(suffix, 12) : 0), 12, wt);
+      return { n, right, tx, suffix, name, wt, room, y: (n.y0 + n.y1) / 2 + 4, col: n.col };
+    });
+    // short neighbouring nodes: keep their labels a line apart
+    const groups = new Map<string, typeof labels>();
+    labels.forEach((l) => groups.set(`${l.col}${l.right}`, [...(groups.get(`${l.col}${l.right}`) ?? []), l]));
+    groups.forEach((g) => {
+      g.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < g.length; i++) if (g[i]!.y - g[i - 1]!.y < 15) g[i]!.y = g[i - 1]!.y + 15;
+      const over = g.length ? g[g.length - 1]!.y - (h - 4) : 0;
+      if (over > 0) g.forEach((l) => (l.y -= over));
+    });
+    labels.forEach(({ n, right, tx, suffix, name, y, wt }) => {
+      if (!name) return;
+      // A label between two columns stands on a card-coloured pill, so no ribbon runs through its text.
+      if (n.col > 0 && n.col < last) {
+        const tw = measure(name, 12, wt) + (suffix ? measure(suffix, 12, 600) : 0);
+        k.fg.push({ t: 'rect', x: (right ? tx : tx - tw) - 4, y: y - 13, w: tw + 8, h: 18, r: RADIUS.sm, fill: 'card', fade: true, dl: STAGGER.late });
+      }
+      titleLabel(k, k.fg, tx, y, name, { full: n.name, anchor: right ? 'start' : 'end', strong: n.id === 'signup', halo: true, fade: true, dl: STAGGER.late, ...(suffix ? { suffix } : {}) });
     });
   },
 };
@@ -267,23 +311,26 @@ export const chord: ChartSpec<ChordData> = {
   }),
   build(k, { w, h, data: d }) {
     const narrow = w < 420;
+    // Negative or non-finite entries would blow up the layout angles: count them as 0.
+    const mat = d.matrix.map((r) => r.map((v) => (Number.isFinite(v) && v > 0 ? v : 0)));
     const n = d.names.length;
-    const hm = Math.max(narrow ? 34 : 44, Math.ceil(Math.max(...d.names.map((nm) => measure(nm, 12)))) + 16);
-    const R = Math.min(w / 2 - hm, h / 2 - (narrow ? 34 : 44));
+    // Name room beside the ring is capped (under a quarter of the card): longer names are cut, the ring does not shrink for them.
+    const hm = clamp(Math.ceil(Math.max(...d.names.map((nm) => measure(nm, 12)))) + 16, narrow ? 34 : 44, w * 0.24);
+    const R = Math.max(40, Math.min(w / 2 - hm, h / 2 - (narrow ? 34 : 44)));
     const ri = R - 14;
     const tone = (i: number) => CHORD_TONES[i % CHORD_TONES.length]!;
     // d3-chord layout: groups in order, subgroups descending
     const pad = 0.035;
-    const sums = d.matrix.map((r) => sum(r));
+    const sums = mat.map((r) => sum(r));
     const kk = (2 * Math.PI - pad * n) / sum(sums);
     const sub: { a0: number; a1: number; v: number }[][] = Array.from({ length: n }, () => []);
     const groups: { a0: number; a1: number }[] = [];
     let x = 0;
     for (let i = 0; i < n; i++) {
       const x0 = x;
-      const order = d.matrix[i]!.map((_, j) => j).sort((a, b) => d.matrix[i]![b]! - d.matrix[i]![a]!);
+      const order = mat[i]!.map((_, j) => j).sort((a, b) => mat[i]![b]! - mat[i]![a]!);
       order.forEach((j) => {
-        const v = d.matrix[i]![j]!;
+        const v = mat[i]![j]!;
         sub[i]![j] = { a0: x, a1: x + v * kk, v };
         x += v * kk;
       });
@@ -297,7 +344,7 @@ export const chord: ChartSpec<ChordData> = {
         const b = sub[j]![i]!;
         if (a.v || b.v) chords.push(a.v < b.v ? { s: j, t: i } : { s: i, t: j });
       }
-    const pair = (c: { s: number; t: number }) => d.matrix[c.s]![c.t]! + d.matrix[c.t]![c.s]!;
+    const pair = (c: { s: number; t: number }) => mat[c.s]![c.t]! + mat[c.t]![c.s]!;
     const top = chords.reduce((a, b) => (pair(b) > pair(a) ? b : a));
     const cx = w / 2;
     const cy = h / 2;
@@ -316,20 +363,21 @@ export const chord: ChartSpec<ChordData> = {
       }
       const outer = move(arcPts(R, g.a0, g.a1));
       const inner = move(arcPts(ri, g.a1, g.a0));
-      const sent = sum(d.matrix[i]!);
-      const recv = sum(d.matrix.map((r) => r[i]!));
-      const partner = d.matrix[i]!.map((v, j) => v + d.matrix[j]![i]!).reduce((best, v, j) => (j !== i && v > (d.matrix[i]![best]! + d.matrix[best]![i]!) ? j : best), i === 0 ? 1 : 0);
+      const sent = sum(mat[i]!);
+      const recv = sum(mat.map((r) => r[i]!));
+      const partner = mat[i]!.map((v, j) => v + mat[j]![i]!).reduce((best, v, j) => (j !== i && v > (mat[i]![best]! + mat[best]![i]!) ? j : best), i === 0 ? 1 : 0);
       const m = k.mark(`t${i}`, {
         title: d.names[i]!,
         rows: [sw(tone(i), 'Sent', fm(sent)), sw(tone(i), 'Received', fm(recv)), row('Top partner', d.names[partner]!)],
       });
-      m.nodes.push({ t: 'path', d: dd, stroke: tone(i), sw: 1.8, fade: true, dl: i * 60 });
-      m.nodes.push({ t: 'path', d: `${outer.replace(/^L/, 'M')}${inner}Z`, fill: 'ink', fillOpacity: 0 });
+      k.piece.seriesLine(m.nodes, dd, { tone: tone(i), width: 'line', draw: false, fade: true, dl: stagger(i, { step: 'wide' }) });
+      m.nodes.push({ t: 'path', d: `${outer.replace(/^L/, 'M')}${inner}Z`, fill: 'ink', fillOpacity: HIT.fillOpacity });
       const mid = (g.a0 + g.a1) / 2;
       const [lx, ly] = toXY(R + 8, mid);
       const anchor = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
       const dy = ly - cy;
-      k.text(k.fg, lx, dy < -R * 0.7 ? ly - 2 : dy > R * 0.7 ? ly + 10 : ly + 4, d.names[i]!, { anchor, kind: 'ttl', halo: true, series: `t${i}` });
+      const room = anchor === 'start' ? w - lx - 2 : anchor === 'end' ? lx - 2 : 2 * Math.min(lx, w - lx) - 4;
+      titleLabel(k, k.fg, lx, dy < -R * 0.7 ? ly - 2 : dy > R * 0.7 ? ly + 10 : ly + 4, fit(d.names[i]!, room), { full: d.names[i]!, anchor, halo: true, series: `t${i}` });
     }
     // ribbons
     chords.forEach((c, idx) => {
@@ -345,15 +393,17 @@ export const chord: ChartSpec<ChordData> = {
       const isTop = c === top;
       const m = k.mark(`t${c.s}`, {
         title: `${d.names[c.s]!} and ${d.names[c.t]!}`,
-        rows: [sw(tone(c.s), `${d.names[c.s]!} → ${d.names[c.t]!}`, fm(d.matrix[c.s]![c.t]!)), sw(tone(c.t), `${d.names[c.t]!} → ${d.names[c.s]!}`, fm(d.matrix[c.t]![c.s]!))],
+        rows: [sw(tone(c.s), `${d.names[c.s]!} → ${d.names[c.t]!}`, fm(mat[c.s]![c.t]!)), sw(tone(c.t), `${d.names[c.t]!} → ${d.names[c.s]!}`, fm(mat[c.t]![c.s]!))],
       });
-      m.nodes.push({ t: 'path', d: path, fill: isTop ? 'acc' : 'ink', fillOpacity: isTop ? 0.42 : 0.07, ring: true, fade: true, dl: 500 + idx * 20 });
+      m.nodes.push({ t: 'path', d: path, fill: isTop ? 'acc' : 'ink', fillOpacity: isTop ? OPACITY.inkFaint : OPACITY.ground, ring: true, fade: true, dl: stagger(idx, { step: 'tight', from: STAGGER.late / 2 }) });
     });
     if (!narrow) {
       const ta = d.names[top.s]!;
       const tb = d.names[top.t]!;
-      k.text(k.fg, 4, h - 22, `${fm(pair(top))} a week`, { kind: 'vlab', fade: true, dl: 700 });
-      k.text(k.fg, 4, h - 8, `${ta} and ${tb}`, { fade: true, dl: 700 });
+      k.piece.valueLabel(k.fg, 4, h - 22, `${fm(pair(top))} a week`, { size: 'label', fade: true, dl: STAGGER.late });
+      const below = h - 8 - cy;
+      const capRoom = Math.abs(below) >= R + 14 ? w - 8 : Math.max(60, cx - Math.sqrt(Math.max(0, R * R - below * below)) - 12);
+      tickLabel(k, k.fg, 4, h - 8, fit(`${ta} and ${tb}`, capRoom), { full: `${ta} and ${tb}`, fade: true, dl: STAGGER.late });
     }
   },
 };
@@ -365,12 +415,20 @@ export interface NetworkData {
   caption: string;
   /** What a link carries ("Calls a second"). */
   unit: string;
-  groups: { id: string; name: string }[];
+  /** Each group's soft texture rides inside its tint while `patterns` is on (print, colour-blind readers). */
+  groups: { id: string; name: string; texture?: 'tick' | 'dot' | 'hatch' | undefined }[];
   nodes: { id: string; group: string }[];
-  /** value is in thousands of units; under 1 draws as a dotted line. */
+  /** value is in thousands of units: 4 and up is a busy link (heavier), under 1 a quiet one (lightest). */
   links: { source: string; target: string; value: number }[];
+  /** Soft textures inside the group tints (default on). */
+  patterns?: boolean | undefined;
 }
-const NET_TONES: ChartTone[] = ['acc', 'purple', 'orange', 'green', 'red', 'grey'];
+/** Group colours, softened to tints: Data is the neutral grey so only three groups carry hue. */
+const NET_TONES: ChartTone[] = ['acc', 'purple', 'grey', 'green', 'orange', 'red'];
+/** Three node sizes by connections (radius 6 / 8 / 12, the chart-canvas node tokens), not one per count. */
+const nodeR = (deg: number) => (deg >= 6 ? NODE.lg : deg >= 3 ? NODE.md : NODE.sm);
+/** Link weight: busy links one step heavier, quiet links the lightest neutral. No dotted lines. */
+const linkLook = (v: number): { tone: ChartTone; sw: number } => (v >= 4 ? { tone: 'n2', sw: STROKE.mark } : v < 1 ? { tone: 'n4', sw: STROKE.hair } : { tone: 'n3', sw: STROKE.hair });
 
 interface FNode {
   id: string;
@@ -472,50 +530,123 @@ export const network: ChartSpec<NetworkData> = {
   accent: 'blue',
   summary: 'Network of 19 services and 28 dependencies. The API gateway is the hub with 8 connections; Postgres and the event bus are the busiest data stores.',
   height: (w) => clamp(Math.round(w * 0.78), 320, 440),
-  legend: () => [
-    { key: 'edge', label: 'Edge', tone: 'acc' },
-    { key: 'core', label: 'Core services', tone: 'purple' },
-    { key: 'data', label: 'Data', tone: 'orange' },
-    { key: 'pay', label: 'Payments', tone: 'green' },
-  ],
+  legend: (_v, d) => {
+    const pat = d.patterns !== false;
+    return d.groups.map((g, i) => ({ key: g.id, label: g.name, tone: NET_TONES[i % NET_TONES.length]!, texture: pat ? g.texture : undefined }));
+  },
   demo: {
     caption: 'Service dependencies, by calls a second',
     unit: 'Calls a second',
-    groups: [{ id: 'edge', name: 'Edge' }, { id: 'core', name: 'Core services' }, { id: 'data', name: 'Data' }, { id: 'pay', name: 'Payments' }],
+    groups: [{ id: 'edge', name: 'Edge' }, { id: 'core', name: 'Core services', texture: 'dot' }, { id: 'data', name: 'Data', texture: 'hatch' }, { id: 'pay', name: 'Payments', texture: 'tick' }],
     nodes: NET_NODES.map(([id, group]) => ({ id, group })),
     links: NET_LINKS.map(([source, target, value]) => ({ source, target, value })),
   },
-  table: (d) => ({ caption: d.caption, columns: ['Service', 'Depends on', d.unit], rows: d.links.map((l) => [l.source, l.target, `${l.value}k`]) }),
+  table: (d) => ({ caption: d.caption, columns: ['Service', 'Group', 'Depends on', d.unit], rows: d.links.map((l) => [l.source, d.groups.find((g) => g.id === d.nodes.find((n) => n.id === l.source)?.group)?.name ?? '', l.target, `${l.value}k`]) }),
   build(k, { w, h, data: d }) {
-    const nodes: FNode[] = d.nodes.map((n) => ({ id: n.id, group: n.group, deg: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0 }));
+    const nodes: FNode[] = d.nodes.slice(0, MAX_NETWORK_NODES).map((n) => ({ id: n.id, group: n.group, deg: 0, r: NODE.sm, x: 0, y: 0, vx: 0, vy: 0 }));
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    const links = d.links.map((l) => ({ s: byId.get(l.source)!, t: byId.get(l.target)!, v: l.value }));
+    // Keep the first N nodes and links: the layout is quadratic, and a link to a dropped node is dropped too.
+    const links = d.links
+      .slice(0, MAX_NETWORK_LINKS)
+      .filter((l) => byId.has(l.source) && byId.has(l.target))
+      .map((l) => ({ s: byId.get(l.source)!, t: byId.get(l.target)!, v: l.value }));
     links.forEach((l) => {
       l.s.deg++;
       l.t.deg++;
     });
-    nodes.forEach((n) => (n.r = 4 + n.deg * 1.1));
+    nodes.forEach((n) => (n.r = nodeR(n.deg)));
     forceLayout(nodes, links, w, h, w < 480 ? 10 : 16);
     const gi = (g: string) => Math.max(0, d.groups.findIndex((x) => x.id === g));
     const tone = (g: string) => NET_TONES[gi(g) % NET_TONES.length]!;
+    const pat = d.patterns !== false;
+    const tex: Record<string, ChartMarkFill | undefined> = {};
+    d.groups.forEach((g) => {
+      tex[g.id] = pat && g.texture ? k.piece.texture(g.texture, tone(g.id), { strength: 'soft', ground: false, look: 'light' }) : undefined;
+    });
     const hub = nodes.reduce((a, b) => (b.deg > a.deg ? b : a));
     k.dim = true;
+    // Every link is one solid line: hairline, busy ones a step heavier, quiet ones the lightest neutral.
     links.forEach((l) => {
-      const light = l.v < 1;
-      k.line(k.bg, l.s.x, l.s.y, l.t.x, l.t.y, light ? 'track' : 'plain', light ? { series: l.s.group } : { stroke: 't2', sw: Math.max(1, Math.sqrt(l.v) * 0.8), series: l.s.group });
+      const lk = linkLook(l.v);
+      k.piece.rule(k.bg, { kind: 'link', tone: lk.tone, x1: l.s.x, y1: l.s.y, x2: l.t.x, y2: l.t.y, sw: lk.sw, series: l.s.group });
     });
-    k.circle(k.bg, hub.x, hub.y, hub.r + 6, 'acc', { halo: true });
-    const showAll = w >= 520;
-    nodes.forEach((n, i) => {
-      const nb = links.filter((l) => l.s === n || l.t === n).map((l) => (l.s === n ? l.t : l.s));
+    // Soft tint + hairline ring on a card gap ring (the Bubble look); the hub is solid.
+    const disc = (into: ChartNode[], n: FNode, dl?: number) => {
+      if (n === hub) {
+        const g: ChartNode[] = [];
+        k.piece.disc(g, n.x, n.y, n.r, tone(n.group), { ring: true });
+        into.push({ t: 'g', grow: 's', dl, children: g });
+      } else bubbleDisc(k, into, { cx: n.x, cy: n.y, r: n.r, tone: tone(n.group), name: n.id }, { texture: tex[n.group], dl });
+    };
+    const base = k.marks.length;
+    const marks = nodes.map((n, i) => {
+      const ls = links.filter((l) => l.s === n || l.t === n).sort((a, b) => b.v - a.v);
+      const nb = ls.map((l) => (l.s === n ? l.t : l.s));
+      const top = ls[0];
       const m = k.mark(n.group, {
         title: n.id,
-        rows: [sw(tone(n.group), d.groups[gi(n.group)]?.name ?? n.group, ''), row('Connections', String(n.deg)), row('Neighbours', nb.slice(0, 3).map((o) => o.id).join(', ') + (nb.length > 3 ? ` +${nb.length - 3}` : ''))],
+        rows: [
+          sw(tone(n.group), d.groups[gi(n.group)]?.name ?? n.group, ''),
+          row('Connections', String(n.deg)),
+          ...(top ? [row('Busiest link', `${(top.s === n ? top.t : top.s).id} · ${top.v}k`)] : []),
+          row('Neighbours', nb.slice(0, 3).map((o) => o.id).join(', ') + (nb.length > 3 ? ` +${nb.length - 3}` : '')),
+        ],
       }, [n.x - n.r - 3, n.y - n.r - 3, n.r * 2 + 6, n.r * 2 + 6]);
-      k.circle(m.nodes, n.x, n.y, n.r, tone(n.group), { ring: true, grow: 's', dl: i * 25 });
-      if (showAll || n.deg >= 4) k.text(k.fg, n.x, n.y + n.r + 12, n.id, { anchor: 'middle', kind: 'ttl', strong: n === hub, halo: true, series: n.group, fade: true, dl: 500 });
+      disc(m.nodes, n, stagger(i, { step: 'tight' }));
+      // While active: its neighbours stay lit, the rest dim, and its own links draw in its colour on top.
+      m.with = nb.map((o) => base + nodes.indexOf(o));
+      const pins: ChartNode[] = [];
+      ls.forEach((l) => k.piece.rule(pins, { kind: 'link', tone: tone(n.group), x1: l.s.x, y1: l.s.y, x2: l.t.x, y2: l.t.y, sw: STROKE.mark }));
+      [...nb, n].forEach((o) => disc(pins, o));
+      m.pins = pins;
+      return m;
     });
-    k.text(k.fg, hub.x, hub.y + hub.r + 25, `${hub.deg} connections`, { anchor: 'middle', halo: true, fade: true, dl: 500 });
+    // Names: the hub first, then the busiest nodes. Each goes below, above, right or left of its dot (kept inside the card),
+    // wherever it touches no dot, no line and no other name; a name with no clear spot is left to its value card.
+    const showAll = w >= 520;
+    const bounds: Box = { x0: 2, y0: 2, x1: w - 2, y1: h - 2 };
+    const dots = nodes.map((n) => discBox(n.x, n.y, n.r + 3));
+    const placed: Box[] = [];
+    const edgeBoxes = links.map((l) => {
+      const steps = Math.max(1, Math.round(Math.hypot(l.t.x - l.s.x, l.t.y - l.s.y) / 12));
+      return Array.from({ length: steps + 1 }, (_q, i): [Box, FNode, FNode] => {
+        const px = l.s.x + ((l.t.x - l.s.x) * i) / steps;
+        const py = l.s.y + ((l.t.y - l.s.y) * i) / steps;
+        return [{ x0: px - 2, y0: py - 2, x1: px + 2, y1: py + 2 }, l.s, l.t];
+      });
+    }).flat();
+    const hubNote = `${hub.deg} links`;
+    const noteW = measure(hubNote, BADGE.fontSize, 500) + BADGE.paddingInline * 2;
+    const order = [hub, ...nodes.filter((n) => n !== hub && (showAll || n.deg >= 4)).sort((a, b) => b.deg - a.deg)];
+    order.forEach((n) => {
+      const strong = n === hub;
+      const name = fit(n.id, w < 480 ? 96 : 130, 12, strong ? 600 : 400);
+      const nw = Math.max(measure(name, 12, strong ? 600 : 400), strong ? noteW : 0);
+      const spots = ([
+        [n.x, n.y + n.r + 14, 'middle'],
+        [n.x, n.y - n.r - 7, 'middle'],
+        [n.x + n.r + 7, n.y + 4, 'start'],
+        [n.x - n.r - 7, n.y + 4, 'end'],
+        // the four corners, for a dot whose sides are all crossed by lines
+        [n.x + n.r + 5, n.y + n.r + 12, 'start'],
+        [n.x - n.r - 5, n.y + n.r + 12, 'end'],
+        [n.x + n.r + 5, n.y - n.r - 5, 'start'],
+        [n.x - n.r - 5, n.y - n.r - 5, 'end'],
+      ] as const).map(([x, y, an]) => {
+        const ins = an === 'middle' ? inside(x, nw, 2, w - 2) : { x, anchor: an };
+        const box = textBox(ins.x, y, nw, ins.anchor, 12);
+        return { x: ins.x, y, an: ins.anchor, box: strong ? { ...box, y1: box.y1 + BADGE.height + 4 } : box };
+      });
+      const own = dots.filter((_b, i) => nodes[i] !== n);
+      const edges = edgeBoxes.filter(([, a, b]) => a !== n && b !== n).map(([bx]) => bx);
+      // a clear spot first (sides, then corners); a name on a line (halo keeps it readable) beats a missing name
+      const spot = firstClear(spots, [...own, ...placed, ...edges], bounds, 2) ?? firstClear(spots, [...own, ...placed], bounds, 2);
+      if (!spot) return;
+      placed.push(spot.box);
+      const into = marks[nodes.indexOf(n)]!.nodes;
+      titleLabel(k, into, spot.x, spot.y, name, { full: n.id, anchor: spot.an, strong, halo: true, fade: true, dl: STAGGER.late });
+      if (strong) k.piece.badge(into, spot.x, spot.y + 6 + BADGE.height / 2, hubNote, { tone: 'neutral', anchor: spot.an, dl: STAGGER.late });
+    });
   },
 };
 
@@ -632,7 +763,7 @@ export const tree: ChartSpec<TreeData> = {
     const link = (s: TNode, t: TNode) => `M${r1(s.x)},${r1(s.y)}C${r1((s.x + t.x) / 2)},${r1(s.y)} ${r1((s.x + t.x) / 2)},${r1(t.y)} ${r1(t.x)},${r1(t.y)}`;
     k.dim = true;
     all.forEach((t) => {
-      t.kids.forEach((c) => k.bg.push({ t: 'path', d: link(t, c), stroke: 't2', sw: 1, draw: true, dl: t.depth * 160, series: c.n.name }));
+      t.kids.forEach((c) => k.piece.seriesLine(k.bg, link(t, c), { tone: 't2', width: 'hair', draw: true, dl: stagger(t.depth * 3, { step: 'wide' }), series: c.n.name }));
     });
     all.forEach((t) => {
       const hasKids = !!t.n.children;
@@ -648,24 +779,37 @@ export const tree: ChartSpec<TreeData> = {
       const m: ChartMark = k.mark(t.n.name, { title: t.n.name, rows }, [t.x + bx, t.y - 8, bw, 16]);
       if (hasKids) m.toggle = t.n.name;
       const g: ChartNode[] = [];
-      if (t.depth === 0) k.circle(g, 0, 0, 5, 'ink');
-      else if (t.folded) {
-        k.circle(g, 0, 0, 6, 'acc', { halo: true });
-        k.circle(g, 0, 0, 4, 'acc');
-      } else if (hasKids) k.circle(g, 0, 0, 4.5, 'card', { outline: 't3' });
+      if (t.depth === 0) k.piece.point(g, 0, 0, { tone: 'ink', size: 'lg' });
+      else if (t.folded) k.piece.point(g, 0, 0, { tone: 'acc', kind: 'ring', size: 'lg' });
+      else if (hasKids) k.piece.point(g, 0, 0, { tone: 't3', kind: 'hollow', size: 'lg' });
       let tx = 9;
       if (isLeaf) {
         if (DS) {
-          for (let q = 0; q < v; q++) k.circle(g, q * DS, 0, 1.7, 'acc');
+          for (let q = 0; q < v; q++) k.piece.point(g, q * DS, 0, { tone: 'acc', size: 'xs' });
           tx = (v - 1) * DS + 8;
-        } else k.circle(g, 0, 0, 3, 'acc');
+        } else k.piece.point(g, 0, 0, { tone: 'acc', size: 'md' });
       }
       const up = narrow && hasKids;
       const suffix = (hasKids && !narrow) || (isLeaf && !DS) ? ` ${v}` : undefined;
       const sfx = t.folded ? `${suffix ?? ''} +${t.n.children!.length}` : suffix;
-      if (up) k.text(g, t.depth === 0 ? -6 : 0, -11, t.n.name, { anchor: t.depth === 0 ? 'start' : 'middle', kind: 'ttl', halo: true, ...(sfx ? { suffix: sfx } : {}) });
-      else k.text(g, tx, 4, t.n.name, { kind: 'ttl', halo: true, ...(sfx ? { suffix: sfx } : {}) });
-      m.nodes.push({ t: 'g', tx: r1(t.x), ty: r1(t.y), children: g, fade: true, dl: t.depth * 160 });
+      // One line, cut to the room: before its children's column (or the card edge for a leaf), so names never run over each other.
+      const kidX = t.kids.length ? Math.min(...t.kids.map((c) => c.x)) : Infinity;
+      const sw0 = sfx ? measure(sfx, 12) : 0;
+      if (up) {
+        // Above the node, starting at it, and ending before the column of its children (where the next names start).
+        const x0 = Math.max(t.depth === 0 ? -6 : -4, 2 - t.x);
+        const room = (Number.isFinite(kidX) ? kidX - t.x - 4 : w - t.x - 4) - x0;
+        const keepSfx = sfx && measure(t.n.name, 12, 600) + sw0 <= room ? sfx : undefined;
+        const full = fit(t.n.name, room - (keepSfx ? sw0 : 0), 12, keepSfx ? 600 : 400);
+        if (full) titleLabel(k, g, x0, -11, full, { full: t.n.name, anchor: 'start', halo: true, ...(keepSfx ? { suffix: keepSfx } : {}) });
+      } else {
+        const room = (Number.isFinite(kidX) ? kidX - 8 : w - 8) - (t.x + tx);
+        // the name comes first: the count (and fold marker) is dropped before the name is cut
+        const showSfx = sfx && measure(t.n.name, 12, 600) + sw0 <= room ? sfx : undefined;
+        const name = fit(t.n.name, room - (showSfx ? sw0 : 0), 12, showSfx ? 600 : 400);
+        if (name) titleLabel(k, g, tx, 4, name, { full: t.n.name, halo: true, ...(showSfx ? { suffix: showSfx } : {}) });
+      }
+      m.nodes.push({ t: 'g', tx: r1(t.x), ty: r1(t.y), children: g, fade: true, dl: stagger(t.depth * 3, { step: 'wide' }) });
     });
   },
 };

@@ -88,7 +88,7 @@ const classes = computed(() =>
 
 <template>
   <button v-if="interactive" type="button" :class="styles.button" :aria-label="ariaLabel" v-bind="restAttrs()">
-    <kbd :class="classes">
+    <kbd :class="classes" data-kbd="">
       <IconBase
         v-if="arrow != null"
         :icon="arrowIconName[arrow]"
@@ -103,7 +103,7 @@ const classes = computed(() =>
       </span>
     </kbd>
   </button>
-  <kbd v-else :class="classes" v-bind="restAttrs()">
+  <kbd v-else :class="classes" data-kbd="" v-bind="restAttrs()">
     <IconBase
       v-if="arrow != null"
       :icon="arrowIconName[arrow]"

@@ -7,12 +7,15 @@ import {
   iconRefresh,
   iconShare,
   iconThumbsDown,
+  iconThumbsDownFilled,
   iconThumbsUp,
+  iconThumbsUpFilled,
   type IconDefinition,
 } from '@orvain/icons';
-import { enCommon, enGeneralAiMessageActions, type OrvainMessageKey } from '@orvain/utils';
+import { enCommon, enGeneralAiMessageActions, enGeneralAssistant, type OrvainMessageKey } from '@orvain/utils';
 import { IconButton } from '../../../IconButton';
-import { IconBase } from '../../../Icon/IconBase';
+import { Badge } from '../../../Badge';
+import { Divider } from '../../../Divider';
 import { TooltipTrigger } from '../../../Tooltip';
 import { DropdownMenuButton, type DropdownMenuOption } from '../../overlay/DropdownMenuButton';
 import { useControllableState } from '../../../../internal/useControllableState';
@@ -56,7 +59,14 @@ export interface AiMessageActionsProps extends Omit<HTMLAttributes<HTMLDivElemen
    *  (`variant="tertiary"`, the same `size`). A hairline divider separates it
    *  from the icons; its buttons join the toolbar's arrow-key order. */
   start?: ReactNode;
-  /** Once rated, the pressed thumb fills in place and the other one steps back
+  /** The answer was stopped: a soft "Stopped" pill leads the row (`startLabel` words it differently,
+   *  e.g. "Stopped before answering"). Default false. */
+  stopped?: boolean;
+  /** The words of the leading pill. Given without `stopped`, it still shows. Default "Stopped". */
+  startLabel?: string;
+  /** The tone of the leading pill: `error` for an answer that failed ("Could not answer"). Default `neutral`. */
+  startIntent?: 'neutral' | 'error';
+  /** Once rated, the pressed thumb turns into its solid icon and the other one steps back
    *  to a faint tone, so the row reads as answered (answer feedback). */
   filled?: boolean;
 }
@@ -76,7 +86,8 @@ const ICONS: Record<AiMessageActionKey, IconDefinition> = {
   bad: iconThumbsDown,
   share: iconShare,
 };
-/** How long Copy shows its tick. */
+/** The rated thumb, drawn solid. */
+const SOLID: Partial<Record<AiMessageActionKey, IconDefinition>> = { good: iconThumbsUpFilled, bad: iconThumbsDownFilled };
 
 /**
  * AiMessageActions — the row under an answer: Copy, Try again, Good, Bad,
@@ -99,6 +110,9 @@ export const AiMessageActions = forwardRef<HTMLDivElement, AiMessageActionsProps
       copiedLabel: copiedLabelProp,
       size = 'xs',
       start,
+      stopped = false,
+      startLabel,
+      startIntent = 'neutral',
       filled,
       'aria-label': ariaLabelProp,
       className,
@@ -129,7 +143,9 @@ export const AiMessageActions = forwardRef<HTMLDivElement, AiMessageActionsProps
       },
       [ref],
     );
-    const hasStart = start != null && start !== false;
+    const tAssistant = useMessages(enGeneralAssistant);
+    const badge = stopped || startLabel != null ? (startLabel ?? tAssistant('general.assistant.stopped')) : null;
+    const hasStart = (start != null && start !== false) || badge != null;
     const shape = `${actions.join()}|${more?.length ?? 0}|${hasStart}`;
     useIsomorphicLayoutEffect(() => reset(), [reset, shape]);
 
@@ -142,7 +158,6 @@ export const AiMessageActions = forwardRef<HTMLDivElement, AiMessageActionsProps
     };
 
     const name = (key: AiMessageActionKey) => labels?.[key] ?? t(DEFAULT_LABELS[key]);
-    const glyph = size === '2xs' ? 16 : 20;
 
     return (
       <div
@@ -159,13 +174,17 @@ export const AiMessageActions = forwardRef<HTMLDivElement, AiMessageActionsProps
       >
         {hasStart && (
           <>
-            <span className={styles.start}>{start}</span>
-            <span className={styles.divider} aria-hidden="true" />
+            <span className={styles.start}>
+              {badge != null && <Badge appearance="soft" intent={startIntent} pill size="xs" label={badge} />}
+              {start}
+            </span>
+            {actions.length > 0 || (more != null && more.length > 0) ? <Divider orientation="vertical" inset={8} /> : null}
           </>
         )}
         {actions.map((key) => {
           const toggle = key === 'good' || key === 'bad';
           const showCopied = key === 'copy' && copied;
+          const solid = filled && feedback === key ? SOLID[key] : undefined;
           return (
             <TooltipTrigger key={key} content={showCopied ? copiedLabel : name(key)}>
               <IconButton
@@ -174,13 +193,12 @@ export const AiMessageActions = forwardRef<HTMLDivElement, AiMessageActionsProps
                 intent="neutral"
                 size={size}
                 shape="round"
+                icon={showCopied ? iconCheckStraight : (solid ?? ICONS[key])}
                 aria-label={name(key)}
                 {...(toggle ? { 'aria-pressed': feedback === key } : {})}
                 data-action={key}
                 onClick={() => press(key)}
-              >
-                <IconBase icon={showCopied ? iconCheckStraight : ICONS[key]} size={glyph} aria-hidden="true" />
-              </IconButton>
+              />
             </TooltipTrigger>
           );
         })}
@@ -194,10 +212,9 @@ export const AiMessageActions = forwardRef<HTMLDivElement, AiMessageActionsProps
                 intent="neutral"
                 size={size}
                 shape="round"
+                icon={iconMoreHorizontal}
                 aria-label={moreLabel}
-              >
-                <IconBase icon={iconMoreHorizontal} size={glyph} aria-hidden="true" />
-              </IconButton>
+              />
             }
           />
         )}

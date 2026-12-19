@@ -1,4 +1,6 @@
 <script lang="ts">
+import type { BlockBodyStateName } from '../../state/BlockBodyState/BlockBodyState.vue';
+
 export interface UsageTargetMeter {
   key: string;
   /** The meter's name ("Seats"). */
@@ -30,13 +32,16 @@ export interface UsageTargetBlockProps {
   meta?: string;
   /** Where the period ends, as written. Default "1 December". */
   periodEnd?: string;
+  /** Shows the shared loading skeleton, empty state or error (with Retry) in place of the figure and bar. */
+  state?: BlockBodyStateName;
 }
 </script>
 
 <script setup lang="ts">
-import { iconAdd01, iconArrowDownRight, iconArrowUpRightRounded, iconEdit02, iconMinusRounded } from '@orvain/icons';
+import { iconAdd01, iconEdit02, iconMinusRounded } from '@orvain/icons';
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { createUsageMachine, usageChange, usageFigure, usageShort, usageStatus } from '@orvain/utils';
+import { createUsageMachine, enDataMetricParts, usageChange, usageFigure, usageShort, usageStatus, enDataProgress } from '@orvain/utils';
+import base from '@orvain/styles/components/blocks/progress/ProgressBase/ProgressBase.module.css';
 import styles from '@orvain/styles/components/blocks/progress/ProgressRanges/ProgressRanges.module.css';
 import ProgressGlyph from '../ProgressParts/ProgressGlyph.vue';
 import { RollText } from '../../../RollText';
@@ -50,10 +55,13 @@ import { useProgressText } from '../ProgressParts/useProgressText';
 import IconButton from '../../../IconButton/IconButton.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import Badge from '../../../Badge/Badge.vue';
+import TrendIcon from '../../../TrendIcon/TrendIcon.vue';
+import BlockBodyState from '../../state/BlockBodyState/BlockBodyState.vue';
+import { useMessages } from '../../../../internal/useMessages';
 
 /**
  * Usage against a target, refined: one bar, one target line, a scale instead of the tick meter.
- * A switch between meters, the figure of the total, a bar with a hatched remainder and a target
+ * A switch between meters, the figure of the total, a bar with a solid remainder and a target
  * marker with its tag, a status pill (under, on or over target), the change against last month and
  * an Edit target stepper that repeats while held.
  */
@@ -61,19 +69,22 @@ const props = defineProps<UsageTargetBlockProps>();
 const emit = defineEmits<{
   /** A target moved. */
   targetChange: [key: string, goal: number];
+  /** Retry was pressed in the error state. */
+  retry: [];
 }>();
 const t = useProgressText();
+const tm = useMessages(enDataMetricParts, enDataProgress);
 const key = ref((props.meters[0] as UsageTargetMeter).key);
 const editing = ref(false);
 const machine = createUsageMachine(props.meters);
 machine.listen({ onTargetChange: (k, g) => emit('targetChange', k, g) });
 onBeforeUnmount(machine.destroy);
-const state = useProgressStore(machine.store);
+const store = useProgressStore(machine.store);
 const { register, request } = useFocusRequest();
 
 const index = computed(() => Math.max(0, props.meters.findIndex((m) => m.key === key.value)));
 const m = computed(() => props.meters[index.value] as UsageTargetMeter);
-const goal = computed(() => state.value.goals[index.value] as number);
+const goal = computed(() => store.value.goals[index.value] as number);
 const change = computed(() => usageChange(m.value));
 const lower = useProgressHold(() => machine.step(index.value, -1));
 const raise = useProgressHold(() => machine.step(index.value, 1));
@@ -88,13 +99,15 @@ const done = () => {
 </script>
 
 <template>
-  <div :class="styles.root">
-    <div :class="[styles.mock, styles.mockUsage]">
-      <div :class="[styles.card, styles.u]">
+  <div :class="base.root">
+    <div :class="[base.mock, styles.mockUsage]">
+      <div :class="[base.card, styles.u]">
         <UsageHead :title="title ?? t('data.progress.usage.title')" :meta="meta ?? t('data.progress.usage.meta')" :meters="meters" :value="key" @change="(k) => (key = k)" />
+        <BlockBodyState v-if="state" :state="state" preset="card" :empty-title="tm('data.metricParts.empty')" @retry="emit('retry')" />
+        <template v-else>
         <div :class="styles.figrow">
           <span :class="styles.fig">
-            <span :class="styles.n"><RollText look="digits" :class="styles.roll" :value="usageFigure(m, m.used)" /></span>
+            <span :class="styles.n"><RollText look="digits" :class="base.roll" :value="usageFigure(m, m.used)" /></span>
             <span :class="styles.u">{{ t('data.progress.usage.ofTotal', { total: `${usageFigure(m, m.total)}${m.unit}` }) }}</span>
           </span>
           <span
@@ -110,8 +123,8 @@ const done = () => {
           </div>
         </div>
         <div :class="styles.ft">
-          <Badge intent="neutral" appearance="plain" size="xs" type="leftIcon" :class="styles.quiet">
-            <template #leadingIcon><ProgressGlyph :glyph="change >= 0 ? iconArrowUpRightRounded : iconArrowDownRight" :size="14" /></template>
+          <Badge intent="neutral" appearance="soft" pill size="xs" type="leftIcon">
+            <template #leadingIcon><TrendIcon :direction="change >= 0 ? 'up' : 'down'" intent="neutral" /></template>
             {{ t(change >= 0 ? 'data.progress.usage.up' : 'data.progress.usage.down', { percent: Math.abs(change) }) }}
           </Badge>
           <span>
@@ -124,6 +137,7 @@ const done = () => {
             <FlatButton v-else :ref="register('edit')" variant="tertiary" intent="neutral" size="xsm" pill :right-icon="false" @click="edit"><template #swapLeftIcon><ProgressGlyph :glyph="iconEdit02" /></template>{{ t('data.progress.usage.editTarget') }}</FlatButton>
           </span>
         </div>
+        </template>
       </div>
     </div>
   </div>

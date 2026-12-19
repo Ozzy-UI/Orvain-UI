@@ -1,0 +1,75 @@
+/* ============================================================
+   CodeHeader — the bar on top of a code view: file icon · file name ·
+   language badge · diff stat, then (at the end) a Code / Diff switch,
+   extra actions and the Copy button. Shared by CodeSnippet and the
+   Snippet code block. Code only.
+
+   The bar sits on the card surface; the hairline under it belongs to the
+   code area below. Everything inside follows the block's roundness: the
+   switch and the Copy button are pills, the language is a soft pill badge.
+
+   Hooks (set on `className`): --code-header-pad, --code-header-gap,
+   --code-header-ink.
+   ============================================================ */
+
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--code-header-gap, calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px));
+  min-width: 0;
+  padding: var(--code-header-pad, calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px));
+  background: var(--orvain-color-surface-light);
+  color: var(--code-header-ink, var(--orvain-code-snippet-light-file-name));
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.title {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+}
+
+.icon {
+  flex: none;
+}
+
+.fileName.fileName {
+  min-width: 9ch; /* the file name keeps room on a phone; the lower-priority items go first (below) */
+  margin: 0;
+  color: var(--code-header-ink, var(--orvain-code-snippet-light-file-name));
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+.language,
+.stat {
+  flex: none;
+}
+
+.stat {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  margin-inline-start: auto;
+}
+
+.copy {
+  flex: none;
+}
+
+
+/* A narrow bar drops the lower-priority items first, so the file name stays: the language badge, then the diff stat. */
+@container (max-width: 440px) { .language { display: none; } }
+@container (max-width: 360px) { .stat { display: none; } }

@@ -6,8 +6,6 @@ import { Hero } from './Hero';
 import { styles } from './styles';
 import type { TourController } from './useTourSpotlight';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
 export interface GlideCardProps {
   ctl: TourController;
   t: OrvainTranslate;
@@ -29,12 +27,7 @@ export function GlideCard({ ctl, t, titleId, bodyId, heroSrc }: GlideCardProps) 
       <TourGlide
         index={k}
         total={n}
-        stepWord={t('data.tourSpotlight.stepWord')}
-        of={`/ ${pad(n)}`}
-        skipLabel={t('data.tourSpotlight.skip')}
-        backLabel={t('data.tourSpotlight.back')}
-        nextLabel={t('data.tourSpotlight.next')}
-        finishLabel={t('data.tourSpotlight.finish')}
+        copy={{ stepWord: t('data.tourSpotlight.stepWord'), of: t('data.tourSpotlight.stepOfTotal', { total: n }), skip: t('data.tourSpotlight.skip'), back: t('data.tourSpotlight.back'), next: t('data.tourSpotlight.next'), finish: t('data.tourSpotlight.finish') }}
         progress={tourProgress(k, n)}
         onSkip={ctl.skip}
         onBack={ctl.back}

@@ -10,13 +10,19 @@ export interface FaceProps {
   flip?: string;
 }
 
+/** Two letters for the face: first and last initial of a name, or the first two letters of a single word. */
+const twoLetters = (name: string) => {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  return (w.length > 1 ? `${w[0]![0]}${w[w.length - 1]![0]}` : (w[0] ?? '').slice(0, 2)).toUpperCase();
+};
+
 /** The soft Avatar for a person: their photo or first letter, with the online dot when `presence`. */
 export function faceAvatar(person: FaceProps['person'], presence = true): AvatarProps {
   return {
     variant: 'soft',
     ...(person.photo ? { src: person.photo } : {}),
     alt: '',
-    initials: person.name.charAt(0),
+    initials: twoLetters(person.name),
     ...(presence && person.online ? { presence: 'online' as const } : {}),
   };
 }

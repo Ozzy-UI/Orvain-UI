@@ -48,9 +48,6 @@ export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'ti
   buttons?: boolean;
   /** Footer layout — Popover Footer [1.0] 🧩 Type. Defaults to `information`. */
   footer?: ContextPopoverFooter;
-  /** Popover Footer [1.0] ✨ Fancy: skeuomorphic Back / Next (raised, with a
-   *  ring and drop shadows). Defaults to false. */
-  fancy?: boolean;
   /** Show Back — Popover Footer [1.0] `secondaryButton`. Defaults to true.
    *  (The `linkOnly` footer has no Back.) */
   showBack?: boolean;
@@ -62,7 +59,7 @@ export interface ContextPopoverProps extends Omit<PopoverProps, 'children' | 'ti
   stepCount?: number;
   /** Current dot in the `stepper` footer, 1-based. Defaults to 1. */
   currentStep?: number;
-  /** `checkbox` footer label. Default `navigation.contextPopover.dontShowAgain` ("Don't show it again"). */
+  /** `checkbox` footer label. Default `navigation.contextPopover.dontShowAgain` ("Don't show again"). */
   checkboxLabel?: ReactNode;
   /** `checkbox` footer: controlled checked state. */
   checked?: boolean;
@@ -119,7 +116,6 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
       closeLabel,
       buttons,
       footer = 'information',
-      fancy = false,
       showBack = true,
       step,
       stepCount = 4,
@@ -163,16 +159,17 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
     const rich = hasTitle || hasIcon;
 
     const back = showBack && footer !== 'linkOnly' ? (
-      <PopoverFooterButton fancy={fancy} variant="secondary" data-action="back" onClick={onBack} disabled={backDisabled}>
+      <PopoverFooterButton variant="secondary" data-action="back" onClick={onBack} disabled={backDisabled}>
         {backLabel}
       </PopoverFooterButton>
     ) : null;
     const next = footer === 'linkOnly' ? (
       <FlatButton
-        className={clsx(styles.btn, styles.tertiaryLink)}
+        className={styles.btn}
         variant="tertiary"
         intent="neutral"
         size="sm"
+        pill
         leftIcon={false}
         rightIcon={false}
         data-action="next"
@@ -182,7 +179,7 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
         {nextLabel}
       </FlatButton>
     ) : (
-      <PopoverFooterButton fancy={fancy} variant="primary" intent="neutral" data-action="next" onClick={onNext} disabled={nextDisabled}>
+      <PopoverFooterButton variant="primary" intent="neutral" data-action="next" onClick={onNext} disabled={nextDisabled}>
         {nextLabel}
       </PopoverFooterButton>
     );
@@ -251,7 +248,7 @@ export const ContextPopover = forwardRef<HTMLDivElement, ContextPopoverProps>(
           ) : (
             <p id={textId} className={styles.text}>{description}</p>
           )}
-          {dismissible ? <PopoverCloseButton label={closeLabel} /> : null}
+          {dismissible ? <PopoverCloseButton className={styles.close} label={closeLabel} /> : null}
         </div>
         {showFooter ? (
           <div className={clsx(styles.footer, FOOTER_CLASS[footer])} data-footer={footer}>

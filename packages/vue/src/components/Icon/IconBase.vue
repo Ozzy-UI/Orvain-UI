@@ -19,7 +19,7 @@ import styles from '@orvain/styles/components/Icon/IconBase.module.css';
 
 /** Icons that point along the reading direction, mirrored right to left. Keyboard keys,
  *  text alignment, sidebars and diagonal arrows keep their drawing. */
-const MIRROR_RTL = /^(?:arrow|chevron|carousel-chevron|mega-chevron|tree-chevron|flat-arrow)-(?:left|right)(?:-|$)|^right-arrow-head$/;
+const MIRROR_RTL = /^(?:arrow|chevron|carousel-chevron|mega-chevron|tree-chevron|flat-arrow)-(?:left|right)(?:-|$)|^right-arrow-head$|^breadcrumb-(?:sep-(?:arrow|head)|back)$/;
 
 export interface IconBaseProps {
   /** The icon to draw: a definition (`iconChevronDown`) or, for values that come

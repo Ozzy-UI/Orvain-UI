@@ -1,11 +1,14 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import type { CmBase, CmRow, CmState } from '@orvain/utils';
-import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
+import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
+import { useScrollEdges } from '../../../../internal/useScrollEdges';
 import { GlideHost } from '../../dropdowns/DropdownParts';
 import { CommandMenuGroup } from '../../../CommandMenu/CommandMenuGroup';
 import { CommandMenuList } from '../../../CommandMenu/CommandMenuList';
 import type { CommandMenuItemProps } from '../../../CommandMenu/CommandMenuItem';
+import { scrollFadeRootClass } from '../../../ScrollFade/fadeClass';
+import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 
 /** The props one option (a row) of a palette's listbox carries. */
 export interface CmOptionProps {
@@ -108,6 +111,13 @@ export function CmList({
   refresh,
 }: CmListProps) {
   const style = cols ? ({ '--cm-cols': cols } as CSSProperties) : undefined;
+  // The scrolling list fades out at an edge while more rows sit past it (the
+  // shared ScrollFade mask), so the last row is never hard-cut by the footer.
+  const scroller = useRef<HTMLElement | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    scroller.current = typeof document === 'undefined' ? null : document.getElementById(lid);
+  });
+  const edges = useScrollEdges(scroller, 'vertical', glide);
   const groups: { g: string; rows: { row: CmRow; i: number }[] }[] = [];
   rows.forEach((row, i) => {
     const last = groups[groups.length - 1];
@@ -120,7 +130,7 @@ export function CmList({
       labelId={`${lid}-g${gi}`}
       label={g.g}
       className={groupClass?.(g.g)}
-      labelClassName={grid ? styles.ovl : undefined}
+      labelClassName={grid ? styles.lgLabel : undefined}
     >
       {g.rows.map(({ row, i }) => (
         <Fragment key={row.k}>{renderRow(row, i)}</Fragment>
@@ -146,8 +156,10 @@ export function CmList({
       role="listbox"
       id={lid}
       aria-label={label}
-      className={cls}
+      className={clsx(cls, scrollFadeRootClass)}
       style={style}
+      data-fade-start={edges.start || undefined}
+      data-fade-end={edges.end || undefined}
       itemSelector='[role="option"]'
       activeKey={rows[active]?.k ?? null}
       scroll

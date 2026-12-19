@@ -1,0 +1,64 @@
+/* Canvas.Frame — a page placed on the Canvas (AI builder canvas). Its name
+   and size sit above it in quiet text; its content keeps its own design (it
+   does not follow the app theme). A part you point at (or pick in a layer
+   list) is selected: a 1px ink outline, four small square handles (the shared
+   CanvasPort) and a name tag (a soft neutral Badge). Mark the parts with
+   `data-frame-part="key"`. */
+.root {
+  position: absolute;
+  font-family: var(--orvain-typography-font-family-primary);
+  --cf-tag: calc(var(--orvain-global-spacing-5) * 1px);
+}
+.label {
+  position: absolute;
+  inset-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px);
+  bottom: calc(100% + var(--orvain-global-spacing-2) * 1px);
+  display: flex;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--cf-tag);
+  white-space: nowrap;
+  color: var(--orvain-color-content-muted);
+  pointer-events: none;
+}
+.label b { font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-secondary); }
+.body {
+  position: relative;
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  overflow: hidden;
+  background: var(--orvain-canvas-node-surface);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle);
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.root[data-selectable] [data-frame-part] { cursor: pointer; }
+.root[data-selectable] [data-frame-part]:hover { background-color: var(--orvain-color-surface-softer); }
+.root[data-selectable] [data-frame-part][data-frame-selected]:hover { background-color: transparent; }
+
+/* the selection */
+.sel {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  pointer-events: none;
+  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
+  box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-content-primary);
+  transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.sel[data-hidden] { opacity: 0; }
+/* the handles are CanvasPort (square, ink ring), a little smaller than a node port */
+.handle { --cp-size: calc(var(--orvain-global-spacing-2) * 1px); }
+/* the tag is Badge: soft, neutral, a pill */
+.sel .tag {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(100% + var(--orvain-global-spacing-1-5) * 1px);
+}
+/* a part at the frame's top edge: the tag sits inside, under the outline */
+.sel[data-tag-inside] .tag { bottom: auto; inset-block-start: calc(var(--orvain-global-spacing-1-5) * 1px); inset-inline-start: calc(var(--orvain-global-spacing-1-5) * 1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sel { transition: none; }
+}

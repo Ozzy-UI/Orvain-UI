@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId, useSlots } from 'vue';
+import { computed, inject, ref, useAttrs, useId, useSlots } from 'vue';
 import { clsx } from 'clsx';
 import IconBase from '../Icon/IconBase.vue';
 import IconButton from '../IconButton/IconButton.vue';
 import type { IconProps } from '../Icon/Icon.vue';
 import { iconBold, iconEditorChevronDown } from '@orvain/icons';
 import { shortcutAria, shortcutLabel } from '@orvain/utils';
+import { floatingClass, useFloating } from '../../internal/useFloating';
+import { editorToolbarButtonClass } from '../../internal/editorToolbarButton';
 import Tooltip from '../Tooltip/Tooltip.vue';
 import type { TooltipAppearance, TooltipProps, TooltipTheme } from '../Tooltip/Tooltip.vue';
 import styles from '@orvain/styles/components/EditorIconButton/EditorIconButton.module.css';
@@ -83,7 +85,7 @@ const props = withDefaults(defineProps<EditorIconButtonProps>(), {
   visibleLabel: false,
 });
 
-// React spreads `...rest` onto the <button>. Route everything except class /
+// React spreads `...rest` onto the root button element. Route everything except class /
 // style there (aria-*, data-*, id, listeners…); class and style stay on the
 // wrapper span so existing layout usage keeps working. The `toolbar` variant sends them to the
 // button, as React does, so a block's own button class styles the button.
@@ -121,26 +123,6 @@ const forcedStateClassMap: Record<Exclude<EditorIconButtonState, 'default'>, str
 };
 
 /** Tooltip presentation per Figma "Style": Basic=solid light, Border=flat light, Fancy=flat dark. */
-/** Nudges a shown tooltip back inside the nearest clipping box (or the window) when it would hang past its edge. */
-function keepTipInside(wrapper: HTMLElement) {
-  const tip = wrapper.querySelector<HTMLElement>(`.${styles.tooltip}`);
-  if (!tip) return;
-  tip.style.removeProperty('--eii-tip-shift');
-  const r = tip.getBoundingClientRect();
-  if (!r.width) return;
-  let left = 0;
-  let right = document.documentElement.clientWidth;
-  for (let n = wrapper.parentElement; n; n = n.parentElement) {
-    if (getComputedStyle(n).overflowX === 'visible') continue;
-    const b = n.getBoundingClientRect();
-    left = Math.max(left, b.left);
-    right = Math.min(right, b.right);
-    break;
-  }
-  const shift = r.left < left + 4 ? left + 4 - r.left : r.right > right - 4 ? right - 4 - r.right : 0;
-  if (shift) tip.style.setProperty('--eii-tip-shift', `${shift}px`);
-}
-
 /** Tooltip look per style (see `EditorIconButtonVariant`): Basic/Border = solid light,
  *  Fancy = flat dark pill, Toolbar = tail-less ink. */
 const tooltipAppearanceMap: Record<EditorIconButtonVariant, TooltipAppearance> = {
@@ -164,12 +146,24 @@ const tooltipId = useId();
 const showTooltip = computed(() => props.tip && !props.disabled);
 // Escape hides the tooltip without moving focus; it returns on the next hover / focus.
 const tipDismissed = ref(false);
+// The bubble is placed by the shared floating helper (kept inside the nearest clipping box) while shown.
+const tipHot = ref(false);
+const wrapRef = ref<HTMLElement | null>(null);
+const tipRef = ref<HTMLElement | null>(null);
+useFloating({
+  open: () => showTooltip.value && !tipDismissed.value && (tipHot.value || props.state === 'hover' || props.state === 'focused'),
+  anchor: () => wrapRef.value,
+  floating: () => tipRef.value,
+  options: () => ({ side: props.tipSide === 'bottom' ? 'bottom' : 'top', align: 'center', offset: props.variant === 'toolbar' ? 8 : 4, boundary: 'clippingAncestors', padding: 4 }),
+});
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && showTooltip.value) tipDismissed.value = true;
 }
 const tooltipAppearance = computed(() => tooltipAppearanceMap[props.variant]);
 const tooltipTheme = computed(() => tooltipThemeMap[props.variant]);
 const tooltipPill = computed(() => (props.variant === 'fancy' ? true : props.pill));
+
+const toolbarClass = inject(editorToolbarButtonClass, undefined);
 
 const rootClass = computed(() =>
   clsx(
@@ -181,6 +175,7 @@ const rootClass = computed(() =>
     props.onInk && props.variant === 'toolbar' && styles.onInk,
     props.disabled && styles.disabled,
     props.state !== 'default' && forcedStateClassMap[props.state],
+    props.variant === 'toolbar' && toolbarClass,
   ),
 );
 </script>
@@ -198,13 +193,14 @@ const rootClass = computed(() =>
 -->
 <template>
   <span
+    ref="wrapRef"
     v-bind="rootAttrs()"
     role="presentation"
     :class="[styles.wrapper, tipDismissed && styles.tipDismissed, tipSide === 'bottom' && styles.tipBottom]"
-    @mouseenter="(e: MouseEvent) => showTooltip && keepTipInside(e.currentTarget as HTMLElement)"
-    @focusin="(e: FocusEvent) => showTooltip && keepTipInside(e.currentTarget as HTMLElement)"
-    @mouseleave="tipDismissed = false"
-    @focusout="tipDismissed = false"
+    @mouseenter="tipHot = true"
+    @focusin="tipHot = true"
+    @mouseleave="((tipHot = false), (tipDismissed = false))"
+    @focusout="((tipHot = false), (tipDismissed = false))"
   >
     <IconButton
       ref="btn"
@@ -230,7 +226,7 @@ const rootClass = computed(() =>
       </span>
     </IconButton>
 
-    <span v-if="showTooltip" :class="styles.tooltip">
+    <span v-if="showTooltip" ref="tipRef" :class="[floatingClass, styles.tooltip]">
       <Tooltip
         :id="tooltipId"
         :placement="tipSide === 'bottom' ? 'top-center' : 'bottom-center'"

@@ -8,6 +8,7 @@ import { DropdownMenuItem } from '../../../DropdownMenuItem';
 import { Menu, MenuSeparator } from '../../../Menu';
 import { Text } from '../../../Text';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
+const DWELL_600_MS = 600;
 
 export interface CompactPopItem {
   key: string;
@@ -78,7 +79,7 @@ export function CompactPopover({ anchor, label, heading, items, onPick, onClose 
       const ty = typed.current;
       window.clearTimeout(ty.t);
       ty.text += e.key.toLowerCase();
-      ty.t = window.setTimeout(() => { ty.text = ''; }, 600);
+      ty.t = window.setTimeout(() => { ty.text = ''; }, DWELL_600_MS);
       const k = tableTypeahead(actionable.map((i) => i.text), ty.text);
       if (k >= 0) setCur(k);
     } else return;

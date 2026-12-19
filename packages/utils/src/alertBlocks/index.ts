@@ -43,6 +43,7 @@ export {
   KEYCAPS,
   SHEET_COLUMNS,
   SHEET_LABEL,
+  STATUS_GLYPH,
   TOAST_GLYPH,
   demoRows,
   peekPreview,

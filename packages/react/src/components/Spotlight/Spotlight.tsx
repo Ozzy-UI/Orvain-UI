@@ -20,10 +20,8 @@ export interface SpotlightProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean | undefined;
   /** The cut-out over the target. Without it nothing is dimmed. */
   hole?: SpotlightHole | null | undefined;
-  /** The blurred panes round the hole. Defaults to the four bands that frame `hole` edge to edge. */
+  /** The panes round the hole that keep the page behind the dim from being clicked. Defaults to the four bands that frame `hole` edge to edge. */
   veils?: readonly SpotlightRect[] | undefined;
-  /** A ring pulses round the hole: the target waits to be used (a hands-on step). */
-  pulse?: boolean | undefined;
   /** Moves without transitions (a first placement or a resize). */
   instant?: boolean | undefined;
   /** The tour card and anything else that rides on the layer. */
@@ -44,13 +42,12 @@ const frame = (h: SpotlightRect): CSSProperties[] => [
 /**
  * Spotlight — the coach-mark layer of a tour. It fills its container (put it in a
  * positioned box: the app or stage the tour walks over), never the window. A hole
- * takes the target's shape and dims everything round it with the Modal Overlay
- * (overlay-heavy + a 5px blur), so the target stays bright and usable; a ring
- * pulses on a target that waits to be used. Hole and veils glide when the target
+ * takes the target's shape and dims everything round it with the library Scrim's dim
+ * (no blur), so the target stays bright and usable, with a still hairline ring round it. Hole and veils glide when the target
  * changes. Children (the tour card) fade with the layer.
  */
 export const Spotlight = forwardRef<HTMLDivElement, SpotlightProps>(function Spotlight(
-  { open = false, hole, veils, pulse = false, instant = false, className, children, ...rest },
+  { open = false, hole, veils, instant = false, className, children, ...rest },
   ref,
 ) {
   const holeStyle = hole ? { ...box(hole), borderRadius: px(hole.radius) } : undefined;
@@ -60,13 +57,11 @@ export const Spotlight = forwardRef<HTMLDivElement, SpotlightProps>(function Spo
       ref={ref}
       className={clsx(styles.root, className)}
       data-open={open || undefined}
-      data-pulse={pulse || undefined}
       data-instant={instant || undefined}
       {...rest}
     >
       {panes.map((style, i) => <div key={i} className={styles.veil} style={style} />)}
       {holeStyle ? <div className={styles.hole} style={holeStyle} /> : null}
-      {holeStyle ? <div className={styles.pulse} style={holeStyle} /> : null}
       {children}
     </div>
   );

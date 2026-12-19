@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   CM_APP_FRAME,
   enDataCommandMenus,
+  focusQuietly,
   registerCommandTarget,
   type CmBase,
   type CmKey,
@@ -12,9 +13,11 @@ import {
 import dd from '@orvain/styles/components/blocks/dropdowns/DropdownBlocks/DropdownBlocks.module.css';
 import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 import { useMessages } from '../../../../internal/useMessages';
+import { useIsClient } from '../../../../internal/useIsClient';
 import ResultNote from '../../dropdowns/DropdownParts/ResultNote.vue';
 import { useDemoOpen, useNarrow, usePresence } from '../../dropdowns/DropdownParts';
 import CmGl from './CmGl.vue';
+import { KbdKey } from '../../../KbdKey';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import CommandMenu from '../../../CommandMenu/CommandMenu.vue';
 import CommandMenuSearch from '../../../CommandMenu/CommandMenuSearch.vue';
@@ -71,6 +74,8 @@ const t = useMessages(enDataCommandMenus);
 props.ctrl.t = ((key, values) => t(`data.commandMenus.${key}` as never, values)) as CmT;
 
 const rootEl = ref<HTMLElement | null>(null);
+const hostEl = ref<HTMLElement | null>(null);
+const isClient = useIsClient();
 const appEl = ref<HTMLElement | null>(null);
 const btnEl = ref<{ $el: HTMLElement } | null>(null);
 const inputEl = ref<HTMLInputElement | null>(null);
@@ -83,7 +88,7 @@ const bindPal = (c: unknown) => {
 };
 const footHints = computed(() => props.hints.map((h) => ({ keys: [...h.keys], label: h.label })));
 const narrow = useNarrow(rootEl, 560);
-const { mounted, leaving } = usePresence(() => props.s.open, 200);
+const { mounted, leaving } = usePresence(() => props.s.open);
 const touch = useDemoOpen(
   props.defaultOpen,
   narrow,
@@ -92,7 +97,7 @@ const touch = useDemoOpen(
 );
 watch(narrow, (n) => emit('narrow', n), { immediate: true });
 
-const focusInput = () => inputEl.value?.focus({ preventScroll: true });
+const focusInput = () => focusQuietly(inputEl.value, { preventScroll: true });
 watch(
   [() => props.s.open, narrow, mounted],
   ([o]) => {
@@ -212,7 +217,7 @@ defineExpose({ root: rootEl });
     "
     @keydown="onRootKey"
   >
-    <div :class="styles.host">
+    <div ref="hostEl" :class="styles.host">
       <div ref="appEl" :class="styles.app">
         <div :class="styles.tb">
           <span :class="styles.ttl"
@@ -236,132 +241,84 @@ defineExpose({ root: rootEl });
           >
             <template #swapLeftIcon><CmGl name="search" /></template>
             <span :class="styles.kl">{{ buttonLabel ?? t('data.commandMenus.searchOrJump') }}</span>
-            <span :class="styles.kh" aria-hidden="true">⌘K</span>
+            <span :class="styles.kh" aria-hidden="true"><KbdKey size="xs" quiet>⌘</KbdKey><KbdKey size="xs" quiet>K</KbdKey></span>
           </FlatButton>
         </div>
         <div :class="styles.ghostc" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-        <template v-if="mounted && !narrow">
-          <Scrim
-            :class="styles.veil"
-            :closing="leaving"
-            @pointerdown.prevent="ctrl.close(true)"
-          />
+        <Scrim
+          v-if="mounted && !narrow"
+          :class="styles.veil"
+          :closing="leaving"
+          @pointerdown.prevent="ctrl.close(true)"
+        />
+        <!-- one dialog: in the app frame, or (narrow) moved to the host as a bottom sheet -->
+        <Teleport :to="hostEl ?? 'body'" :disabled="!isClient || !narrow || !hostEl">
           <CommandMenu
+            v-if="mounted"
             :ref="bindPal"
             role="dialog"
             aria-modal="true"
             :aria-label="label"
             :wide="wide"
+            :data-closing="leaving ? '' : undefined"
             :class="palClass"
             @keydown="onDialogKey"
           >
-            <template v-if="mounted">
-              <CommandMenuSearch
-                :ref="bindInput"
-                :list-id="listId"
-                :active-id="active"
-                :aria-label="placeholder"
-                :placeholder="placeholder"
-                :model-value="s.q"
-                @input="ctrl.setQuery(($event.target as HTMLInputElement).value)"
-                @keydown="onFieldKey"
-              >
-                <template #icon><CmGl name="search" /></template>
-                <template #before><slot name="token" /></template>
-                <template #after>
-                  <FlatButton pill variant="tertiary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" :class="styles.cx" @click="ctrl.close(true)">
-                    {{ t('data.commandMenus.cancel') }}
-                  </FlatButton>
-                </template>
-              </CommandMenuSearch>
-              <slot name="above" />
-              <div :class="styles.body">
-                <div :key="bodyKey" :class="[styles.page, bodyDir !== 0 ? styles.pageIn : undefined]" :data-dir="bodyDir">
-                  <slot />
-                </div>
-              </div>
-              <div :class="styles.msgf" role="status">
-                <template v-if="s.note">
-                  <span :key="s.note.id" :class="styles.msg">
-                    <span :class="styles.msgTick" aria-hidden="true"><CmGl name="tick" /></span>
-                    <b>{{ s.note.text }}</b>
-                  </span>
-                  <template v-if="s.note.undo">
-                    <span :class="styles.sp" />
-                    <FlatButton
-                      variant="soft"
-                      size="xsm"
-                      pill
-                      :left-icon="false"
-                      :right-icon="false"
-                      @click="ctrl.undoNote()"
-                    >
-                      {{ t('data.commandMenus.undo') }}
-                    </FlatButton>
-                  </template>
-                </template>
-              </div>
-              <CommandMenuFooter
-                :class="styles.kf"
-                :hints="footHints"
-                :end-hints="[{ keys: ['esc'], label: t('data.commandMenus.close') }]"
-              />
-            </template>
-          </CommandMenu>
-        </template>
-      </div>
-      <template v-if="mounted && narrow">
-        <Scrim :class="styles.sheetScrim" :closing="leaving" @pointerdown.prevent="ctrl.close(true)" />
-        <CommandMenu
-          :ref="bindPal"
-          role="dialog"
-          aria-modal="true"
-          :aria-label="label"
-          :wide="wide"
-          :class="palClass"
-          @keydown="onDialogKey"
-        >
-          <span :class="styles.grab" aria-hidden="true" />
-          <CommandMenuSearch
-            :ref="bindInput"
-            :list-id="listId"
-            :active-id="active"
-            :aria-label="placeholder"
-            :placeholder="placeholder"
-            :model-value="s.q"
-            @input="ctrl.setQuery(($event.target as HTMLInputElement).value)"
-            @keydown="onFieldKey"
-          >
-            <template #icon><CmGl name="search" /></template>
-            <template #before><slot name="token" /></template>
-            <template #after>
-              <FlatButton pill variant="tertiary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" :class="styles.cx" @click="ctrl.close(true)">
-                {{ t('data.commandMenus.cancel') }}
-              </FlatButton>
-            </template>
-          </CommandMenuSearch>
-          <slot name="above" />
-          <div :class="styles.body">
-            <div :key="bodyKey" :class="[styles.page, bodyDir !== 0 ? styles.pageIn : undefined]" :data-dir="bodyDir">
-              <slot />
-            </div>
-          </div>
-          <div :class="styles.msgf" role="status">
-            <template v-if="s.note">
-              <span :key="s.note.id" :class="styles.msg">
-                <span :class="styles.msgTick" aria-hidden="true"><CmGl name="tick" /></span>
-                <b>{{ s.note.text }}</b>
-              </span>
-              <template v-if="s.note.undo">
-                <span :class="styles.sp" />
-                <FlatButton variant="soft" size="xsm" pill :left-icon="false" :right-icon="false" @click="ctrl.undoNote()">
-                  {{ t('data.commandMenus.undo') }}
+            <span v-if="narrow" :class="styles.grab" aria-hidden="true" />
+            <CommandMenuSearch
+              :ref="bindInput"
+              :list-id="listId"
+              :active-id="active"
+              :aria-label="placeholder"
+              :placeholder="placeholder"
+              :model-value="s.q"
+              @input="ctrl.setQuery(($event.target as HTMLInputElement).value)"
+              @keydown="onFieldKey"
+            >
+              <template #icon><CmGl name="search" /></template>
+              <template #before><slot name="token" /></template>
+              <template #after>
+                <FlatButton pill variant="tertiary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" :class="styles.cx" @click="ctrl.close(true)">
+                  {{ t('data.commandMenus.cancel') }}
                 </FlatButton>
               </template>
-            </template>
-          </div>
-        </CommandMenu>
-      </template>
+            </CommandMenuSearch>
+            <slot name="above" />
+            <div :class="styles.body">
+              <div :key="bodyKey" :class="[styles.page, bodyDir !== 0 ? styles.pageIn : undefined]" :data-dir="bodyDir">
+                <slot />
+              </div>
+            </div>
+            <div :class="styles.msgf" role="status">
+              <template v-if="s.note">
+                <span :key="s.note.id" :class="styles.msg">
+                  <span :class="styles.msgTick" aria-hidden="true"><CmGl name="tick" /></span>
+                  <b>{{ s.note.text }}</b>
+                </span>
+                <template v-if="s.note.undo">
+                  <span :class="styles.sp" />
+                  <FlatButton
+                    variant="soft"
+                    size="xsm"
+                    pill
+                    :left-icon="false"
+                    :right-icon="false"
+                    @click="ctrl.undoNote()"
+                  >
+                    {{ t('data.commandMenus.undo') }}
+                  </FlatButton>
+                </template>
+              </template>
+            </div>
+            <CommandMenuFooter
+              :class="styles.kf"
+              :hints="footHints"
+              :end-hints="[{ keys: ['esc'], label: t('data.commandMenus.close') }]"
+            />
+          </CommandMenu>
+        </Teleport>
+      </div>
+      <Scrim v-if="mounted && narrow" :class="styles.sheetScrim" :closing="leaving" @pointerdown.prevent="ctrl.close(true)" />
       <div :class="styles.ran">
         <ResultNote :toast="s.toast" :undo-label="t('data.commandMenus.undo')" @undo="ctrl.undo()" />
       </div>

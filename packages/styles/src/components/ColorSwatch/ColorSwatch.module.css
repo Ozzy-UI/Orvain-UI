@@ -32,7 +32,7 @@
   --cmp-scale: 1;
 
   /* Colour (defaults to Gray — overridden by .colorXxx). */
-  --cmp-fill: #6d6d6d; /* colorDots.color.gray.fill — Grey/700 */
+  --cmp-fill: var(--orvain-color-dots-color-gray-fill);
 
   /* White gap between disc and outer ring (Selected). */
   /* A swatch row on a surface other than the page sets --color-swatch-gap to that surface. */
@@ -118,36 +118,16 @@
    order (declared after .root) makes the colour win. These write to .root;
    the disabled override writes to .dot (a different element), so .dot's own
    --cmp-fill still beats the inherited colour without a specificity battle. */
-.colorGray {
-  --cmp-fill: #6d6d6d; /* Grey/700 */
-}
-.colorBlue {
-  --cmp-fill: #005cf8; /* Blue/700 */
-}
-.colorOrange {
-  --cmp-fill: #ff9000; /* Orange/700 */
-}
-.colorRed {
-  --cmp-fill: #ec0d33; /* Red/700 */
-}
-.colorGreen {
-  --cmp-fill: #2ed714; /* Green/700 */
-}
-.colorYellow {
-  --cmp-fill: #fdda2a; /* Yellow/600 */
-}
-.colorPurple {
-  --cmp-fill: #9b49dd; /* Purple/600 */
-}
-.colorSky {
-  --cmp-fill: #47c2ff; /* Sky (raw) */
-}
-.colorPink {
-  --cmp-fill: #dd49d5; /* Pink/600 */
-}
-.colorTeal {
-  --cmp-fill: #22d3bb; /* Teal (raw) */
-}
+.colorGray { --cmp-fill: var(--orvain-color-dots-color-gray-fill); }
+.colorBlue { --cmp-fill: var(--orvain-color-dots-color-blue-fill); }
+.colorOrange { --cmp-fill: var(--orvain-color-dots-color-orange-fill); }
+.colorRed { --cmp-fill: var(--orvain-color-dots-color-red-fill); }
+.colorGreen { --cmp-fill: var(--orvain-color-dots-color-green-fill); }
+.colorYellow { --cmp-fill: var(--orvain-color-dots-color-yellow-fill); }
+.colorPurple { --cmp-fill: var(--orvain-color-dots-color-purple-fill); }
+.colorSky { --cmp-fill: var(--orvain-color-dots-color-sky-fill); }
+.colorPink { --cmp-fill: var(--orvain-color-dots-color-pink-fill); }
+.colorTeal { --cmp-fill: var(--orvain-color-dots-color-teal-fill); }
 /* Website-match swatch ramp (orvain.dev Choose / Change colour). */
 .colorBlue50 { --cmp-fill: var(--orvain-color-dots-color-blue50-fill); }
 .colorBlue100 { --cmp-fill: var(--orvain-color-dots-color-blue100-fill); }
@@ -155,7 +135,10 @@
 .colorBlue600 { --cmp-fill: var(--orvain-color-dots-color-blue600-fill); }
 .colorBlue800 { --cmp-fill: var(--orvain-color-dots-color-blue800-fill); }
 .colorNavy { --cmp-fill: var(--orvain-color-dots-color-navy-fill); }
-.colorBlack { --cmp-fill: var(--orvain-color-dots-color-black-fill); }
+.colorBlack {
+  --cmp-fill: var(--orvain-color-dots-color-black-fill);
+  --cmp-ring: inset 0 0 0 1px var(--color-swatch-edge, var(--orvain-color-border-soft)); /* border-soft: the subtle hairline is near the dark page colour, so a black disc vanished */
+}
 
 /* ── Hover (only unselected + enabled): disc grows to 110%, 95% while pressed ── */
 .input:where(:hover:not(:checked):not(:disabled)) ~ .dot {
@@ -196,7 +179,7 @@
   --cmp-scale: 1;
   --cmp-ring:
     0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--cmp-gap),
-    0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-border-default);
+    0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-border-subtle);
 }
 
 /* ── Focus-visible ring (a11y, role-implied — no Figma variant) ── */
@@ -235,7 +218,7 @@
 }
 
 .menuItem:hover:not(:disabled) {
-  outline: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-border-default);
+  outline: calc(var(--orvain-border-width-md) * 1px) solid var(--orvain-color-border-subtle);
   outline-offset: 2px;
 }
 

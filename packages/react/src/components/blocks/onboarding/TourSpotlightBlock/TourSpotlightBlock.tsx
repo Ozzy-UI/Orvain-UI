@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { enDataTourSpotlight } from '@orvain/utils';
+import { TOUR_CARD_WIDTH, enDataTourSpotlight } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { defaultSteps, RefinedCard, TourStage, useTourSpotlight, type TourEndReason, type TourSpotlightStep } from '../TourSpotlightParts';
 
@@ -27,7 +27,7 @@ export interface TourSpotlightBlockProps {
 export function TourSpotlightBlock({ steps, heroSrc, avatarSrc, learnMoreHref, autoStart = true, onStepChange, onEnd, className }: TourSpotlightBlockProps) {
   const t = useMessages(enDataTourSpotlight);
   const list = useMemo(() => steps ?? defaultSteps(t), [steps, t]);
-  const ctl = useTourSpotlight({ steps: list, t, width: 340, autoStart, onStepChange, onEnd });
+  const ctl = useTourSpotlight({ steps: list, t, width: TOUR_CARD_WIDTH, autoStart, onStepChange, onEnd });
   return (
     <TourStage
       ctl={ctl}

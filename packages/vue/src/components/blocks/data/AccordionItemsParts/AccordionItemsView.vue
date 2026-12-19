@@ -160,17 +160,17 @@ function copy(value: string) {
           <template #title>
             {{ item.title }}
             <span v-if="props.variant === 'badge' && item.tag" :class="styles.textTag">
-              <Badge :class="styles.tag" appearance="plain" status-dot size="xs" :intent="tagIntent(item.tag.tone)">{{ item.tag.label }}</Badge>
+              <Badge pill :class="styles.tag" appearance="soft" size="xs" :intent="tagIntent(item.tag.tone)">{{ item.tag.label }}</Badge>
             </span>
           </template>
           <template v-if="slots.trailing || (props.variant === 'badge' && item.tag)" #trailing>
             <slot name="trailing" :item="item" :index="i" :open="open.includes(item.id)" />
-            <Badge v-if="props.variant === 'badge' && item.tag" :class="styles.tag" appearance="plain" status-dot size="xs" :intent="tagIntent(item.tag.tone)">{{ item.tag.label }}</Badge>
+            <Badge v-if="props.variant === 'badge' && item.tag" pill :class="styles.tag" appearance="soft" size="xs" :intent="tagIntent(item.tag.tone)">{{ item.tag.label }}</Badge>
           </template>
           <Wrap :on="props.variant === 'minimal'" :cls="styles.quote">
             <p v-for="(text, k) in item.body" :key="k" :class="styles.para">
               <template v-for="(part, pi) in accordionTextParts(text)" :key="pi">
-                <InlineCode v-if="part.code" :class="styles.inlineCode">{{ part.text }}</InlineCode>
+                <InlineCode v-if="part.code">{{ part.text }}</InlineCode>
                 <template v-else>{{ part.text }}</template>
               </template>
             </p>
@@ -178,6 +178,7 @@ function copy(value: string) {
             <CodeSnippet
               v-if="item.command != null"
               appearance="flush"
+              size="sm"
               wrap-lines
               :show-line-numbers="false"
               :show-header="false"

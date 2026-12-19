@@ -10,12 +10,14 @@
  *   [data-tb-card="<id>"]       a card          [data-tb-grip]         touch drag handle
  *   [data-tb-colsel="<id>"]     a column switch (segment, meter) that takes drops
  *   [data-tb-drop="<id>"]       a folded column header that takes drops
- *   [data-tb-add]               the column's add button (its icon labels the ink slot)
+ *   [data-tb-add]               the column's add button 
  *   [data-tb-pg] / [data-tb-ring] / [data-tb-tk]   progress line, ring, ticking number
  */
 
-const EASE = 'cubic-bezier(.22,1,.36,1)';
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { type MotionDuration, type MotionTimingOptions, motionMs, motionStagger, motionTiming, prefersReducedMotion } from '../motion';
+
+/** Token timing for one move: the step's duration and the standard easing, both read from the element. */
+const tm = (el: Element, step: MotionDuration, extra: MotionTimingOptions = {}) => motionTiming(el, step, 'standard', extra);
 type Frames = Parameters<HTMLElement['animate']>[0];
 type FrameOptions = Parameters<HTMLElement['animate']>[1];
 const animate = (el: Element, frames: Frames, options: FrameOptions) =>
@@ -35,37 +37,26 @@ export function taskBoardRects(root: HTMLElement | null): TaskBoardRects {
 
 /**
  * Slide every card from its old box to its new one. `dropId` + `from` land a
- * dropped card from where the ghost was (`pill` unfolds the ink pill).
+ * dropped card from where the ghost was: one calm slide, no turn and no overshoot.
  */
 export function taskBoardFlip(
   root: HTMLElement | null,
   before: TaskBoardRects,
-  options: { dropId?: string | null; from?: DOMRect | null; land?: 'tilt' | 'pill'; enter?: string | null } = {},
+  options: { dropId?: string | null; from?: DOMRect | null; enter?: string | null } = {},
 ) {
-  if (!root || reduced()) return;
+  if (!root || prefersReducedMotion()) return;
   root.querySelectorAll<HTMLElement>('[data-tb-card]').forEach((c) => {
     const id = c.dataset.tbCard!;
     const b = c.getBoundingClientRect();
     if (!b.width) return;
     if (id === options.dropId && options.from) {
       const a = options.from;
-      const frames: Frames =
-        options.land === 'pill'
-          ? [
-              {
-                transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${Math.max(0.4, a.width / b.width)}, ${Math.max(0.15, a.height / b.height)})`,
-                opacity: 0.35,
-                transformOrigin: 'top left',
-                borderRadius: '999px',
-              },
-              { transform: 'none', opacity: 1, transformOrigin: 'top left' },
-            ]
-          : [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) rotate(2deg) scale(1.02)` }, { transform: 'none' }];
-      animate(c, frames, { duration: 340, easing: EASE });
+      const frames: Frames = [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }];
+      animate(c, frames, tm(c, 'slow'));
       return;
     }
     if (id === options.enter) {
-      animate(c, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
+      animate(c, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], tm(c, 'slow'));
       return;
     }
     const a = before[id];
@@ -73,41 +64,29 @@ export function taskBoardFlip(
     const dx = a.left - b.left;
     const dy = a.top - b.top;
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-    animate(c, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 300, easing: EASE });
+    animate(c, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], tm(c, 'slow'));
   });
 }
 
 /** The draft opening (from the add row's height) and closing. */
 export function taskBoardDraftIn(draft: HTMLElement | null, fromHeight = 0) {
-  if (!draft || reduced()) return;
+  if (!draft || prefersReducedMotion()) return;
   const h = draft.offsetHeight;
-  animate(draft, [{ height: `${fromHeight}px`, opacity: fromHeight ? 0.55 : 0 }, { height: `${h}px`, opacity: 1 }], { duration: 300, easing: EASE });
+  animate(draft, [{ height: `${fromHeight}px`, opacity: fromHeight ? 0.55 : 0 }, { height: `${h}px`, opacity: 1 }], tm(draft, 'slow'));
   Array.from(draft.querySelectorAll('[data-tb-draft-row]')).forEach((n, i) =>
-    animate(n, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], {
-      duration: 260,
-      delay: 90 + i * 50,
-      easing: EASE,
-      fill: 'backwards',
-    }),
+    animate(n, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], tm(n, 'base', { delay: motionMs(n, 'instant') + i * motionStagger(n, 'tight'), fill: 'backwards' })),
   );
 }
 export function taskBoardDraftOut(draft: HTMLElement | null, toHeight: number): Promise<void> {
-  if (!draft || reduced()) return Promise.resolve();
-  const a = animate(draft, [{ height: `${draft.offsetHeight}px`, opacity: 1 }, { height: `${toHeight}px`, opacity: 0 }], {
-    duration: 170,
-    easing: EASE,
-    fill: 'forwards',
-  });
+  if (!draft || prefersReducedMotion()) return Promise.resolve();
+  const a = animate(draft, [{ height: `${draft.offsetHeight}px`, opacity: 1 }, { height: `${toHeight}px`, opacity: 0 }], tm(draft, 'fast', { fill: 'forwards' }));
   return a ? a.finished.then(() => undefined, () => undefined) : Promise.resolve();
 }
 /** The new card rising out of the draft. */
 export function taskBoardAddedFrom(card: HTMLElement | null, draftTop: number) {
-  if (!card || reduced()) return;
+  if (!card || prefersReducedMotion()) return;
   const r = card.getBoundingClientRect();
-  animate(card, [{ transform: `translateY(${draftTop - r.top}px) scale(.985)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
-    duration: 380,
-    easing: EASE,
-  });
+  animate(card, [{ transform: `translateY(${draftTop - r.top}px) scale(.985)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], tm(card, 'slower'));
 }
 
 /* ── small motions ────────────────────────────────────────────────────── */
@@ -123,13 +102,13 @@ export function createTaskBoardMotion(root: HTMLElement): TaskBoardMotion {
   const fills: Record<string, number> = {};
   let seen = false;
   const fill = (n: HTMLElement, from: number, delay: number) => {
-    if (reduced()) return;
+    if (prefersReducedMotion()) return;
     if (n.dataset.tbPg !== undefined) {
       const segs = Array.from(n.children) as HTMLElement[];
       const done = segs.filter((s) => s.dataset.on !== undefined).length;
       segs.forEach((s, i) => {
         if (i >= from && i < done)
-          animate(s, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 560, delay: delay + (i - from) * 80, easing: EASE, fill: 'backwards' });
+          animate(s, [{ transform: 'scaleX(0)' }, { transform: 'none' }], tm(s, 'slowest', { delay: delay + (i - from) * motionStagger(s, 'base'), fill: 'backwards' }));
       });
     } else {
       /* the ring's value arc: the shared ProgressRing draws the track, then the arc */
@@ -137,7 +116,7 @@ export function createTaskBoardMotion(root: HTMLElement): TaskBoardMotion {
       const C = Number(n.dataset.c);
       if (!c || !C) return;
       const to = Number(c.getAttribute('stroke-dashoffset'));
-      animate(c, [{ strokeDashoffset: C * (1 - from) }, { strokeDashoffset: to }], { duration: 700, delay, easing: EASE, fill: 'backwards' });
+      animate(c, [{ strokeDashoffset: C * (1 - from) }, { strokeDashoffset: to }], tm(c, 'slowest', { delay, fill: 'backwards', duration: motionMs(c, 'slowest') * 1.4 }));
     }
   };
   const level = (n: HTMLElement) =>
@@ -147,8 +126,8 @@ export function createTaskBoardMotion(root: HTMLElement): TaskBoardMotion {
     root.querySelectorAll<HTMLElement>('[data-tb-tk]').forEach((n) => {
       const k = n.dataset.tbTk!;
       const v = n.textContent ?? '';
-      if (ticks[k] !== undefined && ticks[k] !== v && !reduced())
-        animate(n, [{ transform: 'translateY(75%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EASE });
+      if (ticks[k] !== undefined && ticks[k] !== v && !prefersReducedMotion())
+        animate(n, [{ transform: 'translateY(75%)', opacity: 0 }, { transform: 'none', opacity: 1 }], tm(n, 'slow'));
       ticks[k] = v;
     });
     root.querySelectorAll<HTMLElement>('[data-tb-pg], [data-tb-ring]').forEach((n) => {
@@ -182,8 +161,6 @@ export interface TaskBoardDragClasses {
   /** On the fixed layer that carries the ghost (also the look's class, for its tokens). */
   layer: string;
   ghost: string;
-  /** Tilt + lift animation of the ghost. */
-  tilt: string;
   /** Ghost shrunk on a narrow board. */
   small: string;
   /** The card left behind while it is dragged (hidden). */
@@ -193,19 +170,12 @@ export interface TaskBoardDragClasses {
   over: string;
   /** Column switch / folded header under the pointer. */
   hot: string;
-  /** Ink: the ghost that folds into a pill. */
-  pill?: { root: string; card: string; label: string; on: string; id: string };
-  /** Ink: the placeholder is a labelled slot ("Drop in Done"). */
-  slot?: string;
   /** On <body> while dragging (cursor). */
   dragging: string;
 }
 
 export interface TaskBoardDragOptions {
   classes: TaskBoardDragClasses;
-  /** "Drop in {column}" for the ink slot; leave unset for a plain placeholder. */
-  slotLabel?: (column: string) => string;
-  pillText?: (id: string) => { id: string; title: string };
   /** Custom properties the ghost needs from the board (it is drawn outside it). */
   layerStyle?: () => Record<string, string>;
   isCompact: () => boolean;
@@ -238,13 +208,11 @@ interface Pending {
   started: boolean;
   ox: number;
   oy: number;
-  t0: number;
   ph?: HTMLElement;
   layer?: HTMLElement;
   g?: HTMLElement;
   raf?: number;
   tab?: string | null;
-  ink?: boolean;
   target?: string | null;
 }
 
@@ -264,7 +232,7 @@ export function attachTaskBoardDrag(root: HTMLElement, options: TaskBoardDragOpt
     if (!onGrip && target.closest('button, a, input, textarea, [role="menu"]')) return;
     const id = card.dataset.tbCard!;
     if (!o.canStart(id)) return;
-    P = { id, card, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, started: false, ox: 0, oy: 0, t0: 0 };
+    P = { id, card, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, started: false, ox: 0, oy: 0 };
     if (onGrip) e.preventDefault();
   };
   const onMove = (e: PointerEvent) => {
@@ -307,12 +275,11 @@ export function attachTaskBoardDrag(root: HTMLElement, options: TaskBoardDragOpt
     if (!P) return;
     const c = cls();
     const r = P.card.getBoundingClientRect();
-    Object.assign(P, { started: true, ox: P.x0 - r.left, oy: P.y0 - r.top, t0: performance.now(), ink: !!c.pill });
+    Object.assign(P, { started: true, ox: P.x0 - r.left, oy: P.y0 - r.top });
     const ph = document.createElement('div');
     ph.className = c.placeholder;
     ph.setAttribute('aria-hidden', 'true');
-    if (!o.slotLabel) ph.style.height = `${r.height}px`;
-    else if (c.slot) ph.classList.add(c.slot);
+    ph.style.height = `${r.height}px`;
     P.ph = ph;
     const layer = document.createElement('div');
     layer.className = c.layer;
@@ -324,37 +291,11 @@ export function attachTaskBoardDrag(root: HTMLElement, options: TaskBoardDragOpt
     copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     copy.setAttribute('aria-hidden', 'true');
     copy.style.width = `${r.width}px`;
-    let g: HTMLElement;
-    if (c.pill && o.pillText) {
-      g = document.createElement('div');
-      g.className = c.pill.root;
-      g.setAttribute('aria-hidden', 'true');
-      g.style.width = `${r.width}px`;
-      g.style.height = `${r.height}px`;
-      const wrap = document.createElement('div');
-      wrap.className = c.pill.card;
-      wrap.append(copy);
-      const pill = document.createElement('div');
-      pill.className = c.pill.label;
-      const grip = P.card.querySelector('[data-tb-grip] svg')?.cloneNode(true);
-      if (grip) pill.append(grip);
-      const txt = o.pillText(P.id);
-      const gid = document.createElement('span');
-      gid.className = c.pill.id;
-      gid.textContent = txt.id;
-      const b = document.createElement('b');
-      b.textContent = txt.title;
-      pill.append(gid, b);
-      g.append(wrap, pill);
-      const on = c.pill.on;
-      requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add(on)));
-    } else {
-      g = copy;
-      g.classList.add(c.ghost, c.tilt);
-      if (o.isCompact()) {
-        g.classList.add(c.small);
-        g.style.transformOrigin = `${P.x0 - r.left}px ${P.y0 - r.top}px`;
-      }
+    const g = copy;
+    g.classList.add(c.ghost);
+    if (o.isCompact()) {
+      g.classList.add(c.small);
+      g.style.transformOrigin = `${P.x0 - r.left}px ${P.y0 - r.top}px`;
     }
     layer.append(g);
     P.layer = layer;
@@ -382,13 +323,7 @@ export function attachTaskBoardDrag(root: HTMLElement, options: TaskBoardDragOpt
   }
   function place() {
     if (!P?.g) return;
-    if (P.ink) {
-      const k = reduced() ? 1 : Math.min(1, (performance.now() - P.t0) / 320);
-      const e = 1 - Math.pow(1 - k, 3);
-      const ox = P.ox + (22 - P.ox) * e;
-      const oy = P.oy + (21 - P.oy) * e;
-      P.g.style.transform = `translate(${P.x - ox}px, ${P.y - oy}px)`;
-    } else P.g.style.transform = `translate(${P.x - P.ox}px, ${P.y - P.oy}px)`;
+    P.g.style.transform = `translate(${P.x - P.ox}px, ${P.y - P.oy}px)`;
   }
   function target(column: string | null) {
     if (!P || P.target === column) return;
@@ -438,19 +373,13 @@ export function attachTaskBoardDrag(root: HTMLElement, options: TaskBoardDragOpt
     );
     if (before) list.insertBefore(P.ph, before);
     else list.append(P.ph);
-    if (o.slotLabel) {
-      P.ph.textContent = '';
-      const plus = colEl.querySelector('[data-tb-add] svg')?.cloneNode(true);
-      if (plus) P.ph.append(plus);
-      P.ph.append(document.createTextNode(o.slotLabel(colEl.dataset.tbCol!)));
-    }
-    if (!reduced())
+    if (!prefersReducedMotion())
       lists.forEach((l) =>
         l.querySelectorAll<HTMLElement>(':scope > [data-tb-card]').forEach((x) => {
           const a = bef[x.dataset.tbCard!];
           if (!a || x.classList.contains(c.source)) return;
           const dy = a.top - x.getBoundingClientRect().top;
-          if (Math.abs(dy) > 1) animate(x, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 200, easing: EASE });
+          if (Math.abs(dy) > 1) animate(x, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], tm(x, 'base'));
         }),
       );
   }

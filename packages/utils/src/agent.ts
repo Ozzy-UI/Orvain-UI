@@ -118,7 +118,7 @@ export function axisTicks(from: number, to: number, step: number): number[] {
   const out: number[] = [];
   if (!(step > 0) || !(to > from)) return out;
   const first = Math.ceil(from / step - 1e-9) * step;
-  for (let t = first; t <= to + 1e-9 && out.length < 200; t += step) out.push(Math.round(t * 1e6) / 1e6);
+  for (let t = first; t <= to + 1e-9 && out.length < 200; t += step) out.push(Math.round(t * 1e6) / 1e6 + 0); // + 0: never -0
   return out;
 }
 
@@ -423,11 +423,20 @@ export function timeTrackSpan(o: {
 
 const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
 
+/** Hard cap on ticks, so a huge span cannot build an enormous array. */
+export const MAX_TIME_TRACK_TICKS = 1000;
+
 /** Nice tick times for a span: the smallest step from 1 s up that gives at most `most` ticks. */
 export function timeTrackTicks(start: number, span: number, most = 6): number[] {
   const step = TICK_STEPS.find((s) => span / s <= most) ?? TICK_STEPS[TICK_STEPS.length - 1]!;
   const out: number[] = [];
-  for (let t = Math.ceil(start / step) * step; t <= start + span + 1e-6; t += step) out.push(t);
+  if (!Number.isFinite(start) || !Number.isFinite(span)) return out;
+  for (
+    let t = Math.ceil(start / step) * step;
+    t <= start + span + 1e-6 && out.length < MAX_TIME_TRACK_TICKS;
+    t += step
+  )
+    out.push(t);
   return out;
 }
 

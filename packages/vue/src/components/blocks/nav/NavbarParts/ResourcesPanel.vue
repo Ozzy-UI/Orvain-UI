@@ -17,7 +17,7 @@ const r = computed(() => env.content.panels.resources);
 <template>
   <GlideBox :class="clsx(styles.rp, styles.hlh)">
     <Stack :gap="10">
-      <Badge appearance="soft" intent="success" size="xs" pill status-dot :class="styles.rel">{{ r.release }}</Badge>
+      <Badge appearance="soft" intent="success" size="xs" pill :class="styles.rel">{{ r.release }}</Badge>
       <div :class="styles.arts">
         <MediaTile
           v-for="a in r.articles"

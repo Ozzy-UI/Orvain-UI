@@ -1,0 +1,31 @@
+// Generated from src/components/DayCell/DayCell.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly below: string;
+  readonly bordered: string;
+  readonly cell: string;
+  readonly cellLabel: string;
+  readonly dot: string;
+  readonly filled: string;
+  readonly footer: string;
+  readonly footerIcon: string;
+  readonly footerLabel: string;
+  readonly lookBar: string;
+  readonly lookTab: string;
+  readonly markBottom: string;
+  readonly markOwn: string;
+  readonly markTop: string;
+  readonly muted: string;
+  readonly pill: string;
+  readonly progress: string;
+  readonly progressFill: string;
+  readonly root: string;
+  readonly size32: string;
+  readonly size36: string;
+  readonly stateActive: string;
+  readonly stateDisabled: string;
+  readonly stateHover: string;
+  readonly typeRange: string;
+  readonly typeToday: string;
+  readonly weekday: string;
+};
+export default styles;

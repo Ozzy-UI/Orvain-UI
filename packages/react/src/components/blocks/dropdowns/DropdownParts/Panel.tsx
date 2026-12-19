@@ -18,8 +18,6 @@ export interface PanelProps {
   leaving: boolean;
   /** Width of the card on a wide block. Default: the width of what it hangs from. */
   width?: number | string;
-  /** @deprecated The card no longer grows from a point (it fades and rises 4px). Kept so callers still compile. */
-  origin?: number;
   sheetTitle?: string;
   role?: string;
   label?: string;
@@ -108,6 +106,7 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div
           ref={setRef}
+          data-closing={leaving ? '' : undefined}
           className={clsx(
             styles.panel,
             menu ? styles.panelMenu : styles.panelCard,

@@ -35,7 +35,7 @@ export interface Persona {
   bgColor: string;
   /** Initials colour for . */
   textColor: string;
-  /** Silhouette colour for  (Figma: #fcfcfc, #f2f2f2 on Ethan's #fcfcfc disc). */
+  /** Silhouette colour for  (Figma: near white, a touch greyer on Ethan's white disc). */
   iconColor: string;
   /** Verified badge fill: always the brand blue token, for every person. */
   verifiedBadgeColor: string;
@@ -63,7 +63,7 @@ function persona(
     initials,
     bgColor: colors.bg,
     textColor: colors.text,
-    iconColor: colors.icon ?? '#fcfcfc',
+    iconColor: colors.icon ?? 'var(--orvain-color-primitive-zinc-0)',
     verifiedBadgeColor: 'var(--orvain-color-brand-surface-default)',
     verifiedCheckColor: 'var(--orvain-color-brand-content-on-solid)',
     assets: {},
@@ -72,20 +72,20 @@ function persona(
 
 // Initials colours are Figma's persona swatches; where the pair was under
 // 4.5:1, the fill (white initials) or the text was darkened in OKLCH lightness
-// only, keeping the hue: Aroura, Ryan, Theo (fill), Cara, Liam (text).
+// only, keeping the hue: Aroura, Ryan, Theo (fill), Cara, Liam (text); the colours are primitive palette tokens.
 export const avatarPersonas: Record<PersonaId, Persona> = {
-  khadijaAlaa:        persona('khadijaAlaa',        'Khadija Alaa',        { bg: '#fcdfe5', text: '#760619' }),
-  caraBrook:          persona('caraBrook',           'Cara Brook',          { bg: '#c9dcff', text: '#0053e3' }),
-  morganPhilips:      persona('morganPhilips',       'Morgan Philips',      { bg: '#ffefdf', text: '#351d00' }),
-  yellenaThorne:      persona('yellenaThorne',       'Yellena Thorn',       { bg: '#fce262', text: '#685000' }),
-  frierenBloodfallen: persona('frierenBloodfallen',  'Frieren Bloodfallen', { bg: '#e1e1e1', text: '#070707' }),
-  arouraFlaps:        persona('arouraFlaps',          'Aroura Flaps',       { bg: '#c64d66', text: '#ffffff' }),
-  noahReed:           persona('noahReed',             'Noah Reed',          { bg: '#cedfff', text: '#000f2d' }),
-  ryanMills:          persona('ryanMills',            'Ryan Mills',         { bg: '#9262b7', text: '#ffffff' }),
-  theoWright:         persona('theoWright',           'Theo Wright',        { bg: '#a5690e', text: '#ffffff' }),
-  liamHawk:           persona('liamHawk',             'Liam Hawk',          { bg: '#f4fef2', text: '#118700' }),
-  shimaHayes:         persona('shimaHayes',           'Shima Hayes',        { bg: '#cbfac2', text: '#070707' }),
-  ethanCole:          persona('ethanCole',            'Ethan Cole',         { bg: '#fcfcfc', text: '#2a2a2a', icon: '#f2f2f2' }),
+  khadijaAlaa:        persona('khadijaAlaa',        'Khadija Alaa',        { bg: 'var(--orvain-color-primitive-red-200)', text: 'var(--orvain-color-primitive-red-900)' }),
+  caraBrook:          persona('caraBrook',           'Cara Brook',          { bg: 'var(--orvain-color-primitive-blue-100)', text: 'var(--orvain-color-primitive-blue-800)' }),
+  morganPhilips:      persona('morganPhilips',       'Morgan Philips',      { bg: 'var(--orvain-color-primitive-orange-200)', text: 'var(--orvain-color-primitive-orange-950)' }),
+  yellenaThorne:      persona('yellenaThorne',       'Yellena Thorn',       { bg: 'var(--orvain-color-primitive-yellow-500)', text: 'var(--orvain-color-primitive-yellow-900)' }),
+  frierenBloodfallen: persona('frierenBloodfallen',  'Frieren Bloodfallen', { bg: 'var(--orvain-color-primitive-zinc-200)', text: 'var(--orvain-color-primitive-zinc-950)' }),
+  arouraFlaps:        persona('arouraFlaps',          'Aroura Flaps',       { bg: 'var(--orvain-color-primitive-red-700)', text: 'var(--orvain-color-primitive-zinc-0)' }),
+  noahReed:           persona('noahReed',             'Noah Reed',          { bg: 'var(--orvain-color-primitive-blue-50)', text: 'var(--orvain-color-primitive-blue-950)' }),
+  ryanMills:          persona('ryanMills',            'Ryan Mills',         { bg: 'var(--orvain-color-primitive-purple-600)', text: 'var(--orvain-color-primitive-zinc-0)' }),
+  theoWright:         persona('theoWright',           'Theo Wright',        { bg: 'var(--orvain-color-primitive-orange-900)', text: 'var(--orvain-color-primitive-zinc-0)' }),
+  liamHawk:           persona('liamHawk',             'Liam Hawk',          { bg: 'var(--orvain-color-primitive-green-50)', text: 'var(--orvain-color-primitive-green-900)' }),
+  shimaHayes:         persona('shimaHayes',           'Shima Hayes',        { bg: 'var(--orvain-color-primitive-green-300)', text: 'var(--orvain-color-primitive-zinc-950)' }),
+  ethanCole:          persona('ethanCole',            'Ethan Cole',         { bg: 'var(--orvain-color-primitive-zinc-0)', text: 'var(--orvain-color-primitive-zinc-800)', icon: 'var(--orvain-color-primitive-zinc-100)' }),
 } as const;
 
 export const avatarPersonasList: Persona[] = Object.values(avatarPersonas);

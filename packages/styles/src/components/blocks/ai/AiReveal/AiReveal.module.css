@@ -1,0 +1,39 @@
+/* ============================================================
+   AiReveal — CSS Module
+   The one calm text reveal for the AI blocks: each word fades in and settles a
+   few pixels, staggered by --i. Words are inline-block spans with plain text
+   spaces between them, so lines still wrap and spaces never collapse. No blur,
+   no scale; reduced motion shows the text at once.
+   ============================================================ */
+
+.root {
+  font-family: var(--orvain-typography-font-family-primary);
+  overflow-wrap: anywhere;
+  /* a struck or underlined run (a tracked change, a flag) passes through the words to the spaces between them */
+  text-decoration: inherit;
+  text-decoration-color: inherit;
+  text-decoration-thickness: inherit;
+  text-underline-offset: inherit;
+}
+.word {
+  display: inline-block;
+  /* an inline-block does not take its parent's line (a struck or underlined run): each word draws its own */
+  text-decoration: inherit;
+  text-decoration-color: inherit;
+  text-decoration-thickness: inherit;
+  text-underline-offset: inherit;
+}
+
+.root[data-active] .word {
+  animation: ai-reveal var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) both;
+  animation-delay: calc(var(--i, 0) * var(--orvain-motion-stagger-tight));
+}
+
+@keyframes ai-reveal {
+  from { opacity: 0; filter: blur(var(--orvain-motion-blur-sm)); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-active] .word { animation: none; }
+}

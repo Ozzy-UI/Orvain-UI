@@ -30,24 +30,6 @@ export const RATING_FACES: readonly RatingFace[] = [
   { emoji: 'grinning-smiling-eyes', mood: 2 },
 ];
 
-/** The index an APG radio group moves to for a key (arrows wrap, Home and End jump), or null. */
-export function ratingRadioTarget(key: string, index: number, length: number): number | null {
-  if (key === 'ArrowRight' || key === 'ArrowDown') return (index + 1) % length;
-  if (key === 'ArrowLeft' || key === 'ArrowUp') return (index + length - 1) % length;
-  if (key === 'Home') return 0;
-  if (key === 'End') return length - 1;
-  return null;
-}
-
-/** The tab stop of a radio group: the checked one, else the first. */
-export const radioTabIndex = (checked: number, index: number): 0 | -1 => ((checked < 0 ? index === 0 : index === checked) ? 0 : -1);
-
-/** The stop (0..count-1) nearest to a pointer on a track, for press and drag. */
-export function nearestStop(clientX: number, left: number, width: number, inset: number, count: number): number {
-  const span = Math.max(1, width - inset * 2);
-  return Math.min(count - 1, Math.max(0, Math.round(((clientX - left - inset) / span) * (count - 1))));
-}
-
 /** Counts of 5, 4, 3, 2, 1 stars (the demo's 1,284 ratings, mean 4.59). */
 export const RATING_DISTRIBUTION: readonly number[] = [950, 220, 62, 28, 24];
 /** Counts of the same split among the written reviews. */
@@ -93,3 +75,19 @@ export const toggleKey = (set: ReadonlySet<number>, key: number): Set<number> =>
   else next.add(key);
   return next;
 };
+
+/** A CSS time in ms (`220ms` or `.22s`). */
+const cssMs = (time: string): number => {
+  const t = time.trim();
+  const v = parseFloat(t);
+  return t.endsWith('s') && !t.endsWith('ms') ? v * 1000 : v;
+};
+
+/** The shared glide timing read from the element's tokens: `motion.duration.slower` and `motion.easing.standard` (0 ms and `ease-out` where the tokens are not loaded). */
+export function glideTiming(el: Element): { duration: number; easing: string } {
+  const css = typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
+  return {
+    duration: css ? cssMs(css.getPropertyValue('--orvain-motion-duration-slower')) || 0 : 0,
+    easing: (css && css.getPropertyValue('--orvain-motion-easing-standard').trim()) || 'ease-out',
+  };
+}

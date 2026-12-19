@@ -11,8 +11,6 @@ const props = withDefaults(
     leaving: boolean;
     /** Width of the card on a wide block. Default: the width of what it hangs from. */
     width?: number | string;
-    /** @deprecated The card no longer grows from a point (it fades and rises 4px). Kept so callers still compile. */
-    origin?: number;
     sheetTitle?: string;
     role?: string;
     label?: string;
@@ -31,7 +29,6 @@ const props = withDefaults(
   }>(),
   {
     width: undefined,
-    origin: undefined,
     sheetTitle: undefined,
     role: undefined,
     label: undefined,
@@ -85,6 +82,7 @@ defineSlots<{ default(): unknown }>();
   <Scrim :class="[styles.scrim, scrimClassName]" @pointerdown.prevent="emit('scrim')" />
   <div
     ref="el"
+    :data-closing="leaving ? '' : undefined"
     :class="[
       styles.panel,
       menu ? styles.panelMenu : styles.panelCard,

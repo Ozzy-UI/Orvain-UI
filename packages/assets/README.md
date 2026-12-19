@@ -42,7 +42,6 @@ import { logoGoogle } from '@orvain/assets';
 | `logoLabels`, `flagLabels`, … | human names (`Google Maps`, `United States`) |
 | `logoLoaders`, `flagLoaders`, … | `() => import(…)` per asset: rendering by name downloads just that file |
 | `logoCategories` | the Figma Brand page grouping (Banking & Finance, Browsers, …) |
-| `illustrationAliases` | retired illustration names (`no-results-a`, …) and the current illustration each one renders; they still type-check and load |
 | `isAssetDefinition`, `assetMarkup` | tell an asset from an icon; the markup with per-instance ids |
 
 The name lists, labels and loaders hold no artwork, so importing them costs a

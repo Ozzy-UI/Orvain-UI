@@ -1,0 +1,2 @@
+/* TimelineState: the shared ChartState box of a timeline, a delivery feed or a tree, about six rows high so the card never jumps. */
+.box { --chart-state-h: var(--orvain-timeline-layout-state-height); }

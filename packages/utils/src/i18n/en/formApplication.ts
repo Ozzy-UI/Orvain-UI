@@ -109,7 +109,6 @@ export const enDataFormApplication = {
   'data.formApplication.foldProgress': '{done} of {total} · about {mins} min left',
   'data.formApplication.foldAhead': 'Step {n} · about {mins} min',
   'data.formApplication.stepSaved': '{step} saved',
-  'data.formApplication.chipIdle': 'Drafts save as you go',
   'data.formApplication.chipSaving': 'Saving…',
   'data.formApplication.chipSavedNow': 'Saved · just now',
   'data.formApplication.chipSavedMin': 'Saved · {n} min ago',

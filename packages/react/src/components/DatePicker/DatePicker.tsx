@@ -122,6 +122,8 @@ export interface DatePickerProps
   pill?: boolean;
   /** Figma "Shadow" axis — skeuomorphic nav buttons + Save button. */
   shadow?: boolean;
+  /** No panel (border, fill, radius, shadow, padding): for a calendar open inside a card that draws its own surface. */
+  bare?: boolean;
   /** Reset button label. Default `common.reset` ("Reset"). */
   resetLabel?: ReactNode;
   /** Cancel button label. Default `common.cancel` ("Cancel"). */
@@ -215,6 +217,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       showTertiaryAction = true,
       pill = false,
       shadow = false,
+      bare = false,
       resetLabel: resetLabelProp,
       cancelLabel: cancelLabelProp,
       saveLabel: saveLabelProp,
@@ -547,7 +550,6 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             leftIcon
             rightIcon
             pill={pill}
-            shadow={shadow}
             previousLabel={previousMonthLabel}
             nextLabel={nextMonthLabel}
             onPrevious={handlePrevious}
@@ -835,6 +837,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         className={clsx(
           styles.root,
           pill && styles.pill,
+          bare && styles.bare,
           rangeLayout && styles.rangeLayout,
           rangeLayout && monthCount === 2 && styles.twoUp,
           className,

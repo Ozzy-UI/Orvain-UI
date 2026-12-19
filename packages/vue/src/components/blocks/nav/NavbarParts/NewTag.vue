@@ -8,5 +8,5 @@ const INTENT: Record<'ok' | 'mute', BadgeIntent> = { ok: 'success', mute: 'neutr
 </script>
 
 <template>
-  <Badge appearance="soft" :intent="props.tone ? INTENT[props.tone] : 'brand'" size="2xs" pill><slot /></Badge>
+  <Badge appearance="soft" :intent="props.tone ? INTENT[props.tone] : 'neutral'" size="2xs" pill><slot /></Badge>
 </template>

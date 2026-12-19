@@ -16,6 +16,20 @@ export function useCmController<C extends CmBase<never> | CmBase>(
 }
 
 /** The attributes one option (a row) of a palette's listbox carries. */
+export interface CmOptionProps {
+  id: string;
+  role: 'option';
+  'aria-selected': boolean;
+  'data-key': string;
+  class: unknown[];
+  /** `--cm-i`: the row's index, which staggers its entrance. */
+  style: Record<string, number>;
+  onPointermove: () => void;
+  onPointerdown: (e: PointerEvent) => void;
+  onClick: (e: MouseEvent) => void;
+}
+
+/** The attributes one option (a row) of a palette's listbox carries. */
 export function cmOption(
   ctrl: CmBase<never> | CmBase,
   lid: string,
@@ -26,7 +40,7 @@ export function cmOption(
   extra?: string,
   /** The row's own action, drawn inside it as `[data-own]` (an option can't hold a button); the keyboard reaches it with the palette's own key. */
   onOwn?: () => void,
-) {
+): CmOptionProps {
   return {
     id: `${lid}-${row.k}`,
     role: 'option',
@@ -85,3 +99,11 @@ export function cmRadioKeys<T>(
     group?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true }),
   );
 }
+
+/** The one lead size per row size: 32 for a two-line row (title + subtitle), 28 for a one-line row;
+ *  `chip` is the inline token lead, `hero` the resume card, `cell` the launcher tile. */
+export const CM_LEAD_PX = { row: 28, two: 32, chip: 20, hero: 40, cell: 48 } as const;
+
+/** The lead size of a row: 32 with a subtitle, 28 without. */
+export const cmLeadPx = (twoLine: boolean | string | undefined | null): 28 | 32 =>
+  twoLine ? CM_LEAD_PX.two : CM_LEAD_PX.row;

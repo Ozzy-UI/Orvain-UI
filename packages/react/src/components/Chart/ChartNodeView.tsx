@@ -33,6 +33,7 @@ export function ChartNodeView({ node, hidden, dimmed }: ChartNodeViewProps) {
         <text {...common}>
           {v.text}
           {v.suffix ? <tspan className={styles.suffix}>{v.suffix}</tspan> : null}
+          {v.title ? <title>{v.title}</title> : null}
         </text>
       );
     case 'g':

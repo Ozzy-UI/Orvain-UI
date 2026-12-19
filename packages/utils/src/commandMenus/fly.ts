@@ -39,5 +39,8 @@ export function cmFlyMark(
     }),
   );
   fly.addEventListener('transitionend', land, { once: true });
-  setTimeout(land, 600);
+  // A safety net if transitionend never fires: the transition's own duration
+  // (from the motion token in the sheet), plus one frame.
+  const secs = parseFloat(getComputedStyle(fly).transitionDuration) || 0;
+  setTimeout(land, secs * 1000 + 16);
 }

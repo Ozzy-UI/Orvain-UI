@@ -1,7 +1,6 @@
 import { titleWhenCut } from '@orvain/utils';
-import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { chartColorVar, type ChartPaint } from '@orvain/utils';
 import { RollText } from '../RollText';
 import styles from '@orvain/styles/components/Badge/Badge.module.css';
 
@@ -25,7 +24,7 @@ export type BadgeAppearance =
   | 'outlineColoredIcon'
   /** Card-page "on image" badge: Neutrals/Surface/Clear, no stroke (Spicy Choice, Prime Pick). */
   | 'clear'
-  /** Card-page "on image" badge: translucent Neutrals/Overlays/White, white label (Guest Favorite on Vacation v1). */
+  /** Card-page "on image" badge: a dark see-through chip with a white label (Guest Favorite on Vacation v1). */
   | 'overlay'
   /** Pale intent fill with a darker label (dense status chips; a stat delta is a ChangeSummary). */
   | 'soft'
@@ -33,9 +32,9 @@ export type BadgeAppearance =
    *  Always a pill, white label, the same in light and dark. The intent does not colour it. */
   | 'onPhoto'
   /** A quiet outlined pill for an ink / black surface that is dark in both themes (a run status in a dark header).
-   *  Always a pill with a 12px label. The intent colours the status dot; `warning` also gets an amber wash and edge. */
+   *  Always a pill with a 12px label. The intent colours the label; `warning` also gets a soft amber wash. */
   | 'onDark'
-  /** No fill, stroke or side padding: a dot (or icon) and a word that sit in running text or a table cell. */
+  /** No fill, stroke or side padding: an icon and a word that sit in running text or a table cell. */
   | 'plain';
 
 /**
@@ -47,45 +46,17 @@ export type BadgeAppearance =
  */
 export type BadgeSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
-/** Figma "🧩 Type" axis — the leading/trailing/dot composition. */
+/** Figma "🧩 Type" axis — the leading/trailing composition. */
 export type BadgeType =
   | 'label'      // Type=Label Only
   | 'leftIcon'   // Type=Left Icon
   | 'rightIcon'  // Type=Right Icon
   | 'iconOnly'   // Type=Icon Only      (square 26×26, leading slot fills it)
   | 'numberOnly' // Type=Number Only    (square 26×26, numeric label; widens for 3+ chars)
-  | 'withDot'    // Type=With Dot       (3.5px dot in leading slot)
-  | 'withDotV2'  // Type=With Dot v2    (5.5px dot incl. 1px ring in leading slot)
   | 'empty';     // Type=Empty          (square 26×26, no content)
-
-/** Dot size for `withDot` / `withDotV2`: `sm` (Figma, 3.5 / 5.5px, default) or `md` (6 / 8px, readable in table rows). */
-export type BadgeDotSize = 'sm' | 'md';
-
-/**
- * Colour of the `withDot` / `withDotV2` dot: an intent (its content colour,
- * `neutral` = muted grey) or a chart paint such as `green` or `var(--brand-lime)`.
- * The intents win where the names overlap (`neutral`, `purple`).
- */
-export type BadgeDotColor = BadgeIntent | ChartPaint;
-
-const DOT_INTENT: Record<BadgeIntent, string> = {
-  black:    'var(--orvain-color-content-primary)',
-  brand:    'var(--orvain-color-brand-content-default)',
-  neutral:  'var(--orvain-color-content-muted)',
-  success:  'var(--orvain-color-success-content-default)',
-  warning:  'var(--orvain-color-warning-content-default)',
-  error:    'var(--orvain-color-error-content-default)',
-  purple:   'var(--orvain-color-purple-content-default)',
-  disabled: 'var(--orvain-color-content-disabled)',
-};
 
 /** How a `count` moves when it changes: `digits` an odometer (each digit slides to its value), `chars` only the changed characters roll in. */
 export type BadgeRollCount = 'digits' | 'chars';
-
-/** CSS colour of a `dotColor`. */
-function badgeDotColorVar(color: BadgeDotColor): string {
-  return color in DOT_INTENT ? DOT_INTENT[color as BadgeIntent] : chartColorVar(color as ChartPaint, 'dot');
-}
 
 export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Figma "🎯 Intent" axis. */
@@ -94,15 +65,10 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'child
   appearance?: BadgeAppearance;
   /** Figma "🧩 Type" axis — drives layout and which slot renders. */
   type?: BadgeType;
-  /** Figma "💊 Pill" axis — full-radius pill when true. */
+  /** Figma "💊 Pill" axis — full-radius pill (the default); `pill={false}` gives the square-cornered badge. */
   pill?: boolean;
   /** Figma Badges [1.0] size mode. Default `md` (26px); `2xs` 20px with a 12px label, `xs` 24px with a 12px label, `sm` 24px, `lg` 32px. */
   size?: BadgeSize;
-  /**
-   * A 6px status dot in front of the label, in the intent's status colour (override with `dotColor`).
-   * Works with the label types (`label`, `rightIcon`); the `withDot` types and the square types draw their own slot.
-   */
-  statusDot?: boolean;
   /**
    * Leading glyph node. Used for `type="leftIcon"` and `type="iconOnly"`.
    * Recolour follows `--bdg-icon` (currentColor on the slot).
@@ -110,18 +76,12 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'child
   leadingIcon?: ReactNode;
   /** Trailing glyph node. Used for `type="rightIcon"`. */
   trailingIcon?: ReactNode;
-  /** `withDot` / `withDotV2`: dot size (default `sm`, as in Figma; `md` = 6px). */
-  dotSize?: BadgeDotSize;
-  /** `withDot` / `withDotV2`: dot colour, independent of the label's intent (default: the intent's dot). */
-  dotColor?: BadgeDotColor | undefined;
-  /** `withDot` / `withDotV2`: an animated ring on the dot for live states ("Live"). Static under reduced motion. */
-  pulse?: boolean;
   /**
-   * Badge label. Required for label/leftIcon/rightIcon/withDot(V2)/numberOnly types.
+   * Badge label. Required for label/leftIcon/rightIcon/numberOnly types.
    * `children` takes precedence when both are set.
    */
   label?: ReactNode;
-  /** Badge label. Required for label/leftIcon/rightIcon/withDot* types. */
+  /** Badge label. Required for label/leftIcon/rightIcon types. */
   children?: ReactNode;
   /** A count as the label (a `label` or children win). Pair it with `rollCount` and `hideZero`. */
   count?: number | undefined;
@@ -188,12 +148,8 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       intent = 'brand',
       appearance = 'tint',
       type = 'label',
-      pill = false,
+      pill = true,
       size = 'md',
-      statusDot = false,
-      dotSize = 'sm',
-      pulse = false,
-      dotColor,
       leadingIcon,
       trailingIcon,
       className,
@@ -214,8 +170,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     const closed = closes && count === 0;
     const figure = rollLook ? <RollText look={rollLook} value={count as number} className={styles.roll} /> : count;
     const content = counting ? (closes ? <span className={styles.figure}>{figure}</span> : figure) : (children ?? label);
-    const hasLeadingSlot =
-      type === 'leftIcon' || type === 'iconOnly' || type === 'withDot' || type === 'withDotV2';
+    const hasLeadingSlot = type === 'leftIcon' || type === 'iconOnly';
     const hasTrailingSlot = type === 'rightIcon';
     const isSquare = type === 'iconOnly' || type === 'numberOnly' || type === 'empty';
     const showLabel =
@@ -223,8 +178,6 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
 
     // Label-less badges (iconOnly / empty): named ones are exposed as an image so the
     // aria-label is spoken; unnamed ones are decorative and hidden.
-    const hasStatusDot = statusDot && !hasLeadingSlot && !isSquare;
-
     const labelless = type === 'iconOnly' || type === 'empty';
     const named = rest['aria-label'] != null || rest['aria-labelledby'] != null;
 
@@ -240,14 +193,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           size === 'sm' && styles.sizeSm,
           size === 'xs' && styles.sizeXs,
           size === '2xs' && styles.size2xs,
-          hasStatusDot && styles.hasStatusDot,
           hasLeadingSlot && styles.hasLeading,
           hasTrailingSlot && styles.hasTrailing,
           isSquare && styles.square,
           APPEARANCE_HAS_BORDER[appearance] && styles.outlineBorder,
           type === 'numberOnly' && styles.numeric,
-          dotSize === 'md' && styles.dotMd,
-          pulse && styles.pulse,
           closes && styles.hidesZero,
           closed && styles.zero,
           className,
@@ -257,30 +207,20 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         data-type={type}
         data-pill={pill || undefined}
         data-size={size}
-        data-status-dot={hasStatusDot || undefined}
-        data-dot-size={dotSize === 'md' ? dotSize : undefined}
-        data-pulse={pulse || undefined}
         data-zero={closed || undefined}
         role={labelless && named ? 'img' : undefined}
         aria-hidden={(labelless && !named) || closed ? true : undefined}
         // The disabled intent keeps its dimmed colours (an inactive-state contrast
         // exception), so it is announced as disabled rather than as plain text.
         aria-disabled={intent === 'disabled' ? true : undefined}
-        style={dotColor ? ({ '--bdg-dot': badgeDotColorVar(dotColor), ...style } as CSSProperties) : style}
+        style={style}
         {...rest}
       >
         {hasLeadingSlot && (
           <span className={styles.leading} aria-hidden="true">
-            {type === 'withDot' ? (
-              <span className={styles.dot} />
-            ) : type === 'withDotV2' ? (
-              <span className={clsx(styles.dot, styles.dotV2)} />
-            ) : (
-              leadingIcon
-            )}
+            {leadingIcon}
           </span>
         )}
-        {hasStatusDot && <span className={styles.statusDot} aria-hidden="true" />}
         {showLabel && (
           <span className={styles.label} onPointerEnter={titleWhenCut}>
             {content}

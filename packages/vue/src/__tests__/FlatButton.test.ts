@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { defineComponent, h, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import FlatButton from '../components/FlatButton/FlatButton.vue';
-import LinkButton from '../components/LinkButton/LinkButton.vue';
+import Link from '../components/Link/Link.vue';
 import CloseButton from '../internal/CloseButton.vue';
 import styles from '@orvain/styles/components/FlatButton/FlatButton.module.css';
 import raisedStyles from '@orvain/styles/components/FlatButton/FlatButtonRaised.module.css';
-import linkStyles from '@orvain/styles/components/LinkButton/LinkButton.module.css';
+import linkStyles from '@orvain/styles/components/Link/Link.module.css';
 import { closeButton as x, flatButton as c, linkButton as l } from '../../../../tests/cases/FlatButton';
 import { axe, cls } from './utils';
 
@@ -294,9 +294,6 @@ describe(`${c.name} (batch 6a)`, () => {
     render(FlatButton, { props: { label: 'Add', variant: 'secondary', intent: 'neutral', dashed: true, pill: true } });
     expect(screen.getByRole('button')).toHaveClass(cls(styles, 'dashed'), cls(styles, 'variantSecondary'));
     expect(screen.getByRole('button')).not.toHaveClass(cls(styles, 'dashedRow'));
-    render(FlatButton, { props: { label: 'Improve', variant: 'secondary', intent: 'neutral', ai: true, pill: true } });
-    expect(screen.getByRole('button', { name: 'Improve' })).toHaveClass(cls(styles, 'ai'));
-    expect(screen.getByRole('button', { name: 'Add' })).not.toHaveClass(cls(styles, 'ai'));
   });
 
   it(c.dashedRow, () => {
@@ -373,23 +370,23 @@ describe(`${c.name} (batch 6a)`, () => {
 
 describe(l.name, () => {
   it(l.asButton, () => {
-    render(LinkButton, { props: { label: 'Learn more' } });
+    render(Link, { props: { variant: 'standalone' }, slots: { default: 'Learn more' } });
     expect(screen.getByRole('button', { name: 'Learn more' })).toHaveAttribute('type', 'button');
   });
 
   it(l.asLink, () => {
-    render(LinkButton, { props: { label: 'Docs', href: '/docs' } });
+    render(Link, { props: { variant: 'standalone', href: '/docs' }, slots: { default: 'Docs' } });
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs');
   });
 
   it(l.click, async () => {
-    const { emitted } = render(LinkButton, { props: { label: 'Learn more' } });
+    const { emitted } = render(Link, { props: { variant: 'standalone' }, slots: { default: 'Learn more' } });
     await userEvent.click(screen.getByRole('button'));
     expect(emitted('click')).toHaveLength(1);
   });
 
   it(l.disabledButton, async () => {
-    const { emitted } = render(LinkButton, { props: { label: 'Learn more', disabled: true } });
+    const { emitted } = render(Link, { props: { variant: 'standalone', disabled: true }, slots: { default: 'Learn more' } });
     const button = screen.getByRole('button');
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('tabindex', '-1');
@@ -398,7 +395,7 @@ describe(l.name, () => {
   });
 
   it(l.disabledLink, async () => {
-    const { emitted } = render(LinkButton, { props: { label: 'Docs', href: '/docs', disabled: true } });
+    const { emitted } = render(Link, { props: { variant: 'standalone', href: '/docs', disabled: true }, slots: { default: 'Docs' } });
     const link = screen.getByRole('link', { name: 'Docs' });
     expect(link).not.toHaveAttribute('href');
     expect(link).toHaveAttribute('aria-disabled', 'true');
@@ -407,26 +404,26 @@ describe(l.name, () => {
   });
 
   it(l.intent, () => {
-    render(LinkButton, { props: { label: 'Delete', intent: 'error', defaultUnderline: true } });
+    render(Link, { props: { variant: 'standalone', tone: 'error', underline: 'always' }, slots: { default: 'Delete' } });
     expect(screen.getByRole('button')).toHaveClass(cls(linkStyles, 'intentError'), cls(linkStyles, 'underline'));
   });
 
   it(l.intentInk, () => {
-    render(LinkButton, { props: { label: 'Read reviews', intent: 'ink', defaultUnderline: true } });
+    render(Link, { props: { variant: 'standalone', tone: 'ink', underline: 'always' }, slots: { default: 'Read reviews' } });
     expect(screen.getByRole('button')).toHaveClass(cls(linkStyles, 'intentInk'), cls(linkStyles, 'underline'));
   });
 
   it(l.elementRef, () => {
-    expect(renderWithRef(LinkButton, { label: 'More' }).value?.$el).toBe(screen.getByRole('button'));
-    expect(renderWithRef(LinkButton, { label: 'Docs', href: '/docs' }).value?.$el).toBe(screen.getByRole('link'));
+    expect(renderWithRef(Link, { variant: 'standalone' }).value?.$el).toBe(screen.getByRole('button'));
+    expect(renderWithRef(Link, { variant: 'standalone', href: '/docs' }).value?.$el).toBe(screen.getByRole('link'));
   });
 
   it(l.axe, async () => {
     const { container } = render(
       defineComponent(() => () => [
-        h(LinkButton, { label: 'Action' }),
-        h(LinkButton, { label: 'Docs', href: '/docs' }),
-        h(LinkButton, { label: 'Off', href: '/docs', disabled: true }),
+        h(Link, { variant: 'standalone' }, () => 'Action'),
+        h(Link, { variant: 'standalone', href: '/docs' }, () => 'Docs'),
+        h(Link, { variant: 'standalone', href: '/docs', disabled: true }, () => 'Off'),
       ]),
     );
     expect(await axe(container)).toHaveNoViolations();

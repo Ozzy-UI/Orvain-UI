@@ -1,0 +1,33 @@
+// Generated from src/components/IconTile/IconTile.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly appearanceBare: string;
+  readonly appearanceOutline: string;
+  readonly appearanceSoft: string;
+  readonly appearanceSolid: string;
+  readonly appearanceTone: string;
+  readonly content: string;
+  readonly icon: string;
+  readonly iconSize16: string;
+  readonly iconSize20: string;
+  readonly iconSize24: string;
+  readonly intentBrand: string;
+  readonly intentError: string;
+  readonly intentNeutral: string;
+  readonly intentPurple: string;
+  readonly intentSuccess: string;
+  readonly intentWarning: string;
+  readonly root: string;
+  readonly shapeRounded: string;
+  readonly size16: string;
+  readonly size20: string;
+  readonly size24: string;
+  readonly size28: string;
+  readonly size2xl: string;
+  readonly size32: string;
+  readonly size36: string;
+  readonly size40: string;
+  readonly size48: string;
+  readonly sizeLg: string;
+  readonly sizeSm: string;
+};
+export default styles;

@@ -1,2 +1,2 @@
 export { EmptyState } from './EmptyState';
-export type { EmptyStateProps, EmptyStateTone } from './EmptyState';
+export type { EmptyStateProps } from './EmptyState';

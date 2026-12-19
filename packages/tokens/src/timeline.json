@@ -9,6 +9,26 @@
     "motion": {
       "duration": { "value": "{motion.duration.base}", "type": "other", "description": "orvain.dev --ui-ms: chip lift, file-row press and check pop" },
       "easing":   { "value": "{motion.easing.standard}", "type": "other", "description": "orvain.dev --ui-ease (ease-out quint)" }
+    },
+    "layout": {
+      "trackGutterWidth": { "value": "200", "type": "dimension", "description": "Label gutter beside a time track." },
+      "trackGutterNarrowWidth": { "value": "140", "type": "dimension", "description": "Label gutter beside a time track in a narrow container." },
+      "dayChecklistMaxWidth": { "value": "560", "type": "dimension", "description": "Widest the day checklist grows." },
+      "dayChecklistMaxHeight": { "value": "560", "type": "dimension", "description": "Tallest the day checklist scroller grows." },
+      "deliveryDayGutter": { "value": "96", "type": "dimension", "description": "Hour label column width in the delivery day." },
+      "deliveryDayGutterCompact": { "value": "88", "type": "dimension", "description": "Hour label column width in a compact delivery day." },
+      "deliveryEtaMaxWidth": { "value": "780", "type": "dimension", "description": "Widest the delivery ETA block grows." },
+      "deliveryTrackerMaxWidth": { "value": "520", "type": "dimension", "description": "Widest the delivery tracker grows." },
+      "eventsMeasure": { "value": "512", "type": "dimension", "description": "Line length the timeline event text wraps at." },
+      "taskRowMinWidth": { "value": "160", "type": "dimension", "description": "Narrowest a task row cell grows." },
+      "stateHeight": { "value": "200", "type": "dimension", "description": "Height of the timeline loading, empty and error state." },
+      "gatePostShift": { "value": "0.8", "type": "dimension", "description": "How far each gate post sits off centre while the gate is closed." },
+      "gatePostOpenShift": { "value": "3.2", "type": "dimension", "description": "How far each gate post slides off centre when the gate opens." },
+      "gateMetaMaxWidth": { "value": "96", "type": "dimension", "description": "Widest the meta line under a branch rail gate grows." },
+      "branchLabelHeight": { "value": "22", "type": "dimension", "description": "Height of a branch rail label." },
+      "gatePostHeight": { "value": "22", "type": "dimension", "description": "Height of a branch rail gate post." },
+      "stepEndMinWidth": { "value": "34", "type": "dimension", "description": "Narrowest a step row's end slot grows." },
+      "stepEndMinHeightSmall": { "value": "18", "type": "dimension", "description": "Shortest a small step row's end grows." }
     }
   }
 }

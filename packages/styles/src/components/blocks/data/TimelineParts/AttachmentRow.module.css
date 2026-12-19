@@ -1,0 +1,56 @@
+/* ============================================================
+   AttachmentRow / AttachmentList — a file: the Tone file tile, the name,
+   the size (muted) and an optional done tick. Rows sit apart by a gap (no
+   lines); hover is surface-softer; the row is a button or a link when it acts.
+   ============================================================ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.root {
+  composes: tint from '../../../../internal/Motion.module.css';
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: transparent;
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  text-align: start;
+  text-decoration: none;
+}
+
+.icon {
+  flex: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.size {
+  color: var(--orvain-color-content-muted);
+  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) / var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tick {
+  display: inline-flex;
+  flex: none;
+  color: var(--orvain-color-content-secondary);
+}

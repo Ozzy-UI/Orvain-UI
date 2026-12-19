@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import styles from '@orvain/styles/components/TourCard/TourCard.module.css';
-/** "STEP 02 / 04": the step word, the current number in ink (the `value` slot takes a rolling number) and the total. */
+/** "Step 2 of 4": the step word, the current number in ink (the `value` slot takes a rolling number) and the total. */
 export interface TourCardCounterProps {
   /** The word before the number ("Step"). */
   label: string;
-  /** The current number ("02"); or use the `value` slot. */
+  /** The current number ("2"); or use the `value` slot. */
   value?: string | undefined;
-  /** What follows it ("/ 04"). */
+  /** What follows it ("of 4"). */
   of: string;
 }
 withDefaults(defineProps<TourCardCounterProps>(), { value: undefined });

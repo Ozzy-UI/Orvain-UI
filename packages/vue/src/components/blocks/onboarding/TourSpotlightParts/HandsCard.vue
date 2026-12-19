@@ -24,12 +24,7 @@ const done = computed(() => props.ctl.done.has(props.ctl.step.key));
       :task-done="done"
       :task-icon="iconCursor"
       :waiting="!!ctl.step.act && !done"
-      :back-label="t('data.tourSpotlight.back')"
-      :skip-tour-label="t('data.tourSpotlight.skipTour')"
-      :next-label="t('data.tourSpotlight.next')"
-      :finish-label="t('data.tourSpotlight.finish')"
-      :skip-step-label="t('data.tourSpotlight.skipStep')"
-      :skip-finish-label="t('data.tourSpotlight.skipFinish')"
+      :copy="{ back: t('data.tourSpotlight.back'), skipTour: t('data.tourSpotlight.skipTour'), next: t('data.tourSpotlight.next'), finish: t('data.tourSpotlight.finish'), skipStep: t('data.tourSpotlight.skipStep'), skipFinish: t('data.tourSpotlight.skipFinish') }"
       marks
       @back="ctl.back()"
       @skip="ctl.skip()"

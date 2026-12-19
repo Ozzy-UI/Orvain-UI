@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, onUpdated, ref } from 'vue';
+import { computed, h, onMounted, onUpdated, ref } from 'vue';
 import { AgentMonitorMotion, enGeneralAgent, formatRunClock, formatCost } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import { useMessages } from '../../../../internal/useMessages';
-import AiMark from '../../../AiMark/AiMark.vue';
 import type { AiMarkState } from '../../../AiMark/AiMark.vue';
 import AnimatedNumber from '../../../AnimatedNumber/AnimatedNumber.vue';
 import Logo from '../../../Asset/Logo.vue';
@@ -12,7 +11,9 @@ import SegmentedProgress from '../../../SegmentedProgress/SegmentedProgress.vue'
 import type { SegmentedProgressSegment } from '../../../SegmentedProgress/SegmentedProgress.vue';
 import StepRow from '../../../StepRow/StepRow.vue';
 import AgentEmptyLine from '../AgentShellParts/AgentEmptyLine.vue';
-import AgentPill from '../AgentShellParts/AgentPill.vue';
+import AgentHeader from '../AgentShellParts/AgentHeader.vue';
+import BlockBodyState from '../../state/BlockBodyState/BlockBodyState.vue';
+import type { BlockBodyStateName } from '../../state/BlockBodyState/BlockBodyState.vue';
 import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
 
 /** Where a step is. */
@@ -41,7 +42,7 @@ export interface AgentMonitorLiteStep {
  * the last few steps under it, newest on top. A new step slides in and the
  * oldest leaves. No approvals, no step details, no fold and no run controls.
  *
- * @deprecated Use the `lite` option of AgentMonitor: `<AgentMonitor lite … />` shows this same cut. AgentMonitorLite stays so the free package, the website and existing code keep working.
+ * The same cut as `<AgentMonitor lite … />`; this is the implementation behind the free-pack export of AgentMonitorLite.
  */
 export interface AgentMonitorLiteProps {
   /** The agent's name ("Release agent"). */
@@ -62,6 +63,8 @@ export interface AgentMonitorLiteProps {
   totalSteps?: number;
   /** How many recent steps the card shows. Default 3. */
   shown?: number;
+  /** Replaces the card body: a skeleton while it loads, the empty picture, or the error with a Retry pill (`retry` event). */
+  state?: BlockBodyStateName;
 }
 
 const props = withDefaults(defineProps<AgentMonitorLiteProps>(), {
@@ -70,6 +73,7 @@ const props = withDefaults(defineProps<AgentMonitorLiteProps>(), {
   shown: 3,
 });
 
+const emit = defineEmits<{ /** Retry pressed on the error state. */ retry: [] }>();
 const t = useMessages(enGeneralAgent);
 const STAR: Record<AgentMonitorLiteStatus, AiMarkState> = {
   running: 'thinking',
@@ -87,6 +91,11 @@ const segments = computed<SegmentedProgressSegment[]>(() => [
     status: 'pending' as const,
   })),
 ]);
+const kpis = computed(() => [
+  { key: 'elapsed', value: formatRunClock(props.elapsed), label: t('general.agent.elapsed') },
+  { key: 'spent', value: h(AnimatedNumber, { value: props.spent, format: props.formatSpent }), label: t('general.agent.spent') },
+  { key: 'steps', value: h(AnimatedNumber, { value: doneCount.value }), unit: `/${total.value}`, label: t('general.agent.steps') },
+]);
 const recent = computed(() => props.steps.slice(-Math.max(1, props.shown)).reverse());
 
 // rows grow in, badges pop, the pill's label swaps in place
@@ -98,47 +107,24 @@ onUpdated(syncMotion);
 </script>
 
 <template>
-  <div ref="root" :class="shell.tray" data-agent-block="" :data-status="status">
-    <div :class="shell.header" :data-tone="status">
-      <div :class="shell.top">
-        <AiMark appearance="star" size="md" :state="STAR[status]" />
-        <div :class="shell.titles">
-          <span :class="shell.title">{{ title }}</span>
-          <span v-if="subtitle != null" :class="shell.sub">{{ subtitle }}</span>
-        </div>
-        <AgentPill :tone="status" role="status" data-mon-pill="">{{
-          t(`general.agent.status.${PILL[status]}`)
-        }}</AgentPill>
-      </div>
-      <div :class="shell.kpis">
-        <div :class="shell.kpi">
-          <span :class="shell.kpiValue">{{ formatRunClock(elapsed) }}</span>
-          <span :class="shell.kpiLabel">{{ t('general.agent.elapsed') }}</span>
-        </div>
-        <div :class="shell.kpi">
-          <AnimatedNumber
-            :class="shell.kpiValue"
-            :value="spent"
-            :format="formatSpent"
-            :duration="700"
-          />
-          <span :class="shell.kpiLabel">{{ t('general.agent.spent') }}</span>
-        </div>
-        <div :class="shell.kpi">
-          <span :class="shell.kpiValue"
-            ><AnimatedNumber :value="doneCount" :duration="700" /><span :class="shell.kpiUnit"
-              >/{{ total }}</span
-            ></span
-          >
-          <span :class="shell.kpiLabel">{{ t('general.agent.steps') }}</span>
-        </div>
-      </div>
-      <div :class="shell.strip">
+  <div ref="root" :class="[shell.tray, shell.amber]" data-agent-block="" :data-status="status">
+    <AgentHeader
+      :blank="!!state"
+      :mark="{ state: STAR[status] }"
+      :title="title"
+      :subtitle="subtitle"
+      :tone="status"
+      :pill="{ tone: status, label: t(`general.agent.status.${PILL[status]}`), attrs: { 'data-mon-pill': '' } }"
+      :kpis="kpis"
+    >
+      <template #strip>
         <SegmentedProgress tone="ink" :segments="segments" :label="t('general.agent.timeline')" />
-      </div>
-    </div>
+      </template>
+    </AgentHeader>
 
     <div :class="shell.card">
+      <BlockBodyState v-if="state" :state="state" illustration="processing-filled-floor" :empty-title="t('general.agent.state.monitor.title')" :empty-text="t('general.agent.state.monitor.text')" @retry="emit('retry')" />
+      <template v-else>
       <AgentEmptyLine v-if="steps.length === 0">{{
         t('general.agent.monitor.empty')
       }}</AgentEmptyLine>
@@ -157,6 +143,7 @@ onUpdated(syncMotion);
           </StepRow>
         </ol>
       </BranchRail>
+      </template>
     </div>
   </div>
 </template>

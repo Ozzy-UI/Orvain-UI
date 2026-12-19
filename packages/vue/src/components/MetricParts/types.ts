@@ -1,6 +1,15 @@
+import type { ChartStateFamily } from '../Chart/ChartState.vue';
 import type { IconDefinition } from '@orvain/icons';
 
 export type MetricAccent = 'blue' | 'purple' | 'orange' | 'green' | 'red';
+
+/** The `periods` shorthand: `MetricPeriod` props plus its listeners. */
+export type MetricShellPeriods = MetricPeriodProps & {
+  'onUpdate:modelValue'?: (value: string) => void;
+  onValueChange?: (value: string) => void;
+};
+/** The `footerProps` shorthand: `MetricFooter` props plus its link listener. */
+export type MetricShellFooter = MetricFooterProps & { onLinkClick?: (event: MouseEvent) => void };
 
 export interface MetricShellProps {
   /** What is measured, in sentence case. Leave the period to the control. */
@@ -9,12 +18,24 @@ export interface MetricShellProps {
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** Icon before the title: a soft round IconTile in the card's accent. */
   icon?: IconDefinition | undefined;
-  /** The card's one accent (default `blue`). */
+  /** The card's accent, colour for meaning only (default `blue`). */
   accent?: MetricAccent;
+  /** Shorthand for the `period` slot: renders a `MetricPeriod` with these props; its listeners go in the same object. */
+  periods?: MetricShellPeriods | undefined;
+  /** Shorthand for the `footer` slot: renders a `MetricFooter` with these props; its `onLinkClick` goes in the same object. */
+  footerProps?: MetricShellFooter | undefined;
   /** Tighter spacing, for cards that sit inside a sheet (gap 12). */
   slim?: boolean;
-  /** Marks the card as loading (`aria-busy`). */
-  busy?: boolean;
+  /** Replaces the body with a loading, empty or error state (`aria-busy` while loading). */
+  state?: 'loading' | 'empty' | 'error' | undefined;
+  /** The loading skeleton's shape: `line` (default) for a card that holds a chart, `panel` for a card that holds a figure only. */
+  stateFamily?: ChartStateFamily | undefined;
+  /** State message (empty, error): what is wrong in plain words. */
+  stateTitle?: string | undefined;
+  /** State second line (empty, error). */
+  stateDescription?: string | undefined;
+  /** State action label (empty: the fix; error: default "Retry"). The `stateAction` event fires on click. */
+  stateActionLabel?: string | undefined;
 }
 
 export interface MetricPeriodOption {
@@ -75,27 +96,33 @@ export interface MetricComparisonProps {
   neutral?: boolean;
   /** An absolute figure to show instead of the percent ("+$1,240"). */
   absolute?: string | undefined;
-  /** No surface, for dense lists and tables. */
+  /** No surface, for dense lists and tables: the glyph and figure in the meaning's colour. */
   bare?: boolean;
-  /**
-   * The chip's look: `tinted` (default), a 24px soft Badge pill with a trend glyph, or
-   * `ringed`, the Change Summary pill: a 26px Badge with a coloured ring, a chevron and
-   * 14px figures.
-   */
-  appearance?: 'tinted' | 'ringed';
 }
 
-export interface MetricMetaItem {
-  /** The label; with no `value` it reads as plain text ("October 2026"). */
+export interface MetricKeyFact {
   label: string;
-  value?: string | undefined;
+  value: string | number;
 }
-export interface MetricMetaProps {
-  /** Up to four pairs: percentiles, counts, averages. */
-  items: MetricMetaItem[];
+export interface MetricKeyProps {
+  /** Label and value pairs, set as an inline list on the right. The `value` and `comparison` slots hold the key figure and what it compares with. */
+  facts?: MetricKeyFact[] | undefined;
 }
 
-export type MetricLegendTexture = 'dot' | 'solid' | 'hatch' | 'tick' | 'dots' | 'dash';
+export interface MetricTileProps {
+  /** What is measured, in sentence case. */
+  title: string;
+  /** Icon before the title. */
+  icon?: IconDefinition | undefined;
+  /** `true` (default): a slim `MetricShell`. `false`: no frame, a hairline between neighbours (the figure strip look). */
+  framed?: boolean;
+  /** Heading level of a framed tile's title (default 3). */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+}
+
+/** The chart greys, darkest first (`n1` to `n4`): the same steps a pie or ring paints its grey slices in. */
+export type MetricLegendGrey = 'n1' | 'n2' | 'n3' | 'n4';
+export type MetricLegendTexture = 'dot' | 'hatch' | 'tick' | 'dash';
 export interface MetricLegendItem {
   key: string;
   label: string;
@@ -104,11 +131,9 @@ export interface MetricLegendItem {
   /** Muted share ("59%"). */
   share?: string | undefined;
   /** Swatch colour (default `neutral`). */
-  tone?: MetricAccent | 'neutral';
-  /** Swatch texture: a dot for a solid series, the texture itself for hatch, tick and dot fills. */
+  tone?: MetricAccent | MetricLegendGrey | 'neutral';
+  /** Swatch texture: a dot for a solid series, the texture itself for hatch, tick and dash fills. */
   texture?: MetricLegendTexture;
-  /** A grey: the ink colour at this opacity (0 to 1), for a dot swatch. */
-  shade?: number | undefined;
 }
 export interface MetricLegendProps {
   /** Lay the rows out side by side instead of as a table. */
@@ -133,7 +158,7 @@ export interface MetricFooterProps {
 }
 
 export interface MetricStateProps {
-  /** `loading` tick skeletons, `empty` with the one action that fixes it, or `error` with Retry. */
+  /** `loading` Skeleton blocks, `empty` with the one action that fixes it, or `error` with Retry. */
   state: 'loading' | 'empty' | 'error';
   /** The card's title, read while loading ("Loading revenue"). */
   label: string;
@@ -143,6 +168,8 @@ export interface MetricStateProps {
   description?: string | undefined;
   /** Action label (empty: the fix; error: default "Retry"). */
   actionLabel?: string | undefined;
-  /** Keep the loaded card's height (px, default 200). */
+  /** Keep the loaded card's height (px, default 200), set as a CSS custom property. */
   height?: number | undefined;
+  /** The loading skeleton's shape: `line` (default) for a card that holds a chart, `panel` for a card that holds a figure only. */
+  family?: ChartStateFamily | undefined;
 }

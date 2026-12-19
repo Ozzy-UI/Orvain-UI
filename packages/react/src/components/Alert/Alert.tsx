@@ -1,59 +1,38 @@
-import { forwardRef, type HTMLAttributes, type MouseEventHandler, type ReactNode } from 'react';
-import { AlertBar, type BannerAppearance, type BannerIntent, type BannerShape } from './AlertBar';
-import { AlertTint, type PremiumBannerAppearance, type PremiumBannerIntent, type PremiumBannerShape } from './AlertTint';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { AlertBar, type BannerAppearance, type BannerIntent } from './AlertBar';
 import { AlertCard, type AlertActionsPlacement, type AlertCardStatus, type AlertExpandable } from './AlertCard';
-import { AlertInsight } from './AlertInsight';
 
 /**
- * `tint` (default): the inline alert, a tinted card with a white icon chip, title, body and link actions.
- * `bar`: the full-width page banner (Figma "Banner"), one line with icon, title, description, link and ×.
- * `card`: a white raised card with a 32px tinted status square, pill actions, an optional expandable body.
- * `wash`: the same card tinted in the status colour, with a solid status square.
- * `insight`: a raised insight card with a 40px solid square, one title and one line.
+ * One Alert, one anatomy: a status square, the title and body, pill actions and a round ×.
+ * `wash` (default): the soft alert, the lightest grey, flat; it sits in the page or a card.
+ * `card`: the raised alert, white with the one soft shadow; it floats over content (toasts use it).
+ * `bar`: the full-width page banner, one line with icon, title, description, link and ×.
+ * A one-line alert is `wash` or `card` with `actionsPlacement="inline"` and no body.
  */
-export type AlertLook = 'tint' | 'bar' | 'card' | 'wash' | 'insight';
-/** The status. `update` is the feature / what's-new intent; `insight` the one-sentence AI insight. */
+export type AlertLook = 'wash' | 'card' | 'bar';
+/** The status. `update` is the feature / what's-new intent; `insight` the one-sentence AI insight (bar). */
 export type AlertIntent = 'info' | 'success' | 'warning' | 'error' | 'update' | 'insight';
-/** `tint` look: `tint` · `solid` · `neutral`. `bar` look: `filled` · `light` · `lighter` · `stroke`. */
-export type AlertAppearance = 'tint' | 'solid' | 'neutral' | 'filled' | 'light' | 'lighter' | 'stroke';
-/** `tint` look: `content` (title, body, link actions) or `label` (one line with a small button). */
-export type AlertComposition = 'content' | 'label';
-/** `tint` look: `rounded` · `pill`. `bar` look: `bar` (full width) · `card` (the inline tip). */
-export type AlertShape = 'rounded' | 'pill' | 'bar' | 'card';
+/** `bar` look: `soft` (default, the lightest grey) or `solid` (filled with the status colour, for loud page-wide news). */
+export type AlertAppearance = 'soft' | 'solid';
 export type { AlertActionsPlacement, AlertExpandable };
 
-export interface AlertAction {
-  label: string;
-  onClick: () => void;
-}
-
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
-  /** Which alert to draw. Default `tint`. */
+  /** Which alert to draw. Default `wash`. */
   look?: AlertLook;
-  /** Status. Default per look: `info` (tint, card, wash, insight), `error` (bar). */
+  /** Status. Default `info` (`wash`, `card`), `error` (`bar`). */
   intent?: AlertIntent;
-  /** `tint` and `bar` looks. Default `tint` / `filled`. */
+  /** `bar` look: `soft` (default) or `solid`. */
   appearance?: AlertAppearance;
-  /** `tint` look. Default `content`. */
-  composition?: AlertComposition;
-  /** `tint` and `bar` looks. */
-  shape?: AlertShape;
   /** Title line. */
   title?: ReactNode;
-  /** Body content (`tint`, `card`, `wash`, `insight`). */
+  /** Body content (`wash`, `card`). */
   children?: ReactNode;
-  /** Slot after the text: `tint` (content composition) and `bar`. */
+  /** `bar` look: a slot after the text. */
   action?: ReactNode;
-  /** `tint` look: primary link action, or the Label button. */
-  primaryAction?: AlertAction;
-  /** `tint` look: secondary link action. */
-  secondaryAction?: AlertAction;
-  /** The × was pressed. `tint` shows the × only when this is set. */
+  /** The × was pressed. */
   onDismiss?: () => void;
-  /** Leading icon override. */
+  /** Leading icon override: the glyph inside the status square (`wash`, `card`), e.g. the AI star for an insight. */
   icon?: ReactNode;
-  /** `tint` look: make it a live region (`status` / `alert`). */
-  live?: boolean;
 
   /** `bar` look: show the leading status icon. Default true. */
   leftIcon?: boolean;
@@ -67,16 +46,16 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   linkButton?: boolean;
   /** `bar` look: link button label. */
   actionLabel?: ReactNode;
-  /** `bar` look: link button click. */
-  onAction?: MouseEventHandler<HTMLButtonElement>;
-  /** `bar`, `card`, `wash`, `insight`: show the ×. Default true. */
+  /** Show the ×. Default true. */
   dismissIcon?: boolean;
   /** Accessible name of the ×. Default `common.dismiss` ("Dismiss"). */
   dismissAriaLabel?: string;
   /** `bar` look: visually hidden prefix read before the title. */
   intentLabel?: string;
-  /** Live-region role (every look; on `tint` it replaces what `live` picks). */
+  /** Live-region role (wins over `live`). */
   role?: string | undefined;
+  /** Makes the alert a live region: `alert` for error and warning, `status` otherwise. Static by default. */
+  live?: boolean;
 
   /** `card` and `wash` looks: pill actions (FlatButtons). */
   actions?: ReactNode;
@@ -86,7 +65,7 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   meta?: ReactNode;
   /** `card` and `wash` looks: more content at the end of the text column (e.g. a visually hidden note). */
   extra?: ReactNode;
-  /** `card` and `wash` looks: the status square shows a turning refresh glyph. */
+  /** `card` and `wash` looks: a spinner turns in the status square. */
   busy?: boolean;
   /** `card` and `wash` looks: an expandable body that opens from a chevron (`toggle`) or from the whole header (`header`). */
   expandable?: AlertExpandable;
@@ -107,6 +86,8 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   dismissAdornment?: ReactNode;
   /** `card` and `wash` looks: class on the ×. */
   dismissClassName?: string;
+  /** `card` and `wash` looks: extra attributes on the × (a block's data hook). */
+  dismissAttrs?: Record<string, unknown>;
   /** `card` and `wash` looks: first child of the card (e.g. a wipe behind the content). */
   before?: ReactNode;
   /** `card` and `wash` looks: last child of the card (e.g. a bar along the bottom edge). */
@@ -123,20 +104,12 @@ const BAR_INTENT: Record<AlertIntent, BannerIntent> = {
   update: 'feature',
   insight: 'insight',
 };
-const TINT_INTENT: Record<AlertIntent, PremiumBannerIntent> = {
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  error: 'error',
-  update: 'update',
-  insight: 'info',
-};
 const CARD_STATUS: Record<AlertIntent, AlertCardStatus> = {
   info: 'info',
   success: 'success',
   warning: 'warning',
   error: 'error',
-  update: 'info',
+  update: 'update',
   insight: 'info',
 };
 
@@ -149,35 +122,30 @@ function defined<T extends Record<string, unknown>>(o: T): { [K in keyof T]?: Ex
 }
 
 /**
- * One alert for every inline message: the tinted inline alert (default), the page banner bar, the raised alert
- * card and its tinted wash, and the insight card. `Banner` and `PremiumBanner` are kept as deprecated wrappers.
+ * One alert for every message: the soft alert (default) that sits in the page, the raised alert that floats
+ * over content (and draws every toast card), and the page banner bar.
  */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
   const {
-    look = 'tint',
+    look = 'wash',
     intent,
     appearance,
-    composition,
-    shape,
     title,
     children,
     action,
-    primaryAction,
-    secondaryAction,
     onDismiss,
     icon,
-    live,
     leftIcon,
     swapLeftIcon,
     description,
     descriptionText,
     linkButton,
     actionLabel,
-    onAction,
     dismissIcon,
     dismissAriaLabel,
     intentLabel,
-    role,
+    role: roleProp,
+    live,
     actions,
     actionsPlacement,
     meta,
@@ -193,11 +161,13 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
     titleAddon,
     dismissAdornment,
     dismissClassName,
+    dismissAttrs,
     before,
     after,
     contentKey,
     ...rest
   } = props;
+  const role = roleProp ?? (live ? (intent === 'error' || intent === 'warning' ? 'alert' : 'status') : undefined);
 
   if (look === 'bar') {
     return (
@@ -206,7 +176,6 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
         {...defined({
           intent: intent ? BAR_INTENT[intent] : undefined,
           appearance: appearance as BannerAppearance | undefined,
-          shape: shape as BannerShape | undefined,
           title: title,
           leftIcon: leftIcon,
           swapLeftIcon: swapLeftIcon,
@@ -214,7 +183,6 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
           descriptionText: descriptionText,
           linkButton: linkButton,
           actionLabel: actionLabel,
-          onAction: onAction,
           action: action,
           dismissIcon: dismissIcon,
           onDismiss: onDismiss,
@@ -226,83 +194,41 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
       />
     );
   }
-  if (look === 'card' || look === 'wash') {
-    return (
-      <AlertCard
-        ref={ref}
-        look={look}
-        status={CARD_STATUS[intent ?? 'info']}
-        {...defined({
-          title: title,
-          children: children,
-          clampBody: clampBody,
-          meta: meta,
-          extra: extra,
-          actions: actions,
-          actionsPlacement: actionsPlacement,
-          icon: icon,
-          busy: busy,
-          showDismiss: dismissIcon ?? true,
-          onDismiss: onDismiss,
-          dismissAriaLabel: dismissAriaLabel,
-          dismissAdornment: dismissAdornment,
-          dismissClassName: dismissClassName,
-          expandable: expandable,
-          open: open,
-          onToggle: () => onToggle?.(!open),
-          details: details,
-          titleAddon: titleAddon,
-          showDetailsLabel: showDetailsLabel,
-          hideDetailsLabel: hideDetailsLabel,
-          before: before,
-          after: after,
-          contentKey: contentKey,
-          role: role,
-        })}
-        {...rest}
-      />
-    );
-  }
-  if (look === 'insight') {
-    return (
-      <AlertInsight
-        ref={ref}
-        status={CARD_STATUS[intent ?? 'info']}
-        {...defined({
-          title: title,
-          children: children,
-          icon: icon,
-          actions: actions,
-          showDismiss: dismissIcon ?? true,
-          onDismiss: onDismiss,
-          dismissAriaLabel: dismissAriaLabel,
-          role: role,
-        })}
-        {...rest}
-      />
-    );
-  }
   return (
-    <AlertTint
+    <AlertCard
       ref={ref}
+      look={look}
+      status={CARD_STATUS[intent ?? 'info']}
       {...defined({
-        intent: intent ? TINT_INTENT[intent] : undefined,
-        appearance: appearance as PremiumBannerAppearance | undefined,
-        composition: composition,
-        shape: shape as PremiumBannerShape | undefined,
         title: title,
-        action: action,
-        primaryAction: primaryAction,
-        secondaryAction: secondaryAction,
-        onDismiss: onDismiss,
+        children: children,
+        clampBody: clampBody,
+        meta: meta,
+        extra: extra,
+        actions: actions,
+        actionsPlacement: actionsPlacement,
         icon: icon,
-        live: live,
+        busy: busy,
+        showDismiss: dismissIcon ?? onDismiss != null,
+        onDismiss: onDismiss,
+        dismissAriaLabel: dismissAriaLabel,
+        dismissAdornment: dismissAdornment,
+        dismissClassName: dismissClassName,
+        dismissAttrs: dismissAttrs,
+        expandable: expandable,
+        open: open,
+        onToggle: () => onToggle?.(!open),
+        details: details,
+        titleAddon: titleAddon,
+        showDetailsLabel: showDetailsLabel,
+        hideDetailsLabel: hideDetailsLabel,
+        before: before,
+        after: after,
+        contentKey: contentKey,
         role: role,
       })}
       {...rest}
-    >
-      {children}
-    </AlertTint>
+    />
   );
 });
 Alert.displayName = 'Alert';

@@ -222,10 +222,6 @@ const rootStyle = computed(() =>
   props.overlap !== undefined ? ({ '--ag-overlap': `${props.overlap}px` } as CSSProperties) : undefined,
 );
 
-function itemZ(i: number): number {
-  return i + 1;
-}
-
 /* ── Pill ── */
 const pillSize = computed(() => props.size ?? 40);
 
@@ -325,7 +321,6 @@ function pillZ(i: number): number {
       :key="item.key"
       :class="[styles.item, pops(item.key) && styles.pop, motion && nudge === i && styles.nudge]"
       :data-state="item.state"
-      :style="{ zIndex: itemZ(i) }"
     >
       <Avatar v-if="item.state !== 'empty'" v-bind="item.bind" />
     </span>
@@ -333,7 +328,6 @@ function pillZ(i: number): number {
       v-for="(child, i) in visibleSlotChildren"
       :key="childKey(child, i)"
       :class="[styles.item, pops(childKey(child, i)) && styles.pop, motion && nudge === i && styles.nudge]"
-      :style="{ zIndex: itemZ(i) }"
     >
       <component :is="child" />
     </span>
@@ -346,7 +340,6 @@ function pillZ(i: number): number {
       :role="renderCounter ? 'img' : undefined"
       :aria-label="renderCounter ? `${remaining} more` : undefined"
       :aria-hidden="renderCounter ? undefined : true"
-      :style="{ zIndex: variant === 'tight' ? 0 : visibleCount + 1 }"
     >
       <span v-if="renderCounter" :class="styles.counterLabel" aria-hidden="true">
         <RollText v-if="motion" look="digits" decorative :value="counterText" />

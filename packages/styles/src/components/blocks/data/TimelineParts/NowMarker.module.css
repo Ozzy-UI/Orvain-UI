@@ -1,0 +1,17 @@
+/* The "now" marker: a live time chip and a hairline to the end of the row (or down a time axis). */
+.root {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  min-width: 0;
+}
+.line {
+  --tpb-length: auto;
+  flex: 1 1 0;
+  /* On a narrow card the line gives way first, so the chip and the trailing slot never spill out. */
+  min-width: 0;
+}
+.trailing { display: inline-flex; flex: none; align-items: center; }
+/* vertical: the chip sits on top and the line runs down from it. */
+.vertical { flex-direction: column; align-items: center; align-self: stretch; }
+.vertical .line { min-width: 0; min-height: calc(var(--orvain-global-spacing-4) * 1px); }

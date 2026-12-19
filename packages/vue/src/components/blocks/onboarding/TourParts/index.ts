@@ -1,8 +1,17 @@
 export { tourParts } from './styles';
+export { default as TourRoot } from './TourRoot.vue';
+export { default as TourLayer } from './TourLayer.vue';
 export { default as TourTip } from './TourTip.vue';
-export type { TourTipState } from './TourTip.vue';
+export type { TourTipState } from './useTourTip';
+export { useTourTip } from './useTourTip';
 export { default as TourChecklist } from './TourChecklist.vue';
 export type { TourChecklistItem } from './TourChecklist.vue';
 export { default as TourReplay } from './TourReplay.vue';
 export { default as TourGlide } from './TourGlide.vue';
+export type { TourGlideCopy } from './TourGlide.vue';
 export { default as TourHands } from './TourHands.vue';
+export type { TourHandsCopy } from './TourHands.vue';
+export { default as TourRefined } from './TourRefined.vue';
+export type { TourRefinedCopy } from './TourRefined.vue';
+export { default as TourIcon } from './TourIcon.vue';
+export type { TourTone } from './TourIcon.vue';

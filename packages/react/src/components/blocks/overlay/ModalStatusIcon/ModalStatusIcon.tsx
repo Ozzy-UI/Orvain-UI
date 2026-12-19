@@ -10,21 +10,15 @@ export type ModalStatusIconType = 'default' | 'error' | 'warning' | 'success' | 
 export interface ModalStatusIconProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Figma Type — neutral `default` or a status tone. Defaults to 'default'. */
   type?: ModalStatusIconType;
-  /** Figma Container — `true` draws the 40px circle (20px glyph); `false` the bare 24px glyph. Defaults to false. */
+  /** `true` draws the status tile (44px, radius lg, 22px glyph); `false` the bare glyph. Defaults to false. */
   container?: boolean;
-  /** Replaces the type's glyph (Figma "swap icon"). Size it to 20px (container) or 24px (bare). */
+  /** Replaces the type's glyph (Figma "swap icon"). Size it to 22px (container) or 24px (bare). */
   icon?: ReactNode;
-  /** With `container`: 'circle' (Modal Icons, default) or 'tile' (the Status Modals 40px
-   *  radius-12 header tile, one tone per type). */
-  shape?: 'circle' | 'tile';
-  /** With shape="tile": 'status' draws the status dialog tile (44px, radius 13, 22px glyph,
-   *  notice tints). Defaults to 'default'. */
-  look?: 'default' | 'status';
 }
 
 /* Status types draw the website's 1.5px outline glyphs (approved
    website-blocks change; Figma draws filled ones): 20px in the
-   container, 24px bare. `default` keeps Figma's 20-unit settings glyph. */
+   container (22px tile glyph), 24px bare. `default` keeps Figma's 20-unit settings glyph. */
 const GLYPH: Record<ModalStatusIconType, { name: IconDefinition; bare: IconDefinition; bareSize: number }> = {
   default: { name: iconModalConfigure, bare: iconModalConfigure, bareSize: 20 },
   error:   { name: iconStatusError,    bare: iconStatusError,    bareSize: 24 },
@@ -38,16 +32,14 @@ const GLYPH: Record<ModalStatusIconType, { name: IconDefinition; bare: IconDefin
  * Hidden from assistive tech: the tone must also be conveyed by the title.
  */
 export const ModalStatusIcon = forwardRef<HTMLSpanElement, ModalStatusIconProps>(
-  ({ type = 'default', container = false, icon, shape = 'circle', look = 'default', className, ...rest }, ref) => {
+  ({ type = 'default', container = false, icon, className, ...rest }, ref) => {
     const glyph = GLYPH[type];
     return (
       <span
         ref={ref}
         className={clsx(
           styles.root,
-          container && shape === 'circle' && styles.container,
-          container && shape === 'tile' && styles.iconTile,
-          container && shape === 'tile' && look === 'status' && styles.status,
+          container && styles.tile,
           className,
         )}
         data-type={type}
@@ -57,7 +49,7 @@ export const ModalStatusIcon = forwardRef<HTMLSpanElement, ModalStatusIconProps>
         {icon ?? (
           <IconBase
             icon={container ? glyph.name : glyph.bare}
-            size={container ? 20 : glyph.bareSize}
+            size={container ? 22 : glyph.bareSize}
           />
         )}
       </span>

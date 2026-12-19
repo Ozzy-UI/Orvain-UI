@@ -15,7 +15,7 @@
   --il-fs: calc(var(--orvain-typography-font-size-sm) * 1px);
   --il-c: var(--orvain-color-content-primary);
   --il-ch: var(--orvain-color-content-primary);
-  --il-u: var(--orvain-color-border-muted-strong);
+  --il-u: var(--orvain-color-border-subtle);
   --il-w: 600;
   --il-ring-gap: var(--orvain-color-focus-gap);
   --il-ring: var(--orvain-color-brand-border-focused);
@@ -64,12 +64,12 @@
   --il-c: var(--orvain-color-brand-content-default);
   /* Hover and pressed keep the hue: a deeper brand blue, not the near-black pressed ink. */
   --il-ch: var(--orvain-color-brand-content-emphasis);
-  --il-u: color-mix(in srgb, var(--orvain-color-brand-content-default) 40%, transparent);
+  --il-u: var(--orvain-color-brand-border-tint);
 }
 .toneInverse {
   --il-c: var(--orvain-color-content-inverted);
   --il-ch: var(--orvain-color-content-inverted);
-  --il-u: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+  --il-u: var(--orvain-color-border-on-dark);
   --il-ring-gap: var(--orvain-color-surface-inverse);
   --il-ring: var(--orvain-color-content-inverted);
 }
@@ -78,17 +78,17 @@
 .toneSuccess {
   --il-c: var(--orvain-color-success-content-default);
   --il-ch: var(--orvain-color-success-content-default);
-  --il-u: color-mix(in srgb, var(--orvain-color-success-content-default) 40%, transparent);
+  --il-u: var(--orvain-color-success-border-line);
 }
 .toneWarning {
   --il-c: var(--orvain-color-warning-content-default);
   --il-ch: var(--orvain-color-warning-content-default);
-  --il-u: color-mix(in srgb, var(--orvain-color-warning-content-default) 40%, transparent);
+  --il-u: var(--orvain-color-warning-border-line);
 }
 .toneError {
   --il-c: var(--orvain-color-error-content-default);
   --il-ch: var(--orvain-color-error-content-default);
-  --il-u: color-mix(in srgb, var(--orvain-color-error-content-default) 40%, transparent);
+  --il-u: var(--orvain-color-error-border-line);
 }
 
 /* ---------- underline on hover (Link `underline="hover"`) ---------- */
@@ -102,19 +102,19 @@
   text-decoration-line: underline;
 }
 
-/* ---------- dotted underline (Link `underline="dotted"`): a word that opens a menu or an editor ---------- */
-.underlineDotted {
-  text-decoration-style: dotted;
+/* ---------- Link `underline="menu"` (old name `dotted`): a word that opens a menu or an editor (a solid underline; the hover washes the word) ---------- */
+.underlineMenu {
+  text-decoration-style: solid;
   text-underline-offset: 5px;
   transition:
     color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     text-decoration-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
-.underlineDotted:hover:not([aria-disabled='true']),
-.underlineDotted.stateHover:not([aria-disabled='true']),
-.underlineDotted[aria-expanded='true'] {
-  background: var(--orvain-color-overlay-medium);
+.underlineMenu:hover:not([aria-disabled='true']),
+.underlineMenu.stateHover:not([aria-disabled='true']),
+.underlineMenu[aria-expanded='true'] {
+  background: var(--orvain-color-surface-softer);
   text-decoration-color: currentColor;
 }
 
@@ -152,7 +152,8 @@
 .toneInverse.disabled,
 .toneInverse.disabled:hover,
 .toneInverse.disabled:active {
-  color: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+  color: var(--orvain-color-content-inverted);
+  opacity: 0.4;
 }
 
 /* ---------- trailing icon ---------- */

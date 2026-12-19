@@ -301,6 +301,16 @@
                 "type": "color",
                 "description": "Fixed white for content on fixed-dark surfaces that do not follow the page theme (inverse / on-dark buttons and tags placed on imagery or dark sections, Lightbox, explicit theme=\"dark\" props). Same in dark. White washes on those surfaces use color-mix(in srgb, var(--orvain-color-content-on-dark) <a>%, transparent)."
             },
+            "onDarkSoft": {
+                "value": "#ffffffb8",
+                "type": "color",
+                "description": "Fixed white at 72% for secondary text and icons on fixed-dark surfaces (nearer of the two on-dark text tints for 66% and above). Same in dark."
+            },
+            "onDarkFaint": {
+                "value": "#ffffff9e",
+                "type": "color",
+                "description": "Fixed white at 62% for tertiary text and icons on fixed-dark surfaces (nearer of the two on-dark text tints for 64% and below). Same in dark."
+            },
             "onBright": {
                 "value": "#070707",
                 "type": "color",

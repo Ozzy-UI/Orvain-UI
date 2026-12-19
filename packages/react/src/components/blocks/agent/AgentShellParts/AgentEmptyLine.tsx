@@ -1,24 +1,14 @@
 import type { ReactNode } from 'react';
-import { StatusIcon } from '../../../StatusIcon';
-import { Text } from '../../../Text';
-import shell from '@orvain/styles/components/blocks/agent/AgentShell.module.css';
+import type { IllustrationName } from '@orvain/assets';
+import { EmptyState } from '../../state/EmptyState';
 
 export interface AgentEmptyLineProps {
-  /** `pending` (default): nothing has started yet. `done`: nothing is left to look at. */
-  status?: 'pending' | 'done';
-  /** Outside a card: no side padding, a narrower icon column. */
-  flush?: boolean;
   children: ReactNode;
+  /** The isometric picture beside the line (default `tasks-filled-floor`, the one every agent block's empty line shares). */
+  illustration?: IllustrationName | undefined;
 }
 
-/** The one calm line a block shows in place of its list when it has nothing to list yet. Internal. */
-export function AgentEmptyLine({ status = 'pending', flush, children }: AgentEmptyLineProps) {
-  return (
-    <Text size={12} weight="inherit" leading={18} tone="inherit" family="inherit" className={shell.emptyLine} data-flush={flush ? '' : undefined}>
-      <span className={shell.emptyIcon}>
-        <StatusIcon status={status} aria-hidden="true" />
-      </span>
-      <span>{children}</span>
-    </Text>
-  );
+/** The one calm line a block shows in place of its list when it has nothing to list yet: the shared EmptyState `line` with its isometric picture. Internal. */
+export function AgentEmptyLine({ children, illustration = 'tasks-filled-floor' }: AgentEmptyLineProps) {
+  return <EmptyState line illustration={illustration} title={children} />;
 }

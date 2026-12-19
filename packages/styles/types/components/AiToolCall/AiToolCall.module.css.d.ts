@@ -1,0 +1,35 @@
+// Generated from src/components/AiToolCall/AiToolCall.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly aside: string;
+  readonly avatar: string;
+  readonly code: string;
+  readonly codeNo: string;
+  readonly connector: string;
+  readonly countdown: string;
+  readonly error: string;
+  readonly errorHead: string;
+  readonly fields: string;
+  readonly foot: string;
+  readonly from: string;
+  readonly heading: string;
+  readonly json: string;
+  readonly message: string;
+  readonly open: string;
+  readonly panel: string;
+  readonly receipt: string;
+  readonly root: string;
+  readonly section: string;
+  readonly sep: string;
+  readonly snippet: string;
+  readonly "tc-in": string;
+  readonly timeNote: string;
+  readonly tries: string;
+  readonly try: string;
+  readonly tryNode: string;
+  readonly value: string;
+  readonly views: string;
+  readonly waiting: string;
+  readonly well: string;
+  readonly writing: string;
+};
+export default styles;

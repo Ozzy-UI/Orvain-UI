@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { enDataTourSpotlight } from '@orvain/utils';
+import { TOUR_CARD_WIDTH, enDataTourSpotlight } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { defaultSteps, RefinedCard, TourStage, useTourSpotlight, type TourEndReason, type TourSpotlightStep } from '../TourSpotlightParts';
 
@@ -30,7 +30,7 @@ const list = computed(() => props.steps ?? defaultSteps(t));
 const ctl = useTourSpotlight({
   steps: () => list.value,
   t,
-  width: 340,
+  width: TOUR_CARD_WIDTH,
   autoStart: () => props.autoStart,
   onStepChange: (i) => emit('stepChange', i),
   onEnd: (r) => emit('end', r),

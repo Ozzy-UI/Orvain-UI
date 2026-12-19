@@ -1,9 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Link } from '../components/Link';
-import { LinkButton } from '../components/LinkButton';
 import inline from '@orvain/styles/components/InlineLink/InlineLink.module.css';
-import standalone from '@orvain/styles/components/LinkButton/LinkButton.module.css';
+import standalone from '@orvain/styles/components/Link/Link.module.css';
 import { link as c } from '../../../../tests/cases/Link';
 import { axe, cls } from './utils';
 
@@ -59,13 +58,15 @@ describe(c.name, () => {
       <>
         <Link variant="standalone" underline="always">a</Link>
         <Link underline="hover">b</Link>
-        <Link underline="dotted">c</Link>
+        <Link underline="menu">c</Link>
+        <Link underline="dotted">e</Link>
       </>,
     );
-    const [a, b, d] = screen.getAllByRole('button');
+    const [a, b, d, e] = screen.getAllByRole('button');
     expect(a).toHaveClass(cls(standalone, 'underline'));
     expect(b).toHaveClass(cls(inline, 'underlineHover'));
-    expect(d).toHaveClass(cls(inline, 'underlineDotted'));
+    expect(d).toHaveClass(cls(inline, 'underlineMenu'));
+    expect(e).toHaveClass(cls(inline, 'underlineMenu'));
   });
 
   it(c.icons, () => {
@@ -138,14 +139,6 @@ describe(c.name, () => {
     expect(el).toHaveAttribute('tabindex', '-1');
     fireEvent.click(el);
     expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it(c.wrappers, () => {
-    const { container: a } = render(<LinkButton label="Go" intent="inverseOnDark" defaultUnderline leftIcon={false} />);
-    const { container: b } = render(
-      <Link variant="standalone" tone="inverse" underline="always" leadingIcon="none">Go</Link>,
-    );
-    expect(a.innerHTML).toBe(b.innerHTML);
   });
 
   it(c.axe, async () => {

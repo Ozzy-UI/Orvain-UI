@@ -12,20 +12,19 @@
 
 .root {
   --legend-font-size: calc(var(--orvain-typography-font-size-md) * 1px);            /* TypeScale/Label-l Size (Figma 16) */
-  --legend-line-height: 22px;          /* 16 × 1.4, Figma rounds to 22 */
-  --legend-letter-spacing: -0.24px;    /* -1.5% */
+  --legend-line-height: var(--orvain-typography-line-height-ratio140); /* 16 × 1.4 */
   --legend-gap: calc(var(--orvain-global-spacing-1) * 1px);                   /* xxs — marker ↔ label */
+  --legend-row-gap: calc(var(--orvain-global-spacing-5) * 1px);               /* md-20 — body ↔ value */
 
   display: inline-flex;
   align-items: center;
   max-inline-size: 100%;               /* never wider than its row */
   min-inline-size: 0;
-  gap: calc(var(--orvain-global-spacing-5) * 1px);                           /* md-20 — body ↔ value */
+  gap: var(--legend-row-gap);          /* body ↔ value */
   font-family: var(--orvain-typography-font-family-primary);
   font-feature-settings: 'calt' 0, 'liga' 0;
   font-size: var(--legend-font-size);
   line-height: var(--legend-line-height);
-  letter-spacing: var(--legend-letter-spacing);
   white-space: nowrap;
 }
 
@@ -79,20 +78,17 @@
 /* ── Size × Legend Type → marker gap ─────────────────────────────────────── */
 .sizeLg {
   --legend-font-size: calc(var(--orvain-typography-font-size-md) * 1px);            /* Label/Large */
-  --legend-line-height: 22px;          /* 16 × 1.4 → 22 */
-  --legend-letter-spacing: -0.24px;
+  --legend-line-height: var(--orvain-typography-line-height-ratio140);          /* 16 × 1.4 */
 }
 
 .sizeMd {
   --legend-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);            /* Label/Medium */
-  --legend-line-height: 20px;          /* 14 × 1.4 → 20 */
-  --legend-letter-spacing: -0.21px;
+  --legend-line-height: var(--orvain-typography-line-height-ratio140);          /* 14 × 1.4 */
 }
 
 .sizeSm {
   --legend-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);            /* Label/Small */
-  --legend-line-height: 18px;          /* 12 × 1.5 */
-  --legend-letter-spacing: 0;
+  --legend-line-height: var(--orvain-typography-line-height-normal);          /* 12 × 1.5 */
 }
 
 /* dot (Legend Type v1): 4 / 4 / 0 */
@@ -115,17 +111,17 @@
 
 /* ── Size xs: the flat legend of the blocks ─────────────────────────────────
  * 12.5px, weight-500 muted label, weight-600 value in tabular figures, 6px
- * between marker, label and value. Family, line height, letter spacing and
- * wrapping come from the surrounding text. Hooks (set on the item or an
+ * between marker, label and value. Family, line height and wrapping come from
+ * the surrounding text. Hooks (set on the item or an
  * ancestor): --legend-text-size, --legend-item-gap, --legend-label-color,
  * --legend-label-weight, --legend-value-color, --legend-value-weight. */
 .sizeXs {
-  gap: var(--legend-item-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
+  --legend-font-size: var(--legend-text-size, calc(var(--orvain-typography-font-size-xs) * 1px));
+  --legend-row-gap: var(--legend-item-gap, calc(var(--orvain-global-spacing-1-5) * 1px));
   font-family: inherit;
   font-feature-settings: inherit;
   font-size: var(--legend-text-size, calc(var(--orvain-typography-font-size-xs) * 1px));
   line-height: inherit;
-  letter-spacing: inherit;
   white-space: inherit;
 }
 
@@ -135,9 +131,10 @@
 
 .sizeXs .label,
 .sizeXs .value {
-  min-inline-size: auto;
-  overflow: visible;
-  text-overflow: clip;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;   /* one line, cut with an ellipsis: never wrapped */
 }
 
 .sizeXs .label {
@@ -205,38 +202,60 @@
   color: var(--legend-share-color, var(--orvain-color-content-muted));
 }
 
-/* ── Toggle: the item is a button with aria-pressed; a hidden series fades. ── */
-.toggle {
-  box-sizing: border-box;
-  margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1-5) * -1px);
-  padding: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1-5) * 1px);
-  /* the side padding hangs outside the row (the negative margin), so the row limit grows by it */
-  max-inline-size: calc(100% + var(--orvain-global-spacing-3) * 1px);
-  border: 0;
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);
-  background: none;
-  color: inherit;
-  font-style: inherit;
+/* ── Toggle: the item is a DS FlatButton (tertiary, pill) with aria-pressed:
+ * the pressed look is a shown series, a hidden series fades. The legend's own
+ * type and gaps win over the button's box (0-3-0), which is only as tall as
+ * the key's text. */
+.root.toggle.toggle {
+  --btn-height: auto;
+  --btn-h-padding: calc(var(--orvain-global-spacing-2) * 1px);
+  gap: 0;
+  block-size: auto;
+  min-block-size: 0;
+  padding-block: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding-inline: var(--btn-h-padding);
+  /* the key's text lines up with a plain row: the button's own padding hangs outside (shifted, so its box keeps its width) */
+  position: relative;
+  inset-inline-start: calc(var(--btn-h-padding) * -1);
+  font-size: var(--legend-font-size);
+  line-height: var(--legend-line-height);
   font-weight: inherit;
-  font-variant-numeric: inherit;       /* a button drops it; the plain key keeps it */
   text-align: start;
-  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* A shown series reads as a plain key: no resting wash (the button's pressed fill
+ * would turn every key into a chip). Hover and focus keep the button's look. */
+.root.toggle.toggle[aria-pressed='true']:not(:hover, :focus-visible) {
+  background-color: transparent;
+}
+
+/* The FlatButton's label span holds the key (body, value, share) laid out like the plain item. */
+.root.toggle.toggle > span {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  gap: var(--legend-row-gap);
+  overflow: visible;
+}
+
+.root.toggle.layoutRow > span {
+  display: grid;
+  grid-template-columns: inherit;
+  inline-size: 100%;
+}
+
+.toggle .body,
+.toggle .value {
   transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
-.toggle:hover {
-  background: var(--orvain-color-overlay-light-x2);
-}
-
-.toggle:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
-  outline-offset: 1px;
-}
-
-.toggle[aria-pressed='false'] {
-  opacity: 0.4;
+.toggle[aria-pressed='false'] .body,
+.toggle[aria-pressed='false'] .value {
+  opacity: var(--orvain-chart-canvas-opacity-off);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toggle { transition: none; }
+  .toggle .body,
+  .toggle .value { transition: none; }
 }

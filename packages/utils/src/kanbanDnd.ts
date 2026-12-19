@@ -444,7 +444,7 @@ export function createKanbanDnd(board: HTMLElement, initial: KanbanDndOptions): 
       top: '0px',
       width: `${r.width}px`,
       margin: '0',
-      zIndex: '2147483000',
+      zIndex: 'var(--orvain-z-index-popover)',
       pointerEvents: 'none',
     });
     document.body.appendChild(clone);

@@ -1,10 +1,11 @@
 import { useRef, type PointerEvent } from 'react';
 import { clsx } from 'clsx';
-import type { ChartScene } from '@orvain/utils';
+import { chartConstants, type ChartScene } from '@orvain/utils';
 import { ChartNodeView } from './ChartNodeView';
 import { ChartPatterns } from './ChartPatterns';
 import styles from '@orvain/styles/components/Chart/Chart.module.css';
 
+const { DOT, HIT } = chartConstants;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export interface ChartSceneViewProps {
@@ -54,22 +55,23 @@ export function ChartSceneView({ scene, active, hidden, onMarkEnter, onMarkMove,
             onPointerEnter={(e) => onMarkEnter(i, e)}
             onClick={m.toggle != null ? () => onMarkClick?.(i) : undefined}
           >
-            {m.hit ? <rect className={styles.hit} x={m.hit[0]} y={m.hit[1]} width={m.hit[2]} height={m.hit[3]} /> : null}
+            {m.hit ? <rect className={clsx(styles.hit, m.wash && styles.hitWash)} x={m.hit[0]} y={m.hit[1]} width={m.hit[2]} height={m.hit[3]} /> : null}
             {m.nodes.map((n, j) => <ChartNodeView key={j} node={n} hidden={hidden} dimmed={dimmed} />)}
           </g>
         ))}
       </g>
       <g>{scene.fg.map((n, i) => <ChartNodeView key={i} node={n} hidden={hidden} dimmed={dimmed} />)}</g>
       {activeMark?.guide ? <path className={styles.guide} d={activeMark.guide} aria-hidden="true" /> : null}
+      {activeMark?.pins ? <g aria-hidden="true">{activeMark.pins.map((n, i) => <ChartNodeView key={i} node={n} hidden={hidden} dimmed={null} />)}</g> : null}
       {scene.filter && onBrush
         ? scene.filter.axes.map((a) => (
             <rect
               key={a.id}
               className={styles.axHit}
-              x={a.x - 14}
-              y={a.top - 4}
-              width={28}
-              height={a.bottom - a.top + 8}
+              x={a.x - HIT.axisHalf}
+              y={a.top - HIT.axisPad}
+              width={HIT.axisHalf * 2}
+              height={a.bottom - a.top + HIT.axisPad * 2}
               onPointerDown={(e) => {
                 e.preventDefault();
                 e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -89,7 +91,7 @@ export function ChartSceneView({ scene, active, hidden, onMarkEnter, onMarkMove,
               className={clsx(styles.crossDot, d.hollow ? styles.fCard : (styles as Record<string, string>)[`f${cap(d.tone)}`], d.hollow && (styles as Record<string, string>)[`s${cap(d.tone)}`])}
               cx={d.x}
               cy={d.y}
-              r={3.5}
+              r={DOT.hover}
             />
           ))}
         </g>

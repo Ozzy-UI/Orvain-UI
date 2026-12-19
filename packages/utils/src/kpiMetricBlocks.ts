@@ -3,6 +3,7 @@
  * week against week, figure strip, forecast, latency, noise level, score). Nothing here builds
  * markup: the blocks hand these numbers to the chart engine and the metric parts.
  */
+import { metricMoneyK, metricNumber } from './metricBlocks';
 import type { ForecastData, GroupedBarData, HeatmapData, LimitLineData, NetBarsData, ScaleMeterData, SlotLineData, SlotMeterData, SlotTicksData, TickRingData } from './charts';
 
 function seeded(seed: number): () => number {
@@ -298,6 +299,8 @@ export interface StripFigure {
   /** The previous period's value for one interval. */
   previousPerInterval: number;
 }
+/** A strip figure as text: its currency, grouped digits and its own decimals. */
+export const stripFigureShown = (f: StripFigure, v: number): string => `${f.currency ?? ''}${metricNumber(v, f.decimals)}`;
 export function stripFigures(period: StripPeriod): StripFigure[] {
   const i = period === 'today' ? 0 : period === '7d' ? 1 : 2;
   const n = [12, 7, 15][i]!;
@@ -351,7 +354,7 @@ export function forecastMeasures(): ForecastMeasure[] {
       ...(m.unit ? { unit: m.unit } : {}),
       ...(m.currency ? { currency: m.currency } : {}),
       ...(m.suffix ? { suffix: m.suffix } : {}),
-      shown: (v: number) => (m.key === 'revenue' ? `$${Math.round(v)}k` : Math.round(v).toLocaleString('en-US')),
+      shown: (v: number) => (m.key === 'revenue' ? metricMoneyK(v) : metricNumber(v)),
       data: {
         caption: `${m.cap}, Jan to Dec 2026, forecast from October`,
         months,

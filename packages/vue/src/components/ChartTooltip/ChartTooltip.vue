@@ -1,152 +1,129 @@
 <script setup lang="ts">
-import { titleWhenCut } from '@orvain/utils';
-import { computed } from 'vue';
-import { clsx } from 'clsx';
-import { chartColorVar, type ChartPaint } from '@orvain/utils';
-import Divider from '../Divider/Divider.vue';
+import { chartConstants, titleWhenCut } from '@orvain/utils';
+import { computed, ref, useSlots } from 'vue';
+import { type ChartPaint } from '@orvain/utils';
+import { floatingClass, useFloating } from '../../internal/useFloating';
+import Badge from '../Badge/Badge.vue';
 import LegendMarker from '../LegendMarker/LegendMarker.vue';
 import styles from '@orvain/styles/components/ChartTooltip/ChartTooltip.module.css';
 
-/** Where the card sits relative to the anchor dot. */
+/** Where the floating card sits next to the element that holds it. */
 export type ChartTooltipSide = 'top' | 'right' | 'bottom' | 'left';
-/** How the card lines up with the dot along that side. */
+/** How the floating card lines up with that element along its side. */
 export type ChartTooltipAlign = 'start' | 'center' | 'end';
+/** Tone of the header badge: the soft Badge intents a chart state uses. */
+export type ChartTooltipBadgeIntent = 'brand' | 'neutral' | 'success' | 'warning' | 'error';
 
-/**
- * The card's look:
- * - `default`: the Figma "ForceTip Banner" (radius 16, padding 12, an anchor dot);
- * - `compact`: the chart value card (radius 8, padding 8 / 10, 150–260px wide,
- *   rows of dot · label · value), the look of every metric chart's hover card;
- * - `dark`: a dark inverse tip (radius 10, 12.5px semibold), one line of text
- *   with an optional `<small>` note or `<KbdKey size="2xs" surface="ink">` key after it.
- */
-export type ChartTooltipVariant = 'default' | 'compact' | 'dark';
-
-/** One "Chart Legends" row in the card. */
-export interface ChartTooltipItem {
-  /** Series name (Figma "Revenue"). */
+/** A soft Badge at the end of the header band ("Selected", "Biggest drop"). */
+export interface ChartTooltipBadge {
   label: string;
-  /** Formatted value (Figma "$6.8k"). */
+  /** Default `brand`. */
+  intent?: ChartTooltipBadgeIntent | undefined;
+}
+
+/** One row of the card: key · name · value. */
+export interface ChartTooltipItem {
+  /** Series name ("Revenue"). */
+  label: string;
+  /** Formatted value ("$6.8k"), or the text that says it is missing ("No data") when `missing` is set. */
   value: string;
-  /**
-   * Legend dot colour (default `green`, as drawn). In the `compact` card a
-   * row without `color` or `marker` has no dot.
-   */
-  color?: ChartPaint;
-  /** `compact`: the row draws the `marker` slot (your own 8px marker, a texture swatch) instead of the dot. */
-  marker?: boolean;
-  /** `compact`: the row the pointer is on; its label turns primary and semibold. */
+  /** Series colour of the key. A row without `color` or `marker` has no key. */
+  color?: ChartPaint | undefined;
+  /** The row draws the `marker` slot (your own 8px key, a texture swatch) instead of the dot. */
+  marker?: boolean | undefined;
+  /** The row the pointer is on: its value takes the brand colour. */
   active?: boolean | undefined;
+  /** The point has no value: a hollow grey key and a muted value. */
+  missing?: boolean | undefined;
+  /** The sum of the rows above: set apart by a hairline, label and value in primary ink. */
+  total?: boolean | undefined;
 }
 
 export interface ChartTooltipProps {
-  /** The card's look (default `default`, the Figma ForceTip). */
-  variant?: ChartTooltipVariant;
-  /** Card heading (Figma "May 2026"); the text of a `dark` tip. */
-  title?: string;
-  /** Legend rows. */
-  items?: ChartTooltipItem[];
-  /** Footer line under a divider (Figma "Selected"). Omit to hide both. */
-  footer?: string;
-  /** Card position relative to the dot (default `top`). */
+  /** Header band text ("May 2026"). Without a title or badge there is no band. */
+  title?: string | undefined;
+  /** Soft badge at the end of the header band. */
+  badge?: ChartTooltipBadge | undefined;
+  /** Rows. */
+  items?: ChartTooltipItem[] | undefined;
+  /** Floating card position next to its element (default `top`). */
   side?: ChartTooltipSide;
-  /** Card alignment along that side (default `center`). */
+  /** Floating card alignment along that side (default `center`). */
   align?: ChartTooltipAlign;
-  /** Show the anchor dot (Figma "Legend"; default true for `default`, false for `compact` and `dark`). */
-  anchor?: boolean;
-  /** Anchor dot colour (default `blue`). */
-  anchorColor?: ChartPaint;
+  /**
+   * Float the card: it goes to the top layer and is placed next to the element
+   * that holds it, flipping and shifting at the viewport edge, and fades in.
+   * Mount it only while it is shown.
+   */
+  floating?: boolean | undefined;
   /** ARIA role (default `tooltip`). */
   role?: string;
 }
 
+/**
+ * The chart hover card, ONE look in both themes: a surface-light card with the
+ * lightest hairline, radius lg and the one soft shadow; a header band on
+ * surface-softer (title, optional soft badge) over the rows (key · name · value).
+ */
 const props = withDefaults(defineProps<ChartTooltipProps>(), {
-  variant: 'default',
   title: undefined,
+  badge: undefined,
   items: () => [],
-  footer: undefined,
   side: 'top',
   align: 'center',
-  anchor: undefined,
-  anchorColor: 'blue',
+  floating: false,
   role: 'tooltip',
 });
 
 defineSlots<{
-  /** Extra content after the rows (after the title in a `dark` tip). */
+  /** Free content in the body, after the rows (a sentence, a note in `<small>`). */
   default?: () => unknown;
-  /** `compact`: the marker of a row whose item sets `marker` (your own 8px swatch). */
+  /** The key of a row whose item sets `marker` (your own 8px swatch). */
   marker?: (props: { item: ChartTooltipItem; index: number }) => unknown;
 }>();
 
-const SIDE_CLASS: Record<ChartTooltipSide, string> = {
-  top: styles.sideTop!,
-  right: styles.sideRight!,
-  bottom: styles.sideBottom!,
-  left: styles.sideLeft!,
-};
+const slots = useSlots();
 
-const ALIGN_CLASS: Record<ChartTooltipAlign, string | undefined> = {
-  start: styles.alignStart,
-  center: undefined,
-  end: styles.alignEnd,
-};
+const root = ref<HTMLElement | null>(null);
+// Places the card next to the element it sits in (the cell, bar or column it describes).
+useFloating({
+  open: () => props.floating,
+  anchor: () => root.value?.parentElement ?? null,
+  floating: () => root.value,
+  options: () => ({ side: props.side, align: props.align, offset: chartConstants.CHART_SIZE.floatOffset, flip: true, shift: true }),
+});
 
-const showAnchor = computed(() => props.anchor ?? props.variant === 'default');
-
-const rootClass = computed(() =>
-  clsx(styles.root, SIDE_CLASS[props.side], ALIGN_CLASS[props.align]),
-);
-
-const dotStyle = (color: ChartPaint) => ({ '--chart-tooltip-dot': chartColorVar(color, 'dot') });
+const head = computed(() => !!props.title || !!props.badge);
+const body = computed(() => props.items.length > 0 || !!slots.default);
 </script>
 
 <template>
-  <span v-if="variant === 'dark'" :role="role" :class="[styles.root, styles.dark]">{{ title }}<slot /></span>
-  <div v-else-if="variant === 'compact'" :role="role" :class="[styles.root, styles.compact]">
-    <p v-if="title != null" :class="styles.title">{{ title }}</p>
-    <ul v-if="items.length > 0" :class="styles.items">
-      <li
-        v-for="(item, i) in items"
-        :key="`${item.label}-${i}`"
-        :class="[styles.item, !(item.marker || item.color) && styles.itemPlain, item.active && styles.itemActive]"
-      >
-        <slot v-if="item.marker" name="marker" :item="item" :index="i" />
-        <span v-else-if="item.color" :class="styles.compactDot" :style="dotStyle(item.color)" aria-hidden="true" />
-        <span :class="styles.itemLabel">{{ item.label }}</span>
-        <span :class="styles.itemValue">{{ item.value }}</span>
-      </li>
-    </ul>
-    <slot />
-    <template v-if="footer">
-      <Divider :decorative="false" />
-      <p :class="styles.footer">{{ footer }}</p>
-    </template>
-  </div>
-  <div v-else :role="role" :class="rootClass">
-    <div :class="styles.card">
+  <div ref="root" :role="role" :class="[styles.root, floating && [floatingClass, styles.float]]">
+    <div v-if="head" :class="styles.head">
       <p v-if="title" :class="styles.title" @pointerenter="titleWhenCut">{{ title }}</p>
+      <Badge v-if="badge" :class="styles.badge" appearance="soft" pill size="2xs" :intent="badge.intent ?? 'brand'" :label="badge.label" />
+    </div>
+    <div v-if="body" :class="styles.body">
       <ul v-if="items.length > 0" :class="styles.items">
-        <li v-for="(item, i) in items" :key="`${item.label}-${i}`" :class="styles.item">
-          <span :class="styles.itemBody">
-            <LegendMarker type="dot" :color="item.color ?? 'green'" :class="styles.dot" />
-            <span :class="styles.itemValue">{{ item.value }}</span>
-          </span>
+        <li
+          v-for="(item, i) in items"
+          :key="`${item.label}-${i}`"
+          :class="[
+            styles.item,
+            !(item.missing || item.marker || item.color) && styles.itemPlain,
+            item.active && styles.itemActive,
+            item.missing && styles.itemMissing,
+            item.total && styles.itemTotal,
+          ]"
+        >
+          <LegendMarker v-if="item.missing" type="flat-ring" color="grey" />
+          <slot v-else-if="item.marker" name="marker" :item="item" :index="i" />
+          <LegendMarker v-else-if="item.color" type="flat-dot" :color="item.color" />
           <span :class="styles.itemLabel">{{ item.label }}</span>
+          <span :class="styles.itemValue">{{ item.value }}</span>
         </li>
       </ul>
-      <slot />
-      <template v-if="footer">
-        <Divider :decorative="false" />
-        <p :class="styles.footer" @pointerenter="titleWhenCut">{{ footer }}</p>
-      </template>
+      <div v-if="$slots.default" :class="styles.note"><slot /></div>
     </div>
-    <LegendMarker
-      v-if="showAnchor"
-      type="dot"
-      :color="anchorColor"
-      :class="styles.dot"
-      data-anchor=""
-    />
   </div>
 </template>

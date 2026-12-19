@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, useSlots } from 'vue';
 import { clsx } from 'clsx';
+import ChatMessage from '../ChatMessage/ChatMessage.vue';
 import StatusIcon from '../StatusIcon/StatusIcon.vue';
 import styles from '@orvain/styles/components/StepRow/StepRow.module.css';
 
@@ -44,6 +45,8 @@ export interface StepRowProps {
   size?: 'md' | 'sm';
   /** The tile's size: `md` 30px (default) or `sm` 24px (a compact trail). */
   tileSize?: 'md' | 'sm';
+  /** Draws the tile's ring dashed and shows it before the step starts: a step that is ahead and asks first. */
+  dashed?: boolean;
   /** Rings the tile: the checkpoint you are on. */
   current?: boolean;
   /** Fades the row: a step a rewind would fold away. */
@@ -103,6 +106,7 @@ const clickable = computed(() => !!instance?.vnode.props?.onToggle);
         appearance="outline"
         :status="status"
         :progress="progress"
+        :dashed="dashed"
         :tile-size="tileSize === 'sm' ? 24 : undefined"
         :tile-radius="tileSize === 'sm' ? 7.5 : undefined"
       >
@@ -116,7 +120,8 @@ const clickable = computed(() => !!instance?.vnode.props?.onToggle);
       :aria-expanded="clickable ? !!open : undefined"
       @click="clickable && emit('toggle')"
     >
-      <span :class="clsx(styles.title, typing && styles.typing)"><slot name="title">{{ title }}</slot></span>
+      <ChatMessage v-if="kind === 'note'" size="sm" :status="status === 'pending' ? 'sending' : 'sent'" :class="styles.noteBubble"><slot name="title">{{ title }}</slot></ChatMessage>
+      <span v-else :class="clsx(styles.title, typing && styles.typing)"><slot name="title">{{ title }}</slot></span>
       <span v-if="meta != null || slots.meta" :class="styles.meta"><slot name="meta">{{ meta }}</slot></span>
     </component>
     <span :class="styles.end">

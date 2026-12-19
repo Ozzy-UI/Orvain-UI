@@ -1,6 +1,11 @@
-import { ChartKit, MINUS, barPath, fmtInt, fmtTrim, measure } from './kit';
+import { MINUS, fmtInt, fmtTrim, measure } from './kit';
+import { BADGE, DASH, DOT, HIT, RADIUS, INK_HATCH, INK_PLAIN, OPACITY, SERIES_DASH, STAGGER, STROKE, TEXT_SIZE, TICK_SIZE, stagger } from './constants';
+import { heatStep } from '../chart/heat';
+import { catLabel, disc, fitText, scaleEntry, segment, sweep, tickLabel } from './sceneLabels';
+import { discBox, firstClear, fit, inside, lineBoxes, overlaps, textBox, type Box } from './labelFit';
+import { bubbleDisc, bubbleLabels, pickBubble, type Bubble } from './bubbles';
 import type { ChartSpec } from './spec';
-import type { ChartArt, ChartMarkFill, ChartNode, ChartTipRow, ChartTone } from './scene';
+import type { ChartMarkFill, ChartNode, ChartTipRow, ChartTone } from './scene';
 
 /* ---------- helpers ---------- */
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -37,7 +42,17 @@ function quant(sorted: number[], p: number) {
   const hi = Math.ceil(i);
   return lerp(sorted[lo]!, sorted[hi]!, i - lo);
 }
-function kde(vals: number[], grid: number[], bw: number) {
+/** Most grid steps, bins or ticks a chart builds, whatever extent the data asks for. */
+export const MAX_CHART_STEPS = 2000;
+/** Most sample values read for a density or percentile, so the grid x values work stays bounded. */
+export const MAX_CHART_VALUES = 20000;
+/** A bin count from an extent: finite, at least 1, at most MAX_CHART_STEPS. */
+const binCount = (max: number, bw: number) => {
+  const n = Math.ceil(max / bw);
+  return Number.isFinite(n) ? Math.min(MAX_CHART_STEPS, Math.max(1, n)) : 1;
+};
+function kde(all: number[], grid: number[], bw: number) {
+  const vals = all.length > MAX_CHART_VALUES ? all.slice(0, MAX_CHART_VALUES) : all;
   const k = 1 / (vals.length * bw * Math.sqrt(2 * Math.PI));
   return grid.map((x) => {
     let s = 0;
@@ -48,8 +63,8 @@ function kde(vals: number[], grid: number[], bw: number) {
     return s * k;
   });
 }
-function silver(vals: number[]) {
-  const s = vals.slice().sort((a, b) => a - b);
+function silver(all: number[]) {
+  const s = all.slice(0, MAX_CHART_VALUES).sort((a, b) => a - b);
   const n = s.length;
   const mean = s.reduce((a, b) => a + b, 0) / n;
   const sd = Math.sqrt(s.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
@@ -82,20 +97,12 @@ const niceMax = (max: number, n: number) => {
 const zeroTicks = (max: number, n: number) => {
   const step = stepOf(max, n);
   const t: number[] = [];
-  for (let v = 0; v <= max + step * 1e-6; v += step) t.push(+v.toFixed(10));
+  for (let v = 0; v <= max + step * 1e-6 && t.length < MAX_CHART_STEPS; v += step) t.push(+v.toFixed(10));
   return { lo: 0, hi: max, t, step };
 };
 const minus = (v: number) => (v < 0 ? MINUS : '') + Math.abs(v).toFixed(2);
-const DOW_S = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MON_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-/** A small drawing for the legend, built with its own kit. */
-function art(w: number, h: number, id: string, draw: (k: ChartKit) => void): ChartArt {
-  const k = new ChartKit(`lg-${id}`, w, h);
-  draw(k);
-  return { w, h, nodes: k.bg, patterns: k.patterns };
-}
 
 /* ====================================================================== */
 /* Histogram                                                               */
@@ -133,11 +140,11 @@ const histogram: ChartSpec<HistogramData> = {
   table: (d) => ({
     caption: d.caption,
     columns: [`${d.measure} value`, d.measure],
-    rows: Array.from({ length: Math.ceil(d.max / 10) }, (_, i) => [`${d.prefix}${i * 10}${NDASH}${d.prefix}${i * 10 + 10}`, String(d.values.filter((v) => v >= i * 10 && v < i * 10 + 10).length)]),
+    rows: Array.from({ length: binCount(d.max, 10) }, (_, i) => [`${d.prefix}${i * 10}${NDASH}${d.prefix}${i * 10 + 10}`, String(d.values.filter((v) => v >= i * 10 && v < i * 10 + 10).length)]),
   }),
   build(k, { data: d, variant, h }) {
     const bw = Number(variant) || 10;
-    const n = Math.ceil(d.max / bw);
+    const n = binCount(d.max, bw);
     const counts = new Array<number>(n).fill(0);
     d.values.forEach((v) => {
       counts[Math.min(n - 1, Math.floor(v / bw))]!++;
@@ -148,7 +155,7 @@ const histogram: ChartSpec<HistogramData> = {
     const f = k.vframe({ max: ymax, fmt: (v) => abbr(v), top: 46, bottom: 26, right: 8, ticks: zeroTicks(ymax, 2) });
     const x = lin(0, d.max, f.x0, f.x1);
     const xs: { x: number; s: string }[] = [];
-    for (let v = 0; v <= d.max; v += 40) xs.push({ x: x(v), s: `${d.prefix}${v}` });
+    for (let v = 0; v <= d.max && xs.length < MAX_CHART_STEPS; v += 40) xs.push({ x: x(v), s: `${d.prefix}${v}` });
     k.xLabels(xs, h - 8, k.W);
     const slot = x(bw) - x(0);
     const bwid = Math.max(2, slot - (slot > 8 ? 3 : 1));
@@ -162,7 +169,7 @@ const histogram: ChartSpec<HistogramData> = {
       }, [x0, f.top, slot, f.yb - f.top]);
       const children: ChartNode[] = [];
       k.ticks(children, cx - bwid / 2, f.y(ct), cx + bwid / 2, f.yb, on ? 'acc' : 't3', { tw: 2, gap: 2 });
-      m.nodes.push({ t: 'g', grow: 'y', dl: Math.round((i * 380) / n), children });
+      m.nodes.push({ t: 'g', grow: 'y', dl: stagger(i, { step: 'tight', max: STAGGER.late }), children });
     });
     k.callout(x(medBin * bw) + slot / 2, 14, f.y(counts[medBin]!) - 1, `${d.prefix}${Math.round(med)}`, d.medianLabel, { half: bwid / 2 });
     k.start = medBin;
@@ -215,7 +222,7 @@ const boxplot: ChartSpec<BoxplotData> = {
       return [g.name, ...[s.lo, s.q1, s.q2, s.q3, s.hi].map((v) => String(Math.round(v))), String(s.out.length)];
     }),
   }),
-  build(k, { data: d, h }) {
+  build(k, { data: d, h, w }) {
     const stats = d.groups.map((g) => boxStats(g.values));
     const max = niceMax(Math.max(...stats.map((s) => s.v[s.v.length - 1]!)), 3);
     const t = zeroTicks(max, 3);
@@ -223,11 +230,14 @@ const boxplot: ChartSpec<BoxplotData> = {
     const band = (f.x1 - f.x0) / d.groups.length;
     const bw = Math.min(46, band * 0.46);
     const worst = stats.reduce((a, s, i) => (s.q2 > stats[a]!.q2 ? i : a), 0);
-    const box = k.tickPat('t2', 2, 2);
+    const box = k.piece.texture('tick', 't2', INK_PLAIN);
     stats.forEach((s, i) => {
       const g = d.groups[i]!;
       const cx = f.x0 + band * (i + 0.5);
-      k.text(k.bg, cx, h - 8, g.name, { anchor: 'middle', strong: i === worst });
+      const nameW = band - 8;
+      const nm = fit(g.name, nameW, 12, i === worst ? 600 : 400);
+      const ins = inside(cx, measure(nm, 12, i === worst ? 600 : 400), 0, w);
+      tickLabel(k, k.bg, ins.x, h - 8, nm, { full: g.name, anchor: ins.anchor, strong: i === worst });
       const m = k.mark('box', {
         title: g.name,
         rows: [
@@ -239,20 +249,23 @@ const boxplot: ChartSpec<BoxplotData> = {
         ],
       }, [cx - band / 2, f.top, band, f.yb - f.top]);
       const c: ChartNode[] = [];
-      const ln = (x1: number, x2: number, y1: number, y2: number) => k.line(c, x1, y1, x2, y2, 'plain', { stroke: 't3', sw: 1.5 });
+      const ln = (x1: number, x2: number, y1: number, y2: number) => segment(k, c, x1, y1, x2, y2, 't3', 'mark');
       ln(cx, cx, f.y(s.hi), f.y(s.q3));
       ln(cx, cx, f.y(s.q1), f.y(s.lo));
       ln(cx - bw * 0.2, cx + bw * 0.2, f.y(s.hi), f.y(s.hi));
       ln(cx - bw * 0.2, cx + bw * 0.2, f.y(s.lo), f.y(s.lo));
-      k.bar(c, cx - bw / 2, f.y(s.q3), cx + bw / 2, f.y(s.q1), 'a', box, { r: 4 });
-      c.push({ t: 'path', d: barPath(cx - bw / 2, f.y(s.q3), cx + bw / 2, f.y(s.q1), 'a', 4), stroke: 't2', sw: 1 });
-      c.push({ t: 'rect', x: r2(cx - bw / 2 - 3), y: r2(f.y(s.q2) - 1.5), w: r2(bw + 6), h: 3, r: 1.5, fill: 'acc' });
-      s.out.forEach((v) => k.circle(c, cx, f.y(v), 2, 't3'));
-      m.nodes.push({ t: 'g', grow: 'y', dl: i * 80, children: c });
+      k.piece.bar(c, cx - bw / 2, f.y(s.q3), cx + bw / 2, f.y(s.q1), { tone: 't2', fill: box }).outline = 't2';
+      k.piece.bar(c, cx - bw / 2 - 3, f.y(s.q2) - 1.5, cx + bw / 2 + 3, f.y(s.q2) + 1.5, { tone: 'acc', radius: 'xs' });
+      s.out.forEach((v) => k.piece.point(c, cx, f.y(v), { tone: 't3', size: 'sm' }));
+      m.nodes.push({ t: 'g', grow: 'y', dl: stagger(i, { step: 'wide' }), children: c });
       if (i === worst) {
         const lab: ChartNode[] = [];
-        k.text(lab, cx - bw / 2 - 6, f.y(s.q3) - 6, `${Math.round(s.q2)} ${d.unit}`, { anchor: 'end', kind: 'vlab', halo: true });
-        k.fg.push({ t: 'g', children: lab, fade: true, dl: 650 });
+        // The label stands left of the box; when the neighbour's box and whisker are in the way (a phone), it keeps the number alone.
+        const room = band - bw - 10;
+        const full = `${Math.round(s.q2)} ${d.unit}`;
+        const txt = measure(full, 14, 600) <= room ? full : String(Math.round(s.q2));
+        k.piece.valueLabel(lab, cx - bw / 2 - 6, f.y(s.q3) - 6, txt, { anchor: 'end', size: 'label', halo: true });
+        k.fg.push({ t: 'g', children: lab, fade: true, dl: STAGGER.late });
       }
     });
     k.start = worst;
@@ -311,12 +324,12 @@ const violin: ChartSpec<ViolinData> = {
     const t = { lo: 0, hi: d.max, t: d.ticks, step: d.ticks[1]! - d.ticks[0]! };
     const f = k.vframe({ max: d.max, fmt: (v) => `${v}${v === d.max ? ` ${d.unit}` : ''}`, top: 12, bottom: 26, right: 8, ticks: t });
     const grid: number[] = [];
-    for (let v = 0; v <= d.max; v += 0.5) grid.push(v);
+    for (let v = 0; v <= d.max && grid.length < MAX_CHART_STEPS; v += 0.5) grid.push(v);
     const dens = d.groups.map((g) => kde(g.values, grid, silver(g.values) * 1.05));
     const dmax = Math.max(...dens.flat());
     const band = (f.x1 - f.x0) / d.groups.length;
     const half = Math.min(band * 0.4, 70);
-    const fillP = k.hatch('t2', 4, 1.5, undefined, { angle: 90 });
+    const fillP = k.piece.texture('hatch', 't2', { angle: 90, ground: false, strength: 'full', look: 'tight' });
     d.groups.forEach((g, i) => {
       const cx = f.x0 + band * (i + 0.5);
       const dn = dens[i]!;
@@ -324,7 +337,9 @@ const violin: ChartSpec<ViolinData> = {
       const last = g.values[g.values.length - 1]!;
       const pts = grid.map((v, j) => [(dn[j]! / dmax) * half, f.y(v)] as const).filter((_q, j) => dn[j]! / dmax > 0.004 || (grid[j]! >= first && grid[j]! <= last));
       const d0 = `M${pts.map((q) => `${r2(cx + q[0])},${r2(q[1])}`).join('L')}L${pts.slice().reverse().map((q) => `${r2(cx - q[0])},${r2(q[1])}`).join('L')}Z`;
-      k.text(k.bg, cx, h - 8, g.name, { anchor: 'middle' });
+      const nm = fit(g.name, band - 8);
+      const ins = inside(cx, measure(nm), 0, w);
+      tickLabel(k, k.bg, ins.x, h - 8, nm, { full: g.name, anchor: ins.anchor });
       const q1 = quant(g.values, 0.25);
       const q2 = quant(g.values, 0.5);
       const q3 = quant(g.values, 0.75);
@@ -334,16 +349,28 @@ const violin: ChartSpec<ViolinData> = {
       }, [cx - band / 2, f.top, band, f.yb - f.top]);
       const c: ChartNode[] = [];
       c.push({ t: 'path', d: d0, fill: fillP });
-      c.push({ t: 'path', d: d0, stroke: 't3', sw: 1 });
-      c.push({ t: 'rect', x: cx - 2, y: r2(f.y(q3)), w: 4, h: r2(f.y(q1) - f.y(q3)), r: 2, fill: 'ink' });
-      k.circle(c, cx, f.y(q2), 6.5, 'acc', { halo: true });
-      k.circle(c, cx, f.y(q2), 3.5, 'acc');
-      m.nodes.push({ t: 'g', grow: 's', dl: i * 100, children: c });
+      k.piece.seriesLine(c, d0, { tone: 't3', width: 'hair', draw: false });
+      k.piece.bar(c, cx - 2, f.y(q3), cx + 2, f.y(q1), { tone: 'ink', radius: 'xs' });
+      k.piece.point(c, cx, f.y(q2), { tone: 'acc', kind: 'ring', size: 'lg' });
+      m.nodes.push({ t: 'g', grow: 's', dl: stagger(i, { step: 'wide' }), children: c });
       const lab: ChartNode[] = [];
       const txt = `${q2.toFixed(1)} ${d.unit}`;
-      const right = cx + 12 + measure(txt, 13, 600) < w - 2;
-      k.text(lab, right ? cx + 12 : cx - 12, f.y(q2) + 4, txt, { anchor: right ? 'start' : 'end', kind: 'vlab', halo: true });
-      k.fg.push({ t: 'g', children: lab, fade: true, dl: 650 });
+      // The label stands just outside the body at the median (never on its hatch).
+      const at = Math.max(0, grid.findIndex((v) => v >= q2));
+      const edge = cx + (Math.max(...dn.slice(Math.max(0, at - 4), at + 5)) / dmax) * half + 8;
+      const tw = measure(txt, 14, 600);
+      // It stays in its own band (a narrow chart has no room beside a wide body): right, else left, else above the body's top.
+      const bandEnd = i === d.groups.length - 1 ? w - 2 : cx + band / 2;
+      const bandStart = i === 0 ? f.x0 : cx - band / 2;
+      const right = edge + tw < bandEnd;
+      const left = !right && 2 * cx - edge - tw > bandStart;
+      if (right || left) {
+        k.piece.valueLabel(lab, right ? edge : 2 * cx - edge, f.y(q2) + 4, txt, { anchor: right ? 'start' : 'end', size: 'label', halo: true });
+      } else {
+        const topY = Math.min(...pts.map((q) => q[1]));
+        k.piece.valueLabel(lab, cx, Math.max(f.top + 10, topY - 6), txt, { anchor: 'middle', size: 'label', halo: true });
+      }
+      k.fg.push({ t: 'g', children: lab, fade: true, dl: STAGGER.late });
     });
     k.start = 0;
   },
@@ -380,10 +407,10 @@ function beeswarmDemo(): BeeswarmData {
   };
 }
 const swarmLayout = (W: number, d: BeeswarmData) => {
-  const m = { l: 62, r: 10, t: 22, b: 26 };
+  const m = { l: clamp(Math.max(52, ...d.rows.map((rw) => measure(rw.name, 12) + 10)), 62, W * 0.3), right: 10, t: 22, b: 26 };
   const rr = W < 480 ? 3 : 3.5;
   const D = rr * 2 + 1;
-  const x = lin(0, d.max, m.l, W - m.r);
+  const x = lin(0, d.max, m.l, W - m.right);
   const lay = d.rows.map((rw) => {
     const pts = rw.points.map((p) => ({ p, px: x(p.value), sy: 0 })).sort((a, b) => a.px - b.px);
     const placed: typeof pts = [];
@@ -426,40 +453,38 @@ const beeswarm: ChartSpec<BeeswarmData> = {
   table: (d) => ({ caption: d.caption, columns: ['Page', ...d.rows.map((r) => r.name)], rows: PAGES.map((p, i) => [p, ...d.rows.map((r) => r.points[i]!.value.toFixed(2))]) }),
   build(k, { data: d, variant, h, w }) {
     const { m, rr, x, lay, band } = swarmLayout(w, d);
-    const hatchP = k.hatch('acc', 7, 1, undefined, { op: 0.22 });
-    k.bg.push({ t: 'rect', x: r2(x(d.poor)), y: m.t - 4, w: r2(w - m.r - x(d.poor)), h: h - m.b - m.t + 4, r: 6, fill: hatchP });
-    for (let v = 0; v <= d.max; v++) k.text(k.bg, x(v), h - 8, `${v}${v === d.max ? ` ${d.unit}` : ''}`, { anchor: 'middle' });
+    k.piece.band(k.bg, x(d.poor), m.t - 4, w - m.right, h - m.b, { tone: 'acc', texture: 'hatch', ink: { strength: 'wash', ground: false, look: 'fine' }, radius: 'tag' });
+    for (let v = 0, c = 0; v <= d.max && c++ < MAX_CHART_STEPS; v++) tickLabel(k, k.bg, x(v), h - 8, `${v}${v === d.max ? ` ${d.unit}` : ''}`, { anchor: 'middle' });
     ([[d.good, '← Good', 'end', -5], [d.poor, 'Poor →', 'start', 5]] as const).forEach(([v, t, an, dx]) => {
       const px = Math.round(x(v)) + 0.5;
-      k.line(k.bg, px, m.t - 4, px, h - m.b, 'drop');
-      k.text(k.bg, px + dx, m.t - 8, t, { anchor: an });
+      k.piece.rule(k.bg, { kind: 'drop', x1: px, y1: m.t - 4, x2: px, y2: h - m.b });
+      tickLabel(k, k.bg, px + dx, m.t - 8, t, { anchor: an });
     });
-    k.line(k.bg, m.l, h - m.b + 0.5, w - m.r, h - m.b + 0.5, 'base');
+    k.piece.rule(k.bg, { kind: 'base', x1: m.l, y1: h - m.b + 0.5, x2: w - m.right, y2: h - m.b + 0.5 });
     const tone = (v: number): ChartTone => (v <= d.good ? 't3' : v <= d.poor ? 'ink' : 'acc');
     let slow: { v: number; px: number; cy: number; key: string } | null = null;
     const pos: { x: number; y: number; r: number; key: string }[] = [];
     lay.forEach((pts, ri) => {
       const rw = d.rows[ri]!;
       const cy0 = m.t + band * (ri + 0.5);
-      if (ri) k.line(k.bg, m.l, Math.round(m.t + band * ri) + 0.5, w - m.r, Math.round(m.t + band * ri) + 0.5, 'grid');
-      k.text(k.bg, 0, cy0 + 4, rw.name, { kind: 'cat' });
+      if (ri) k.piece.rule(k.bg, { kind: 'grid', x1: m.l, y1: Math.round(m.t + band * ri) + 0.5, x2: w - m.right, y2: Math.round(m.t + band * ri) + 0.5 });
+      catLabel(k, k.bg, 0, cy0 + 4, fit(rw.name, m.l - 10), { full: rw.name });
       pts.forEach((q) => {
         const cy = variant === 'swarm' ? cy0 + q.sy : cy0 + (q.p.jitter - 0.5) * Math.min(band - 2 * (rr * 2 + 1), 44);
         const v = q.p.value;
         const rating = v <= d.good ? 'Good' : v <= d.poor ? 'Needs work' : 'Poor';
         const mk = k.mark(rw.key, { title: q.p.label, rows: [sw(tone(v), rw.name, `${v.toFixed(2)} ${d.unit}`), row('Rating', rating)] });
-        k.circle(mk.nodes, q.px, cy, rr, tone(v), { grow: 's', dl: Math.round((q.px / w) * 500), outline: 'card' });
+        k.piece.point(mk.nodes, q.px, cy, { tone: tone(v), kind: 'ring', size: rr < 3.5 ? 'md' : 'hover', grow: 's', dl: sweep(q.px, w) });
         pos.push({ x: q.px, y: cy, r: rr, key: rw.key });
         if (!slow || v > slow.v) slow = { v, px: q.px, cy, key: rw.key };
       });
     });
     const sl = slow as { v: number; px: number; cy: number; key: string } | null;
     if (sl) {
-      k.circle(k.bg, sl.px, sl.cy, rr + 3, 'acc', { halo: true, series: sl.key });
       const right = sl.px + 70 > w;
       const g: ChartNode[] = [];
-      k.text(g, right ? sl.px - 9 : sl.px + 9, sl.cy - 9, `${sl.v.toFixed(1)} ${d.unit}`, { anchor: right ? 'end' : 'start', kind: 'vlab', halo: true });
-      k.fg.push({ t: 'g', children: g, fade: true, dl: 650, series: sl.key });
+      k.piece.valueLabel(g, right ? sl.px - 9 : sl.px + 9, sl.cy - 9, `${sl.v.toFixed(1)} ${d.unit}`, { anchor: right ? 'end' : 'start', size: 'label', halo: true });
+      k.fg.push({ t: 'g', children: g, fade: true, dl: STAGGER.late, series: sl.key });
     }
     k.columns = d.rows[0]!.points.length;
     k.pick = (px, py, hidden) => {
@@ -526,19 +551,19 @@ const ridgeline: ChartSpec<RidgelineData> = {
     rows: d.rows.map((rw) => [rw.name, rw.values[0]!.toFixed(1), quant(rw.values, 0.5).toFixed(1), rw.values[rw.values.length - 1]!.toFixed(1), String(rw.values.length)]),
   }),
   build(k, { data: d, h, w }) {
-    const m = { l: 40, r: 10, t: 8, b: 26 };
+    const m = { l: clamp(Math.max(32, ...d.rows.map((rw) => measure(rw.label, 12, 600) + 10)), 40, w * 0.3), right: 10, t: 8, b: 26 };
     const stp = w < 480 ? 20 : 22;
     const amp = stp * 2.4;
     const [d0, d1] = d.domain;
-    const x = lin(d0, d1, m.l, w - m.r);
+    const x = lin(d0, d1, m.l, w - m.right);
     const grid: number[] = [];
-    for (let v = d0; v <= d1; v += 0.25) grid.push(v);
+    for (let v = d0; v <= d1 && grid.length < MAX_CHART_STEPS; v += 0.25) grid.push(v);
     const dens = d.rows.map((rw) => kde(rw.values, grid, Math.max(0.9, silver(rw.values) * 1.1)));
     const dmax = Math.max(...dens.flat());
     const meds = d.rows.map((rw) => quant(rw.values, 0.5));
     const hot = meds.indexOf(Math.max(...meds));
-    const ticksP = k.tickPat('t2', 2, 2);
-    d.ticks.forEach((v, i) => k.text(k.bg, x(v), h - 8, `${v}${i === d.ticks.length - 1 ? ` ${d.unit}` : '°'}`, { anchor: 'middle' }));
+    const ticksP = k.piece.texture('tick', 't2', INK_PLAIN);
+    d.ticks.forEach((v, i) => tickLabel(k, k.bg, x(v), h - 8, `${v}${i === d.ticks.length - 1 ? ` ${d.unit}` : '°'}`, { anchor: 'middle' }));
     d.rows.forEach((rw, i) => {
       const base = m.t + amp + i * stp;
       const dn = dens[i]!;
@@ -548,25 +573,22 @@ const ridgeline: ChartSpec<RidgelineData> = {
       const area = `${line}L${r2(x(d1))},${r2(base)}L${r2(x(d0))},${r2(base)}Z`;
       const med = meds[i]!;
       const py = base - (dn[grid.findIndex((q) => q >= med)]! / dmax) * amp;
-      k.text(k.bg, 0, Math.round(base) + 4, rw.label, { strong: on });
+      tickLabel(k, k.bg, 0, Math.round(base) + 4, fit(rw.label, m.l - 10, 12, on ? 600 : 400), { full: rw.label, strong: on });
       const mk = k.mark('ridge', {
         title: rw.name,
         rows: [sw(on ? 'acc' : 't3', 'Median high', `${med.toFixed(1)} ${d.unit}`), row('Range', `${rw.values[0]!.toFixed(1)}${NDASH}${rw.values[rw.values.length - 1]!.toFixed(1)} ${d.unit}`), row(d.count, String(rw.values.length))],
       });
       const c: ChartNode[] = [];
-      k.line(c, m.l, Math.round(base) + 0.5, w - m.r, Math.round(base) + 0.5, 'grid');
+      k.piece.rule(c, { kind: 'grid', x1: m.l, y1: Math.round(base) + 0.5, x2: w - m.right, y2: Math.round(base) + 0.5 });
       c.push({ t: 'path', d: area, fill: 'card' });
-      if (on) c.push({ t: 'path', d: area, fill: 'acc', fillOpacity: 0.16 });
-      else c.push({ t: 'path', d: area, fill: ticksP });
-      c.push({ t: 'path', d: line, stroke: on ? 'acc' : 't3', sw: on ? 2 : 1.5 });
-      k.line(c, x(med), base, x(med), py, on ? 'dropAcc' : 'drop');
-      mk.nodes.push({ t: 'g', grow: 'y', dl: i * 45, children: c });
+      k.piece.seriesLine(c, line, { tone: on ? 'acc' : 't3', width: on ? 'line' : 'mark', draw: false, area, ...(on ? {} : { areaFill: ticksP }) });
+      k.piece.rule(c, { kind: 'drop', tone: on ? 'acc' : undefined, x1: x(med), y1: base, x2: x(med), y2: py });
+      mk.nodes.push({ t: 'g', grow: 'y', dl: stagger(i), children: c });
       if (on) {
         const lab: ChartNode[] = [];
-        k.circle(lab, x(med), py, 6, 'acc', { halo: true });
-        k.circle(lab, x(med), py, 3, 'acc');
-        k.text(lab, x(med) + 9, py - 6, `${med.toFixed(1)} ${d.unit}`, { kind: 'vlab', halo: true });
-        k.fg.push({ t: 'g', children: lab, fade: true, dl: 700 });
+        k.piece.point(lab, x(med), py, { tone: 'acc', kind: 'ring', size: 'lg' });
+        k.piece.valueLabel(lab, x(med) + 9, py - 6, `${med.toFixed(1)} ${d.unit}`, { size: 'label', halo: true });
+        k.fg.push({ t: 'g', children: lab, fade: true, dl: STAGGER.late });
       }
     });
     k.start = hot;
@@ -656,9 +678,19 @@ const scatter: ChartSpec<ScatterData> = {
     const top3 = d.points.map((_p, i) => i).sort((a, b) => Math.abs(tr.res[b]!) - Math.abs(tr.res[a]!)).slice(0, 3);
     const x1 = d.xMax - 1000;
     const tg: ChartNode[] = [];
-    tg.push({ t: 'path', d: `M${r2(x(0))},${r2(f.y(tr.a))}L${r2(x(x1))},${r2(f.y(tr.a + tr.b * x1))}`, stroke: 't3', sw: 1.5, dash: '4 4' });
-    k.text(tg, x(x1) - 2, f.y(tr.a + tr.b * x1) - 8, `Trend · R² ${tr.r2.toFixed(2)}`, { anchor: 'end' });
-    k.fg.push({ t: 'g', children: tg, fade: true, dl: 450 });
+    k.piece.seriesLine(tg, `M${r2(x(0))},${r2(f.y(tr.a))}L${r2(x(x1))},${r2(f.y(tr.a + tr.b * x1))}`, { tone: 't3', width: 'mark', dash: DASH, draw: false });
+    const trendTxt = `Trend · R² ${tr.r2.toFixed(2)}`;
+    tickLabel(k, tg, x(x1) - 2, f.y(tr.a + tr.b * x1) - 8, trendTxt, { anchor: 'end' });
+    // What an annotation has to stay clear of: the trend line and its label, and every point.
+    const keep: Box[] = [...lineBoxes(x(0), f.y(tr.a), x(x1), f.y(tr.a + tr.b * x1), 4), textBox(x(x1) - 2, f.y(tr.a + tr.b * x1) - 8, measure(trendTxt, 12), 'end')];
+    d.points.forEach((q) => keep.push(discBox(x(q.x), f.y(q.y), DOT.lg + 1)));
+    // ... and the drop guide of every called-out point: no guide line runs through another point's name
+    top3.forEach((j) => {
+      const gx = x(d.points[j]!.x);
+      keep.push({ x0: gx - 3, y0: f.y(d.points[j]!.y) + 8, x1: gx + 3, y1: f.yb });
+    });
+    const noted: Box[] = [];
+    k.fg.push({ t: 'g', children: tg, fade: true, dl: STAGGER.late });
     const order = d.points.map((p, i) => ({ p, i })).sort((a, b) => a.p.x - b.p.x);
     const pos: { x: number; y: number; r: number; key: string }[] = [];
     order.forEach(({ p, i }) => {
@@ -666,7 +698,8 @@ const scatter: ChartSpec<ScatterData> = {
       const cy = f.y(p.y);
       const out = top3.includes(i);
       const ch = d.channels.find((c) => c.key === p.channel)!;
-      const rad = out ? 4.5 : p.channel === 'search' ? 3.5 : 3.25;
+      const size = out ? 'lg' : p.channel === 'search' ? 'hover' : 'md';
+      const rad = DOT[size];
       const look: ChartTone = p.channel === 'display' ? 't3' : 'ink';
       const m = k.mark(p.channel, {
         title: p.name,
@@ -674,17 +707,40 @@ const scatter: ChartSpec<ScatterData> = {
       });
       m.guide = `M${r2(f.x0)},${r2(cy)}H${r2(cx)}V${r2(f.yb)}`;
       if (out) {
-        k.line(k.bg, cx, cy + 8, cx, f.yb, 'dropAcc', { series: p.channel, fade: true, dl: 600 });
-        k.circle(k.bg, cx, cy, 8, 'acc', { halo: true, series: p.channel });
+        segment(k, k.bg, cx, cy + 8, cx, f.yb, 'acc', 'hair', { series: p.channel, fade: true, dl: STAGGER.late });
       }
-      if (out) k.circle(m.nodes, cx, cy, rad, 'acc', { grow: 's', dl: Math.round((cx / w) * 450), outline: 'card' });
-      else if (p.channel === 'social') k.circle(m.nodes, cx, cy, rad, 'card', { grow: 's', dl: Math.round((cx / w) * 450), outline: 'ink' });
-      else k.circle(m.nodes, cx, cy, rad, look, { grow: 's', dl: Math.round((cx / w) * 450), outline: 'card' });
+      if (out) k.piece.point(m.nodes, cx, cy, { tone: 'acc', kind: 'ring', size, grow: 's', dl: sweep(cx, w) });
+      else if (p.channel === 'social') k.piece.point(m.nodes, cx, cy, { tone: 'ink', kind: 'hollow', size, grow: 's', dl: sweep(cx, w) });
+      else k.piece.point(m.nodes, cx, cy, { tone: look, kind: 'ring', size, grow: 's', dl: sweep(cx, w) });
       if (out) {
-        const right = cx + measure(p.name, 12) + 12 < f.x1;
+        // Try the sides of the point, away from the trend first; shorten the name when only a narrow gap is clear.
+        const up = tr.res[i]! > 0;
+        const dys = up ? [-6, 14] : [14, -6];
+        const bounds = { x0: 0, y0: 0, x1: w, y1: f.yb };
+        const own = discBox(cx, cy, DOT.lg + 1);
+        const obstacles = [...keep.filter((b) => !overlaps(b, own, -2)), ...noted];
+        let best: { t: string; sx: number; sy: number; an: 'start' | 'end'; box: Box } | null = null;
+        for (const room of [Infinity, 190, 150, 120, 96, 80, 64, 52, 44]) {
+          const t = Number.isFinite(room) ? fit(p.name, room) : p.name;
+          const tw = measure(t, 12);
+          const spots = dys.flatMap((dy) => ([[cx + 10, 'start'], [cx - 10, 'end']] as const).map(([sx, an]) => ({ t, sx, sy: cy + dy, an, box: textBox(sx, cy + dy, tw, an) })));
+          best = firstClear(spots, obstacles, bounds);
+          if (best) break;
+        }
+        if (!best) {
+          // no clear gap: the name goes to the roomier side of the point, cut only to that room
+          const roomR = w - 4 - (cx + 10);
+          const roomL = cx - 10 - 4;
+          const t = fit(p.name, Math.max(80, Math.min(190, Math.max(roomR, roomL))));
+          const tw = measure(t, 12);
+          const an = roomR >= roomL ? 'start' : 'end';
+          const sx = an === 'start' ? cx + 10 : cx - 10;
+          best = { t, sx, sy: cy + dys[0]!, an, box: textBox(sx, cy + dys[0]!, tw, an) };
+        }
+        noted.push(best.box);
         const g: ChartNode[] = [];
-        k.text(g, right ? cx + 10 : cx - 10, cy + (tr.res[i]! > 0 ? -6 : 14), p.name, { anchor: right ? 'start' : 'end', kind: 'cat', halo: true });
-        k.fg.push({ t: 'g', children: g, fade: true, dl: 650, series: p.channel });
+        catLabel(k, g, best.sx, best.sy, best.t, { full: p.name, anchor: best.an, halo: true });
+        k.fg.push({ t: 'g', children: g, fade: true, dl: STAGGER.late, series: p.channel });
       }
       pos.push({ x: cx, y: cy, r: rad, key: p.channel });
     });
@@ -714,20 +770,24 @@ export interface BubbleData {
   yName: string;
   zName: string;
   markets: { name: string; code: string; region: string; x: number; y: number; z: number }[];
+  /** Each region's texture inside its tint, for print and colour-blind readers (default on). */
+  patterns?: boolean | undefined;
 }
 const MARKETS: BubbleData['markets'] = ([
   ['Germany', 'DE', 'eu', 3.1, 92, 18.4], ['France', 'FR', 'eu', 2.7, 85, 11.2], ['United Kingdom', 'UK', 'eu', 3.4, 98, 21.6], ['Spain', 'ES', 'eu', 2.2, 71, 5.8], ['Italy', 'IT', 'eu', 2.0, 78, 6.4], ['Netherlands', 'NL', 'eu', 3.6, 104, 7.9], ['Sweden', 'SE', 'eu', 3.3, 112, 4.2],
   ['United States', 'US', 'am', 3.8, 118, 42.5], ['Canada', 'CA', 'am', 3.2, 101, 8.1], ['Brazil', 'BR', 'am', 1.7, 54, 6.9], ['Mexico', 'MX', 'am', 1.9, 61, 4.6],
   ['Japan', 'JP', 'ap', 2.9, 127, 14.8], ['Australia', 'AU', 'ap', 3.0, 108, 9.3], ['India', 'IN', 'ap', 1.4, 33, 5.1], ['Singapore', 'SG', 'ap', 3.5, 124, 3.4],
 ] as const).map(([name, code, region, x, y, z]) => ({ name, code, region, x, y, z }));
-const bubbleR = (w: number) => clamp(w * 0.065, 18, 34);
+const bubbleR = (w: number) => clamp(w * 0.065, 16, 34);
+/** Each region's colour; its texture rides inside the tint while `patterns` is on. */
+const REGION_TONES = ['purple', 'orange', 'green'] as const;
 const bubble: ChartSpec<BubbleData> = {
   id: 'bubble',
   name: 'Bubble',
   use: 'Use it when a third measure, shown as area, changes how two others should be read.',
   accent: 'blue',
   summary: 'Bubble chart of 15 markets: conversion rate against average order value, bubble area is annual revenue. The United States is largest at $42.5M; India and Brazil convert lowest with the smallest orders.',
-  height: (w) => Math.round(clamp(w * 0.62, 260, 340)),
+  height: (w) => Math.round(clamp(w * 0.62, 260, 340)) + 16,
   demo: {
     caption: 'Markets by conversion, order value and revenue',
     regions: [{ key: 'eu', label: 'Europe', texture: 'tick' }, { key: 'am', label: 'Americas', texture: 'dot' }, { key: 'ap', label: 'Asia Pacific', texture: 'hatch' }],
@@ -736,79 +796,85 @@ const bubble: ChartSpec<BubbleData> = {
     zName: 'Revenue',
     markets: MARKETS,
   },
-  legend: (_v, d, w) => {
-    const rmax = bubbleR(w);
+  legend: (_v, d) => {
     const zmax = Math.max(...d.markets.map((m) => m.z));
     const vals = [5, 20, 40];
-    const hgt = rmax * 2 + 2;
+    const pat = d.patterns !== false;
     return [
-      ...d.regions.map((r) => ({ key: r.key, label: r.label, tone: 't3' as ChartTone, texture: r.texture })),
-      {
-        label: d.zName,
-        tone: 'none' as ChartTone,
-        texture: 'text' as const,
-        art: art(rmax * 2 + 52, hgt, 'bubble', (kk) => {
-          vals.forEach((v) => {
-            const rr = Math.sqrt(v / zmax) * rmax;
-            kk.bg.push({ t: 'circle', cx: rmax + 1, cy: hgt - 1 - rr, r: rr, fill: 'none', outline: 't3' });
-            kk.line(kk.bg, rmax + 1, hgt - 1 - 2 * rr, rmax * 2 + 8, hgt - 1 - 2 * rr, 'drop');
-            kk.text(kk.bg, rmax * 2 + 12, hgt - 1 - 2 * rr + 4, `$${v}M`);
-          });
-        }),
-      },
+      ...d.regions.map((r, i) => ({ key: r.key, label: r.label, tone: REGION_TONES[i % REGION_TONES.length] as ChartTone, texture: pat ? r.texture : undefined })),
+      scaleEntry(d.zName, { kind: 'size', steps: vals.map((v) => ({ level: +Math.sqrt(v / zmax).toFixed(2), label: `$${v}M` })) }),
     ];
   },
   table: (d) => ({ caption: d.caption, columns: ['Market', 'Region', d.xName, d.yName, d.zName], rows: d.markets.map((m) => [m.name, d.regions.find((r) => r.key === m.region)!.label, `${m.x.toFixed(1)}%`, `$${m.y}`, `$${m.z}M`]) }),
   build(k, { data: d, h, w }) {
     const rmax = bubbleR(w);
-    const f = k.vframe({ max: 150, fmt: (v) => `$${v}`, top: 14, bottom: 26, right: 14, ticks: { lo: 20, hi: 150, t: [20, 80, 140], step: 60 } });
+    const narrow = w < 420;
+    // Room for the y title above the plot and the x title under the ticks.
+    const f = k.vframe({ max: 150, fmt: (v) => `$${v}`, top: 26, bottom: 42, right: 12, ticks: { lo: 20, hi: 150, t: [20, 80, 140], step: 60 } });
     const x = lin(1, 4.5, f.x0, f.x1);
-    k.xLabels([1, 2, 3, 4].map((v) => ({ x: x(v), s: `${v}%` })), h - 8, w);
+    k.xLabels([1, 2, 3, 4].map((v) => ({ x: x(v), s: `${v}%` })), f.yb + 18, w);
+    k.piece.axisLabel(k.bg, 0, 12, fit(d.yName, w / 2), { anchor: 'start', title: d.yName });
+    k.piece.axisLabel(k.bg, f.x0 + (f.x1 - f.x0) / 2, h - 4, fit(d.xName, w / 2), { anchor: 'middle', title: d.xName });
     const zmax = Math.max(...d.markets.map((m) => m.z));
-    const fills: Record<string, ChartMarkFill> = {};
+    const pat = d.patterns !== false;
+    const tone = (key: string): ChartTone => REGION_TONES[Math.max(0, d.regions.findIndex((r) => r.key === key)) % REGION_TONES.length]!;
+    const tex: Record<string, ChartMarkFill | undefined> = {};
     d.regions.forEach((r) => {
-      fills[r.key] = r.texture === 'tick' ? k.tickPat('t3', 1.5, 2.5) : r.texture === 'dot' ? k.dotPat('t3', 4.5, 1.15) : k.hatch('t3', 5, 1.2);
+      tex[r.key] = pat ? k.piece.texture(r.texture, tone(r.key), { strength: 'soft', ground: false, look: 'light' }) : undefined;
     });
     const top = d.markets.reduce((a, m) => (m.z > a.z ? m : a));
+    // Biggest first, smallest on top, so a small market is never buried.
     const ds = d.markets.slice().sort((p, q) => q.z - p.z);
-    const pos: { x: number; y: number; r: number; key: string }[] = [];
-    ds.forEach((m, i) => {
+    const bs: (Bubble & { key: string })[] = ds.map((m) => {
       const r = Math.sqrt(m.z / zmax) * rmax;
-      const cx = clamp(x(m.x), r + 2, w - r - 2);
-      const cy = Math.max(f.y(m.y), r + 2);
-      const on = m === top;
+      return { cx: clamp(x(m.x), f.x0 + r + 2, f.x1 - r - 2), cy: clamp(f.y(m.y), r + 2, f.yb - r), r, tone: tone(m.region), lead: m === top, code: m.code, name: m.name, insideOnly: narrow, key: m.region, series: m.region };
+    });
+    const taken: Box[] = [];
+    // The top market's value and name: beside its bubble wherever no other bubble is.
+    const lb = bs[ds.indexOf(top)]!;
+    {
+      const v = `$${top.z}M`;
+      const nm = fit(top.name, 140);
+      const bw = Math.max(measure(v, TEXT_SIZE.label, 600), measure(nm));
+      const bh = TEXT_SIZE.label + TEXT_SIZE.tick + 4;
+      const others = bs.filter((q) => q !== lb).map((q) => discBox(q.cx, q.cy, q.r + 1));
+      const spots = ([
+        [lb.cx + lb.r + 8, lb.cy - bh / 2, 'start'],
+        [lb.cx - lb.r - 8, lb.cy - bh / 2, 'end'],
+        [lb.cx, lb.cy - lb.r - 6 - bh, 'middle'],
+        [lb.cx, lb.cy + lb.r + 8, 'middle'],
+      ] as const).map(([sx, sy, an]) => {
+        const x0 = an === 'start' ? sx : an === 'end' ? sx - bw : sx - bw / 2;
+        return { sx, sy, an, box: { x0, y0: sy, x1: x0 + bw, y1: sy + bh } };
+      });
+      const spot = firstClear(spots, others, { x0: 0, y0: 0, x1: w, y1: f.yb }) ?? spots[2]!;
+      taken.push(spot.box);
+      const g: ChartNode[] = [];
+      k.piece.valueLabel(g, spot.sx, spot.sy + TEXT_SIZE.label * 0.85, v, { anchor: spot.an, size: 'label', halo: true });
+      tickLabel(k, g, spot.sx, spot.sy + bh - 2, nm, { anchor: spot.an, halo: true, full: top.name });
+      k.fg.push({ t: 'g', children: g, fade: true, dl: STAGGER.late, series: top.region });
+    }
+    const labels = bubbleLabels(k, bs, { x0: f.x0, y0: 0, x1: w, y1: f.yb }, taken, { halo: pat });
+    ds.forEach((m, i) => {
+      const b = bs[i]!;
       const rg = d.regions.find((q) => q.key === m.region)!;
       const mk = k.mark(m.region, {
         title: m.name,
-        rows: [sw(on ? 'acc' : fills[m.region]!, 'Region', rg.label), row(d.xName, `${m.x.toFixed(1)}%`), row(d.yName, `$${m.y}`), row(d.zName, `$${m.z.toFixed(1)}M`)],
+        rows: [sw(b.lead ? 'acc' : b.tone, 'Region', rg.label), row(d.xName, `${m.x.toFixed(1)}%`), row(d.yName, `$${m.y}`), row(d.zName, `$${m.z.toFixed(1)}M`)],
       });
-      const c: ChartNode[] = [];
-      c.push({ t: 'circle', cx: r2(cx), cy: r2(cy), r: r2(r), fill: on ? 'acc' : 'card', outline: on ? 'card' : undefined });
-      if (!on) c.push({ t: 'circle', cx: r2(cx), cy: r2(cy), r: r2(r - 0.5), fill: fills[m.region]!, outline: 't3' });
-      const lbl = m.name.length * 11 * 0.56 + 8 < 2 * r ? m.name : m.code.length * 11 * 0.56 + 6 < 2 * r ? m.code : null;
-      if (lbl) k.text(c, cx, cy + 4, lbl, { anchor: 'middle', kind: 'vl', strong: true, halo: !on, ...(on ? { tone: 'card' as ChartTone } : {}) });
-      mk.nodes.push({ t: 'g', grow: 's', dl: i * 35, children: c });
-      pos.push({ x: cx, y: cy, r, key: m.region });
-      if (on) {
-        const below = cy + r + 18 < h - 26;
-        const g: ChartNode[] = [];
-        k.text(g, below ? cx : cx - r - 8, below ? cy + r + 16 : cy + 4, `$${m.z}M`, { anchor: below ? 'middle' : 'end', kind: 'vlab', halo: true });
-        k.fg.push({ t: 'g', children: g, fade: true, dl: 650, series: m.region });
-      }
+      mk.x = b.cx;
+      mk.y = b.cy;
+      bubbleDisc(k, mk.nodes, b, { texture: b.lead ? undefined : tex[m.region], dl: stagger(i) });
+      const lab = labels[i];
+      if (lab) mk.nodes.push({ t: 'g', fade: true, dl: STAGGER.late, children: lab });
+      // Hover and focus: dotted guides to both axes, the exact x and y in soft pills at their ends.
+      mk.guide = `M${r2(f.x0)},${r2(b.cy)}H${r2(b.cx - b.r - 3)}M${r2(b.cx)},${r2(b.cy + b.r + 3)}V${r2(f.yb)}`;
+      const pins: ChartNode[] = [];
+      k.piece.badge(pins, b.cx, f.yb + 14, `${m.x.toFixed(1)}%`, { tone: 'neutral' });
+      k.piece.badge(pins, f.x0 - 4, b.cy, `$${m.y}`, { tone: 'neutral', anchor: 'end' });
+      mk.pins = pins;
     });
-    k.pick = (px, py, hidden) => {
-      let best = -1;
-      let bd = Infinity;
-      pos.forEach((q, i) => {
-        if (hidden?.has(q.key)) return;
-        const dd = Math.hypot(q.x - px, q.y - py) - q.r;
-        if (dd < bd) {
-          bd = dd;
-          best = i;
-        }
-      });
-      return bd > 6 ? -1 : best;
-    };
+    k.pick = (px, py, hidden) => pickBubble(bs, px, py, hidden);
   },
 };
 
@@ -844,12 +910,21 @@ function heatmapDemo(): HeatmapData {
     ),
   };
 }
-const RS = [0.18, 0.36, 0.52, 0.68, 0.84, 1];
-const heatGeom = (w: number) => {
-  const m = { l: 36, t: 34, b: 22 };
+/** Calm dots: every hour is one dot of one size; only its heat step (chart.heat blue 1–4, the Heatmap Table's shades) changes. */
+const HEAT_TONES: readonly ChartTone[] = ['heat1', 'heat2', 'heat3', 'heat4'];
+/** Under a tenth of the scale an hour is quiet: a dot in the lightest hairline colour. */
+const HEAT_QUIET = 0.1;
+const heatTone = (v: number, mx: number): ChartTone => (v / mx < HEAT_QUIET ? 'heat0' : HEAT_TONES[heatStep(v, 0, mx) - 1]!);
+const heatGeom = (w: number, labels: readonly string[] = [], now = false) => {
+  // a label column as wide as the longest row label (up to a third of the card), so a name never runs under the first cells
+  const lw = Math.ceil(Math.max(0, ...labels.map((s) => measure(s, TICK_SIZE)))) + 10;
+  // the top keeps room for the peak Badge; a now marker adds its Badge under the hour labels
+  const m = { l: Math.max(36, Math.min(lw, w * 0.34)), t: BADGE.height + 12, b: 22 + (now ? BADGE.height + 6 : 0) };
   const cw = (w - m.l) / 24;
   const ch = clamp(cw * 1.4, 22, 34);
-  return { m, cw, ch };
+  // one dot size for every hour: about half the cell, 5 to 12 px across
+  const r = clamp(Math.min(cw, ch) * 0.24, 2.5, 6);
+  return { m, cw, ch, r };
 };
 const heatmap: ChartSpec<HeatmapData> = {
   id: 'heatmap',
@@ -858,216 +933,63 @@ const heatmap: ChartSpec<HeatmapData> = {
   accent: 'blue',
   summary: 'Heatmap of sessions by weekday and hour. Weekdays peak around 10:00 and 15:00 with up to about 5,000 sessions an hour; weekends stay low, with a late-morning bump.',
   height: (w, d) => {
-    const { m, ch } = heatGeom(w);
+    const { m, ch } = heatGeom(w, d.rows.map((r) => r.label), !!d.now);
     return Math.round(m.t + ch * d.rows.length + m.b);
   },
   demo: heatmapDemo(),
   legend: (_v, d) => {
     const mx = niceMax(Math.max(...d.values.flat()), 6);
     return [
-      {
-        label: '',
-        tone: 'none',
-        texture: 'text',
-        art: art(132, 28, 'heat', (kk) => {
-          RS.forEach((f, i) => kk.circle(kk.bg, 8 + i * 22, 8, Math.max(1.4, 7 * f), i ? 'acc' : 't2'));
-          kk.text(kk.bg, 1, 25, '0', { anchor: 'start' });
-          kk.text(kk.bg, 8 + 3 * 22, 25, abbr(mx / 2), { anchor: 'middle' });
-          kk.text(kk.bg, 8 + 5 * 22, 25, abbr(mx), { anchor: 'middle' });
-        }),
-      },
-      { label: `${d.measure} per hour`, tone: 'none', texture: 'text' },
+      scaleEntry(`${d.measure} per hour`, { kind: 'ramp', steps: [{ level: 0, label: '0', tone: 'heat0' }, { level: 0.25, tone: 'heat1' }, { level: 0.5, label: abbr(mx / 2), tone: 'heat2' }, { level: 0.75, tone: 'heat3' }, { level: 1, label: abbr(mx), tone: 'heat4' }] }, 'heat4'),
       ...(d.now ? [{ label: `Now, ${d.now.label}`, tone: 'ink' as const, texture: 'ring' as const }] : []),
     ];
   },
   table: (d) => ({ caption: d.caption, columns: ['Row', ...d.columns], rows: d.rows.map((rw, i) => [rw.name, ...d.values[i]!.map(fmtInt)]) }),
-  build(k, { data: d, h, w }) {
-    const { m, cw, ch } = heatGeom(w);
+  build(k, { data: d, w }) {
+    const { m, cw, ch, r } = heatGeom(w, d.rows.map((r) => r.label), !!d.now);
     const nR = d.rows.length;
     const nC = d.columns.length;
     const mx = niceMax(Math.max(...d.values.flat()), 6);
-    const lvl = (v: number) => Math.min(5, Math.floor((v / mx) * 6));
-    const rmax = Math.min(cw, ch) / 2 - 1;
-    k.xLabels(Array.from({ length: Math.ceil(nC / 3) }, (_, i) => ({ x: m.l + cw * (i * 3 + 0.5), s: d.columns[i * 3]!.slice(0, 2) })), h - 6, w);
+    const yb = m.t + ch * nR + 16;
+    k.xLabels(Array.from({ length: Math.ceil(nC / 3) }, (_, i) => ({ x: m.l + cw * (i * 3 + 0.5), s: d.columns[i * 3]!.slice(0, 2) })), yb, w);
     let pk = { v: -1, ri: 0, c: 0 };
     d.values.forEach((rw, ri) => rw.forEach((v, c) => {
       if (v > pk.v) pk = { v, ri, c };
     }));
     d.rows.forEach((rw, ri) => {
       const y0 = m.t + ri * ch;
-      k.text(k.bg, 0, y0 + ch / 2 + 4, rw.label);
+      const rl = fitText(rw.label, m.l - 10, TICK_SIZE);
+      tickLabel(k, k.bg, 0, y0 + ch / 2 + 4, rl.s, { title: rl.title });
       const total = d.values[ri]!.reduce((a, b) => a + b, 0);
       d.values[ri]!.forEach((v, c) => {
-        const st = lvl(v);
-        const cx = m.l + c * cw + cw / 2;
-        const cy = y0 + ch / 2;
+        const tone = heatTone(v, mx);
         const withIdx: number[] = [];
         for (let a = 0; a < nC; a++) if (a !== c) withIdx.push(ri * nC + a);
         for (let b = 0; b < nR; b++) if (b !== ri) withIdx.push(b * nC + c);
         const mk = k.mark('cell', {
           title: `${rw.name}, ${d.columns[c]}${NDASH}${d.columns[(c + 1) % nC]}`,
-          rows: [sw(st ? 'acc' : 't2', d.measure, fmtInt(v)), row('Share of day', `${((v / total) * 100).toFixed(1)}%`)],
+          rows: [sw(tone, d.measure, fmtInt(v)), row('Share of day', `${((v / total) * 100).toFixed(1)}%`)],
+          ...(ri === pk.ri && c === pk.c ? { badge: { label: 'Peak', tone: 'brand' as const } } : {}),
         }, [m.l + c * cw, y0, cw, ch]);
         mk.with = withIdx;
-        mk.nodes.push({ t: 'circle', cx: r2(cx), cy: r2(cy), r: r2(Math.max(1.4, rmax * RS[st]!)), fill: st ? 'acc' : 't2', fade: true, dl: ri * 70 });
+        disc(k, mk.nodes, m.l + c * cw + cw / 2, y0 + ch / 2, r, tone, { fade: true, dl: stagger(ri, { step: 'wide' }) });
       });
     });
+    // rings sit 2 px clear of the dot (concentric with it), the peak in the strongest shade, the present moment in ink
+    const ring = 2 + STROKE.hair;
     if (d.now) {
       const nx = m.l + d.now.column * cw + cw / 2;
-      const ny = m.t + d.now.row * ch + ch / 2;
-      k.fg.push({ t: 'circle', cx: r2(nx), cy: r2(ny), r: r2(rmax + 2.5), fill: 'none', outline: 'ink', fade: true, dl: 700 });
+      disc(k, k.fg, nx, m.t + d.now.row * ch + ch / 2, r + ring, 'none', { outline: 'ink', fade: true, dl: STAGGER.late });
+      k.piece.badge(k.fg, nx, yb + 8 + BADGE.height / 2, 'Now', { tone: 'neutral', dl: STAGGER.late });
     }
     const px = m.l + pk.c * cw + cw / 2;
-    const py = m.t + pk.ri * ch + ch / 2;
-    const lab: ChartNode[] = [];
-    k.circle(lab, px, py, rmax + 3, 'acc', { halo: true });
-    const an = px + 60 > w ? 'end' : px - 60 < 0 ? 'start' : 'middle';
-    k.text(lab, px, 12, abbr(pk.v), { anchor: an, kind: 'vlab', suffix: ` peak, ${d.rows[pk.ri]!.label} ${d.columns[pk.c]}` });
-    k.line(lab, px, 18, px, py - rmax - 4, 'dropAcc');
-    k.fg.push({ t: 'g', children: lab, fade: true, dl: 650 });
+    disc(k, k.fg, px, m.t + pk.ri * ch + ch / 2, r + ring, 'none', { outline: 'heat4', fade: true, dl: STAGGER.late });
+    // the peak: a soft Badge over its column (no leader line), kept inside the card
+    const label = `${abbr(pk.v)} peak · ${d.rows[pk.ri]!.label} ${d.columns[pk.c]}`;
+    const bw = Math.ceil(measure(label, BADGE.fontSize, 500)) + BADGE.paddingInline * 2;
+    k.piece.badge(k.fg, clamp(px, bw / 2, w - bw / 2), BADGE.height / 2, label, { tone: 'brand', dl: STAGGER.late });
     k.columns = nC;
     k.start = pk.ri * nC + pk.c;
-  },
-};
-
-/* ====================================================================== */
-/* Calendar heatmap                                                        */
-/* ====================================================================== */
-export interface CalendarData {
-  caption: string;
-  /** What each day counts ("Documents edited"). */
-  measure: string;
-  /** First day, ISO. Days follow one after another. */
-  start: string;
-  values: number[];
-}
-const DAY_MS = 864e5;
-function calendarDemo(): CalendarData {
-  const r = rng(303);
-  const end = Date.UTC(2026, 10, 8);
-  const start = end - 364 * DAY_MS;
-  const hol = (s: string) => /^(2025-12-2[4-9]|2025-12-3[01]|2026-01-01|2026-04-0[3-6]|2026-08-(1[0-9]|2[0-1])|2026-05-01)$/.test(s);
-  const values: number[] = [];
-  for (let t = start; t <= end; t += DAY_MS) {
-    const dt = new Date(t);
-    const dow = (dt.getUTCDay() + 6) % 7;
-    const iso = dt.toISOString().slice(0, 10);
-    const prog = (t - start) / (end - start);
-    let v: number;
-    if (dow >= 5) v = r() < 0.45 ? 0 : Math.round(r() * 7);
-    else v = Math.round(Math.max(0, (13 + 14 * prog) * (0.7 + 0.6 * r()) + 3 * gauss(r)));
-    if (hol(iso)) v = r() < 0.7 ? 0 : Math.round(r() * 4);
-    values.push(v);
-  }
-  return { caption: 'Documents edited per month (daily values in the chart)', measure: 'Documents edited', start: new Date(start).toISOString().slice(0, 10), values };
-}
-const calDays = (d: CalendarData) => {
-  const t0 = Date.parse(`${d.start}T00:00:00Z`);
-  return d.values.map((v, i) => {
-    const dt = new Date(t0 + i * DAY_MS);
-    return { date: dt, dow: (dt.getUTCDay() + 6) % 7, v };
-  });
-};
-const fmtDay = (dt: Date) => `${DOW_S[dt.getUTCDay()]} ${dt.getUTCDate()} ${MON_S[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
-const calSteps = (d: CalendarData) => {
-  const nz = d.values.filter((v) => v > 0).sort((a, b) => a - b);
-  const t = [0.2, 0.45, 0.72, 0.93].map((p) => Math.round(quant(nz, p)));
-  return { t, step: (v: number) => (v === 0 ? 0 : v <= t[0]! ? 1 : v <= t[1]! ? 2 : v <= t[2]! ? 3 : v <= t[3]! ? 4 : 5) };
-};
-const CAL_R = [1, 2, 3, 4, 5, 6];
-const CAL_O = [1, 0.4, 0.55, 0.7, 0.85, 1];
-const calGeom = (w: number, d: CalendarData) => {
-  const days = calDays(d);
-  const offset = days[0]!.dow;
-  const weeks = Math.ceil((days.length + offset) / 7);
-  const m = { l: 30, t: 20, b: 6 };
-  const gap = 3;
-  const cs = clamp(Math.floor((w - m.l) / weeks) - gap, 10, 18);
-  return { days, offset, weeks, m, gap, cs, pitch: cs + gap, width: Math.max(w, Math.ceil(m.l + weeks * (cs + gap) + 4)) };
-};
-const calendar: ChartSpec<CalendarData> = {
-  id: 'calendar',
-  name: 'Calendar heatmap',
-  use: 'Use it for a daily measure over a year, where weekly rhythm and quiet stretches matter.',
-  accent: 'blue',
-  summary: 'Calendar heatmap of documents edited per day from 9 November 2025 to 8 November 2026. Weekdays are busy and grow through the year; weekends, the Christmas break, Easter and mid-August are quiet.',
-  minWidth: (d) => {
-    const g = calGeom(0, d);
-    return Math.ceil(g.m.l + g.weeks * 13 + 4);
-  },
-  height: (w, d) => {
-    const g = calGeom(w, d);
-    return g.m.t + 7 * g.pitch + g.m.b;
-  },
-  demo: calendarDemo(),
-  legend: (_v, d) => {
-    const { t } = calSteps(d);
-    const last = calDays(d)[d.values.length - 1]!;
-    return [
-      {
-        label: '',
-        tone: 'none',
-        texture: 'text',
-        art: art(160, 14, 'cal', (kk) => {
-          kk.text(kk.bg, 0, 11, 'Less', { anchor: 'start' });
-          CAL_R.forEach((rr, i) => kk.bg.push({ t: 'circle', cx: 40 + i * 16, cy: 7, r: rr, fill: i ? 'acc' : 't2', fillOpacity: CAL_O[i] }));
-          kk.text(kk.bg, 40 + 6 * 16 + 4, 11, 'More', { anchor: 'start' });
-        }),
-      },
-      { label: `${d.measure} per day: 0, 1${NDASH}${t[0]}, ${t[0]! + 1}${NDASH}${t[1]}, ${t[1]! + 1}${NDASH}${t[2]}, ${t[2]! + 1}${NDASH}${t[3]}, ${t[3]! + 1}+`, tone: 'none', texture: 'text' },
-      {
-        label: `Today, ${fmtDay(last.date)}: ${last.v} edits`,
-        tone: 'none',
-        texture: 'text',
-        art: art(14, 14, 'today', (kk) => {
-          kk.circle(kk.bg, 7, 7, 7, 'acc', { halo: true });
-          kk.circle(kk.bg, 7, 7, 4, 'acc');
-        }),
-      },
-    ];
-  },
-  table: (d) => {
-    const mm = new Map<string, number>();
-    calDays(d).forEach((x) => {
-      const key = `${MON_L[x.date.getUTCMonth()]} ${x.date.getUTCFullYear()}`;
-      mm.set(key, (mm.get(key) ?? 0) + x.v);
-    });
-    return { caption: d.caption, columns: ['Month', 'Total'], rows: [...mm.entries()].map(([a, b]) => [a, fmtInt(b)]) };
-  },
-  build(k, { data: d, w }) {
-    const g = calGeom(w, d);
-    const { days, offset, m, cs, pitch } = g;
-    const { step } = calSteps(d);
-    const rk = Math.min(1, cs / 14);
-    [[0, 'Mon'], [2, 'Wed'], [4, 'Fri']].forEach(([di, t]) => k.text(k.bg, 0, m.t + (di as number) * pitch + cs / 2 + 4, t as string));
-    let lastX = -1e9;
-    days.forEach((x, i) => {
-      const wk = Math.floor((i + offset) / 7);
-      const x0 = m.l + wk * pitch;
-      const y0 = m.t + x.dow * g.pitch;
-      if ((x.date.getUTCDate() <= 7 && x.dow === 0) || i === 0) {
-        if (x0 - lastX > 30) {
-          k.text(k.bg, x0, m.t - 8, MON_S[x.date.getUTCMonth()]!);
-          lastX = x0;
-        }
-      }
-      const st = step(x.v);
-      const today = i === days.length - 1;
-      const mk = k.mark('day', { title: fmtDay(x.date) + (today ? ' (today)' : ''), rows: [sw(st ? 'acc' : 't2', d.measure, String(x.v))] }, [x0, y0, cs, cs]);
-      const cx = x0 + cs / 2;
-      const cy = y0 + cs / 2;
-      const rr = st ? Math.max(1.5, CAL_R[st]! * rk) : 1;
-      if (today) k.circle(mk.nodes, cx, cy, Math.max(rr, 3) + 3, 'acc', { halo: true });
-      mk.nodes.push({ t: 'circle', cx: r2(cx), cy: r2(cy), r: r2(rr), fill: st ? 'acc' : 't2', fillOpacity: st ? CAL_O[st] : undefined, fade: true, dl: Math.round(wk * 11) });
-    });
-    const n = days.length;
-    k.nav = (key, i) => {
-      const dlt = ({ ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 } as Record<string, number>)[key];
-      if (dlt == null) return null;
-      const nx = i + dlt;
-      return nx < 0 || nx >= n ? i : nx;
-    };
-    k.start = n - 1;
   },
 };
 
@@ -1101,21 +1023,10 @@ const correlation: ChartSpec<CorrelationData> = {
     lower: [[], [0.18], [0.12, 0.71], [-0.08, -0.66, -0.58], [0.05, 0.48, 0.41, -0.52], [-0.04, 0.22, 0.27, -0.19, -0.12], [0.02, -0.09, -0.14, 0.11, -0.21, 0.34]],
   },
   legend: () => [
-    {
-      label: '',
-      tone: 'none',
-      texture: 'text',
-      art: art(158, 36, 'corr', (kk) => {
-        const hp = kk.hatch('acc', 5, 1.4, 0.07);
-        ([[-1, 10], [-0.5, 6], [0, 1.5], [0.5, 6], [1, 10]] as const).forEach(([v, r], i) => {
-          const cx = 12 + i * 31;
-          if (v < 0) kk.bg.push({ t: 'circle', cx, cy: 11, r, fill: hp, outline: 'acc' });
-          else kk.circle(kk.bg, cx, 11, r, v ? 'acc' : 't2');
-          kk.text(kk.bg, cx, 33, v === 0 ? '0' : `${v < 0 ? MINUS : '+'}${Math.abs(v)}`, { anchor: 'middle' });
-        });
-      }),
-    },
-    { label: 'Hatched = negative, solid = positive; size = strength', tone: 'none', texture: 'text' },
+    scaleEntry('Hatched = negative, solid = positive; size = strength', {
+      kind: 'size',
+      steps: ([[1, `${MINUS}1`, 'hatch'], [0.6, `${MINUS}0.5`, 'hatch'], [0.15, '0', 'solid'], [0.6, '+0.5', 'solid'], [1, '+1', 'solid']] as const).map(([level, label, texture]) => ({ level, label, texture })),
+    }, 'acc'),
   ],
   table: (d) => {
     const rows: string[][] = [];
@@ -1126,11 +1037,11 @@ const correlation: ChartSpec<CorrelationData> = {
     const n = d.labels.length;
     const cs = Math.floor(clamp((w - 118) / n, 26, 56));
     const rmax = cs / 2 - 2;
-    const hp = k.hatch('acc', 5, 1.4, 0.07);
+    const hp = k.piece.texture('hatch', 'acc', INK_HATCH);
     const cells: { row: number; col: number }[] = [];
     for (let i = 0; i < n; i++) {
       const y0 = 2 + i * cs;
-      k.text(k.bg, i * cs + 8, y0 + cs / 2 + 4, d.labels[i]!, { kind: 'cat' });
+      catLabel(k, k.bg, i * cs + 8, y0 + cs / 2 + 4, fit(d.labels[i]!, w - i * cs - 10), { full: d.labels[i]! });
       for (let j = 0; j < i; j++) {
         const v = d.lower[i]![j]!;
         const a = Math.abs(v);
@@ -1139,12 +1050,19 @@ const correlation: ChartSpec<CorrelationData> = {
         const cy = y0 + cs / 2;
         const mk = k.mark('cell', { title: `${d.labels[i]} × ${d.labels[j]}`, rows: [sw(a <= 0.1 ? 't2' : 'acc', 'Correlation', minus(v)), row('Reading', strength(v))] }, [x0, y0, cs, cs]);
         cells.push({ row: i, col: j });
-        mk.nodes.push({ t: 'rect', x: cx - 0.5, y: cy - 0.5, w: 1, h: 1, fill: 't2' });
-        const r = a <= 0.1 ? 2 : Math.max(3, rmax * a);
-        if (a <= 0.1) mk.nodes.push({ t: 'circle', cx, cy, r, fill: 't2', fade: true, dl: i * 70 });
-        else if (v > 0) mk.nodes.push({ t: 'circle', cx, cy, r, fill: 'acc', fade: true, dl: i * 70 });
-        else mk.nodes.push({ t: 'circle', cx, cy, r: r - 0.6, fill: hp, outline: 'acc', fade: true, dl: i * 70 });
-        if (r >= 13) k.text(mk.nodes, cx, cy + 4, minus(v), { anchor: 'middle', kind: 'vl', strong: true, halo: v < 0, ...(v > 0 ? { tone: 'card' as ChartTone } : {}) });
+        k.piece.point(mk.nodes, cx, cy, { tone: 't2', size: 'xs' });
+        const r = a <= 0.1 ? DOT.sm : Math.max(DOT.md, rmax * a);
+        const dl = stagger(i, { step: 'wide' });
+        if (a <= 0.1) disc(k, mk.nodes, cx, cy, r, 't2', { fade: true, dl });
+        else if (v > 0) disc(k, mk.nodes, cx, cy, r, 'acc', { fade: true, dl });
+        else disc(k, mk.nodes, cx, cy, r - 0.6, hp, { outline: 'acc', fade: true, dl });
+        const txt = minus(v);
+        const tw = measure(txt, 12);
+        // The value stays inside its circle, and a negative one (hatched) sits on a solid card backing so it reads against the hatch.
+        if (a > 0.1 && tw + (v < 0 ? 4 : 8) <= 2 * r) {
+          if (v < 0) mk.nodes.push({ t: 'rect', x: cx - tw / 2 - 1, y: cy - 8, w: tw + 2, h: 16, r: RADIUS.xs, fill: 'card' });
+          k.piece.valueLabel(mk.nodes, cx, cy + 4, txt, { anchor: 'middle', size: 'tick', ...(v > 0 ? { tone: 'card' as ChartTone } : {}) });
+        }
       }
     }
     k.nav = (key, i) => {
@@ -1196,22 +1114,26 @@ const radar: ChartSpec<RadarData> = {
     const n = d.criteria.length;
     const cx = w / 2;
     const cy = h / 2 + 4;
-    const R = Math.min(h / 2 - 26, w / 2 - 64);
+    const reserve = clamp(Math.max(...d.criteria.map((c) => measure(c, 12) + 14)), 64, w * 0.28);
+    const R = Math.min(h / 2 - 26, w / 2 - reserve);
     const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
     const pt = (i: number, v: number): [number, number] => [r2(cx + Math.cos(ang(i)) * R * (v / d.max)), r2(cy + Math.sin(ang(i)) * R * (v / d.max))];
-    [2, 4, 6, 8, 10].forEach((v) => k.bg.push({ t: 'path', d: `M${d.criteria.map((_c, i) => pt(i, v).join(',')).join('L')}Z`, stroke: v === d.max ? 't3' : 't2', sw: 1, dash: '1 3' }));
+    [2, 4, 6, 8, 10].forEach((v) => k.piece.seriesLine(k.bg, `M${d.criteria.map((_c, i) => pt(i, v).join(',')).join('L')}Z`, { tone: v === d.max ? 't3' : 't2', width: 'hair', draw: false }));
     d.criteria.forEach((c, i) => {
       const [x1, y1] = pt(i, d.max);
-      k.line(k.bg, cx, cy, x1, y1, 'plain', { stroke: 't1', sw: 1 });
+      segment(k, k.bg, cx, cy, x1, y1, 't1', 'hair');
       const [lx, ly] = pt(i, d.max * 1.14);
       const co = Math.cos(ang(i));
-      k.text(k.bg, lx, ly + 4, c, { kind: 'cat', anchor: co > 0.3 ? 'start' : co < -0.3 ? 'end' : 'middle' });
+      const an = co > 0.3 ? 'start' : co < -0.3 ? 'end' : 'middle';
+      const room = an === 'start' ? w - lx - 2 : an === 'end' ? lx - 2 : 2 * Math.min(lx, w - lx) - 4;
+      catLabel(k, k.bg, lx, ly + 4, fit(c, room), { full: c, anchor: an });
     });
-    [5, 10].forEach((v) => k.text(k.bg, cx + 4, cy - R * (v / d.max) + 11, String(v)));
-    const dash: Record<number, string | undefined> = { 0: undefined, 1: '5 3', 2: '0 4.5' };
+    // The scale labels sit on the rings between two spokes (never under the markers on the top spoke), on a halo.
+    const mid = ang(0) + Math.PI / n;
+    [5, 10].forEach((v) => tickLabel(k, k.fg, cx + Math.cos(mid) * R * (v / d.max) * Math.cos(Math.PI / n) + 4, cy + Math.sin(mid) * R * (v / d.max) * Math.cos(Math.PI / n) + 4, String(v), { halo: true }));
     const fills: ChartMarkFill[] = [];
-    fills[1] = k.hatch('purple', 6, 1.2, undefined, { op: 0.6 });
-    fills[2] = k.dotPat('orange', 5, 1.1, { op: 0.7 });
+    fills[1] = k.piece.texture('hatch', 'purple', { strength: 'soft', ground: false, look: 'airy' });
+    fills[2] = k.piece.texture('dot', 'orange', { strength: 'strong', ground: false, look: 'light' });
     const start: number[] = [];
     d.series.forEach((s, si) => {
       start[si] = k.marks.length;
@@ -1227,11 +1149,9 @@ const radar: ChartSpec<RadarData> = {
         mk.with = d.criteria.map((_c, j) => idx(si, j)).filter((j) => j !== idx(si, i));
         if (i === 0) {
           const path = `M${s.values.map((val, j) => pt(j, val).join(',')).join('L')}Z`;
-          if (variant === 'filled') mk.nodes.push({ t: 'path', d: path, fill: si === 0 ? 'acc' : fills[si]!, fillOpacity: si === 0 ? 0.16 : undefined, fade: true, dl: si * 120 });
-          mk.nodes.push({ t: 'path', d: path, stroke: s.tone, sw: si === 0 ? 2 : 1.75, dash: dash[si], fade: true, dl: si * 120 });
+          k.piece.seriesLine(mk.nodes, path, { tone: s.tone, width: 'line', dash: SERIES_DASH[si], draw: false, fade: true, dl: stagger(si * 2, { step: 'wide' }), ...(variant === 'filled' ? { area: path, ...(si === 0 ? { areaOpacity: OPACITY.area } : { areaFill: fills[si]! }) } : {}) });
         }
-        if (si === 0) mk.nodes.push({ t: 'circle', cx: px, cy: py, r: 3.5, fill: s.tone, outline: 'card', fade: true, dl: si * 120 });
-        else mk.nodes.push({ t: 'circle', cx: px, cy: py, r: 3, fill: 'card', outline: s.tone, fade: true, dl: si * 120 });
+        k.piece.point(mk.nodes, px, py, { tone: s.tone, kind: si === 0 ? 'ring' : 'hollow', size: si === 0 ? 'hover' : 'md', fade: true, dl: stagger(si * 2, { step: 'wide' }) });
       });
     });
     const pos = k.marks.map((_m, i) => {
@@ -1332,9 +1252,10 @@ const parallel: ChartSpec<ParallelData> = {
   legend: (_v, d) => d.groups.map((g) => ({ key: g.key, label: g.name, tone: g.tone, texture: 'line' as const })),
   table: (d) => ({ caption: d.caption, columns: ['Name', d.groupLabel, ...d.dims.map((x) => x.label)], rows: d.items.map((a) => [a.name, d.groups.find((g) => g.key === a.group)!.name, ...a.values.map((v, i) => fmtDim(d.dims[i]!.format, v))]) }),
   build(k, { data: d, h, w, filters }) {
-    const m = { l: 44, r: 44, t: 34, b: 16 };
+    // the axis ends carry the range above and below the line band: no value label sits where a polyline runs
+    const m = { l: 44, right: 44, t: 50, b: 30 };
     const nD = d.dims.length;
-    const ax = (i: number) => m.l + (i * (w - m.l - m.r)) / (nD - 1);
+    const ax = (i: number) => m.l + (i * (w - m.l - m.right)) / (nD - 1);
     const top = m.t;
     const bot = h - m.b;
     const ah = bot - top;
@@ -1342,12 +1263,20 @@ const parallel: ChartSpec<ParallelData> = {
     const py = (dm: ParallelData['dims'][number], v: number) => bot - frac(dm, v) * ah;
     d.dims.forEach((dm, i) => {
       const x = Math.round(ax(i)) + 0.5;
-      k.text(k.bg, x, 14, dm.label, { anchor: 'middle', kind: 'cat', strong: true });
-      for (let yy = top; yy <= bot + 0.1; yy += 5) k.line(k.bg, x - 3, yy, x + 3, yy, 'plain', { stroke: 't1', sw: 1 });
-      dm.ticks.forEach((t) => {
-        const y = py(dm, t);
-        k.line(k.bg, x - 5, y, x + 5, y, 'plain', { stroke: 't3', sw: 1.5 });
-        k.text(k.fg, x - 9, y + 4, fmtDim(dm.format, t), { anchor: 'end', halo: true });
+      // a title keeps a clear 16px gap to its neighbours: an inner one has its spacing less that gap; an end one,
+      // which may be pushed in from the card's edge, has its margin and half the spacing less half the gap
+      const sp = (w - m.l - m.right) / (nD - 1);
+      const room = i === 0 ? m.l + sp / 2 - 8 : i === nD - 1 ? m.right + sp / 2 - 8 : sp - 16;
+      const ttl = fit(dm.label, Math.max(40, room), 12, 600);
+      const ins = inside(x, measure(ttl, 12, 600), 0, w);
+      catLabel(k, k.bg, ins.x, 14, ttl, { full: dm.label, anchor: ins.anchor, strong: true });
+      segment(k, k.bg, x, top, x, bot, 't1', 'hair');
+      // a plain axis: only its range, the top value above the band and the bottom value below it
+      const ends: [number, number][] = [[dm.domain[1], top - 14], [dm.domain[0], bot + 22]];
+      ends.forEach(([v, y]) => {
+        const txt = fmtDim(dm.format, v);
+        const at = inside(x, measure(txt, 12), 0, w);
+        tickLabel(k, k.bg, at.x, y, txt, { anchor: at.anchor });
       });
     });
     const order = d.items.slice().sort((p, q) => d.groups.findIndex((g) => g.key === p.group) - d.groups.findIndex((g) => g.key === q.group) || p.values[0]! - q.values[0]!);
@@ -1362,18 +1291,8 @@ const parallel: ChartSpec<ParallelData> = {
       if (ok) nIn++;
       const path = `M${a.values.map((v, j) => `${r2(ax(j))},${r2(py(d.dims[j]!, v))}`).join('L')}`;
       const mk = k.mark(a.group, { title: a.name, rows: [sw(g.tone, d.groupLabel, g.name), ...a.values.map((v, j) => row(d.dims[j]!.label, fmtDim(d.dims[j]!.format, v)))] });
-      mk.nodes.push({ t: 'path', d: path, stroke: 'none', sw: 8 });
-      mk.nodes.push({ t: 'path', d: path, stroke: ok ? g.tone : 't1', sw: a.group === 'ent' ? 1.5 : 1.25, draw: true, dl: Math.round(i * 8) });
-    });
-    d.dims.forEach((_dm, i) => {
-      const f = filters[String(i)];
-      if (!f) return;
-      const x = ax(i);
-      const y0 = bot - f[1] * ah;
-      const hh = Math.max(1, (f[1] - f[0]) * ah);
-      const hp = k.hatch('acc', 5, 1.2, 0.07);
-      k.bar(k.fg, x - 8, y0, x + 8, y0 + hh, 'a', hp, { r: 4 });
-      k.fg.push({ t: 'path', d: barPath(x - 8, y0, x + 8, y0 + hh, 'a', 4), stroke: 'acc', sw: 1 });
+      mk.nodes.push({ t: 'path', d: path, stroke: 'none', sw: HIT.stroke });
+      k.piece.seriesLine(mk.nodes, path, { tone: ok ? g.tone : 't1', width: a.group === 'ent' ? 'mark' : 'hair', draw: true, dl: stagger(i, { step: 'tight', max: STAGGER.late }) });
     });
     k.filter = {
       axes: d.dims.map((_dm, i) => ({ id: String(i), x: ax(i), top, bottom: bot })),
@@ -1394,7 +1313,6 @@ export const distributionCharts = {
   scatter,
   bubble,
   heatmap,
-  calendar,
   correlation,
   radar,
   parallel,

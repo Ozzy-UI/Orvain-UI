@@ -6,7 +6,7 @@ import styles from '@orvain/styles/components/blocks/lists/ListParts/ListParts.m
 
 const TOAST_MS = 5000;
 
-/** The base Toast chip (ink) at the foot of the card, with a message and Undo; it leaves after five seconds. Internal to the list blocks. */
+/** The base Toast chip (ink) floating over the card's foot, spaced by tokens, with a message and Undo; it leaves after five seconds. Internal to the list blocks. */
 export interface ListToastProps {
   message: string;
   /** Shows the Undo button. */
@@ -21,6 +21,7 @@ export function ListToast({ message, undoable = false, onUndo, onDone }: ListToa
   return (
     <ToastChip
       className={styles.toast}
+      status="success"
       title={message}
       duration={TOAST_MS}
       onDismiss={onDone}

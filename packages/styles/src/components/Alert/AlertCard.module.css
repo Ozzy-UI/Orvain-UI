@@ -1,24 +1,24 @@
 /* Alert, `card` and `wash` looks: the raised alert card of the alert blocks. A white card (radius 16, hairline
-   ring, soft shadow) or a status-tinted one (`wash`), a 32px status square (tinted on `card`, solid on `wash`)
+   ring, soft shadow) or a status-tinted one (`wash`), a 32px status square (surface-softer on `card`, surface-light on `wash`)
    with an 18px status glyph, the title and body, pill actions and a round dismiss. An expandable body opens
    from a chevron (`expandable="toggle"`) or from the whole header (`expandable="header"`).
    The status colours are exposed to what sits inside as --alert-surface, --alert-content, --alert-solid. Narrow layouts follow the nearest size container. */
 
 .root {
   --alert-font: var(--orvain-typography-font-family-primary);
+  font-family: var(--alert-font); /* hidden parts (screen-reader text) keep the library face */
   --alert-ease: var(--orvain-motion-easing-standard);
-  --alert-spring: var(--orvain-motion-easing-spring);
   --alert-card: var(--orvain-color-surface-default);
-  --alert-hi: inset 0 1px 0 var(--orvain-color-overlay-white-soft);
-  --alert-card-line: var(--orvain-color-overlay-white-soft);
-  --alert-rest: var(--orvain-shadow-lift);
+  --alert-hi: inset 0 0 0 0 var(--orvain-color-border-subtle);
+  --alert-card-line: var(--orvain-color-border-subtle);
+  --alert-rest: var(--orvain-shadow-lift-soft);
   --alert-ink: var(--orvain-color-content-primary);
   --alert-ink2: var(--orvain-color-content-secondary);
   --alert-muted: var(--orvain-color-content-muted-on-fill);
-  --alert-wash-2: var(--orvain-color-overlay-soft);
-  --alert-wash-3: var(--orvain-color-overlay-soft);
-  --alert-ghost: var(--orvain-color-overlay-soft);
-  --alert-ghost-h: var(--orvain-color-overlay-soft);
+  --alert-wash-2: var(--orvain-color-surface-softer);
+  --alert-wash-3: var(--orvain-color-surface-soft);
+  --alert-ghost: var(--orvain-color-surface-soft);
+  --alert-ghost-h: var(--orvain-color-surface-soft);
   --alert-on-solid: var(--orvain-color-content-on-solid);
   position: relative;
   display: grid;
@@ -34,17 +34,12 @@
     var(--alert-rest);
   overflow: hidden;
   isolation: isolate;
-  animation: alIn var(--orvain-motion-duration-slow) var(--alert-ease) both;
+  composes: toast from '../../internal/Motion.module.css';
+  --motion-dir: -1;
   transition: background-color var(--orvain-motion-duration-slower) var(--alert-ease);
 }
 .root:focus {
   outline: none;
-}
-@keyframes alIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.985);
-  }
 }
 .root > * {
   position: relative;
@@ -57,7 +52,8 @@
   --alert-content: var(--orvain-color-success-content-on-tint);
   --alert-solid: var(--orvain-color-success-surface-solid);
 }
-.st-info {
+.st-info,
+.st-update {
   --alert-surface: var(--orvain-color-brand-surface-clear);
   --alert-content: var(--orvain-color-brand-content-on-tint);
   --alert-solid: var(--orvain-color-brand-surface-base);
@@ -75,34 +71,28 @@
 
 /* wash: the card takes the status tint */
 .wash {
-  background: var(--alert-surface);
+  background: var(--orvain-color-surface-softer);
   box-shadow: none;
 }
 
-/* status squares: an Icon Tile (tone look, 32px), tinted on the card and solid on the wash, 8px corners, 18px glyph */
+/* status squares: ONE Icon Tile (tone look, 32px), the status colour on the glyph only, 8px corners, 18px glyph:
+   surface-softer on the white card, surface-light on the wash (whose card is itself surface-softer) */
 .tile,
 .sq {
   --icon-tile-tone-radius: calc(var(--orvain-border-radius-md) * 1px);
   --icon-tile-tone-glyph: calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-md)) * 1px);
-  animation: pop var(--orvain-motion-duration-slower) var(--alert-spring) var(--orvain-motion-duration-instant) both;
+  --motion-index: 1;
   transition: background-color var(--orvain-motion-duration-slower) var(--alert-ease);
 }
 .tile {
-  --icon-tile-tone-bg: var(--alert-surface);
+  composes: settle from '../../internal/Motion.module.css';
+  --icon-tile-tone-bg: var(--orvain-color-surface-softer);
   --icon-tile-tone-fg: var(--alert-content);
 }
 .sq {
-  --icon-tile-tone-bg: var(--alert-solid);
-  --icon-tile-tone-fg: var(--alert-on-solid);
-}
-.root > .sq {
-  box-shadow: inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 color-mix(in srgb, var(--alert-on-solid) 18%, transparent);
-}
-@keyframes pop {
-  from {
-    transform: scale(0.6);
-    opacity: 0;
-  }
+  composes: settle from '../../internal/Motion.module.css';
+  --icon-tile-tone-bg: var(--orvain-color-surface-light);
+  --icon-tile-tone-fg: var(--alert-content);
 }
 
 /* text column */
@@ -116,7 +106,7 @@
 .ttl {
   margin: 0;
   font: var(--orvain-typography-font-weight-semi-bold) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-ratio140) var(--alert-font);
-  letter-spacing: -0.2px;
+  letter-spacing: normal;
   color: var(--alert-ink);
   overflow-wrap: anywhere;
 }
@@ -133,8 +123,8 @@
 /* dismiss and chevron: bare glyph at rest, grey wash on hover */
 .x {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: calc(var(--orvain-global-spacing-8) * 1px);
+  height: calc(var(--orvain-global-spacing-8) * 1px);
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -144,24 +134,24 @@
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    background var(--orvain-motion-duration-fast),
-    color var(--orvain-motion-duration-fast),
-    transform var(--orvain-motion-duration-fast);
+    background var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
+    transform var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .x:hover {
   background: var(--alert-wash-2);
   color: var(--alert-ink);
 }
 .x:active {
-  transform: scale(0.94);
+  transform: none;
   background: var(--alert-wash-3);
 }
 .x .gx {
-  width: 16px;
-  height: 16px;
+  width: calc(var(--orvain-global-spacing-4) * 1px);
+  height: calc(var(--orvain-global-spacing-4) * 1px);
 }
 .chev .gx {
-  transition: transform var(--orvain-motion-duration-slow) var(--alert-ease);
+  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 .open .chev .gx {
   transform: rotate(180deg);
@@ -171,6 +161,13 @@
 }
 .wash .x:active {
   background: var(--alert-ghost-h);
+}
+
+/* chevron + dismiss of a toggle-expandable card: side by side, like every other card's action column */
+.side {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
 }
 
 /* actions: a row of pill buttons */
@@ -219,7 +216,7 @@
   grid-area: tx;
   padding-top: 0;
   align-self: center;
-  min-height: 32px;
+  min-height: calc(var(--orvain-global-spacing-8) * 1px);
   justify-content: center;
 }
 .inline > .acts {
@@ -290,13 +287,3 @@
   padding: 0 calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .root,
-  .root *,
-  .root *::before,
-  .root *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
-  }
-}

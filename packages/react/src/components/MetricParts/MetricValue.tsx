@@ -59,7 +59,8 @@ export const MetricValue = forwardRef<HTMLSpanElement, MetricValueProps>(
               {metricDigits(shown).map((c, i, all) =>
                 c.strip.length ? (
                   <span key={all.length - i} className={styles.digit}>
-                    <span className={styles.strip} style={{ transform: `translateY(${-Number(c.char) * 1.1}em)`, ['--delay' as string]: `${i * 30}ms` }}>
+                    <span className={styles.sizer}>{c.char}</span>
+                    <span className={styles.strip} style={{ ['--digit' as string]: Number(c.char), ['--i' as string]: i }}>
                       {c.strip.map((d) => (
                         <span key={d}>{d}</span>
                       ))}

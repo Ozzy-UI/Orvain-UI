@@ -1,8 +1,8 @@
 /**
  * DOM side of the navbar blocks, shared by React and Vue: the sliding highlight,
- * the disclosure-navigation key model (APG), the collapse levels and the
- * geometry of the shared panel. Nothing here knows a framework; the blocks hand
- * in the elements and read their state back through callbacks.
+ * the disclosure-navigation key model (APG) and the collapse levels. Nothing here
+ * knows a framework; the blocks hand in the elements and read their state back
+ * through callbacks.
  */
 
 const isVisible = (el: Element | null | undefined): el is HTMLElement =>
@@ -436,41 +436,6 @@ export function attachFit(root: HTMLElement, bar: HTMLElement, levels: string[],
   };
 }
 
-/* ── geometry of the shared panel ────────────────────────────────── */
-
-export interface PanelGeometry {
-  top: number;
-  left: number;
-  width: number;
-  /** The caret's left edge inside the panel. */
-  caret: number;
-}
-/** Where the panel opens: under the bar, as wide as asked but inside the bar, centred on the trigger. */
-export function panelGeometry(root: HTMLElement, bar: HTMLElement, trigger: HTMLElement, wanted: number): PanelGeometry {
-  const k = scaleOf(root);
-  const hr = root.getBoundingClientRect();
-  const br = bar.getBoundingClientRect();
-  const tr = trigger.getBoundingClientRect();
-  const bl = (br.left - hr.left) / k;
-  const bw = br.width / k;
-  const width = Math.min(wanted, bw);
-  const cx = (tr.left - hr.left + tr.width / 2) / k;
-  const left = Math.max(bl, Math.min(cx - width / 2, bl + bw - width));
-  const caret = Math.max(18, Math.min(cx - left - 5.5, width - 30));
-  return { top: (br.bottom - hr.top) / k + 8, left, width, caret };
-}
-
-/** Where a popover (account, notifications) opens: right-aligned under its trigger, inside the root. */
-export function popoverPosition(root: HTMLElement, bar: HTMLElement | null, trigger: HTMLElement, width: number): { left: number; top: number; origin: number } {
-  const k = scaleOf(root);
-  const hr = root.getBoundingClientRect();
-  const tr = trigger.getBoundingClientRect();
-  let left = (tr.right - hr.left) / k - width;
-  left = Math.max(0, Math.min(left, hr.width / k - width));
-  const bb = bar ? Math.max(bar.getBoundingClientRect().bottom, tr.bottom) : tr.bottom;
-  return { left, top: (bb - hr.top) / k + 8, origin: (tr.left - hr.left + tr.width / 2) / k - left };
-}
-
 export interface ComboPlacement {
   /** The smallest width of the list. */
   min: number;
@@ -480,17 +445,4 @@ export interface ComboPlacement {
   align: 'start' | 'end';
   /** Hang from the bar's bottom edge or the anchor's. */
   from: 'bar' | 'anchor';
-}
-/** Where a search list opens under its field. */
-export function comboPosition(root: HTMLElement, bar: HTMLElement | null, anchor: HTMLElement, p: ComboPlacement): { left: number; top: number; width: number } {
-  const k = scaleOf(root);
-  const hr = root.getBoundingClientRect();
-  const r = anchor.getBoundingClientRect();
-  let width = Math.max(p.min, r.width / k);
-  if (p.max != null) width = Math.min(width, p.max);
-  width = Math.min(width, hr.width / k);
-  const edge = p.align === 'start' ? (r.left - hr.left) / k : (r.right - hr.left) / k - width;
-  const left = Math.max(0, Math.min(edge, hr.width / k - width));
-  const base = p.from === 'bar' && bar ? bar.getBoundingClientRect().bottom : r.bottom;
-  return { left, top: (base - hr.top) / k + 10, width };
 }

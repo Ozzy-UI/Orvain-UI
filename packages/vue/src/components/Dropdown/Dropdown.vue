@@ -48,6 +48,10 @@ export interface DropdownProps {
    *  hover surface (the motion of the website's pop menus). Off by default; no animation under
    *  `prefers-reduced-motion`. Keyboard focus still draws the row's ring. */
   glide?: boolean;
+  /** Opens with the checked row (`aria-checked`) focused instead of the first. */
+  focusSelected?: boolean;
+  /** The trigger's whole accessible name (for example "Role: Designer"), replacing the shown text + `aria-label` pair. `quiet` look only. */
+  triggerName?: string;
 }
 
 const props = withDefaults(defineProps<DropdownProps>(), {
@@ -62,6 +66,8 @@ const props = withDefaults(defineProps<DropdownProps>(), {
   disabled: false,
   defaultOpen: false,
   glide: false,
+  focusSelected: false,
+  triggerName: undefined,
 });
 const t = useMessages(enFormsShared);
 const placeholderText = computed(() => props.placeholder ?? t('forms.shared.selectAnOption'));
@@ -121,18 +127,24 @@ function close() {
   setOpen(false);
 }
 
+/** Index of the checked row of a menu, or -1. */
+const checkedIndex = (menu: HTMLElement) =>
+  Array.from(menu.querySelectorAll('[role^="menuitem"]')).findIndex((el) => el.getAttribute('aria-checked') === 'true');
+
 function syncMenuFocus() {
   if (!isOpen.value || !menuRef.value) return;
   setMenuRovingItem(menuRef.value);
   if (pendingFocus) {
-    focusMenuItem(menuRef.value, pendingFocus);
+    const at = props.focusSelected && pendingFocus === 'first' ? checkedIndex(menuRef.value) : -1;
+    focusMenuItem(menuRef.value, at >= 0 ? at : pendingFocus);
     pendingFocus = null;
   }
 }
 
 function openWith(focus: 'first' | 'last') {
   if (isOpen.value && menuRef.value) {
-    focusMenuItem(menuRef.value, focus);
+    const at = props.focusSelected && focus === 'first' ? checkedIndex(menuRef.value) : -1;
+    focusMenuItem(menuRef.value, at >= 0 ? at : focus);
     return;
   }
   pendingFocus = focus;
@@ -222,8 +234,8 @@ useGlideHighlight(menuRef, glideLayer, () => props.glide, { items: '[role^="menu
       :disabled="isDisabled"
       aria-haspopup="menu"
       :aria-controls="isOpen ? menuId : undefined"
-      :aria-label="$slots.trigger || ariaLabel ? accessibleName : undefined"
-      :aria-labelledby="$slots.trigger || ariaLabel ? `${triggerId}-shown ${triggerId}` : label ? `${triggerId}-label ${triggerId}` : undefined"
+      :aria-label="triggerName ?? ($slots.trigger || ariaLabel ? accessibleName : undefined)"
+      :aria-labelledby="triggerName ? undefined : $slots.trigger || ariaLabel ? `${triggerId}-shown ${triggerId}` : label ? `${triggerId}-label ${triggerId}` : undefined"
       @click="onTriggerClick"
       @keydown="onTriggerKeyDown"
     >
@@ -234,7 +246,7 @@ useGlideHighlight(menuRef, glideLayer, () => props.glide, { items: '[role^="menu
       v-else
       :id="triggerId"
       ref="triggerRef"
-      size="sm"
+      :size="48"
       :class="clsx(styles.trigger, isError && styles.triggerError)"
       :placeholder="placeholderText"
       :chevron-icon="iconChevronDown"

@@ -7,6 +7,8 @@
  * any other component.
  */
 
+import type { ChartBadgeTone } from './constants';
+
 /** A colour role. `acc` is the chart's one accent; the rest are the neutral textures and series colours. */
 export type ChartTone =
   | 'acc'
@@ -27,6 +29,16 @@ export type ChartTone =
   | 'blue2'
   /** Neutral steps 1 (darkest) to 4 (lightest), a tint and a deeper step of the accent. */
   | 'n1' | 'n2' | 'n3' | 'n4' | 'acct' | 'accd'
+  /** Qualitative band steps, Poor (darkest) to Good (lightest): the bullet chart's band ruler. */
+  | 'band1' | 'band2' | 'band3'
+  /** Heat steps: 0 is a quiet hour (the lightest hairline colour), 1 to 4 the chart.heat blue shades the Heatmap Table shares. */
+  | 'heat0' | 'heat1' | 'heat2' | 'heat3' | 'heat4'
+  /** The lightest surface wash (surface-softer): a track or the unselected part of a strip. */
+  | 'wash'
+  /** Heat steps 1 (lowest) to 4 of the chart's paint (`chart.heat.blue.*`): a heat bar, the shared heat family. */
+  | 'h1' | 'h2' | 'h3' | 'h4'
+  /** The lightest hairline colour (border-subtle): the empty track of a heat bar. */
+  | 'hair'
   /** Text that reads on neutral step 1. */
   | 'onN1'
   /** Sequential ramp steps 1 (lowest) to 6, and the text tone that reads on each step. */
@@ -40,7 +52,16 @@ export type ChartMarkFill = ChartTone | `p:${string}`;
 /** How a mark draws in on first reveal. */
 export type ChartGrow = 'y' | 'yneg' | 'x' | 'xneg' | 's';
 
-export type ChartLineKind = 'grid' | 'base' | 'drop' | 'dropAcc' | 'track' | 'ref' | 'connector' | 'plain';
+/** Line classes: `grid` and `base` are solid hairlines; `drop`, `dropAcc`, `track` and `ref` mean something (a value, a limit) and use the one dash. */
+export type ChartLineKind = 'grid' | 'base' | 'drop' | 'dropAcc' | 'track' | 'ref' | 'plain';
+
+/**
+ * The state vocabulary every chart piece shares:
+ * default, hover (the active mark), focus (keyboard), selected, dimmed (others
+ * while one is active), projected (outlined with the shared hatch: a forecast)
+ * and over (warm tone: past a limit).
+ */
+export type ChartState = 'default' | 'hover' | 'focus' | 'selected' | 'dimmed' | 'projected' | 'over';
 export type ChartTextKind = 'tick' | 'cat' | 'ttl' | 'vl' | 'vlab' | 'big';
 
 interface NodeBase {
@@ -51,6 +72,8 @@ interface NodeBase {
   fade?: boolean | undefined;
   /** Draw-in delay, ms. */
   dl?: number | undefined;
+  /** Piece state (hover, focus, selected, dimmed): a class of the chart sheet. */
+  state?: ChartState | undefined;
 }
 
 export interface ChartRect extends NodeBase {
@@ -62,6 +85,10 @@ export interface ChartRect extends NodeBase {
   r?: number | undefined;
   fill: ChartMarkFill;
   fillOpacity?: number | undefined;
+  /** Hairline outline tone (a projected bar). */
+  outline?: ChartTone | undefined;
+  /** Soft badge surface (a badge piece): draws the rect in the Badge soft tone. */
+  badge?: ChartBadgeTone | undefined;
 }
 export interface ChartPath extends NodeBase {
   t: 'path';
@@ -80,6 +107,12 @@ export interface ChartPath extends NodeBase {
   clip?: string | undefined;
   /** Stroke ends: round (default) or butt (a dashed stroke that reads as ticks). */
   cap?: 'butt' | undefined;
+  /** Hairline outline tone drawn around a filled path (a projected bar). */
+  outline?: ChartTone | undefined;
+  /** A glyph stroke in the label colour of a Badge soft tone (the trend arrow of a change pill). */
+  badge?: ChartBadgeTone | undefined;
+  /** The stroke painted with one of the scene's patterns (a `fade`), in place of a tone. */
+  paint?: `p:${string}` | undefined;
 }
 export interface ChartLine extends NodeBase {
   t: 'line';
@@ -99,11 +132,11 @@ export interface ChartCircle extends NodeBase {
   fill: ChartMarkFill;
   /** Outline tone (an open dot is `fill: 'card'` with an `ink` outline). */
   outline?: ChartTone | undefined;
-  /** The filled ring around the live point (accent at the halo opacity). */
-  halo?: boolean | undefined;
   /** Card-coloured ring that separates dots from the line behind them. */
   ring?: boolean | undefined;
   fillOpacity?: number | undefined;
+  /** The outline is the hairline, not the mark stroke (a bubble's edge). */
+  hair?: boolean | undefined;
 }
 export interface ChartText extends NodeBase {
   t: 'text';
@@ -121,6 +154,10 @@ export interface ChartText extends NodeBase {
   halo?: boolean | undefined;
   /** Rotation in degrees about the middle of the glyphs. */
   rot?: number | undefined;
+  /** The full text of a label that was cut with an ellipsis: drawn as the element's `<title>`. */
+  title?: string | undefined;
+  /** Soft badge text (a badge piece): the label colour of the Badge soft tone. */
+  badge?: ChartBadgeTone | undefined;
 }
 export interface ChartGroup extends NodeBase {
   t: 'g';
@@ -146,10 +183,14 @@ export interface ChartTipRow {
   swatch?: ChartMarkFill | undefined;
   label: string;
   value: string;
+  /** The sum of the rows above (drawn under a hairline). */
+  total?: boolean | undefined;
 }
 export interface ChartTip {
   title: string;
   rows: ChartTipRow[];
+  /** A soft Badge at the end of the header band ("Wettest"). */
+  badge?: { label: string; tone?: ChartBadgeTone | undefined } | undefined;
 }
 
 /** One hoverable, focusable data mark (or group of shapes read as one). */
@@ -166,17 +207,22 @@ export interface ChartMark {
   toggle?: string | undefined;
   /** Pointer target, [x, y, width, height]. */
   hit?: [number, number, number, number] | undefined;
+  /** Paint the hit area with the hover wash (surface-softer) while the mark is active (a hover column). */
+  wash?: boolean | undefined;
   tip: ChartTip;
   nodes: ChartNode[];
   /** Other marks that read as active with this one (a heatmap's row and column, a radar's polygon). */
   with?: number[] | undefined;
   /** Dotted guide path drawn while the mark is active (a scatter point's lines to the axes). */
   guide?: string | undefined;
+  /** Nodes drawn only while the mark is active, above everything (the soft axis pills at the guide's ends). */
+  pins?: ChartNode[] | undefined;
 }
 
 export interface ChartPattern {
   id: string;
-  kind: 'tick' | 'hatch' | 'dot';
+  /** `fade` is a straight opacity ramp of the tone from (x1, y1) to (x2, y2): a flow lane that grows from its source. */
+  kind: 'tick' | 'hatch' | 'dot' | 'fade';
   tone: ChartTone;
   /** Hatch and dot: cell size. Tick: gap. */
   gap: number;
@@ -188,6 +234,12 @@ export interface ChartPattern {
   op?: number | undefined;
   /** Hatch angle in degrees (default 45). */
   angle?: number | undefined;
+  /** Fade: the ramp's ends (user space) and the opacity at its start (`op` is the end). */
+  x1?: number | undefined;
+  y1?: number | undefined;
+  x2?: number | undefined;
+  y2?: number | undefined;
+  from?: number | undefined;
 }
 
 export interface ChartClip {
@@ -244,12 +296,12 @@ export interface ChartFilterScene {
   active: boolean;
 }
 
-/** A small drawing that sits in the legend (size keys, colour ramps). */
-export interface ChartArt {
-  w: number;
-  h: number;
-  nodes: ChartNode[];
-  patterns: ChartPattern[];
+/** A scale key in the legend (LegendMarker `type="scale"`): size circles or a colour ramp, `level` 0 to 1. */
+export interface ChartLegendScale {
+  /** size: growing circles; ramp: colour steps; width: line widths (a flow map's lanes). */
+  kind: 'size' | 'ramp' | 'width';
+  /** `tone` paints a ramp step solid in that tone (a stepped heat scale) in place of the mix of `level`. */
+  steps: { level: number; label?: string; texture?: 'solid' | 'hatch'; tone?: ChartTone }[];
 }
 
 /** The overview strip of a brush chart and the window it shows. */
@@ -277,8 +329,8 @@ export interface ChartLegendEntry {
   label: string;
   tone: ChartTone;
   texture?: 'solid' | 'tick' | 'hatch' | 'dot' | 'ring' | 'line' | 'dash' | 'target' | 'text' | 'box' | 'soft' | 'none' | undefined;
-  /** A drawing in place of the swatch (the label is read as its note). */
-  art?: ChartArt | undefined;
+  /** A scale key in place of the swatch (the label is read as its note). */
+  scale?: ChartLegendScale | undefined;
 }
 
 export interface ChartTable {

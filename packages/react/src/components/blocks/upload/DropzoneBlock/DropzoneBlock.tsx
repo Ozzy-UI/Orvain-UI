@@ -15,6 +15,7 @@ import { LiveRegion } from '../../../LiveRegion';
 import { useUploadSay } from '../UploadParts/useUploadSay';
 import parts from '@orvain/styles/components/blocks/upload/UploadParts/UploadParts.module.css';
 import { Divider } from '../../../Divider';
+const SAVED_MS = 1600;
 
 export interface DropzoneBlockProps {
   /** Files the card starts with: a done one, one still sending, one that will fail. */
@@ -88,7 +89,7 @@ export function DropzoneBlock({
   const limitChips = limits ?? [t('data.upload.limitTypes'), t('data.upload.limitSize', { max: uploadFormatBytes(maxBytes) })];
 
   const save = (
-    <UploadBtn tone="ink" disabled={!snaps.length || busy > 0} onClick={() => { setSaved(true); say(t('data.upload.saved')); onSave?.(entries.map((e) => e.seed)); setTimeout(() => setSaved(false), 1600); }}>
+    <UploadBtn tone="ink" disabled={!snaps.length || busy > 0} onClick={() => { setSaved(true); say(t('data.upload.saved')); onSave?.(entries.map((e) => e.seed)); setTimeout(() => setSaved(false), SAVED_MS); }}>
       {saved ? t('data.upload.savedShort') : (saveLabel ?? t('data.upload.saveAttachments'))}
     </UploadBtn>
   );

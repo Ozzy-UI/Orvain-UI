@@ -11,7 +11,7 @@ const emit = defineEmits<{ press: [el: HTMLButtonElement] }>();
 <template>
   <FlatButton
     :variant="props.done || props.primary ? 'primary' : 'tertiary'"
-    :intent="props.done ? 'success' : 'inverseOnDark'"
+    :intent="props.done ? 'success' : 'inverse'"
     size="xs"
     pill
     :left-icon="false"

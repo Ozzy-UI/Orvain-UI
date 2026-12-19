@@ -42,6 +42,7 @@ import type {
   PaginationNavStyle,
   PaginationSize,
 } from './Pagination.vue';
+const GO_DONE_MS = 900;
 
 /** `variant="plain"`: the trackless pager of the pagination blocks. Internal; reached through `Pagination`. */
 const props = withDefaults(
@@ -376,7 +377,7 @@ function submitGo() {
   setGoValue('');
   goDone.value = true;
   window.clearTimeout(goTimer);
-  goTimer = window.setTimeout(() => (goDone.value = false), 900);
+  goTimer = window.setTimeout(() => (goDone.value = false), GO_DONE_MS);
 }
 function onGoInput(e: Event) {
   const el = e.target as HTMLInputElement;

@@ -24,9 +24,11 @@ import {
   type GeoPolygon,
   type MapHeatPoint,
   type MapPoint,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import { geoMapKey, type GeoMapContextValue, type GeoMapHandle } from './context';
 import styles from '@orvain/styles/components/GeoMap/GeoMap.module.css';
+const DWELL_900_MS = 900;
 
 export type { GeoMapHandle } from './context';
 
@@ -46,8 +48,6 @@ export interface GeoMapProps {
   heat?: MapHeatPoint[] | undefined;
   /** `area`: a route kept in focus; the rest of the city sits a step back. */
   focus?: MapPoint[] | undefined;
-  /** The view to start from (see `GeoMapView`). */
-  initialView?: Partial<GeoMapView> | undefined;
   /** `globe`: where its centre sits, as shares of the width and height. Default `[0.5, 0.5]`. */
   origin?: [number, number] | undefined;
   /** Room taken by chrome over the map (a floating card): fits and follows centre on the rest. */
@@ -92,7 +92,7 @@ const planSize = computed<[number, number]>(() =>
 );
 const flatLand = computed(() => props.land ?? (props.appearance === 'globe' ? worldLand() : worldLandWithoutAntarctica()));
 const camera = shallowRef<GeoMapCamera>(
-  createGeoMapCamera({ appearance: props.appearance, land: flatLand.value, size: planSize.value, view: props.initialView, origin: props.origin }),
+  createGeoMapCamera({ appearance: props.appearance, land: flatLand.value, size: planSize.value, origin: props.origin }),
 );
 const version = ref(0);
 let unsub = camera.value.subscribe(() => (version.value = camera.value.version));
@@ -100,7 +100,7 @@ let unsub = camera.value.subscribe(() => (version.value = camera.value.version))
 watch([() => props.appearance, flatLand, () => planSize.value[0], () => planSize.value[1]], () => {
   unsub();
   camera.value.destroy();
-  const c = createGeoMapCamera({ appearance: props.appearance, land: flatLand.value, size: planSize.value, view: props.initialView, origin: props.origin });
+  const c = createGeoMapCamera({ appearance: props.appearance, land: flatLand.value, size: planSize.value, origin: props.origin });
   camera.value = c;
   unsub = c.subscribe(() => (version.value = c.version));
   measure();
@@ -324,8 +324,8 @@ watchEffect(
     if (!proj) return;
     const land = flatLand.value;
     const heat = props.heat ?? [];
-    const paint = (cv: HTMLCanvasElement) => paintMapDots(cv, proj, W, H, { land, heat, dot: cssVar(cv, 'color', 'rgba(7,7,7,.16)'), accent: cssVar(el, '--map-accent', '#e4572e') });
-    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const paint = (cv: HTMLCanvasElement) => paintMapDots(cv, proj, W, H, { land, heat, dot: cssVar(cv, 'color', 'currentcolor'), accent: cssVar(el, '--map-accent', 'currentcolor') });
+    const reduced = prefersReducedMotion();
     const animate = !!last && last.w === W && last.h === H && last.theme === th && !reduced;
     const [cur, next] = front === 'a' ? [ca, cb] : [cb, ca];
     if (!animate || !last) {
@@ -348,7 +348,7 @@ watchEffect(
       dotsTimer = setTimeout(() => {
         cur.dataset.state = 'pre';
         cur.style.transform = '';
-      }, 900);
+      }, DWELL_900_MS);
     }
     drawn = { view: { ...t }, heat: heatKey, w: W, h: H, theme: th };
   },

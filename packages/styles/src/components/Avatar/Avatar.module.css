@@ -25,13 +25,13 @@
    ============================================================ */
 
 .root {
-  --avatar-size:          40px;
-  --avatar-text-size:     14px;
-  --avatar-inner-border:  1px;
-  --avatar-badge-top:     16px;
+  --avatar-size:          calc(var(--orvain-global-spacing-10) * 1px);
+  --avatar-text-size:     calc(var(--orvain-global-spacing-3-5) * 1px);
+  --avatar-inner-border:  calc(var(--orvain-global-spacing-px) * 1px);
+  --avatar-badge-top:     calc(var(--orvain-global-spacing-4) * 1px);
   --avatar-bg: var(--orvain-color-surface-default);
   --avatar-fg: var(--orvain-color-content-primary);
-  --avatar-icon:          var(--orvain-color-border-default); /* the face icon: one step above the hairline, so it reads on white */
+  --avatar-icon:          var(--orvain-color-surface-soft); /* the face icon: a soft grey that reads on white */
 
   position: relative;
   display: inline-block;
@@ -40,7 +40,7 @@
   height: var(--avatar-size);
   /* Outer 1px ring — Figma neutrals/border/default. */
   box-sizing: border-box;
-  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-default);
+  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--orvain-color-border-subtle);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   vertical-align: middle;
   isolation: isolate; /* keep status-slot drop-shadows from leaking */
@@ -52,30 +52,30 @@
    ───────────────────────────────────────────────────────────── */
 
 /* 16 (code only): a face inside a line of text or a small pill (a mention, the
-   faces in a "new" pill). One 8px / 700 initial (two letters cannot be read at
-   this size), 1px ring, no status badge and no presence dot. */
-.root[data-size='16']  { --avatar-size: 16px;  --avatar-text-size: 8px;  --avatar-inner-border: 1px; --avatar-badge-top: 0px;  }
+   faces in a "new" pill). Two 7px / 700 initials, 1px ring, no status badge and no
+   presence dot. */
+.root[data-size='16']  { --avatar-size: calc(var(--orvain-global-spacing-4) * 1px);  --avatar-text-size: 7px;  --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: 0px;  }
 .root[data-size='16'] > .statusTop { display: none; }
-/* 20: the smallest step with two initials, for dense rows, tab labels and chips. 8px / 700 initials,
+/* 20: a step for dense rows, tab labels and chips. 9px / 700 initials,
    1px ring, no status badge (a badge would cover most of the face). */
-.root[data-size='20']  { --avatar-size: 20px;  --avatar-text-size: 8px;  --avatar-inner-border: 1px; --avatar-badge-top: 0px;  }
+.root[data-size='20']  { --avatar-size: calc(var(--orvain-global-spacing-5) * 1px);  --avatar-text-size: 9px;  --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: 0px;  }
 .root[data-size='20'] > .statusTop { display: none; }
 /* 28: the chat avatar beside the last bubble of a group; 11px / 700 initials. A 14px
    verified badge (code only, first used by the day checklist), no online badge:
    use `presence` for the dot. */
-.root[data-size='28']  { --avatar-size: 28px;  --avatar-text-size: 11px; --avatar-inner-border: 1px; --avatar-badge-top: 14px; }
-.root[data-size='24']  { --avatar-size: 24px;  --avatar-text-size: 10px; --avatar-inner-border: 1px; --avatar-badge-top: 12px; }
-.root[data-size='32']  { --avatar-size: 32px;  --avatar-text-size: 12px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
+.root[data-size='28']  { --avatar-size: 28px;  --avatar-text-size: 11px; --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-3-5) * 1px); }
+.root[data-size='24']  { --avatar-size: calc(var(--orvain-global-spacing-6) * 1px);  --avatar-text-size: calc(var(--orvain-global-spacing-2-5) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-3) * 1px); }
+.root[data-size='32']  { --avatar-size: calc(var(--orvain-global-spacing-8) * 1px);  --avatar-text-size: calc(var(--orvain-global-spacing-3) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-4) * 1px); }
 /* 36 (code only): a row face that lines up with the 36px icon tiles of a feed.
    The 32 step's 12px initials and 10px presence dot, the 16px badge of both neighbours. */
-.root[data-size='36']  { --avatar-size: 36px;  --avatar-text-size: 12px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
-.root[data-size='40']  { --avatar-size: 40px;  --avatar-text-size: 14px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
-.root[data-size='48']  { --avatar-size: 48px;  --avatar-text-size: 16px; --avatar-inner-border: 1px; --avatar-badge-top: 16px; }
-.root[data-size='56']  { --avatar-size: 56px;  --avatar-text-size: 18px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; }
-.root[data-size='64']  { --avatar-size: 64px;  --avatar-text-size: 20px; --avatar-inner-border: 2px; --avatar-badge-top: 20px; }
-.root[data-size='72']  { --avatar-size: 72px;  --avatar-text-size: 24px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; }
-.root[data-size='80']  { --avatar-size: 80px;  --avatar-text-size: 28px; --avatar-inner-border: 2px; --avatar-badge-top: 24px; }
-.root[data-size='100'] { --avatar-size: 100px; --avatar-text-size: 32px; --avatar-inner-border: 2px; --avatar-badge-top: 32px; }
+.root[data-size='36']  { --avatar-size: 36px;  --avatar-text-size: calc(var(--orvain-global-spacing-3) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='40']  { --avatar-size: calc(var(--orvain-global-spacing-10) * 1px);  --avatar-text-size: calc(var(--orvain-global-spacing-3-5) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='48']  { --avatar-size: calc(var(--orvain-global-spacing-12) * 1px);  --avatar-text-size: calc(var(--orvain-global-spacing-4) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-px) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-4) * 1px); }
+.root[data-size='56']  { --avatar-size: 56px;  --avatar-text-size: 18px; --avatar-inner-border: calc(var(--orvain-global-spacing-0-5) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-size='64']  { --avatar-size: calc(var(--orvain-global-spacing-16) * 1px);  --avatar-text-size: calc(var(--orvain-global-spacing-5) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-0-5) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-5) * 1px); }
+.root[data-size='72']  { --avatar-size: 72px;  --avatar-text-size: calc(var(--orvain-global-spacing-6) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-0-5) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-6) * 1px); }
+.root[data-size='80']  { --avatar-size: calc(var(--orvain-global-spacing-20) * 1px);  --avatar-text-size: 28px; --avatar-inner-border: calc(var(--orvain-global-spacing-0-5) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-6) * 1px); }
+.root[data-size='100'] { --avatar-size: 100px; --avatar-text-size: calc(var(--orvain-global-spacing-8) * 1px); --avatar-inner-border: calc(var(--orvain-global-spacing-0-5) * 1px); --avatar-badge-top: calc(var(--orvain-global-spacing-8) * 1px); }
 
 /* Fill (code only): the face takes the size of its box; `size` keeps the type, ring and badge scale. */
 .root[data-fill] { width: 100%; height: 100%; }
@@ -139,9 +139,12 @@
 /* ── Text (initials) ──────────────────────────────────────── */
 
 /* Initials are a fill only: no outer ring, no inner stroke (the disc runs to the
-   face's own edge, like the soft and mark faces). */
+   face's own edge, like the soft face). */
 .root[data-variant='text'] {
   border: 0;
+  /* No persona colour and no photo: a muted grey disc, so the initials read on
+     surface-default and surface-softer rows alike (a persona sets --avatar-bg inline and wins). */
+  --avatar-bg: var(--orvain-color-surface-muted);
 }
 
 .root[data-variant='text'] > .disc {
@@ -213,7 +216,7 @@
   /* Figma badge frames sit at 61% of the avatar from its outer left edge;
      absolute offsets start inside the 1px outer border, hence the -1px.
      --avatar-badge-nudge (default 0) pushes both badges outwards; groups
-     whose Figma frames sit further out (CompactAvatarGroup) set it. */
+     whose Figma frames sit further out (AvatarGroup) set it. */
   inset-inline-start: calc(var(--avatar-size) * 0.61 - 1px + var(--avatar-badge-nudge, 0px));
   pointer-events: none;
   z-index: var(--orvain-z-index-raised);
@@ -245,7 +248,7 @@
    ───────────────────────────────────────────────────────────── */
 
 .root[data-variant='soft'] {
-  --avatar-bg: color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-content-primary) 8%);
+  --avatar-bg: var(--orvain-color-surface-muted);
   --avatar-fg: var(--orvain-color-content-secondary);
   border: 0;
 }
@@ -265,7 +268,7 @@
   transform: none;
   border-radius: 50%;
   background: var(--avatar-bg);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-soft);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle);
 }
 
 .root[data-variant='soft'] > .disc > .text {
@@ -273,18 +276,13 @@
   place-items: center;
   /* --avatar-soft-text-size (code only): a host that sets the face in a smaller
      or larger type (a breadcrumb trail, an account head) sizes the letters. */
-  font: var(--orvain-typography-font-weight-bold) var(--avatar-soft-text-size, 12px) var(--orvain-typography-font-family-primary);
+  font: var(--orvain-typography-font-weight-bold) var(--avatar-soft-text-size, var(--avatar-text-size)) var(--orvain-typography-font-family-primary);
   font-feature-settings: normal;
 }
 
-/* The 16 face: the soft initial takes the 16 step's 8px. */
-.root[data-size='16'][data-variant='soft'] > .disc > .text {
-  font-size: var(--avatar-soft-text-size, 8px);
-}
-
 /* ── Presence (code only) ─────────────────────────────────────
-   `presence`: THE presence dot of the library (Avatar, AvatarButton, the
-   deprecated PresenceIndicator and the old `showOnlineStatus` all draw this one).
+   `presence`: THE presence dot of the library (Avatar, AvatarButton and the
+   deprecated PresenceIndicator all draw this one).
    A dot cut out of the surface the face sits on (`--avatar-cutout`, white by
    default), centred on the circle's edge at the 45 degree point (bottom right).
    Online is green, away amber, busy red, offline grey: the same colours in every
@@ -298,23 +296,23 @@
    (block) shows it on the 20px face. */
 
 .root {
-  --avatar-edge: 1px; /* the face's own ring: the dot is placed from inside it */
-  --avatar-presence-d: var(--avatar-presence-size, 10px);
-  --avatar-presence-r: var(--avatar-presence-ring, 2px);
+  --avatar-edge: calc(var(--orvain-global-spacing-px) * 1px); /* the face's own ring: the dot is placed from inside it */
+  --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-2-5) * 1px));
+  --avatar-presence-r: var(--avatar-presence-ring, calc(var(--orvain-global-spacing-0-5) * 1px));
 }
-.root[data-size='24']  { --avatar-presence-d: var(--avatar-presence-size, 8px); }
+.root[data-size='24']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-2) * 1px)); }
 .root[data-size='28']  { --avatar-presence-d: var(--avatar-presence-size, 9px); }
-.root[data-size='32']  { --avatar-presence-d: var(--avatar-presence-size, 10px); }
-.root[data-size='36']  { --avatar-presence-d: var(--avatar-presence-size, 10px); }
-.root[data-size='40']  { --avatar-presence-d: var(--avatar-presence-size, 12px); }
-.root[data-size='48']  { --avatar-presence-d: var(--avatar-presence-size, 12px); }
-.root[data-size='56']  { --avatar-presence-d: var(--avatar-presence-size, 14px); }
-.root[data-size='64']  { --avatar-presence-d: var(--avatar-presence-size, 16px); }
-.root[data-size='72']  { --avatar-presence-d: var(--avatar-presence-size, 16px); }
+.root[data-size='32']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-2-5) * 1px)); }
+.root[data-size='36']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-2-5) * 1px)); }
+.root[data-size='40']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-3) * 1px)); }
+.root[data-size='48']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-3) * 1px)); }
+.root[data-size='56']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-3-5) * 1px)); }
+.root[data-size='64']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-4) * 1px)); }
+.root[data-size='72']  { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-4) * 1px)); }
 .root[data-size='80']  { --avatar-presence-d: var(--avatar-presence-size, 18px); --avatar-presence-r: var(--avatar-presence-ring, 3px); }
-.root[data-size='100'] { --avatar-presence-d: var(--avatar-presence-size, 20px); --avatar-presence-r: var(--avatar-presence-ring, 3px); }
+.root[data-size='100'] { --avatar-presence-d: var(--avatar-presence-size, calc(var(--orvain-global-spacing-5) * 1px)); --avatar-presence-r: var(--avatar-presence-ring, 3px); }
 /* faces without the 1px outer ring */
-.root:is([data-variant='soft'], [data-variant='mark'], [data-variant='text']) { --avatar-edge: 0px; }
+.root:is([data-variant='soft'], [data-variant='text']) { --avatar-edge: 0px; }
 
 .presence {
   position: absolute;
@@ -325,9 +323,9 @@
   width: var(--avatar-presence-d);
   height: var(--avatar-presence-d);
   border-radius: 50%;
-  background: var(--avatar-presence-online, var(--orvain-color-success-surface-base));
+  background: var(--avatar-presence-online, var(--orvain-color-success-surface-solid));
   box-shadow: 0 0 0 var(--avatar-presence-r) var(--avatar-cutout, var(--orvain-color-surface-light));
-  transition: background-color var(--orvain-motion-duration-base);
+  transition: background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
 .presence[data-presence='away'] {
@@ -367,8 +365,19 @@
 }
 
 .root[data-tone='violet'] {
-  --avatar-bg: var(--orvain-color-surface-purple-clear);
-  --avatar-fg: var(--orvain-color-content-purple);
+  /* A lavender tint like the other tones (the purple surface tokens are near grey in light). */
+  --avatar-bg: var(--orvain-color-purple-border-soft);
+  --avatar-fg: var(--orvain-color-purple-content-default);
+}
+[data-theme='dark'] .root[data-tone='violet'] {
+  --avatar-bg: var(--orvain-color-purple-surface-subtle);
+  --avatar-fg: var(--orvain-color-purple-content-default);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] .root[data-tone='violet'] {
+    --avatar-bg: var(--orvain-color-purple-surface-subtle);
+    --avatar-fg: var(--orvain-color-purple-content-default);
+  }
 }
 
 .root[data-tone='success'] {
@@ -381,51 +390,3 @@
   --avatar-fg: var(--orvain-color-warning-content-on-tint);
 }
 /* ── Tone (end) ── */
-
-/* ── Mark (code only) (begin) ─────────────────────────────────
-   An agent's face: the `icon` content (a mark, such as the Rising star) at
-   84% on a filled disc. No ring; the fill is `--avatar-bg` (a colour or a
-   gradient) and the face clips its mark to its own corners, so a block can
-   square them off. First used by the AI builder's agents.
-   ───────────────────────────────────────────────────────────── */
-
-.root[data-variant='mark'] {
-  --avatar-bg: var(--orvain-color-surface-muted);
-  overflow: hidden;
-  line-height: 0;
-  border: 0;
-  background: var(--avatar-bg);
-}
-
-.root[data-variant='mark'] > .disc {
-  inset: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.root[data-variant='mark'] > .disc > .icon {
-  inset: 0;
-  border-radius: 0;
-  overflow: visible;
-  color: inherit;
-}
-
-/* The mark is placed from the face's own box (8% in, 84% wide) rather than
-   from a nested inset, so it lands on the same pixels at every size. */
-.root[data-variant='mark'] > .disc > .icon > * {
-  position: absolute;
-  left: 8%;
-  top: 8%;
-  width: 84%;
-  height: 84%;
-}
-/* An AiMark with shape="round" already draws its star with room inside its own
-   circle, so it fills the whole face instead of the 84% box. */
-.root[data-variant='mark'] > .disc > .icon > [data-shape='round'] {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-/* ── Mark (end) ── */

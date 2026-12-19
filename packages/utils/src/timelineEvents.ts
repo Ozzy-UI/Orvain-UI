@@ -24,6 +24,13 @@ export type TimelineEventTone =
   /** Dates and anything else. */
   | 'grey';
 
+/** The node state an event's tone stands for: colour is kept for a real state,
+ *  so only the done / automated kind (`green`) draws as `success`; every other
+ *  kind is the neutral `default` node. React and Vue both read it from here. */
+export function timelineEventNodeState(tone: TimelineEventTone): 'success' | 'default' {
+  return tone === 'green' ? 'success' : 'default';
+}
+
 /** Someone who appears in events: an actor, a mention, the person a reply goes to. */
 export interface TimelineEventPerson {
   id: string;

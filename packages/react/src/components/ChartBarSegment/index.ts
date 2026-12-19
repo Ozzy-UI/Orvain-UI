@@ -4,4 +4,5 @@ export type {
   ChartBarSegmentTheme,
   ChartBarSegmentAccent,
   ChartBarSegmentShape,
+  ChartBarSegmentState,
 } from './ChartBarSegment';

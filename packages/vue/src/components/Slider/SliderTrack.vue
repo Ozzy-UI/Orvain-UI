@@ -17,7 +17,7 @@ import { useTrackDrag } from '../../internal/useTrackDrag';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 import styles from '@orvain/styles/components/Slider/SliderTrack.module.css';
 import railStyles from '@orvain/styles/components/Slider/Slider.module.css';
-import type { SliderEmits, SliderProps, SliderRange, SliderThumb, SliderValue } from './types';
+import type { SliderEmits, SliderMarkLabel, SliderProps, SliderRange, SliderThumb, SliderValue } from './types';
 import SliderFields from './SliderFields.vue';
 
 export type SliderTrackProps = SliderProps;
@@ -29,6 +29,7 @@ export type SliderTrackProps = SliderProps;
  */
 const props = withDefaults(defineProps<SliderTrackProps>(), {
   look: 'track',
+  orientation: 'horizontal',
   step: 1,
   minDistance: 0,
   optional: false,
@@ -41,6 +42,7 @@ const props = withDefaults(defineProps<SliderTrackProps>(), {
   empty: false,
   editable: false,
   offAtMin: false,
+  markStyle: 'dots',
 });
 const emit = defineEmits<SliderEmits>();
 defineSlots<{
@@ -60,6 +62,8 @@ const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 /** Left edge of stop `k` of `n`, with the pointer mapping's inset. */
 const stopAt = (k: number, n: number) => `calc(${inset.value}px + (100% - ${inset.value * 2}px) * ${n > 1 ? k / (n - 1) : 0})`;
+/** Left edge of a value `f` (0..1) along the track, with the pointer mapping's inset. */
+const fracAt = (f: number) => `calc(${inset.value}px + (100% - ${inset.value * 2}px) * ${f})`;
 
 const generated = useId();
 const baseId = computed(() => props.id ?? `orvain-slider-${generated}`);
@@ -75,6 +79,8 @@ const segCount = computed(() => (props.offAtMin ? count.value - 1 : count.value)
 const locked = computed(() => props.readOnly && !props.disabled);
 const isRange = computed(() => Array.isArray(props.modelValue ?? props.defaultValue));
 const vertical = computed(() => props.look === 'fader');
+// A thin range stood up: the same engine, measured along y (the lower value at the bottom).
+const upright = computed(() => props.look === 'thin' && props.orientation === 'vertical');
 const slim = computed(() => props.look === 'slim');
 // Meter: a target handle over a meter (the backdrop). It runs on the thin look's engine, on the meter's own scale (0 to max).
 const meter = computed(() => props.look === 'meter');
@@ -147,7 +153,7 @@ const { dragging, handlers } = useTrackDrag({
   fraction: (e) => {
     const r = trk.value?.getBoundingClientRect();
     if (!r) return 0;
-    return vertical.value ? trackFraction(e.clientY, r.top, r.height, inset.value, true) : trackFraction(e.clientX, r.left, r.width, inset.value);
+    return vertical.value || upright.value ? trackFraction(e.clientY, r.top, r.height, inset.value, true) : trackFraction(e.clientX, r.left, r.width, inset.value);
   },
   ignore: () => props.disabled || locked.value,
   onDown: (e, f) => {
@@ -226,6 +232,19 @@ function onRangeKey(which: 'lo' | 'hi', e: KeyboardEvent) {
   else setRange(lo.value, n, 'hi');
   commit();
 }
+// markLabels as { value, label } entries: ticks and labels at their own values (not evenly spaced stops).
+const valued = computed(() => {
+  const m = props.markLabels;
+  return m && (props.look === 'track' || props.look === 'thin' || props.look === 'segments') && !isRange.value && m.length > 0 && typeof m[0] !== 'string' ? (m as readonly SliderMarkLabel[]) : null;
+});
+const valuedFrac = (v: number) => (max.value > min.value ? Math.max(0, Math.min(1, (v - min.value) / (max.value - min.value))) : 0);
+function pickValue(v: number) {
+  if (locked.value) return;
+  latest = current();
+  setSingle(clamp(v, min.value, max.value));
+  knob.value?.focus();
+  commit();
+}
 function pick(k: number) {
   if (locked.value) return;
   latest = current();
@@ -255,6 +274,27 @@ const idx = computed(() => Math.round((single.value - min.value) / props.step));
 const lit = computed(() => (props.offAtMin ? idx.value - 1 : idx.value));
 /** Thin: ticks only between the rail's ends (its ends are the first and last stop). */
 const showMark = (k: number) => !thin.value || (k > 0 && k < markCount.value - 1);
+// Ruler (track look): the marks draw as ticks under the track, not dots in it.
+const ruler = computed(() => props.markStyle === 'ruler' && props.look === 'track' && !isRange.value);
+// Bands (segments look, ruler): each labelled band of values under a bracket across its segments.
+const bands = computed(() => (props.markStyle === 'ruler' && props.look === 'segments' && valued.value && valued.value.every((m) => m.band) ? valued.value : null));
+const segAt = (v: number) => Math.round((v - min.value) / props.step) - (props.offAtMin ? 1 : 0);
+function bandStyle(m: SliderMarkLabel) {
+  const n = segCount.value;
+  const a = Math.max(0, segAt(m.band![0]));
+  const b = Math.min(n - 1, segAt(m.band![1]));
+  return { left: `calc(var(--_sg) + (100% - var(--_sg)) * ${a / n})`, width: `calc((100% - var(--_sg)) * ${(b - a + 1) / n} - var(--_sg))` };
+}
+const bandOn = (m: SliderMarkLabel) => single.value > min.value && single.value >= m.band![0] && single.value <= m.band![1];
+const nearest = computed(() => {
+  const v = valued.value;
+  return v ? v.reduce((b, m) => (Math.abs(m.value - single.value) < Math.abs(b.value - single.value) ? m : b), v[0]!) : null;
+});
+const rulerMajor = (k: number) => {
+  const n = markCount.value;
+  const v = n > 1 ? min.value + ((max.value - min.value) * k) / (n - 1) : min.value;
+  return valued.value?.some((m) => Math.abs(m.value - v) < props.step / 2) ?? false;
+};
 const shown = computed(() =>
   isRange.value
     ? props.formatValue
@@ -343,15 +383,18 @@ const hiddenValues = computed(() => (isRange.value ? [lo.value, hi.value] : [sin
       <div
         v-else-if="isRange || slim || thin"
         ref="trk"
-        :class="clsx(styles.trk, styles.rng, slim && styles.slim, thin && styles.thin, meter && styles.meter, brush && styles.brush, band && isRange && styles.band, thumbSize != null && styles.sized, dragging && styles.drag, dragging && held === 'band' && styles.dragBand)"
+        :class="clsx(styles.trk, styles.rng, slim && styles.slim, thin && styles.thin, meter && styles.meter, brush && styles.brush, upright && styles.vert, band && isRange && styles.band, thumbSize != null && styles.sized, dragging && styles.drag, dragging && held === 'band' && styles.dragBand)"
         :style="{ ...rangeVars, ...(thin ? { '--_in': `${inset}px` } : {}), ...sized }"
         :role="isRange ? 'group' : undefined"
         :aria-label="isRange ? accessible : undefined"
         v-bind="handlers"
       >
         <span :class="styles.fil" />
-        <span v-if="markCount" :class="styles.dots" aria-hidden="true">
+        <span v-if="markCount && !ruler" :class="styles.dots" aria-hidden="true">
           <template v-for="k in markCount" :key="k"><i v-if="showMark(k - 1)" :class="k - 1 < idx ? styles.on : undefined" :style="{ left: stopAt(k - 1, markCount) }" /></template>
+        </span>
+        <span v-if="valued && !markCount && !ruler" :class="styles.dots" aria-hidden="true">
+          <i v-for="(m, k) in valued" :key="k" :class="m.value <= single ? styles.on : undefined" :style="{ left: fracAt(valuedFrac(m.value)) }" />
         </span>
         <template v-if="isRange">
           <span
@@ -360,6 +403,7 @@ const hiddenValues = computed(() => (isRange.value ? [lo.value, hi.value] : [sin
             role="slider"
             :tabindex="disabled ? -1 : 0"
             :aria-label="lowerLabel"
+            :aria-orientation="upright ? 'vertical' : undefined"
             :aria-valuemin="min"
             :aria-valuemax="hi"
             :aria-valuenow="lo"
@@ -376,6 +420,7 @@ const hiddenValues = computed(() => (isRange.value ? [lo.value, hi.value] : [sin
             role="slider"
             :tabindex="disabled ? -1 : 0"
             :aria-label="upperLabel"
+            :aria-orientation="upright ? 'vertical' : undefined"
             :aria-valuemin="lo"
             :aria-valuemax="max"
             :aria-valuenow="hi"
@@ -413,8 +458,11 @@ const hiddenValues = computed(() => (isRange.value ? [lo.value, hi.value] : [sin
         v-bind="handlers"
       >
         <span :class="styles.fil" />
-        <span v-if="markCount" :class="styles.dots" aria-hidden="true">
+        <span v-if="markCount && !ruler" :class="styles.dots" aria-hidden="true">
           <template v-for="k in markCount" :key="k"><i v-if="showMark(k - 1)" :class="k - 1 < idx ? styles.on : undefined" :style="{ left: stopAt(k - 1, markCount) }" /></template>
+        </span>
+        <span v-if="valued && !markCount && !ruler" :class="styles.dots" aria-hidden="true">
+          <i v-for="(m, k) in valued" :key="k" :class="m.value <= single ? styles.on : undefined" :style="{ left: fracAt(valuedFrac(m.value)) }" />
         </span>
         <span
           ref="knob"
@@ -432,9 +480,28 @@ const hiddenValues = computed(() => (isRange.value ? [lo.value, hi.value] : [sin
           @keydown="onSingleKey"
         ><slot v-if="!empty" name="thumbContent" /></span>
       </div>
-    <div v-if="markLabels && look === 'track' && !isRange" :class="clsx(styles.names, styles.fit)" aria-hidden="true">
+    <span v-if="ruler" :class="styles.ruler" aria-hidden="true">
+      <i v-for="k in markCount" :key="k" :class="rulerMajor(k - 1) ? styles.mj : undefined" :style="{ left: stopAt(k - 1, markCount) }" />
+    </span>
+    <div v-if="bands" :class="styles.bands" aria-hidden="true">
+      <span v-for="(m, k) in bands" :key="k" :class="bandOn(m) ? styles.on : undefined" :style="bandStyle(m)">{{ m.label }}</span>
+    </div>
+    <div v-else-if="valued" :class="clsx(styles.names, styles.valued, thin && styles.edge, ruler && styles.ruled)" aria-hidden="true">
       <button
-        v-for="(n, k) in markLabels"
+        v-for="(m, k) in valued"
+        :key="k"
+        type="button"
+        tabindex="-1"
+        dir="auto"
+        :disabled="disabled || undefined"
+        :class="clsx((ruler ? m === nearest : Math.abs(m.value - single) < step / 2) && styles.on, m.value <= min && styles.lo, m.value >= max && styles.hi)"
+        :style="{ left: fracAt(valuedFrac(m.value)) }"
+        @click="pickValue(m.value)"
+      >{{ m.label }}</button>
+    </div>
+    <div v-else-if="markLabels && look === 'track' && !isRange" :class="clsx(styles.names, styles.fit)" aria-hidden="true">
+      <button
+        v-for="(n, k) in (markLabels as readonly string[])"
         :key="k"
         type="button"
         tabindex="-1"

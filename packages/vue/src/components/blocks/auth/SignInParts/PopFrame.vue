@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { clsx } from 'clsx';
 import { useIsClient } from '../../../../internal/useIsClient';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import Drawer from '../../overlay/Drawer/Drawer.vue';
 import { styles, usePhone, useShell } from './shell';
 import Menu from '../../../Menu/Menu.vue';
@@ -14,37 +15,29 @@ defineSlots<{ default(): unknown }>();
 const { root } = useShell();
 const phone = usePhone();
 const pop = ref<HTMLElement | null>(null);
-const pos = ref<{ left: number; top: number; width: number; ox: number; flip: boolean } | null>(null);
 /** A menu popup is the Menu card; the element is the card's (Menu exposes `el`). */
 const setPop = (c: unknown) => {
   pop.value = c instanceof HTMLElement ? c : ((c as { el?: HTMLElement | null } | null)?.el ?? null);
 };
 // On a phone the dismiss boundary is the Drawer: a press anywhere on the sheet (grabber, padding) is inside it.
 defineExpose({ pop: computed(() => (phone.value ? (pop.value?.closest('dialog') ?? pop.value) : pop.value)) });
-async function place() {
-  await nextTick();
-  const a = props.anchor ?? props.trigger;
-  const r0 = root.value;
-  if (phone.value || !a || !r0) return;
-  const r = a.getBoundingClientRect();
-  const c = r0.getBoundingClientRect();
-  const w = Math.min(props.width ?? r.width, r0.clientWidth);
-  const rtl = getComputedStyle(r0).direction === 'rtl';
-  let left = props.menu ? r.left - c.left + r.width / 2 - w / 2 : rtl ? r.right - c.left - w : r.left - c.left;
-  left = Math.max(0, Math.min(left, r0.clientWidth - w));
-  const h = pop.value?.offsetHeight ?? 0;
-  const below = r.bottom - c.top + 6;
-  const flip = Boolean(props.menu) && below + h > r0.clientHeight + 24 && r.top - c.top - h - 6 >= 0;
-  pos.value = { left, top: flip ? r.top - c.top - h - 6 : below, width: w, ox: rtl ? w - 24 : 24, flip };
-}
+const anchorEl = computed(() => props.anchor ?? props.trigger);
+const rtl = computed(() => !!root.value && getComputedStyle(root.value).direction === 'rtl');
+const w = computed(() => (root.value ? Math.min(props.width ?? anchorEl.value?.getBoundingClientRect().width ?? root.value.clientWidth, root.value.clientWidth) : undefined));
+// under the anchor, kept inside the block root (a menu is centred and flips above when it would leave the root)
+useFloating({
+  open: () => !phone.value && !!root.value && !!anchorEl.value,
+  anchor: () => anchorEl.value,
+  floating: () => pop.value,
+  options: () => ({ offset: 6, align: props.menu ? 'center' : 'start', flip: Boolean(props.menu), padding: 0 }),
+  measure: () => (root.value ? { boundary: root.value } : {}),
+});
 function onSheetDown(e: PointerEvent) {
   if (!(e.target as HTMLElement).hasAttribute('data-scrim')) return;
   e.preventDefault();
   emit('scrimDown');
 }
-onMounted(place);
-watch([phone, () => props.trigger, () => props.anchor], place);
-const style = computed(() => (phone.value ? undefined : pos.value ? { left: `${pos.value.left}px`, top: `${pos.value.top}px`, width: `${pos.value.width}px`, '--au-ox': `${pos.value.ox}px`, ...(pos.value.flip ? { transformOrigin: '50% 100%' } : {}) } : { visibility: 'hidden' as const }));
+const style = computed(() => (phone.value || w.value === undefined ? undefined : { width: `${w.value}px`, '--au-ox': `${rtl.value ? w.value - 24 : 24}px` }));
 </script>
 
 <template>
@@ -70,7 +63,7 @@ const style = computed(() => (phone.value ? undefined : pos.value ? { left: `${p
     </Drawer>
   </Teleport>
   <Teleport v-else-if="isClient && !phone && root" :to="root">
-    <component :is="props.menu ? Menu : 'div'" :ref="setPop" :class="clsx(styles.pop, !props.menu && styles.popCard, props.out && styles.popOut)" :style="style" :role="props.menu ? 'menu' : undefined" :aria-label="props.menu ? props.title : undefined">
+    <component :is="props.menu ? Menu : 'div'" :ref="setPop" :class="clsx(floatingClass, styles.pop, !props.menu && styles.popCard)" :data-closing="props.out ? '' : undefined" :style="style" :role="props.menu ? 'menu' : undefined" :aria-label="props.menu ? props.title : undefined">
       <span :class="styles.grab" aria-hidden="true" />
       <span :class="styles.shT">{{ props.title }}</span>
       <slot />

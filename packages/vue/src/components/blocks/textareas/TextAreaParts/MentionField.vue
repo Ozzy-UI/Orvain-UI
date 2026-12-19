@@ -47,15 +47,16 @@ import {
   taFilterPeople,
   taFindTrigger,
   taLiveMentions,
-  taPlacePopover,
   taTokenBeforeCaret,
   taWrap,
   type TaGlyph,
   type TaTrigger,
 } from '@orvain/utils';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import { useMessages } from '../../../../internal/useMessages';
 import { useIsClient } from '../../../../internal/useIsClient';
 import Text from '../../../Text/Text.vue';
+import EmptyState from '../../state/EmptyState/EmptyState.vue';
 import styles from '@orvain/styles/components/blocks/textareas/TextAreaBlocks/TextAreaBlocks.module.css';
 import Face from './Face.vue';
 import Gl from './Gl.vue';
@@ -110,7 +111,6 @@ const trig = ref<TaTrigger | null>(null);
 const act = ref(0);
 const kb = ref(false);
 let dismissed = -1;
-const place = ref<{ left: number; top: number; up: boolean; dock: boolean; ox: number } | null>(null);
 
 const combo = computed(() => !!props.people || !!props.commands);
 const items = computed(() => {
@@ -188,26 +188,24 @@ defineExpose({
   insertText,
 });
 
-watch(
-  [open, trig, () => items.value.length, mounted, () => props.modelValue],
-  async () => {
-    await nextTick();
+// The menu hangs from the caret (a virtual anchor); the shared floating helper places it.
+const dock = computed(() => !!props.anchor && props.anchor.clientWidth < 440);
+const { layout } = useFloating({
+  open: () => mounted.value && !!trig.value,
+  anchor: () => {
     const el = ta.value;
     const anchor = props.anchor;
-    const pop = popRef.value;
-    if (!open.value || !trig.value || !el || !anchor || !mirror.value) {
-      place.value = null;
-      return;
-    }
-    const caret = taCaretXY(el, mirror.value, anchor, trig.value.start);
+    const tr = trig.value;
+    if (!el || !anchor || !mirror.value || !tr) return null;
+    const caret = taCaretXY(el, mirror.value, anchor, tr.start);
     const ar = anchor.getBoundingClientRect();
-    const pw = pop?.offsetWidth ?? 300;
-    const ph = pop?.offsetHeight ?? 240;
-    const p = taPlacePopover({ anchorWidth: anchor.clientWidth, popWidth: pw, popHeight: ph, caret, roomAbove: ar.top + caret.y });
-    place.value = { left: p.left, top: p.top, up: p.up, dock: p.dock, ox: Math.max(16, Math.min(caret.x, pw - 16)) };
+    const left = anchor.clientWidth < 440 ? ar.left : ar.left + caret.x;
+    return { getBoundingClientRect: () => ({ left, top: ar.top + caret.y, width: 0, height: caret.h }), contextElement: anchor };
   },
-  { flush: 'post' },
-);
+  floating: () => popRef.value,
+  options: () => ({ side: 'top', align: 'start', offset: 8, crossOffset: dock.value ? 0 : -16 }),
+  updateOn: () => `${trig.value?.start ?? ''}|${props.modelValue}|${items.value.length}`,
+});
 watch([active, () => items.value.length], async () => {
   await nextTick();
   keepInView(listRef.value, listRef.value?.querySelector<HTMLElement>(`[data-k="o${active.value}"]`) ?? null);
@@ -342,8 +340,9 @@ function onPopPointerdown(e: PointerEvent) {
         ref="popC"
         flush
         role="presentation"
-        :class="clsx(styles.pop, styles.caretPop, place?.dock && styles.popDock, leaving && styles.popOut)"
-        :style="place ? { left: `${place.left}px`, top: `${place.top}px`, transformOrigin: `${place.ox}px ${place.up ? '100%' : '0'}`, visibility: 'visible' } : { visibility: 'hidden' }"
+        :class="clsx(floatingClass, styles.caretPop)"
+        :data-closing="leaving ? '' : undefined"
+        :style="{ ...(dock && anchor ? { width: `${anchor.clientWidth}px` } : null), transformOrigin: layout?.side === 'bottom' ? '10% 0' : '10% 100%' }"
         @pointerdown="onPopPointerdown"
       >
         <Text as="p" variant="caption" :size="12" tone="mutedOnFill" :class="styles.overline">{{ group }}</Text>
@@ -378,12 +377,14 @@ function onPopPointerdown(e: PointerEvent) {
           >
             <template #leading>
               <span v-if="isPeople" data-face=""><Face :person="x as TaPerson" :size="28" /></span>
-              <IconTile v-else appearance="lighter" intent="neutral" :size="28" aria-hidden="true"><Gl :n="(x as TaCommand).glyph as TaGlyph" :size="16" /></IconTile>
+              <IconTile v-else appearance="soft" intent="neutral" :size="28" aria-hidden="true"><Gl :n="(x as TaCommand).glyph as TaGlyph" :size="16" /></IconTile>
             </template>
             <template #trailing>{{ isPeople ? ((x as TaPerson).online ? t('data.textAreaBlocks.online') : '') : `/${(x as TaCommand).id}` }}</template>
           </DropdownMenuItem>
         </div>
-        <Text v-if="!items.length" :size="14" weight="inherit" tone="mutedOnFill" :class="styles.none">{{ t(isPeople ? 'data.textAreaBlocks.noOne' : 'data.textAreaBlocks.noCommand', { query: trig.query }) }}</Text>
+        <div v-if="!items.length" :class="styles.none" role="presentation">
+          <EmptyState compact illustration="search-filled-floor" :title="t(isPeople ? 'data.textAreaBlocks.noOne' : 'data.textAreaBlocks.noCommand', { query: trig.query })" />
+        </div>
         <KbdShortcutGroup
           size="2xs"
           :class="styles.popFoot"

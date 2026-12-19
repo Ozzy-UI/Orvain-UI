@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { clsx } from 'clsx';
-import IconBase from '../Icon/IconBase.vue';
-import { iconCheck } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
+import StepBullet from '../StepBullet/StepBullet.vue';
+import type { StepBulletState } from '../StepBullet/StepBullet.vue';
+import StepConnector from '../StepConnector/StepConnector.vue';
+import StepCopy from '../StepCopy/StepCopy.vue';
 import styles from '@orvain/styles/components/StepIndicator/StepIndicator.module.css';
-
-export type StepRailState = 'upcoming' | 'current' | 'done';
 
 export interface StepRailItem {
   key?: string;
@@ -18,25 +18,25 @@ export interface StepRailItem {
 }
 
 /**
- * The rail of StepIndicator (variant="rail"): a vertical navigation rail of 28px ring bullets
- * (a step's icon or its number; a check once done), each step a link (`href`) or a button
- * (`stepClick`) with its label and a description or summary line. The current step is
+ * The rail of StepIndicator (variant="rail"): a vertical track of StepBullet, StepConnector and
+ * StepCopy, each step a link (`href`) or a button (`stepClick`). The current step is
  * `aria-current="step"`. Internal part: not exported from the package entries.
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   steps: StepRailItem[];
-  states: StepRailState[];
+  states: StepBulletState[];
   /** Screen-reader words after a done / the current step (", completed", ", current step"). */
   doneWord: string;
   currentWord: string;
-  /** Fold into a row of bullets when the surrounding container is under 700px wide. */
+  /** Fold into a row of bullets when the surrounding container is under 560px wide. */
   fold?: boolean;
+  size?: 'md' | 'sm';
   clickable: boolean;
-}>();
+}>(), { fold: false, size: 'md' });
 
 const emit = defineEmits<{ (e: 'stepClick', index: number): void }>();
 
-const stateOf = (i: number): StepRailState => props.states[i] ?? 'upcoming';
+const stateOf = (i: number): StepBulletState => props.states[i] ?? 'upcoming';
 // The current step and a disabled one do nothing when pressed.
 const inert = (i: number) => !!props.steps[i]?.disabled || stateOf(i) === 'current';
 
@@ -57,7 +57,7 @@ function onButton(i: number) {
     <li
       v-for="(step, i) in steps"
       :key="step.key ?? i"
-      :class="clsx(styles.railStep, stateOf(i) === 'done' && styles.railDone, stateOf(i) === 'current' && styles.railCurrent)"
+      :class="clsx(styles.railStep, stateOf(i) === 'done' && styles.railDone)"
     >
       <component
         :is="step.href != null ? 'a' : clickable ? 'button' : 'div'"
@@ -68,16 +68,25 @@ function onButton(i: number) {
         :aria-disabled="(step.href != null ? step.disabled : clickable && inert(i)) || undefined"
         @click="step.href != null ? onLink($event, i) : clickable ? onButton(i) : undefined"
       >
-        <span :class="styles.railBullet" aria-hidden="true">
-          <IconBase v-if="step.icon" :icon="step.icon" :size="14" :class="styles.railGlyph" />
-          <span v-else :class="clsx(styles.railGlyph, styles.railNum)">{{ i + 1 }}</span>
-          <IconBase :icon="iconCheck" :size="13" :stroke-width="2.4" :class="styles.railCheck" />
-        </span>
-        <span :class="styles.railText">
-          <b :class="styles.railLabel">{{ step.label }}</b>
-          <span v-if="step.summary" :class="clsx(styles.railLine, styles.railSummary)">{{ step.summary }}</span>
-          <span v-else-if="step.description" :class="styles.railLine">{{ step.description }}</span>
-        </span>
+        <StepBullet
+          as="span"
+          :class="styles.railBullet"
+          :number="i + 1"
+          :state="stateOf(i)"
+          :size="size"
+          :icon="step.icon"
+          :data-state="stateOf(i)"
+          :aria-current="undefined"
+          aria-hidden="true"
+        />
+        <StepConnector v-if="i < steps.length - 1" orientation="vertical" :class="styles.railLine" />
+        <StepCopy
+          :class="styles.railCopy"
+          :label="step.label"
+          :state="stateOf(i)"
+          :summary="step.summary"
+          :description="step.description"
+        />
         <span :class="styles.srOnly">{{ stateOf(i) === 'done' ? doneWord : stateOf(i) === 'current' ? currentWord : '' }}</span>
       </component>
     </li>

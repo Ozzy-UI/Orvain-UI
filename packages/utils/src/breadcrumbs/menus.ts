@@ -1,11 +1,11 @@
 /**
  * The models of the breadcrumb menu blocks: a chevron that opens the level it follows,
- * the sibling switcher (an APG combobox in a card), the editor path with a copy morph,
- * and the peek card with its delay. Plain TypeScript, no DOM and no markup: the views
- * (React and Vue) draw from these descriptors and follow the controllers' snapshots.
+ * the sibling switcher (a searchable crumb menu), the editor path with a copy morph,
+ * and the peek card. Plain TypeScript, no DOM and no markup: the views (React and Vue)
+ * draw from these descriptors.
  */
 import { COPY_DONE_MS, writeClipboard } from '../copy';
-import { DDStore, highlightParts, wrapIndex, type DDHighlightPart, type DDKey, type DDKeyResult } from '../dropdowns/store';
+import { DDStore } from '../dropdowns/store';
 
 /* ───────────────────────── shared descriptors ───────────────────────── */
 
@@ -23,7 +23,7 @@ export type BcLeadGlyph =
   | 'credit';
 
 /** The hue of an avatar or an icon square. */
-export type BcTone = 'blue' | 'violet' | 'green' | 'orange' | 'teal';
+export type BcTone = 'blue' | 'violet' | 'green' | 'orange';
 
 /** What leads a crumb or a row: a glyph, a circle avatar, an icon square, a file icon or a symbol badge. */
 export type BcLead =
@@ -40,129 +40,8 @@ export interface BcMenuRow {
   /** A short line under the name. */
   meta?: string | undefined;
   lead?: BcLead | undefined;
-  /** A dot-tag after the name ("Live"). */
+  /** A short tag after the row's line ("Live"). */
   tag?: string | undefined;
-}
-
-/** Filters rows by what you typed (case-insensitive, anywhere in the name). */
-function bcFilterRows(rows: readonly BcMenuRow[], query: string): BcMenuRow[] {
-  const q = query.trim().toLowerCase();
-  return q ? rows.filter((r) => r.label.toLowerCase().includes(q)) : rows.slice();
-}
-
-/** A name split around the typed letters (the match is inked). */
-export function bcMatchParts(text: string, query: string): DDHighlightPart[] {
-  return highlightParts(text, query);
-}
-
-/* ───────────────────────── the switcher's combobox ───────────────────────── */
-
-export interface BcComboState {
-  open: boolean;
-  query: string;
-  /** The row the highlight and `aria-activedescendant` sit on; -1 when nothing matches. */
-  active: number;
-  /** Arrow keys were used: the active row shows the focus ring. */
-  kb: boolean;
-  /** Counts up whenever the search field should take focus. */
-  focusTick: number;
-  /** Counts up whenever focus should go back to the selector button. */
-  restore: number;
-}
-
-export interface BcComboOptions {
-  rows: () => readonly BcMenuRow[];
-  /** The id of the checked row. */
-  current: () => string;
-  /** A row was picked. */
-  onPick: (row: BcMenuRow) => void;
-}
-
-/**
- * The model of a switcher card (WAI-ARIA APG combobox with a listbox popup): the
- * field filters the rows as you type, the arrows move the active row, Enter picks it,
- * and Escape clears the field first and closes second (focus returns to the button).
- */
-export class BcComboController extends DDStore<BcComboState> {
-  options: BcComboOptions;
-
-  constructor(options: BcComboOptions) {
-    super({ open: false, query: '', active: 0, kb: false, focusTick: 0, restore: 0 });
-    this.options = options;
-  }
-
-  /** The rows the field lets through. */
-  view(): BcMenuRow[] {
-    return bcFilterRows(this.options.rows(), this.state.query);
-  }
-
-  open() {
-    if (this.state.open) return;
-    const rows = this.options.rows();
-    const at = rows.findIndex((r) => r.id === this.options.current());
-    this.set({
-      open: true,
-      query: '',
-      active: Math.max(0, at),
-      kb: false,
-      focusTick: this.state.focusTick + 1,
-    });
-  }
-
-  close(restore = false) {
-    if (!this.state.open) return;
-    this.set({
-      open: false,
-      query: '',
-      kb: false,
-      restore: restore ? this.state.restore + 1 : this.state.restore,
-    });
-  }
-
-  toggle() {
-    if (this.state.open) this.close(true);
-    else this.open();
-  }
-
-  setQuery(query: string) {
-    this.set({ query, active: 0, kb: false });
-  }
-
-  /** The pointer is over row `i`. */
-  hover(i: number) {
-    if (i !== this.state.active || this.state.kb) this.set({ active: i, kb: false });
-  }
-
-  pick(i: number) {
-    const row = this.view()[i];
-    if (!row) return;
-    this.close(true);
-    this.options.onPick(row);
-  }
-
-  /** Keys in the search field. */
-  key(e: DDKey): DDKeyResult {
-    const { query, active } = this.state;
-    const n = this.view().length;
-    switch (e.key) {
-      case 'ArrowDown':
-      case 'ArrowUp':
-        if (n) this.set({ active: wrapIndex(active, e.key === 'ArrowDown' ? 1 : -1, n), kb: true });
-        return 'prevent';
-      case 'Enter':
-        if (n && active >= 0) this.pick(active);
-        return 'prevent';
-      case 'Escape':
-        if (query) this.set({ query: '', active: 0, kb: false });
-        else this.close(true);
-        return 'stop';
-      case 'Tab':
-        this.close(false);
-        return 'none';
-      default:
-        return 'none';
-    }
-  }
 }
 
 /* ───────────────────────── copy path ───────────────────────── */
@@ -191,72 +70,6 @@ export class BcCopyController extends DDStore<BcCopyState> {
 
   dispose() {
     if (this.timer) clearTimeout(this.timer);
-  }
-}
-
-/* ───────────────────────── peek ───────────────────────── */
-
-export interface BcPeekState {
-  /** The index of the crumb whose card shows; -1 when none. */
-  shown: number;
-}
-
-/**
- * The peek card's model: a crumb shows its card after a short delay (longer for the
- * pointer than for the keyboard), a pointer leaving hides it unless focus is still in
- * the trail, and Escape dismisses it.
- */
-export class BcPeekController extends DDStore<BcPeekState> {
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  /** Delay before a hover shows the card, in ms. */
-  hoverMs = 420;
-  /** Delay before keyboard focus shows the card, in ms. */
-  focusMs = 200;
-
-  constructor() {
-    super({ shown: -1 });
-  }
-
-  private clear() {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = undefined;
-  }
-
-  /** The pointer reached crumb `i`, or focus did (`via`). */
-  enter(i: number, via: 'pointer' | 'focus') {
-    if (i === this.state.shown) {
-      this.clear();
-      return;
-    }
-    this.clear();
-    this.timer = setTimeout(
-      () => this.set({ shown: i }),
-      via === 'pointer' ? this.hoverMs : this.focusMs,
-    );
-  }
-
-  hide() {
-    this.clear();
-    if (this.state.shown !== -1) this.set({ shown: -1 });
-  }
-
-  /** The pointer left the trail; the card stays while `focusInside()` says focus is on a crumb. */
-  leave(focusInside: () => boolean) {
-    this.clear();
-    this.timer = setTimeout(() => {
-      this.timer = undefined;
-      if (!focusInside()) this.hide();
-    }, 60);
-  }
-
-  key(e: DDKey): DDKeyResult {
-    if (e.key !== 'Escape' || this.state.shown === -1) return 'none';
-    this.hide();
-    return 'stop';
-  }
-
-  dispose() {
-    this.clear();
   }
 }
 
@@ -337,7 +150,7 @@ const PROJECTS: Readonly<Record<string, readonly Project[]>> = {
     { label: 'Design system', tone: 'orange', glyph: 'grid', meta: 'Storybook' },
   ],
   northwind: [
-    { label: 'Storefront', tone: 'teal', glyph: 'globe', meta: 'shop.northwind.com' },
+    { label: 'Storefront', tone: 'blue', glyph: 'globe', meta: 'shop.northwind.com' },
     { label: 'Warehouse', tone: 'violet', glyph: 'grid', meta: 'Internal' },
   ],
   maya: [{ label: 'Portfolio', tone: 'orange', glyph: 'star', meta: 'maya.design' }],
@@ -529,20 +342,14 @@ export function bcHelpPick(s: BcHelpState, level: number, id: string): BcHelpSta
 /* ───────────────────────── arrow head, editor path ───────────────────────── */
 
 /** The family of a file icon. */
-export type BcFileKind = 'folder' | 'code' | 'doc' | 'file';
-
-const CODE_EXT = /\.(?:tsx?|jsx?|vue|css|json|html|py|go|rs|sh)$/i;
-const DOC_EXT = /\.(?:md|mdx|txt)$/i;
+export type BcFileKind = 'folder' | 'file';
 
 /** A name with an extension is a file. */
 const bcIsFile = (name: string) => /\.\w+$/.test(name);
 
 /** Which file icon a name gets. */
 export function bcFileKind(name: string): BcFileKind {
-  if (!bcIsFile(name)) return 'folder';
-  if (CODE_EXT.test(name)) return 'code';
-  if (DOC_EXT.test(name)) return 'doc';
-  return 'file';
+  return bcIsFile(name) ? 'file' : 'folder';
 }
 
 /** The folders and files of the demo repository. */

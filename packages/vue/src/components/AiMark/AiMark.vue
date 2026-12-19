@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 import { clsx } from 'clsx';
-import type { IconSource } from '@orvain/icons';
-import { RISING_STAR_BODY, RISING_STAR_EYES, RISING_STAR_SMILE, type ChartPaint } from '@orvain/utils';
+import { RISING_STAR_BODY, RISING_STAR_EYES, RISING_STAR_SMILE } from '@orvain/utils';
 import styles from '@orvain/styles/components/AiMark/AiMark.module.css';
 
 /** Diameter: `2xs` 16px (in a chip or a line of text), `xs` 20px (a dense
@@ -11,20 +10,15 @@ import styles from '@orvain/styles/components/AiMark/AiMark.module.css';
  *  `lg` 56px (an empty state). */
 export type AiMarkSize = '2xs' | 'xs' | 'xsm' | 'sm' | 'md' | '40' | '48' | 'lg';
 /** The Rising star, a glass star with eyes that acts out `state`. */
-export type AiMarkAppearance =
-  | 'star'
-  /** @deprecated renders the star. */
-  | 'tile'
-  /** @deprecated renders the star. */
-  | 'orb';
+export type AiMarkAppearance = 'star';
 /** What the Rising star is doing. `idle` rests and
  *  blinks; `listening` rises and looks down at the composer; `thinking` looks
  *  from side to side and leans with its gaze; `responding` follows the line
  *  being written; `waiting` (needs you) looks straight out and shows the warm
  *  dot; `done` closes its eyes into the logo's chevrons once. */
 export type AiMarkState = 'idle' | 'listening' | 'thinking' | 'responding' | 'waiting' | 'done';
-/** `tile` (default): the sky squircle with the star rising from its bottom edge.
- *  `round`: the same sky in a circle, the whole star inside it with even room
+/** `tile`: the sky squircle with the star rising from its bottom edge.
+ *  `round` (default): the same sky in a circle, the whole star inside it with even room
  *  around: the shape every person's face has, for an AI face next to people. */
 export type AiMarkShape = 'tile' | 'round';
 /** The Rising star's colour: `sky` (default), `mint`, `violet` or `amber`,
@@ -39,20 +33,16 @@ export type AiMarkTint = 'sky' | 'mint' | 'violet' | 'amber';
 export interface AiMarkProps {
   /** Default `md`. */
   size?: AiMarkSize;
-  /** Default `star`. Legacy `tile` and `orb` values render the star. */
+  /** The Rising star (the only appearance). */
   appearance?: AiMarkAppearance;
-  /** @deprecated No effect: the star has no glyph. */
-  icon?: IconSource;
   /** Accessible name when the mark stands alone (`role="img"`). Without it the
    *  mark is decorative and hidden from assistive tech. */
   label?: string;
-  /** @deprecated No effect: use `tint` for colour. */
-  color?: ChartPaint;
   /** What the star is doing. Default `idle`. */
   state?: AiMarkState;
   /** The star in a model's colour. Default `sky`. */
   tint?: AiMarkTint;
-  /** Default `tile`. `round` draws the whole star inside a circle. */
+  /** Default `round`. `tile` draws the star rising out of a squircle. */
   shape?: AiMarkShape;
 }
 
@@ -61,7 +51,7 @@ const props = withDefaults(defineProps<AiMarkProps>(), {
   appearance: 'star',
   state: 'idle',
   tint: 'sky',
-  shape: 'tile',
+  shape: 'round',
 });
 
 /** The round frame fits the whole star (it rises out of the tile's bottom edge in
@@ -129,8 +119,8 @@ const small = computed(() => SMALL.has(props.size));
           </filter>
         </template>
       </defs>
-      <rect width="100" height="100" :fill="`url(#${id('t')})`" />
-      <rect v-if="!small" width="100" height="100" :fill="`url(#${id('l')})`" />
+      <rect width="100" height="100" :rx="shape === 'round' ? 50 : 23" :fill="`url(#${id('t')})`" />
+      <rect v-if="!small" width="100" height="100" :rx="shape === 'round' ? 50 : 23" :fill="`url(#${id('l')})`" />
       <g :transform="shape === 'round' ? ROUND_FIT : undefined">
         <g :class="styles.rise">
           <path v-if="!small" :class="styles.halo" :d="RISING_STAR_BODY" :filter="`url(#${id('b')})`" />

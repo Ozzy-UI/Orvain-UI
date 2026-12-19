@@ -19,7 +19,7 @@ export interface ColorSegProps { label: string; items: SegItem[]; value: string;
 
 /**
  * A segmented capsule (APG radio group) with a thumb that slides: the library's
- * SegmentedControl (36px), with the kit's tip
+ * SegmentedControl (36px) spanning its row, items sharing the width equally, with the kit's tip
  * layer shown on hover and keyboard focus for the items that carry one.
  */
 export function ColorSeg({ label, items, value, onChange, className, style }: ColorSegProps) {
@@ -31,9 +31,9 @@ export function ColorSeg({ label, items, value, onChange, className, style }: Co
   };
   return (
     <SegmentedControl
-      pill
       size="36"
-      fullWidth={false}
+      fullWidth
+      pill
       aria-label={label}
       {...(className ? { className } : {})}
       {...(style ? { style } : {})}

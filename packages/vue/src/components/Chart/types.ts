@@ -2,6 +2,8 @@ import type { ChartAccent, ChartData, ChartKind } from '@orvain/utils';
 
 export type { ChartKind, ChartAccent } from '@orvain/utils';
 
+export type ChartStateName = 'ready' | 'loading' | 'empty' | 'error';
+
 export interface ChartProps<K extends ChartKind = ChartKind> {
   /** Which chart to draw (`vertical-bar`, `lollipop`, `waterfall`, …). */
   kind: K;
@@ -17,6 +19,16 @@ export interface ChartProps<K extends ChartKind = ChartKind> {
   legend?: boolean;
   /** Fixed width in px (default: the container's width). */
   width?: number | undefined;
-  /** Fixed height in px (default: from the width, at least 220px). */
-  height?: number | undefined;
+  /** Fixed height: px as a number, or a CSS length such as a layout token (`var(--orvain-metrics-layout-area-trend-chart-height)`), read in px where the chart sits (default: from the width, at least 220px). */
+  height?: number | string | undefined;
+  /** `loading` draws a skeleton shaped like the chart, `empty` and `error` replace it with a message, all at the chart's own size (default `ready`). */
+  state?: ChartStateName | undefined;
+  /** Title of the `empty` state (default: no data). */
+  emptyTitle?: string | undefined;
+  /** Second line of the `empty` state. */
+  emptyText?: string | undefined;
+  /** Title of the `error` state (default: something went wrong). */
+  errorTitle?: string | undefined;
+  /** Second line of the `error` state. */
+  errorText?: string | undefined;
 }

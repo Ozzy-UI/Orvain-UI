@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { iconChevronDown, iconSortUpDown } from '@orvain/icons';
 import { IconBase } from '../Icon/IconBase';
@@ -28,7 +28,7 @@ export interface IdentityTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButt
   open?: boolean | undefined;
   /** Default `md`. */
   size?: IdentityTriggerSize | undefined;
-  /** Corners: `rounded` (sidebars) or `pill` (navbars). Default `rounded`. */
+  /** Corners: `pill` (default) or `rounded` (sidebars). Default `pill`. */
   shape?: 'rounded' | 'pill' | undefined;
   /** Default `plain`. */
   look?: IdentityTriggerLook | undefined;
@@ -38,6 +38,12 @@ export interface IdentityTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButt
   block?: boolean | undefined;
   /** Only the face shows (a collapsed sidebar, a phone bar); the name still names the button. */
   compact?: boolean | undefined;
+  /** Draws an `<a href>` instead of a button (no `aria-haspopup`, no `aria-expanded`, no `type`): a link home, a profile page. */
+  href?: string | undefined;
+  /** `false` with no `href`: a plain `<div>` that only shows who or what (no hover, no pointer, no focus). Default `true`. */
+  interactive?: boolean | undefined;
+  /** Size of the name in px. Default `14`. */
+  nameSize?: 14 | 16 | 18 | 20 | undefined;
 }
 
 /**
@@ -45,7 +51,7 @@ export interface IdentityTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButt
  * account or workspace menu. A face (Avatar, Logo or Icon Tile), a name, an optional second
  * line and a chevron. It says `aria-haspopup="menu"`; pass `open` while the menu shows.
  */
-export const IdentityTrigger = forwardRef<HTMLButtonElement, IdentityTriggerProps>(function IdentityTrigger(
+export const IdentityTrigger = forwardRef<HTMLElement, IdentityTriggerProps>(function IdentityTrigger(
   {
     name,
     description,
@@ -54,23 +60,34 @@ export const IdentityTrigger = forwardRef<HTMLButtonElement, IdentityTriggerProp
     chevron = 'down',
     open,
     size = 'md',
-    shape = 'rounded',
+    shape = 'pill',
     look = 'plain',
     tone = 'default',
     block = false,
     compact = false,
+    href,
+    interactive = true,
+    nameSize = 14,
     className,
     ...rest
   },
   ref,
 ) {
   const s = styles as Record<string, string | undefined>;
+  const isLink = href != null;
+  const isStatic = !isLink && !interactive;
+  const Tag = (isLink ? 'a' : isStatic ? 'div' : 'button') as unknown as ComponentType<Record<string, unknown>>;
+  // A link or a plain div is not a menu button: it says none of the button's own attributes.
+  const tagProps: Record<string, unknown> = isLink
+    ? { href }
+    : isStatic
+      ? {}
+      : { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': open };
   return (
-    <button
-      type="button"
-      aria-haspopup="menu"
+    <Tag
+      {...tagProps}
       {...rest}
-      ref={ref}
+      ref={ref as never}
       className={clsx(
         styles.root,
         s[`size-${size}`],
@@ -79,9 +96,10 @@ export const IdentityTrigger = forwardRef<HTMLButtonElement, IdentityTriggerProp
         tone === 'inverted' && styles.inverted,
         block && styles.block,
         compact && styles.compact,
+        isStatic && styles.static,
         className,
       )}
-      aria-expanded={open}
+      data-theme={tone === 'inverted' ? 'dark' : undefined}
     >
       {leading != null && <span className={styles.leading}>{leading}</span>}
       {compact ? (
@@ -89,7 +107,7 @@ export const IdentityTrigger = forwardRef<HTMLButtonElement, IdentityTriggerProp
       ) : (
         <>
           <span className={styles.text} data-identity-text="">
-            <Text as="span" size={14} weight={size === 'sm' ? 'medium' : 'semiBold'} tone="inherit" leading={1.2} truncate className={styles.name}>
+            <Text as="span" size={nameSize === 20 ? 'inherit' : nameSize} weight={size === 'sm' ? 'medium' : 'semiBold'} tone="inherit" leading={1.2} truncate className={clsx(styles.name, nameSize === 20 && styles.nameXl)}>
               {name}
             </Text>
             {description != null && (
@@ -106,6 +124,6 @@ export const IdentityTrigger = forwardRef<HTMLButtonElement, IdentityTriggerProp
           )}
         </>
       )}
-    </button>
+    </Tag>
   );
 });

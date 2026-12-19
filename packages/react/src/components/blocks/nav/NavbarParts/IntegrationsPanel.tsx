@@ -42,7 +42,7 @@ export function IntegrationsPanel() {
             sharedHighlight
             className={styles.itile}
             media={
-              <IconTile appearance="flat" intent="black" size={36} shape="rounded" className={clsx(styles.itSq, x.dark && styles.itSqDk)} style={x.color ? ({ '--icon-tile-bg': x.color } as CSSProperties) : undefined}>
+              <IconTile appearance="tone" intent="neutral" size={36} shape="rounded" className={clsx(styles.itSq, x.dark && styles.itSqDk)} style={x.color ? ({ '--icon-tile-bg': x.color } as CSSProperties) : undefined}>
                 <Ic n={x.icon} size={18} />
               </IconTile>
             }
@@ -56,7 +56,7 @@ export function IntegrationsPanel() {
         {hits.length === 0 ? (
           <p className={styles.inone}>
             {t('data.navbar.noIntegration', { query: query.trim() })}{' '}
-            <span className={styles.lnkText}><FlatButton pill variant="quiet" size="2xs" bare inherit iconMotion="nudge" leftIcon={false} data-pl data-go={g.request} swapRightIcon={<Ic n="arrowR" size={14} />}>{g.request}</FlatButton></span>
+            <FlatButton pill variant="quiet" size="2xs" iconMotion="nudge" leftIcon={false} data-pl data-go={g.request} swapRightIcon={<Ic n="arrowR" size={14} />}>{g.request}</FlatButton>
           </p>
         ) : null}
       </GlideBox>

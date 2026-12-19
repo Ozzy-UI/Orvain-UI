@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, useSlots } from 'vue';
+import { computed, getCurrentInstance, ref, useSlots } from 'vue';
 import { clsx } from 'clsx';
+import ChartState from '../Chart/ChartState.vue';
 import Image from '../Image/Image.vue';
 import Text from '../Text/Text.vue';
 import styles from '@orvain/styles/components/MediaTile/MediaTile.module.css';
@@ -13,8 +14,8 @@ export type MediaTileSurface = 'plain' | 'card' | 'glass';
 export type MediaTileSize = 'sm' | 'md' | 'lg';
 /** Media and caption line up at the start, or in the middle. */
 export type MediaTileAlign = 'start' | 'center';
-/** Where the `overlay` sits on the media: in the middle, along the bottom edge, or on a corner. */
-export type MediaTileOverlayPlacement = 'center' | 'bottom' | 'topEnd' | 'bottomEnd';
+/** Where the `overlay` sits on the media: in the middle, along the bottom edge, or on the bottom corner. */
+export type MediaTileOverlayPlacement = 'center' | 'bottom' | 'bottomEnd';
 
 export interface MediaTileProps {
   /** A picture, drawn with the base Image in a rounded frame. Without it the `media` slot is shown. */
@@ -51,6 +52,8 @@ export interface MediaTileProps {
   current?: boolean;
   /** The picture is on its way: it blurs and the tile is `aria-busy`. */
   loading?: boolean;
+  /** `ready` (default), or `loading`, `empty` and `error`: the shared in-block state in the tile's box (the picture's shape), in place of the tile. */
+  state?: 'ready' | 'loading' | 'empty' | 'error';
   disabled?: boolean;
   /** Renders a link. */
   href?: string;
@@ -81,6 +84,7 @@ const props = withDefaults(defineProps<MediaTileProps>(), {
   selected: undefined,
   current: false,
   loading: false,
+  state: 'ready',
   disabled: false,
   sharedHighlight: false,
 });
@@ -101,6 +105,8 @@ defineSlots<{
 const emit = defineEmits<{
   /** Listening to `click` renders a button (when there is no `href`); mirrors React `onClick`. */
   click: [event: MouseEvent];
+  /** Listening to `retry` shows Retry in the `error` and `empty` states. */
+  retry: [];
 }>();
 // A declared emit is not in the props, so the listener is read from the vnode (as AgentRow does).
 const instance = getCurrentInstance();
@@ -112,7 +118,6 @@ const SURFACE_CLASS: Record<MediaTileSurface, string | undefined> = { plain: sty
 const OVERLAY_CLASS: Record<MediaTileOverlayPlacement, string | undefined> = {
   center: undefined,
   bottom: styles.overlayBottom,
-  topEnd: styles.overlayTopEnd,
   bottomEnd: styles.overlayBottomEnd,
 };
 const LABEL_SIZE = { sm: 12, md: 14, lg: 16 } as const;
@@ -128,6 +133,7 @@ const rootClass = computed(() =>
   clsx(
     styles.root,
     SURFACE_CLASS[props.surface],
+    props.surface === 'glass' && clsx(styles.onGlass, (props.selected || props.current) && styles.onGlassStrong),
     props.size === 'lg' && styles.sizeLg,
     props.layout === 'row' && styles.row,
     props.align === 'center' && styles.alignCenter,
@@ -154,11 +160,17 @@ function press(event: MouseEvent) {
   }
   if (listensClick()) emit('click', event);
 }
+// A picture that fails to load shows the frame's neutral fill, never the browser's broken-image glyph.
+const badSrc = ref<string | undefined>(undefined);
 </script>
 
 <template>
+  <div v-if="state !== 'ready'" :data-state="state" :class="clsx(styles.root, styles.stateTile)" :style="rootStyle">
+    <ChartState illustration="photos-filled-floor" :class="styles.state" :state="state" family="media" tile :name="label" :retry="!!instance?.vnode.props?.onRetry" @retry="emit('retry')" />
+  </div>
   <component
     :is="tag"
+    v-else
     :class="rootClass"
     :style="rootStyle"
     :data-shared-highlight="sharedHighlight ? '' : undefined"
@@ -169,7 +181,9 @@ function press(event: MouseEvent) {
   >
     <span v-if="hasMedia" :class="styles.media">
       <span v-if="picture" :class="styles.frame">
-        <Image v-if="src !== undefined" :src="src" :alt="alt" fill :draggable="false" />
+        <template v-if="src !== undefined">
+          <Image v-if="badSrc !== src" :src="src" :alt="alt" fill :draggable="false" @error="badSrc = src" />
+        </template>
         <slot v-else name="media" />
       </span>
       <slot v-else name="media" />
@@ -185,7 +199,6 @@ function press(event: MouseEvent) {
         :size="LABEL_SIZE[size]"
         :weight="size === 'lg' ? 'bold' : 'medium'"
         :leading="1.4"
-        :tracking="size === 'lg' ? -0.35 : undefined"
         tone="inherit"
         :truncate="!wrap"
       >

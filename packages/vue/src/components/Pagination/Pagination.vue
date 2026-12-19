@@ -24,11 +24,6 @@ export type PaginationSize = 36 | 32 | 28;
 /**
  * Visual family.
  * - `default` — the grey pill track (white selected page, white Previous, black Next).
- * - `v2` — Figma "Pagination Group v2 / Type 02": dark square selected page,
- *   white skeuomorphic 48px Previous / Next with arrows, 16px gap.
- * - `tiles` — the orvain.dev website pager: grey 16px-radius track, white
- *   bordered 36px number tiles, dark selected tile, white Previous / Next
- *   tiles (raised with `fancy`).
  * - `plain` — the trackless pager of the pagination blocks: transparent 36px
  *   items (radius 10), the current page filled with ink and a white 14/600
  *   label, seven slots (five when the box it sits in is 460px or narrower).
@@ -38,7 +33,7 @@ export type PaginationSize = 36 | 32 | 28;
  *   once), the numbers in the numeric text style. Only `page`, `defaultPage`,
  *   `pageCount`, `range` and `tone` apply.
  */
-export type PaginationVariant = 'default' | 'v2' | 'tiles' | 'plain' | 'counter';
+export type PaginationVariant = 'default' | 'plain' | 'counter';
 
 /** Plain look: how labelled Previous / Next are drawn — a word (`ghost`), a word on the hover tint (`soft`) or raised onto white (`raised`). */
 export type PaginationNavStyle = 'ghost' | 'soft' | 'raised';
@@ -62,9 +57,7 @@ export interface PaginationProps {
   boundaryCount?: number;
   /** Figma "Separated" — render Previous/Next as detached pills outside the page-items pill. */
   separated?: boolean;
-  /** Figma "Fancy" — apply skeuomorphic shadow to the selected page and to enabled Prev/Next. */
-  fancy?: boolean;
-  /** Visual family — `default` pill track or the Figma Group v2 / Type 02 look. Default `default`. */
+  /** Visual family — `default` pill track, `plain` or `counter`. Default `default`. */
   variant?: PaginationVariant;
   /** Figma "Size" — 36 / 32 / 28. Default: follows the width of its container. */
   size?: PaginationSize;
@@ -148,7 +141,6 @@ const props = withDefaults(defineProps<PaginationProps>(), {
   siblingCount: 1,
   boundaryCount: 1,
   separated: false,
-  fancy: false,
   variant: 'default',
   size: undefined,
   navContent: 'both',
@@ -276,9 +268,6 @@ const rootClass = computed(() =>
   clsx(
     styles.root,
     props.separated && styles.separated,
-    props.fancy && styles.fancy,
-    props.variant === 'v2' && styles.v2,
-    props.variant === 'tiles' && styles.tiles,
     props.navContent === 'label' && styles.navLabelOnly,
     props.navContent === 'icon' && styles.navIconOnly,
     props.size !== undefined && SIZE_CLASS[props.size],
@@ -320,8 +309,8 @@ const counter = computed(() => {
 
 /** The plain look's props: the classic-only ones stay here, the page is driven from here. */
 const plainProps = computed(() => {
-  const { siblingCount, boundaryCount, separated, fancy, variant, fixedRange, getItemHref, defaultPage, page: _page, tone, ...rest } = props;
-  void [siblingCount, boundaryCount, separated, fancy, variant, fixedRange, getItemHref, defaultPage, _page, tone];
+  const { siblingCount, boundaryCount, separated, variant, fixedRange, getItemHref, defaultPage, page: _page, tone, ...rest } = props;
+  void [siblingCount, boundaryCount, separated, variant, fixedRange, getItemHref, defaultPage, _page, tone];
   return { ...rest, page: current.value };
 });
 
@@ -378,7 +367,7 @@ function goTo(target: number, event: MouseEvent) {
     :data-wide="step === 'wide' || undefined"
   >
     <!-- Chevron + label are always rendered; CSS decides what shows
-         (Separated / v2 → both; < 768px → chevron only, label visually hidden). -->
+         (Separated → both; < 768px → chevron only, label visually hidden). -->
     <component
       :is="tag"
       v-if="edgeButtons"

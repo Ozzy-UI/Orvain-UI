@@ -4,6 +4,8 @@ import { enCommon, enNavigationOnboardingChecklist } from '@orvain/utils';
 import { Checkbox } from '../../../Checkbox';
 import { ProgressBar } from '../../../ProgressBar';
 import { Text } from '../../../Text';
+import { CardHeader } from '../ListParts/CardHeader';
+import { ListRow } from '../../../ListRow';
 import { VisuallyHidden } from '../../../VisuallyHidden';
 import { useMessages } from '../../../../internal/useMessages';
 import type { GettingStartedProgress, GettingStartedTaskData } from '../ListParts/types';
@@ -38,32 +40,34 @@ export function GettingStartedPlain({ title, description, tasks, defaultDone, pr
   };
   const body = (
     <div className={clsx(styles.plain, bare && styles.bare)} data-bare={bare ? '' : undefined}>
-      <header className={styles.header}>
-        <div>
-          <h3 className={styles.title}>{title}</h3>
-          {description ? <Text size={14} weight="inherit" tone="secondary" leading="inherit" className={styles.desc}>{description}</Text> : null}
-        </div>
-        {progress === 'count' ? (
-          <span className={styles.count}>
-            <span aria-hidden="true">{`${n}/${total}`}</span>
-            <VisuallyHidden>{label}</VisuallyHidden>
-          </span>
-        ) : null}
-      </header>
-      {progress === 'bar' ? <ProgressBar track="soft" value={total ? (n / total) * 100 : 0} label={label} showValue intent="brand" className={styles.progress} /> : null}
+      <CardHeader
+        className={styles.header}
+        title={title}
+        description={description}
+        end={
+          progress === 'count' ? (
+            <Text as="span" size={14} weight="semiBold" tone="secondary" numeric>
+              <span aria-hidden="true">{`${n}/${total}`}</span>
+              <VisuallyHidden>{label}</VisuallyHidden>
+            </Text>
+          ) : undefined
+        }
+      />
+      {progress === 'bar' ? <ProgressBar track="soft" size="md" value={total ? (n / total) * 100 : 0} label={label} showValue intent="brand" /> : null}
       <ul className={styles.list}>
         {tasks.map((task) => {
           const isDone = done.has(task.id);
           const boxId = `${uid}-${task.id}`;
           return (
             <li key={task.id} className={clsx(styles.item, isDone && styles.itemDone)}>
-              <Checkbox id={boxId} className={styles.check} checked={isDone} onCheckedChange={(next) => toggle(task.id, next)} />
-              <div className={styles.body}>
-                <label htmlFor={boxId} className={styles.itemTitle}>{task.title}</label>
-                {task.meta != null ? <div className={styles.itemMeta}>{task.meta}</div> : null}
-                {task.description ? <Text size={14} weight="inherit" tone="secondary" leading="inherit" className={styles.itemDesc}>{task.description}</Text> : null}
-              </div>
-              {task.trailing != null ? <div className={styles.trailing}>{task.trailing}</div> : null}
+              <ListRow
+                as="div"
+                leading={<Checkbox id={boxId} size={18} shape="round" brand checked={isDone} onCheckedChange={(next) => toggle(task.id, next)} />}
+                title={<label htmlFor={boxId} className={styles.title}>{task.title}</label>}
+                description={task.description ?? task.meta}
+                meta={task.description ? task.meta : undefined}
+                trailing={task.trailing}
+              />
             </li>
           );
         })}

@@ -36,12 +36,8 @@
   /* Thumb rim: only at the lowest value, where the white thumb would vanish on the pale rail. */
   --sld-thumb-ring: var(--sld-thumb-bg);
   --sld-thumb-dot:   var(--orvain-color-surface-subtle);                /* slider.thumb.dotAtMin */
-  /* Figma "toggle/switch" shadow (0 2 4 .03 + 0 6 10 .06), expressed as
-     drop-shadows (blur halved) so it follows the 16px visible thumb
-     inside the 24px transparent hit box. */
-  --sld-thumb-shadow:
-    drop-shadow(0 2px 2px var(--orvain-color-elevation-drop-navy3))
-    drop-shadow(0 6px 5px var(--orvain-color-elevation-drop-navy6));
+  /* One shadow look: none on the thumb (its 24px hit box is wider than the 16px disc, so a box-shadow would not follow it). */
+  --sld-thumb-shadow: none;
   --sld-focus-ring:  var(--orvain-shadow-focus);      /* system focus colour, 4px gap */
 
   display: flex;
@@ -269,7 +265,7 @@
   /* Shown only while the thumb is hovered, focused or dragged. */
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), visibility var(--orvain-motion-duration-fast);
+  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), visibility var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .input:not(:disabled):is(:hover, :focus-visible, :active) ~ .tooltip {
   opacity: 1;

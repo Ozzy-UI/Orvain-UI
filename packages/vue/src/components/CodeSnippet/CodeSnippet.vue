@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, h, onBeforeUnmount, ref, useSlots, type FunctionalComponent, type VNode } from 'vue';
+import { Comment, Fragment, Text, computed, getCurrentInstance, h, ref, useSlots, type FunctionalComponent, type VNode, type VNodeChild } from 'vue';
 import { clsx } from 'clsx';
 import {
   inferCodeLanguage,
@@ -9,23 +9,27 @@ import {
   enCommon,
   enEditorCodeSnippet,
 } from '@orvain/utils';
-import IconBase from '../Icon/IconBase.vue';
-import { iconCheck, iconCopySquares } from '@orvain/icons';
-import { FlatButton } from '../FlatButton';
+import ChartState from '../Chart/ChartState.vue';
+import Skeleton from '../Skeleton/Skeleton.vue';
+import { VisuallyHidden } from '../VisuallyHidden';
+import { CodeHeader, type CodeHeaderProps } from '../CodeHeader';
 import { useMessages } from '../../internal/useMessages';
 import CodeLine from '../../internal/CodeLine.vue';
 import styles from '@orvain/styles/components/CodeSnippet/CodeSnippet.module.css';
 
 export type CodeSnippetTheme = 'light' | 'dark';
-export type CodeSnippetRadius = 'rounded' | 'minimal';
-/** `framed`: the Figma card (default). `flush`: small monospace rows with no frame, for code inside a block. */
+/** Code size for every appearance: `sm` 12px on 20px rows, `md` 13px on 22px rows. */
+export type CodeSnippetSize = 'sm' | 'md';
+/** `framed`: one white card (default). `flush`: rows with no frame and no fill, for code inside a block. */
 export type CodeSnippetAppearance = 'framed' | 'flush';
 /** A row's role in a diff: unchanged, added, removed, or a hunk header (`@@ … @@`). */
 export type CodeSnippetLineKind = 'context' | 'add' | 'del' | 'hunk';
+/** A row's state (`data-state`): `hover` is the hover wash held on (the keyboard-active row), `selected` and `highlighted` add the soft wash, a 2px ink bar in the gutter and the number in ink. */
+export type CodeSnippetLineState = 'hover' | 'selected' | 'highlighted';
 export type CodeSnippetLanguage = CodeLanguage;
 export type CodeSnippetToken = CodeToken;
 
-/** One row of `lines`. Custom content goes in the `line` slot, a lead control in the `lead` slot. */
+/** One row of `lines`. Custom text content goes in `content`, a lead control in the `lead` slot. */
 export interface CodeSnippetLine {
   /** The line's text (no newline). Tokenized with the snippet's language, except a hunk header. */
   text: string;
@@ -33,27 +37,43 @@ export interface CodeSnippetLine {
   kind?: CodeSnippetLineKind;
   /** The number in the number column. Unset: counted from `startLineNumber` (hunk headers skipped); `null` leaves the cell empty. */
   number?: number | string | null;
-  /** The old file's number, shown in a second column before `number` with `showOldLineNumbers`. */
+  /** The old file's number: with `diff`, a line that has one adds a second column before `number`. */
   oldNumber?: number | string | null;
   /** Pre-tokenized text (skips the tokenizer for this line). */
   tokens?: CodeToken[];
+  /** Custom content for the text cell (e.g. changed words marked): a vnode, text, or a function returning one. Wins over `tokens`. */
+  content?: VNodeChild | (() => VNodeChild);
 }
 
 /** Attributes a host binds on an element of the snippet (a class, listeners as `onX`, roles, data attributes). */
 export type CodeSnippetElementProps = Record<string, unknown>;
 
+/** Parts of the built-in header: language badge, diff stat, Code / Diff switch (`view`, `viewChange` event). See {@link CodeHeaderProps}. */
+export type CodeSnippetHeaderProps = Pick<
+  CodeHeaderProps,
+  'language' | 'additions' | 'deletions' | 'hideIcon' | 'views' | 'view' | 'defaultView' | 'viewsLabel'
+>;
+
 export interface CodeSnippetProps {
   /** Source code shown in the snippet and written to the clipboard by Copy. Optional with `lines` (their text joined by newlines). */
   code?: string;
-  /** `framed` (default): the Figma card. `flush`: no frame, small monospace rows (13 / 22) that take a block's own sizes and colours from the `--cs-*` variables. */
+  /** `framed` (default): one white card, a hairline, the code on a soft area. `flush`: no frame and no fill, for code inside a block; it takes a block's own sizes and colours from the `--cs-*` variables. */
   appearance?: CodeSnippetAppearance;
+  /** Code size for every appearance: `sm` 12px on 20px rows, `md` 13px on 22px rows (default). The font is always the mono face. */
+  size?: CodeSnippetSize;
   /** Structured rows instead of `code`: per-line diff kind and numbers. */
   lines?: CodeSnippetLine[];
-  /** Diff lines: a +/− sign column, and the add / delete washes from each line's `kind`. */
+  /** Diff lines: a +/− sign column, and the add / delete washes from each line's `kind`. Lines with an `oldNumber` also get the old number column. */
   diff?: boolean;
-  /** A second number column with each line's `oldNumber` (a diff's old and new numbers). */
-  showOldLineNumbers?: boolean;
-  /** Attributes for a line's row (a class, listeners, data attributes, a role). */
+  /** Lines react to the pointer (hover wash) and can take a `selected` / `highlighted` state. Draws the rows layout. */
+  selectable?: boolean;
+  /** Numbers (as shown in the number column) of the selected lines: wash, a 2px ink bar in the gutter and the number in ink. A `data-state` from `lineProps` wins. */
+  selectedLines?: number[];
+  /** Numbers of the highlighted lines (same look as selected). */
+  highlightedLines?: number[];
+  /** Parts of the built-in header: language badge, diff stat, Code / Diff switch. Extra controls go in the `actions` slot. */
+  headerProps?: CodeSnippetHeaderProps;
+  /** Attributes for a line's row (a class, listeners, data attributes, a role). `data-state` sets the row's state. */
   lineProps?: ((index: number, line: CodeSnippetLine) => CodeSnippetElementProps | undefined) | undefined;
   /** Attributes for the scrolling code region (role, label, tab stop, listeners, a class); they win over the defaults. */
   regionProps?: CodeSnippetElementProps;
@@ -63,15 +83,13 @@ export interface CodeSnippetProps {
   table?: boolean;
   /** Language for the built-in tokenizer. Inferred from `fileName` when omitted. */
   language?: CodeLanguage;
-  /** File name shown in the header (Figma "Counter.tsx"). */
+  /** File name shown in the header ("Counter.tsx"). */
   fileName?: string;
-  /** Figma "🎨 Theme" axis. Unset (default): follows the page theme (light page = Theme=Light, dark page = Figma's Theme=Dark values); `light` / `dark` fix the look whatever the page theme. */
+  /** Unset (default): follows the page theme. `light` / `dark` fix the look whatever the page theme (`data-theme` on the root). */
   theme?: CodeSnippetTheme;
-  /** Figma "🧩 Radius" axis — Rounded card with an inset code box, or Minimal full-bleed. */
-  radius?: CodeSnippetRadius;
-  /** Figma `header` toggle — file name + Copy row. */
+  /** The built-in header (CodeHeader: file icon, name, Copy). */
   showHeader?: boolean;
-  /** Figma `button` toggle — the Copy button. */
+  /** The Copy button of the built-in header. */
   showCopyButton?: boolean;
   /** Pre-tokenized lines (e.g. from Shiki `codeToTokensBase`). Skips the built-in tokenizer. */
   tokens?: CodeToken[][];
@@ -79,35 +97,33 @@ export interface CodeSnippetProps {
   highlight?: (code: string, language: CodeLanguage) => CodeToken[][];
   /** Copy button label. Default `common.copy` ("Copy"). */
   copyLabel?: string;
+  /** Accessible name of the Copy button (default: the label with the file name). */
+  copyAriaLabel?: string;
   /** Copy button label while the "copied" feedback shows. Default `common.copied` ("Copied"). */
   copiedLabel?: string;
-  /** Text announced to screen readers after a successful copy. Default `editor.codeSnippet.copiedAnnouncement` ("Code copied to clipboard"). */
-  copiedAnnouncement?: string;
-  /** How long the "Copied" feedback stays, in ms. */
-  copiedDuration?: number;
   /** Accessible name of the scrollable code region. Default `editor.codeSnippet.fileCode` ("`fileName` code"), or `editor.codeSnippet.code` ("Code") without a file name. */
   codeLabel?: string;
-  /** Fixed-width (monospace) code font so indents line up. Figma's Satoshi stays the default. */
-  monospace?: boolean;
   /** Show the line-number column. */
   showLineNumbers?: boolean;
   /** Number of the first line. */
   startLineNumber?: number;
   /** Wrap long lines inside the box instead of scrolling horizontally. */
   wrapLines?: boolean;
-  /** The drop shadows Figma draws on the light Copy button and the file dot.
-   *  `false` keeps them flat (the Copy button keeps its ring), for pages
-   *  without shadows. Default `true`. */
-  shadow?: boolean;
+  /** `ready` (default), or `loading`, `empty` and `error`: the shared in-block state in place of the code, under the header. */
+  state?: 'ready' | 'loading' | 'empty' | 'error';
 }
 
 const t = useMessages(enCommon, enEditorCodeSnippet);
 const props = withDefaults(defineProps<CodeSnippetProps>(), {
   code: undefined,
   appearance: 'framed',
+  size: 'md',
   lines: undefined,
   diff: false,
-  showOldLineNumbers: false,
+  selectable: false,
+  selectedLines: undefined,
+  highlightedLines: undefined,
+  headerProps: undefined,
   lineProps: undefined,
   regionProps: undefined,
   linesProps: undefined,
@@ -115,35 +131,35 @@ const props = withDefaults(defineProps<CodeSnippetProps>(), {
   language: undefined,
   fileName: undefined,
   theme: undefined,
-  radius: 'rounded',
   showHeader: true,
   showCopyButton: true,
   tokens: undefined,
   highlight: undefined,
   copyLabel: undefined,
+  copyAriaLabel: undefined,
   copiedLabel: undefined,
-  copiedAnnouncement: undefined,
-  copiedDuration: 2000,
   codeLabel: undefined,
-  monospace: false,
   showLineNumbers: true,
   startLineNumber: 1,
   wrapLines: false,
-  shadow: true,
+  state: 'ready',
 });
 
 const emit = defineEmits<{
   /** Fired after the code was written to the clipboard. */
   copyCode: [code: string];
+  /** The reader picked another view in the header's Code / Diff switch. */
+  viewChange: [value: string];
+  /** A listener shows Retry in the `error` and `empty` states. */
+  retry: [];
 }>();
+const instance = getCurrentInstance();
 
 const slots = defineSlots<{
-  /** Render one line's content (line numbers stay built in). `line` is the row of `lines`. */
-  line?(props: { tokens: CodeToken[]; index: number; line: CodeSnippetLine }): unknown;
-  /** Custom header in place of the file name + Copy row (rendered as given, above the code). */
+  /** Custom header in place of the built-in CodeHeader (rendered as given, above the code). */
   header?(): unknown;
-  /** Extra controls in the built-in header, before Copy. */
-  headerActions?(): unknown;
+  /** Extra controls in the built-in header, after the switch and before Copy. */
+  actions?(): unknown;
   /** A control at a row's start (e.g. a "comment on this line" button), positioned by the host. */
   lead?(props: { index: number; line: CodeSnippetLine }): unknown;
   /** An annotation row under a line (a review comment, a composer); render nothing for no row. */
@@ -154,7 +170,10 @@ const allSlots = useSlots();
 const lang = computed<CodeLanguage>(() => props.language ?? inferCodeLanguage(props.fileName));
 const code = computed(() => props.code ?? (props.lines ? props.lines.map((l) => l.text).join('\n') : ''));
 const flush = computed(() => props.appearance === 'flush');
-const rowsLayout = computed(() => flush.value || !!props.lines || props.diff || !!allSlots.annotation);
+const rowsLayout = computed(
+  () => flush.value || !!props.lines || props.diff || !!allSlots.annotation || props.selectable || !!props.selectedLines || !!props.highlightedLines,
+);
+const showOld = computed(() => props.diff && !!props.lines?.some((l) => l.oldNumber !== undefined && l.oldNumber !== null));
 const lines = computed<CodeToken[][]>(() => {
   if (props.lines) return props.lines.map((l) => l.tokens ?? (l.kind === 'hunk' ? [{ content: l.text }] : (tokenizeCode(l.text, lang.value)[0] ?? [])));
   return props.tokens ?? (props.highlight ? props.highlight(code.value, lang.value) : tokenizeCode(code.value, lang.value));
@@ -165,6 +184,13 @@ interface Row {
   number: number | string | null;
   attrs: CodeSnippetElementProps;
 }
+function stateOf(number: number | string | null): CodeSnippetLineState | undefined {
+  if (number === null) return undefined;
+  const n = Number(number);
+  if (props.selectedLines?.includes(n)) return 'selected';
+  if (props.highlightedLines?.includes(n)) return 'highlighted';
+  return undefined;
+}
 const rows = computed<Row[]>(() => {
   let counted = props.startLineNumber - 1;
   return lines.value.map((lineTokens, index) => {
@@ -173,11 +199,12 @@ const rows = computed<Row[]>(() => {
     if (kind !== 'hunk') counted += 1;
     const extra = props.lineProps?.(index, item) ?? {};
     const { class: extraClass, ...attrs } = extra as { class?: unknown };
+    const number = item.number !== undefined ? item.number : kind === 'hunk' ? null : counted;
     return {
       item,
       kind,
-      number: item.number !== undefined ? item.number : kind === 'hunk' ? null : counted,
-      attrs: { role: props.table ? 'row' : undefined, 'data-kind': kind, ...attrs, class: clsx(styles.row, extraClass as string) },
+      number,
+      attrs: { role: props.table ? 'row' : undefined, 'data-kind': kind, 'data-state': stateOf(number), ...attrs, class: clsx(styles.row, extraClass as string) },
     };
   });
 });
@@ -200,11 +227,9 @@ const RowAnnotation: FunctionalComponent<{ index: number; line: CodeSnippetLine 
   const nodes = slotNodes('annotation', p.index, p.line);
   return nodes ? h('span', { class: styles.annotation }, nodes) : null;
 };
-/** Wraps the header's controls in a group only when there are extra actions. */
-const HeaderActions: FunctionalComponent<{ wrap: boolean }> = (p, ctx) =>
-  p.wrap ? h('div', { class: styles.headerActions }, ctx.slots.default?.()) : (ctx.slots.default?.() ?? null);
+/** A line's custom content, as a vnode child or a function returning one. */
+const LineContent: FunctionalComponent<{ content: VNodeChild | (() => VNodeChild) }> = (p) => (typeof p.content === 'function' ? p.content() : p.content) as VNodeChild;
 const builtInHeader = computed(() => !slots.header && props.showHeader);
-const copyShown = computed(() => builtInHeader.value && props.showCopyButton);
 /* A flush snippet that wraps has nothing to scroll: no extra tab stop. */
 const scrollable = computed(() => !(flush.value && props.wrapLines));
 const cellRole = computed(() => (props.table ? 'cell' : undefined));
@@ -229,46 +254,8 @@ defineExpose({
   linesEl,
 });
 
-const copied = ref(false);
-let timer: ReturnType<typeof setTimeout> | undefined;
-onBeforeUnmount(() => clearTimeout(timer));
-
-async function writeClipboard(text: string): Promise<boolean> {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    /* fall through to the legacy path */
-  }
-  if (typeof document === 'undefined') return false;
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.style.position = 'fixed';
-  area.style.opacity = '0';
-  document.body.appendChild(area);
-  area.select();
-  let ok: boolean;
-  try {
-    ok = document.execCommand('copy');
-  } catch {
-    ok = false;
-  }
-  area.remove();
-  return ok;
-}
-
-async function handleCopy() {
-  const ok = await writeClipboard(code.value);
-  if (!ok) return;
-  emit('copyCode', code.value);
-  copied.value = true;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    copied.value = false;
-  }, props.copiedDuration);
+function onCopied(value: string) {
+  emit('copyCode', value);
 }
 
 const rootClass = computed(() =>
@@ -276,68 +263,48 @@ const rootClass = computed(() =>
     styles.root,
     flush.value && styles.flush,
     rowsLayout.value && styles.rows,
-    props.theme === 'dark' && styles.dark,
-    props.radius === 'minimal' && styles.minimal,
+    props.selectable && styles.selectable,
     !props.showHeader && !slots.header && styles.headless,
-    props.monospace && styles.monospace,
     props.wrapLines && styles.wrap,
-    !props.shadow && styles.flat,
   ),
 );
-const rootStyle = computed(() => ({
-  '--cs-digits': String(
-    Math.max(2, String(props.startLineNumber + lines.value.length - 1).length),
-  ),
-}));
+const digits = computed(() => {
+  let widest = String(props.startLineNumber + lines.value.length - 1).length;
+  for (const l of props.lines ?? []) widest = Math.max(widest, String(l.number ?? '').length, String(l.oldNumber ?? '').length);
+  return Math.max(2, widest);
+});
+const rootStyle = computed(() => ({ '--cs-digits': String(digits.value) }));
 const regionLabel = computed(
   () => props.codeLabel ?? (props.fileName ? t('editor.codeSnippet.fileCode', { fileName: props.fileName }) : t('editor.codeSnippet.code')),
-);
-const buttonLabel = computed(() =>
-  copied.value ? (props.copiedLabel ?? t('common.copied')) : (props.copyLabel ?? t('common.copy')),
-);
-const announcement = computed(() => props.copiedAnnouncement ?? t('editor.codeSnippet.copiedAnnouncement'));
-const buttonAriaLabel = computed(() =>
-  props.fileName ? t('editor.codeSnippet.labelWithFile', { label: buttonLabel.value, fileName: props.fileName }) : undefined,
 );
 </script>
 
 <template>
-  <div :class="rootClass" :style="rootStyle" :data-theme="theme" :data-radius="radius" :data-appearance="appearance">
+  <div :class="rootClass" :style="rootStyle" :data-theme="theme" :data-appearance="appearance" :data-size="size">
     <slot name="header" />
-    <div v-if="builtInHeader" :class="styles.header">
-      <div :class="styles.title">
-        <span :class="styles.dot" aria-hidden="true" />
-        <p v-if="fileName" :class="styles.fileName">{{ fileName }}</p>
-      </div>
-      <HeaderActions :wrap="!!slots.headerActions">
-        <slot name="headerActions" />
-        <FlatButton
-          v-if="showCopyButton"
-          depth="raised"
-          :class="styles.copyButton"
-          :variant="theme === 'dark' ? 'secondary' : 'primary'"
-          :intent="theme === 'dark' ? 'inverseOnDark' : 'neutral'"
-          pill
-          :right-icon="false"
-          :aria-label="buttonAriaLabel"
-          @click="handleCopy"
-        >
-          <template #swapLeftIcon>
-            <IconBase
-              :icon="copied ? iconCheck : iconCopySquares"
-              :size="14"
-              :stroke-width="1.6"
-              :class="clsx(styles.copyIcon, copied && styles.copyIconDone)"
-            />
-          </template>
-          {{ buttonLabel }}
-        </FlatButton>
-      </HeaderActions>
-    </div>
+    <CodeHeader
+      v-if="builtInHeader"
+      :file-name="fileName"
+      v-bind="headerProps"
+      :copy="showCopyButton && state === 'ready' ? code : undefined"
+      :copy-label="copyLabel"
+      :copy-aria-label="copyAriaLabel"
+      :copied-label="copiedLabel"
+      @copied="onCopied"
+      @view-change="(value: string) => emit('viewChange', value)"
+    >
+      <template v-if="slots.actions" #actions><slot name="actions" /></template>
+    </CodeHeader>
 
-    <div :class="styles.body">
-      <div :class="styles.codeBox">
-        <div ref="regionEl" v-bind="regionBind">
+    <div v-if="state !== 'ready'" :class="styles.body">
+      <div v-if="state === 'loading'" :class="[styles.state, styles.loading]" role="status" aria-busy="true">
+        <VisuallyHidden>{{ t('common.loading') }}</VisuallyHidden>
+        <Skeleton shape="text" :lines="6" />
+      </div>
+      <ChartState v-else illustration="files-filled-floor" :class="styles.state" :state="state" family="lines" :name="fileName" :retry="!!instance?.vnode.props?.onRetry" @retry="emit('retry')" />
+    </div>
+    <div v-else :class="styles.body">
+      <div ref="regionEl" v-bind="regionBind">
           <!-- Lines are joined by a real "\n" so a manual selection copies the code verbatim. -->
           <pre v-if="!rowsLayout" :class="styles.pre"><code ref="linesEl" v-bind="linesBind"><template
             v-for="(line, index) in lines"
@@ -347,9 +314,9 @@ const buttonAriaLabel = computed(() =>
             :class="styles.lineNumber"
             :data-line="startLineNumber + index"
             aria-hidden="true"
-          /><span :class="styles.lineContent"><slot name="line" :tokens="line" :index="index" :line="rows[index]!.item"><CodeLine :tokens="line" /></slot></span></span>{{ index < lines.length - 1 ? '\n' : '' }}</template></code></pre>
+          /><span :class="styles.lineContent"><LineContent v-if="rows[index]!.item.content !== undefined" :content="rows[index]!.item.content!" /><CodeLine v-else :tokens="line" /></span></span>{{ index < lines.length - 1 ? '\n' : '' }}</template></code></pre>
           <pre v-else :class="styles.pre" :role="table ? 'none' : undefined"><code ref="linesEl" v-bind="linesBind"><template v-for="(row, index) in rows" :key="index"><span v-bind="row.attrs"><RowLead v-if="slots.lead" :index="index" :line="row.item" /><span
-            v-if="showLineNumbers && showOldLineNumbers"
+            v-if="showLineNumbers && showOld"
             :class="styles.num"
             :role="cellRole"
             :aria-hidden="table ? undefined : 'true'"
@@ -363,13 +330,8 @@ const buttonAriaLabel = computed(() =>
             :class="styles.sign"
             :role="cellRole"
             aria-hidden="true"
-          >{{ row.kind === 'add' ? '+' : row.kind === 'del' ? '−' : '' }}</span><span :class="styles.text" :role="cellRole"><template v-if="row.kind === 'hunk' && !slots.line">{{ row.item.text }}</template><slot v-else name="line" :tokens="lines[index]!" :index="index" :line="row.item"><CodeLine v-if="row.item.text" :tokens="lines[index]!" /><template v-else>{{ ' ' }}</template></slot></span></span><RowAnnotation v-if="slots.annotation" :index="index" :line="row.item" /></template></code></pre>
-        </div>
+          >{{ row.kind === 'add' ? '+' : row.kind === 'del' ? '−' : '' }}</span><span :class="styles.text" :role="cellRole"><LineContent v-if="row.item.content !== undefined" :content="row.item.content" /><template v-else-if="row.kind === 'hunk'">{{ row.item.text }}</template><CodeLine v-else-if="row.item.text" :tokens="lines[index]!" /><template v-else>{{ ' ' }}</template></span></span><RowAnnotation v-if="slots.annotation" :index="index" :line="row.item" /></template></code></pre>
       </div>
     </div>
-
-    <span v-if="copyShown" :class="styles.srOnly" role="status" aria-live="polite">{{
-      copied ? announcement : ''
-    }}</span>
   </div>
 </template>

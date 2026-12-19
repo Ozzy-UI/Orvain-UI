@@ -65,3 +65,34 @@ export function mapThinLabels<K>(items: { key: K; box: MapRect }[], pad = 0): Se
   }
   return kept;
 }
+
+/**
+ * Keeps map labels inside their frame: each element is shifted sideways (through its
+ * `--map-shift` custom property, which the label's CSS turns into a `translate`) until it
+ * sits inside `frame` with `pad` px to spare, and then clear of the map's controls
+ * (`[data-map-controls]`). Call it after layout, on every render of the label.
+ */
+export function mapKeepInside(els: Iterable<HTMLElement>, frame: HTMLElement, pad = 8, inset?: { left?: number | undefined; right?: number | undefined }): void {
+  const list = Array.from(els);
+  if (!list.length) return;
+  list.forEach((el) => el.style.setProperty('--map-shift', '0px'));
+  const box = frame.getBoundingClientRect();
+  if (!box.width) return;
+  // a panel laid over the map (the camera's inset) is not room for a label
+  const f = { left: box.left + (inset?.left ?? 0), right: box.right - (inset?.right ?? 0) };
+  const controls = Array.from(frame.querySelectorAll<HTMLElement>('[data-map-controls]')).map((c) => c.getBoundingClientRect());
+  for (const el of list) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    let dx = 0;
+    if (r.left < f.left + pad) dx = f.left + pad - r.left;
+    else if (r.right > f.right - pad) dx = f.right - pad - r.right;
+    for (const c of controls) {
+      const hit = r.left + dx < c.right + pad && r.right + dx > c.left - pad && r.top < c.bottom + pad && r.bottom > c.top - pad;
+      if (!hit) continue;
+      const left = c.left - pad - r.right;
+      if (r.left + left >= f.left + pad) dx = left;
+    }
+    if (dx) el.style.setProperty('--map-shift', `${dx.toFixed(1)}px`);
+  }
+}

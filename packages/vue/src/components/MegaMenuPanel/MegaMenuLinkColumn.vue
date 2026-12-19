@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { useId, type VNode } from 'vue';
 import { clsx } from 'clsx';
 import type { IconSource } from '@orvain/icons';
 import MegaMenuLink from '../MegaMenuLink/MegaMenuLink.vue';
@@ -17,10 +17,12 @@ export interface MegaMenuLinkItem {
   onSelect?: () => void;
   /** Pill after the label ("New"). */
   badge?: string;
-  /** Defaults to `success`. */
+  /** Defaults to `brand`. */
   badgeTone?: MegaMenuLinkBadgeTone;
   /** Brand logo (integrations grid); the row then shows the logo instead of a tile. */
   logoSrc?: string;
+  /** A logo node (a `Logo`) for the brand row, in place of `logoSrc`. */
+  logo?: VNode;
   /** Glyph in the row's tile (defaults to the chevron). */
   icon?: IconSource;
   /** Tint of the tile. Defaults to `neutral` (`sm` columns: `brand`). */
@@ -33,7 +35,7 @@ export interface MegaMenuLinkColumnProps {
   /** Keep an empty header row when there is no title (an untitled column next to a titled one). */
   keepHeader?: boolean;
   links: MegaMenuLinkItem[];
-  /** Row scale. `sm` (compact): the navbar panels (overline header, 53px rows, 2px apart). Defaults to `lg`. */
+  /** Row scale. `sm` (compact): the navbar panels (heading, 53px rows, 2px apart). Defaults to `lg`. */
   size?: MegaMenuSize;
   /** Tile box in px: 40 (grid panels, default) or 48 (list panels). `lg` only. */
   tileSize?: 40 | 48;
@@ -43,7 +45,7 @@ export interface MegaMenuLinkColumnProps {
  * MegaMenuLinkColumn — one column of a mega-menu panel: an optional header and a
  * list of `MegaMenuLink` links (`<ul>` named by its header; WAI-ARIA disclosure
  * navigation, so no menu roles). `size="sm"` is the navbar panels' column:
- * an 11px caps overline over compact rows. Scoped slot `link` ({ link, index })
+ * a quiet heading over compact rows. Scoped slot `link` ({ link, index })
  * draws each row instead of the default `MegaMenuLink` (inside the `<li>`): for
  * rows that need their own listeners, data attributes or slots.
  */
@@ -75,17 +77,19 @@ function onRowClick(l: MegaMenuLinkItem) {
         <slot v-if="$slots.link" name="link" :link="l" :index="i" />
         <MegaMenuLink
           v-else
-          :type="l.logoSrc ? 'brand' : 'leftIcon'"
+          :type="l.logoSrc || l.logo ? 'brand' : 'leftIcon'"
           :size="size"
           :tile="tileFor(l)"
           :label="l.label"
           :description="l.description"
           :badge="l.badge"
-          :badge-tone="l.badgeTone ?? 'success'"
+          :badge-tone="l.badgeTone ?? 'brand'"
           :logo-src="l.logoSrc"
           :href="l.href"
           :on-click="() => onRowClick(l)"
-        />
+        >
+          <template v-if="l.logo" #logo><component :is="() => l.logo" /></template>
+        </MegaMenuLink>
       </li>
     </ul>
   </div>

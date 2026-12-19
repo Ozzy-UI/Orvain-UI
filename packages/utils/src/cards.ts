@@ -9,6 +9,13 @@ export function formatCardMoney(amount: number, currency = '$'): string {
   return currency + Math.round(amount).toLocaleString('en-US');
 }
 
+const CODES: Record<string, string> = { $: 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '₹': 'INR' };
+
+/** The ISO code of a card's currency sign (`$` is `USD`), for a PriceTag. A code passes through. */
+export function cardCurrencyCode(currency = '$'): string {
+  return CODES[currency] ?? (/^[A-Z]{3}$/.test(currency) ? currency : 'USD');
+}
+
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** Whole days from `from` to `to` (negative when `to` is earlier). */

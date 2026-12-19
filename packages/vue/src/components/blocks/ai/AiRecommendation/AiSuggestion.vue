@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import Text from '../../../Text/Text.vue';
 /**
  * AiSuggestion — a proactive suggestion, in one light card. A header (the
  * Rising star, "Suggestion", the app's tile and name, a "1 of 3" stepper, ×),
  * a title that names the action, one sentence of why with the deciding fact
  * in bold, the evidence and its basis, then Not now, a secondary action and
- * the ink action. Answered, the body folds to a receipt row: the app tile
- * with a check (or a pause when snoozed), what is now true and what happens
- * next, with Undo. Used by AiRecommendation, and wherever a block suggests
+ * the ink action. Answered, the body folds to a receipt: the app tile and an
+ * AiReceipt (a tick, or a minus when snoozed), what is now true and what
+ * happens next, with Undo. Used by AiRecommendation, and wherever a block suggests
  * one thing to do (a budget, a cost, an autonomy level).
  */
 import { computed, getCurrentInstance, useSlots } from 'vue';
+import Text from '../../../Text/Text.vue';
+import Heading from '../../../Heading/Heading.vue';
+import Divider from '../../../Divider/Divider.vue';
+import AiReceipt from '../AiReceipt/AiReceipt.vue';
+import AiReveal from '../AiReveal/AiReveal.vue';
 import { iconChevronLeft, iconChevronRight, iconClose } from '@orvain/icons';
-import { enGeneralAiSuggestion } from '@orvain/utils';
+import { enGeneralAiSuggestion, enGeneralAiPanelState } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import { useMessages } from '../../../../internal/useMessages';
 import AiMark from '../../../AiMark/AiMark.vue';
@@ -21,12 +25,11 @@ import { Logo } from '../../../Asset';
 import Badge from '../../../Badge/Badge.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
-import IconBase from '../../../Icon/IconBase.vue';
-import StatusIcon from '../../../StatusIcon/StatusIcon.vue';
+import BlockBodyState from '../../state/BlockBodyState/BlockBodyState.vue';
 import styles from '@orvain/styles/components/blocks/ai/AiRecommendation/AiSuggestion.module.css';
 
-/** `on`: it was done (a green check on the app tile). `snoozed`: it comes back later. */
-export type AiSuggestionReceiptTone = 'on' | 'snoozed';
+/** `on`: it was done (a green tick). `snoozed`: it comes back later (a grey minus). */
+type AiSuggestionReceiptTone = 'on' | 'snoozed';
 
 /** What the card folds to once answered. */
 export interface AiSuggestionReceipt {
@@ -41,7 +44,7 @@ export interface AiSuggestionReceipt {
   detail?: string;
 }
 
-export interface AiSuggestionProps {
+interface AiSuggestionProps {
   /** The kicker. Default "Suggestion". */
   label?: string;
   /** The app it is about: its tile after the kicker. */
@@ -63,6 +66,8 @@ export interface AiSuggestionProps {
   notNowOpen?: boolean;
   /** Answered: the body folds to this receipt row. */
   receipt?: AiSuggestionReceipt;
+  /** Loading, nothing to show, or failed: the header stays, the body becomes the shared state. */
+  state?: 'loading' | 'empty' | 'error';
 }
 
 const props = withDefaults(defineProps<AiSuggestionProps>(), {
@@ -76,6 +81,7 @@ const props = withDefaults(defineProps<AiSuggestionProps>(), {
   busy: false,
   notNowOpen: false,
   receipt: undefined,
+  state: undefined,
 });
 
 const emit = defineEmits<{
@@ -86,6 +92,8 @@ const emit = defineEmits<{
   (e: 'accept'): void;
   /** Shows Not now. */
   (e: 'notNow'): void;
+  /** The error state's Retry. */
+  (e: 'retry'): void;
 }>();
 
 defineSlots<{
@@ -107,112 +115,67 @@ defineSlots<{
   receiptExtra?(): unknown;
 }>();
 
-const t = useMessages(enGeneralAiSuggestion);
+const t = useMessages(enGeneralAiSuggestion, enGeneralAiPanelState);
 const slots = useSlots();
 const instance = getCurrentInstance();
 const has = (name: string) => !!instance?.vnode.props?.[name];
 const stepper = computed(() => props.index != null && props.total != null && props.total > 1);
-const words = computed(() => props.title.split(' '));
 const starState = computed(() => (props.busy ? 'thinking' : props.receipt?.tone === 'on' ? 'done' : 'idle'));
 </script>
 
 <template>
   <div :class="styles.root" :data-answered="receipt ? receipt.tone : undefined" :data-busy="busy ? '' : undefined">
     <div :class="styles.head">
-      <AiMark appearance="star" size="xs" :state="starState" />
-      <Text as="span" :size="12" weight="semiBold" leading="inherit" tone="inherit" family="inherit" :class="styles.kicker">{{ label ?? t('general.aiSuggestion.label') }}</Text>
-      <Text v-if="app || source" as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" :class="styles.source">
-        <Logo v-if="app" :name="app" appearance="tile" tile-size="xs" />{{ source }}
-      </Text>
-      <span :class="styles.headEnd">
-        <Text v-if="stepper" as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric :class="styles.stepper">
-          <IconButton
-            look="tertiary"
-            intent="neutral"
-            size="2xs"
-            :aria-label="t('general.aiSuggestion.prev')"
-            :disabled="!has('onPrev') || index! <= 1"
-            @click="emit('prev')"
-          >
-            <IconBase :icon="iconChevronLeft" :size="14" aria-hidden="true" />
-          </IconButton>
-          <span :class="styles.count" aria-live="polite">{{ t('general.aiSuggestion.of', { index: index!, total: total! }) }}</span>
-          <IconButton
-            look="tertiary"
-            intent="neutral"
-            size="2xs"
-            :aria-label="t('general.aiSuggestion.next')"
-            :disabled="!has('onNext') || index! >= total!"
-            @click="emit('next')"
-          >
-            <IconBase :icon="iconChevronRight" :size="14" aria-hidden="true" />
-          </IconButton>
+      <AiMark appearance="star" shape="round" size="xs" :state="starState" />
+      <Text as="span" :size="12" weight="semiBold" :class="styles.kicker">{{ label ?? t('general.aiSuggestion.label') }}</Text>
+      <template v-if="app || source">
+        <Divider orientation="dot" />
+        <Text as="span" :size="12" tone="muted" :class="styles.source">
+          <Logo v-if="app" :name="app" appearance="tile" tile-size="xs" /><span v-if="source != null" :class="styles.sourceText">{{ source }}</span>
         </Text>
-        <IconButton
-          v-if="has('onDismiss') && !receipt"
-          look="tertiary"
-          intent="neutral"
-          size="2xs"
-          :aria-label="t('general.aiSuggestion.dismiss')"
-          @click="emit('dismiss')"
-        >
-          <IconBase :icon="iconClose" :size="14" aria-hidden="true" />
-        </IconButton>
+      </template>
+      <span :class="styles.headEnd">
+        <Text v-if="stepper" as="span" :size="12" tone="muted" numeric :class="styles.stepper">
+          <IconButton look="tertiary" intent="neutral" size="2xs" shape="round" :icon="iconChevronLeft" :aria-label="t('general.aiSuggestion.prev')" :disabled="!has('onPrev') || index! <= 1" @click="emit('prev')" />
+          <span :class="styles.count" aria-live="polite">{{ t('general.aiSuggestion.of', { index: index!, total: total! }) }}</span>
+          <IconButton look="tertiary" intent="neutral" size="2xs" shape="round" :icon="iconChevronRight" :aria-label="t('general.aiSuggestion.next')" :disabled="!has('onNext') || index! >= total!" @click="emit('next')" />
+        </Text>
+        <IconButton v-if="has('onDismiss') && !receipt" look="tertiary" intent="neutral" size="2xs" shape="round" :icon="iconClose" :aria-label="t('general.aiSuggestion.dismiss')" @click="emit('dismiss')" />
       </span>
     </div>
 
-    <div v-if="receipt" :class="styles.receipt" role="status">
+    <BlockBodyState v-if="state" :state="state" :retryable="has('onRetry')" :empty-title="t('general.aiPanelState.suggestionEmptyTitle')" :empty-text="t('general.aiPanelState.suggestionEmptyText')" @retry="emit('retry')" />
+    <div v-else-if="receipt" :class="styles.receipt">
       <span :class="styles.receiptTile">
         <Logo v-if="app" :name="app" appearance="tile" tile-size="md" />
         <AiMark v-else appearance="star" size="md" />
-        <StatusIcon :class="styles.pip" :status="receipt.tone === 'on' ? 'done' : 'paused'" appearance="badge" />
       </span>
       <span :class="styles.receiptMain">
-        <Text v-if="receipt.kicker != null" as="span" :size="12" weight="inherit" :leading="16" tone="inherit" family="inherit" :class="styles.receiptKicker">{{ receipt.kicker }}</Text>
-        <span :class="styles.receiptTitle">
-          <b>{{ receipt.title }}</b>
-          <Badge v-if="receipt.tag != null" :class="styles.tag" size="2xs" intent="neutral" appearance="soft">{{ receipt.tag }}</Badge>
-        </span>
-        <span v-if="receipt.detail != null" :class="styles.receiptDetail">{{ receipt.detail }}</span>
+        <Text v-if="receipt.kicker != null" as="span" variant="caption" :size="12" truncate>{{ receipt.kicker }}</Text>
+        <AiReceipt :tone="receipt.tone === 'on' ? 'done' : 'undone'" :detail="receipt.detail">
+          <span :class="styles.receiptTitle">
+            {{ receipt.title }}<Badge v-if="receipt.tag != null" size="2xs" intent="neutral" appearance="soft" pill>{{ receipt.tag }}</Badge>
+          </span>
+          <template v-if="slots.receiptActions" #action><slot name="receiptActions" /></template>
+        </AiReceipt>
         <slot name="receiptExtra" />
       </span>
-      <span v-if="slots.receiptActions" :class="styles.receiptActs"><slot name="receiptActions" /></span>
     </div>
 
     <template v-else>
-      <h3 :class="styles.title">
-        <span v-for="(w, i) in words" :key="`${title}-${i}`" :class="styles.word" :style="{ animationDelay: `${i * 30}ms` }">{{ i > 0 ? ' ' : '' }}{{ w }}</span>
-      </h3>
-      <p v-if="reason != null || slots.reason" :class="styles.reason"><slot name="reason">{{ reason }}</slot></p>
+      <Heading as="h3" :size="20" weight="semiBold" tracking="none" :leading="28" balance :class="styles.title">
+        <AiReveal :key="title" :text="title" />
+      </Heading>
+      <Text v-if="reason != null || slots.reason" as="p" :size="14" tone="secondary" leading="normal" pretty :class="styles.reason"><slot name="reason">{{ reason }}</slot></Text>
       <slot />
-      <div v-if="slots.basis" :class="styles.basis"><slot name="basis" /></div>
+      <Text v-if="slots.basis" as="div" variant="caption" :size="12" :class="styles.basis"><slot name="basis" /></Text>
       <slot name="extra" />
       <div v-if="has('onNotNow') || slots.secondary || actionLabel != null" :class="styles.foot">
-        <FlatButton
-          v-if="has('onNotNow')"
-          :class="styles.quiet"
-          variant="tertiary"
-          intent="neutral"
-          size="sm"
-          :left-icon="false"
-          :right-icon="false"
-          :aria-expanded="notNowOpen"
-          @click="emit('notNow')"
-        >
+        <FlatButton v-if="has('onNotNow')" variant="tertiary" intent="neutral" size="sm" pill :left-icon="false" :right-icon="false" :pressed="notNowOpen" :expanded="notNowOpen" @click="emit('notNow')">
           {{ t('general.aiSuggestion.notNow') }}
         </FlatButton>
         <slot name="secondary" />
-        <FlatButton
-          v-if="actionLabel != null"
-          :class="styles.go"
-          variant="primary"
-          intent="neutral"
-          size="sm"
-          :left-icon="false"
-          :right-icon="false"
-          :disabled="busy"
-          @click="emit('accept')"
-        >
+        <FlatButton v-if="actionLabel != null" :class="styles.go" variant="primary" intent="neutral" size="sm" pill :left-icon="false" :right-icon="false" :disabled="busy" @click="emit('accept')">
           <AiShimmerText v-if="busy">{{ actionLabel }}</AiShimmerText>
           <template v-else>{{ actionLabel }}</template>
         </FlatButton>

@@ -1,68 +1,59 @@
 import { forwardRef, type HTMLAttributes, type MouseEventHandler, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import type { IconSource } from '@orvain/icons';
 import { FileTypeIcon, type FileTypeIconType } from '../../../FileTypeIcon';
 import { IconBase } from '../../../Icon/IconBase';
-import { iconTimelineCheck, iconTimelineSearch } from '@orvain/icons';
+import { iconTimelineCheck } from '@orvain/icons';
 import { FlatButton } from '../../../FlatButton';
-import { IconButton } from '../../../IconButton';
-import { Text } from '../../../Text';
+import { QuoteBlock } from '../TimelineParts';
+import { TimelineState } from '../TimelineParts/TimelineState';
 import styles from '@orvain/styles/components/blocks/data/GroupedTimelineBlock/GroupedTimelineBlock.module.css';
 
-/* The logo slot holds an outline standing in for the glyph Figma fills, so it
-   draws 0.25px heavier than the default line (on the 24-unit grid: 1.875 =
-   1.25px at 16px, 1.75 = 1.75px at 24px). */
-const LOGO_STROKE_16 = 1.875;
-const LOGO_STROKE_24 = 1.75;
-
-/** Figma "Content" axis. */
-export type GroupedTimelineBlockContent = 'tooltip' | 'card' | 'list' | 'caption';
-/** A piece of quoted text; `{ mention }` renders a brand-blue @mention. */
+/** `tooltip`: a plain title (with a sub-label, an action, a file line and body text). `caption`: a sentence of labels, body text and a quote. */
+export type GroupedTimelineBlockContent = 'tooltip' | 'caption';
+/** A piece of quoted text; `{ mention }` renders an @mention chip. */
 export type TimelineQuotePart = string | { mention: string };
 
 export interface GroupedTimelineBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
-  /** Figma "Content". Default `tooltip`. */
+  /** Default `tooltip`. */
   content?: GroupedTimelineBlockContent;
-  /** Figma "Visible Container" (tooltip and card): a bordered bubble with a tail
-   *  (tooltip) or 20px padding (card). Default false. */
-  container?: boolean;
-  /** Primary label (Figma "Primary Label"). */
+  /** Primary label. */
   label?: ReactNode;
-  /** Secondary label next to it (Figma "Sub-Label"). */
+  /** Secondary label next to it. */
   subLabel?: ReactNode;
   /** Replaces the label row (e.g. a sentence of TimelineMessageLabel items). */
   labels?: ReactNode;
-  /** File layer text (tooltip / list). The file layer shows when this is set. */
+  /** File line text (tooltip). The file line shows when this is set. */
   fileLabel?: ReactNode;
-  /** Green checkmark before the file icon (Figma "Checkmark"). Default true. */
+  /** Green tick before the file icon. Default true. */
   checked?: boolean;
-  /** File type icon (Figma "File Type Icon"). Default `PDF`; `null` hides it. */
+  /** File type icon. Default `PDF`; `null` hides it. */
   fileType?: FileTypeIconType | null;
-  /** Logo glyph after the file icon (Figma "Logos"). None by default. */
-  logo?: IconSource;
   /** Body text. */
   description?: ReactNode;
-  /** Quote box (Figma "Tagged Label", content `caption`). */
+  /** Quote under the labels (content `caption`): a QuoteBlock. */
   quote?: TimelineQuotePart[];
-  /** Tooltip: label of the blue button; card: accessible name of the search action.
-   *  The action renders when this is set. */
+  /** Label of the action button (tooltip). The button renders when this is set. */
   actionLabel?: string;
   onAction?: MouseEventHandler<HTMLButtonElement>;
+  /** Shows the shared loading, empty or could-not-load box in place of the row. */
+  state?: 'loading' | 'empty' | 'error';
+  /** The grey Retry pill shows in the `error` state; default: when `onRetry` is set. */
+  retry?: boolean;
+  /** Retry was pressed in the `error` state. */
+  onRetry?: () => void;
 }
 
-/** Figma "Content Block for v2 Timeline" (7243:2396 and 7237:3692). */
-export const GroupedTimelineBlock = forwardRef<HTMLDivElement, GroupedTimelineBlockProps>(
+/** The content of one grouped-timeline row. It is plain text next to the node, with no bubble, and sits on the shared parts (FlatButton, QuoteBlock). */
+const GroupedTimelineRow = forwardRef<HTMLDivElement, Omit<GroupedTimelineBlockProps, 'state' | 'onRetry' | 'retry'>>(
   (
     {
       content = 'tooltip',
-      container = false,
       label,
       subLabel,
       labels,
       fileLabel,
       checked = true,
       fileType = 'PDF',
-      logo,
       description,
       quote,
       actionLabel,
@@ -72,14 +63,6 @@ export const GroupedTimelineBlock = forwardRef<HTMLDivElement, GroupedTimelineBl
     },
     ref,
   ) => {
-    const big = content === 'list';
-    const fileBits = (
-      <>
-        {checked ? <IconBase icon={iconTimelineCheck} size={big ? 20 : 16} className={styles.check} color="var(--orvain-color-success-border-focused)" aria-hidden="true" /> : null}
-        {fileType ? <FileTypeIcon type={fileType} size={big ? 24 : 18} className={styles.fileIcon} /> : null}
-        {logo ? <IconBase icon={logo} size={big ? 24 : 16} strokeWidth={big ? LOGO_STROKE_24 : LOGO_STROKE_16} aria-hidden="true" /> : null}
-      </>
-    );
     const labelRow =
       labels ?? (
         <>
@@ -91,72 +74,25 @@ export const GroupedTimelineBlock = forwardRef<HTMLDivElement, GroupedTimelineBl
     const descriptionNode = description != null ? <p className={styles.description}>{description}</p> : null;
 
     let body: ReactNode;
-    if (content === 'card') {
-      body = (
-        <>
-          <div className={styles.header}>
-            <div className={styles.labels}>
-              {fileBits}
-              {labelRow}
-            </div>
-            {actionLabel ? (
-              <IconButton
-                look="tertiary"
-                intent="brand"
-                size="2xs"
-                aria-label={actionLabel}
-                className={styles.iconButton}
-                onClick={onAction}
-              >
-                <IconBase icon={iconTimelineSearch} size={24} />
-              </IconButton>
-            ) : null}
-          </div>
-          {descriptionNode}
-        </>
-      );
-    } else if (content === 'list') {
-      body = (
-        <>
-          <div className={styles.fileLayer}>
-            {fileBits}
-            <span className={styles.fileLabel}>{fileLabel ?? label}</span>
-          </div>
-          {descriptionNode}
-        </>
-      );
-    } else if (content === 'caption') {
+    if (content === 'caption') {
       body = (
         <>
           {hasLabels ? <div className={styles.labels}>{labelRow}</div> : null}
           {descriptionNode}
-          {quote?.length ? (
-            <blockquote className={styles.quote}>
-              <Text size={14} weight="medium" tone="secondary" leading={1.4} className={styles.quoteText}>
-                {quote.map((part, i) =>
-                  typeof part === 'string' ? (
-                    part
-                  ) : (
-                    <span key={i} className={styles.mention}>{part.mention}</span>
-                  ),
-                )}
-              </Text>
-            </blockquote>
-          ) : null}
+          {quote?.length ? <QuoteBlock parts={quote} /> : null}
         </>
       );
     } else {
       body = (
-        <div className={styles.bubble}>
+        <>
           <div className={styles.header}>
             <div className={styles.labels}>{labelRow}</div>
             {actionLabel ? (
               <FlatButton
-                depth="raised"
-                className={styles.button!}
-                variant="primary"
-                intent="brand"
-                size="xs"
+                pill
+                variant="secondary"
+                intent="neutral"
+                size="sm"
                 leftIcon={false}
                 rightIcon={false}
                 {...(onAction ? { onClick: onAction } : {})}
@@ -167,24 +103,26 @@ export const GroupedTimelineBlock = forwardRef<HTMLDivElement, GroupedTimelineBl
           </div>
           {fileLabel != null ? (
             <div className={styles.fileLayer}>
-              {fileBits}
+              {checked ? <IconBase icon={iconTimelineCheck} size={16} className={styles.check} aria-hidden="true" /> : null}
+              {fileType ? <FileTypeIcon type={fileType} size={18} className={styles.fileIcon} /> : null}
               <span className={styles.fileLabel}>{fileLabel}</span>
             </div>
           ) : null}
           {descriptionNode}
-        </div>
+        </>
       );
     }
 
     return (
-      <div
-        ref={ref}
-        className={clsx(styles.root, styles[content], container && styles.container, className)}
-        {...rest}
-      >
+      <div ref={ref} className={clsx(styles.root, content === 'caption' && styles.caption, className)} {...rest}>
         {body}
       </div>
     );
   },
+);
+GroupedTimelineRow.displayName = 'GroupedTimelineRow';
+
+export const GroupedTimelineBlock = forwardRef<HTMLDivElement, GroupedTimelineBlockProps>(({ state, retry, onRetry, className, ...rest }, ref) =>
+  state ? <TimelineState state={state} retry={retry} onRetry={onRetry} className={className} /> : <GroupedTimelineRow ref={ref} className={className} {...rest} />,
 );
 GroupedTimelineBlock.displayName = 'GroupedTimelineBlock';

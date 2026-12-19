@@ -39,8 +39,8 @@ const grid = computed(() => (props.layout === 'cards' ? rs.grid2 : props.layout 
           <template #lead>
             <span :class="rs.ico">
               <ChoiceMedia :choice="o" :size="52" />
-              <svg v-if="o.mark" :class="rs.ring" viewBox="0 0 66 66" aria-hidden="true"><rect x="1" y="1" width="64" height="64" rx="20" :path-length="1" /></svg>
-              <svg v-else :class="rs.ring" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="32" :path-length="1" /></svg>
+              <svg v-if="o.mark" :class="rs.ring" viewBox="0 0 66 66" aria-hidden="true"><rect x="1" y="1" width="64" height="64" rx="20" :pathLength="1" /></svg>
+              <svg v-else :class="rs.ring" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="32" :pathLength="1" /></svg>
             </span>
           </template>
           <template #description>{{ o.short ?? o.detail }}<span v-if="o.badge" :class="rs.tTag"><Tag tone="new" :label="o.badge" /></span></template>

@@ -30,6 +30,8 @@ export interface HeadingProps {
   display?: boolean;
   /** One line, cut with an ellipsis. */
   truncate?: boolean;
+  /** Show at most this many lines, the last one cut with an ellipsis. */
+  lines?: 2 | 3;
   /** Adds `text-wrap: balance` for marketing headlines. */
   balance?: boolean;
 }
@@ -60,6 +62,8 @@ const classes = computed(() =>
     props.tracking === 'none' && s['tracking-none'],
     props.display && s.display,
     props.truncate && s.truncate,
+    props.lines && s.clamp,
+    props.lines && s[`lines-${props.lines}`],
     props.align && s[`align-${props.align}`],
     props.balance && s.balance,
   ),

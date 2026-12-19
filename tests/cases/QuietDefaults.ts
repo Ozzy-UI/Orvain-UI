@@ -4,8 +4,7 @@
 
 export const quietDefaults = {
   name: 'Quiet defaults',
-  codeSnippetShadow: 'CodeSnippet shadow={false} adds the flat class (no Copy drops, no dot shadow)',
-  avatarGroupShadow: 'AvatarGroup pill (and the deprecated CompactAvatarGroup) shadow={false} adds the flat class',
+  avatarGroupShadow: 'AvatarGroup pill shadow={false} adds the flat class',
   tableToolbarShadow: 'TableToolbar shadow={false} renders its tabs without the shadowed face',
   cardHover: 'Card interactive hover has no lift and no box-shadow',
   buttonBoxSizing: 'FlatButton and SkeuomorphicButton use border-box, so a link is as tall as a button',

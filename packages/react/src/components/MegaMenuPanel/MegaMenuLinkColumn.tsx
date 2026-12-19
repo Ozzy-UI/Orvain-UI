@@ -16,10 +16,12 @@ export interface MegaMenuLinkItem {
   onSelect?: () => void;
   /** Pill after the label ("New"). */
   badge?: string;
-  /** Defaults to `success`. */
+  /** Defaults to `brand`. */
   badgeTone?: MegaMenuLinkBadgeTone;
   /** Brand logo (integrations grid); the row then shows the logo instead of a tile. */
   logoSrc?: string;
+  /** A logo node (a `Logo`) for the brand row, in place of `logoSrc`. */
+  logo?: ReactNode;
   /** Glyph in the row's tile (defaults to the chevron). */
   icon?: IconSource;
   /** Tint of the tile. Defaults to `neutral` (`sm` columns: `brand`). */
@@ -32,7 +34,7 @@ export interface MegaMenuLinkColumnProps extends Omit<HTMLAttributes<HTMLDivElem
   /** Keep an empty header row when there is no title (an untitled column next to a titled one). */
   keepHeader?: boolean;
   links: MegaMenuLinkItem[];
-  /** Row scale. `sm` (compact): the navbar panels (overline header, 53px rows, 2px apart). Defaults to `lg`. */
+  /** Row scale. `sm` (compact): the navbar panels (heading, 53px rows, 2px apart). Defaults to `lg`. */
   size?: MegaMenuSize;
   /** Tile box in px: 40 (grid panels, default) or 48 (list panels). `lg` only. */
   tileSize?: 40 | 48;
@@ -49,7 +51,7 @@ export interface MegaMenuLinkColumnProps extends Omit<HTMLAttributes<HTMLDivElem
  * MegaMenuLinkColumn — one column of a mega-menu panel: an optional header and a
  * list of `MegaMenuLink` links (`<ul>` named by its header; WAI-ARIA disclosure
  * navigation, so no menu roles). `size="sm"` is the navbar panels' column:
- * an 11px caps overline over compact rows.
+ * a quiet heading over compact rows.
  */
 export const MegaMenuLinkColumn = forwardRef<HTMLDivElement, MegaMenuLinkColumnProps>(
   ({ title, keepHeader = false, links, size = 'lg', tileSize = 40, onSelect, renderLink, className, ...rest }, ref) => {
@@ -69,13 +71,14 @@ export const MegaMenuLinkColumn = forwardRef<HTMLDivElement, MegaMenuLinkColumnP
             <li key={l.label}>
               {renderLink ? renderLink(l, i) : (
                 <MegaMenuLink
-                  type={l.logoSrc ? 'brand' : 'leftIcon'}
+                  type={l.logoSrc || l.logo ? 'brand' : 'leftIcon'}
                   size={size}
                   tile={compact ? { ...(l.tone && { intent: l.tone }), ...(l.icon && { icon: l.icon }) } : { intent: l.tone ?? 'neutral', size: tileSize, ...(l.icon && { icon: l.icon }) }}
                   label={l.label}
                   {...(l.description !== undefined && { description: l.description })}
-                  {...(l.badge !== undefined && { badge: l.badge, badgeTone: l.badgeTone ?? 'success' })}
+                  {...(l.badge !== undefined && { badge: l.badge, badgeTone: l.badgeTone ?? 'brand' })}
                   {...(l.logoSrc !== undefined && { logoSrc: l.logoSrc })}
+                  {...(l.logo !== undefined && { logo: l.logo })}
                   {...(l.href !== undefined && { href: l.href })}
                   onClick={() => {
                     l.onSelect?.();

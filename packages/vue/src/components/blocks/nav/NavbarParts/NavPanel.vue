@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
-import { panelGeometry } from '@orvain/utils';
+import { cssRect } from '@orvain/utils';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import CustomersPanel from './CustomersPanel.vue';
 import IntegrationsPanel from './IntegrationsPanel.vue';
 import MegaMenuPanel from '../../../MegaMenuPanel/MegaMenuPanel.vue';
@@ -10,7 +11,7 @@ import PricingPanel from './PricingPanel.vue';
 import ProductsPanel from './ProductsPanel.vue';
 import ResourcesPanel from './ResourcesPanel.vue';
 import { useNavbarEnv } from './context';
-import type { OpenMenu } from './hooks';
+import { NAV_MS, type OpenMenu } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 
 const PHASE_CLASS = { 'from-r': styles.fromR, 'from-l': styles.fromL, 'to-l': styles.toL, 'to-r': styles.toR } as const;
@@ -48,7 +49,10 @@ const panel = ref<HTMLElement | null>(null);
 const panes = ref<Pane[]>([]);
 const on = ref(false);
 const snap = ref(false);
-const geo = ref({ top: 0, left: 0, width: 300, height: 200, caret: 40 });
+const triggerKey = ref('');
+const geo = ref({ width: 300, height: 200 });
+/** The trigger the panel last hung from: it keeps its place while it fades out. */
+let lastTrigger: HTMLElement | null = null;
 let seq = 0;
 let live: number | null = null;
 let wasOn = false;
@@ -61,6 +65,17 @@ onBeforeUnmount(() => {
   leaveTimers.forEach(clearTimeout);
   ro?.disconnect();
 });
+
+// Centred under its trigger, kept inside the bar; the caret follows the trigger.
+const { layout } = useFloating({
+  open: () => panes.value.length > 0,
+  anchor: () => lastTrigger,
+  floating: () => panel.value,
+  options: () => ({ side: 'bottom', align: 'center', offset: 8, flip: false, padding: 0, arrowInset: 24 }),
+  measure: () => ({ boundary: props.bar ?? 'viewport' }),
+  updateOn: () => triggerKey.value,
+});
+const caret = computed(() => (layout.value?.arrow != null ? layout.value.arrow - 5.5 : 40));
 
 const trackHeight = () => {
   ro?.disconnect();
@@ -92,7 +107,7 @@ watch(
           panes.value = [];
           live = null;
           trackHeight();
-        }, 200),
+        }, NAV_MS.panelOut),
       );
       return;
     }
@@ -100,15 +115,17 @@ watch(
     const r = env.root;
     const b = props.bar;
     if (!meta || !r || !b) return;
-    const g = panelGeometry(r, b, open.trigger, meta.w);
+    const width = Math.min(meta.w, cssRect(b).width);
+    lastTrigger = open.trigger;
+    triggerKey.value = open.key;
     const first = !wasOn;
     wasOn = true;
     const n = ++seq;
-    const pane: Pane = { id: n, key: open.key, width: g.width, narrow: g.width < meta.min, narrow2: g.width < 460, phase: first ? '' : open.dir >= 0 ? 'from-r' : 'from-l', leaving: false };
+    const pane: Pane = { id: n, key: open.key, width, narrow: width < meta.min, narrow2: width < 460, phase: first ? '' : open.dir >= 0 ? 'from-r' : 'from-l', leaving: false };
     const prev = live;
     live = n;
     snap.value = first;
-    geo.value = { ...geo.value, top: g.top, left: g.left, width: g.width, caret: g.caret };
+    geo.value = { ...geo.value, width };
     const kept = first ? [] : panes.value.map((x) => (x.id === prev ? { ...x, leaving: true, phase: (open.dir >= 0 ? 'to-l' : 'to-r') as Pane['phase'] } : x));
     panes.value = [...kept, pane];
     await nextTick();
@@ -118,7 +135,7 @@ watch(
       requestAnimationFrame(() => requestAnimationFrame(() => (snap.value = false)));
     } else {
       on.value = true;
-      if (prev != null) leaveTimers.push(setTimeout(() => (panes.value = panes.value.filter((x) => x.id !== prev)), 320));
+      if (prev != null) leaveTimers.push(setTimeout(() => (panes.value = panes.value.filter((x) => x.id !== prev)), NAV_MS.panePass));
       requestAnimationFrame(() => requestAnimationFrame(() => (panes.value = panes.value.map((x) => (x.id === n ? { ...x, phase: '' } : x)))));
     }
   },
@@ -143,11 +160,11 @@ defineExpose({ panel });
     ref="panel"
     role="region"
     :aria-label="env.t('data.navbar.menu')"
-    :class="clsx(styles.mp2, on && styles.on, snap && styles.snap)"
-    :style="{ top: `${geo.top}px`, left: `${geo.left}px`, width: `${geo.width}px`, height: `${geo.height}px`, '--ox': `${geo.caret + 5}px` }"
+    :class="clsx(floatingClass, styles.mp2, on && styles.on, snap && styles.snap)"
+    :style="{ width: `${geo.width}px`, height: `${geo.height}px`, '--ox': `${caret + 5}px` }"
     @click="onClick"
   >
-    <span :class="styles.caret" aria-hidden="true" :style="{ left: `${geo.caret}px` }" />
+    <span :class="styles.caret" aria-hidden="true" :style="{ left: `${caret}px` }" />
     <div :class="styles.clip">
       <div
         v-for="p in panes"

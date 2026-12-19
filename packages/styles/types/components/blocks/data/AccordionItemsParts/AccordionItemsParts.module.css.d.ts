@@ -1,0 +1,33 @@
+// Generated from src/components/blocks/data/AccordionItemsParts/AccordionItemsParts.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly badge: string;
+  readonly bodyCard: string;
+  readonly bordered: string;
+  readonly bottom: string;
+  readonly command: string;
+  readonly content: string;
+  readonly item: string;
+  readonly keyField: string;
+  readonly list: string;
+  readonly media: string;
+  readonly minimal: string;
+  readonly noLead: string;
+  readonly num: string;
+  readonly numbered: string;
+  readonly off: string;
+  readonly open: string;
+  readonly para: string;
+  readonly part: string;
+  readonly quote: string;
+  readonly rail: string;
+  readonly refined: string;
+  readonly root: string;
+  readonly sheet: string;
+  readonly split: string;
+  readonly splitHead: string;
+  readonly tag: string;
+  readonly textTag: string;
+  readonly top: string;
+  readonly withAside: string;
+};
+export default styles;

@@ -1,6 +1,9 @@
 import { MINUS, barPath, fmtInt, fmtTrim, measure } from './kit';
 import { aspect, type ChartSpec } from './spec';
 import type { ChartMark, ChartNode, ChartTipRow, ChartTone } from './scene';
+import { CHART_SIZE, DASH, INK_HATCH, RADIUS, STAGGER, TEXT_SIZE, stagger } from './constants';
+import { REVEAL } from './trends';
+import { fitText, placeLabel, polyBoxes, rectBox, textBox } from './sceneLabels';
 import { ab, addD, niceApproved, areaD, curveD, day, fD, fDW, fM, fMs, gauss, iso, lin, money, pad, parse, r2, rng, spread, sw, tcount, type P } from './trendlib';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -9,7 +12,7 @@ const addM = (d: Date, n: number) => day(d.getUTCFullYear(), d.getUTCMonth() + n
 const signed = (v: number, digits = 0) => `${v > 0 ? '+' : v < 0 ? MINUS : ''}${Math.abs(v).toFixed(digits)}`;
 
 /** A straight-segment path through the points. */
-const sparkPath = (pts: readonly P[]): string => `M${pts.map((p) => `${r2(p[0])},${r2(p[1])}`).join('L')}`;
+const straightPath = (pts: readonly P[]): string => `M${pts.map((p) => `${r2(p[0])},${r2(p[1])}`).join('L')}`;
 
 /** The mark nearest the pointer along x, within the plot. */
 function nearestX(marks: readonly ChartMark[], box: { x0: number; x1: number; top: number; bottom: number }) {
@@ -101,7 +104,8 @@ export const stream: ChartSpec<StreamData> = {
   summary: 'Weekly listening hours by genre in 2025, four genres. Electronic swells in mid-summer, hip-hop grows all year, pop peaks over the December holidays.',
   height: aspect(0.625),
   demo: streamDemo(),
-  legend: () => streamDemo().genres.map((g) => ({ key: g.key, label: g.name, tone: g.tone, texture: g.texture })),
+  // one entry per stream, each with its own colour and texture
+  legend: (_v, d) => d.genres.map((g) => ({ key: g.key, label: g.name, tone: g.tone, texture: g.texture })),
   table: (d) => ({ caption: d.caption, columns: ['Week of', ...d.genres.map((g) => `${g.name} (M h)`)], rows: d.weeks.map((wk, i) => [fD(parse(wk)), ...d.genres.map((g) => g.values[i]!.toFixed(1))]) }),
   build(k, { data: d, h, w }) {
     const G = d.genres;
@@ -117,14 +121,16 @@ export const stream: ChartSpec<StreamData> = {
     const y = lin(lo - (hi - lo) * 0.03, hi + (hi - lo) * 0.03, h - mb, mt);
     const x = lin(0, N - 1, x0, x1);
     k.xLabels(W.map((dd, i) => ({ dd, x: x(i), s: MON[dd.getUTCMonth()]! })).filter((o) => o.dd.getUTCDate() <= 7), h - 6, w);
-    k.line(k.bg, x0, Math.round(h - mb) + 0.5, x1, Math.round(h - mb) + 0.5, 'base');
+    const yBase = Math.round(h - mb) + 0.5;
+    k.piece.rule(k.bg, { kind: 'base', x1: x0, y1: yBase, x2: x1, y2: yBase });
     G.forEach((g, j) => {
       const T_: P[] = L[j]!.map((p, i) => [x(i), y(p[1])]);
       const B_: P[] = L[j]!.map((p, i) => [x(i), y(p[0])]);
-      const fill = g.texture === 'dot' ? k.dotPat(g.tone, 5, 1.3, { op: 0.8, ground: 0.08 }) : g.texture === 'tick' ? k.tickPat(g.tone, 1.5, 2.5, { op: 0.55, ground: 0.08 }) : k.hatch(g.tone, 5, 1.2, 0.08, { op: 0.7, angle: j ? -45 : 45 });
-      k.bg.push({ t: 'path', d: areaD(T_, B_), fill, fade: true, dl: j * 70, series: g.key });
-      k.bg.push({ t: 'path', d: curveD(T_), stroke: g.tone, sw: 1.5, fade: true, dl: j * 70, series: g.key });
-      if (j === 0) k.bg.push({ t: 'path', d: curveD(B_), stroke: g.tone, sw: 1.5, fade: true, series: g.key });
+      const fill = k.piece.texture(g.texture, g.tone, { strength: g.texture === 'tick' ? 'soft' : 'strong', look: 'light', angle: j ? -45 : 45 });
+      const dl = stagger(j, { step: 'wide' });
+      k.piece.fillPath(k.bg, areaD(T_, B_), { fill, fade: true, dl, series: g.key });
+      k.piece.seriesLine(k.bg, curveD(T_), { tone: g.tone, width: 'mark', draw: false, fade: true, dl, series: g.key });
+      if (j === 0) k.piece.seriesLine(k.bg, curveD(B_), { tone: g.tone, width: 'mark', draw: false, fade: true, series: g.key });
       let bi = -1;
       let bt = 0;
       for (let i = 4; i < N - 4; i++) {
@@ -135,9 +141,11 @@ export const stream: ChartSpec<StreamData> = {
         }
       }
       if (bt >= 20) {
-        const half = measure(g.name, 12, 600) / 2 + 4;
+        const half = measure(g.name, TEXT_SIZE.tick, 600) / 2 + 4;
         const tx = Math.max(x0 + half, Math.min(x1 - half, x(bi)));
-        k.fg.push({ t: 'g', fade: true, dl: 600, series: g.key, children: [{ t: 'text', x: r2(tx), y: r2((y(L[j]![bi]![0]) + y(L[j]![bi]![1])) / 2 + 4), s: g.name, anchor: 'middle', kind: 'cat', strong: true, halo: true }] });
+        const lab: ChartNode[] = [];
+        k.piece.valueLabel(lab, tx, (y(L[j]![bi]![0]) + y(L[j]![bi]![1])) / 2 + 4, g.name, { size: 'tick', anchor: 'middle', halo: true });
+        k.fg.push({ t: 'g', fade: true, dl: REVEAL.forecast, series: g.key, children: lab });
       }
     });
     G.forEach((g, j) => {
@@ -145,7 +153,7 @@ export const stream: ChartSpec<StreamData> = {
         const yt = y(L[j]![i]![1]);
         const yb = y(L[j]![i]![0]);
         const rows: ChartTipRow[] = G.map((q, kk) => sw(q.tone, q.name, `${q.values[i]!.toFixed(1)}M h`, kk === j)).reverse();
-        rows.push({ label: 'Total', value: `${G.reduce((a, q) => a + q.values[i]!, 0).toFixed(1)}M h` });
+        rows.push({ label: 'Total', value: `${G.reduce((a, q) => a + q.values[i]!, 0).toFixed(1)}M h`, total: true });
         const m = k.mark(g.key, { title: `Week of ${fD(wk)} ${wk.getUTCFullYear()}`, rows });
         m.x = x(i);
         m.y = (yt + yb) / 2;
@@ -167,7 +175,7 @@ export const stream: ChartSpec<StreamData> = {
       });
       return bj * N + i;
     };
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.columns = N;
     k.start = (G.length - 1) * N + 30;
     k.dim = true;
@@ -221,7 +229,7 @@ export const forecast: ChartSpec<ForecastData> = {
     { key: 'fc', label: 'Forecast', tone: 'acc', texture: 'dash' },
     { key: 'b80', label: '80% interval', tone: 'acc', texture: 'hatch' },
     { key: 'b95', label: '95% interval', tone: 'acc', texture: 'hatch' },
-    ...(d.target ? [{ label: d.target.label, tone: 'ink' as const, texture: 'target' as const }] : []),
+    ...(d.target ? [{ label: d.target.label, tone: 'ink' as const, texture: 'dash' as const }] : []),
   ],
   table: (d) => ({
     caption: d.caption,
@@ -246,20 +254,46 @@ export const forecast: ChartSpec<ForecastData> = {
     const x = lin(0, NA + NF - 1, f.x0, f.x1);
     k.xLabels(M.map((dd, i) => ({ x: x(i), s: fMs(dd) })), h - 6, w);
     const fx = (kk: number) => x(NA - 1 + kk);
-    k.bg.push({ t: 'path', d: areaD(F.map((p, kk) => [fx(kk), f.y(p.h95)]), F.map((p, kk) => [fx(kk), f.y(p.l95)])), fill: k.hatch('acc', 7, 1, 0.08, { op: 0.45 }), fade: true, dl: 450, series: 'b95' });
-    k.bg.push({ t: 'path', d: areaD(F.map((p, kk) => [fx(kk), f.y(p.h80)]), F.map((p, kk) => [fx(kk), f.y(p.l80)])), fill: k.hatch('acc', 5, 1.4, 0.08), fade: true, dl: 450, series: 'b80' });
-    if (d.target) k.rule(f.y(d.target.value), f.x0, f.x1, `${d.target.label} ${money(d.target.value)}`, { dl: 500 });
+    k.piece.fillPath(k.bg, areaD(F.map((p, kk) => [fx(kk), f.y(p.h95)]), F.map((p, kk) => [fx(kk), f.y(p.l95)])), { fill: k.piece.texture('hatch', 'acc', { strength: 'faint', look: 'fine' }), fade: true, dl: REVEAL.forecast, series: 'b95' });
+    k.piece.fillPath(k.bg, areaD(F.map((p, kk) => [fx(kk), f.y(p.h80)]), F.map((p, kk) => [fx(kk), f.y(p.l80)])), { fill: k.piece.texture('hatch', 'acc', INK_HATCH), fade: true, dl: REVEAL.forecast, series: 'b80' });
+    const pa: P[] = A.map((v, i) => [x(i), f.y(v)]);
+    const lastLab = money(A[NA - 1]!);
+    const lastSub = fMs(M[NA - 1]!) + (M[NA - 1]!.getUTCMonth() === 0 ? '' : ` ${M[NA - 1]!.getUTCFullYear()}`);
+    const lx = pa[NA - 1]![0] - 10;
+    const ly = pa[NA - 1]![1] - 26;
+    const ty = d.target ? Math.round(f.y(d.target.value)) + 0.5 : 0;
+    // the latest value card keeps off the target line and the actual line (it moves above or below them)
+    const callout = k.latest(pa[NA - 1]![0], pa[NA - 1]![1], { drop: false, label: lastLab, sub: lastSub, lx, ly, series: 'act', avoid: [...polyBoxes(pa), ...(d.target ? [rectBox(f.x0, ty - 2, f.x1, ty + 2)] : [])] })!;
+    if (d.target) {
+      // the target label takes the end of the rule where it touches neither the forecast hatch nor the latest callout
+      const label = `${d.target.label} ${money(d.target.value)}`;
+      const lw = measure(label, TEXT_SIZE.tick);
+      const top = ty - 6 - TEXT_SIZE.tick;
+      const hits = (x0: number, x1: number) => {
+        if (x0 < callout.x1 + 6 && x1 > callout.x0 - 6 && top < callout.y1 && ty > callout.y0) return true;
+        for (let i = 0; i < NA + NF; i++) {
+          const cx = x(i);
+          if (cx < x0 - 4 || cx > x1 + 4) continue;
+          const [yt, yb] = i < NA ? [f.y(A[i]!) - 4, f.y(A[i]!) + 4] : [f.y(F[i - NA + 1]!.h95), f.y(F[i - NA + 1]!.l95)];
+          if (yt < ty && yb > top) return true;
+        }
+        return false;
+      };
+      const right = !hits(f.x1 - lw, f.x1);
+      const left = !right && !hits(f.x0 + 6, f.x0 + 6 + lw);
+      const tgt: ChartNode[] = [];
+      k.piece.rule(tgt, { kind: 'target', x1: f.x0, y1: ty, x2: f.x1, y2: ty });
+      k.piece.axisLabel(tgt, left ? f.x0 + 6 : f.x1, ty - 6, label, { anchor: left ? 'start' : 'end', halo: true });
+      k.fg.push({ t: 'g', children: tgt, fade: true, dl: REVEAL.forecast });
+    }
     const tx = Math.round(fx(0));
     const tg: ChartNode[] = [];
-    k.line(tg, tx, mt - 8, tx, h - mb, 'drop');
-    k.text(tg, tx - 6, mt - 10, 'Actual', { anchor: 'end' });
-    k.text(tg, tx + 6, mt - 10, 'Forecast');
-    k.fg.push({ t: 'g', children: tg, fade: true, dl: 300 });
-    const pa: P[] = A.map((v, i) => [x(i), f.y(v)]);
-    k.bg.push({ t: 'path', d: curveD(pa), stroke: 'acc', sw: 2, draw: true, series: 'act' });
-    k.bg.push({ t: 'path', d: curveD(F.map((p, kk) => [fx(kk), f.y(p.v)])), stroke: 'acc', sw: 2, dash: '2 5', fade: true, dl: 600, series: 'fc' });
-    const last = A[NA - 1]!;
-    k.latest(pa[NA - 1]![0], pa[NA - 1]![1], { drop: false, label: money(last), sub: fMs(M[NA - 1]!) + (M[NA - 1]!.getUTCMonth() === 0 ? '' : ` ${M[NA - 1]!.getUTCFullYear()}`), lx: pa[NA - 1]![0] - 10, ly: pa[NA - 1]![1] - 26, series: 'act' });
+    k.piece.rule(tg, { kind: 'forecast', x1: tx, y1: mt - 8, x2: tx, y2: h - mb });
+    k.piece.axisLabel(tg, tx - 6, mt - 10, 'Actual', { anchor: 'end' });
+    k.piece.axisLabel(tg, tx + 6, mt - 10, 'Forecast');
+    k.fg.push({ t: 'g', children: tg, fade: true, dl: REVEAL.area });
+    k.piece.seriesLine(k.bg, curveD(pa), { series: 'act' });
+    k.piece.seriesLine(k.bg, curveD(F.map((p, kk) => [fx(kk), f.y(p.v)])), { forecast: true, fade: true, dl: REVEAL.forecast, series: 'fc' });
     M.forEach((dd, i) => {
       if (i < NA) {
         const m = k.mark('act', { title: fM(dd), rows: [sw('acc', 'Actual MRR', money(A[i]!))] });
@@ -275,7 +309,7 @@ export const forecast: ChartSpec<ForecastData> = {
       m.dots = [{ x: x(i), y: f.y(p.v), tone: 'acc', hollow: true }];
     });
     k.pick = nearestX(k.marks, { x0: f.x0, x1: f.x1, top: mt, bottom: h - mb });
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.start = NA - 1;
   },
 };
@@ -324,30 +358,37 @@ export const combo: ChartSpec<ComboData> = {
     const cmax = Math.max(...CONV);
     const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 5].find((s) => s * n >= cmax * 1.02) ?? 1;
     const rl = nt.t.map((_v, i) => `${fmtTrim((i * step).toFixed(2))}%`);
-    const gut = Math.ceil(Math.max(...rl.map((s) => measure(s)))) + 14;
+    const gut = Math.ceil(Math.max(...rl.map((s) => measure(s)), measure(`${CONV[CONV.length - 1]!.toFixed(1)}%`, TEXT_SIZE.tick, 600))) + 14;
     const f = k.vframe({ max: nt.hi, fmt: (v) => ab(v * 1000, '$'), top: mt, bottom: mb, right: gut, ticks: nt });
     const y2 = lin(0, step * n, f.yb, mt);
-    nt.t.forEach((v, i) => k.text(k.bg, f.x1 + 10, Math.round(f.y(v)) + 4, rl[i]!));
+    nt.t.forEach((v, i) => k.piece.axisLabel(k.bg, f.x1 + 10, Math.round(f.y(v)) + 4, rl[i]!));
     const bw = (f.x1 - f.x0) / N;
     const bwid = Math.min(28, bw * 0.56);
     const cx = (i: number) => f.x0 + bw * (i + 0.5);
     k.xLabels(M.map((dd, i) => ({ x: cx(i), s: fMs(dd) })), h - 6, w);
     const lp: P[] = CONV.map((v, i) => [cx(i), y2(v)]);
-    k.bg.push({ t: 'path', d: curveD(lp), stroke: 'ink', sw: 2, draw: true, dl: 350, series: 'conv' });
-    const gp = bwid > 22 ? 3 : 2;
+    k.piece.seriesLine(k.bg, curveD(lp), { tone: 'ink', dl: REVEAL.area, series: 'conv' });
     const L = N - 1;
+    const barBoxes = REV.map((v, i) => rectBox(cx(i) - bwid / 2, f.y(v), cx(i) + bwid / 2, f.yb));
+    const card = k.callout(cx(L), 13, f.y(REV[L]!), money(REV[L]!), 'Oct revenue', { noDot: true, half: bwid / 2, series: 'rev' });
     const dots: ChartNode[] = [];
-    lp.forEach((p, i) => k.circle(dots, p[0], p[1], i === L ? 3.5 : 2, 'ink', { ring: true }));
-    k.text(dots, lp[L]![0] - 10, lp[L]![1] - 10, `${CONV[L]!.toFixed(1)}%`, { anchor: 'end', kind: 'vl', strong: true, halo: true });
-    k.fg.push({ t: 'g', children: dots, fade: true, dl: 700, series: 'conv' });
+    lp.forEach((p, i) => k.piece.point(dots, p[0], p[1], { tone: 'ink', kind: 'ring', size: i === L ? 'hover' : 'sm' }));
+    // the rate's end label keeps off the bars, the line and the revenue card
+    const rate = `${CONV[L]!.toFixed(1)}%`;
+    const rx = lp[L]![0];
+    const ry = lp[L]![1];
+    const axisBoxes = nt.t.map((v, i) => textBox(f.x1 + 10, Math.round(f.y(v)) + 4, rl[i]!, { size: TEXT_SIZE.tick }));
+    // first in the axis column at the line's end, then a little above or below that in the same column, before any spot over the bars
+    const spot = placeLabel([{ x: f.x1 + 10, y: ry + 4, anchor: 'start' as const }, { x: f.x1 + 10, y: ry + 18, anchor: 'start' as const }, { x: f.x1 + 10, y: ry - 10, anchor: 'start' as const }, ...[-10, -26, -42, 22, 38].flatMap((dy) => [{ x: rx - 10, y: ry + dy, anchor: 'end' as const }, { x: rx, y: ry + dy, anchor: 'middle' as const }])], rate, [...polyBoxes(lp), ...barBoxes, card, ...axisBoxes], { size: TEXT_SIZE.tick, weight: 600, bounds: { x0: f.x0, x1: k.W } });
+    k.piece.valueLabel(dots, spot.x, spot.y, rate, { size: 'tick', anchor: spot.anchor, halo: true });
+    k.fg.push({ t: 'g', children: dots, fade: true, dl: REVEAL.late, series: 'conv' });
     REV.forEach((v, i) => {
       const m = k.mark('rev', { title: fM(M[i]!), rows: [sw(i === L ? 'acc' : 't3', 'Revenue', money(v)), sw('ink', 'Conversion rate', `${CONV[i]!.toFixed(1)}%`)] }, [cx(i) - bw / 2, mt, bw, f.yb - mt]);
-      k.ticks(m.nodes, cx(i) - bwid / 2, f.y(v), cx(i) + bwid / 2, f.yb, i === L ? 'acc' : 't3', { tw: 2, gap: gp, grow: 'y', dl: () => i * 30, series: 'rev' });
+      k.piece.bar(m.nodes, cx(i) - bwid / 2, f.y(v), cx(i) + bwid / 2, f.yb, { fill: k.piece.texture('tick', i === L ? 'acc' : 't3'), end: 't', radius: 'xs', grow: 'y', dl: stagger(i), series: 'rev' });
       m.x = cx(i);
       m.y = Math.min(f.y(v), lp[i]![1]);
       m.dots = [{ x: lp[i]![0], y: lp[i]![1], tone: 'ink' }];
     });
-    k.callout(cx(L), 13, f.y(REV[L]!), money(REV[L]!), 'Oct revenue', { noDot: true, half: bwid / 2, series: 'rev' });
     k.start = L;
   },
 };
@@ -437,18 +478,23 @@ export const candle: ChartSpec<CandleData> = {
       if (!ohlc) {
         const wt = y(Math.max(p.open, p.close));
         const wb = y(Math.min(p.open, p.close));
-        m.nodes.push({ t: 'path', d: `M${X},${r2(y(p.high))}V${r2(wt)}M${X},${r2(wb)}V${r2(y(p.low))}`, stroke: 't3', sw: 1.5, fade: true, dl, series });
+        const mk = { width: 'mark', draw: false, fade: true, dl, series } as const;
+        k.piece.seriesLine(m.nodes, `M${X},${r2(y(p.high))}V${r2(wt)}M${X},${r2(wb)}V${r2(y(p.low))}`, { ...mk, tone: 't3' });
         const bh = Math.max(1.5, Math.abs(y(p.open) - y(p.close)));
         const inset = up ? 0.75 : 0;
         const bx0 = X - body / 2 + inset;
         const by0 = wt + inset;
-        const rr = Math.min(2.5, body / 3);
-        const path = barPath(bx0, by0, bx0 + Math.max(1, body - inset * 2), by0 + Math.max(1, bh - inset * 2), 'a', rr);
-        m.nodes.push(up ? { t: 'path', d: path, stroke: 'acc', sw: 1.5, fade: true, dl, series } : { t: 'path', d: path, fill: 'red', fade: true, dl, series });
+        const bx1 = bx0 + Math.max(1, body - inset * 2);
+        const by1 = by0 + Math.max(1, bh - inset * 2);
+        const rr = Math.min(RADIUS.xs, body / 3);
+        // a day that closed higher is a hollow body, one that closed lower a filled bar
+        if (up) k.piece.seriesLine(m.nodes, barPath(bx0, by0, bx1, by1, 'a', rr), { ...mk, tone: 'acc' });
+        else k.piece.bar(m.nodes, bx0, by0, bx1, by1, { tone: 'red', radius: 'xs', fade: true, dl, series });
       } else {
-        m.nodes.push({ t: 'line', x1: X, y1: r2(y(p.high)), x2: X, y2: r2(y(p.low)), kind: 'plain', stroke: tone, sw: 1.5, fade: true, dl, series });
-        m.nodes.push({ t: 'line', x1: X - tick, y1: r2(y(p.open)), x2: X, y2: r2(y(p.open)), kind: 'plain', stroke: tone, sw: 1.5, fade: true, dl, series });
-        m.nodes.push({ t: 'line', x1: X, y1: r2(y(p.close)), x2: X + tick, y2: r2(y(p.close)), kind: 'plain', stroke: tone, sw: 1.5, fade: true, dl, series });
+        const mk = { tone, width: 'mark', draw: false, fade: true, dl, series } as const;
+        k.piece.seriesLine(m.nodes, `M${X},${r2(y(p.high))}V${r2(y(p.low))}`, mk);
+        k.piece.seriesLine(m.nodes, `M${X - tick},${r2(y(p.open))}H${X}`, mk);
+        k.piece.seriesLine(m.nodes, `M${X},${r2(y(p.close))}H${X + tick}`, mk);
       }
       m.x = cx(i);
       m.y = y(p.high);
@@ -457,182 +503,14 @@ export const candle: ChartSpec<CandleData> = {
     const lx = cx(N - 1);
     const lt: ChartTone = Lp.close >= Lp.open ? 'acc' : 'red';
     const lb: ChartNode[] = [];
-    k.line(lb, f.x0, y(Lp.close), lx - body / 2 - 3, y(Lp.close), 'drop');
-    k.text(lb, lx - 6, 13, usd(Lp.close), { anchor: 'end', kind: 'vlab' });
-    k.text(lb, lx - 6, 27, `Close, ${fD(Lp.d)}`, { anchor: 'end' });
-    k.line(lb, lx, 4, lx, y(Lp.high) - 4, 'dropAcc', { stroke: lt });
-    k.fg.push({ t: 'g', children: lb, fade: true, dl: 700 });
+    k.piece.rule(lb, { kind: 'drop', x1: f.x0, y1: y(Lp.close), x2: lx - body / 2 - 3, y2: y(Lp.close) });
+    k.piece.valueLabel(lb, lx - 6, 13, usd(Lp.close), { anchor: 'end' });
+    k.piece.axisLabel(lb, lx - 6, 27, `Close, ${fD(Lp.d)}`, { anchor: 'end' });
+    k.piece.rule(lb, { kind: 'drop', tone: lt, x1: lx, y1: 4, x2: lx, y2: y(Lp.high) - 4 });
+    k.fg.push({ t: 'g', children: lb, fade: true, dl: REVEAL.late });
     k.pick = nearestX(k.marks, { x0: f.x0, x1: f.x1, top: mt, bottom: h - mb });
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.start = N - 1;
-  },
-};
-
-/* ---------- sparklines ---------- */
-export interface SparkRow {
-  key: string;
-  kind: 'line' | 'bar' | 'winloss';
-  label: string;
-  sub: string;
-  /** Appended to a value ("ms"). */
-  unit?: string | undefined;
-  /** Win and loss rows: the point name ("Sprint") and the number of the first point. */
-  point?: string | undefined;
-  from?: number | undefined;
-  /** Values, oldest first; win and loss rows use 1 for met and −1 for missed. */
-  values: number[];
-}
-export interface SparkData {
-  caption: string;
-  /** The day of the last point (ISO). */
-  end: string;
-  rows: SparkRow[];
-}
-function sparkDemo(): SparkData {
-  const r = rng(55);
-  const end = day(2026, 9, 29);
-  const mk = (n: number, f: (i: number) => number) => Array.from({ length: n }, (_, i) => f(i));
-  return {
-    caption: 'Six metrics, latest value and trend',
-    end: iso(end),
-    rows: [
-      { key: 'signups', kind: 'line', label: 'Signups', sub: 'Daily, last 30 days', values: mk(30, (i) => Math.round(900 + i * 11 + Math.sin(i / 2.2) * 90 + gauss(r) * 60)) },
-      { key: 'response', kind: 'line', label: 'Median response', sub: 'Milliseconds, 30 days', unit: ' ms', values: mk(30, (i) => Math.round(230 - i * 1.6 + (i === 17 ? 64 : 0) + gauss(r) * 9)) },
-      { key: 'deploys', kind: 'bar', label: 'Deploys', sub: 'Per day, last 21 days', values: mk(21, (i) => { const wd = addD(end, i - 20).getUTCDay(); return wd === 0 || wd === 6 ? Math.round(1 + r() * 2) : Math.round(6 + r() * 7); }) },
-      { key: 'tickets', kind: 'bar', label: 'Support tickets', sub: 'Per day, last 21 days', values: mk(21, (i) => Math.round(64 - i * 1.1 + gauss(r) * 7 + (i === 20 ? 9 : 0))) },
-      { key: 'sprints', kind: 'winloss', label: 'Sprint goals', sub: 'Met or missed, 16 sprints', point: 'Sprint', from: 28, values: [1, 1, -1, 1, 1, 1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1] },
-      { key: 'slo', kind: 'winloss', label: 'Uptime SLO', sub: 'Weekly, last 20 weeks', point: 'Week', from: 24, values: [1, 1, 1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1] },
-    ],
-  };
-}
-const SPARK_ROW = 52;
-const sparkVal = (row: SparkRow, v: number) => (row.kind === 'winloss' ? (v > 0 ? 'Met' : 'Missed') : `${fmtInt(v)}${row.unit ?? ''}`);
-export const spark: ChartSpec<SparkData> = {
-  id: 'spark',
-  name: 'Sparklines',
-  use: 'Use it for a compact trend next to a number in a list, table or summary.',
-  accent: 'blue',
-  summary: 'Six sparklines: signups and median response time as lines, deploys and support tickets as bars, sprint goals and uptime SLO as win and loss bars. Each line and bar sparkline marks its latest and lowest value.',
-  height: (_w, d) => d.rows.length * SPARK_ROW,
-  demo: sparkDemo(),
-  legend: () => [
-    { label: 'Latest', tone: 'acc', texture: 'solid' },
-    { label: 'Lowest', tone: 't3', texture: 'ring' },
-    { label: 'Met', tone: 'acc', texture: 'tick' },
-    { label: 'Missed', tone: 't3', texture: 'tick' },
-  ],
-  table: (d) => ({
-    caption: d.caption,
-    columns: ['Metric', 'Latest', 'Lowest', 'Series'],
-    rows: d.rows.map((row) => row.kind === 'winloss'
-      ? [row.label, sparkVal(row, row.values[row.values.length - 1]!), '', row.values.map((v) => (v > 0 ? 'met' : 'missed')).join(', ')]
-      : [row.label, sparkVal(row, row.values[row.values.length - 1]!), sparkVal(row, Math.min(...row.values)), row.values.join(', ')]),
-  }),
-  build(k, { data: d, w }) {
-    const end = parse(d.end);
-    const RH = SPARK_ROW;
-    const labW = Math.max(100, Math.min(170, w * 0.34));
-    const valW = Math.max(56, Math.min(76, w * 0.16));
-    const sx0 = labW + 10;
-    const sx1 = w - valW - 12;
-    const rowOf: number[] = [];
-    d.rows.forEach((row, ri) => {
-      const t = ri * RH;
-      const n = row.values.length;
-      const y0 = t + 12;
-      const y1 = t + RH - 12;
-      if (ri) k.line(k.bg, 0, t + 0.5, w, t + 0.5, 'base');
-      k.text(k.bg, 0, t + 22, row.label, { kind: 'ttl' });
-      let sub = row.sub;
-      while (measure(sub) > labW - 4 && sub.length > 4) sub = `${sub.slice(0, -2).trimEnd()}…`;
-      k.text(k.bg, 0, t + 38, sub);
-      const point = (j: number) => (row.kind === 'winloss' ? `${row.point} ${(row.from ?? 0) + j}` : fDW(addD(end, j - (n - 1))));
-      const hg = row.key;
-      const addMark = (j: number, x: number, yy: number, tone: ChartTone, nodes?: (m: ChartMark) => void, box?: [number, number, number, number]) => {
-        const m = k.mark(row.key, { title: row.label, rows: [sw(tone, point(j), sparkVal(row, row.values[j]!))] }, box);
-        m.hg = hg;
-        m.x = x;
-        m.y = yy;
-        nodes?.(m);
-        rowOf.push(ri);
-        return m;
-      };
-      const vals = row.values;
-      const lo = Math.min(...vals);
-      const latestTxt = sparkVal(row, vals[n - 1]!);
-      if (row.kind === 'line') {
-        const hi = Math.max(...vals);
-        const x = lin(0, n - 1, sx0 + 4, sx1 - 4);
-        const y = lin(lo, hi, y1, y0);
-        const pts: P[] = vals.map((v, i) => [x(i), y(v)]);
-        k.bg.push({ t: 'path', d: sparkPath(pts), stroke: 'acc', sw: 1.5, draw: true, dl: ri * 60 });
-        const mg: ChartNode[] = [];
-        const im = vals.indexOf(lo);
-        k.circle(mg, pts[im]![0], pts[im]![1], 3, 'card', { outline: 't3' });
-        k.circle(mg, pts[n - 1]![0], pts[n - 1]![1], 6, 'acc', { halo: true });
-        k.circle(mg, pts[n - 1]![0], pts[n - 1]![1], 2.75, 'acc');
-        k.fg.push({ t: 'g', children: mg, fade: true, dl: 400 + ri * 60 });
-        vals.forEach((_v, j) => {
-          const m = addMark(j, pts[j]![0], pts[j]![1], 'acc');
-          m.dots = [{ x: pts[j]![0], y: pts[j]![1], tone: 'acc' }];
-        });
-        k.text(k.bg, w, t + 22, latestTxt, { anchor: 'end', kind: 'cat', strong: true });
-        k.text(k.bg, w, t + 38, `Low ${sparkVal(row, lo)}`, { anchor: 'end' });
-      } else if (row.kind === 'bar') {
-        const hi = Math.max(...vals);
-        const bw = (sx1 - sx0) / n;
-        const tk = Math.min(3, Math.max(1.5, bw * 0.3));
-        const y = lin(0, hi, y1, y0 + 6);
-        vals.forEach((v, j) => {
-          const cxx = sx0 + j * bw + 1 + Math.max(1, bw - 2) / 2;
-          const by = y(v);
-          const tone: ChartTone = j === n - 1 ? 'acc' : 't3';
-          addMark(j, cxx, by, tone, (m) => {
-            m.nodes.push({ t: 'rect', x: r2(cxx - tk / 2), y: r2(by), w: tk, h: r2(Math.max(tk, y1 - by)), r: tk / 2, fill: tone, grow: 'y', dl: Math.round(ri * 60 + j * 15), series: row.key });
-          }, [cxx - 4, by, 8, y1 - by]);
-        });
-        const im = vals.indexOf(lo);
-        const mg: ChartNode[] = [];
-        k.circle(mg, sx0 + im * bw + 1 + Math.max(1, bw - 2) / 2, y(lo) - 6, 2.5, 'card', { outline: 't3' });
-        k.fg.push({ t: 'g', children: mg, fade: true, dl: 400 + ri * 60 });
-        k.text(k.bg, w, t + 22, latestTxt, { anchor: 'end', kind: 'cat', strong: true });
-        k.text(k.bg, w, t + 38, `Low ${sparkVal(row, lo)}`, { anchor: 'end' });
-      } else {
-        const bw = (sx1 - sx0) / n;
-        const mid = (y0 + y1) / 2;
-        const bh = (y1 - y0) / 2 - 1;
-        const tk = Math.min(4, Math.max(2, bw * 0.34));
-        k.line(k.bg, sx0, mid + 0.5, sx1, mid + 0.5, 'base');
-        vals.forEach((v, j) => {
-          const cxx = sx0 + j * bw + 1 + Math.max(1, bw - 2) / 2;
-          const upv = v > 0;
-          const tone: ChartTone = upv ? 'acc' : 't3';
-          addMark(j, cxx, upv ? mid - bh : mid + 1, tone, (m) => {
-            m.nodes.push({ t: 'rect', x: r2(cxx - tk / 2), y: r2(upv ? mid - bh : mid + 2), w: tk, h: r2(upv ? bh - 1 : bh - 2), r: tk / 2, fill: tone, grow: upv ? 'y' : 'yneg', dl: Math.round(ri * 60 + j * 15), series: row.key });
-          }, [cxx - 4, mid - bh, 8, bh * 2]);
-        });
-        const wn = vals.filter((v) => v > 0).length;
-        k.text(k.bg, w, t + 22, `${wn} of ${n}`, { anchor: 'end', kind: 'cat', strong: true });
-        k.text(k.bg, w, t + 38, `${Math.round((wn / n) * 100)}% met`, { anchor: 'end' });
-      }
-    });
-    const marks = k.marks;
-    k.pick = (px, py) => {
-      const ri = Math.floor(py / RH);
-      if (ri < 0 || ri >= d.rows.length || px < sx0 - 10 || px > sx1 + 10) return -1;
-      let bi = -1;
-      let bd = Infinity;
-      marks.forEach((m, i) => {
-        if (rowOf[i] !== ri) return;
-        const dd = Math.abs(m.x! - px);
-        if (dd < bd) {
-          bd = dd;
-          bi = i;
-        }
-      });
-      return bi;
-    };
-    k.start = d.rows[0]!.values.length - 1;
   },
 };
 
@@ -665,15 +543,19 @@ export const slope: ChartSpec<SlopeData> = {
     const C = d.items.map((c) => ({ ...c, up: c.b >= c.a }));
     const mt = 28;
     const mb = 14;
-    const lw = Math.max(...C.map((c) => measure(`${c.label}  00`, 12, 500))) + 14;
+    // The label columns take what the names need, never more than a quarter of the card each: the slopes keep half the width.
+    // Each column holds the gap to the dot (12), the value, a gap (6) and the name, measured the way they are drawn.
+    const need = (c: (typeof C)[number]) => measure(c.label, TEXT_SIZE.tick) + 12 + Math.max(measure(String(c.a), TEXT_SIZE.tick, 600), measure(String(c.b), TEXT_SIZE.tick, 600)) + 6 + 4;
+    const lw = Math.min(Math.max(...C.map(need)), w * 0.25);
+    const nameRoom = (v: number) => Math.max(24, lw - 12 - measure(String(v), TEXT_SIZE.tick, 600) - 6 - 2);
     const xa = lw;
     const xb = w - lw;
     const all = C.flatMap((c) => [c.a, c.b]);
     const y = lin(Math.min(...all) - 2, Math.max(...all) + 2, h - mb, mt);
-    k.text(k.bg, xa, 12, d.from, { anchor: 'middle' });
-    k.text(k.bg, xb, 12, d.to, { anchor: 'middle' });
-    k.line(k.bg, xa + 0.5, mt - 8, xa + 0.5, h - mb + 4, 'base');
-    k.line(k.bg, xb + 0.5, mt - 8, xb + 0.5, h - mb + 4, 'base');
+    k.piece.axisLabel(k.bg, xa, 12, d.from, { anchor: 'middle' });
+    k.piece.axisLabel(k.bg, xb, 12, d.to, { anchor: 'middle' });
+    k.piece.rule(k.bg, { kind: 'base', x1: xa + 0.5, y1: mt - 8, x2: xa + 0.5, y2: h - mb + 4 });
+    k.piece.rule(k.bg, { kind: 'base', x1: xb + 0.5, y1: mt - 8, x2: xb + 0.5, y2: h - mb + 4 });
     const Ls = spread(C.map((c, i) => ({ j: i, y: y(c.a) })), 16, mt - 6, h - mb + 4);
     const Rs = spread(C.map((c, i) => ({ j: i, y: y(c.b) })), 16, mt - 6, h - mb + 4);
     const order = C.map((_c, i) => i).sort((p, q) => C[q]!.b - C[p]!.b);
@@ -687,19 +569,20 @@ export const slope: ChartSpec<SlopeData> = {
       m.y = (y(c.a) + y(c.b)) / 2;
       m.dots = [{ x: xa, y: y(c.a), tone }, { x: xb, y: y(c.b), tone }];
       const line = `M${xa},${r2(y(c.a))}L${xb},${r2(y(c.b))}`;
-      if (c.up) m.nodes.push({ t: 'path', d: line, stroke: 'acc', sw: 2, draw: true, dl: rank * 60, series });
-      else m.nodes.push({ t: 'path', d: line, stroke: 't3', sw: 2, dash: '.5 4.5', fade: true, dl: 200 + rank * 60, series });
+      if (c.up) k.piece.seriesLine(m.nodes, line, { tone: 'acc', dl: stagger(rank, { step: 'wide' }), series });
+      else k.piece.seriesLine(m.nodes, line, { tone: 't3', dash: DASH, draw: false, fade: true, dl: stagger(rank, { step: 'wide', from: STAGGER.base * 5 }), series });
       const dg: ChartNode[] = [];
-      k.circle(dg, xa, y(c.a), 3.5, 'card', { outline: tone });
-      if (c.up) k.circle(dg, xb, y(c.b), 7, 'acc', { halo: true });
-      k.circle(dg, xb, y(c.b), 3.5, c.up ? 'acc' : 'ink');
+      k.piece.point(dg, xa, y(c.a), { tone, kind: 'hollow', size: 'hover' });
+      k.piece.point(dg, xb, y(c.b), { tone: c.up ? 'acc' : 'ink', kind: 'ring', size: 'hover' });
       const ly = Ls.find((o) => o.j === i)!.y + 4;
       const ry = Rs.find((o) => o.j === i)!.y + 4;
-      k.text(dg, xa - 12, ly, String(c.a), { anchor: 'end', kind: 'cat', strong: true });
-      k.text(dg, xa - 12 - measure(String(c.a), 12, 600) - 6, ly, c.label, { anchor: 'end', kind: 'cat' });
-      k.text(dg, xb + 12, ry, String(c.b), { kind: 'cat', strong: true });
-      k.text(dg, xb + 12 + measure(String(c.b), 12, 600) + 6, ry, c.label, { kind: 'cat' });
-      m.nodes.push({ t: 'g', children: dg, fade: true, dl: 300 + rank * 60, series });
+      k.piece.valueLabel(dg, xa - 12, ly, String(c.a), { size: 'tick', anchor: 'end' });
+      const na = fitText(c.label, nameRoom(c.a), TEXT_SIZE.tick);
+      const nb = fitText(c.label, nameRoom(c.b), TEXT_SIZE.tick);
+      k.piece.axisLabel(dg, xa - 12 - measure(String(c.a), TEXT_SIZE.tick, 600) - 6, ly, na.s, { kind: 'cat', anchor: 'end', title: na.title });
+      k.piece.valueLabel(dg, xb + 12, ry, String(c.b), { size: 'tick' });
+      k.piece.axisLabel(dg, xb + 12 + measure(String(c.b), TEXT_SIZE.tick, 600) + 6, ry, nb.s, { kind: 'cat', title: nb.title });
+      m.nodes.push({ t: 'g', children: dg, fade: true, dl: stagger(rank, { step: 'wide', from: REVEAL.area }), series });
     });
     k.pick = (px, py) => {
       if (py < mt - 16 || py > h - mb + 12 || px < xa - lw || px > xb + lw) return -1;
@@ -752,21 +635,23 @@ export const bump: ChartSpec<BumpData> = {
   demo: bumpDemo(),
   table: (d) => ({ caption: d.caption, columns: ['App', ...d.months.map((m) => MON[parse(m).getUTCMonth()]!)], rows: d.series.map((s) => [s.name, ...s.ranks.map(ord)]) }),
   build(k, { data: d, h, w }) {
-    const A = d.series;
+    // one series leads (the data's own, else the one that ends on the best rank); the others stay muted
+    const leadKey = d.series.find((a) => a.lead)?.key ?? [...d.series].sort((p, q) => p.ranks[p.ranks.length - 1]! - q.ranks[q.ranks.length - 1]!)[0]?.key;
+    const A = d.series.map((a) => ({ ...a, lead: a.key === leadKey }));
     const M = d.months.map(parse);
     const N = M.length;
     const ranks = A.length;
     const mt = 14;
     const mb = 28;
-    const lw = Math.max(...A.map((a) => measure(a.name, 12, 600)));
+    const lw = Math.max(...A.map((a) => measure(a.name, TEXT_SIZE.tick, 600)));
     const x0 = measure('5th') + 18;
     const x1 = w - lw - 24;
     const x = lin(0, N - 1, x0 + 6, x1);
     const y = lin(1, ranks, mt, h - mb - 6);
     for (let r = 1; r <= ranks; r++) {
       const yy = Math.round(y(r)) + 0.5;
-      k.line(k.bg, x0, yy, x1, yy, 'grid');
-      k.text(k.bg, x0 - 8, yy + 4, ord(r), { anchor: 'end' });
+      k.piece.rule(k.bg, { kind: 'grid', x1: x0, y1: yy, x2: x1, y2: yy });
+      k.piece.axisLabel(k.bg, x0 - 8, yy + 4, ord(r), { anchor: 'end' });
     }
     k.xLabels(M.map((dd, i) => ({ x: x(i), s: MON[dd.getUTCMonth()]! })), h - 6, x1 + 10);
     [...A].sort((p, q) => (p.lead ? 1 : 0) - (q.lead ? 1 : 0)).forEach((a) => {
@@ -777,12 +662,12 @@ export const bump: ChartSpec<BumpData> = {
         const xm = (x(i - 1) + x(i)) / 2;
         dd += `C${r2(xm)},${r2(y(a.ranks[i - 1]!))} ${r2(xm)},${r2(y(a.ranks[i]!))} ${r2(x(i))},${r2(y(a.ranks[i]!))}`;
       }
-      k.bg.push({ t: 'path', d: dd, stroke: tone, sw: a.lead ? 2.5 : 1.5, draw: true, dl: j * 70, series: a.key });
+      k.piece.seriesLine(k.bg, dd, { tone, width: a.lead ? 'bold' : 'mark', dl: stagger(j, { step: 'wide' }), series: a.key });
       const dg: ChartNode[] = [];
-      a.ranks.forEach((rk, i) => (a.lead ? k.circle(dg, x(i), y(rk), 4, 'acc', { ring: true }) : k.circle(dg, x(i), y(rk), 3, 'card', { outline: 't3' })));
-      if (a.lead) k.circle(dg, x(N - 1), y(a.ranks[N - 1]!), 8, 'acc', { halo: true });
-      k.text(dg, x1 + 12, y(a.ranks[N - 1]!) + 4, a.name, { kind: a.lead ? 'cat' : 'tick', strong: !!a.lead });
-      k.fg.push({ t: 'g', children: dg, fade: true, dl: 300 + j * 70, series: a.key });
+      a.ranks.forEach((rk, i) => (a.lead ? k.piece.point(dg, x(i), y(rk), { kind: 'ring', size: 'lg' }) : k.piece.point(dg, x(i), y(rk), { tone: 't3', kind: 'hollow' })));
+      if (a.lead) k.piece.valueLabel(dg, x1 + 12, y(a.ranks[N - 1]!) + 4, a.name, { size: 'tick' });
+      else k.piece.axisLabel(dg, x1 + 12, y(a.ranks[N - 1]!) + 4, a.name);
+      k.fg.push({ t: 'g', children: dg, fade: true, dl: stagger(j, { step: 'wide', from: REVEAL.area }), series: a.key });
     });
     A.forEach((a) => a.ranks.forEach((rk, i) => {
       const prev = i ? a.ranks[i - 1]! : rk;
@@ -840,7 +725,7 @@ function brushDemo(): BrushData {
   });
   return { caption: 'Hourly API requests, October 2026', measure: 'Requests', start: iso(s0), values, open: 168 };
 }
-const OVERVIEW = 44;
+const OVERVIEW = CHART_SIZE.overview;
 export const brush: ChartSpec<BrushData> = {
   id: 'brush',
   name: 'Brush and zoom',
@@ -892,52 +777,64 @@ export const brush: ChartSpec<BrushData> = {
     const clip = k.clip(f.x0, 0, f.x1 - f.x0, h - mb + 1);
     const pts: P[] = [];
     for (let i = i0; i <= i1; i++) pts.push([x(i), f.y(V[i]!)]);
-    if (pts.length > 1) k.bg.push({ t: 'path', d: sparkPath(pts), stroke: 'acc', sw: 2, clip, ...(win ? {} : { draw: true }) });
-    // overview: one tick per 3px bucket (its peak); ticks inside the window take the accent
+    if (pts.length > 1) k.piece.seriesLine(k.bg, straightPath(pts), { clip, draw: !win });
+    // overview: the whole series as a soft silhouette in the lightest wash (radius lg); the chosen window is the plain
+    // card inset by 4px (radius md, concentric), and the silhouette takes the accent inside it. Week labels sit at the
+    // top of the strip and step aside for the window.
     const oy0 = h - OVERVIEW;
     const oy1 = h - 2;
     const ox = lin(0, N, f.x0, f.x1);
     const omax = Math.max(...V);
-    const oy = lin(0, omax, oy1 - 3, oy0 + 15);
-    k.bg.push({ t: 'path', d: barPath(f.x0, oy0, f.x1, oy1, 'a', 6), stroke: 't2', sw: 1 });
+    const oy = lin(0, omax, oy1 - 4, oy0 + 18);
+    const inset = 4;
+    k.piece.bar(k.bg, f.x0, oy0, f.x1, oy1, { tone: 'wash', radius: 'lg' });
     const xa = ox(a);
     const xb = ox(b);
-    const nb = Math.max(20, Math.floor((f.x1 - f.x0) / 3));
+    if (xb - xa > 1) k.piece.bar(k.bg, xa, oy0 + inset, xb, oy1 - inset, { tone: 'card', radius: 'md' });
+    const nb = Math.max(20, Math.floor((f.x1 - f.x0) / 2));
     const per = N / nb;
+    const sil: P[] = [];
     for (let kk = 0; kk < nb; kk++) {
       const s_ = Math.floor(kk * per);
       const e_ = Math.min(N, Math.floor((kk + 1) * per));
       let m = 0;
       for (let i = s_; i < e_; i++) m = Math.max(m, V[i]!);
-      const tx = f.x0 + ((kk + 0.5) * (f.x1 - f.x0)) / nb;
-      const ty = Math.min(oy(m), oy1 - 3);
-      k.bg.push({ t: 'rect', x: r2(tx - 0.75), y: r2(ty), w: 1.5, h: r2(oy1 - 3 - ty + 1.5), r: 0.75, fill: tx >= xa && tx <= xb ? 'acc' : 't2' });
+      sil.push([f.x0 + inset + ((kk + 0.5) * (f.x1 - f.x0 - 2 * inset)) / nb, oy(m)]);
     }
-    k.bg.push({ t: 'path', d: barPath(xa + 0.5, oy0 + 0.5, Math.max(xa + 1.5, xb - 0.5), oy1 - 0.5, 'a', 5), stroke: 't3', sw: 1 });
-    [xa, xb].forEach((hx) => {
-      const dd = barPath(hx - 3, (oy0 + oy1) / 2 - 9, hx + 3, (oy0 + oy1) / 2 + 9, 'a', 3);
-      k.bg.push({ t: 'path', d: dd, fill: 'card' });
-      k.bg.push({ t: 'path', d: dd, stroke: 'text', sw: 1 });
-    });
+    const silLine = straightPath(sil);
+    const silArea = `${silLine} L${r2(sil[sil.length - 1]![0])} ${r2(oy1 - inset)} L${r2(sil[0]![0])} ${r2(oy1 - inset)} Z`;
+    k.piece.seriesLine(k.bg, silLine, { tone: 'n2', width: 'hair', area: silArea, areaFill: 'n4', draw: false });
+    if (xb - xa > 1) {
+      const win = k.clip(xa, oy0, xb - xa, oy1 - oy0);
+      k.piece.fillPath(k.bg, silArea, { fill: 'card' }).clip = win;
+      const lit = k.piece.seriesLine(k.bg, silLine, { width: 'mark', area: silArea, draw: false, clip: win });
+      if (lit.area) lit.area.clip = win;
+    }
     for (let dn = 7; dn < 30; dn += 7) {
       const tx = ox(dn * 24);
       const label = fD(addD(s0, dn));
-      const l0 = tx + 4;
+      const l0 = tx + 6;
       const l1 = l0 + measure(label);
-      if ([xa, xb].some((hx) => l1 > hx - 8 && l0 < hx + 8) || l1 > f.x1) continue;
-      k.text(k.bg, l0, oy0 + 12, label);
+      if (l1 > xa - 8 && l0 < xb + 8) continue;
+      if (l1 > f.x1 - inset) continue;
+      k.piece.axisLabel(k.bg, l0, oy0 + 13, label);
     }
     const fmtT = (i: number) => {
       const n = Math.round(i);
       return `${n >= N ? fD(addD(s0, N / 24)) : fD(tD(n))} ${n >= N ? '00' : pad(n % 24)}:00`;
     };
     const readout = `${fmtT(a)}–${fmtT(b)}`;
-    k.caption = `Showing ${readout}. Drag on the overview to choose a window, drag the window to move it, double-click to reset.`;
-    k.brush = { x0: f.x0, x1: f.x1, y0: oy0, y1: oy1, n: N, min: 12, a, b, step: 12, text: `${readout}, ${Math.round(b - a)} hours` };
+    // the readout under the strip says which period is in view; how to drive the window is the strip's spoken help
+    const hrs = Math.round(b - a);
+    const len = hrs < 48 ? `${hrs} hours` : `${Math.round(hrs / 24)} days`;
+    const shown = span > 72 ? `${fD(tD(Math.round(a)))} – ${fD(tD(Math.min(N - 1, Math.round(b) - 1)))}` : readout;
+    k.caption = `${shown} · ${len}`;
+    k.brush = { x0: f.x0, x1: f.x1, y0: oy0, y1: oy1, n: N, min: 12, a, b, step: 12, text: `${readout}, ${len}. Drag on the overview to choose a window, drag the window to move it, double-click to reset.` };
     const li = Math.min(N - 1, Math.floor(b));
     if (li >= Math.ceil(a)) {
       const px = x(li);
-      k.latest(px, f.y(V[li]!), { base: h - mb, up: mt - 1, label: `${ab(V[li]!)} req/h`, sub: `${pad(li % 24)}:00, ${fD(tD(li))}`, lx: px - 6, ly: mt - 20 });
+      // the latest value: a small value card beside its dot, no rule across the plot
+      k.latest(px, f.y(V[li]!), { drop: false, label: `${ab(V[li]!)} req/h`, sub: `${pad(li % 24)}:00, ${fD(tD(li))}`, lx: px - 6, ly: mt - 20 });
     }
     for (let i = Math.ceil(a); i <= Math.floor(b) && i < N; i++) {
       const m = k.mark('v', { title: tl(i), rows: [sw('acc', d.measure, fmtInt(V[i]!))] });
@@ -946,7 +843,7 @@ export const brush: ChartSpec<BrushData> = {
       m.dots = [{ x: x(i), y: f.y(V[i]!), tone: 'acc' }];
     }
     k.pick = nearestX(k.marks, { x0: f.x0, x1: f.x1, top: mt, bottom: h - mb });
-    k.crosshair = { top: mt, bottom: h - mb };
+    k.piece.crosshair(mt, h - mb);
     k.start = k.marks.length - 1;
   },
 };
@@ -956,7 +853,6 @@ export const trendCharts2 = {
   forecast,
   combo,
   candle,
-  spark,
   slope,
   bump,
   brush,

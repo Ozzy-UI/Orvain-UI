@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { iconAlertTriangle, iconInbox, iconSearch, type IconDefinition } from '@orvain/icons';
+import type { IllustrationName } from '@orvain/assets';
 import { enDataTables } from '@orvain/utils';
-import IconBase from '../../../Icon/IconBase.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
+import EmptyState from '../../state/EmptyState/EmptyState.vue';
 import { useMessages } from '../../../../internal/useMessages';
-import parts from '@orvain/styles/components/blocks/tables/TableParts/TableParts.module.css';
 
 export interface TableEmptyProps {
   /** Replaces the headline of the current state. */
@@ -20,8 +19,8 @@ export interface TableEmptyProps {
   tab?: string;
   /** There are rows, just not in this tab. */
   hasRows?: boolean;
-  /** Replaces the glyph of the neutral states. */
-  icon?: IconDefinition;
+  /** Replaces the picture of the neutral states (an isometric name). */
+  illustration?: IllustrationName;
   /** `cell` when the grid is `role="table"`. Default `gridcell`. */
   cell?: 'cell' | 'gridcell';
   /** Outside a grid: a `status` region, without the row and cell roles. */
@@ -31,7 +30,7 @@ export interface TableEmptyProps {
 /** The empty grid: could not load, no match for the query, an empty tab, or nothing at all. Neutral wording; pass `title` and `hint` for yours. Internal to the table blocks. */
 const props = withDefaults(
   defineProps<TableEmptyProps>(),
-  { title: undefined, hint: undefined, tone: 'neutral', query: '', tab: 'all', hasRows: false, icon: undefined, cell: 'gridcell', standalone: false },
+  { title: undefined, hint: undefined, tone: 'neutral', query: '', tab: 'all', hasRows: false, illustration: undefined, cell: 'gridcell', standalone: false },
 );
 const emit = defineEmits<{ clearQuery: []; showAll: []; retry: [] }>();
 /** Your own button or link under the text. */
@@ -41,18 +40,20 @@ const error = computed(() => props.tone === 'error');
 const inTab = computed(() => !error.value && !props.query && props.tab !== 'all' && props.hasRows);
 const head = computed(() => props.title ?? (error.value ? tr('data.tables.loadFailed') : props.query ? tr('data.tables.emptyNoMatch', { query: props.query }) : inTab.value ? tr('data.tables.emptyNoneInTab', { tab: props.tab.toLowerCase() }) : tr('data.tables.emptyNone')));
 const line = computed(() => props.hint ?? (error.value ? tr('data.tables.loadFailedHint') : props.query ? tr('data.tables.emptySearchHint') : inTab.value ? tr('data.tables.everythingInAnotherTab') : tr('data.tables.emptyNoneHint')));
+const picture = computed<IllustrationName>(() => props.illustration ?? (error.value ? 'something-went-wrong-filled-floor' : props.query ? 'search-filled-floor' : 'inbox-filled-floor'));
 </script>
 
 <template>
-  <div :class="parts.empty" :role="props.standalone ? 'status' : 'row'" :data-tone="props.tone">
-    <div :role="props.standalone ? undefined : props.cell" style="display: contents">
-      <span :class="parts.emptyIcon"><IconBase :icon="error ? iconAlertTriangle : props.query ? iconSearch : (props.icon ?? iconInbox)" :size="20" /></span>
-      <b>{{ head }}</b>
-      <span v-if="line">{{ line }}</span>
-      <FlatButton v-if="error" variant="secondary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" @click="emit('retry')">{{ tr('data.tables.retry') }}</FlatButton>
-      <FlatButton v-else-if="props.query" variant="secondary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" @click="emit('clearQuery')">{{ tr('data.tables.clearSearch') }}</FlatButton>
-      <FlatButton v-else-if="inTab" variant="secondary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" @click="emit('showAll')">{{ tr('data.tables.showAll') }}</FlatButton>
-      <slot name="action" />
+  <div :role="props.standalone ? 'status' : 'row'" :data-tone="props.tone">
+    <div :role="props.standalone ? undefined : props.cell">
+      <EmptyState compact :illustration="picture" :title="head" :description="line || undefined">
+        <template #actions>
+          <FlatButton v-if="error" variant="secondary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" @click="emit('retry')">{{ tr('data.tables.retry') }}</FlatButton>
+          <FlatButton v-else-if="props.query" variant="secondary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" @click="emit('clearQuery')">{{ tr('data.tables.clearSearch') }}</FlatButton>
+          <FlatButton v-else-if="inTab" variant="secondary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" @click="emit('showAll')">{{ tr('data.tables.showAll') }}</FlatButton>
+          <slot name="action" />
+        </template>
+      </EmptyState>
     </div>
   </div>
 </template>

@@ -1,0 +1,33 @@
+// Generated from src/components/Card/Card.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly body: string;
+  readonly footer: string;
+  readonly header: string;
+  readonly interactive: string;
+  readonly "padding-lg": string;
+  readonly "padding-md": string;
+  readonly "padding-none": string;
+  readonly "padding-sm": string;
+  readonly "padding-xl": string;
+  readonly "radius-2xl": string;
+  readonly "radius-lg": string;
+  readonly "radius-md": string;
+  readonly "radius-sm": string;
+  readonly "radius-xl": string;
+  readonly "radius-xl-plus": string;
+  readonly root: string;
+  readonly selected: string;
+  readonly "tone-tinted": string;
+  readonly "variant-accent": string;
+  readonly "variant-bordered": string;
+  readonly "variant-elevated": string;
+  readonly "variant-flat": string;
+  readonly "variant-ghost": string;
+  readonly "variant-glass": string;
+  readonly "variant-glass-ink": string;
+  readonly "variant-glass-light": string;
+  readonly "variant-ink": string;
+  readonly "variant-lifted": string;
+  readonly "variant-soft": string;
+};
+export default styles;

@@ -4,6 +4,7 @@ import { iconCheck, iconChevronRight } from '@orvain/icons';
 import { enGeneralAgent } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
 import { Avatar } from '../Avatar';
+import { CodeSnippet } from '../CodeSnippet';
 import type { PersonaId } from '../Avatar/personas';
 import { FlatButton } from '../FlatButton';
 import { IconBase } from '../Icon/IconBase';
@@ -12,8 +13,9 @@ import { KbdKey } from '../KbdKey';
 import { Link } from '../Link';
 import { SegmentedProgress } from '../SegmentedProgress';
 import { StatusIcon } from '../StatusIcon';
+import { Text } from '../Text';
 
-/** `signed`: signed, with their note and time. `yours`: your turn (amber).
+/** `signed`: signed, with their note and time. `yours`: your turn ("Your turn" at the end; the face stays fill only).
  *  `waiting`: still to sign. `cleared`: signed an earlier version, signs again. */
 export type ApprovalSignerStatus = 'signed' | 'yours' | 'waiting' | 'cleared';
 
@@ -69,7 +71,7 @@ export interface ApprovalPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   /** `failed`: the command line turns red (the call that failed and why). Default `ask`. */
   tone?: 'ask' | 'failed';
   /** A sign-off section above the actions: a meter, the count, the rule, and
-   *  one line per signer, your turn in amber. The actions then sit at the end
+   *  one line per signer, your turn marked by "Your turn". The actions then sit at the end
    *  (Approve last) with `actions` at the start. */
   signoff?: ApprovalSignoff;
   /** Fired by a signer's Nudge. */
@@ -77,6 +79,15 @@ export interface ApprovalPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   /** Fired by the rule link. */
   onRuleClick?: () => void;
 }
+
+/** Two letters for a name: the first letters of its first and last word ("Cara Brook" is CB; a label of more than three words takes its first two); one word gives its first two letters. */
+const initialsOf = (name: string) => {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  // a long label (more than three words) is not a person's name: its first two words, never a word from its tail
+  const last = words.length > 3 ? words[1] : words[words.length - 1];
+  const letters = words.length > 1 ? `${words[0]![0]}${last![0]}` : (words[0] ?? '').slice(0, 2);
+  return letters.toUpperCase();
+};
 
 /**
  * ApprovalPanel — the moment an agent asks before it acts: what it wants to
@@ -145,12 +156,27 @@ export const ApprovalPanel = forwardRef<HTMLDivElement, ApprovalPanelProps>(
       <div ref={setRef} className={clsx(styles.root, className)} data-tone={tone} data-signoff={signoff ? '' : undefined} {...rest}>
         {children != null && <p className={styles.text}>{children}</p>}
         {command != null && (
-          <pre className={styles.command}>
-            <span className={styles.prompt} aria-hidden="true">
-              $
-            </span>
-            <code>{command}</code>
-          </pre>
+          <CodeSnippet
+            appearance="flush"
+            size="sm"
+            wrapLines
+            showHeader={false}
+            showLineNumbers={false}
+            className={styles.command}
+            lines={[
+              {
+                text: typeof command === 'string' ? command : '',
+                content: (
+                  <>
+                    <span className={styles.prompt} aria-hidden="true">
+                      $
+                    </span>{' '}
+                    <span className={styles.cmd}>{command}</span>
+                  </>
+                ),
+              },
+            ]}
+          />
         )}
         {signoff && (
           <div className={styles.signoff}>
@@ -181,25 +207,25 @@ export const ApprovalPanel = forwardRef<HTMLDivElement, ApprovalPanelProps>(
                     <span className={styles.signerFace}>
                       <Avatar
                         size={32}
-                        variant={x.src || x.persona ? 'imageWithBg' : 'text'}
+                        variant={x.src || x.persona ? 'image' : 'text'}
                         name={x.name}
                         alt=""
                         {...(x.src ? { src: x.src } : {})}
                         {...(x.persona ? { persona: x.persona } : {})}
-                        {...(x.initials ? { initials: x.initials } : {})}
+                        initials={x.initials ?? initialsOf(x.name)}
                       />
                       {x.status === 'signed' && (
                         <StatusIcon status="done" appearance="badge" label={t('general.agent.signedCheck')} className={styles.signerCheck} />
                       )}
                     </span>
                     <span className={styles.signerText}>
-                      <span className={styles.signerName}>
+                      <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit" truncate fullTextOnHover className={styles.signerName}>
                         {x.name}
                         {x.team != null && <span className={styles.signerTeam}>{x.team}</span>}
-                      </span>
+                      </Text>
                       {x.note != null && <span className={styles.signerNote}>{x.status === 'signed' ? `“${x.note}”` : x.note}</span>}
                     </span>
-                    <span className={styles.signerEnd}>
+                    <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="inherit" family="inherit" truncate fullTextOnHover className={styles.signerEnd}>
                       {x.status === 'yours' ? (
                         t('general.agent.yourTurn')
                       ) : x.status === 'cleared' ? (
@@ -211,7 +237,7 @@ export const ApprovalPanel = forwardRef<HTMLDivElement, ApprovalPanelProps>(
                       ) : (
                         x.at
                       )}
-                    </span>
+                    </Text>
                   </li>
                 ))}
               </ul>

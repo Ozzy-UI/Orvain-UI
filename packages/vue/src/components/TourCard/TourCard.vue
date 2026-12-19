@@ -12,15 +12,15 @@ export interface TourCardPlace {
 
 /**
  * TourCard — the step card of a tour (Onboarding Tour). A non-modal dialog placed
- * inside the tour's container, never over the window: r16, a hairline ring and a
- * quiet lift, a tail that points at the target, and (`dock`) a bottom sheet with a
+ * inside the tour's container, never over the window: a hairline ring and the one
+ * soft lift, a tail that points at the target, and (`dock`) a bottom sheet with a
  * grabber on a phone. Draw its content with the TourCard parts. Pair it with
  * Spotlight for the dimmed cut-out. Attributes (aria-*, listeners) land on the card.
  */
 export interface TourCardProps {
   /** The tour is showing (the card hides with the Spotlight's fade). Defaults to true. */
   open?: boolean | undefined;
-  /** The card is on its way out between steps (it fades and shrinks a little). */
+  /** The card is on its way out between steps (it fades out). */
   leaving?: boolean | undefined;
   /** The card glides to the next target instead of fading (left, top and size animate). */
   glide?: boolean | undefined;
@@ -36,6 +36,8 @@ export interface TourCardProps {
   tail?: { x: number; y: number } | null | false | undefined;
   /** Defaults to dialog. */
   role?: string | undefined;
+  /** Defaults to -1 (focusable by script, not by Tab). */
+  tabIndex?: number | undefined;
 }
 
 const props = withDefaults(defineProps<TourCardProps>(), {
@@ -48,6 +50,7 @@ const props = withDefaults(defineProps<TourCardProps>(), {
   side: undefined,
   tail: null,
   role: 'dialog',
+  tabIndex: -1,
 });
 defineSlots<{ default?(): unknown }>();
 const el = ref<HTMLDivElement | null>(null);
@@ -67,7 +70,7 @@ const tailStyle = computed(() => (props.tail ? { left: px(props.tail.x), top: px
   <div
     ref="el"
     :role="role"
-    tabindex="-1"
+    :tabindex="tabIndex"
     :class="styles.root"
     :data-side="side"
     :data-closed="open ? undefined : ''"

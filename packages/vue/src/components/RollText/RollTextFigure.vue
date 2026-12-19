@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, watch, type StyleValue } from 'vue';
 import { clsx } from 'clsx';
-import { rollTextChars, rollTextDigits, rollTextDirection, rollTextShape, type RollTextChar } from '@orvain/utils';
+import { rollTextChars, rollTextDigits, rollTextDirection, rollTextShape, type RollTextChar, motionMs, prefersReducedMotion } from '@orvain/utils';
 import styles from '@orvain/styles/components/RollText/RollText.module.css';
 import VisuallyHidden from '../VisuallyHidden/VisuallyHidden.vue';
 import type { RollTextProps } from './RollText.vue';
@@ -15,11 +15,10 @@ const props = withDefaults(defineProps<Omit<RollTextProps, 'sentence' | 'strong'
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 /** A place that turns again within this many ms swaps in place: a roll that never finishes is unreadable. */
-const TURN_MS = 420;
 
 const reducedMotion = (): boolean => {
   try {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return prefersReducedMotion();
   } catch {
     return false;
   }
@@ -77,7 +76,7 @@ const digitCells = computed(() => {
     let fast = false;
     if (c.digit != null) {
       const was = turned.get(key);
-      if (was && was.digit !== c.digit && now - was.at < TURN_MS) fast = true;
+      if (was && was.digit !== c.digit && now - was.at < motionMs(undefined, 'slower')) fast = true;
       if (!was || was.digit !== c.digit) turned.set(key, { digit: c.digit, at: now });
     }
     return { ...c, key, fast };

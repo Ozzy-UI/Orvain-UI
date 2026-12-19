@@ -5,6 +5,8 @@
  * a document.
  */
 
+import { prefersReducedMotion } from '../motion';
+
 export interface GliderApi {
   /** Slides the highlight to `el` (or jumps there when `snap`). */
   to: (el: HTMLElement | null, snap?: boolean) => void;
@@ -39,7 +41,7 @@ function offsetWithin(el: HTMLElement, host: HTMLElement): { x: number; y: numbe
 /** One highlight that slides to the row you point at, or that has focus. */
 export function attachDropdownGlider(host: HTMLElement, gl: HTMLElement, opts: GliderOptions): GliderApi {
   const reduced = () =>
-    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    prefersReducedMotion();
   const to = (el: HTMLElement | null, snap = false) => {
     if (!el) {
       gl.classList.remove(opts.onClass);

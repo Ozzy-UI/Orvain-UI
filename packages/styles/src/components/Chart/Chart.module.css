@@ -1,12 +1,19 @@
 /* Chart — the chart library's graph primitives (code-only, design-approved
  * "v2 chart language": tick, dot, hatch and solid textures on neutrals with one
- * accent, drop lines and a value label on the latest or focused mark, minimal
- * dotted chrome). The primitives only draw data; metric cards add the big
- * number and the delta.
+ * accent, drop lines and a value label on the latest or focused mark). The
+ * primitives only draw data; metric cards add the big number and the delta.
  *
- * No gradients, no shadows, no glow: the halo is a filled ring at the accent's
- * halo opacity. Colour comes from the --orvain-chart-canvas-* tokens, which
- * carry their own dark values.
+ * No gradients, no shadows, no glow, no halo (one exception: a flow map lane
+ * fades from its hub to its city, an opacity ramp of its own tone). Chrome (grid, axis, crosshair,
+ * guide) is one solid hairline; only a line that means something (average,
+ * target, limit, drop to a value, forecast split) is dotted, from the one dash
+ * token. Colour, widths, opacities and the dash come from the
+ * --orvain-chart-canvas-* tokens, which carry their own dark values.
+ *
+ * Cascade: the line kinds come first and the tone classes (.sInk, .sAcc ...)
+ * after them, so a tone chosen by the builder beats the kind's default
+ * colour; no line class sets a stroke-width (the node's attribute does).
+ * The state classes (.stHover ...) come last.
  */
 
 .root {
@@ -62,6 +69,14 @@
 .b6 { font-weight: var(--orvain-typography-font-weight-semi-bold); }
 .suffix { font-weight: var(--orvain-typography-font-weight-regular); fill: var(--chart-muted); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
 
+/* lines: chrome and leaders (drop lines, zero and today lines) are a solid hairline; only average, target, limit and the forecast split are dotted */
+.gl { stroke: var(--orvain-chart-canvas-grid); shape-rendering: crispEdges; }
+.bl { stroke: var(--orvain-chart-canvas-line); shape-rendering: crispEdges; }
+.ref { stroke: var(--chart-t3); stroke-dasharray: var(--orvain-chart-canvas-dash); stroke-linecap: round; fill: none; }
+.drop { stroke: var(--chart-t3); stroke-linecap: round; }
+.dropAcc { stroke: var(--chart-acc); stroke-linecap: round; }
+.trk { stroke: var(--chart-t2); stroke-dasharray: var(--orvain-chart-canvas-dash); stroke-linecap: round; fill: none; }
+
 /* fills and strokes by tone */
 .fAcc { fill: var(--chart-acc); }
 .fT1 { fill: var(--chart-t1); }
@@ -94,11 +109,24 @@
 .fN2 { fill: var(--orvain-chart-canvas-neutral-2); }
 .fN3 { fill: var(--orvain-chart-canvas-neutral-3); }
 .fN4 { fill: var(--orvain-chart-canvas-neutral-4); }
+.fBand1 { fill: var(--orvain-chart-canvas-band-poor); }
+.fBand2 { fill: var(--orvain-chart-canvas-band-fair); }
+.fBand3 { fill: var(--orvain-chart-canvas-band-good); }
+.fHeat0 { fill: var(--orvain-chart-canvas-grid); }
+.fHeat1 { fill: var(--orvain-chart-heat-blue-1); }
+.fHeat2 { fill: var(--orvain-chart-heat-blue-2); }
+.fHeat3 { fill: var(--orvain-chart-heat-blue-3); }
+.fHeat4 { fill: var(--orvain-chart-heat-blue-4); }
+.fWash { fill: var(--orvain-color-surface-softer); }
+/* heat steps of the shared heat family (Heatmap Table, Tile Grid Map) and the hairline track under a heat bar */
+.fH1 { fill: var(--orvain-chart-heat-blue-1); }
+.fH2 { fill: var(--orvain-chart-heat-blue-2); }
+.fH3 { fill: var(--orvain-chart-heat-blue-3); }
+.fH4 { fill: var(--orvain-chart-heat-blue-4); }
+.fHair { fill: var(--orvain-chart-canvas-grid); }
 .fAcct { fill: var(--orvain-chart-canvas-accent-tint); }
 .fAccd { fill: var(--orvain-chart-canvas-accent-deep); }
 .fOnN1 { fill: var(--orvain-chart-canvas-on-neutral-1); }
-.fNone { fill: none; }
-.fHalo { fill: var(--chart-acc); fill-opacity: var(--orvain-chart-canvas-texture-halo); }
 .sAcc { stroke: var(--chart-acc); }
 .sT1 { stroke: var(--chart-t1); }
 .sT2 { stroke: var(--chart-t2); }
@@ -111,44 +139,58 @@
 .sGreen { stroke: var(--orvain-chart-canvas-series-green); }
 .sRed { stroke: var(--orvain-chart-canvas-series-red); }
 .sNone { stroke: transparent; }
-.sS1 { stroke: var(--orvain-chart-canvas-sequential-1); }
-.sS2 { stroke: var(--orvain-chart-canvas-sequential-2); }
-.sS3 { stroke: var(--orvain-chart-canvas-sequential-3); }
-.sS4 { stroke: var(--orvain-chart-canvas-sequential-4); }
-.sS5 { stroke: var(--orvain-chart-canvas-sequential-5); }
-.sS6 { stroke: var(--orvain-chart-canvas-sequential-6); }
 .sGrey { stroke: var(--orvain-chart-canvas-series-grey); }
 .sBlue2 { stroke: var(--orvain-chart-canvas-series-blue-light); }
-.sN1 { stroke: var(--orvain-chart-canvas-neutral-1); }
+.sHeat4 { stroke: var(--orvain-chart-heat-blue-4); }
+/* neutral steps as link strokes (network graph: busy, normal, quiet) */
 .sN2 { stroke: var(--orvain-chart-canvas-neutral-2); }
 .sN3 { stroke: var(--orvain-chart-canvas-neutral-3); }
 .sN4 { stroke: var(--orvain-chart-canvas-neutral-4); }
-.sAcct { stroke: var(--orvain-chart-canvas-accent-tint); }
-.sAccd { stroke: var(--orvain-chart-canvas-accent-deep); }
 
-/* lines */
-.gl { stroke: var(--chart-t2); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
-.bl { stroke: var(--orvain-chart-canvas-line); stroke-width: 1; shape-rendering: crispEdges; }
-.cn { stroke: var(--orvain-chart-canvas-connector); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.ref { stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; fill: none; }
-.drop { stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
-.dropAcc { stroke: var(--chart-acc); stroke-width: 1.25; stroke-dasharray: 1 3; stroke-linecap: round; }
-.trk { stroke: var(--chart-t2); stroke-width: 1.5; stroke-dasharray: 0 5; stroke-linecap: round; fill: none; }
-.dot { stroke: var(--chart-card); stroke-width: 2; }
-.ringStroke { stroke: var(--chart-card); stroke-width: 2; paint-order: stroke; }
+/* soft badge (the badge piece): the Badge soft surface and label colours */
+.bdgNeutral { fill: var(--orvain-badge-color-soft-neutral-surface); }
+.bdgBrand { fill: var(--orvain-badge-color-soft-brand-surface); }
+.bdgSuccess { fill: var(--orvain-badge-color-soft-success-surface); }
+.bdgWarning { fill: var(--orvain-badge-color-soft-warning-surface); }
+.bdgError { fill: var(--orvain-badge-color-soft-error-surface); }
+.bdgTNeutral { fill: var(--orvain-badge-color-soft-neutral-content); }
+.bdgTBrand { fill: var(--orvain-badge-color-soft-brand-content); }
+.bdgTSuccess { fill: var(--orvain-badge-color-soft-success-content); }
+.bdgTWarning { fill: var(--orvain-badge-color-soft-warning-content); }
+.bdgTError { fill: var(--orvain-badge-color-soft-error-content); }
+.bdgGNeutral { stroke: var(--orvain-badge-color-soft-neutral-content); }
+.bdgGBrand { stroke: var(--orvain-badge-color-soft-brand-content); }
+.bdgGSuccess { stroke: var(--orvain-badge-color-soft-success-content); }
+.bdgGWarning { stroke: var(--orvain-badge-color-soft-warning-content); }
+.bdgGError { stroke: var(--orvain-badge-color-soft-error-content); }
+
+.dot { stroke: var(--chart-card); stroke-width: var(--orvain-border-width-md); }
+.ringStroke { stroke: var(--chart-card); stroke-width: var(--orvain-border-width-md); paint-order: stroke; }
 
 /* marks */
-.hit { fill: transparent; }
-.mk { transition: opacity var(--orvain-motion-duration-base) ease; cursor: default; }
+.hit { fill: transparent; transition: fill var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.hitWash { rx: calc(var(--orvain-border-radius-md) * 1px); }
+.mk.on .hitWash { fill: var(--orvain-color-surface-softer); }
+.mk { transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); cursor: default; }
 .fold { cursor: pointer; }
-.hov .mk:not(.on) { opacity: 0.35; }
+.hov .mk:not(.on) { opacity: var(--orvain-chart-canvas-opacity-dim); }
 .hov .mk.hold { opacity: 1; }
-.off { opacity: 0.25; }
-.dim { opacity: 0.35; }
-.cross { stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; pointer-events: none; }
-.crossDot { stroke: var(--chart-card); stroke-width: 2; pointer-events: none; }
-.halo { stroke: var(--chart-card); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
-.mk, .off, .dim { transition: opacity var(--orvain-motion-duration-base) ease; }
+.off { opacity: var(--orvain-chart-canvas-opacity-off); }
+.dim { opacity: var(--orvain-chart-canvas-opacity-dim); }
+.cross { stroke: var(--orvain-chart-canvas-grid); stroke-width: var(--orvain-chart-canvas-stroke-hair); pointer-events: none; }
+.crossDot { stroke: var(--chart-card); stroke-width: var(--orvain-border-width-md); pointer-events: none; }
+.halo { stroke: var(--chart-card); stroke-width: calc(var(--orvain-border-width-md) + var(--orvain-border-width-sm)); stroke-linejoin: round; paint-order: stroke; }
+.off, .dim { transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+
+/* piece states (see the pieces module): hover holds full opacity against the dimmed rest; projected and over change the piece itself */
+.stHover { opacity: 1; }
+.stFocus { stroke: var(--orvain-color-focus-ring); stroke-width: var(--orvain-focus-ring-width); paint-order: stroke; }
+/* selected: a hairline in the lightest border, never a dark ring (the shared selected look; a mark keeps its own fill) */
+.stSelected { stroke: var(--orvain-color-border-subtle); stroke-width: var(--orvain-chart-canvas-stroke-hair); }
+/* selected text and lines: full ink, never dimmed */
+.stInkText { fill: var(--chart-text); opacity: 1; }
+.stInkLine { stroke: var(--chart-text); opacity: 1; }
+.stDimmed { opacity: var(--orvain-chart-canvas-opacity-dim); }
 
 /* draw-in: marks grow from the baseline, lines draw, labels fade */
 .gy, .gyNeg, .gx, .gxNeg, .gs { transform-box: fill-box; }
@@ -164,65 +206,93 @@
 .pre .fd { opacity: 0; }
 .pre .dr { stroke-dashoffset: 1; }
 .anim .gy, .anim .gyNeg, .anim .gx, .anim .gxNeg, .anim .gs {
-  transition: transform var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--dl, 0ms);
+  transition: transform var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard) var(--dl, 0s);
 }
-.anim .fd { transition: opacity var(--orvain-motion-duration-slower) ease var(--dl, 0ms); }
-.anim .dr { transition: stroke-dashoffset var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-in-out) var(--dl, 0ms); }
+.anim .fd { transition: opacity var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard) var(--dl, 0s); }
+.anim .dr { transition: stroke-dashoffset var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-in-out) var(--dl, 0s); }
 
 /* guides and brushing (distribution charts) */
-.guide { fill: none; stroke: var(--chart-t3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; pointer-events: none; }
+.guide { fill: none; stroke: var(--orvain-chart-canvas-grid); stroke-width: var(--orvain-chart-canvas-stroke-hair); pointer-events: none; }
 .axHit { fill: transparent; cursor: crosshair; touch-action: none; }
-.filterBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--chart-muted); }
-.legendArt { flex: none; display: block; overflow: visible; }
-.legendArt text { font-family: var(--orvain-typography-font-family-primary); }
+.filterBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px); margin-top: calc(var(--orvain-global-spacing-3) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--chart-muted); }
 
 /* a chart wider than its container scrolls inside it */
 .plotWide { overflow-x: auto; scrollbar-width: thin; padding-block-end: calc(var(--orvain-global-spacing-1-5) * 1px); }
 
-/* legend: a row of LegendItem keys (size xs). This places them and gives them the chart's text colours. */
+/* legend: ONE LegendGroup list of LegendItem keys (size xs). This places it and gives it the chart's text colours. */
 .legend {
   --legend-label-color: var(--chart-text);
   --legend-label-weight: var(--orvain-typography-font-weight-regular);
+  --legend-marker-ring: var(--orvain-color-border-subtle); /* the palest greys stay visible on the card */
+  --legend-group-gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
 
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
   margin: calc(var(--orvain-global-spacing-3) * 1px) 0 0;
-  padding: 0;
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  list-style: none;
 }
-.legend > li { display: flex; align-items: flex-start; padding: calc(var(--orvain-global-spacing-0-5) * 1px); }
+.legend li { padding: calc(var(--orvain-global-spacing-0-5) * 1px); }
 /* a key that toggles nothing reads as a note */
 .legendNote { --legend-label-color: var(--chart-muted); }
-.swatch { flex: none; display: block; overflow: visible; }
 
-/* value card: a ChartTooltip variant="compact" (its look), placed and faded here */
+/* value card: a ChartTooltip variant="compact" (its look), floated by useFloating and faded here */
 .tip {
-  position: absolute;
+  composes: tint from '../../internal/Motion.module.css';
   z-index: var(--orvain-z-index-raised);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--orvain-motion-duration-fast) ease;
 }
 .tipShow { opacity: 1; }
-/* hidden: parked in the plot's corner, no wider than the plot, so it never widens the scroll area */
-.tip:not(.tipShow) { inset-block-start: 0; inset-inline-start: 0; min-inline-size: min(150px, 100%); visibility: hidden; }
+/* closed: out of the layout flow and the reading order */
+.tip:not(.tipShow) { visibility: hidden; }
 
 /* brush and zoom: the readout and the overview's slider */
 .caption { margin: calc(var(--orvain-global-spacing-2) * 1px) 0 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--chart-muted); }
+/* the overview strip's control: a DS Slider (brush look) laid over the strip */
 .brushBar {
   position: absolute;
+  inset-inline-start: var(--chart-brush-x);
+  inset-block-start: var(--chart-brush-y);
+  inline-size: var(--chart-brush-w);
+  block-size: var(--chart-brush-h);
   box-sizing: border-box;
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);
   touch-action: none;
-  cursor: crosshair;
+  /* the window is drawn in the scene (plain card inset 4px in the wash): the slider adds no see-through band, only
+     the hairline round it; the frame reaches brushNudge past the strip, so the band stops that far plus the inset */
+  --slider-band: transparent;
+  --slider-height: var(--chart-brush-h);
+  --slider-brush-top: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --slider-brush-bottom: calc(var(--orvain-global-spacing-2-5) * 1px);
 }
-.brushBar:focus-visible { outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring); outline-offset: var(--orvain-focus-gap-width); }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk, .off, .dim, .tip { transition: none; }
+  .mk, .off, .dim { transition: none; }
   .pre .gy, .pre .gyNeg, .pre .gx, .pre .gxNeg, .pre .gs { transform: none; }
   .pre .fd { opacity: 1; }
   .pre .dr { stroke-dashoffset: 0; }
+}
+
+/* a parallel-coordinates axis kept from the pointer or the keys: a DS Slider (thin look, vertical) along each axis line.
+   The box lets the pointer through to the axis brush; only the small handles take it. A full range draws no fill. */
+.axisRange {
+  --slider-height: calc(var(--orvain-global-spacing-4) * 1px);
+  --slider-rail: calc(var(--orvain-chart-canvas-stroke-hair) * 1px);
+  --slider-knob: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --slider-track: var(--orvain-chart-canvas-grid);
+  --slider-fill: var(--chart-ink);
+  --slider-thumb: var(--chart-card);
+  position: absolute;
+  inset-block-start: var(--chart-range-y);
+  inset-inline-start: var(--chart-range-x);
+  block-size: var(--chart-range-h);
+  transform: translateX(-50%);
+  pointer-events: none;
+  touch-action: none;
+}
+.axisRange > * { block-size: 100%; }
+.axisRange [role='slider'] { pointer-events: auto; }
+.axisRangeFull { --slider-fill: transparent; }
+
+/* a folded tree node reached by the keys shows the focus ring */
+.plot[data-via='keyboard'] .fold.on {
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
+  outline-offset: var(--orvain-focus-gap-width);
 }

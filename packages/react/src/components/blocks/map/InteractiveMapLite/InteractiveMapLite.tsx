@@ -13,10 +13,12 @@ import { useMessages } from '../../../../internal/useMessages';
 import { prefersReducedMotion } from '../../../../internal/exitAnimation';
 import { Logo } from '../../../Asset';
 import { GeoMap } from '../../../GeoMap';
+import { ChartState } from '../../../Chart/ChartState';
 import { MapCallout } from '../../../MapCallout';
 import { MapMarker } from '../../../MapMarker';
 import { Tag } from '../../../Tag';
 import { Text } from '../../../Text';
+import shell from '@orvain/styles/components/blocks/map/MapShell.module.css';
 import styles from '@orvain/styles/components/blocks/map/InteractiveMapLite/InteractiveMapLite.module.css';
 
 export interface InteractiveMapLitePlace {
@@ -52,11 +54,15 @@ export interface InteractiveMapLiteProps extends Omit<HTMLAttributes<HTMLDivElem
   interval?: number;
   /** The map's name for assistive tech. Default the title. */
   mapLabel?: string;
+  /** `ready` (default), or `loading`, `empty` (also shown when `places` is empty) and `error`: the shared in-block state in the map's place, same height. */
+  state?: 'ready' | 'loading' | 'empty' | 'error';
+  /** The Retry pill of the `error` and `empty` states shows when this is set. */
+  onRetry?: () => void;
 }
 
 export const InteractiveMapLite = forwardRef<HTMLDivElement, InteractiveMapLiteProps>(
   (
-    { title, subtitle, app, places, live = true, interval = 3200, mapLabel, className, ...rest },
+    { title, subtitle, app, places, live = true, interval = 3200, mapLabel, state = 'ready', onRetry, className, ...rest },
     ref,
   ) => {
     const t = useMessages(enGeneralMap);
@@ -75,22 +81,28 @@ export const InteractiveMapLite = forwardRef<HTMLDivElement, InteractiveMapLiteP
     }, [interval, hovered, places.length]);
 
     const shown = places[Math.min(active, places.length - 1)];
+    const view = state !== 'ready' ? state : places.length === 0 ? 'empty' : 'ready';
 
     return (
-      <div ref={ref} className={clsx(styles.root, className)} {...rest}>
-        <div className={styles.head}>
-          {app && <Logo name={app} appearance="tile" tileSize="lg" />}
-          <div className={styles.titles}>
-            <span className={styles.title}>{title}</span>
-            {subtitle != null && <span className={styles.sub}>{subtitle}</span>}
-          </div>
-          {live && (
-            <Tag raised dot dotColor="var(--orvain-agent-accent-default)" className={styles.live} role="status">
-              {t('general.map.live')}
-            </Tag>
-          )}
-        </div>
-        <div className={styles.card}>
+      <div ref={ref} className={clsx(shell.tray, styles.root, className)} {...rest}>
+        <div className={clsx(shell.card, styles.card)}>
+          <header className={clsx(shell.header, styles.header)}>
+            <div className={clsx(shell.top, styles.top)}>
+              {app && <Logo name={app} appearance="tile" tileSize="md" />}
+              <div className={shell.titles}>
+                <span className={shell.title}>{title}</span>
+                {subtitle != null && <span className={clsx(shell.sub, styles.sub)}>{subtitle}</span>}
+              </div>
+              {live && (
+                <Tag raised size="sm" className={styles.live} role="status">
+                  {t('general.map.live')}
+                </Tag>
+              )}
+            </div>
+          </header>
+          {view !== 'ready' ? (
+            <ChartState illustration="location-filled-floor" className={styles.state} state={view} family="media" name={title} retry={!!onRetry} onRetry={onRetry} />
+          ) : (
           <GeoMap appearance="dots" label={mapLabel ?? title} heat={heat} className={styles.map}>
             {places.map((p, i) => (
               <MapMarker
@@ -113,15 +125,15 @@ export const InteractiveMapLite = forwardRef<HTMLDivElement, InteractiveMapLiteP
                 at={shown.at}
                 label={shown.name}
                 placement="above"
-                appearance="solid"
-                width={112}
+                width="var(--orvain-map-layout-lite-callout-width)"
                 className={styles.callout}
               >
-                <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" className={styles.place}>{shown.name}</Text>
+                <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" truncate fullTextOnHover className={styles.place}>{shown.name}</Text>
                 <b className={styles.value}>{shown.display ?? shown.value.toLocaleString()}</b>
               </MapCallout>
             )}
           </GeoMap>
+          )}
         </div>
       </div>
     );

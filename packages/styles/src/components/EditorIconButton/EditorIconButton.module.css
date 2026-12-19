@@ -31,6 +31,7 @@
 }
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   /* ── Geometry defaults (Basic, no-pill) ─────────────────── */
   --eii-root-w:            calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);  /* editorIconButton.geometry.basic.width */
   --eii-root-minw:         calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);  /* editorIconButton.geometry.basic.minWidth */
@@ -72,13 +73,11 @@
   appearance: none;
   -webkit-appearance: none;
   outline: none;
-  transition:
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* ── Icon container (the "Icon" node) ───────────────────────── */
 .iconBox {
+  composes: tint from '../../internal/Motion.module.css';
   display: flex;
   flex: 1 0 0;
   min-width: calc(var(--orvain-border-width-sm) * 1px);
@@ -93,10 +92,6 @@
   background-color: var(--eii-box-bg);
   box-shadow: var(--eii-box-shadow);
   color: var(--eii-icon);           /* drives the glyph's currentColor */
-  transition:
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .glyph,
@@ -115,17 +110,14 @@
 
 /* ── Tooltip (Tooltip, appearance solid / flat) — shown on hover/focus, above the button ── */
 .tooltip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + var(--eii-tip-gap));
-  transform: translateX(calc(-50% + var(--eii-tip-shift, 0px))); /* shift: set while shown at a clipping edge */
+  composes: tint from '../../internal/Motion.module.css';
+  /* Placed by the shared floating helper (useFloating) while shown. */
   z-index: calc(var(--orvain-z-index-raised) + 1);
   pointer-events: none;
   /* Out of layout while hidden, so a bubble hanging past a scroller's edge never widens its
      scroll area; aria-describedby still reads the label. */
   display: none;
   opacity: 0;
-  transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .root:hover ~ .tooltip,
 .root:focus-visible ~ .tooltip,
@@ -196,15 +188,15 @@
   --eii-box-bg: var(--orvain-color-surface-subtle);            /* Active — Neutrals/Surface/Disabled */
 }
 .variantBorder.active:not(:disabled):not(.disabled) {
-  --eii-box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-default), 0 calc(var(--orvain-border-width-sm) * 1px) calc(var(--orvain-border-width-md) * 1px) 0 color-mix(in srgb, var(--orvain-color-elevation-shadow-black) 12%, transparent); /* editorIconButton.shadow.borderActive */
+  --eii-box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft); /* editorIconButton.shadow.borderActive */
 }
 :is(.variantBasic, .variantBorder):hover:not(:disabled):not(.disabled),
 :is(.variantBasic, .variantBorder).stateHover:not(:disabled):not(.disabled) {
-  --eii-box-bg: var(--orvain-color-overlay-light-x2); /* Hover — Neutrals/Overlays/Light x2 */
+  --eii-box-bg: var(--orvain-color-surface-softer); /* Hover — Neutrals/Overlays/Light x2 */
 }
 :is(.variantBasic, .variantBorder):active:not(:disabled):not(.disabled),
 :is(.variantBasic, .variantBorder).statePressed:not(:disabled):not(.disabled) {
-  --eii-box-bg: var(--orvain-color-overlay-soft); /* Pressed — Neutrals/Overlays/Soft */
+  --eii-box-bg: var(--orvain-color-surface-softer); /* Pressed — Neutrals/Overlays/Soft */
 }
 :is(.variantBasic, .variantBorder):focus-visible:not(:disabled):not(.disabled),
 :is(.variantBasic, .variantBorder).stateFocused:not(:disabled):not(.disabled) {
@@ -218,21 +210,21 @@
 .variantFancy.active:not(:disabled):not(.disabled) {
   --eii-root-bg: var(--orvain-color-surface-subtle);          /* Active tray — Neutrals/Surface/Disabled */
   --eii-box-bg: var(--orvain-color-surface-light);          /* Active key — Neutrals/Surface/Clear */
-  --eii-box-shadow: var(--orvain-shadow-soft); /* editorIconButton.shadow.fancyActive */
+  --eii-box-shadow: var(--orvain-shadow-lift-soft); /* editorIconButton.shadow.fancyActive */
 }
 .variantFancy.active:not(.pill):not(:disabled):not(.disabled) {
   --eii-box-radius: calc(var(--orvain-border-radius-md) * 1px);            /* Active key — --xs-8 (the other Fancy states use --xs 4) */
 }
 .variantFancy:hover:not(:disabled):not(.disabled),
 .variantFancy.stateHover:not(:disabled):not(.disabled) {
-  --eii-root-bg: var(--orvain-color-overlay-light-x2); /* Hover tray — Neutrals/Overlays/Light x2 */
+  --eii-root-bg: var(--orvain-color-surface-softer); /* Hover tray — Neutrals/Overlays/Light x2 */
   --eii-root-border-width: calc(var(--orvain-border-width-sm) * 1px);
-  --eii-root-border-color: var(--orvain-color-border-default);             /* Neutrals/Border/Default */
+  --eii-root-border-color: var(--orvain-color-border-subtle);             /* Neutrals/Border/Default */
   --eii-box-bg: var(--orvain-color-surface-default);             /* Hover key — Neutrals/Surface/Default */
 }
 .variantFancy.pill:hover:not(:disabled):not(.disabled),
 .variantFancy.pill.stateHover:not(:disabled):not(.disabled) {
-  --eii-root-bg: var(--orvain-color-overlay-light); /* Hover tray (pill) — Overlays/Light */
+  --eii-root-bg: var(--orvain-color-surface-softer); /* Hover tray (pill) — Overlays/Light */
   --eii-root-border-width: 0;
   --eii-root-border-color: transparent;
   --eii-box-bg: var(--orvain-color-surface-light);             /* Hover key (pill) — Surface/Clear */
@@ -246,7 +238,7 @@
 }
 .variantFancy:active:not(:disabled):not(.disabled),
 .variantFancy.statePressed:not(:disabled):not(.disabled) {
-  --eii-root-bg: var(--orvain-color-overlay-soft); /* Pressed tray — Overlays/Soft */
+  --eii-root-bg: var(--orvain-color-surface-softer); /* Pressed tray — Overlays/Soft */
   --eii-root-border-width: calc(var(--orvain-border-width-sm) * 1px);
   --eii-root-border-color: var(--orvain-color-border-subtle);             /* Neutrals/Border/Subtle */
   --eii-box-bg:            transparent;
@@ -261,10 +253,6 @@
 .root.disabled {
   cursor: not-allowed;
 }
-
-/* Tooltip gap: the tail tip (or the bubble edge) sits 4px from the button in every style
-   (TooltipTrigger's default); the toolbar's tail-less ink bubble sits 8px away. */
-.tooltip { --eii-tip-gap: calc(var(--orvain-global-spacing-1) * 1px); }
 
 /* ============================================================
    Toolbar variant (code only): the rich editors' button. 36px square (sizes step down through
@@ -350,11 +338,9 @@
 }
 
 /* ── Tooltip side and keycap ── */
-.tipBottom .tooltip {
-  bottom: auto;
-  top: calc(100% + var(--eii-tip-gap));
-}
-.variantToolbar ~ .tooltip { --eii-tip-gap: calc(var(--orvain-global-spacing-2) * 1px); }
+
+/* The tooltip's side is set by the floating helper (tipSide); this marks the wrapper for CSS and tests. */
+.tipBottom .tooltip { transform-origin: top center; }
 
 /* The keycap after the name: a KbdKey size="2xs" (ink on the dark tooltips). */
 .tipKey {
@@ -380,13 +366,13 @@
   --eii-icon: currentColor;
 }
 :where(.variantToolbar.onInk) {
-  color: color-mix(in srgb, var(--orvain-color-content-inverted) 78%, transparent);
+  color: var(--orvain-color-content-on-dark-secondary);
 }
 .variantToolbar.onInk:hover:not(:disabled):not(.disabled),
 .variantToolbar.onInk.active:not(:disabled):not(.disabled),
 .variantToolbar.onInk[aria-expanded='true']:not(:disabled):not(.disabled),
 .variantToolbar.onInk:active:not(:disabled):not(.disabled) {
-  --eii-root-bg: color-mix(in srgb, var(--orvain-color-content-inverted) 14%, transparent);
+  --eii-root-bg: var(--orvain-color-overlay-white-soft);
   color: var(--orvain-color-content-inverted);
 }
 .variantToolbar.onInk:focus-visible:not(:disabled):not(.disabled) {
@@ -394,5 +380,5 @@
 }
 .variantToolbar.onInk:disabled,
 .variantToolbar.onInk.disabled {
-  color: color-mix(in srgb, var(--orvain-color-content-inverted) 40%, transparent);
+  color: var(--orvain-color-content-on-dark-faint);
 }

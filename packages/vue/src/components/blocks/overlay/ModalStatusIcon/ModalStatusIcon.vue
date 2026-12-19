@@ -11,31 +11,23 @@ export type ModalStatusIconType = 'default' | 'error' | 'warning' | 'success' | 
 export interface ModalStatusIconProps {
   /** Figma Type — neutral `default` or a status tone. Defaults to 'default'. */
   type?: ModalStatusIconType;
-  /** Figma Container — `true` draws the 40px circle (20px glyph); `false` the bare 24px glyph. Defaults to false. */
+  /** `true` draws the status tile (44px, radius lg, 22px glyph); `false` the bare glyph. Defaults to false. */
   container?: boolean;
-  /** With `container`: 'circle' (Modal Icons, default) or 'tile' (the Status Modals 40px
-   *  radius-12 header tile, one tone per type). */
-  shape?: 'circle' | 'tile';
-  /** With shape="tile": 'status' draws the status dialog tile (44px, radius 13, 22px glyph,
-   *  notice tints). Defaults to 'default'. */
-  look?: 'default' | 'status';
 }
 
 const props = withDefaults(defineProps<ModalStatusIconProps>(), {
   type: 'default',
   container: false,
-  shape: 'circle',
-  look: 'default',
 });
 
 defineSlots<{
-  /** Replaces the type's glyph (Figma "swap icon") — mirrors the React `icon` prop. Size it to 20px (container) or 24px (bare). */
+  /** Replaces the type's glyph (Figma "swap icon") — mirrors the React `icon` prop. Size it to 22px (container) or 24px (bare). */
   icon?(): unknown;
 }>();
 
 /* Status types draw the website's 1.5px outline glyphs (approved
    website-blocks change; Figma draws filled ones): 20px in the
-   container, 24px bare. `default` keeps Figma's 20-unit settings glyph. */
+   container (22px tile glyph), 24px bare. `default` keeps Figma's 20-unit settings glyph. */
 const GLYPH: Record<ModalStatusIconType, { name: IconDefinition; bare: IconDefinition; bareSize: number }> = {
   default: { name: iconModalConfigure, bare: iconModalConfigure, bareSize: 20 },
   error:   { name: iconStatusError,    bare: iconStatusError,    bareSize: 24 },
@@ -45,7 +37,7 @@ const GLYPH: Record<ModalStatusIconType, { name: IconDefinition; bare: IconDefin
 };
 
 const glyphName = computed(() => (props.container ? GLYPH[props.type].name : GLYPH[props.type].bare));
-const glyphSize = computed(() => (props.container ? 20 : GLYPH[props.type].bareSize));
+const glyphSize = computed(() => (props.container ? 22 : GLYPH[props.type].bareSize));
 </script>
 
 <!-- Figma "Modal Icons" — the decorative glyph a modal header leads with.
@@ -54,9 +46,7 @@ const glyphSize = computed(() => (props.container ? 20 : GLYPH[props.type].bareS
   <span
     :class="clsx(
       styles.root,
-      container && shape === 'circle' && styles.container,
-      container && shape === 'tile' && styles.iconTile,
-      container && shape === 'tile' && look === 'status' && styles.status,
+      container && styles.tile,
     )"
     :data-type="type"
     aria-hidden="true"

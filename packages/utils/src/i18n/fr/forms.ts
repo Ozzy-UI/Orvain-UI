@@ -195,4 +195,6 @@ export const forms = {
   'forms.tagPickers.stack.swatches.summary': '{names} et {count} de plus',
   'forms.tagPickers.sorted.other': 'Autre',
   'forms.tagPickers.sorted.description': 'Chaque étiquette de la bibliothèque a un genre ; celle que vous ajoutez prend la teinte de son genre et se range dans son groupe.',
+  'forms.tagPickers.comma.stateTitle': 'Aucun tag pour le moment',
+  'forms.tagPickers.comma.stateText': 'Les tags que vous ajoutez apparaissent ici.',
 } satisfies Partial<OrvainMessages>;

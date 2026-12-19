@@ -1,0 +1,38 @@
+{
+  "billing": {
+    "description": "Layout sizes the billing styles use: the widths, heights and bases that were width-magic numbers in the CSS.",
+    "layout": {
+      "checkoutMaxWidth": { "value": "900", "type": "dimension", "description": "Widest the checkout block grows." },
+      "checkoutDoneMaxWidth": { "value": "440", "type": "dimension", "description": "Widest the checkout block grows once the payment is done." },
+      "checkoutFormMaxHeight": { "value": "1600", "type": "dimension", "description": "Tallest the checkout form grows while it collapses." },
+      "checkoutFormMinWidth": { "value": "380", "type": "dimension", "description": "Narrowest the checkout form grows." },
+      "checkoutSummaryMaxWidth": { "value": "320", "type": "dimension", "description": "Widest the checkout summary grows." },
+      "invoicesMaxWidth": { "value": "860", "type": "dimension", "description": "Widest the invoices block grows." },
+      "invoiceTitlesBasis": { "value": "240", "type": "dimension", "description": "Flex basis of the invoice title column." },
+      "invoiceDetailColumn": { "value": "300", "type": "dimension", "description": "Width of the invoice detail column." },
+      "planComparisonMaxWidth": { "value": "1040", "type": "dimension", "description": "Widest the plan comparison grows." },
+      "planComparisonScrollerMaxHeight": { "value": "512", "type": "dimension", "description": "Tallest the plan comparison scroller grows before it scrolls." },
+      "planCtaMaxWidth": { "value": "192", "type": "dimension", "description": "Widest a plan call to action button grows." },
+      "planLimitMaxWidth": { "value": "160", "type": "dimension", "description": "Widest a plan limit field grows in a column." },
+      "planLimitCompactMaxWidth": { "value": "128", "type": "dimension", "description": "Widest a plan limit field grows in a compact column." },
+      "pricingTableMaxWidth": { "value": "1040", "type": "dimension", "description": "Widest the pricing table grows." },
+      "pricingTitlesBasis": { "value": "280", "type": "dimension", "description": "Flex basis of the pricing title column." },
+      "pricingCountMinWidth": { "value": "128", "type": "dimension", "description": "Narrowest the seat count grows." },
+      "subscriptionMaxWidth": { "value": "560", "type": "dimension", "description": "Widest the subscription panel grows." },
+      "upgradeCardMaxWidth": { "value": "440", "type": "dimension", "description": "Widest the upgrade card grows." },
+      "upgradeActionMinWidth": { "value": "150", "type": "dimension", "description": "Narrowest the upgrade button grows." },
+      "upgradeActionBasis": { "value": "180", "type": "dimension", "description": "Flex basis of the upgrade button." },
+      "usageBillingMaxWidth": { "value": "720", "type": "dimension", "description": "Widest the usage billing block grows." },
+      "stepperBox": { "value": "36", "type": "dimension", "description": "Size of a quantity stepper button." },
+      "stepperBoxSmall": { "value": "30", "type": "dimension", "description": "Size of a small quantity stepper button." },
+      "stepperBoxLarge": { "value": "44", "type": "dimension", "description": "Size of a large quantity stepper button." },
+      "stepperValueMinWidth": { "value": "28", "type": "dimension", "description": "Narrowest the quantity stepper value grows." },
+      "tierIconSize": { "value": "22", "type": "dimension", "description": "Size of a plan tier icon." },
+      "invoiceRowMinHeight": { "value": "44", "type": "dimension", "description": "Shortest an invoice row grows." },
+      "planNameMinHeight": { "value": "22", "type": "dimension", "description": "Shortest a plan name line grows." },
+      "pricingCaptionMinHeight": { "value": "18", "type": "dimension", "description": "Shortest a pricing caption grows." },
+      "capSliderHeight": { "value": "26", "type": "dimension", "description": "Height of the spending cap slider." },
+      "usageColumnsHeight": { "value": "96", "type": "dimension", "description": "Height of the usage columns chart." }
+    }
+  }
+}

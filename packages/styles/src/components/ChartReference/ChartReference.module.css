@@ -1,0 +1,81 @@
+/* ChartReference — a reference line or band placed on a ChartFrame's scale:
+ * an average, a target, a forecast zone or a highlighted range. The line is
+ * the AverageLine part (Figma "Chart Item [1.0]" 7432:62991); the band is a
+ * tinted, optionally textured, rectangle.
+ *
+ * The frame's scale gives the position as a 0–1 ratio (`--ref-at`, or
+ * `--ref-from` / `--ref-to` for a band) along the plot. */
+
+.root {
+  --ref-at: 0;
+  --ref-from: 0;
+  --ref-to: 0;
+
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* A line across the plot: over the marks, under the tooltips (as the bar
+   charts' average line). */
+.line {
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+}
+
+/* Horizontal line, measured from the bottom (value axis of a vertical frame). */
+.across {
+  inset-inline: 0;
+  inset-block-end: calc(var(--ref-at) * 100%);
+  transform: translateY(50%);
+}
+
+/* Horizontal line, measured from the top (categories of a horizontal frame). */
+.acrossFromTop {
+  inset-inline: 0;
+  inset-block-start: calc(var(--ref-at) * 100%);
+  transform: translateY(-50%);
+}
+
+/* Vertical line, measured from the left edge (physical, like the SVG marks). */
+.down {
+  inset-block: 0;
+  left: calc(var(--ref-at) * 100%);
+  transform: translateX(-50%);
+}
+
+/* A band: a soft tint of the series colour (the ghost-8 opacity, light and dark alike,
+ * never a saturated or solid block), plus an optional texture, under the marks drawn after it. */
+.band {
+  background: none;
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--chart-color);
+  opacity: var(--orvain-chart-ghost-8);
+}
+
+.bandValue {
+  inset-inline: 0;
+  inset-block: calc((1 - var(--ref-to)) * 100%) calc(var(--ref-from) * 100%);
+}
+
+.bandCategory {
+  inset-block: 0;
+  left: calc(var(--ref-from) * 100%);
+  right: calc((1 - var(--ref-to)) * 100%);
+}
+
+/* Band label, top start corner: the DS Badge (soft, pill) like the other reference tags. */
+.bandLabel {
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  inset-block-start: calc(var(--orvain-global-spacing-1) * 1px);  /* xxs */
+  inset-inline-start: calc(var(--orvain-global-spacing-2) * 1px); /* xs */
+  --ref-label-inset: calc(var(--orvain-global-spacing-4) * 1px);
+
+  display: inline-flex;
+  max-inline-size: calc(100% - var(--ref-label-inset));
+}

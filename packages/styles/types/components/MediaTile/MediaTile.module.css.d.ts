@@ -1,0 +1,30 @@
+// Generated from src/components/MediaTile/MediaTile.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly alignCenter: string;
+  readonly caption: string;
+  readonly card: string;
+  readonly current: string;
+  readonly disabled: string;
+  readonly fill: string;
+  readonly frame: string;
+  readonly glass: string;
+  readonly interactive: string;
+  readonly kicker: string;
+  readonly loading: string;
+  readonly media: string;
+  readonly meta: string;
+  readonly onGlass: string;
+  readonly onGlassStrong: string;
+  readonly overlay: string;
+  readonly overlayBottom: string;
+  readonly overlayBottomEnd: string;
+  readonly picture: string;
+  readonly plain: string;
+  readonly root: string;
+  readonly row: string;
+  readonly selected: string;
+  readonly sizeLg: string;
+  readonly state: string;
+  readonly stateTile: string;
+};
+export default styles;

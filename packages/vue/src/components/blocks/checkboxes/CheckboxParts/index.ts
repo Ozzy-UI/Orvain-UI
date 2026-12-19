@@ -1,6 +1,6 @@
 export { default as IconSquare } from './IconSquare.vue';
 export { default as AppTile } from './AppTile.vue';
-export { default as DotTag } from './DotTag.vue';
+export { default as TagPill } from './TagPill.vue';
 export { default as Capsule } from './Capsule.vue';
 export { default as Panel } from './Panel.vue';
 export { default as PanelHeader } from './PanelHeader.vue';

@@ -1,5 +1,5 @@
 <script lang="ts">
-import ModelTile from '../../../ModelTile/ModelTile.vue';
+import ModelFace from '../DropdownParts/ModelFace.vue';
 import { dropdownDemo } from '@orvain/utils';
 
 const DEMO = dropdownDemo(false).models;
@@ -22,7 +22,7 @@ import FlatButton from '../../../FlatButton/FlatButton.vue';
 import FieldTrigger from '../../../FieldTrigger/FieldTrigger.vue';
 import { useMessages } from '../../../../internal/useMessages';
 import {
-  DotTag,
+  TagPill,
   Gl,
   GlideHost,
   ModelMarks,
@@ -151,8 +151,7 @@ function chipKey(e: KeyboardEvent) {
   <!-- The options are not focusable on purpose: focus stays on the combobox (aria-activedescendant, WAI-ARIA APG), which owns the keyboard; clicks are the mouse path to the same pick. -->
   <div
     ref="rootEl"
-    :class="styles.root"
-    :style="{ '--dd-stage': '500px' }"
+    :class="[styles.root, styles.stage500]"
     @pointerdown.capture="touch"
     @keydown.capture="touch"
   >
@@ -160,7 +159,7 @@ function chipKey(e: KeyboardEvent) {
       <div ref="anchorEl" :class="styles.anch">
         <FieldTrigger
           ref="chipEl"
-          size="xs"
+          :size="40"
           :class="styles.chipt"
           haspopup="listbox"
           :expanded="s.open"
@@ -209,10 +208,10 @@ function chipKey(e: KeyboardEvent) {
                 ctrl.toggle(m.key);
               "
             >
-              <ModelTile :model="m.mark" :class="styles.mt" />
+              <ModelFace :model="m.mark" :class="styles.mt" />
               <span :class="styles.tx">
                 <b
-                  >{{ m.name }}<DotTag v-if="m.tag" :tint="m.tag[1]">{{ m.tag[0] }}</DotTag></b
+                  >{{ m.name }}<TagPill v-if="m.tag" :tint="m.tag[1]">{{ m.tag[0] }}</TagPill></b
                 >
                 <span :class="styles.m">{{ m.description }}</span>
               </span>

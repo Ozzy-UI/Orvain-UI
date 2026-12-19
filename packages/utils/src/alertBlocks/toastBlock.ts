@@ -252,7 +252,7 @@ export class ToastBlockMachine {
         this.emit({ type: 'send', name: 'upload' });
         tr.begin();
       };
-      tr.onSeen = () => this.autoPlay(() => this.later(() => this.fireFn(), 300));
+      tr.clock.onSeen = () => this.autoPlay(() => this.later(() => this.fireFn(), 300));
     }
   }
   private autoPlay(fn: () => void) {
@@ -296,7 +296,7 @@ export class ToastBlockMachine {
       this.emit({ type: 'send', name: kk });
       T.push({ ...intentMessage(kk, long), on });
     };
-    T.onSeen = () =>
+    T.clock.onSeen = () =>
       this.autoPlay(() =>
         (island ? ['info', 'warning', 'success'] : ['warning', 'success', 'info']).forEach((kk, i) =>
           this.later(() => this.fireFn(kk), 250 + i * (island ? 700 : 380)),
@@ -360,7 +360,7 @@ export class ToastBlockMachine {
       runJob(it);
     };
     this.fireFn = (key = 'upload') => start(key as ToastJobKey);
-    T.onSeen = () =>
+    T.clock.onSeen = () =>
       this.autoPlay(() => {
         this.later(() => start('upload'), 300);
         this.later(() => start('sync'), 900);
@@ -432,7 +432,7 @@ export class ToastBlockMachine {
       const m = attachmentMessage(name as ToastIntent, long);
       T.push({ ...m, on: on as any, onEsc: onEsc as any, peek, say: m.title });
     };
-    T.onSeen = () =>
+    T.clock.onSeen = () =>
       this.autoPlay(() =>
         (peek ? ['warning'] : ['success', 'info']).forEach((kk, i) =>
           this.later(() => this.fireFn(kk), 250 + i * 420),

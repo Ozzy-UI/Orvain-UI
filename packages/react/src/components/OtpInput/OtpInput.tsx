@@ -189,11 +189,12 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
     const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
     const rootRef = useRef<HTMLDivElement | null>(null);
     useEffect(() => {
-      const el = rootRef.current;
+      const el = rootRef.current?.querySelector<HTMLElement>(`.${styles.cells}`);
       if (!shake || !el) return;
-      el.classList.remove(styles.shaking!);
+      const cls = styles.shake!.split(' ');
+      el.classList.remove(...cls);
       void el.offsetWidth;
-      el.classList.add(styles.shaking!);
+      el.classList.add(...cls);
     }, [shake]);
     const focusOut = useFocusOut(onBlur, rest);
     const setInputRef = (i: number) => (el: HTMLInputElement | null) => {

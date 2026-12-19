@@ -1,5 +1,4 @@
 import type { SheetEntry } from './NavSheet';
-import { FlatButton } from '../../../FlatButton';
 import { useNavbarEnv } from './context';
 import { useDisclosureNav, useFit, useGlide } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
@@ -8,6 +7,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { HorizontalTabItem } from '../../../HorizontalTabItem';
 import { AccountChip } from './AccountChip';
 import { AccountMenu } from './AccountMenu';
+import { AuthButtons, type AuthButtonsHandle } from './AuthButtons';
 import { Brand } from './Brand';
 import { Hamburger } from './Hamburger';
 import { NavPanel } from './NavPanel';
@@ -40,6 +40,7 @@ export function MarketingBar({ look, defaultSignedIn = false, onNavigate, onSign
   const panel = useRef<HTMLDivElement>(null);
   const chip = useRef<HTMLButtonElement>(null);
   const signup = useRef<HTMLButtonElement>(null);
+  const auth = useRef<AuthButtonsHandle>(null);
   const burger = useRef<HTMLButtonElement>(null);
   const sheetChip = useRef<HTMLButtonElement | null>(null);
   const sheetId = useId();
@@ -89,7 +90,7 @@ export function MarketingBar({ look, defaultSignedIn = false, onNavigate, onSign
     const f = after.current;
     after.current = null;
     if (f === 'chip') chip.current?.focus();
-    else if (f === 'signup') signup.current?.focus();
+    else if (f === 'signup') (signup.current ?? auth.current?.signup)?.focus();
     else if (f === 'burger') burger.current?.focus();
   }, [signed, refit]);
 
@@ -121,21 +122,12 @@ export function MarketingBar({ look, defaultSignedIn = false, onNavigate, onSign
       <AccountChip showName block sub={user.email} person={{ ...user }} ref={sheetChip} expanded={acctOpen === 'sheet'} label={t('data.navbar.accountOf', { name: user.name })} onClick={() => setAcctOpen(acctOpen === 'sheet' ? null : 'sheet')} onOpenMenu={(last) => { setAcctFocus(last ? 'last' : 'first'); setAcctOpen('sheet'); }} />
     )
   ) : (
-    <>
-      <FlatButton variant="secondary" intent="neutral" size="sm" pill leftIcon={false} rightIcon={false} className={clsx(styles.pill, styles.sec, styles.nf)} data-in>
-        {mk.login}
-      </FlatButton>
-      {ink ? null : (
-        <FlatButton variant="primary" intent="ink" size="sm" pill leftIcon={false} rightIcon={false} className={clsx(styles.pill, styles.nf)} data-in>
-          {mk.signup}
-        </FlatButton>
-      )}
-    </>
+    <AuthButtons sheet login={mk.login} signup={ink ? undefined : mk.signup} loginLook="secondary" />
   );
 
   return (
     <>
-      <nav ref={bar} data-bar className={clsx(styles.bar, ink && styles.cap, ink && styles.ink)} aria-label={t('data.navbar.primary')}>
+      <nav ref={bar} data-bar data-theme={ink ? 'dark' : undefined} className={clsx(styles.bar, ink && styles.cap, ink && styles.ink)} aria-label={t('data.navbar.primary')}>
         <Brand label={t('data.navbar.homeOf', { name: content.brand.name })} onHome={() => go(mk.home)} />
         <span className={clsx(styles.sp, styles.hideN)} />
         <div ref={nav} className={clsx(styles.nav, styles.hideN)}>
@@ -164,9 +156,7 @@ export function MarketingBar({ look, defaultSignedIn = false, onNavigate, onSign
             </>
           ) : ink ? (
             <>
-              <FlatButton variant="tertiary" intent="neutral" size="sm" pill leftIcon={false} rightIcon={false} className={clsx(styles.pill, styles.ghost, styles.nf, styles.hideN1, styles.lgIn)} onClick={() => signIn()}>
-                {mk.login}
-              </FlatButton>
+              <AuthButtons login={mk.login} loginClass={clsx(styles.hideN1, styles.lgIn)} onLogin={() => signIn()} />
               <Signup ref={signup}
                 onDone={() => {
                   setFresh(true);
@@ -177,14 +167,7 @@ export function MarketingBar({ look, defaultSignedIn = false, onNavigate, onSign
               />
             </>
           ) : (
-            <>
-              <FlatButton variant="tertiary" intent="neutral" size="sm" pill leftIcon={false} rightIcon={false} className={clsx(styles.pill, styles.ghost, styles.nf, styles.hideN1)} onClick={() => signIn()}>
-                {mk.login}
-              </FlatButton>
-              <FlatButton ref={signup} variant="primary" intent="ink" size="sm" pill leftIcon={false} rightIcon={false} className={clsx(styles.pill, styles.nf)} onClick={() => signIn()}>
-                {mk.signup}
-              </FlatButton>
-            </>
+            <AuthButtons login={mk.login} signup={mk.signup} loginClass={styles.hideN1} ref={auth} onLogin={() => signIn()} onSignup={() => signIn()} />
           )}
         </div>
         <Hamburger ref={burger} expanded={sheetOpen} controls={sheetOpen ? sheetId : undefined} label={sheetOpen ? t('data.navbar.closeMenu') : t('data.navbar.openMenu')} onClick={() => setSheetOpen((o) => !o)} />

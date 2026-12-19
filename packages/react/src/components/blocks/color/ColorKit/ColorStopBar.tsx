@@ -87,7 +87,7 @@ export function ColorStopBar({ stops, cur, onSelect, onMove, addAt, removeById, 
           role="slider"
           data-id={s.id}
           className={clsx(styles.stp, freshId === s.id && styles.stpNew)}
-          style={{ left: `calc(12px + ${s.at / 100} * (100% - 24px))` }}
+          style={{ ['--ck-at' as string]: s.at / 100 }}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(s.at)}

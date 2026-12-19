@@ -2,6 +2,8 @@ import { measure } from './kit';
 import { type ChartSpec } from './spec';
 import type { ChartMarkFill, ChartNode, ChartTipRow } from './scene';
 import { curveD, MON, r2 } from './trendlib';
+import { BADGE, STAGGER, stagger, type ChartStroke } from './constants';
+import { rowDelay } from './trends';
 
 /**
  * Four charts the KPI metric blocks lean on: bars that diverge around zero with a net line,
@@ -74,7 +76,8 @@ const netBars: ChartSpec<NetBarsData> = {
     [d.max, d.max / 2, 0, -d.max / 2, -d.max].forEach((v) => {
       if (v === 0) k.hgrid(L, w - R, zero, true);
       else k.hgrid(L, w - R, y(v));
-      k.text(k.bg, L - 8, Math.round(y(v)) + 4, v === 0 ? '0' : signed(v, d.unit), { anchor: 'end', strong: v === 0 });
+      if (v === 0) k.piece.valueLabel(k.bg, L - 8, Math.round(y(v)) + 4, '0', { size: 'tick', anchor: 'end' });
+      else k.piece.axisLabel(k.bg, L - 8, Math.round(y(v)) + 4, signed(v, d.unit), { anchor: 'end' });
     });
     const n = d.categories.length;
     const band = pw / n;
@@ -82,25 +85,25 @@ const netBars: ChartSpec<NetBarsData> = {
     const net: [number, number][] = [];
     d.categories.forEach((c, i) => {
       const cx = L + band * (i + 0.5);
-      k.text(k.bg, cx, h - 6, band < 30 ? c[0]! : c, { anchor: 'middle' });
+      k.piece.axisLabel(k.bg, cx, h - 6, band < 30 ? c[0]! : c, { anchor: 'middle' });
       const up = d.up[i];
       const down = d.down[i];
       if (up == null || down == null) {
-        k.circle(k.bg, cx, zero, 2, 't2');
+        k.piece.point(k.bg, cx, zero, { tone: 't2', size: 'sm' });
         return;
       }
       const diff = up - down;
       const m = k.mark('month', { title: `${c} ${d.period}`, rows: [sw('acc', d.upLabel, `${d.unit.prefix}${up}${d.unit.suffix}`), sw('t2', d.downLabel, `${d.unit.prefix}${down}${d.unit.suffix}`), sw('ink', d.netLabel, signed(diff, d.unit))] }, [cx - band / 2, T, band, ph]);
-      k.bar(m.nodes, cx - bw / 2, y(up), cx + bw / 2, zero - 1, 't', 'acc', { grow: 'y', dl: i * 40, series: 'up' });
-      k.bar(m.nodes, cx - bw / 2, zero + 1, cx + bw / 2, y(-down), 'b', 't2', { grow: 'yneg', dl: i * 40 + 80, series: 'down' });
+      k.piece.bar(m.nodes, cx - bw / 2, y(up), cx + bw / 2, zero - 1, { end: 't', tone: 'acc', grow: 'y', dl: stagger(i), series: 'up' });
+      k.piece.bar(m.nodes, cx - bw / 2, zero + 1, cx + bw / 2, y(-down), { end: 'b', tone: 't2', grow: 'yneg', dl: stagger(i, { from: STAGGER.base * 2 }), series: 'down' });
       m.x = cx;
       m.y = y(up);
       net.push([cx, y(diff)]);
     });
     const line: ChartNode[] = [];
-    if (net.length > 1) line.push({ t: 'path', d: `M${net.map((p) => `${r2(p[0])} ${r2(p[1])}`).join('L')}`, stroke: 'ink', sw: 1.5, series: 'net' });
-    net.forEach((p) => k.circle(line, p[0], p[1], 3, 'card', { outline: 'ink', series: 'net' }));
-    k.fg.push({ t: 'g', children: line, fade: true, dl: 700 });
+    if (net.length > 1) k.piece.seriesLine(line, `M${net.map((p) => `${r2(p[0])} ${r2(p[1])}`).join('L')}`, { tone: 'ink', width: 'mark', draw: false, series: 'net' });
+    net.forEach((p) => k.piece.point(line, p[0], p[1], { tone: 'ink', kind: 'hollow', series: 'net' }));
+    k.fg.push({ t: 'g', children: line, fade: true, dl: STAGGER.late });
     const marks = k.marks;
     k.pick = (px, py) => {
       if (px < L - 8 || px > w || py < T - 8 || py > h) return -1;
@@ -115,7 +118,6 @@ const netBars: ChartSpec<NetBarsData> = {
       });
       return bi;
     };
-    k.crosshair = undefined;
     k.dim = true;
     k.start = marks.length - 1;
   },
@@ -169,6 +171,7 @@ const tickRing: ChartSpec<TickRingData> = {
     const step = 360 / slots;
     const sum = d.parts.reduce((a, p) => a + p.got, 0);
     const tw = Math.min(3, ((2 * Math.PI * R) / slots) * 0.42);
+    const tickW: ChartStroke = tw >= 2.6 ? 'bold' : tw >= 1.75 ? 'line' : 'mark';
     let slot = 0;
     d.parts.forEach((p, pi) => {
       const pts: [number, number][] = [];
@@ -179,7 +182,7 @@ const tickRing: ChartSpec<TickRingData> = {
         const [x1, y1] = polar(cx, cy, ri, a);
         const [x2, y2] = polar(cx, cy, R, a);
         pts.push([x1, y1], [x2, y2]);
-        k.line(m.nodes, x1, y1, x2, y2, 'plain', { stroke: q < p.got ? 'acc' : 't2', sw: tw, fade: true, dl: pi * 160 + q * 6 });
+        k.piece.seriesLine(m.nodes, `M${r2(x1)},${r2(y1)}L${r2(x2)},${r2(y2)}`, { tone: q < p.got ? 'acc' : 't2', width: tickW, draw: false, fade: true, dl: stagger(pi * 8 + q * 0.3, { step: 'tight' }) });
         slot++;
       }
       slot++;
@@ -190,8 +193,8 @@ const tickRing: ChartSpec<TickRingData> = {
       const ys = pts.map((q) => q[1]);
       m.hit = [Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) - Math.min(...xs) + 4, Math.max(...ys) - Math.min(...ys) + 4];
     });
-    k.text(k.bg, cx, cy + 12, String(sum), { anchor: 'middle', kind: 'big', suffix: d.suffix });
-    k.text(k.bg, cx, cy + 36, d.sub, { anchor: 'middle' });
+    k.piece.valueLabel(k.bg, cx, cy + 12, String(sum), { anchor: 'middle', size: 'big', suffix: d.suffix });
+    k.piece.axisLabel(k.bg, cx, cy + 36, d.sub, { anchor: 'middle' });
     k.dim = true;
     k.columns = undefined;
     k.start = 0;
@@ -229,7 +232,7 @@ export const limitLine: ChartSpec<LimitLineData> = {
   height: () => 196,
   legend: (_v, d) => [
     { label: d.series, tone: 'acc', texture: 'line' },
-    { label: `Over the ${d.limit.label} limit`, tone: 'red', texture: 'solid' },
+    { label: `Over the ${d.limit.label} limit`, tone: 'orange', texture: 'solid' },
     { label: d.requests.label, tone: 't2', texture: 'tick' },
   ],
   demo: {
@@ -252,7 +255,9 @@ export const limitLine: ChartSpec<LimitLineData> = {
   build(k, { data: d, w }) {
     const n = d.points.length;
     const L = 2;
-    const R = 34;
+    // the limit badge sits in the right margin, clear of the line
+    const badgeW = Math.ceil(measure(d.limit.label, BADGE.fontSize, 500)) + BADGE.paddingInline * 2;
+    const R = Math.max(34, badgeW + 6);
     const lt = 20;
     const lb = 112;
     const s0 = 130;
@@ -261,14 +266,12 @@ export const limitLine: ChartSpec<LimitLineData> = {
     const x = (i: number) => L + (i * pw) / (n - 1);
     const y = (v: number) => lb - (v / d.max) * (lb - lt);
     k.hgrid(L, w - R, lb, false);
-    k.text(k.bg, 0, 10, d.axis);
-    k.text(k.bg, 0, s0 - 4, d.requests.label);
-    // the limit: a dashed rule with a pill at the right
+    k.piece.axisLabel(k.bg, 0, 10, d.axis);
+    k.piece.axisLabel(k.bg, 0, s0 - 4, d.requests.label);
+    // the limit: a dotted rule with a soft badge at the right
     const ly = Math.round(y(d.limit.value)) + 0.5;
-    k.line(k.bg, L, ly, w - R + 2, ly, 'ref', { stroke: 'ink', sw: 1.25 });
-    const pillW = Math.max(28, measure(d.limit.label, 11, 600) + 14);
-    k.bg.push({ t: 'rect', x: r2(w - pillW), y: r2(ly - 9), w: pillW, h: 18, r: 9, fill: 't1' });
-    k.text(k.bg, w - pillW / 2, ly + 4, d.limit.label, { anchor: 'middle', strong: true });
+    k.piece.rule(k.bg, { kind: 'limit', x1: L, y1: ly, x2: w - R + 2, y2: ly });
+    k.piece.badge(k.bg, w, ly, d.limit.label, { tone: 'neutral', anchor: 'end', fade: false });
     const rmax = Math.max(...d.points.map((p) => p.requests));
     const pts: [number, number][] = d.points.map((p, i) => [x(i), y(p.value)]);
     d.points.forEach((p, i) => {
@@ -280,17 +283,17 @@ export const limitLine: ChartSpec<LimitLineData> = {
       m.x = x(i);
       m.y = y(p.value);
       m.dots = [{ x: x(i), y: y(p.value), tone: 'acc' }];
-      k.bg.push({ t: 'rect', x: r2(x(i) - 1), y: r2(s1 - th), w: 2, h: r2(th), r: 1, fill: i === n - 1 ? 'acc' : 't2', grow: 'y', dl: i * 14 });
+      k.piece.bar(k.bg, x(i) - 1, s1 - th, x(i) + 1, s1, { tone: i === n - 1 ? 'acc' : 't2', radius: 'xs', grow: 'y', dl: rowDelay(i, n) });
     });
-    k.bg.push({ t: 'path', d: curveD(pts), stroke: 'acc', sw: 2, draw: true });
+    k.piece.seriesLine(k.bg, curveD(pts));
     const dots: ChartNode[] = [];
     d.points.forEach((p, i) => {
-      if (p.value > d.limit.value) k.circle(dots, x(i), y(p.value), 2.5, 'red');
+      if (p.value > d.limit.value) k.piece.point(dots, x(i), y(p.value), { size: 'sm', state: 'over' });
     });
-    k.fg.push({ t: 'g', children: dots, fade: true, dl: 600 });
-    k.text(k.bg, x(0), s1 + 18, d.ends[0], { anchor: 'start' });
-    k.text(k.bg, x(n - 1), s1 + 18, d.ends[1], { anchor: 'end' });
-    k.latest(x(n - 1), y(d.points[n - 1]!.value), { base: s1, dl: 850 });
+    k.fg.push({ t: 'g', children: dots, fade: true, dl: stagger(8, { step: 'wide' }) });
+    k.piece.axisLabel(k.bg, x(0), s1 + 18, d.ends[0], { anchor: 'start' });
+    k.piece.axisLabel(k.bg, x(n - 1), s1 + 18, d.ends[1], { anchor: 'end' });
+    k.latest(x(n - 1), y(d.points[n - 1]!.value), { base: s1 });
     const marks = k.marks;
     k.pick = (px, py) => {
       if (px < L - 12 || px > w - R + 12 || py < 0 || py > s1 + 24) return -1;
@@ -305,7 +308,7 @@ export const limitLine: ChartSpec<LimitLineData> = {
       });
       return bi;
     };
-    k.crosshair = { top: 0, bottom: s1 };
+    k.piece.crosshair(0, s1);
     k.start = n - 1;
   },
 };
@@ -363,36 +366,37 @@ const scaleMeter: ChartSpec<ScaleMeterData> = {
     const sp = (w - tw) / (n - 1);
     const xv = (v: number) => ((v - d.low) / (d.high - d.low)) * (w - tw);
     const f = Math.round(((d.value - d.low) / (d.high - d.low)) * (n - 1));
-    k.text(k.bg, 0, 10, d.ends[0]);
-    k.text(k.bg, w, 10, d.ends[1], { anchor: 'end' });
+    k.piece.axisLabel(k.bg, 0, 10, d.ends[0]);
+    k.piece.axisLabel(k.bg, w, 10, d.ends[1], { anchor: 'end' });
     const m0 = k.mark('level', { title: `${d.name}, now`, rows: [sw('acc', 'Level', `${d.value} ${d.unit}`)] }, [0, 22, f * sp + tw, 40]);
-    for (let i = 0; i < n; i++) m0.nodes.push({ t: 'rect', x: r2(i * sp), y: 22, w: tw, h: 40, r: 2, fill: i <= f ? 'acc' : 't1', fade: i <= f ? true : undefined, dl: i <= f ? i * 12 : undefined });
+    for (let i = 0; i < n; i++) k.piece.bar(m0.nodes, i * sp, 22, i * sp + tw, 62, { role: i <= f ? 'fill' : 'track', radius: 'xs', fade: i <= f ? true : undefined, dl: i <= f ? rowDelay(i, f + 1) : undefined });
     m0.x = (f * sp + tw) / 2;
     m0.y = 22;
     const px = xv(d.peak.value) + tw / 2;
     const m1 = k.mark('peak', { title: 'Peak in the last hour', rows: [sw('ink', d.peak.at, `${d.peak.value} ${d.unit}`)] }, [px - 5, 14, 10, 50]);
-    m1.nodes.push({ t: 'path', d: `M${r2(px - 4)} 14L${r2(px + 4)} 14L${r2(px)} 19Z`, fill: 'ink' });
-    m1.nodes.push({ t: 'rect', x: r2(px - 1), y: 20, w: 2, h: 44, r: 1, fill: 'ink' });
+    k.piece.fillPath(m1.nodes, `M${r2(px - 4)} 14L${r2(px + 4)} 14L${r2(px)} 19Z`, { fill: 'ink' });
+    k.piece.bar(m1.nodes, px - 1, 20, px + 1, 64, { tone: 'ink', radius: 'xs' });
     m1.x = px;
     m1.y = 14;
     const lx = xv(d.limit) + tw / 2;
     const headroom = d.limit - d.value;
     const m2 = k.mark('limit', { title: 'Exposure limit', rows: [sw('ink', 'Limit', `${d.limit} ${d.unit}`), row('Headroom now', headroom > 0 ? `${headroom} ${d.unit}` : 'over')] }, [lx - 4, 18, 8, 48]);
-    k.line(m2.nodes, lx, 18, lx, 66, 'ref', { stroke: 'ink', sw: 1.25 });
+    k.piece.rule(m2.nodes, { kind: 'limit', x1: lx, y1: 18, x2: lx, y2: 66 });
     m2.x = lx;
     m2.y = 18;
-    k.text(k.bg, 0, 80, String(d.low), { strong: true });
-    k.text(k.bg, w, 80, String(d.high), { anchor: 'end', strong: true });
+    k.piece.valueLabel(k.bg, 0, 80, String(d.low), { size: 'tick' });
+    k.piece.valueLabel(k.bg, w, 80, String(d.high), { size: 'tick', anchor: 'end' });
     d.marks.forEach((v) => {
       const xx = xv(v) + tw / 2;
-      k.line(k.bg, xx, 66, xx, 70, 'plain', { stroke: 't3', sw: 1 });
-      k.text(k.bg, xx, 80, v === d.limit ? `${v} limit` : String(v), { anchor: 'middle' });
+      k.piece.rule(k.bg, { kind: 'base', tone: 't3', x1: xx, y1: 66, x2: xx, y2: 70 });
+      k.piece.axisLabel(k.bg, xx, 80, v === d.limit ? `${v} limit` : String(v), { anchor: 'middle' });
     });
     d.zones.forEach((z) => {
       const a = xv(z.from) + tw / 2;
       const b = xv(z.to) + tw / 2;
       const on = d.value >= z.from && d.value < z.to;
-      k.text(k.bg, (a + b) / 2, 98, z.label, { anchor: 'middle', strong: on });
+      if (on) k.piece.valueLabel(k.bg, (a + b) / 2, 98, z.label, { size: 'tick', anchor: 'middle' });
+      else k.piece.axisLabel(k.bg, (a + b) / 2, 98, z.label, { anchor: 'middle' });
     });
     k.columns = undefined;
     k.dim = true;

@@ -4,6 +4,7 @@
  * strip that carries several insights in turn, its volume set by the insight's weight). Insights are polite
  * statuses. These classes hold the state and the timers; they draw nothing.
  */
+import { HoldClock } from '../clock';
 import { addTicker, raf2, Store, watchVisible, type Ticker } from './clock';
 import { Announcer } from './toastBlock';
 import { queueInsights, type QueueInsight } from './insightDemo';
@@ -269,7 +270,8 @@ export class VolumeMachine extends InsightBase<VolumeSnapshot> {
     raf2(() => this.set({ zero: false }));
   }
   watch(el: Element): () => void {
-    const w = { onSeen: () => this.seenOnce() } as { vis?: boolean; onSeen?: () => void };
+    const w = new HoldClock();
+    w.onSeen = () => this.seenOnce();
     return watchVisible(w, el);
   }
   pick(i: number) {
@@ -352,9 +354,7 @@ export interface QueueSnapshot {
   note: Note | null;
 }
 export class QueueMachine extends InsightBase<QueueSnapshot> implements Ticker {
-  vis = false;
-  hover = false;
-  focusWithin = false;
+  readonly clock = new HoldClock();
   private prog = 0;
   private stop: (() => void) | undefined;
   private frames = new Set<(p: number) => void>();
@@ -370,7 +370,7 @@ export class QueueMachine extends InsightBase<QueueSnapshot> implements Ticker {
     this.stop = addTicker(this);
   }
   watch(el: Element) {
-    return watchVisible(this, el);
+    return watchVisible(this.clock, el);
   }
   /** Subscribes to the progress of the current insight (0 → 1). */
   onProgress(fn: (p: number) => void) {
@@ -429,14 +429,14 @@ export class QueueMachine extends InsightBase<QueueSnapshot> implements Ticker {
     this.set({ items: queueInsights(this.o.long), cur: 0, dir: 1, step: this.snap.step + 1, focusReq: this.focus('go') });
   }
   setHover(on: boolean) {
-    this.hover = on;
+    this.clock.hover = on;
   }
   setFocusWithin(on: boolean) {
-    this.focusWithin = on;
+    this.clock.focusWithin = on;
   }
   tick(dt: number) {
     const s = this.snap;
-    if (!s.playing || !s.items.length || !this.vis || this.hover || document.hidden || this.focusWithin) return;
+    if (!s.playing || !s.items.length || this.clock.paused) return;
     this.prog += dt / 8000;
     this.frames.forEach((f) => f(Math.min(1, this.prog)));
     if (this.prog >= 1) this.go(1);

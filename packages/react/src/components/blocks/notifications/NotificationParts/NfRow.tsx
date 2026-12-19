@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { iconArchive, iconBook, iconCheck, iconChevronDown, iconClock, iconRocket, iconUndo } from '@orvain/icons';
-import { enDataNotifications, feedPlain, type NfItem, type NotificationsStore, type NfVariant } from '@orvain/utils';
+import { enDataNotifications, feedPlain, formatAbsoluteTime, type NfItem, type NotificationsStore, type NfVariant } from '@orvain/utils';
 import { Badge } from '../../../Badge';
 import { FlatButton } from '../../../FlatButton';
 import { IconButton } from '../../../IconButton';
@@ -10,7 +10,8 @@ import { useMessages } from '../../../../internal/useMessages';
 import { FeedSentence } from '../../activityFeed/FeedParts/FeedSentence';
 import { FeedRow } from '../../../FeedRow';
 import { IconTile } from '../../../IconTile';
-import { ListTip } from '../../lists/ListParts/ListTip';
+import { MediaTile } from '../../../MediaTile';
+import { FeedTip } from '../../activityFeed/FeedParts/FeedTip';
 import { ReactionPill } from '../../../ReactionPill';
 import { REACTIONS } from '../../textareas/TaggingThreadBlock/reactions';
 import { NfFollow } from './NfFollow';
@@ -39,6 +40,7 @@ export interface NfRowProps {
   controls?: ReactNode;
   /** No actions at all and the row sits in a stack. */
   tabIndex?: number;
+  /** Arrived just now: fades and slides in. */
   fresh?: boolean;
   /** A row inside a stack: less padding. */
   compact?: boolean;
@@ -75,7 +77,7 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
 
   return (
     <FeedRow
-      className={clsx(styles.row, open && styles.rowOpen, fresh && styles.fresh)}
+      className={clsx(styles.row, open && styles.rowOpen, fresh && styles.arrive)}
       role="article"
       tabIndex={tabIndex}
       data-nf-row=""
@@ -95,22 +97,18 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
       compact={compact}
       faces={item.duo}
       face={item.face}
-      lead={item.duo || item.face ? undefined : <IconTile appearance="lit" intent={item.tile?.tone === 'green' ? 'success' : 'purple'} size={36} aria-hidden="true">{tileIcon(item)}</IconTile>}
+      lead={item.duo || item.face ? undefined : <IconTile appearance="soft" intent={item.tile?.tone === 'green' ? 'success' : 'purple'} size={36} aria-hidden="true">{tileIcon(item)}</IconTile>}
       sentenceId={`${id}-s`}
       sentence={<FeedSentence segs={item.sentence} />}
       line={line}
       lineClamp={(!!item.replied && inPlace) || (!item.replied && inPlace && !!quote)}
       media={
-        item.thumb ? (
-          <span className={styles.thumb} role="img" aria-label={t('data.notifications.postPhoto')}>
-            <svg viewBox="0 0 44 44" aria-hidden="true">
+        item.thumb ? <MediaTile framed className={styles.thumb} role="img" aria-label={t('data.notifications.postPhoto')} media={<svg viewBox="0 0 44 44" aria-hidden="true">
               <rect width="44" height="44" fill="var(--orvain-color-brand-surface-tint)" />
               <circle cx="30" cy="14" r="5.5" fill="var(--orvain-color-surface-light)" />
               <path d="M0 33c6-8 12-12 17-12s9 5 13 8 8 3 14-3v18H0Z" fill="var(--orvain-color-brand-surface-tint-strong)" />
               <path d="M0 38c6-5 10-7 16-5s8 5 14 4 10-3 14-7v14H0Z" fill="var(--orvain-color-brand-surface-solid)" />
-            </svg>
-          </span>
-        ) : undefined
+            </svg>} /> : undefined
       }
       quote={
         quote && !inPlace && !item.replied ? (
@@ -122,6 +120,8 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
       file={item.file}
       onFileClick={item.file ? () => store.opening(item.id, item.file!.name) : undefined}
       time={<NfTime at={item.at} now={now} rel={rel} id={`${id}-t`} />}
+      timeDateTime={item.at.toISOString()}
+      timeFull={formatAbsoluteTime(item.at)}
       dotLabel={markLabel}
       dotShortcut="U"
       onDotClick={() => store.toggleRead(item.id)}
@@ -132,19 +132,19 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
         acts !== 'none' ? (
           <>
             {acts === 'expand' ? (
-              <ListTip label={open ? t('data.notifications.closeLabel') : t('data.notifications.openLabel')} shortcut={open ? 'Esc' : '↵'}>
+              <FeedTip label={open ? t('data.notifications.closeLabel') : t('data.notifications.openLabel')} shortcut={open ? 'Esc' : '↵'}>
                 <IconButton size={28} shape="round" icon={iconChevronDown} className={styles.chev} data-act="xp" tabIndex={-1} aria-expanded={open} aria-controls={`${id}-xp`} aria-label={open ? t('data.notifications.closeLabel') : t('data.notifications.openLabel')} onClick={() => store.toggleOpen(item.id)} />
-              </ListTip>
+              </FeedTip>
             ) : null}
             {acts === 'snooze-archive' ? <NfSnooze store={store} item={item} now={now} onHold={setHold} /> : null}
             {acts === 'unsnooze-archive' ? (
-              <ListTip label={t('data.notifications.backToInbox')}>
+              <FeedTip label={t('data.notifications.backToInbox')}>
                 <IconButton size={28} shape="round" icon={iconUndo} data-act="unsnz" tabIndex={-1} aria-label={t('data.notifications.unsnooze')} onClick={() => store.unsnooze(item.id)} />
-              </ListTip>
+              </FeedTip>
             ) : null}
-            <ListTip label={t('data.notifications.archive')} shortcut="E">
+            <FeedTip label={t('data.notifications.archive')} shortcut="E">
               <IconButton size={28} shape="round" icon={iconArchive} data-act="arch" tabIndex={-1} aria-label={t('data.notifications.archive')} onClick={() => store.archive(item.id)} />
-            </ListTip>
+            </FeedTip>
           </>
         ) : undefined
       }
@@ -154,9 +154,9 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
           {item.reactions.map((r) => {
             const name = t(`data.notifications.${nfReactionLabel(r.emoji)}`);
             return (
-              <ListTip key={r.emoji} label={r.me ? t('data.notifications.removeYours') : t('data.notifications.reactWith', { name: name.toLowerCase() })}>
+              <FeedTip key={r.emoji} label={r.me ? t('data.notifications.removeYours') : t('data.notifications.reactWith', { name: name.toLowerCase() })}>
                 <ReactionPill size={24} asset={REACTIONS.find((x) => x.id === r.emoji)!.asset} label={name} count={r.n} pressed={!!r.me} data-act="rx" tabIndex={-1} aria-label={t('data.notifications.reactionLabel', { name, count: r.n })} onClick={() => store.react(item.id, r.emoji)} />
-              </ListTip>
+              </FeedTip>
             );
           })}
         </div>
@@ -170,7 +170,7 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
         <div className={styles.ctl}>
           {item.joined ? (
             <span className={styles.res}>
-              <Badge type="withDot" dotSize="md" intent={item.joined === 'Accepted' ? 'success' : 'neutral'} appearance="tint" size="2xs" pill className={styles.dt}>
+              <Badge intent={item.joined === 'Accepted' ? 'success' : 'neutral'} appearance="soft" size="2xs" pill>
                 {item.joined === 'Accepted' ? t('data.notifications.accepted') : t('data.notifications.declined')}
               </Badge>
               <FlatButton variant="tertiary" intent="neutral" size="3xs" pill rightIcon={false} swapLeftIcon={<IconBase icon={iconUndo} size={15} />} data-act="unjoin" tabIndex={-1} onClick={() => store.answerJoin(item.id, null)}>
@@ -191,21 +191,21 @@ export function NfRow({ store, item, variant, now, rel, acts, selected, open = f
       ) : null}
       {item.snooze ? (
         <div className={styles.ctl}>
-          <Badge type="leftIcon" leadingIcon={<IconBase icon={iconClock} size={12} />} intent="neutral" appearance="tint" size="xs" pill>
+          <Badge type="leftIcon" leadingIcon={<IconBase icon={iconClock} size={12} />} intent="neutral" appearance="soft" size="xs" pill>
             {x.back(item.snooze, now)}
           </Badge>
         </div>
       ) : null}
       {item.back ? (
         <div className={styles.ctl}>
-          <Badge type="leftIcon" leadingIcon={<IconBase icon={iconClock} size={12} />} intent="brand" appearance="tint" size="xs" pill>
+          <Badge type="leftIcon" leadingIcon={<IconBase icon={iconClock} size={12} />} intent="brand" appearance="soft" size="xs" pill>
             {t('data.notifications.backFromSnooze')}
           </Badge>
         </div>
       ) : null}
       {controls}
       {inPlace ? (
-        <Fold open={open} id={`${id}-xp`} data-xp="">
+        <Fold open={open} id={`${id}-xp`} className={styles.xp} data-xp="">
           <div className={styles.xpIn}>
             <NfPanel open={open} store={store} item={item} />
           </div>

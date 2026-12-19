@@ -1,4 +1,5 @@
-import type { ChartMark, ChartNode, ChartTone } from './scene';
+import type { ChartLineKind, ChartMark, ChartNode, ChartState, ChartTone } from './scene';
+import { STROKE } from './constants';
 
 /**
  * What a framework view needs to draw one scene node: the SVG tag, CSS-module
@@ -14,6 +15,8 @@ export interface ChartNodeView {
   delay?: number | undefined;
   text?: string | undefined;
   suffix?: string | undefined;
+  /** Full text of a cut label (the element's `<title>`). */
+  title?: string | undefined;
   series?: string | undefined;
   /** Pattern id when the fill is a pattern. */
   children?: ChartNode[] | undefined;
@@ -22,10 +25,24 @@ export interface ChartNodeView {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fillKey = (t: ChartTone) => `f${cap(t)}`;
 const strokeKey = (t: ChartTone) => `s${cap(t)}`;
+const badgeFillKey = (t: string) => `bdg${cap(t)}`;
+const badgeTextKey = (t: string) => `bdgT${cap(t)}`;
+const badgeGlyphKey = (t: string) => `bdgG${cap(t)}`;
 
 const GROW_KEY = { y: 'gy', yneg: 'gyNeg', x: 'gx', xneg: 'gxNeg', s: 'gs' } as const;
-const LINE_KEY = { grid: 'gl', base: 'bl', drop: 'drop', dropAcc: 'dropAcc', track: 'trk', ref: 'ref', connector: 'cn', plain: '' } as const;
+const LINE_KEY = { grid: 'gl', base: 'bl', drop: 'drop', dropAcc: 'dropAcc', track: 'trk', ref: 'ref', plain: '' } as const;
+/** Stroke width of each line kind, unless the line sets its own `sw` (the sheet sets no width, so the attribute always applies). */
+const LINE_WIDTH: Record<ChartLineKind, number> = { grid: STROKE.hair, base: STROKE.hair, drop: STROKE.hair, dropAcc: STROKE.hair, track: STROKE.mark, ref: STROKE.hair, plain: STROKE.hair };
+/** Sheet classes of the piece states that change how a node draws (projected and over change the piece itself). */
+const STATE_KEY: Partial<Record<ChartState, string>> = { hover: 'stHover', focus: 'stFocus', selected: 'stSelected', dimmed: 'stDimmed' };
 const TEXT_KEY = { tick: 'tick', cat: 'cat', ttl: 'ttl', vl: 'vl', vlab: 'vlab', big: 'big' } as const;
+
+/** A selected piece reads emphasised: boxes get the lightest hairline, text and strokes take full ink (never the hairline, which would wash them out). */
+function selectedKey(n: ChartNode): string {
+  if (n.t === 'text') return 'stInkText';
+  if (n.t === 'line' || (n.t === 'path' && n.stroke) || (n.t === 'circle' && !!n.outline)) return 'stInkLine';
+  return 'stSelected';
+}
 
 /** The element for a scene node. */
 export function nodeView(n: ChartNode): ChartNodeView {
@@ -33,6 +50,8 @@ export function nodeView(n: ChartNode): ChartNodeView {
   const attrs: Record<string, string | number> = {};
   if (n.grow) keys.push(GROW_KEY[n.grow]);
   if (n.fade) keys.push('fd');
+  const stateKey = n.state ? (n.state === 'selected' ? selectedKey(n) : STATE_KEY[n.state]) : undefined;
+  if (stateKey) keys.push(stateKey);
   const base = { delay: n.dl, series: n.series };
   const fill = (f: string | undefined) => {
     if (!f) return;
@@ -42,7 +61,12 @@ export function nodeView(n: ChartNode): ChartNodeView {
   };
   switch (n.t) {
     case 'rect':
-      fill(n.fill);
+      if (n.badge) keys.push(badgeFillKey(n.badge));
+      else fill(n.fill);
+      if (n.outline) {
+        keys.push(strokeKey(n.outline));
+        attrs['stroke-width'] = STROKE.hair;
+      }
       Object.assign(attrs, { x: n.x, y: n.y, width: n.w, height: n.h });
       if (n.r) attrs.rx = n.r;
       if (n.fillOpacity != null) attrs['fill-opacity'] = n.fillOpacity;
@@ -53,7 +77,25 @@ export function nodeView(n: ChartNode): ChartNodeView {
       if (n.stroke) {
         keys.push(strokeKey(n.stroke));
         attrs.fill = 'none';
-        attrs['stroke-width'] = n.sw ?? 1.5;
+        attrs['stroke-width'] = n.sw ?? STROKE.mark;
+        attrs['stroke-linecap'] = 'round';
+        attrs['stroke-linejoin'] = 'round';
+      }
+      if (n.outline) {
+        keys.push(strokeKey(n.outline));
+        attrs['stroke-width'] = STROKE.hair;
+      }
+      if (n.paint) {
+        attrs.stroke = `url(#${n.paint.slice(2)})`;
+        attrs.fill = 'none';
+        attrs['stroke-width'] = n.sw ?? STROKE.mark;
+        attrs['stroke-linecap'] = 'round';
+        attrs['stroke-linejoin'] = 'round';
+      }
+      if (n.badge) {
+        keys.push(badgeGlyphKey(n.badge));
+        attrs.fill = 'none';
+        attrs['stroke-width'] = n.sw ?? STROKE.mark;
         attrs['stroke-linecap'] = 'round';
         attrs['stroke-linejoin'] = 'round';
       }
@@ -71,20 +113,17 @@ export function nodeView(n: ChartNode): ChartNodeView {
       Object.assign(attrs, { x1: n.x1, y1: n.y1, x2: n.x2, y2: n.y2 });
       if (LINE_KEY[n.kind]) keys.push(LINE_KEY[n.kind]);
       if (n.stroke) keys.push(strokeKey(n.stroke));
-      if (n.sw) {
-        attrs['stroke-width'] = n.sw;
-        attrs['stroke-linecap'] = 'round';
-      }
+      attrs['stroke-width'] = n.sw ?? LINE_WIDTH[n.kind];
+      if (n.sw) attrs['stroke-linecap'] = 'round';
       return { tag: 'line', keys, attrs, ...base };
     case 'circle':
       Object.assign(attrs, { cx: n.cx, cy: n.cy, r: n.r });
-      if (n.halo) keys.push('fHalo');
-      else fill(n.fill);
+      fill(n.fill);
       if (n.ring) keys.push('dot');
       if (n.fillOpacity != null) attrs['fill-opacity'] = n.fillOpacity;
       if (n.outline) {
         keys.push(strokeKey(n.outline));
-        attrs['stroke-width'] = 1.5;
+        attrs['stroke-width'] = n.hair ? STROKE.hair : STROKE.mark;
       }
       return { tag: 'circle', keys, attrs, ...base };
     case 'text':
@@ -93,8 +132,9 @@ export function nodeView(n: ChartNode): ChartNodeView {
       if (n.strong) keys.push('tx', 'b6');
       if (n.halo) keys.push('halo');
       if (n.tone) keys.push(fillKey(n.tone));
+      if (n.badge) keys.push(badgeTextKey(n.badge));
       if (n.rot) attrs.transform = `rotate(${n.rot} ${n.x} ${n.y - 4})`;
-      return { tag: 'text', keys, attrs, text: n.s, suffix: n.suffix, ...base };
+      return { tag: 'text', keys, attrs, text: n.s, suffix: n.suffix, title: n.title, ...base };
     case 'g':
       if (n.tx || n.ty) attrs.transform = `translate(${n.tx ?? 0} ${n.ty ?? 0})`;
       return { tag: 'g', keys, attrs, children: n.children, ...base };

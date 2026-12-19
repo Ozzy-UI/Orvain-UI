@@ -38,6 +38,7 @@ import { useJobsVersion, useUploadEntries } from '../UploadParts/useUploadEntrie
 import { useUploadSay } from '../UploadParts/useUploadSay';
 import parts from '@orvain/styles/components/blocks/upload/UploadParts/UploadParts.module.css';
 import Divider from '../../../Divider/Divider.vue';
+const SAVED_MS = 1600;
 
 /**
  * Attach files to a form: a dashed zone that states its limits before the
@@ -95,7 +96,7 @@ const doSave = () => {
   saved.value = true;
   say(t('data.upload.saved'));
   emit('save', entries.value.map((e) => e.seed));
-  setTimeout(() => (saved.value = false), 1600);
+  setTimeout(() => (saved.value = false), SAVED_MS);
 };
 const onRemove = (id: string) => {
   remove(id);

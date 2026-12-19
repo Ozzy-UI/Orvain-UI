@@ -195,4 +195,6 @@ export const forms = {
   'forms.tagPickers.stack.swatches.summary': '{names} و{count} أخرى',
   'forms.tagPickers.sorted.other': 'أخرى',
   'forms.tagPickers.sorted.description': 'لكل وسم في المكتبة نوع؛ والوسم الذي تضيفه يأخذ لون نوعه ويصنف نفسه في مجموعته.',
+  'forms.tagPickers.comma.stateTitle': 'لا توجد وسوم بعد',
+  'forms.tagPickers.comma.stateText': 'الوسوم التي تضيفها تظهر هنا.',
 } satisfies Partial<OrvainMessages>;

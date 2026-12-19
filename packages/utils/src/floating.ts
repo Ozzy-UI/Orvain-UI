@@ -290,6 +290,19 @@ export function placeFloating(
   floating.style.left = `${layout.x}px`;
   floating.style.top = `${layout.y}px`;
   floating.dataset.side = layout.side;
+  // A panel whose anchor has scrolled out of sight hides instead of sticking
+  // to the edge of the viewport; it comes back when the anchor does.
+  const view = viewportRect();
+  // A caret anchor sits a few px left of its text, so touching the edge isn't "gone".
+  const slop = 8;
+  const gone = a.top + a.height < view.top - slop || a.top > view.top + view.height + slop || a.left + a.width < view.left - slop || a.left > view.left + view.width + slop;
+  if (gone) {
+    floating.dataset.anchorHidden = '';
+    floating.style.visibility = 'hidden';
+  } else if (floating.dataset.anchorHidden != null) {
+    delete floating.dataset.anchorHidden;
+    floating.style.removeProperty('visibility');
+  }
   return layout;
 }
 

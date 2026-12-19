@@ -4,5 +4,4 @@ export type {
   HorizontalTabItemWeight,
   HorizontalTabItemState,
   HorizontalTabItemLook,
-  HorizontalTabItemCountLook,
 } from './HorizontalTabItem.vue';

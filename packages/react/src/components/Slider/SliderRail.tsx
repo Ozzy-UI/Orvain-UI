@@ -55,6 +55,7 @@ export const SliderRail = forwardRef<HTMLInputElement, SliderRailProps>(
       stepStyle: _stepStyle,
       marks: _marks,
       markLabels: _markLabels,
+      markStyle: _markStyle,
       snap: _snap,
       band: _band,
       inset: _inset,

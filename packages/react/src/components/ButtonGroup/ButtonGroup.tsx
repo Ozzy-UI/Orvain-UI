@@ -1,5 +1,7 @@
 import {
   Children,
+  type ButtonHTMLAttributes,
+  type Ref,
   forwardRef,
   Fragment,
   isValidElement,
@@ -37,6 +39,12 @@ export interface ButtonGroupItem {
   keyshortcuts?: string | undefined;
   /** The cell opens a menu: a chevron after the label that turns over while the menu is open (`expanded`). */
   menu?: boolean | undefined;
+  /** The kind of popup the cell opens (`aria-haspopup`), e.g. `listbox` or `dialog`; the cell then reports `aria-expanded` from `expanded`. Without `menu` it adds no chevron. */
+  haspopup?: 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid' | undefined;
+  /** A square icon cell (an item with an `icon` and no `label` is square already; use this for custom content). */
+  square?: boolean | undefined;
+  /** Extra attributes for the cell's button, for example a menu trigger's ref and handlers. */
+  buttonProps?: (ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) | undefined;
 }
 
 export interface ButtonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -152,10 +160,13 @@ export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function
           aria-label={it['aria-label']}
           aria-description={it.description}
           aria-keyshortcuts={it.keyshortcuts}
-          aria-haspopup={it.menu ? 'menu' : undefined}
-          aria-expanded={it.menu ? expanded === it.value : undefined}
+          data-item={it.value}
+          aria-haspopup={it.haspopup ?? (it.menu ? 'menu' : undefined)}
+          aria-expanded={it.menu || it.haspopup ? expanded === it.value : undefined}
           aria-disabled={it.disabled || undefined}
+          data-square={it.square || (Boolean(it.icon) && !it.label && !renderItem) || undefined}
           onClick={() => press(it)}
+          {...it.buttonProps}
         >
           {separated && selection !== 'none' ? (
             <IconBase icon={iconCheck01} size={16} className={styles.tick} />

@@ -1,17 +1,21 @@
-import { iconAdd01, iconArrowDownRight, iconArrowUpRightRounded, iconEdit02, iconMinusRounded } from '@orvain/icons';
+import { iconAdd01, iconEdit02, iconMinusRounded } from '@orvain/icons';
 import { useEffect, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 import { clsx } from 'clsx';
 import {
   createUsageMachine,
+  enDataMetricParts,
   usageChange,
   usageFigure,
   usageShort,
   usageStatus,
   type UsageTargetMeter,
+  enDataProgress,
 } from '@orvain/utils';
+import base from '@orvain/styles/components/blocks/progress/ProgressBase/ProgressBase.module.css';
 import styles from '@orvain/styles/components/blocks/progress/ProgressRanges/ProgressRanges.module.css';
 import { ProgressGlyph } from '../ProgressParts/ProgressGlyph';
+import { TrendIcon } from '../../../TrendIcon';
 import { RollText } from '../../../RollText';
 import { UsageBar } from '../ProgressParts/UsageBar';
 import { UsageHead } from '../ProgressParts/UsageHead';
@@ -23,6 +27,8 @@ import { useProgressText } from '../ProgressParts/useProgressText';
 import { IconButton } from '../../../IconButton';
 import { FlatButton } from '../../../FlatButton';
 import { Badge } from '../../../Badge';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
+import { useMessages } from '../../../../internal/useMessages';
 
 export type { UsageTargetMeter };
 
@@ -37,17 +43,22 @@ export interface UsageTargetBlockProps {
   periodEnd?: string;
   /** A target moved. */
   onTargetChange?: (key: string, goal: number) => void;
+  /** Shows the shared loading skeleton, empty state or error (with Retry) in place of the figure and bar. */
+  state?: BlockBodyStateName | undefined;
+  /** Retry was pressed in the error state. */
+  onRetry?: (() => void) | undefined;
   className?: string;
 }
 
 /**
  * Usage against a target, refined: one bar, one target line, a scale instead of the tick meter.
- * A switch between meters, the figure of the total, a bar with a hatched remainder and a target
+ * A switch between meters, the figure of the total, a bar with a solid remainder and a target
  * marker with its tag, a status pill (under, on or over target), the change against last month and
  * an Edit target stepper that repeats while held.
  */
-export function UsageTargetBlock({ meters, title, meta, onTargetChange, className }: UsageTargetBlockProps) {
+export function UsageTargetBlock({ meters, title, meta, onTargetChange, state, onRetry, className }: UsageTargetBlockProps) {
   const t = useProgressText();
+  const tm = useMessages(enDataMetricParts, enDataProgress);
   const [key, setKey] = useState((meters[0] as UsageTargetMeter).key);
   const [editing, setEditing] = useState(false);
   const [machine] = useState(() => createUsageMachine(meters));
@@ -66,14 +77,18 @@ export function UsageTargetBlock({ meters, title, meta, onTargetChange, classNam
   const lower = useProgressHold(() => machine.step(index, -1));
   const raise = useProgressHold(() => machine.step(index, 1));
   return (
-    <div className={clsx(styles.root, className)}>
-      <div className={clsx(styles.mock, styles.mockUsage)}>
-        <div className={clsx(styles.card, styles.u)}>
+    <div className={clsx(base.root, className)}>
+      <div className={clsx(base.mock, styles.mockUsage)}>
+        <div className={clsx(base.card, styles.u)}>
           <UsageHead title={title ?? t('data.progress.usage.title')} meta={meta ?? t('data.progress.usage.meta')} meters={meters} value={key} onChange={setKey} />
+          {state ? (
+            <BlockBodyState state={state} preset="card" emptyTitle={tm('data.metricParts.empty')} onRetry={onRetry} />
+          ) : (
+          <>
           <div className={styles.figrow}>
             <span className={styles.fig}>
               <span className={styles.n}>
-                <RollText look="digits" className={styles.roll} value={usageFigure(m, m.used)} />
+                <RollText look="digits" className={base.roll} value={usageFigure(m, m.used)} />
               </span>
               <span className={styles.u}>{t('data.progress.usage.ofTotal', { total: `${usageFigure(m, m.total)}${m.unit}` })}</span>
             </span>
@@ -92,7 +107,7 @@ export function UsageTargetBlock({ meters, title, meta, onTargetChange, classNam
             </div>
           </div>
           <div className={styles.ft}>
-            <Badge intent="neutral" appearance="plain" size="xs" type="leftIcon" className={styles.quiet} leadingIcon={<ProgressGlyph glyph={change >= 0 ? iconArrowUpRightRounded : iconArrowDownRight} size={14} />}>
+            <Badge intent="neutral" appearance="soft" pill size="xs" type="leftIcon" leadingIcon={<TrendIcon direction={change >= 0 ? 'up' : 'down'} intent="neutral" />}>
               {t(change >= 0 ? 'data.progress.usage.up' : 'data.progress.usage.down', { percent: Math.abs(change) })}
             </Badge>
             <span>
@@ -113,6 +128,8 @@ export function UsageTargetBlock({ meters, title, meta, onTargetChange, classNam
               )}
             </span>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>

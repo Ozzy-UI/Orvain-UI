@@ -40,6 +40,10 @@ export function useFeedState(events: () => readonly FeedEventData[], handlers: F
     say: (m: string) => {
       announcement.value = m;
     },
+    /** Puts a message on the toast row (a confirmation that has no button of its own). */
+    notify: (m: string) => {
+      toast.value = m;
+    },
     closeToast: () => {
       toast.value = null;
     },

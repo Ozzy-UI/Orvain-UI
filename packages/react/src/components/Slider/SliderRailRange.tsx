@@ -13,7 +13,7 @@ import {
 import { clsx } from 'clsx';
 import { useControllableState } from '../../internal/useControllableState';
 import { useLatest } from '../../internal/useLatest';
-import rangeStyles from '@orvain/styles/components/RangeSlider/RangeSlider.module.css';
+import rangeStyles from '@orvain/styles/components/Slider/SliderRange.module.css';
 import type { SliderProps } from './Slider';
 import type { SliderRange, SliderThumb } from './types';
 import { SliderFields } from './SliderFields';
@@ -72,6 +72,7 @@ export const SliderRailRange = forwardRef<HTMLDivElement, SliderRailRangeProps>(
       stepStyle: _stepStyle,
       marks: _marks,
       markLabels: _markLabels,
+      markStyle: _markStyle,
       snap: _snap,
       band: _band,
       inset: _inset,
@@ -139,7 +140,7 @@ export const SliderRailRange = forwardRef<HTMLDivElement, SliderRailRangeProps>(
     const [[lower, upper], store] = useControllableState<SliderRange>({
       value: value as SliderRange | undefined,
       defaultValue: (defaultValue as SliderRange | undefined) ?? [min, min],
-      name: 'RangeSlider value',
+      name: 'Slider range value',
     });
     const safeLower = clamp(lower, min, max);
     const safeUpper = clamp(upper, min, max);

@@ -117,6 +117,9 @@ export const enGeneralAiCodeReview = {
   'general.aiCodeReview.openPr': 'Open PR',
   'general.aiCodeReview.undoApply': 'Undo',
   'general.aiCodeReview.review': 'Review',
+  'general.aiCodeReview.failed': 'Couldn’t apply the changes',
+  'general.aiCodeReview.retry': 'Try again',
+  'general.aiCodeReview.noChanges': 'No changes to review',
 } as const;
 
 export const enGeneralAiMemoryNote = {
@@ -189,6 +192,9 @@ export const enGeneralAiUsage = {
   'general.aiUsage.tokens': 'tokens',
   'general.aiUsage.live': 'Used so far: {tokens} tokens, {cost}',
   'general.aiUsage.title': 'Where the tokens went',
+  'general.aiUsage.empty': 'Nothing used yet',
+  'general.aiUsage.emptyText': 'Token use shows here once the answer has run.',
+  'general.aiUsage.loadFailed': 'Couldn’t load the usage',
   'general.aiUsage.read': 'Read',
   'general.aiUsage.wrote': 'Wrote',
 } as const;
@@ -234,6 +240,9 @@ export const enGeneralAiFileParse = {
   'general.aiFileParse.addedTo': 'Added to',
   'general.aiFileParse.undo': 'Undo',
   'general.aiFileParse.open': 'Open',
+  'general.aiFileParse.failed': 'Upload failed',
+  'general.aiFileParse.tryAgain': 'Try again',
+  'general.aiFileParse.noFields': 'No fields found',
 } as const;
 
 export const enGeneralAgentInbox = {
@@ -311,6 +320,11 @@ export const enGeneralAiVoiceAgent = {
   'general.aiVoiceAgent.call': 'The call',
   'general.aiVoiceAgent.stage': 'Call',
   'general.aiVoiceAgent.moments': 'What the call has done',
+  'general.aiVoiceAgent.dropped': 'Dropped',
+  'general.aiVoiceAgent.empty': 'Nothing was said on this call.',
+  'general.aiVoiceAgent.errorTitle': 'The call dropped',
+  'general.aiVoiceAgent.errorText': 'The connection was lost before it could finish. Nothing was approved or sent.',
+  'general.aiVoiceAgent.retry': 'Try again',
 } as const;
 
 export const enGeneralAiImageGen = {
@@ -517,6 +531,7 @@ export const enGeneralCostWaterfall = {
   'general.costWaterfall.savedByCache': '{amount} saved by the cache',
   'general.costWaterfall.byModel': 'Money by model',
   'general.costWaterfall.steps': 'Steps',
+  'general.costWaterfall.empty': 'No steps yet. Each step and what it cost lands here as the run goes.',
   'general.costWaterfall.tools': 'Tools',
   'general.costWaterfall.discount': 'Cache discount',
   'general.costWaterfall.total': 'Total',
@@ -576,6 +591,9 @@ export const enGeneralAiRun = {
   'general.aiRun.queue.steerNow': 'Steer now',
   'general.aiRun.queue.remove': 'Remove',
   'general.aiRun.queue.reorder': 'Move {text}',
+  'general.aiRun.queue.empty': 'Nothing queued',
+  'general.aiRun.queue.emptyText': 'Asks you add while a run works wait here.',
+  'general.aiRun.queue.loadFailed': 'Couldn’t load the queue',
   'general.aiRun.when': 'When',
   'general.aiRun.whenNext': 'Next step',
   'general.aiRun.whenNow': 'Now',
@@ -712,5 +730,40 @@ export const enGeneralAiBuilder = {
   'general.aiBuilder.replaced': 'Replaced',
   'general.aiBuilder.restore': 'Restore',
   'general.aiBuilder.stop': 'Stop',
+  'general.aiBuilder.failed': "Couldn't build the page",
   'general.aiBuilder.attach': 'Attach',
+} as const;
+
+/** The empty text of the agent blocks, when a block has nothing to show at all (the shared EmptyState, compact). */
+export const enGeneralAgentState = {
+  'general.agentState.approvalGates': 'No gates yet',
+  'general.agentState.approvalGatesText': 'Add a rule and the agent stops here before it acts.',
+  'general.agentState.attempts': 'No attempts yet',
+  'general.agentState.attemptsText': 'Start a race and every way of doing the job shows up here.',
+  'general.agentState.autonomy': 'No apps yet',
+  'general.agentState.autonomyText': 'Connect an app and set how much it may do on its own.',
+  'general.agentState.checkpoints': 'No checkpoints yet',
+  'general.agentState.checkpointsText': 'The agent saves one after each step, so you can rewind to it.',
+  'general.agentState.cursors': 'No edits yet',
+  'general.agentState.cursorsText': 'When agents start on the page, their cursors show up here.',
+  'general.agentState.findings': 'No findings yet',
+  'general.agentState.findingsText': 'What the agent finds shows up here as it works.',
+  'general.agentState.fleet': 'No agents yet',
+  'general.agentState.fleetText': 'Start one and it shows up here with its tasks.',
+  'general.agentState.flow': 'Nothing wired yet',
+  'general.agentState.flowText': 'Add an app or an agent to the canvas and wire them together.',
+  'general.agentState.graph': 'No steps yet',
+  'general.agentState.graphText': 'The steps and the apps the agent touches show up here once it starts.',
+} as const;
+
+/** The loading / empty / error body the AI blocks share (a thread, the prompt library, feedback, memory). */
+export const enGeneralAiState = {
+  'general.aiState.threadTitle': 'No messages yet',
+  'general.aiState.threadText': 'Ask a question to start the thread.',
+  'general.aiState.promptsTitle': 'No saved prompts',
+  'general.aiState.promptsText': 'Prompts you save show up here and under "/".',
+  'general.aiState.feedbackTitle': 'Nothing to rate yet',
+  'general.aiState.feedbackText': 'Feedback opens on an answer.',
+  'general.aiState.memoryTitle': 'Nothing remembered yet',
+  'general.aiState.memoryText': 'What the assistant learns about you shows up here.',
 } as const;

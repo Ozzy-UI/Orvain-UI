@@ -1,12 +1,8 @@
 import type { ChartLegendEntry } from '@orvain/utils';
-import { LegendItem } from '../LegendItem';
-import type { LegendMarkerType } from '../LegendMarker';
-import { ChartNodeView } from './ChartNodeView';
-import { ChartPatterns } from './ChartPatterns';
+import { LegendGroup, type LegendGroupItem } from '../LegendGroup';
+import { LegendMarker, type LegendMarkerType } from '../LegendMarker';
 import { TONE_PAINT } from './tonePaint';
 import styles from '@orvain/styles/components/Chart/Chart.module.css';
-
-const NO_HIDDEN: ReadonlySet<string> = new Set();
 
 /** The LegendMarker key of each legend texture (a plain disc when unset). */
 const TEXTURE_MARKER: Record<NonNullable<ChartLegendEntry['texture']>, LegendMarkerType | 'none'> = {
@@ -24,42 +20,33 @@ const TEXTURE_MARKER: Record<NonNullable<ChartLegendEntry['texture']>, LegendMar
   line: 'flat-line',
 };
 
-function Art({ art }: { art: NonNullable<ChartLegendEntry['art']> }) {
-  return (
-    <svg className={styles.legendArt} width={art.w} height={art.h} viewBox={`0 0 ${art.w} ${art.h}`} aria-hidden="true" focusable="false">
-      <defs>
-        <ChartPatterns patterns={art.patterns} />
-      </defs>
-      {art.nodes.map((n, i) => (
-        <ChartNodeView key={i} node={n} hidden={NO_HIDDEN} />
-      ))}
-    </svg>
-  );
-}
-
 export interface ChartLegendProps {
   entries: readonly ChartLegendEntry[];
   hidden: ReadonlySet<string>;
   onToggle: (key: string) => void;
 }
 
-/** The chart's key, built from LegendItem: entries with a series hide and show it. */
+const markerOf = (e: ChartLegendEntry): LegendMarkerType | 'none' => (e.tone === 'none' ? 'none' : TEXTURE_MARKER[e.texture ?? 'solid']);
+
+/** A scale's steps for LegendMarker: a step's `tone` becomes its paint. */
+const stepsOf = (steps: NonNullable<ChartLegendEntry['scale']>['steps']) => steps.map(({ tone, ...s }) => (tone && tone !== 'none' ? { ...s, paint: TONE_PAINT[tone] } : s));
+
+/** The chart's key: ONE LegendGroup list. Entries with a series hide and show it; a note or a drawing with no series is a plain key. */
 export function ChartLegend({ entries, hidden, onToggle }: ChartLegendProps) {
+  const items = entries.map(
+    (e): LegendGroupItem => ({
+      key: e.key ?? e.label,
+      label: e.label,
+      color: e.tone === 'none' ? 'grey' : TONE_PAINT[e.tone],
+      marker: markerOf(e),
+      art: e.scale ? <LegendMarker type="scale" scaleKind={e.scale.kind} steps={stepsOf(e.scale.steps)} color={e.tone === 'none' ? 'grey' : TONE_PAINT[e.tone]} /> : undefined,
+      toggle: !!e.key,
+      className: e.key ? undefined : styles.legendNote,
+    }),
+  );
   return (
-    <ul className={styles.legend}>
-      {entries.map((e, i) => (
-        <li key={`${e.label}-${i}`} className={e.key ? undefined : styles.legendNote}>
-          <LegendItem
-            size="xs"
-            label={e.label}
-            marker={e.tone === 'none' ? 'none' : TEXTURE_MARKER[e.texture ?? 'solid']}
-            color={e.tone === 'none' ? 'grey' : TONE_PAINT[e.tone]}
-            art={e.art ? <Art art={e.art} /> : undefined}
-            pressed={e.key ? !hidden.has(e.key) : undefined}
-            onPressedChange={e.key ? () => onToggle(e.key!) : undefined}
-          />
-        </li>
-      ))}
-    </ul>
+    <div className={styles.legend}>
+      <LegendGroup size="xs" marker="flat-dot" items={items} hidden={hidden} onToggle={onToggle} />
+    </div>
   );
 }

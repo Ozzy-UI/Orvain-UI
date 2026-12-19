@@ -1,84 +1,96 @@
 /* AiToolCall — one call an agent makes to an app, on the rail (a StepRow),
-   and the well it opens into: Sent, Tries, Got back, then Fields | JSON and
+   and the well it opens into (a Card): Sent, Tries, Got back, then Fields | JSON and
    "Open in <app>". The tile's outline traces the call; a call that asks first
-   wears a dashed warm ring until it is allowed. */
+   shows the waiting status badge on the tile's corner until it is allowed. */
 
-.root { --tc-ease: var(--orvain-motion-easing-standard); --tc-hair: var(--orvain-color-border-muted); }
+.root { --tc-ease: var(--orvain-motion-easing-standard); }
 
-/* asks first: a dashed warm ring around the tile while it is ahead */
-.root[data-asks] [data-appearance='outline'] svg path:first-child { stroke: var(--orvain-agent-wait-default); stroke-dasharray: 2.4 2.6; opacity: 0.9; }
-
-/* the result chip is Badge (20px, neutral tint), set in the title's line */
-.receipt { margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px); vertical-align: 1px; animation: tc-in var(--orvain-motion-duration-slow) var(--tc-ease) both; }
+/* the result chip is Badge (2xs, soft, pill), set in the title's line */
+.receipt { composes: settle from '../../internal/Motion.module.css'; margin-inline-start: calc(var(--orvain-global-spacing-2) * 1px); }
 .receipt[data-tone='code'] { font-family: var(--orvain-typography-font-family-mono); }
-.method { font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
-.sep { margin: 0 calc(var(--orvain-global-spacing-1) * 1px); color: var(--orvain-color-content-disabled); }
-.timeNote { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); white-space: nowrap; }
+.sep { margin: 0 calc(var(--orvain-global-spacing-1) * 1px); }
+.timeNote { min-width: 0; }
 .timeNote:empty { display: none; }
-.root[data-status='waiting'] .timeNote { color: var(--orvain-color-warning-content-on-tint); }
-.root[data-status='failed'] .timeNote { color: var(--orvain-color-error-content-on-tint); }
 
-/* the well */
-.well { margin-top: calc(var(--orvain-global-spacing-2-5) * 1px); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-default); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--tc-hair); overflow: hidden; }
-.section { padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px); }
-.section + .section { border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--tc-hair); }
+/* the well is a ticket (Ozzy 2026-12-17): a white Card (flat, no padding) whose parts are stubs
+   torn apart by a dashed line, a half-round notch punched at each end of every tear */
+.well { margin-top: calc(var(--orvain-global-spacing-2-5) * 1px); overflow: hidden; --tc-notch: calc(var(--orvain-global-spacing-2) * 1px); }
+.well.well { background: transparent; }   /* the stubs carry the white; the notches show the turn behind */
+.section,
+.foot,
+.json {
+  --nt: 0px;   /* the notch at the top of this stub (none on the first) */
+  --nb: 0px;   /* and at its bottom (none on the last) */
+  background: var(--orvain-color-surface-light);
+  -webkit-mask:
+    radial-gradient(circle var(--nt) at 0 0, transparent 98%, #000 100%) top left / 50.5% 50.5% no-repeat,
+    radial-gradient(circle var(--nt) at 100% 0, transparent 98%, #000 100%) top right / 50.5% 50.5% no-repeat,
+    radial-gradient(circle var(--nb) at 0 100%, transparent 98%, #000 100%) bottom left / 50.5% 50.5% no-repeat,
+    radial-gradient(circle var(--nb) at 100% 100%, transparent 98%, #000 100%) bottom right / 50.5% 50.5% no-repeat;
+  mask:
+    radial-gradient(circle var(--nt) at 0 0, transparent 98%, #000 100%) top left / 50.5% 50.5% no-repeat,
+    radial-gradient(circle var(--nt) at 100% 0, transparent 98%, #000 100%) top right / 50.5% 50.5% no-repeat,
+    radial-gradient(circle var(--nb) at 0 100%, transparent 98%, #000 100%) bottom left / 50.5% 50.5% no-repeat,
+    radial-gradient(circle var(--nb) at 100% 100%, transparent 98%, #000 100%) bottom right / 50.5% 50.5% no-repeat;
+}
+.section:has(+ :is(.section, .foot)), .json:has(+ .foot) { --nb: var(--tc-notch); }
+.section + :is(.section, .foot), .json + .foot { --nt: var(--tc-notch); }
+.section { padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px); }
+/* the tear: a dashed hairline inset from the notches */
+.section, .foot { position: relative; }
+.section + .section::before, .section + .foot::before, .json + .foot::before { content: ''; position: absolute; top: 0; inset-inline: calc(var(--tc-notch) * 2); border-top: calc(var(--orvain-border-width-sm) * 1px) dashed var(--orvain-color-border-subtle); }
 /* section headings are Text (h4, 12px medium, muted) */
-.heading { display: flex; gap: calc(var(--orvain-global-spacing-1) * 1px); margin: 0 0 calc(var(--orvain-global-spacing-1-5) * 1px); }
+.heading { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); margin: 0 0 calc(var(--orvain-global-spacing-1-5) * 1px); }
 .from { color: var(--orvain-color-content-disabled); }
-.from::before { content: '·'; margin-inline-end: calc(var(--orvain-global-spacing-1) * 1px); }
 
-.fields { display: grid; grid-template-columns: minmax(64px, max-content) minmax(0, 1fr); column-gap: calc(var(--orvain-global-spacing-6) * 1px); margin: 0; }
-.field { display: contents; }
-.field dt, .field dd { min-height: 28px; display: flex; align-items: center; margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-normal); }
-.field dt { color: var(--orvain-color-content-muted); }
-.field dd { gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; color: var(--orvain-color-content-primary); animation: tc-in var(--orvain-motion-duration-slow) var(--tc-ease) both; }
-.value { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fields {
+  /* a table KeyValueList (size sm); the 28px row rhythm is the dt/dd min-height */
+  --key-value-label-width: fit-content(40%);
+  --key-value-column-gap: calc(var(--orvain-global-spacing-6) * 1px);
+  --key-value-label-color: var(--orvain-color-content-muted);
+  --key-value-value-color: var(--orvain-color-content-primary);
+  --key-value-value-weight: var(--orvain-typography-font-weight-regular);
+  row-gap: 0;
+}
+.fields dt, .fields dd { min-height: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); display: flex; align-items: center; }
+.fields dd { gap: calc(var(--orvain-global-spacing-1-5) * 1px); min-width: 0; animation: tc-in var(--orvain-motion-duration-base) var(--tc-ease) both; }
+.value { flex: 0 1 auto; min-width: min(100%, 8ch); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .value[data-mono] { font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
-.aside { flex-shrink: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); }
+.aside { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); }
 .writing { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
 .avatar { flex-shrink: 0; }
-.dot { flex-shrink: 0; inline-size: 7px; block-size: 7px; border-radius: calc(var(--orvain-border-radius-full) * 1px); background: var(--orvain-color-content-disabled); }
-.dot[data-dot='ok'] { background: var(--orvain-color-success-content-on-tint); }
-.dot[data-dot='open'] { background: var(--orvain-agent-sky-default); }
-.dot[data-dot='wait'] { background: var(--orvain-agent-wait-default); }
-.dot[data-dot='bad'] { background: var(--orvain-color-error-content-on-tint); }
-
-/* tries: a short rail of tries and waits */
+/* tries: a short rail of tries and waits; a Divider joins one node to the next */
 .tries { margin: 0; padding: 0; list-style: none; }
-.try { position: relative; display: grid; grid-template-columns: 16px minmax(5ch, 1fr) minmax(0, auto) auto; align-items: center; column-gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-height: 28px; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); animation: tc-in var(--orvain-motion-duration-slow) var(--tc-ease) both; }
-.try + .try::before { content: ''; position: absolute; inset-inline-start: 7.5px; top: -6px; height: 8px; border-inline-start: calc(var(--orvain-border-width-sm) * 1px) solid var(--tc-hair); }
-.tryNode { display: grid; place-items: center; inline-size: 16px; block-size: 16px; }
-.try[data-kind='wait'] .tryLabel { color: var(--orvain-color-content-muted); }
-.try[data-kind='wait'][data-status='running'] .tryLabel { color: var(--orvain-color-content-primary); }
-.tryTime { font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; }
-.calling { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
-/* the retry countdown is Progress Ring, turned to start at twelve, in the row's greys; it empties one second at a time */
-.countdown { inline-size: 14px; block-size: 14px; transform: rotate(-90deg); --progress-ring-track: var(--orvain-color-border-soft); --progress-ring-value: var(--orvain-color-content-secondary); --progress-ring-complete: var(--progress-ring-value); --progress-ring-transition: stroke-dashoffset 1s linear; }
+.try { composes: settle from '../../internal/Motion.module.css'; position: relative; display: grid; grid-template-columns: calc(var(--orvain-global-spacing-4) * 1px) minmax(5ch, 1fr) minmax(0, auto) auto; align-items: center; column-gap: calc(var(--orvain-global-spacing-2-5) * 1px); min-height: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); }
+.connector { position: absolute; inset-inline-start: calc(var(--orvain-global-spacing-2) * 1px); top: calc(var(--orvain-global-spacing-1-5) * -1px); block-size: calc(var(--orvain-global-spacing-2) * 1px); }
+.tryNode { display: grid; place-items: center; inline-size: calc(var(--orvain-global-spacing-4) * 1px); block-size: calc(var(--orvain-global-spacing-4) * 1px); }
+/* the retry countdown is Progress Ring (ink), turned to start at twelve; it empties as the wait runs */
+.countdown { display: grid; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.countdown > svg { inline-size: 100%; block-size: 100%; --progress-ring-track: var(--orvain-color-border-subtle); --progress-ring-complete: var(--orvain-color-content-primary); }
 
-/* a status code tag is Badge (20px; success or error tint): 429 Too many requests */
+/* a status code chip is Badge (2xs, soft, pill; success or error): 429 Too many requests */
 .code { min-width: 0; }
-.code b { margin-inline-end: calc(var(--orvain-global-spacing-1-5) * 1px); font-family: var(--orvain-typography-font-family-mono); font-weight: var(--orvain-typography-font-weight-semi-bold); }
+.codeNo { margin-inline-end: calc(var(--orvain-global-spacing-1-5) * 1px); }
 
-.error { display: grid; gap: calc(var(--orvain-global-spacing-1-5) * 1px); animation: tc-in var(--orvain-motion-duration-slow) var(--tc-ease) both; }
+.error { composes: settle from '../../internal/Motion.module.css'; display: grid; gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
 .errorHead { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2) * 1px); }
-.errorName { font-family: var(--orvain-typography-font-family-mono); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-secondary); }
-.error p { margin: 0; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); line-height: var(--orvain-typography-line-height-relaxed); color: var(--orvain-color-content-primary); }
-.waiting { margin: 0; min-height: 28px; display: flex; align-items: center; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-disabled); }
+.message { margin: 0; }
+.waiting { margin: 0; min-height: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); display: flex; align-items: center; }
 
 /* JSON */
 .json { display: grid; gap: calc(var(--orvain-global-spacing-2) * 1px); padding: calc(var(--orvain-global-spacing-2-5) * 1px); }
 .snippet { min-width: 0; }
 
-/* footer */
-.foot { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-3) * 1px); border-top: calc(var(--orvain-border-width-sm) * 1px) solid var(--tc-hair); }
-.foot .views { flex-shrink: 0; --gtb-padding: calc(var(--orvain-global-spacing-0-5) * 1px); --gtb-gap: calc(var(--orvain-global-spacing-0-5) * 1px); --gtb-face-height: 24px; --gtb-face-radius: calc(var(--orvain-border-radius-md) * 1px); --gtb-container-radius: calc(var(--orvain-border-radius-md) * 1px); --gtb-h-padding: calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
+/* footer: Fields | JSON (SegmentedControl, pill) and the link */
+.foot { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+.foot .views { flex-shrink: 0; }
 /* "Open in <app>" is Link (muted, 12px, opens a new tab) */
 .open { margin-inline-start: auto; }
 
 .panel { margin-top: calc(var(--orvain-global-spacing-2-5) * 1px); }
 
-@keyframes tc-in { from { opacity: 0; transform: translateY(2px); } }
+@keyframes tc-in { from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)); } }
 @media (prefers-reduced-motion: reduce) {
-  .receipt, .field dd, .try, .error { animation: none; }
+  .fields dd { animation: none; }
   .countdown { --progress-ring-transition: none; }
 }

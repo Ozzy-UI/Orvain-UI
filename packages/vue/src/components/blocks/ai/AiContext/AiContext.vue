@@ -12,25 +12,30 @@ import Text from '../../../Text/Text.vue';
  */
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue';
 import type { LogoName } from '@orvain/assets';
-import { iconCheck, iconCloseSmall, iconWarning } from '@orvain/icons';
-import { enGeneralAiContext, formatCompactCount } from '@orvain/utils';
+import { iconCloseSmall } from '@orvain/icons';
+import { enGeneralAiContext, formatCompactCount, motionMs } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useControllableState } from '../../../../internal/useControllableState';
 import SourceTile from '../../../../internal/SourceTile.vue';
+import AiSourceStack from '../AiSourceStack/AiSourceStack.vue';
 import AiMark from '../../../AiMark/AiMark.vue';
 import type { AiMarkState } from '../../../AiMark/AiMark.vue';
 import AiShimmerText from '../../../AiShimmerText/AiShimmerText.vue';
 import AnimatedNumber from '../../../AnimatedNumber/AnimatedNumber.vue';
 import Avatar from '../../../Avatar/Avatar.vue';
 import type { PersonaId } from '../../../Avatar/personas';
+import Badge from '../../../Badge/Badge.vue';
+import Alert from '../../../Alert/Alert.vue';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
+import Heading from '../../../Heading/Heading.vue';
+import ListRow from '../../../ListRow/ListRow.vue';
 import Link from '../../../Link/Link.vue';
-import IconBase from '../../../Icon/IconBase.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
 import SegmentedProgress from '../../../SegmentedProgress/SegmentedProgress.vue';
 import type { SegmentedProgressGroup, SegmentedProgressStatus } from '../../../SegmentedProgress/SegmentedProgress.vue';
 import StepRow from '../../../StepRow/StepRow.vue';
 import Switch from '../../../Switch/Switch.vue';
+import ProgressRing from '../../../ProgressRing/ProgressRing.vue';
 import styles from '@orvain/styles/components/blocks/ai/AiContext/AiContext.module.css';
 
 /** `compact`: in the AiContextRing popover, with no footer. */
@@ -132,6 +137,8 @@ export interface AiContextProps {
   /** The open row (controlled, `v-model:open`). */
   open?: AiContextRow | null;
   defaultOpen?: AiContextRow | null;
+  /** Summarising failed: this message shows in an error Alert, with Summarise now to try again. */
+  error?: string;
   /** Default `default`. */
   appearance?: AiContextAppearance;
   /** Token counts ("142.4k"). */
@@ -158,6 +165,7 @@ const props = withDefaults(defineProps<AiContextProps>(), {
   open: undefined,
   defaultOpen: null,
   appearance: 'default',
+  error: undefined,
   format: undefined,
 });
 const emit = defineEmits<{
@@ -303,35 +311,34 @@ const remove = (key: string) => {
   focus.value = null;
   going.value = key;
   clearTimeout(goTimer);
-  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   goTimer = setTimeout(() => {
     going.value = null;
     setRemoved([...removed.value.filter((x) => x !== key), key]);
-  }, still ? 0 : 650);
+  }, motionMs(document.documentElement, 'slowest'));
 };
 const undoRemove = (key: string) => {
   setRemoved(removed.value.filter((x) => x !== key));
   emit('undoRemove', key);
 };
 const toggle = (row: AiContextRow) => setOpen(open.value === row ? null : row);
-const avatarProps = (p: AiContextPerson) => ({
-  size: 24 as const,
+const avatarProps = (p: AiContextPerson, size: 16 | 24 = 24) => ({
+  size,
   variant: p.src || p.persona ? ('imageWithBg' as const) : ('text' as const),
   name: p.name,
   alt: '',
   ...(p.src ? { src: p.src } : {}),
   ...(p.persona ? { persona: p.persona } : {}),
-  ...(p.initials ? { initials: p.initials } : {}),
+  ...(p.initials ? { initials: p.initials.slice(0, 2) } : {}),
 });
 </script>
 
 <template>
   <div :class="styles.root" :data-appearance="appearance" :data-near="near || undefined" @pointerleave="focus = null">
     <header :class="styles.head">
-      <AiMark appearance="star" :size="compact ? 'xsm' : 'sm'" :state="star" />
+      <AiMark appearance="star" shape="round" :size="compact ? 'xsm' : 'sm'" :state="star" />
       <div :class="styles.titles">
-        <Text as="h3" :size="14" weight="semiBold" :leading="20" tone="inherit" family="inherit" :class="styles.title">{{ t('general.aiContext.title') }}</Text>
-        <Text :key="sub" :size="12" weight="inherit" :leading="18" tone="inherit" family="inherit" :class="styles.subtitle">
+        <Text as="h3" :size="14" weight="semiBold" :leading="20" :class="styles.title">{{ t('general.aiContext.title') }}</Text>
+        <Text :key="sub" :size="12" tone="muted" :leading="18" :class="styles.subtitle">
           <AiShimmerText :active="summarizing || replying">{{ sub }}</AiShimmerText>
         </Text>
       </div>
@@ -339,11 +346,15 @@ const avatarProps = (p: AiContextPerson) => ({
 
     <div :class="styles.num">
       <span :class="styles.big">
-        <AnimatedNumber :value="used" :format="fmt" />
-        <small>{{ t('general.aiContext.of', { window: formatCompactCount(window) }) }}</small>
+        <Heading as="span" :size="compact ? 20 : 24" weight="semiBold" tracking="none" leading="none" :class="styles.figure">
+          <AnimatedNumber :value="used" :format="fmt" />
+        </Heading>
+        <Text as="span" :size="12" tone="muted">{{ t('general.aiContext.of', { window: formatCompactCount(window) }) }}</Text>
       </span>
-      <Text as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" :class="styles.left">
-        <AnimatedNumber :class="styles.pct" :value="Math.round(share * 100)" :format="(v: number) => `${Math.round(v)}%`" />
+      <Text as="span" :size="12" tone="muted" :class="styles.left">
+        <Text as="span" :size="12" weight="semiBold" tone="primary" numeric>
+          <AnimatedNumber :value="Math.round(share * 100)" :format="(v: number) => `${Math.round(v)}%`" />
+        </Text>
         <span>{{ leftText }}</span>
       </Text>
     </div>
@@ -364,21 +375,36 @@ const avatarProps = (p: AiContextPerson) => ({
       @segment-hover="(key: string | null) => key && (focus = key)"
     />
 
-    <div v-if="near && !summary && listens('onSummarize')" :class="styles.near" role="status">
-      <IconBase :icon="iconWarning" :size="14" aria-hidden="true" />
-      <p>
-        <b>{{ t('general.aiContext.nearTitle') }}</b> {{ t('general.aiContext.nearText', { count: left }) }}
-      </p>
-      <FlatButton variant="primary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="emit('summarize')">
-        {{ t('general.aiContext.summarizeNow') }}
-      </FlatButton>
+    <div v-if="error != null" :class="styles.near">
+      <Alert look="bar" data-stack="narrow" intent="error" :title="error" :link-button="false" :dismiss-icon="false">
+        <template v-if="listens('onSummarize')" #action>
+          <FlatButton :class="styles.sumNow" variant="secondary" intent="neutral" surface="raised" size="2xs" pill :left-icon="false" :right-icon="false" @click="emit('summarize')">
+            {{ t('general.aiContext.summarizeNow') }}
+          </FlatButton>
+        </template>
+      </Alert>
     </div>
 
     <ul :class="styles.rows">
       <StepRow
+        v-if="near && !summary && error == null && listens('onSummarize')"
+        quiet
+        :rail-node="null"
+        :title="t('general.aiContext.sub.near')"
+        :meta="t('general.aiContext.nearText', { count: left })"
+      >
+        <template #tile>
+          <span :class="styles.nearRing"><ProgressRing :value="Math.round(share * 100)" :size="24" :stroke-width="3" /></span>
+        </template>
+        <template #aside>
+          <FlatButton :class="styles.sumNow" variant="secondary" intent="neutral" surface="raised" size="2xs" pill :left-icon="false" :right-icon="false" @click="emit('summarize')">
+            {{ t('general.aiContext.summarizeNow') }}
+          </FlatButton>
+        </template>
+      </StepRow>
+      <StepRow
         v-for="p in parts"
         :key="p.key"
-        :class="styles.row"
         quiet
         :rail-node="null"
         :title="p.name"
@@ -387,18 +413,17 @@ const avatarProps = (p: AiContextPerson) => ({
         @pointerenter="focus = `p:${p.key}`"
       >
         <template #tile>
-          <span v-if="p.apps?.length" :class="styles.stack" aria-hidden="true">
-            <SourceTile v-for="a in p.apps.slice(0, 4)" :key="a" :app="a" size="xs" />
-          </span>
-          <Avatar v-else-if="p.person" :class="styles.rowFace" v-bind="avatarProps(p.person)" />
-          <AiMark v-else appearance="star" size="xs" state="idle" />
+          <AiSourceStack v-if="p.apps?.length" :sources="p.apps.map((a) => ({ key: a, app: a }))" />
+          <Avatar v-else-if="p.person" v-bind="avatarProps(p.person)" />
+          <AiMark v-else appearance="star" shape="round" size="xs" state="idle" />
         </template>
-        <template #aside><AnimatedNumber :class="styles.k" :value="p.tokens" :format="fmt" /></template>
+        <template #aside>
+          <Text as="span" :size="14" weight="medium" numeric><AnimatedNumber :value="p.tokens" :format="fmt" /></Text>
+        </template>
       </StepRow>
 
       <StepRow
         v-if="files.length > 0"
-        :class="styles.row"
         quiet
         :rail-node="null"
         :title="t('general.aiContext.files')"
@@ -409,24 +434,24 @@ const avatarProps = (p: AiContextPerson) => ({
         @pointerenter="focus = 'files'"
       >
         <template #tile>
-          <span :class="styles.stack" aria-hidden="true">
-            <SourceTile v-for="f in kept" :key="f.key" :app="f.app" size="xs" />
-          </span>
+          <AiSourceStack :sources="kept.map((f) => ({ key: f.key, app: f.app }))" />
         </template>
-        <template #aside><AnimatedNumber :class="styles.k" :value="filesK" :format="fmt" /></template>
+        <template #aside>
+          <Text as="span" :size="14" weight="medium" numeric><AnimatedNumber :value="filesK" :format="fmt" /></Text>
+        </template>
         <ul :class="styles.subs">
           <template v-for="f in files" :key="f.key">
             <li v-if="removed.includes(f.key)" :class="styles.sub" data-receipt="">
-              <SourceTile :app="f.app" size="sm" muted />
-              <span :class="styles.lb">
-                <s>{{ f.name }}</s>
-                <span>{{ t('general.aiContext.removed') }}</span>
-              </span>
-              <Text as="span" :size="12" weight="medium" :leading="16" tone="inherit" family="inherit" :class="styles.freed">
-                <IconBase :icon="iconCheck" :size="11" aria-hidden="true" />
-                {{ t('general.aiContext.freed', { size: fmt(f.tokens) }) }}
-              </Text>
-              <Link tone="ink" :size="12" @click="undoRemove(f.key)">{{ t('general.aiContext.undo') }}</Link>
+              <ListRow as="div" size="sm" :description="t('general.aiContext.removed')">
+                <template #leading><SourceTile :app="f.app" size="sm" muted /></template>
+                <template #title><s>{{ f.name }}</s></template>
+                <template #trailing>
+                  <span :class="styles.end">
+                    <Badge size="2xs" intent="success" appearance="soft" pill>{{ t('general.aiContext.freed', { size: fmt(f.tokens) }) }}</Badge>
+                    <FlatButton variant="tertiary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="undoRemove(f.key)">{{ t('general.aiContext.undo') }}</FlatButton>
+                  </span>
+                </template>
+              </ListRow>
             </li>
             <li
               v-else
@@ -435,13 +460,12 @@ const avatarProps = (p: AiContextPerson) => ({
               :data-lit="focus === `f:${f.key}` || undefined"
               @pointerenter.stop="focus = `f:${f.key}`"
             >
-              <SourceTile :app="f.app" size="sm" />
-              <span :class="styles.lb">
-                <b>{{ f.name }}</b>
-                <span v-if="f.meta != null">{{ f.meta }}</span>
-              </span>
-              <Text as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric :class="styles.sk">{{ fmt(f.tokens) }}</Text>
-              <IconButton :icon="iconCloseSmall" :size="24" shape="round" :class="styles.x" :aria-label="t('general.aiContext.removeFile', { name: f.name })" @click="remove(f.key)" />
+              <ListRow as="div" size="sm" truncate :title="f.name" :description="f.meta" :meta="fmt(f.tokens)">
+                <template #leading><SourceTile :app="f.app" size="sm" /></template>
+                <template #trailing>
+                  <IconButton :icon="iconCloseSmall" :size="24" shape="round" :class="styles.x" :aria-label="t('general.aiContext.removeFile', { name: f.name })" @click="remove(f.key)" />
+                </template>
+              </ListRow>
             </li>
           </template>
         </ul>
@@ -449,7 +473,6 @@ const avatarProps = (p: AiContextPerson) => ({
 
       <StepRow
         v-if="turns.length > 0 || summary"
-        :class="styles.row"
         quiet
         :rail-node="null"
         :title="t('general.aiContext.conversation')"
@@ -461,8 +484,8 @@ const avatarProps = (p: AiContextPerson) => ({
       >
         <template #tile>
           <span :class="styles.pair" aria-hidden="true">
-            <Avatar v-if="you" :class="styles.rowFace" v-bind="avatarProps(you)" />
-            <AiMark appearance="star" size="xs" :state="replying ? 'responding' : 'idle'" />
+            <Avatar v-if="you" v-bind="avatarProps(you)" />
+            <AiMark appearance="star" shape="round" size="xs" :state="replying ? 'responding' : 'idle'" />
           </span>
         </template>
         <template #aside>
@@ -480,50 +503,50 @@ const avatarProps = (p: AiContextPerson) => ({
           >
             {{ t('general.aiContext.summarize') }}
           </FlatButton>
-          <AnimatedNumber :class="styles.k" :value="chatK" :format="fmt" />
+          <Text as="span" :size="14" weight="medium" numeric><AnimatedNumber :value="chatK" :format="fmt" /></Text>
         </template>
         <ul :class="styles.subs">
-          <li v-if="summary" :class="styles.sub" data-summary="" :data-lit="focus === 's:summary' || undefined" @pointerenter.stop="focus = 's:summary'">
-            <span :class="styles.at">{{ summary.at.split(' ')[0] }}</span>
-            <span :class="styles.lb">
-              <b>{{ summaryTitle }}</b>
-              <span>{{ summary.at }}</span>
-            </span>
-            <Text as="span" :size="12" weight="medium" :leading="16" tone="inherit" family="inherit" :class="styles.freed">
-              <IconBase :icon="iconCheck" :size="11" aria-hidden="true" />
-              {{ t('general.aiContext.freed', { size: fmt(summary.freed) }) }}
-            </Text>
-            <span :class="styles.links">
-              <Link v-if="summary.lines?.length" tone="ink" :size="12" :aria-expanded="read" @click="read = !read">
-                {{ read ? t('general.aiContext.hide') : t('general.aiContext.read') }}
-              </Link>
-              <Link v-if="listens('onUndoSummary')" tone="ink" :size="12" @click="emit('undoSummary')">{{ t('general.aiContext.undo') }}</Link>
-            </span>
-            <div v-if="read && summary.lines?.length" :class="styles.kept">
-              <p v-for="l in summary.lines" :key="l.key">
-                <span :class="styles.glyph">
-                  <SourceTile v-if="l.app" :app="l.app" size="xs" />
-                  <Avatar v-else-if="l.person" :class="styles.lineFace" v-bind="avatarProps(l.person)" />
-                  <AiMark v-else appearance="star" size="2xs" state="idle" />
+          <li v-if="summary" :class="styles.sub" :data-lit="focus === 's:summary' || undefined" @pointerenter.stop="focus = 's:summary'">
+            <ListRow as="div" size="sm" truncate :title="summaryTitle" :description="summary.at">
+              <template #leading><Text as="span" :size="12" tone="muted" numeric :class="styles.at">{{ summary.at.split(' ')[0] }}</Text></template>
+              <template #trailing>
+                <span :class="styles.end">
+                  <Badge size="2xs" intent="success" appearance="soft" pill>{{ t('general.aiContext.freed', { size: fmt(summary.freed) }) }}</Badge>
+                  <FlatButton v-if="summary.lines?.length" variant="tertiary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" :aria-expanded="read" @click="read = !read">
+                    {{ read ? t('general.aiContext.hide') : t('general.aiContext.read') }}
+                  </FlatButton>
+                  <FlatButton v-if="listens('onUndoSummary')" variant="tertiary" intent="neutral" size="xs" pill :left-icon="false" :right-icon="false" @click="emit('undoSummary')">
+                    {{ t('general.aiContext.undo') }}
+                  </FlatButton>
                 </span>
-                {{ l.text }}
-              </p>
-            </div>
+              </template>
+            </ListRow>
+            <ul v-if="read && summary.lines?.length" :class="styles.kept">
+              <li v-for="l in summary.lines" :key="l.key">
+                <ListRow as="div" size="sm" :title="l.text">
+                  <template #leading>
+                    <SourceTile v-if="l.app" :app="l.app" size="xs" />
+                    <Avatar v-else-if="l.person" v-bind="avatarProps(l.person, 16)" />
+                    <AiMark v-else appearance="star" shape="round" size="2xs" state="idle" />
+                  </template>
+                </ListRow>
+              </li>
+            </ul>
           </li>
           <li
             v-for="c in turns"
             :key="c.key"
             :class="styles.sub"
-            :data-run="(summarizing && !c.live) || undefined"
             :data-lit="focus === `t:${c.key}` || undefined"
             @pointerenter.stop="focus = `t:${c.key}`"
           >
-            <span :class="styles.at" :data-now="c.live || undefined">{{ c.live ? t('general.aiContext.now') : c.at }}</span>
-            <span :class="styles.lb">
-              <b><AiShimmerText v-if="summarizing && !c.live">{{ c.title }}</AiShimmerText><template v-else>{{ c.title }}</template></b>
-              <span>{{ t('general.aiContext.turns', { count: c.turns }) }}{{ c.live && replying ? ` · ${t('general.aiContext.writing')}` : '' }}</span>
-            </span>
-            <Text as="span" :size="12" weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric :class="styles.sk">{{ fmt(c.tokens) }}</Text>
+            <ListRow as="div" size="sm" truncate :description="`${t('general.aiContext.turns', { count: c.turns })}${c.live && replying ? ` · ${t('general.aiContext.writing')}` : ''}`" :meta="fmt(c.tokens)">
+              <template #leading>
+                <span v-if="c.live" :class="styles.at"><Badge size="2xs" intent="neutral" appearance="soft" pill>{{ t('general.aiContext.now') }}</Badge></span>
+                <Text v-else as="span" :size="12" tone="muted" numeric :class="styles.at">{{ c.at }}</Text>
+              </template>
+              <template #title><AiShimmerText v-if="summarizing && !c.live">{{ c.title }}</AiShimmerText><template v-else>{{ c.title }}</template></template>
+            </ListRow>
           </li>
         </ul>
       </StepRow>
@@ -531,7 +554,7 @@ const avatarProps = (p: AiContextPerson) => ({
 
     <footer v-if="!compact" :class="styles.foot">
       <Switch label-layout="beside" size="sm" :label="t('general.aiContext.autoSummarize', { pct: Math.round(autoSummarizeAt * 100) })" :checked="auto" @update:checked="(v: boolean) => setAuto(v)" />
-      <Link v-if="listens('onNewChat')" tone="ink" :size="12" @click="emit('newChat')">{{ t('general.aiContext.newChat') }}</Link>
+      <Link v-if="listens('onNewChat')" :class="styles.newChat" tone="ink" :size="12" @click="emit('newChat')">{{ t('general.aiContext.newChat') }}</Link>
     </footer>
   </div>
 </template>

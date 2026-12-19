@@ -81,3 +81,4 @@ export * from './messages';
 export * from './fly';
 export * from './rowKeys';
 export * from './threads';
+export * from './sendSim';

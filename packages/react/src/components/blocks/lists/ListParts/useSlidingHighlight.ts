@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, type FocusEvent, type PointerEvent } fr
  * One highlight that slides to the row under the pointer or keyboard focus.
  * Rows carry `data-lrow` (and `data-danger` for a red wash; `data-nav` for the arrow keys). Spread `boxProps`
  * on the container, render `<span ref={hlRef} className={styles.hl} aria-hidden />`
- * as its first child, and call `refresh()` after rows resize or move.
+ * as its first child (any element), and call `refresh()` after rows resize or move.
  */
 export function useSlidingHighlight() {
   const boxRef = useRef<HTMLElement | null>(null);
-  const hlRef = useRef<HTMLSpanElement | null>(null);
+  const hlRef = useRef<HTMLElement | null>(null);
   const cur = useRef<HTMLElement | null>(null);
 
   const hide = useCallback(() => {
@@ -30,7 +30,7 @@ export function useSlidingHighlight() {
       if (first) hl.style.transition = 'none';
       hl.style.width = `${r.width}px`;
       hl.style.height = `${r.height}px`;
-      hl.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px)`;
+      hl.style.transform = `translate(${r.left - b.left + box.scrollLeft}px, ${r.top - b.top + box.scrollTop}px)`;
       if (el.hasAttribute('data-danger')) hl.setAttribute('data-danger', '');
       else hl.removeAttribute('data-danger');
       if (first) {

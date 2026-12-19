@@ -5,6 +5,8 @@ export const editor = {
   'editor.codeSnippet.copiedAnnouncement': 'Code copié dans le presse-papiers',
   'editor.codeSnippet.fileCode': 'Code de {fileName}',
   'editor.codeSnippet.labelWithFile': '{label} {fileName}',
+  'editor.codeSnippet.view': 'Affichage',
+  'editor.codeSnippet.diffStat': '{additions} lignes ajoutées, {deletions} lignes supprimées',
 
   'editor.basicToolbarBlock.calloutText': 'Écrivez l’encadré ici.',
 

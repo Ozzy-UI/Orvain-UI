@@ -1,7 +1,7 @@
 /*
  * ListRow: one pressable row.
  *
- *   <button|a .root .size-* .look-* [.tone-*] [.flush] [.alignStart] [data-selected]>
+ *   <button|a|div .root .size-* .look-* [.tone-danger] [.flush] [.static] [data-selected]>
  *     <span .leading/> <span .text><span .title/><span .description/></span>
  *     <span .meta/> <span .trailing/> <span .chevron/>
  *   </button>
@@ -11,16 +11,18 @@
  * so a block can restyle a row without a specificity fight.
  */
 
+/* One row look for the DS: the menu row (DropdownMenuItem): 44 / pad 12 / gap 12 / radius 16. */
 :where(.root) {
-  --_lr-min: calc(var(--orvain-global-spacing-12) * 1px);
-  --_lr-pad-block: calc(var(--orvain-global-spacing-2) * 1px);
+  --_lr-min: var(--orvain-list-blocks-layout-row-min-height);
+  --_lr-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
   --_lr-pad-inline: calc(var(--orvain-global-spacing-3) * 1px);
   --_lr-gap: calc(var(--orvain-global-spacing-3) * 1px);
-  --_lr-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --_lr-radius: calc(var(--orvain-border-radius-xl) * 1px);
   --_lr-rest: transparent;
-  --_lr-hover: var(--orvain-color-overlay-light-x2);
-  --_lr-pressed: var(--orvain-color-overlay-soft);
-  --_lr-selected: var(--orvain-color-overlay-light);
+  --_lr-hover: var(--orvain-color-surface-softer);
+  --_lr-pressed: var(--orvain-color-surface-muted);
+  --_lr-selected: var(--orvain-color-surface-softer);
+  --_lr-selected-hover: var(--orvain-color-surface-muted);
   display: flex;
   align-items: center;
   gap: var(--_lr-gap);
@@ -48,54 +50,41 @@
 /* sizes */
 :where(.size-sm) {
   --_lr-min: calc(var(--orvain-global-spacing-10) * 1px);
+  --_lr-pad-block: calc(var(--orvain-global-spacing-2) * 1px);
   --_lr-pad-inline: calc(var(--orvain-global-spacing-2) * 1px);
   --_lr-gap: calc(var(--orvain-global-spacing-2) * 1px);
+  --_lr-radius: calc(var(--orvain-border-radius-lg) * 1px);
 }
 :where(.size-lg) {
-  --_lr-min: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px);
-  --_lr-pad-block: calc(var(--orvain-global-spacing-3) * 1px);
-  --_lr-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  --_lr-min: var(--orvain-list-blocks-layout-row-min-height-large);
 }
 
 /* looks */
 :where(.look-filled) {
-  --_lr-rest: var(--orvain-color-overlay-light-x2);
-  --_lr-hover: var(--orvain-color-overlay-light);
-}
-:where(.look-raised) {
-  --_lr-rest: var(--orvain-color-surface-light);
-  --_lr-hover: var(--orvain-color-surface-softer);
-  --_lr-pressed: var(--orvain-color-surface-muted);
+  --_lr-rest: var(--orvain-color-surface-softer);
+  --_lr-hover: var(--orvain-color-surface-muted);
   --_lr-selected: var(--orvain-color-surface-muted);
-  box-shadow: var(--orvain-shadow-lift);
 }
 
-/* tones */
-:where(.tone-brand) { --_lr-selected: var(--orvain-color-brand-surface-clear); }
-:where(.tone-brand[data-selected]) { color: var(--orvain-color-brand-content-on-tint); }
-:where(.tone-danger) {
-  --_lr-hover: var(--orvain-color-error-surface-subtle);
-  --_lr-pressed: var(--orvain-color-error-surface-tint);
-  color: var(--orvain-color-error-content-default);
-}
+/* tones: danger is the error ink only; the fills stay the row's own */
+:where(.tone-danger) { color: var(--orvain-color-error-content-default); }
 
 /* states: rest < selected < hover < pressed < focus, by source order */
 :where(.root[data-selected]) { background-color: var(--_lr-selected); }
 :where(.root:hover) { background-color: var(--_lr-hover); }
-:where(.root[data-selected]:hover) { background-color: var(--_lr-selected); }
+:where(.root[data-selected]:hover) { background-color: var(--_lr-selected-hover); }
 :where(.root:active) { background-color: var(--_lr-pressed); }
 :where(.root:focus-visible) {
   box-shadow: var(--orvain-shadow-focus-inside);
-}
-:where(.look-raised:focus-visible) {
-  box-shadow:
-    var(--orvain-shadow-focus);
 }
 :where(.root:disabled, .root[aria-disabled='true']) {
   background-color: var(--_lr-rest);
   color: var(--orvain-color-content-disabled);
   cursor: not-allowed;
 }
+
+/* static: a row that only displays (as="div"): no hover, no press, no pointer */
+:where(.static, .static:hover, .static:active) { background-color: var(--_lr-rest); cursor: default; }
 
 /* flush: inside a table cell or a card that has its own padding and hover */
 :where(.flush) {
@@ -104,9 +93,9 @@
   --_lr-pad-inline: 0;
   --_lr-hover: transparent;
   --_lr-pressed: transparent;
+  --_lr-selected-hover: var(--_lr-selected);
   --_lr-radius: calc(var(--orvain-border-radius-md) * 1px);
 }
-:where(.alignStart) { align-items: flex-start; }
 
 /* parts */
 :where(.leading, .trailing) { display: inline-flex; align-items: center; flex: none; }
@@ -124,8 +113,7 @@
 .root:disabled .chevron,
 .root[aria-disabled='true'] .description,
 .root[aria-disabled='true'] .meta,
-.root[aria-disabled='true'] .chevron,
-.tone-brand[data-selected] .description { color: inherit; }
+.root[aria-disabled='true'] .chevron { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.root) { transition: none; }

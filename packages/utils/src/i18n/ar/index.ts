@@ -10,6 +10,7 @@ import { arDataPopoverContext } from './popoverContext';
 import { arPopoversLinks } from './popoversLinks';
 import { arDataPopoverData } from './popoverData';
 import { arDataMetricPopover } from './metricPopover';
+import { arDataKpiMetricBlocksB } from './kpiMetricBlocksB';
 import { arPopoverPassword } from './popoverPassword';
 import { breadcrumbFolded } from './breadcrumbFolded';
 import { dataBreadcrumbGlide } from './breadcrumbGlide';
@@ -21,6 +22,7 @@ import { forms } from './forms';
 import { formApplication } from './formApplication';
 import { general } from './general';
 import { aiBlocks } from './aiBlocks';
+import { aiPanelState } from './aiPanelState';
 import { billing } from './billing';
 import { media } from './media';
 import { marketing } from './marketing';
@@ -46,6 +48,7 @@ export const orvainMessagesAr: OrvainMessages = {
   ...arPopoversLinks,
   ...arDataPopoverData,
   ...arDataMetricPopover,
+  ...arDataKpiMetricBlocksB,
   ...arPopoverPassword,
   ...breadcrumbFolded,
   ...breadcrumbMenus,
@@ -60,6 +63,7 @@ export const orvainMessagesAr: OrvainMessages = {
   ...general,
   ...map,
   ...aiBlocks,
+  ...aiPanelState,
   ...billing,
   ...media,
   ...marketing,

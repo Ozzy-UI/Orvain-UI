@@ -5,7 +5,6 @@
       "thread":  { "value": "640", "type": "dimension", "description": "orvain.dev Text areas — Audience and Thread column width" },
       "prompt":  { "value": "780", "type": "dimension", "description": "orvain.dev Text areas — Prompt field column width" },
       "tabbed":  { "value": "796", "type": "dimension", "description": "orvain.dev Text areas — Tabbed editor column width" },
-      "bubble":  { "value": "460", "type": "dimension", "description": "Thread message bubble column, widest" },
       "pillLabel": { "value": "200", "type": "dimension", "description": "Widest label inside a tool pill before it ellipsises" }
     },
     "card": {

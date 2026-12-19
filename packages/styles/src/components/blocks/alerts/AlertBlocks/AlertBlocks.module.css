@@ -2,11 +2,9 @@
    status tokens; the root maps the design's short names to them. Hover never adds a shadow. */
 /* ── mock shell ─────────────────────────────────────────────── */
 .mock {
-  max-width: 720px;
+  max-width: calc((var(--orvain-global-spacing-20) * 9) * 1px);
 }
 
-/* status switch: segmented capsule with a sliding thumb (radio group) */
-.seg button:hover,
 .bar .hint {
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
   color: var(--ab-t-muted);
@@ -60,7 +58,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--orvain-global-spacing-2-5) * 1px);
-  min-height: 44px;
+  min-height: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
   padding: calc(var(--orvain-global-spacing-2) * 1px) 0;
   border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--ab-app-line);
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px) var(--ab-font);
@@ -81,9 +79,9 @@
   white-space: nowrap;
 }
 .sc .dt {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--ab-t-faint);
   flex-shrink: 0;
   margin: 0 calc(var(--orvain-global-spacing-1) * 1px);
@@ -100,7 +98,7 @@
 @keyframes alOut {
   to {
     opacity: 0;
-    transform: translateY(-4px) scale(0.985);
+    transform: translateY(calc(var(--orvain-global-spacing-1) * -1px));
   }
 }
 .al.morph > :not(.wf) {
@@ -109,7 +107,7 @@
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(calc((var(--orvain-global-spacing-0-5) + var(--orvain-border-width-sm)) * 1px));
   }
 }
 
@@ -147,8 +145,8 @@
 }
 .pzd::before {
   content: '';
-  width: 6px;
-  height: 8px;
+  width: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: calc(var(--orvain-global-spacing-2) * 1px);
   border-left: calc(var(--orvain-border-width-md) * 1px) solid currentColor;
   border-right: calc(var(--orvain-border-width-md) * 1px) solid currentColor;
   box-sizing: border-box;
@@ -179,8 +177,8 @@
 }
 @container st (max-width: 440px) {
   .al .btn {
-    flex: 1 1 130px;
-    min-height: 40px;
+    flex: 1 1 calc(var(--orvain-global-spacing-10) * 3.25 * 1px);
+    min-height: calc(var(--orvain-global-spacing-10) * 1px);
   }
 }
 
@@ -191,13 +189,13 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
-  min-height: 44px;
+  min-height: calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px);
   padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
   border-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
   background: var(--ab-wash);
   font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-xs) * 1px) var(--ab-font);
   color: var(--ab-t-muted);
-  animation: fadeUp var(--orvain-motion-duration-slow) var(--ab-ease) both;
+  composes: settle from '../../../../internal/Motion.module.css';
   text-align: center;
 }
 
@@ -214,44 +212,18 @@
   --progress-bar-fill: var(--alert-solid);
 }
 .al.paused .tbar {
-  --progress-bar-fill: color-mix(in srgb, var(--alert-solid) 55%, transparent);
+  --progress-bar-fill: var(--orvain-color-content-subtle);
 }
 
-/* ── Ring: the close button carries the countdown ─────────── */
-.rx .ring {
-  --progress-ring-track: var(--ab-wash-2);
-  --progress-ring-value: var(--alert-solid);
-  --progress-ring-complete: var(--progress-ring-value);
-  --progress-ring-transition: stroke var(--orvain-motion-duration-base);
-  position: absolute;
-  inset: 0;
-  width: 32px;
-  height: 32px;
-  transform: rotate(-90deg);
-  transition: opacity var(--orvain-motion-duration-base) var(--ab-ease);
-}
-.rx .ring circle:last-of-type {
-  stroke-dashoffset: calc(94.25px * (1 - var(--f, 1)));
-}
-.al.paused .rx .ring {
-  --progress-ring-value: var(--ab-t-faint);
-}
-.al.open .rx .ring {
-  opacity: 0;
-}
-.al .rx > :last-child {
-  width: 14px;
-  height: 14px;
-}
 /* the "Pinned" tag is a Badge; the block only places it in the title line and fades it in */
 .pintag {
   margin-left: calc(var(--orvain-global-spacing-2) * 1px);
-  vertical-align: 1px;
+  vertical-align: calc(var(--orvain-border-width-sm) * 1px);
   opacity: 0;
-  transform: scale(0.85);
+  transform: none;
   transition:
     opacity var(--orvain-motion-duration-base) var(--ab-ease),
-    transform var(--orvain-motion-duration-slow) var(--ab-spring);
+    transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard) var(--ab-spring);
 }
 .al.open .pintag {
   opacity: 1;
@@ -261,15 +233,13 @@
   position: absolute;
   pointer-events: none;
 }
-/* the facts: an eyebrow KeyValueList in three columns; its type through the --key-value-* hooks */
+/* the facts: a plain KeyValueList (size sm) in three columns; its colours through the --key-value-* hooks */
 .facts {
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
   margin: calc(var(--orvain-global-spacing-3) * 1px) 0 0;
   border-radius: calc(var(--orvain-border-radius-lg) * 1px);
   overflow: hidden;
   --key-value-font-family: var(--ab-font);
-  --key-value-gap: calc(var(--orvain-global-spacing-0-5) * 1px);
-  --key-value-label-line-height: normal;
   --key-value-label-color: var(--ab-t-muted);
   --key-value-value-weight: var(--orvain-typography-font-weight-semi-bold);
   --key-value-value-color: var(--ab-t-ink);
@@ -341,7 +311,7 @@
 .tl li {
   position: relative;
   display: grid;
-  grid-template-columns: 52px 14px minmax(0, 1fr);
+  grid-template-columns: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-1)) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) minmax(0, 1fr);
   column-gap: calc(var(--orvain-global-spacing-2) * 1px);
   align-items: start;
   padding: calc(var(--orvain-global-spacing-1) * 1px) 0;
@@ -354,9 +324,9 @@
   font-variant-numeric: tabular-nums;
 }
 .tl li > i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: calc(var(--orvain-global-spacing-2) * 1px);
+  height: calc(var(--orvain-global-spacing-2) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--ab-t-faint);
   margin: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) 0;
   position: relative;
@@ -369,10 +339,10 @@
 .tl li:not(:last-child)::before {
   content: '';
   position: absolute;
-  left: 66px;
-  top: 18px;
-  bottom: -6px;
-  width: 1.5px;
+  left: calc((var(--orvain-global-spacing-16) + var(--orvain-global-spacing-0-5)) * 1px);
+  top: calc((var(--orvain-global-spacing-4) + var(--orvain-global-spacing-0-5)) * 1px);
+  bottom: calc(var(--orvain-global-spacing-1-5) * -1px);
+  width: calc(var(--orvain-border-width-sm) * 1px);
   background: var(--ab-wash-3);
 }
 .tl li span {
@@ -390,15 +360,3 @@
 .al.open .tl li:nth-child(3) {
   animation-delay: var(--orvain-motion-duration-fast);
 }
-@media (prefers-reduced-motion: reduce) {
-  .mock *,
-  .mock *::before,
-  .mock *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-
-

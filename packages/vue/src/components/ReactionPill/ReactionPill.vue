@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { clsx } from 'clsx';
-import { enGeneralReactionPicker } from '@orvain/utils';
+import { enGeneralReactionPicker, prefersReducedMotion } from '@orvain/utils';
 import type { AssetDefinition } from '@orvain/assets';
 import Asset from '../Asset/Asset.vue';
 import RollText from '../RollText/RollText.vue';
@@ -17,21 +17,20 @@ export interface ReactionPillProps {
   label: string;
   /** How many people reacted. */
   count: number;
-  /** Your reaction: tinted brand and read as pressed. A second press takes it back. */
+  /** Your reaction: a soft grey fill, read as pressed. A second press takes it back. */
   pressed?: boolean | undefined;
   /** Height in px: `28` (default) or `24`, the pill under a chat bubble. */
   size?: 24 | 28 | undefined;
   /** Forces the hover or focus look, for docs and visual tests. */
   state?: 'default' | 'hover' | 'focus' | undefined;
   /**
-   * The count rolls: each digit slides to its new value, and the pill pops once when the count
-   * changes. Screen readers read the plain figure (the pill's name already says it). No motion
+   * The count rolls: each digit slides to its new value. Screen readers read the plain figure (the pill's name already says it). No motion
    * under `prefers-reduced-motion`.
    */
   rollCount?: boolean | undefined;
-  /** The pill grows in when it mounts (a reaction just added). */
+  /** The pill fades in when it mounts (a reaction just added). */
   enter?: boolean | undefined;
-  /** The pill shrinks out and ignores input (the last reaction was taken back). Remove it from
+  /** The pill fades out and ignores input (the last reaction was taken back). Remove it from
    *  the list on `left`, which fires when the motion ends (at once under reduced motion). */
   leaving?: boolean | undefined;
   /**
@@ -73,16 +72,6 @@ const name = computed(
 );
 
 const stacked = computed(() => props.faces != null);
-// Pop once whenever the count changes; two alternating names restart the animation.
-const pops = ref(0);
-watch(
-  () => props.count,
-  () => {
-    if (props.rollCount) pops.value += 1;
-  },
-);
-const popClass = computed(() => (props.rollCount && pops.value > 0 ? (pops.value % 2 ? styles.pop : styles.pop2) : undefined));
-
 function onAnimationEnd(event: AnimationEvent) {
   if (props.leaving && event.target === event.currentTarget) emit('left');
 }
@@ -90,7 +79,7 @@ function onAnimationEnd(event: AnimationEvent) {
 watch(
   () => props.leaving,
   (leaving) => {
-    if (leaving && typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (leaving && prefersReducedMotion()) {
       emit('left');
     }
   },
@@ -109,7 +98,6 @@ watch(
         stacked && pressed && styles.mine,
         enter && styles.enter,
         leaving && styles.leave,
-        popClass,
       )
     "
     :data-size="size === 24 ? 24 : undefined"
@@ -125,7 +113,7 @@ watch(
         <Asset :asset="face" :size="size === 24 ? 14 : 16" />
       </i>
     </span>
-    <Asset v-else :asset="asset" :class="styles.emoji" />
+    <Asset v-else :asset="asset" :class="[styles.emoji, pressed && styles.emojiOn]" />
     <span aria-hidden="true">
       <RollText v-if="rollCount" look="digits" :value="count" decorative :class="rollingCountClass" />
       <template v-else>{{ count }}</template>

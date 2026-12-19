@@ -51,14 +51,14 @@ const inputId = useId();
         :hidden="!matches(x.name)"
       >
         <template #media>
-          <IconTile appearance="flat" intent="black" :size="36" shape="rounded" :class="clsx(styles.itSq, x.dark && styles.itSqDk)" :style="x.color ? { '--icon-tile-bg': x.color } : undefined">
+          <IconTile appearance="tone" intent="neutral" :size="36" shape="rounded" :class="clsx(styles.itSq, x.dark && styles.itSqDk)" :style="x.color ? { '--icon-tile-bg': x.color } : undefined">
             <Ic :n="x.icon" :size="18" />
           </IconTile>
         </template>
       </MediaTile>
       <p v-if="hits.length === 0" :class="styles.inone">
         {{ env.t('data.navbar.noIntegration', { query: query.trim() }) }}{{ ' ' }}
-        <span :class="styles.lnkText"><FlatButton pill variant="quiet" size="2xs" bare inherit icon-motion="nudge" :left-icon="false" data-pl :data-go="g.request">{{ g.request }}<template #swapRightIcon><Ic n="arrowR" :size="14" /></template></FlatButton></span>
+        <FlatButton pill variant="quiet" size="2xs" icon-motion="nudge" :left-icon="false" data-pl :data-go="g.request">{{ g.request }}<template #swapRightIcon><Ic n="arrowR" :size="14" /></template></FlatButton>
       </p>
     </GlideBox>
   </div>

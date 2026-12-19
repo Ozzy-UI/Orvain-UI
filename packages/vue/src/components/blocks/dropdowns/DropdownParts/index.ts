@@ -1,7 +1,7 @@
 export * from './hooks';
 export { DD_GLYPHS } from './icons';
 export { default as ActionRow } from './ActionRow.vue';
-export { default as DotTag } from './DotTag.vue';
+export { default as TagPill } from './TagPill.vue';
 export { default as Gl } from './Gl.vue';
 export { default as GlideHost } from './GlideHost.vue';
 export { default as Hint } from './Hint.vue';

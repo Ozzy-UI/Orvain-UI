@@ -25,7 +25,6 @@ export const enGeneralBilling = {
   'general.billing.editors': 'editors',
   'general.billing.editorsLabel': 'Editors',
   'general.billing.cardEnding': '{brand} ending {last4}',
-  'general.billing.cardExpires': '{brand} ending {last4} · expires {expiry}',
   'general.billing.change': 'Change',
   'general.billing.undo': 'Undo',
   'general.billing.cancel': 'Cancel',
@@ -39,6 +38,7 @@ export const enGeneralBilling = {
   'general.billing.downloadPdf': 'Download PDF',
   'general.billing.sendToFinance': 'Send to finance',
   'general.billing.sentTo': 'Sent to {email}',
+  'general.billing.sent': 'Sent',
 };
 
 export const enGeneralPricingTable = {
@@ -51,6 +51,7 @@ export const enGeneralPricingTable = {
   'general.pricingTable.enterprise': 'Enterprise',
   'general.pricingTable.enterpriseText': 'Over {count} editors, your own contract, invoicing and data residency.',
   'general.pricingTable.talkToSales': 'Talk to sales',
+  'general.pricingTable.empty': 'No plans to show yet. Add a plan and its price shows here.',
 };
 
 export const enGeneralPricingCard = {
@@ -79,7 +80,6 @@ export const enGeneralPlanComparison = {
   'general.planComparison.startFree': 'Start free',
   'general.planComparison.startTrial': 'Start trial',
   'general.planComparison.youHave': '· you have {count}',
-  'general.planComparison.unlimited': 'Unlimited',
   'general.planComparison.included': 'Included',
   'general.planComparison.notIncluded': 'Not included',
   'general.planComparison.limits': 'Limits',
@@ -113,14 +113,12 @@ export const enGeneralUpgradeCard = {
   'general.upgradeCard.doneTitle': '{name} is in',
   'general.upgradeCard.doneText': 'Your team is on {plan}. {amount} paid with {card}, and the receipt is on its way to {email}.',
   'general.upgradeCard.viewReceipt': 'View receipt',
+  'general.upgradeCard.empty': 'Nothing to upgrade yet. Add the plans and the team to start.',
 };
 
 export const enGeneralSubscriptionPanel = {
   'general.subscriptionPanel.renews': 'Renews on {date}',
-  'general.subscriptionPanel.editors': '{count} editors',
-  'general.subscriptionPanel.editorsOne': '1 editor',
   'general.subscriptionPanel.new': '+ {count} new',
-  'general.subscriptionPanel.leaving': '− {count} from {date}',
   'general.subscriptionPanel.seatsToInvite': '{count} seats for people you’ll invite',
   'general.subscriptionPanel.seatToInvite': '1 seat for someone you’ll invite',
   'general.subscriptionPanel.seatStays': 'The seat stays until {date}',
@@ -140,7 +138,7 @@ export const enGeneralSubscriptionPanel = {
   'general.subscriptionPanel.of': 'of {limit}',
   'general.subscriptionPanel.changePlan': 'Change plan',
   'general.subscriptionPanel.cancelSubscription': 'Cancel subscription',
-  'general.subscriptionPanel.usage': 'Usage this month',
+  'general.subscriptionPanel.empty': 'No subscription yet. Pick a plan to see it here.',
 };
 
 export const enGeneralUsageBilling = {
@@ -175,6 +173,7 @@ export const enGeneralUsageBilling = {
   'general.usageBilling.capNever': 'You won’t reach the cap this month.',
   'general.usageBilling.capLabel': 'Cap {amount}',
   'general.usageBilling.capSlider': 'Spending cap on usage',
+  'general.usageBilling.empty': 'No usage yet this month. It shows here once your team starts.',
 };
 
 export const enGeneralInvoices = {
@@ -218,7 +217,6 @@ export const enGeneralCheckout = {
   'general.checkout.nameOnCard': 'Name on card',
   'general.checkout.country': 'Country',
   'general.checkout.vatNumber': 'VAT number',
-  'general.checkout.optional': 'optional',
   'general.checkout.workspace': '{name} workspace',
   'general.checkout.lineMonthly': '{count} editors × {price} a month',
   'general.checkout.lineYearly': '{count} editors × {price} a year',
@@ -234,10 +232,10 @@ export const enGeneralCheckout = {
   'general.checkout.promoLine': '{code} · {percent}% off for {months} months',
   'general.checkout.promoInvalid': 'That code doesn’t work.',
   'general.checkout.cardPreview': 'Your card',
-  'general.checkout.receiptTitle': 'Receipt',
   'general.checkout.paid': 'Paid',
   'general.checkout.receipt': 'Receipt {number} · {date}',
   'general.checkout.summary': '{count} editors · {period}',
   'general.checkout.nextPayment': 'Next payment {date}',
-  'general.checkout.order': 'Your order',
+  'general.checkout.declined': 'Your bank declined this card. Try another card.',
+  'general.checkout.empty': 'Nothing to pay yet. Pick a plan to see the total.',
 };

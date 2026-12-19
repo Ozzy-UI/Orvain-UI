@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { clsx } from 'clsx';
 import { iconMegaChevronRight } from '@orvain/icons';
+import Badge, { type BadgeIntent } from '../Badge/Badge.vue';
 import IconTile from '../IconTile/IconTile.vue';
 import Image from '../Image/Image.vue';
 import IconBase from '../Icon/IconBase.vue';
@@ -45,13 +46,13 @@ export interface MegaMenuLinkProps {
   badge?: string;
   badgeTone?: MegaMenuLinkBadgeTone;
   /**
-   * `leftIcon`: the tile. Defaults to a 40px neutral ghost tile with the chevron
-   * (`sm`: a 36px solid brand tile, IconTile `flat`).
+   * `leftIcon`: the tile. Defaults to a 40px solid neutral tile with the chevron
+   * (`sm`: a 36px solid brand tile, IconTile `tone`).
    */
   tile?: Partial<MegaMenuLinkTile>;
-  /** `brand`: logo image URL (decorative). */
+  /** `brand`: logo image URL (decorative). The `logo` slot draws a node (a `Logo`) instead. */
   logoSrc?: string;
-  /** `image`: picture URL (decorative). */
+  /** `image`: picture URL (decorative). The `media` slot draws a node (an `Avatar`, an `Image`) instead. */
   imageSrc?: string;
   /** Renders a link. */
   href?: string;
@@ -68,23 +69,20 @@ export interface MegaMenuLinkProps {
  * MegaMenuLink — one row of a mega-menu panel: a leading visual (icon tile,
  * logo or picture), the label with an optional badge, and a description.
  * `href` renders a link, `onClick` a button (or `as` picks the element);
- * otherwise a static row. Hover washes the row and grows its visual a little;
- * focus draws the #1A6EF8 ring. `size="sm"` is the navbar panels' scale.
+ * otherwise a static row. Hover washes the row in the lightest grey;
+ * focus draws the focus ring. `size="sm"` is the navbar panels' scale.
  * Other attributes (data-*, pointer and focus listeners, tabindex) reach the row.
  * Slot `titleEnd`: content right after the title, in the title line (a "New" tag).
+ * Slot `logo` (`brand`): a logo node in the visual box; slot `media` (`image`): a node in the picture frame.
  */
-const props = withDefaults(defineProps<MegaMenuLinkProps>(), { type: 'leftIcon', size: 'lg', badgeTone: 'success', sharedHighlight: false });
-defineSlots<{ titleEnd?(): unknown }>();
+const props = withDefaults(defineProps<MegaMenuLinkProps>(), { type: 'leftIcon', size: 'lg', badgeTone: 'brand', sharedHighlight: false });
+defineSlots<{ titleEnd?(): unknown; logo?(): unknown; media?(): unknown }>();
 
-const BADGE_CLASS: Record<MegaMenuLinkBadgeTone, string | undefined> = {
-  brand: styles.badgeBrand,
-  success: styles.badgeSuccess,
-  neutral: styles.badgeNeutral,
-};
+const BADGE_INTENT: Record<MegaMenuLinkBadgeTone, BadgeIntent> = { brand: 'brand', success: 'success', neutral: 'neutral' };
 
-const DEFAULT_TILE: MegaMenuLinkTile = { appearance: 'soft', intent: 'neutral', size: 40, shape: 'rounded', icon: iconMegaChevronRight };
-/* Compact: the solid squares of the navbar panels (IconTile `flat`, 36px, 10px corners, 18px glyph). */
-const COMPACT_TILE: MegaMenuLinkTile = { appearance: 'flat', intent: 'brand', size: 36, shape: 'rounded', icon: iconMegaChevronRight };
+const DEFAULT_TILE: MegaMenuLinkTile = { appearance: 'tone', intent: 'neutral', size: 40, shape: 'rounded', icon: iconMegaChevronRight };
+/* Compact: the solid squares of the navbar panels (IconTile `tone`, 36px, 10px corners, 18px glyph). */
+const COMPACT_TILE: MegaMenuLinkTile = { appearance: 'tone', intent: 'brand', size: 36, shape: 'rounded', icon: iconMegaChevronRight };
 
 const compact = computed(() => props.size === 'sm');
 const tag = computed(() => props.as ?? (props.href !== undefined ? 'a' : props.onClick !== undefined ? 'button' : 'div'));
@@ -117,18 +115,20 @@ const attrs = computed(() => (tag.value === 'a' ? { href: props.href } : tag.val
       <IconBase :icon="tile.icon" :size="18" :stroke-width="tile.strokeWidth ?? 1.6" />
     </IconTile>
     <IconTile v-else-if="type === 'leftIcon'" v-bind="tileProps" :class="tileClass" :style="tileStyle" />
-    <span v-else :class="clsx(styles.visual, type === 'image' ? styles.imageFrame : styles.logo)" aria-hidden="true">
-      <Image v-if="picture && type === 'image'" :src="picture" alt="" loading="eager" />
-      <img v-else-if="picture" :src="picture" alt="" />
+    <span v-else :class="clsx(styles.visual, type === 'image' ? ($slots.media ? styles.mediaFrame : styles.imageFrame) : styles.logo)" aria-hidden="true">
+      <template v-if="type === 'image'">
+        <slot name="media"><Image v-if="picture" :src="picture" alt="" loading="eager" /></slot>
+      </template>
+      <slot v-else name="logo"><img v-if="picture" :src="picture" alt="" /></slot>
     </span>
     <span :class="styles.text">
       <template v-if="type === 'image'">
-        <span v-if="badge" :class="clsx(styles.badge, BADGE_CLASS[badgeTone])">{{ badge }}</span>
+        <Badge v-if="badge" appearance="soft" :intent="BADGE_INTENT[badgeTone]" size="2xs" pill>{{ badge }}</Badge>
         <span :class="styles.label">{{ label }}</span>
       </template>
       <span v-else :class="styles.title">
         <span :class="styles.label">{{ label }}</span>
-        <span v-if="badge" :class="clsx(styles.badge, BADGE_CLASS[badgeTone])">{{ badge }}</span>
+        <Badge v-if="badge" appearance="soft" :intent="BADGE_INTENT[badgeTone]" size="2xs" pill>{{ badge }}</Badge>
         <slot name="titleEnd" />
       </span>
       <span v-if="description" :class="styles.description">{{ description }}</span>

@@ -31,6 +31,24 @@ export interface CtxPlacement {
 
 const MARGIN = 8;
 
+/** The one gap between a context menu (card, tray or flyout) and what opened it. */
+export const CTX_MENU_GAP = MARGIN;
+
+/**
+ * The gap under `anchor` for a tray that hangs from its start edge: the menu
+ * gap, or enough to clear `below` (a reaction badge hanging off the anchor's
+ * bottom edge) when the tray would run into it.
+ */
+export function ctxGapBelow(anchor: Element, tray: HTMLElement, below?: Element | null, gap = CTX_MENU_GAP): number {
+  if (!below) return gap;
+  const a = anchor.getBoundingClientRect();
+  const b = below.getBoundingClientRect();
+  const start = a.left;
+  const end = a.left + tray.offsetWidth;
+  const clash = b.left < end + gap && b.right > start - gap;
+  return clash ? Math.max(gap, Math.round(b.bottom - a.bottom) + gap) : gap;
+}
+
 /** How much a stage is scaled on screen (a block shown smaller than its own width): measured pixels divided by this are layout pixels. */
 export function ctxScale(el: HTMLElement): number {
   const w = el.offsetWidth;
@@ -102,7 +120,7 @@ export function ctxPlaceBelow(anchor: CtxBox, card: CtxSize, area: CtxSize, alig
 }
 
 /** Beside an element: to its right with a gap, or below it when there is no room to the right. */
-export function ctxPlaceRight(anchor: CtxBox, card: CtxSize, area: CtxSize, gap = 22): CtxPlacement {
+export function ctxPlaceRight(anchor: CtxBox, card: CtxSize, area: CtxSize, gap = CTX_MENU_GAP): CtxPlacement {
   const x = anchor.right + gap;
   if (x + card.width <= area.width - MARGIN) return { x, y: Math.max(MARGIN, anchor.top), flipX: false, flipY: false };
   return ctxPlaceBelow(anchor, card, area, 'start', MARGIN);

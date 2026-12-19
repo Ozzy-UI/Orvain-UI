@@ -6,6 +6,8 @@
  * and aria-hidden so they leave the tab order and the reading order.
  */
 
+import { prefersReducedMotion } from '../motion';
+
 export type CarouselAxis = 'x' | 'y';
 
 export interface CarouselChange {
@@ -42,7 +44,7 @@ export interface CarouselEngineOptions {
   onDrag?: (dragging: boolean) => void;
 }
 
-const defaultReduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const defaultReduced = () => prefersReducedMotion();
 
 export class CarouselEngine {
   private o: CarouselEngineOptions;

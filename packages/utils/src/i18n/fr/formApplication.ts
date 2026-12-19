@@ -110,7 +110,6 @@ export const formApplication = {
   'data.formApplication.foldProgress': '{done} sur {total} · environ {mins} min restantes',
   'data.formApplication.foldAhead': 'Étape {n} · environ {mins} min',
   'data.formApplication.stepSaved': '{step} enregistré',
-  'data.formApplication.chipIdle': 'Le brouillon s’enregistre au fil de l’eau',
   'data.formApplication.chipSaving': 'Enregistrement…',
   'data.formApplication.chipSavedNow': 'Enregistré · à l’instant',
   'data.formApplication.chipSavedMin': 'Enregistré · il y a {n} min',

@@ -110,7 +110,6 @@ export const formApplication = {
   'data.formApplication.foldProgress': '{done} من {total} · يتبقى نحو {mins} دقيقة',
   'data.formApplication.foldAhead': 'الخطوة {n} · نحو {mins} دقيقة',
   'data.formApplication.stepSaved': 'تم حفظ {step}',
-  'data.formApplication.chipIdle': 'تُحفظ المسودة أثناء الكتابة',
   'data.formApplication.chipSaving': 'جارٍ الحفظ…',
   'data.formApplication.chipSavedNow': 'تم الحفظ · الآن',
   'data.formApplication.chipSavedMin': 'تم الحفظ · قبل {n} دقيقة',

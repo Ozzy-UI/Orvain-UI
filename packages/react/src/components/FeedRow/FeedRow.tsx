@@ -1,20 +1,19 @@
 import { forwardRef, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { Avatar } from '../Avatar';
-import { ButtonGroup } from '../ButtonGroup';
 import { FileTile } from '../FileTile';
-import { IconButton } from '../IconButton';
-import { KbdKey } from '../KbdKey';
 import { Text } from '../Text';
-import { TooltipTrigger } from '../Tooltip';
+import { FeedFace } from '../blocks/activityFeed/FeedParts/FeedFace';
+import { FeedTime } from '../blocks/activityFeed/FeedParts/FeedTime';
+import { RowActions } from '../blocks/activityFeed/FeedParts/RowActions';
+import { UnreadDot } from '../blocks/activityFeed/FeedParts/UnreadDot';
 import styles from '@orvain/styles/components/FeedRow/FeedRow.module.css';
 
-/** `plain`: clear until hover. `filled`: a grey card at rest. `nested`: clear, inside a grey card. */
-export type FeedRowLook = 'plain' | 'filled' | 'nested';
+/** `plain`: clear until hover. `nested`: clear, inside a grey card (hover goes one step darker). */
+export type FeedRowLook = 'plain' | 'nested';
 /** `inline`: the time and the dot float at the end of the first line. `corner`: they sit in the row's top right corner. */
 export type FeedRowMeta = 'inline' | 'corner';
-/** `corner`: over the bottom right corner. `gutter`: under a corner time. `middle`: centred on the row, in the time's place. */
-export type FeedRowActionsAt = 'corner' | 'gutter' | 'middle';
+/** `corner`: over the bottom right corner. `gutter`: under a corner time. `middle`: centred on the row, in the time's place. `side`: in a column of its own at the row's end (level with the first line; on a narrow card on a line of its own under the text): the block keeps that room, so the tray never covers the time or the text. */
+export type FeedRowActionsAt = 'corner' | 'gutter' | 'middle' | 'side';
 /** The attachment under the text: the base File Tile. */
 export interface FeedRowFile {
   name: string;
@@ -35,7 +34,7 @@ export interface FeedRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   lineClamp?: boolean | undefined;
   /** A face: a memoji image, cropped to a circle. */
   face?: string | undefined;
-  /** Two faces folded into one square. Wins over `face`. */
+  /** Two faces folded into one library Avatar Group. Wins over `face`. */
   faces?: readonly string[] | undefined;
   /** Anything else in front of the text (an Icon Tile). Wins over `face` and `faces`. */
   lead?: ReactNode;
@@ -49,6 +48,10 @@ export interface FeedRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   media?: ReactNode;
   /** The time: a `<time>`, or one in a tooltip with the full date. */
   time?: ReactNode;
+  /** The `datetime` of the time: wraps it in a `<time>`. */
+  timeDateTime?: string | undefined;
+  /** The full date in the time's tooltip ("Monday, 2 November, 14:05"). */
+  timeFull?: string | undefined;
   /** Draws the unread dot and sets the first line in ink with bolder names. */
   unread?: boolean | undefined;
   /** Makes the dot a button ("Mark as read"): its name and its tooltip. */
@@ -59,7 +62,7 @@ export interface FeedRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   onDotClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
   /** Where the time and the dot sit. Default `inline`. */
   meta?: FeedRowMeta | undefined;
-  /** Quiet actions (Icon Buttons) in a pill tray, shown on hover and focus. */
+  /** Quiet actions (Icon Buttons, a FeedMenu) in a RowActions pill, shown on hover and focus. */
   actions?: ReactNode;
   /** What the tray of actions is called. */
   actionsLabel?: string | undefined;
@@ -69,7 +72,7 @@ export interface FeedRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   actionsPinned?: boolean | undefined;
   /** Default `plain`. */
   look?: FeedRowLook | undefined;
-  /** The row is the current one: a flat brand tint. */
+  /** The row is the current one: surface-softer (hover goes to surface-muted). */
   selected?: boolean | undefined;
   /** Less padding: a row inside a stack. */
   compact?: boolean | undefined;
@@ -99,6 +102,8 @@ export const FeedRow = forwardRef<HTMLDivElement, FeedRowProps>(function FeedRow
     onFileClick,
     media,
     time,
+    timeDateTime,
+    timeFull,
     unread = false,
     dotLabel,
     dotShortcut,
@@ -119,50 +124,16 @@ export const FeedRow = forwardRef<HTMLDivElement, FeedRowProps>(function FeedRow
 ) {
   const s = styles as Record<string, string | undefined>;
   const corner = meta === 'corner';
-  const leadNode =
-    lead ??
-    (faces?.length ? (
-      <span className={styles.duo} aria-hidden="true">
-        {faces.map((f, i) => (
-          <span key={`${i}${f}`}>
-            <Avatar variant="memoji" src={f} size={40} aria-hidden />
-          </span>
-        ))}
-      </span>
-    ) : face ? (
-      <span className={styles.face} aria-hidden="true">
-        <Avatar variant="memoji" src={face} size={40} aria-hidden />
-      </span>
-    ) : null);
-  const dot =
-    dotLabel != null ? (
-      <TooltipTrigger
-        content={dotLabel}
-        shortcut={dotShortcut ? <KbdKey size="2xs" surface="ink" label={dotShortcut} /> : undefined}
-        theme="dark"
-        pill
-        side="top"
-        align="center"
-        openDelay={450}
-        shareEscape
-        wrapperClassName={styles.tipAnchor}
-      >
-        <IconButton size={24} shape="round" className={styles.dotButton} data-act="read" tabIndex={-1} aria-label={dotLabel} onClick={onDotClick}>
-          <span className={styles.dotMark} />
-        </IconButton>
-      </TooltipTrigger>
-    ) : (
-      <span className={styles.dot} aria-hidden="true" />
-    );
+  const leadNode = lead ?? (faces?.length ? <FeedFace faces={faces} size={28} /> : face ? <FeedFace src={face} size={36} /> : null);
   const metaNode =
     time != null || unread || dotLabel != null ? (
       <span className={corner ? styles.metaCorner : styles.metaInline}>
         {time != null ? (
-          <Text as="span" size={12} weight={corner ? 'medium' : 'regular'} tone={corner ? 'mutedOnFill' : 'muted'} leading="inherit" numeric className={styles.time}>
+          <FeedTime tone={corner ? 'mutedOnFill' : 'muted'} weight={corner ? 'medium' : 'regular'} dateTime={timeDateTime} full={timeFull}>
             {time}
-          </Text>
+          </FeedTime>
         ) : null}
-        {dot}
+        <UnreadDot unread={unread} as={dotLabel != null ? 'button' : 'dot'} label={dotLabel} shortcut={dotShortcut} onToggle={onDotClick} />
       </span>
     ) : null;
   const text = (
@@ -214,9 +185,9 @@ export const FeedRow = forwardRef<HTMLDivElement, FeedRowProps>(function FeedRow
       </div>
       {corner ? metaNode : null}
       {actions != null ? (
-        <ButtonGroup className={clsx(styles.actions, s[`actions-${actionsAt}`], actionsPinned && styles.actionsPinned)} look="tray" ownButtons label={actionsLabel}>
+        <RowActions label={actionsLabel} at={actionsAt} pinned={actionsPinned}>
           {actions}
-        </ButtonGroup>
+        </RowActions>
       ) : null}
     </div>
   );

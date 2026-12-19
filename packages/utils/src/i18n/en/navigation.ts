@@ -72,10 +72,10 @@ export const enNavigationPagerMore = {
   'navigation.pagerMore.pastEllipsis': 'past the ellipsis',
   'navigation.pagerMore.pageHere': 'Page {page}',
   'navigation.pagerMore.pages': 'Pages',
-  'navigation.pagerMore.keyMove': 'move',
-  'navigation.pagerMore.keyGo': 'go',
-  'navigation.pagerMore.keyPick': 'pick',
-  'navigation.pagerMore.keyClose': 'close',
+  'navigation.pagerMore.keyMove': 'Move',
+  'navigation.pagerMore.keyGo': 'Go',
+  'navigation.pagerMore.keyPick': 'Pick',
+  'navigation.pagerMore.keyClose': 'Close',
 } as const;
 
 export const enNavigationTabNav = {
@@ -188,6 +188,9 @@ export const enNavigationBreadcrumbs = {
   'navigation.breadcrumbs.hiddenOne': '1 more breadcrumb',
   'navigation.breadcrumbs.hiddenMany': '{n} more breadcrumbs',
   'navigation.breadcrumbs.hiddenMenu': 'Hidden breadcrumbs',
+  'navigation.breadcrumbs.search': 'Search',
+  'navigation.breadcrumbs.noResults': 'No results',
+  'navigation.breadcrumbs.noResultsFor': 'No results for “{query}”',
 } as const;
 
 export const enNavigationCarousel = {
@@ -292,22 +295,10 @@ export const enNavigationAlertCard = {
 } as const;
 
 export const enNavigationCommandMenu = {
-  'navigation.commandMenu.label': 'Command menu',
   'navigation.commandMenu.listLabel': 'Commands',
   'navigation.commandMenu.noResultsFor': 'No results for “{query}”',
   'navigation.commandMenu.searchLabel': 'Search commands',
   'navigation.commandMenu.searchPlaceholder': 'Search or jump to',
-  'navigation.commandMenu.info': 'Info',
-  'navigation.commandMenu.filterResults': 'Filter results',
-  'navigation.commandMenu.arrowLeft': 'Left arrow',
-  'navigation.commandMenu.arrowRight': 'Right arrow',
-  'navigation.commandMenu.arrowUp': 'Up arrow',
-  'navigation.commandMenu.arrowDown': 'Down arrow',
-  'navigation.commandMenu.hintBack': '{label} back',
-  'navigation.commandMenu.hintForward': '{label} forward',
-  'navigation.commandMenu.hintUp': '{label} up',
-  'navigation.commandMenu.hintDown': '{label} down',
-  'navigation.commandMenu.hintKey': '{key} {label}',
 } as const;
 
 export const enNavigationCommandPalette = {
@@ -340,7 +331,7 @@ export const enNavigationAddElementsMenu = {
 } as const;
 
 export const enNavigationContextPopover = {
-  'navigation.contextPopover.dontShowAgain': 'Don\'t show it again',
+  'navigation.contextPopover.dontShowAgain': 'Don\'t show again',
 } as const;
 
 export const enNavigationMetricPopover = {
@@ -358,7 +349,7 @@ export const enNavigationTourStepImage = {
 
 export const enNavigationLinksPopover = {
   'navigation.linksPopover.label': 'Share link',
-  'navigation.linksPopover.access': 'Anyone with this link',
+  'navigation.linksPopover.access': 'Anyone with the link',
   'navigation.linksPopover.menuLabel': 'Link access',
   'navigation.linksPopover.moreOptionsFor': 'More options for {label}',
   'navigation.linksPopover.open': 'Open {label}',

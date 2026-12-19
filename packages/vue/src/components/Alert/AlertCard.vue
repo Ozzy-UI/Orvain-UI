@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import IconButton from '../IconButton/IconButton.vue';
-import { computed, useId, useSlots } from 'vue';
+import { computed, h, useId, useSlots, type FunctionalComponent } from 'vue';
 import { clsx } from 'clsx';
 import { enCommon } from '@orvain/utils';
-import IconBase from '../Icon/IconBase.vue';
+import Gl from '../blocks/alerts/AlertParts/Gl.vue';
+import CloseButton from '../../internal/CloseButton.vue';
 import SpinnerInline from '../Spinner/SpinnerInline.vue';
 import Fold from '../Fold/Fold.vue';
 import DisclosureRow from '../DisclosureRow/DisclosureRow.vue';
 import { useMessages } from '../../internal/useMessages';
-import { ALERT_CARD_GLYPHS, type AlertCardGlyphName } from './glyphs';
+import { STATUS_GLYPH } from './glyphs';
 import styles from '@orvain/styles/components/Alert/AlertCard.module.css';
 import IconTile from '../IconTile/IconTile.vue';
 
-export type AlertCardStatus = 'success' | 'info' | 'warning' | 'error';
+export type AlertCardStatus = 'success' | 'info' | 'warning' | 'error' | 'update';
 export type AlertActionsPlacement = 'below' | 'footer' | 'inline';
 export type AlertExpandable = 'toggle' | 'header';
 
@@ -27,6 +28,7 @@ export interface AlertCardProps {
   showDismiss?: boolean | undefined;
   dismissAriaLabel?: string | undefined;
   dismissClassName?: string | undefined;
+  dismissAttrs?: Record<string, unknown> | undefined;
   expandable?: AlertExpandable | undefined;
   open?: boolean | undefined;
   showDetailsLabel?: string | undefined;
@@ -58,18 +60,26 @@ defineSlots<{
 }>();
 const slots = useSlots();
 
-const GLYPH: Record<AlertCardStatus, AlertCardGlyphName> = {
-  success: 'check-circle-01',
-  info: 'info-circle',
-  warning: 'warning',
-  error: 'warning-octagon',
-};
-
 const t = useMessages(enCommon);
 const id = useId();
 const rid = computed(() => `${id}-r`);
 const wash = computed(() => props.look === 'wash');
-const glyph = computed(() => ALERT_CARD_GLYPHS[props.busy ? 'refresh' : GLYPH[props.status]]);
+const glyph = computed(() => STATUS_GLYPH[props.status]);
+/** The × (drawn once for the three places it can sit); the countdown ring rides inside it as the `dismissAdornment` slot. */
+const Dismiss: FunctionalComponent = () =>
+  h(
+    CloseButton,
+    {
+      unstyled: true,
+      class: clsx(styles.x, props.dismissClassName),
+      iconClassName: styles.gx,
+      label: props.dismissAriaLabel ?? t('common.dismiss'),
+      'data-alert-dismiss': '',
+      ...props.dismissAttrs,
+      onClick: () => emit('dismiss'),
+    },
+    { default: () => slots.dismissAdornment?.() },
+  );
 const bodyClass = computed(() => clsx(styles.bd, props.clampBody && !props.open && styles.clamp));
 const inline = computed(() => props.actionsPlacement === 'inline' && !props.expandable);
 const rootClass = computed(() =>
@@ -83,10 +93,8 @@ const rootClass = computed(() =>
     <template v-for="g in [contentKey]" :key="g">
       <IconTile appearance="tone" :size="32" :class="wash ? styles.sq : styles.tile">
         <slot name="icon">
-          <SpinnerInline v-if="busy && wash" type="icon" :size="18" aria-hidden="true">
-            <template #swapIcon><IconBase :icon="ALERT_CARD_GLYPHS.refresh" :size="18" :stroke-width="1.6" /></template>
-          </SpinnerInline>
-          <IconBase v-else :icon="glyph" :size="18" :stroke-width="1.6" />
+          <SpinnerInline v-if="busy" type="line" :size="18" aria-hidden="true" />
+          <Gl v-else :n="glyph" :size="18" />
         </slot>
       </IconTile>
 
@@ -106,17 +114,7 @@ const rootClass = computed(() =>
             <span v-if="slots.default" :class="bodyClass"><slot /></span>
           </template>
         </DisclosureRow>
-        <IconButton v-if="showDismiss"
-          unstyled
-          :class="clsx(styles.x, dismissClassName)"
-          type="button"
-          :aria-label="dismissAriaLabel ?? t('common.dismiss')"
-          data-alert-dismiss=""
-          @click="emit('dismiss')"
-        >
-          <slot name="dismissAdornment" />
-          <IconBase :icon="ALERT_CARD_GLYPHS['cancel-01']" :size="16" :stroke-width="1.6" :class="styles.gx" />
-        </IconButton>
+        <Dismiss v-if="showDismiss" />
         <Fold :id="rid" :open="open" :class="styles.more" role="region" :aria-labelledby="id">
           <div :class="styles.in">
             <slot name="details" />
@@ -139,7 +137,7 @@ const rootClass = computed(() =>
           </div>
         </div>
         <template v-if="expandable === 'toggle'">
-          <div>
+          <div :class="styles.side">
             <IconButton unstyled
               :class="clsx(styles.x, styles.chev)"
               type="button"
@@ -148,19 +146,9 @@ const rootClass = computed(() =>
               :aria-label="open ? hideDetailsLabel : showDetailsLabel"
               @click="emit('toggle')"
             >
-              <IconBase :icon="ALERT_CARD_GLYPHS['arrow-down']" :size="16" :stroke-width="1.6" :class="styles.gx" />
+              <Gl n="arrow-down" :size="16" :class="styles.gx" />
             </IconButton>
-            <IconButton v-if="showDismiss"
-              unstyled
-              :class="clsx(styles.x, dismissClassName)"
-              type="button"
-              :aria-label="dismissAriaLabel ?? t('common.dismiss')"
-              data-alert-dismiss=""
-              @click="emit('dismiss')"
-            >
-              <slot name="dismissAdornment" />
-              <IconBase :icon="ALERT_CARD_GLYPHS['cancel-01']" :size="16" :stroke-width="1.6" :class="styles.gx" />
-            </IconButton>
+            <Dismiss v-if="showDismiss" />
           </div>
           <Fold :id="rid" :open="open" :class="styles.more">
             <div :class="styles.in">
@@ -171,17 +159,7 @@ const rootClass = computed(() =>
         </template>
         <template v-else>
           <div v-if="actionsPlacement === 'inline' && slots.actions" :class="styles.acts"><slot name="actions" /></div>
-          <IconButton v-if="showDismiss"
-            unstyled
-            :class="clsx(styles.x, dismissClassName)"
-            type="button"
-            :aria-label="dismissAriaLabel ?? t('common.dismiss')"
-            data-alert-dismiss=""
-            @click="emit('dismiss')"
-          >
-            <slot name="dismissAdornment" />
-            <IconBase :icon="ALERT_CARD_GLYPHS['cancel-01']" :size="16" :stroke-width="1.6" :class="styles.gx" />
-          </IconButton>
+          <Dismiss v-if="showDismiss" />
         </template>
       </template>
 

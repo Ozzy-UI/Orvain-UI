@@ -23,22 +23,16 @@ import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/SearchField/SearchField.module.css';
 
 export type SearchFieldState = 'default' | 'error';
-/**
- * @deprecated Use a pixel height ({@link FieldHeight}): `md` = `60`, `sm` = `40`.
- */
-export type SearchFieldSize = 'sm' | 'md';
 
 export interface SearchFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'children' | 'type'> {
   /** Figma "State" axis. */
   state?: SearchFieldState;
-  /** Figma "Pill" axis — full-radius field when true. */
+  /** Figma "Pill" axis — full-radius field when true. Ignored when `shortcut` is set: a field with a keycap inside keeps the default radius. */
   pill?: boolean;
-  /** @deprecated Use `size` (`36`, `40`, `44`, `48`), which draws the same field. */
-  fieldSize?: 36 | 40 | 44 | 48;
   /** Field height in px: `32`, `36`, `40`, `44` (default), `48` or `60`, as Input.
-   *  The names `sm` (40) and `md` (60) still work but are deprecated. */
-  size?: FieldHeight | SearchFieldSize;
+   */
+  size?: FieldHeight;
   /** Figma "Shadow" axis — adds the xs drop shadow on the field (as Input). */
   shadow?: boolean;
   /** Header title text. Header is shown when `label` is set. */
@@ -51,9 +45,6 @@ export interface SearchFieldProps
   showLabelInfo?: boolean;
   /** Figma "Field Header Label [1.0]" Fancy Button = Yes: the info-circle is drawn in Neutrals/Content/Primary instead of the faint default. Default `false`. */
   labelInfoFancy?: boolean;
-  /** @deprecated Use `message`. The hint is drawn under the box (one field anatomy);
-   *  `hint` shows there when `message` is not set. */
-  hint?: string;
   /** Hint line under the box (an error message when `state="error"`), left of the info note. */
   message?: string;
   /** Trailing note at the end of the hint line under the box (right-aligned). */
@@ -110,7 +101,6 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
     {
       state = 'default',
       pill = false,
-      fieldSize,
       size,
       shadow = false,
       label,
@@ -118,7 +108,6 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       optional = true,
       showLabelInfo = true,
       labelInfoFancy = false,
-      hint,
       message,
       infoNote,
       leftIcon,
@@ -180,7 +169,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       el.focus();
       onClear?.();
     };
-    const footer = message ?? hint;
+    const footer = message;
     const interactive = !trigger && !disabled && !readOnly;
     const hasLeading = leading != null && leading !== false;
 
@@ -194,8 +183,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
           : { type: 'search', placeholder, readOnly, onInput: (e: FormEvent<HTMLInputElement>) => { track(e); rest.onInput?.(e); } })}
         className={clsx(styles.root, trigger && styles.triggerMode, className)}
         state={state}
-        pill={pill}
-        {...(fieldSize ? { fieldSize } : {})}
+        pill={pill && !shortcut}
         {...(size !== undefined ? { size } : {})}
         shadow={shadow}
         {...(label !== undefined ? { label } : {})}

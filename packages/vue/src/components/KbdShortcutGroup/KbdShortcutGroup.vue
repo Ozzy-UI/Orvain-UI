@@ -53,7 +53,7 @@ const keyProps = computed<Partial<KbdKeyProps>>(() => ({ size: props.size, quiet
 </script>
 
 <template>
-  <span :class="rootClass">
+  <span :class="rootClass" data-kbd="">
     <template v-for="(item, itemIndex) in items" :key="`${item.label ?? ''}-${itemIndex}`">
       <span v-if="itemIndex > 0 && separator" :class="styles.separator" aria-hidden="true">{{ separator }}</span>
       <span :class="styles.item">

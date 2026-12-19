@@ -21,10 +21,11 @@
    ============================================================ */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   --csh-size: calc(var(--orvain-global-spacing-6) * 1px);
   --csh-radius: calc(var(--orvain-border-radius-full) * 1px);
   --csh-ring: var(--orvain-color-content-on-dark); /* the white ring stays white in both themes */
-  --csh-edge: var(--orvain-color-border-muted-strong);
+  --csh-edge: var(--orvain-color-border-subtle);
   --csh-fill: var(--color-stop-handle-fill, var(--orvain-color-brand-surface-base));
   position: relative;
   display: inline-block;
@@ -39,14 +40,11 @@
   background: var(--csh-fill);
   box-shadow:
     0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--csh-edge),
-    var(--orvain-shadow-light);
+    var(--orvain-shadow-lift-soft);
   color: inherit;
   cursor: grab;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .sizeSm { --csh-size: calc(var(--orvain-global-spacing-5) * 1px); }
@@ -86,7 +84,7 @@
   box-shadow:
     0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary),
     0 0 0 calc(var(--orvain-border-width-lg) * 1px) var(--orvain-color-surface-light),
-    var(--orvain-shadow-light);
+    var(--orvain-shadow-lift-soft);
 }
 
 .root:focus-visible {
@@ -100,12 +98,8 @@
 /* Disabled (last, so it wins): the fill washes out, no shadow, no grab. */
 .root:disabled,
 .root[aria-disabled='true'] {
-  --csh-fill: color-mix(in srgb, var(--color-stop-handle-fill, var(--orvain-color-brand-surface-base)) 40%, var(--orvain-color-surface-disabled));
+  opacity: 0.4;
   --csh-edge: var(--orvain-color-border-disabled);
   box-shadow: 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--csh-edge);
   cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .root { transition: none; }
 }

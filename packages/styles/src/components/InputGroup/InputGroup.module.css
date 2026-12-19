@@ -11,7 +11,7 @@
      (Input, SearchField) lays out as its parts (display: contents): its
      box joins the row and its hint line goes under the WHOLE group;
    - a segment: any other child (no field box inside) whose trigger is a
-     button, e.g. CompactFieldDropdown. It is drawn as a field box of the
+     button, e.g. FieldTrigger look="compact". It is drawn as a field box of the
      field's size (the Input's `size`): same height, border, radius and
      insets, welded to its neighbours.
    - an action segment: a button that is itself a child (a FlatButton with
@@ -272,7 +272,7 @@
    The focused part's own ring would follow that part's corners (square on the welded
    side). Instead it is dropped and ONE ring is drawn on the whole group, following the
    group's outer corners (the field radius, or a pill). A "picker group" holds a button
-   that opens a popup (CompactFieldDropdown, FieldTrigger) and a text input.
+   that opens a popup (FieldTrigger look="compact", FieldTrigger) and a text input.
    Flat selectors on purpose: :has() cannot be nested. ── */
 .root:has(button[aria-haspopup]):has(input):is(:has(:focus-visible), :has([aria-expanded='true'])) {
   border-radius: var(--ig-r);
@@ -320,8 +320,8 @@
   background: var(--orvain-color-surface-subtle);
   box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted);
   transition:
-    box-shadow var(--orvain-motion-duration-base),
-    background-color var(--orvain-motion-duration-base);
+    box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    background-color var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 .pill:focus-within {
   background: var(--orvain-color-surface-light);
@@ -333,11 +333,10 @@
 /* on a dark band: a light glass pill */
 .pillOnDark {
   color: var(--orvain-color-content-on-dark);
-  background: var(--orvain-color-overlay-white-soft);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-medium);
+  background: var(--orvain-color-surface-static-dark-raised);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-on-dark); /* the on-dark hairline */
 }
 .pillOnDark:focus-within {
-  background: var(--orvain-color-overlay-white-soft);
-  box-shadow:
-    var(--orvain-shadow-focus-on-color), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) color-mix(in srgb, var(--orvain-color-surface-on-dark) 50%, transparent);
+  background: var(--orvain-color-surface-static-dark-raised);
+  box-shadow: var(--orvain-shadow-focus-on-color), inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-on-dark);
 }

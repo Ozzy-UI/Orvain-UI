@@ -13,22 +13,27 @@ import { kpiCharts } from './kpi';
 import type { ChartSpec } from './spec';
 import type { ChartFilters, ChartLegendEntry, ChartScene, ChartTable } from './scene';
 
+// Public surface: the scene model, the node view, the brush maths and the data types of each chart.
+// The scene builders, their spec constants and the kit stay inside the engine (`chartSpecs` is the entry point).
 export * from './scene';
-export * from './kit';
-export * from './spec';
-export * from './comparison';
-export * from './trends';
-export * from './trends2';
+export * from './view';
 export * from './brush';
-export * from './slots';
-export { distributionCharts } from './distribution';
-export type { HistogramData, BoxplotData, ViolinData, BeeswarmData, RidgelineData, ScatterData, BubbleData, HeatmapData, CalendarData, CorrelationData, RadarData, ParallelData } from './distribution';
-export * from './flow';
-export * from './time';
-export * from './maps';
-export * from './parts';
-export * from './kpi';
-export * from './metrics';
+export type * from './kit';
+export type * from './pieces';
+export type * from './spec';
+export type * from './comparison';
+export type * from './trends';
+export type * from './trends2';
+export type * from './slots';
+export type * from './distribution';
+export type * from './flow';
+export type * from './time';
+export type * from './maps';
+export type * from './parts';
+export type * from './kpi';
+export type * from './metrics';
+/** Strokes, dots, radii, opacities, dash, patterns and delays of the engine, tied to the chart tokens. */
+export * as chartConstants from './constants';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -56,11 +61,12 @@ export function buildChart<K extends ChartKind>(
   o: { uid: string; width: number; height?: number | undefined; variant?: string | undefined; folded?: ReadonlySet<string> | undefined; data?: ChartData<K> | undefined; summary?: string | undefined; window?: readonly [number, number] | undefined; filters?: ChartFilters | undefined },
 ): ChartModel {
   const spec = chartSpecs[kind] as unknown as ChartSpec<unknown>;
-  const data = o.data ?? spec.demo;
   const variant = o.variant && spec.variants?.some(([v]) => v === o.variant) ? o.variant : (spec.variants?.[0]?.[0] ?? '');
+  const alt = o.data === undefined ? spec.variantDemos?.[variant] : undefined;
+  const data = o.data ?? alt?.data ?? spec.demo;
   const min = typeof spec.minWidth === 'function' ? spec.minWidth(data) : (spec.minWidth ?? 0);
   const w = Math.max(160, Math.floor(o.width), min);
-  const h = o.height ?? spec.height(w, data);
+  const h = o.height ?? spec.height(w, data, variant);
   const kit = new ChartKit(o.uid, w, h);
   spec.build(kit, { w, h, variant, data, window: o.window, filters: o.filters ?? {}, folded: o.folded ?? NONE });
   const table = spec.table(data);
@@ -68,7 +74,7 @@ export function buildChart<K extends ChartKind>(
     scene: kit.scene(),
     legend: spec.legend?.(variant, data, w) ?? [],
     table,
-    summary: o.summary ?? (data === spec.demo ? spec.summary : `${table.caption}.`),
+    summary: o.summary ?? (data === spec.demo ? spec.summary : alt && data === alt.data ? alt.summary : `${table.caption}.`),
     variant,
     accent: spec.accent,
   };

@@ -5,6 +5,8 @@
  * {@link attachGlideHighlight} once the host is in the DOM.
  */
 
+import { prefersReducedMotion } from './motion';
+
 export interface GlideHighlightOptions {
   /** CSS selector of the rows the layer can sit behind, e.g. `[role^="menuitem"]`. */
   items: string;
@@ -14,8 +16,6 @@ export interface GlideHighlightOptions {
   skip?: string | undefined;
 }
 
-const reducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** The offset of `el` inside `host` in layout pixels (unaffected by transforms such as an open animation). */
 function offsetWithin(el: HTMLElement, host: HTMLElement) {
@@ -77,7 +77,7 @@ export function attachGlideHighlight(host: HTMLElement, layer: HTMLElement, opti
     if (!usable(target)) return hide();
     const at = offsetWithin(target, host);
     if (!at) return hide();
-    const jump = still || !shown || reducedMotion();
+    const jump = still || !shown || prefersReducedMotion();
     if (jump) layer.setAttribute('data-still', '');
     layer.style.transform = `translate(${at.x}px, ${at.y}px)`;
     layer.style.width = `${target.offsetWidth}px`;

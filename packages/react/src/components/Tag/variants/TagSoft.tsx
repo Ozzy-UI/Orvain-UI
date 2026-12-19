@@ -102,7 +102,7 @@ export interface TagSoftProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
   swatchShape?: 'round' | 'square';
   /** Leading icon, e.g. `<Icon name="sliders" />`. Sized to the pill. */
   leading?: ReactNode;
-  /** Leading avatar: an `<img>`, an `<Avatar>` or a short initial. Sized to the pill. */
+  /** Leading avatar: an `<img>`, an `<Avatar>` or two initials ("AR"). Sized to the pill. */
   avatar?: ReactNode;
   /** Trailing count in muted text. */
   count?: ReactNode;

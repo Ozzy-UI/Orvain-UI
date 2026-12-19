@@ -11,5 +11,5 @@ export interface RangeSegmentedProps {
 
 /** The 36px capsule (APG radio group) whose thumb slides to the checked option. Internal to the range blocks. */
 export function RangeSegmented({ label, options, value, onChange }: RangeSegmentedProps) {
-  return <SegmentedControl fullWidth={false} size="36" aria-label={label} items={options.map((o) => ({ value: o.value, label: o.text }))} value={value} onValueChange={onChange} />;
+  return <SegmentedControl fullWidth={false} pill size="36" aria-label={label} items={options.map((o) => ({ value: o.value, label: o.text }))} value={value} onValueChange={onChange} />;
 }

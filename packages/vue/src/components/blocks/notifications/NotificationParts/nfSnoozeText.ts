@@ -2,7 +2,7 @@ import { enDataNotifications, type NfSnoozeKey } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 
 /** The tomorrow and next-Monday weekday names the snooze menu shows. */
-export function nfSnoozeDays(now: Date) {
+function nfSnoozeDays(now: Date) {
   const d = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n).toLocaleDateString('en-US', { weekday: 'short' });
   const toMonday = (8 - now.getDay()) % 7 || 7;
   return { tomorrow: d(1), week: d(toMonday) };

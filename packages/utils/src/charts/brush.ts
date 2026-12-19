@@ -1,3 +1,4 @@
+import { CHART_SIZE } from './constants';
 import type { ChartBrush } from './scene';
 
 /** A drag on a brush chart's overview: which part of the window was grabbed. */
@@ -9,7 +10,7 @@ export interface ChartBrushDrag {
   b: number;
 }
 
-const GRAB = 8;
+const GRAB = CHART_SIZE.grab;
 
 /** Keep a window inside [0, n] and at least `min` items wide. */
 function clampWindow(br: Pick<ChartBrush, 'n' | 'min'>, a: number, b: number): [number, number] {
@@ -22,7 +23,7 @@ const toItem = (br: ChartBrush, px: number) => ((px - br.x0) / (br.x1 - br.x0)) 
 const toX = (br: ChartBrush, v: number) => br.x0 + (v / br.n) * (br.x1 - br.x0);
 
 /** Is the point on the overview strip? */
-const brushOver = (br: ChartBrush, py: number): boolean => py >= br.y0 - 6 && py <= br.y1 + 6;
+const brushOver = (br: ChartBrush, py: number): boolean => py >= br.y0 - CHART_SIZE.brushNudge && py <= br.y1 + CHART_SIZE.brushNudge;
 
 /** What a pointer press on the overview grabs (or null off the strip). */
 export function brushGrab(br: ChartBrush, px: number, py: number): ChartBrushDrag | null {

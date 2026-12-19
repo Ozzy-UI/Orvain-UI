@@ -1,0 +1,31 @@
+// Generated from src/components/Stack/Stack.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly "align-baseline": string;
+  readonly "align-center": string;
+  readonly "align-end": string;
+  readonly "align-start": string;
+  readonly "align-stretch": string;
+  readonly "gap-0": string;
+  readonly "gap-1": string;
+  readonly "gap-10": string;
+  readonly "gap-12": string;
+  readonly "gap-14": string;
+  readonly "gap-16": string;
+  readonly "gap-2": string;
+  readonly "gap-20": string;
+  readonly "gap-24": string;
+  readonly "gap-32": string;
+  readonly "gap-4": string;
+  readonly "gap-40": string;
+  readonly "gap-48": string;
+  readonly "gap-6": string;
+  readonly "gap-64": string;
+  readonly "gap-8": string;
+  readonly inline: string;
+  readonly "justify-between": string;
+  readonly "justify-center": string;
+  readonly "justify-end": string;
+  readonly "justify-start": string;
+  readonly root: string;
+};
+export default styles;

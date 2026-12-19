@@ -1,7 +1,5 @@
 import { forwardRef } from 'react';
-import { clsx } from 'clsx';
 import { ButtonGroup } from '../../../ButtonGroup';
-import styles from '@orvain/styles/components/blocks/groups/GroupBlocks/GroupBlocks.module.css';
 import { type ToggleItem } from './GroupPartsKit';
 import { GGlyph } from './GGlyph';
 
@@ -26,7 +24,7 @@ export const ConnectedGroup = forwardRef<HTMLDivElement, ConnectedGroupProps>(({
   return (
     <ButtonGroup
       ref={ref}
-      className={clsx(styles.bg, className)}
+      className={className}
       label={label}
       items={items.map((it) => ({ value: it.key, 'aria-label': it.name, keyshortcuts: it.keyshortcuts }))}
       selection="multi"

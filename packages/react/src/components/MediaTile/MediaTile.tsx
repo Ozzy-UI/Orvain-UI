@@ -1,5 +1,6 @@
-import { forwardRef, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { forwardRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { ChartState } from '../Chart/ChartState';
 import { Image } from '../Image';
 import { Text } from '../Text';
 import styles from '@orvain/styles/components/MediaTile/MediaTile.module.css';
@@ -12,8 +13,8 @@ export type MediaTileSurface = 'plain' | 'card' | 'glass';
 export type MediaTileSize = 'sm' | 'md' | 'lg';
 /** Media and caption line up at the start, or in the middle. */
 export type MediaTileAlign = 'start' | 'center';
-/** Where the `overlay` sits on the media: in the middle, along the bottom edge, or on a corner. */
-export type MediaTileOverlayPlacement = 'center' | 'bottom' | 'topEnd' | 'bottomEnd';
+/** Where the `overlay` sits on the media: in the middle, along the bottom edge, or on the bottom corner. */
+export type MediaTileOverlayPlacement = 'center' | 'bottom' | 'bottomEnd';
 
 export interface MediaTileProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick' | 'children'> {
   /** The mark: an Icon Tile, a Logo tile, an Avatar or any node. Used when there is no `src`. */
@@ -54,6 +55,10 @@ export interface MediaTileProps extends Omit<HTMLAttributes<HTMLElement>, 'onCli
   current?: boolean;
   /** The picture is on its way: it blurs and the tile is `aria-busy`. */
   loading?: boolean;
+  /** `ready` (default), or `loading`, `empty` and `error`: the shared in-block state in the tile's box (the picture's shape), in place of the tile. */
+  state?: 'ready' | 'loading' | 'empty' | 'error';
+  /** The Retry pill of the `error` and `empty` states shows when this is set. */
+  onRetry?: () => void;
   disabled?: boolean;
   /** Renders a link. */
   href?: string;
@@ -71,7 +76,6 @@ const SURFACE_CLASS: Record<MediaTileSurface, string | undefined> = { plain: sty
 const OVERLAY_CLASS: Record<MediaTileOverlayPlacement, string | undefined> = {
   center: undefined,
   bottom: styles.overlayBottom,
-  topEnd: styles.overlayTopEnd,
   bottomEnd: styles.overlayBottomEnd,
 };
 const LABEL_SIZE = { sm: 12, md: 14, lg: 16 } as const;
@@ -106,6 +110,8 @@ export const MediaTile = forwardRef<HTMLElement, MediaTileProps>(
       selected,
       current = false,
       loading = false,
+      state = 'ready',
+      onRetry,
       disabled = false,
       href,
       onClick,
@@ -117,6 +123,8 @@ export const MediaTile = forwardRef<HTMLElement, MediaTileProps>(
     },
     ref,
   ) => {
+    // A picture that fails to load shows the frame's neutral fill, never the browser's broken-image glyph.
+    const [badSrc, setBadSrc] = useState<string | undefined>(undefined);
     const Tag = as ?? (href !== undefined ? 'a' : onClick !== undefined ? 'button' : 'div');
     const interactive = Tag !== 'div';
     const hasNode = media !== undefined && media !== null && media !== false;
@@ -129,7 +137,7 @@ export const MediaTile = forwardRef<HTMLElement, MediaTileProps>(
         {hasMedia && (
           <span className={styles.media}>
             {picture ? (
-              <span className={styles.frame}>{src !== undefined ? <Image src={src} alt={alt} fill draggable={false} /> : media}</span>
+              <span className={styles.frame}>{src !== undefined ? (badSrc === src ? null : <Image src={src} alt={alt} fill draggable={false} onError={() => setBadSrc(src)} />) : media}</span>
             ) : (
               media
             )}
@@ -153,7 +161,6 @@ export const MediaTile = forwardRef<HTMLElement, MediaTileProps>(
                 leading={1.4}
                 tone="inherit"
                 truncate={!wrap}
-                {...(size === 'lg' ? { tracking: -0.35 as const } : {})}
               >
                 {label}
               </Text>
@@ -171,6 +178,7 @@ export const MediaTile = forwardRef<HTMLElement, MediaTileProps>(
     const classes = clsx(
       styles.root,
       SURFACE_CLASS[surface],
+      surface === 'glass' && clsx(styles.onGlass, (selected || current) && styles.onGlassStrong),
       size === 'lg' && styles.sizeLg,
       layout === 'row' && styles.row,
       align === 'center' && styles.alignCenter,
@@ -192,6 +200,12 @@ export const MediaTile = forwardRef<HTMLElement, MediaTileProps>(
       'aria-busy': loading ? true : undefined,
     };
 
+    if (state !== 'ready')
+      return (
+        <div ref={ref as never} data-state={state} {...rest} className={clsx(styles.root, styles.stateTile, className)} style={tileStyle}>
+          <ChartState illustration="photos-filled-floor" className={styles.state} state={state} family="media" tile name={typeof label === 'string' ? label : undefined} retry={!!onRetry} onRetry={onRetry} />
+        </div>
+      );
     if (Tag === 'a') {
       return (
         <a

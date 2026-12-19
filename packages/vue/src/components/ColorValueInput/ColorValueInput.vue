@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useId, useSlots, watch } from 'vue';
-import { clsx } from 'clsx';
-import IconBase from '../Icon/IconBase.vue';
-import { iconChevronDown } from '@orvain/icons';
 import type { IconProps } from '../Icon/Icon.vue';
 import { SelectOption } from '../SelectOption';
 import FlatButton from '../FlatButton/FlatButton.vue';
@@ -20,9 +17,6 @@ import { useAriaLabel } from '../../internal/useAriaLabel';
 /** Figma "Type" axis — the colour-value format the field expects (`HSL` is
  *  offered only when `formats` lists it). */
 export type ColorInputFormat = 'Hex' | 'RGB' | 'CSS' | 'HSL';
-
-/** Look of the control. */
-export type ColorValueInputLook = 'default' | 'field';
 
 export interface ColorValueInputProps {
   /** Controlled selected format (Figma "Type"). */
@@ -47,19 +41,15 @@ export interface ColorValueInputProps {
   /** Overrides forwarded to every `<Icon>` rendered by this component (2 instances).
    *  @example <ColorValueInput :icon-props="{ size: 32, strokeWidth: 2 }" /> */
   iconProps?: Partial<IconProps>;
-  /** `field`: the look of the colour blocks. One field box (the Input field)
-   *  with the format picker as a small chip inside it, and room for a swatch
-   *  before the text (`leading` slot) and for controls after it (`trailing`
-   *  slot). It fills its container, shows no sample text, and `modelValue` is
-   *  the text it shows. @default 'default' */
-  look?: ColorValueInputLook;
-  /** Field look only: the field height in px. @default 40 */
+  /** The field height in px. @default 40 */
   size?: 36 | 40;
   /** The formats the picker offers, in order. @default ['Hex', 'RGB', 'CSS'] */
   formats?: ColorInputFormat[];
-  /** Field look only: `false` leaves the format picker out. @default true */
+  /** `false` leaves the format picker out. @default true */
   showFormat?: boolean;
-  /** Field look only: the full accessible name of the format button. Default:
+  /** Fully round field; the format button inside turns round with it so the corners stay concentric. @default false */
+  pill?: boolean;
+  /** The full accessible name of the format button. Default:
    *  the visible format followed by `typeLabel` ("Hex Color format"). */
   formatButtonLabel?: string;
 }
@@ -70,20 +60,19 @@ const props = withDefaults(defineProps<ColorValueInputProps>(), {
   disabled: false,
   invalid: false,
   modelValue: undefined,
-  look: 'default',
   size: 40,
   formats: () => ['Hex', 'RGB', 'CSS'],
   showFormat: true,
+  pill: false,
   formatButtonLabel: undefined,
 });
 defineSlots<{
-  /** Field look only: drawn before the text (a swatch of the colour, a button). */
+  /** Drawn before the text (a swatch of the colour, a button). */
   leading?: () => unknown;
-  /** Field look only: drawn at the end of the box (an opacity field, a copy button). */
+  /** Drawn at the end of the box (an opacity field, a copy button). */
   trailing?: () => unknown;
 }>();
 const slots = useSlots();
-const fieldLook = computed(() => props.look === 'field');
 const t = useMessages(enFormsColorValueInput);
 const typeText = computed(() => props.typeLabel ?? t('forms.colorValueInput.format'));
 const { ariaLabel, restAttrs } = useAriaLabel(() => t('forms.colorValueInput.value'));
@@ -123,18 +112,14 @@ const [activeType, setActiveType] = useControllableState<ColorInputFormat>({
   name: 'ColorValueInput type',
 });
 
-const resolvedPlaceholder = computed(() => props.placeholder ?? SAMPLE[activeType.value]);
-
-/* Per-format value — switching format shows that format's value (the Figma
-   sample, or whatever the user has typed for it). `modelValue` seeds the
+/* Per-format value — switching format shows that format's value (the sample,
+   or whatever the user has typed for it). `modelValue` seeds the
    initially-selected format and keeps it in sync if the parent updates it. */
 const values = reactive<Record<ColorInputFormat, string>>({ ...SAMPLE });
 const seed = props.modelValue || props.defaultValue;
 if (seed !== undefined) values[props.type ?? props.defaultType] = seed;
-// Field look: the given text is what the field shows.
-const fieldValue = computed(() =>
-  fieldLook.value && props.modelValue !== undefined ? props.modelValue : values[activeType.value],
-);
+// The given text is what the field shows.
+const fieldValue = computed(() => props.modelValue ?? values[activeType.value]);
 watch(
   () => props.modelValue,
   (next) => {
@@ -146,7 +131,7 @@ watch(
 
 const isOpen = ref(false);
 const triggerRef = ref<HTMLButtonElement | null>(null);
-// Field look: the trigger is a FlatButton; keep its root <button> in the same ref.
+// The trigger is a FlatButton; keep its root button element in the same ref.
 const setTrigger = (el: unknown) => {
   triggerRef.value = ((el as { $el?: HTMLButtonElement } | null)?.$el ?? null);
 };
@@ -243,8 +228,7 @@ function onListKeyDown(e: KeyboardEvent) {
   if (nav.onKeyDown(e)) return;
   switch (e.key) {
     case 'Escape':
-      // Field look: the field often sits in a popover; Escape closes the list only.
-      if (!fieldLook.value) return;
+      // The field often sits in a popover; Escape closes the list only.
       e.preventDefault();
       e.stopPropagation();
       closeList();
@@ -266,29 +250,23 @@ function onListKeyDown(e: KeyboardEvent) {
   }
 }
 
-function onInput(event: Event) {
+/* Input's root hears every input event in the box (an opacity field in the
+   trailing slot too); only the value input counts. */
+function onFieldInput(event: Event) {
+  if ((event.target as HTMLElement).id !== inputId.value) return;
   const next = (event.target as HTMLInputElement).value;
   values[activeType.value] = next;
   emit('update:modelValue', next);
   emit('valueChange', next);
 }
-
-/* Field look: Input's root hears every input event in the box (an opacity
-   field in the trailing slot too); only the value input counts. */
-function onFieldInput(event: Event) {
-  if ((event.target as HTMLElement).id !== inputId.value) return;
-  onInput(event);
-}
-
-const rootClass = computed(() => clsx(styles.root, props.disabled && styles.disabled));
 </script>
 
 <template>
   <Input
-    v-if="fieldLook"
     :id="inputId"
     ref="inputRef"
     :size="size"
+    :pill="pill"
     text-size="sm"
     :state="invalid ? 'error' : 'default'"
     type="text"
@@ -307,6 +285,7 @@ const rootClass = computed(() => clsx(styles.root, props.disabled && styles.disa
           variant="soft"
           intent="neutral"
           size="3xs"
+          :pill="pill"
           :left-icon="false"
           chevron
           :expanded="isOpen"
@@ -346,64 +325,4 @@ const rootClass = computed(() => clsx(styles.root, props.disabled && styles.disa
     </template>
     <template v-if="slots.trailing" #endAdornment><slot name="trailing" /></template>
   </Input>
-  <div v-else :class="rootClass" v-bind="restAttrs()">
-    <div :class="styles.selector">
-      <button
-        ref="triggerRef"
-        type="button"
-        :class="styles.trigger"
-        :disabled="disabled"
-        aria-haspopup="listbox"
-        :aria-expanded="isOpen"
-        :aria-controls="isOpen ? listId : undefined"
-        @click="onTriggerClick"
-        @keydown="onTriggerKeyDown"
-      >
-        <!-- Name starts with the visible format ("Hex Color format"), WCAG 2.5.3. -->
-        <span :class="styles.triggerLabel">{{ activeType }}</span>
-        <span :class="styles.srOnly"> {{ typeText }}</span>
-        <span :class="[styles.chevron, isOpen && styles.chevronOpen]" aria-hidden="true">
-          <!-- Figma 28px chevron frame at a 0.8px stroke (0.7 × 28/24). -->
-          <IconBase :icon="iconChevronDown" :size="28" :stroke-width="0.7" v-bind="iconProps ?? {}" />
-        </span>
-      </button>
-
-      <ul
-        v-if="listPresent"
-        :id="listId"
-        ref="listRef"
-        role="listbox"
-        :aria-label="typeText"
-        :class="[floatingClass, styles.list]"
-      >
-        <SelectOption
-          v-for="(format, index) in FORMATS"
-          :key="format"
-          v-bind="optionProps(index)"
-          :class="styles.listItem"
-          :value="format"
-          :label="format"
-          :selected="format === activeType"
-          :active="activeIndex === index"
-          @blur="setActiveIndex(-1)"
-          @click="onSelect(format)"
-          @keydown="onListKeyDown"
-        />
-      </ul>
-    </div>
-
-    <div :class="[styles.field, invalid && styles.fieldInvalid]">
-      <input
-        :id="inputId"
-        type="text"
-        :class="styles.input"
-        :placeholder="resolvedPlaceholder"
-        :value="fieldValue"
-        :disabled="disabled"
-        :aria-label="ariaLabel"
-        :aria-invalid="invalid || undefined"
-        @input="onInput"
-      />
-    </div>
-  </div>
 </template>

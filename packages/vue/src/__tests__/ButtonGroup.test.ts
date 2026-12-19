@@ -67,6 +67,26 @@ describe(c.name, () => {
     expect(more).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it(c.popup, () => {
+    const { getByRole } = render(ButtonGroup, {
+      props: {
+        label: 'Range',
+        expanded: 'cal',
+        items: [
+          { value: 'pre', label: 'Preset', menu: true, haspopup: 'listbox' },
+          { value: 'cal', 'aria-label': 'Dates', haspopup: 'dialog' },
+        ],
+      },
+    });
+    const pre = getByRole('button', { name: 'Preset' });
+    expect(pre).toHaveAttribute('aria-haspopup', 'listbox');
+    expect(pre).toHaveAttribute('aria-expanded', 'false');
+    expect(pre).toHaveAttribute('data-item', 'pre');
+    const cal = getByRole('button', { name: 'Dates' });
+    expect(cal).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(cal).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it(c.disabled, async () => {
     const { getByRole, emitted } = render(ButtonGroup, {
       props: {

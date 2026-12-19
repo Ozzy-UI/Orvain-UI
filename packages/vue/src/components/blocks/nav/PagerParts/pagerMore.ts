@@ -38,3 +38,7 @@ export function useSayEnd(said: Ref<string>): (kind: PaginationEndKind) => void 
     said.value = t(kind === 'first' || kind === 'previous' ? 'navigation.pager.alreadyFirst' : 'navigation.pager.alreadyLast');
   };
 }
+
+/** Popup widths of the pager lists, from the spacing scale (260 and 340 at the base scale): the page list, and the by-name finder. */
+export const POP_WIDTH = 'calc(var(--orvain-global-spacing-20) * 3.25px)';
+export const POP_WIDTH_WIDE = 'calc(var(--orvain-global-spacing-20) * 4.25px)';

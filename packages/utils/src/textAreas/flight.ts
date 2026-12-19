@@ -1,3 +1,4 @@
+import { motionTiming } from '../motion';
 import { taReducedMotion } from './store';
 
 /**
@@ -28,7 +29,7 @@ export function taFlyFace(host: HTMLElement, from: DOMRect, target: HTMLElement,
   const dx = tr.left - from.left;
   const dy = tr.top - from.top;
   const s = tr.width / from.width;
-  const a = g.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' });
+  const a = g.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], motionTiming(g, 'slowest', 'standard', { fill: 'forwards' }));
   const done = () => {
     g.remove();
     target.style.visibility = '';

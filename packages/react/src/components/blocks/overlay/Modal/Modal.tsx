@@ -7,14 +7,14 @@ import { playExit } from '../../../../internal/exitAnimation';
 import { useOverlayOpen } from '../../../../internal/useOverlayOpen';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 import { resolveInitialFocus, type InitialFocus } from './initialFocus';
-import { CloseButton } from '../../../../internal/CloseButton';
+import { DialogHeader } from '../../../../internal/DialogHeader';
 import { DialogFooter } from '../../../../internal/DialogFooter';
 import { ModalStatusIcon } from '../ModalStatusIcon';
 import { Scrim } from '../../../Scrim';
 import styles from '@orvain/styles/components/blocks/overlay/Modal/Modal.module.css';
 
 
-/** Figma "Status Modals" Type axis — drives the 40×40 icon tile in the header. */
+/** Figma "Status Modals" Type axis — drives the 44×44 icon tile in the header. */
 export type ModalTone = 'error' | 'warning' | 'success' | 'info';
 
 /** Figma "Status Modals" Alignment axis — Left Content / Centered Content. */
@@ -28,11 +28,6 @@ export type ModalFooterLayout = 'fit' | 'stretch';
 
 /** Card width: sm 400 · md 480 · lg 640 · xl 880 (two-column record). Omitted: Figma's 440. */
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
-
-/** 'default' (Figma Status Modals: white card, 20px padding, ruled 72px footer that sizes its
- *  buttons) or 'status' (the blocks' status dialog: lifted card, 24px padding, 17/700 title,
- *  44px status tile, auto-height footer that leaves its buttons as they are). */
-export type ModalLook = 'default' | 'status';
 
 export interface ModalProps
   extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'title' | 'onCancel' | 'onClose' | 'role' | 'open'> {
@@ -55,7 +50,7 @@ export interface ModalProps
   footerNote?: ReactNode;
   /** Figma Modal Footer Basic Fit ('fit', default) or Basic Stretch ('stretch': actions share the footer width). */
   footerLayout?: ModalFooterLayout;
-  /** Status tone — renders Figma's 40×40 icon tile before the title. No tile when omitted. */
+  /** Status tone — renders the 44×44 icon tile before the title. No tile when omitted. */
   tone?: ModalTone;
   /** Replaces the tone's default glyph inside the icon tile (20px). Without `tone` it renders
    *  Figma's neutral Left Icon (Modal Icons Type=Default). */
@@ -89,9 +84,7 @@ export interface ModalProps
    *  instead of over the window: the Scrim and the card fill and size by that box. Focus is
    *  kept inside, Escape and a press on the scrim still ask to close. */
   contained?: boolean;
-  /** Card look: 'default' (Figma Status Modals) or 'status' (the blocks' status dialog). */
-  look?: ModalLook;
-  /** With `contained`: under 520px of its container the card becomes a floating bottom sheet
+  /** With `contained`: under 560px of its container the card becomes a floating bottom sheet
    *  (8px from the edges, full width). */
   sheet?: boolean;
   /** Content drawn above the header inside the card (a fact the question is about). */
@@ -125,7 +118,6 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
       dismissOnBackdrop = true,
       initialFocus,
       contained = false,
-      look = 'default',
       sheet = false,
       lead,
       className,
@@ -171,7 +163,13 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
       if (!el.open) return;
       // Exit animation: native close() removes the dialog at once, so play
       // [data-closing] (surface + backdrop fade out) first, then close.
-      return playExit(el, 'data-closing', () => closeNative(el), surfaceRef.current);
+      // The surface carries [data-closing] itself too: the modal recipe keys on it
+      // (a contained dialog nests its card in a wrapper).
+      const surface = surfaceRef.current;
+      surface?.setAttribute('data-closing', '');
+      const clear = () => surface?.removeAttribute('data-closing');
+      const cancel = playExit(el, 'data-closing', () => { closeNative(el); clear(); }, surface);
+      return () => { cancel(); clear(); };
     }, [open, closeNative]);
 
     // Contained: not a top-layer modal, so keep Tab inside it here.
@@ -189,22 +187,12 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
       // Modal Header [1.0]: Modal Icons — 40px circle (Medium) or bare 24px glyph (Small).
       leading = <ModalStatusIcon type={tone ?? 'default'} container={headerSize === 'md'} icon={icon} />;
     } else if (tone) {
-      // Status Modals tone tile (40px r12, or the status look's 44px r13).
-      leading = <ModalStatusIcon type={tone} container shape="tile" look={look} icon={icon} data-part="icon" />;
+      // Status Modals tone tile (44px, radius lg, notice tints).
+      leading = <ModalStatusIcon type={tone} container icon={icon} data-part="icon" />;
     } else if (icon) {
       // Neutral Left Icon (Modal Icons Type=Default, Container=Yes).
       leading = <ModalStatusIcon type="default" container icon={icon} />;
     }
-
-    const closeButton = showCloseButton ? (
-      <CloseButton
-        className={styles.closeBtn}
-        size={headerSize ? '2xs' : 'xs'}
-        glyph={16}
-        onClick={() => requestClose('close')}
-        data-dialog-close=""
-      />
-    ) : null;
 
     return (
       <dialog
@@ -214,9 +202,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
         className={clsx(
           styles.root,
           contained && styles.contained,
-          look === 'status' && styles.status,
           contained && sheet && styles.sheet,
-          align === 'center' && styles.centered,
           headerSize === 'md' && styles.headerMedium,
           headerSize === 'sm' && styles.headerSmall,
           size && styles[`size-${size}`],
@@ -235,7 +221,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
         aria-describedby={description ? descId : undefined}
         {...rest}
       >
-        {contained ? <Scrim className={styles.scrim} /> : null}
+        {contained ? <Scrim /> : null}
         {contained ? <div className={styles.place}>{surface()}</div> : surface()}
       </dialog>
     );
@@ -244,20 +230,18 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
       return (
         <div ref={surfaceRef} className={styles.surface} data-part="surface">
           {lead ? <div className={styles.lead} data-part="lead">{lead}</div> : null}
-          <header className={styles.header} data-part="header">
-            {leading}
-            <div className={styles.text}>
-              {headerContext ? <p className={styles.context}>{headerContext}</p> : null}
-              <h2 id={titleId} className={styles.title} data-part="title">{title}</h2>
-              {description ? <p id={descId} className={styles.desc} data-part="description">{description}</p> : null}
-            </div>
-            {headerActions ? (
-              <div className={styles.headerActions}>
-                {headerActions}
-                {closeButton}
-              </div>
-            ) : closeButton}
-          </header>
+          <DialogHeader
+            lead={leading}
+            context={headerContext}
+            title={title}
+            description={description}
+            titleId={titleId}
+            descId={descId}
+            actions={headerActions}
+            onClose={showCloseButton ? () => requestClose('close') : undefined}
+            align={align}
+            ruled={headerSize}
+          />
           {children ? <div className={styles.body} data-part="body">{children}</div> : null}
           {footer || footerStart || footerNote ? (
             <DialogFooter
@@ -265,9 +249,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(
               start={footerStart}
               note={footerNote}
               layout={footerLayout}
-              rule
               stack
-              look={look}
               sheet={contained && sheet}
             />
           ) : null}

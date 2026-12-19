@@ -34,6 +34,11 @@ import { bucketOf, dayBar, weekDaysOf, type GridHeader, type GridSpan, type Week
 /** Minutes a free stretch must last to fold; shorter ones stay a quiet gap. */
 const FOLD_MIN = 45;
 
+/** A day has 1440 minutes; a free stretch is clamped to it so odd times cannot build huge tick lists. */
+const DAY_MINUTES = 1440;
+/** Most gutter ticks one free stretch can carry (a day has at most 24 hours). */
+const MAX_FOLD_TICKS = 48;
+
 /** px per minute of the folded day's spine (and of an unfolded free stretch). */
 const foldScale = (bucket: WeekBucket): number => (bucket === 'p' ? 0.9 : 1.1);
 
@@ -175,7 +180,9 @@ export function foldModel(i: DayInput): FoldModel {
   let cur = Math.min(8 * 60, items.length ? (items[0] as { s: number }).s : 8 * 60);
   const end = Math.max(18 * 60, ...items.map((x) => x.e));
   let prevEnd = -1;
-  const gap = (a: number, b: number) => {
+  const gap = (rawA: number, rawB: number) => {
+    const a = Math.min(DAY_MINUTES, Math.max(0, rawA));
+    const b = Math.min(DAY_MINUTES, Math.max(0, rawB));
     const len = b - a;
     if (len <= 0) return;
     if (len < FOLD_MIN) {
@@ -186,7 +193,7 @@ export function foldModel(i: DayInput): FoldModel {
     const canBook = sel >= now.day && !(sel === now.day && b <= now.minutes);
     const from = Math.max(a, sel === now.day ? Math.ceil(now.minutes / 15) * 15 : a);
     const ticks: { top: number; label: string; minutes: number }[] = [];
-    for (let m = Math.ceil((a + 1) / 60) * 60; m < b; m += 60) {
+    for (let m = Math.ceil((a + 1) / 60) * 60; m < b && ticks.length < MAX_FOLD_TICKS; m += 60) {
       const y = (m - a) * k;
       if (y < 16 || (b - m) * k < 10) continue;
       ticks.push({ top: y, label: clockCompact(m), minutes: m });

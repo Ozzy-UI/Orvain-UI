@@ -148,20 +148,17 @@ const summaryParts = computed(() => (props.summary ?? '').split(/\{count\}/).map
     <LiveRegion role="status" :message="liveText" />
     <PanelHeader :icon="icon" :title="title" :description="description" />
     <div v-if="presetsLook && presets" :class="styles.rolebar">
-      <SegmentedControl size="2xs" pill fit="content" :full-width="false" :aria-label="roleLabel ?? title" :model-value="changes.length > 0 ? '' : role" :items="presets.map((p) => ({ value: p.key, label: p.label }))" @update:model-value="(v: string) => applyPreset(v)" />
-      <span v-if="changes.length > 0 && preset" :class="styles.customChip">
-        {{ t('data.checkboxes.custom') }}
-        <FlatButton variant="tertiary" intent="neutral" size="3xs" pill :left-icon="false" :right-icon="false" @click="applyPreset(role, true)">
-          <IconBase :icon="iconUndo" :size="12" />
-          {{ t('data.checkboxes.reset') }}
-        </FlatButton>
-      </span>
+      <SegmentedControl size="2xs" pill fit="content" :full-width="false" :aria-label="roleLabel ?? title" :model-value="changes.length > 0 ? 'custom' : role" :items="[...presets.map((p) => ({ value: p.key, label: p.label })), ...(changes.length > 0 ? [{ value: 'custom', label: t('data.checkboxes.custom') }] : [])]" @update:model-value="(v: string) => v !== 'custom' && applyPreset(v)" />
+      <FlatButton v-if="changes.length > 0 && preset" variant="tertiary" intent="neutral" size="2xs" pill :right-icon="false" @click="applyPreset(role, true)">
+        <template #swapLeftIcon><IconBase :icon="iconUndo" :size="12" /></template>
+        {{ t('data.checkboxes.reset') }}
+      </FlatButton>
       <span v-if="preset?.people?.length" :class="styles.avs">
         <AvatarGroup
           variant="default"
           :size="28"
           :max="preset.people.length"
-          :avatars="preset.people.map((p, i) => ({ id: p.initials ?? String(i), variant: 'text', initials: p.initials }))"
+          :avatars="preset.people.map((p, i) => ({ id: p.initials ?? String(i), variant: 'text', tone: (['brand', 'violet', 'success', 'warning'] as const)[i % 4]!, initials: p.initials }))"
           aria-hidden="true"
         />
         <span>{{ preset.peopleLabel }}</span>

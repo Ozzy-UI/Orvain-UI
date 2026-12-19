@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
-import { popoverPosition } from '@orvain/utils';
+import { createTypeahead, focusQuietly, keyToMove, moveIndex } from '@orvain/utils';
+import { useDismiss } from '../../../../internal/useDismiss';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import { useIsClient } from '../../../../internal/useIsClient';
 import { useNavbarEnv } from './context';
-import { useLeave } from './hooks';
+import { NAV_MS, useLeave } from './hooks';
 import Drawer from '../../overlay/Drawer/Drawer.vue';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 import Menu from '../../../Menu/Menu.vue';
@@ -37,12 +39,12 @@ const itemsOf = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[role
 
 const env = useNavbarEnv();
 const isClient = useIsClient();
-const { mounted, leaving } = useLeave(() => props.open, 170);
+const { mounted, leaving } = useLeave(() => props.open, NAV_MS.popover);
 // The account menu is the Menu card; the notifications dialog keeps the panel card.
 const card = ref<HTMLElement | { el?: HTMLElement | null } | null>(null);
 const el = computed<HTMLElement | null>(() => (card.value instanceof HTMLElement ? card.value : (card.value?.el ?? null)));
 const id = useId();
-const pos = ref({ left: 0, top: 0, origin: 0 });
+const typeahead = createTypeahead();
 // A trigger inside the phone nav sheet opens a sheet too.
 const sheet = computed(() => env.fit.sheet || !props.trigger || !env.root?.contains(props.trigger) || !!props.trigger.closest('[data-nav-sheet]'));
 
@@ -55,59 +57,62 @@ watch(
     const trigger = props.trigger;
     if (!open || !trigger) return;
     trigger.setAttribute('aria-controls', id);
-    if (!sheet.value && env.root) pos.value = popoverPosition(env.root, trigger.closest<HTMLElement>('[data-bar]'), trigger, props.width);
+    cleanup = () => trigger.removeAttribute('aria-controls');
     await nextTick();
     const card = el.value;
     if (!card) return;
     // A phone sheet's Drawer shows its dialog a tick after it mounts: focus once it is open.
     for (let i = 0; i < 3 && card.closest('dialog:not([open])'); i++) await nextTick();
     if (!card.isConnected) return;
-    /** The phone sheet (a Drawer): a press or focus anywhere in it is not outside. */
-    const box = card.closest('dialog') ?? card;
-    // Focus moves in on open; a click or focus elsewhere closes.
+    // Focus moves in on open.
     const items = itemsOf(card);
     const f = props.focus === 'last' ? items[items.length - 1] : (items[0] ?? card.querySelector<HTMLElement>('button'));
-    f?.focus({ preventScroll: true });
-    const down = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (box.contains(t) || trigger.contains(t)) return;
-      emit('close', false);
-    };
-    const focusin = (e: FocusEvent) => {
-      const t = e.target as Node;
-      if (!box.contains(t) && !trigger.contains(t)) emit('close', false);
-    };
-    document.addEventListener('pointerdown', down);
-    document.addEventListener('focusin', focusin);
-    cleanup = () => {
-      trigger.removeAttribute('aria-controls');
-      document.removeEventListener('pointerdown', down);
-      document.removeEventListener('focusin', focusin);
-    };
+    focusQuietly(f, { preventScroll: true });
   },
   { flush: 'post' },
 );
 onBeforeUnmount(() => cleanup?.());
 
+// Right-aligned 8px under the bar, inside the block; the caret follows the trigger.
+const { layout } = useFloating({
+  open: () => !sheet.value && mounted.value && isClient.value,
+  anchor: () => {
+    const t = props.trigger;
+    if (!t) return null;
+    const bar = t.closest<HTMLElement>('[data-bar]');
+    return {
+      contextElement: t,
+      getBoundingClientRect: () => {
+        const r = t.getBoundingClientRect();
+        const bottom = Math.max(r.bottom, bar?.getBoundingClientRect().bottom ?? 0);
+        return { left: r.left, top: r.top, width: r.width, height: bottom - r.top };
+      },
+    };
+  },
+  floating: () => el.value,
+  options: () => ({ side: 'bottom', align: 'end', offset: 8, flip: false, padding: 0, boundary: 'clippingAncestors', arrowInset: 20 }),
+  updateOn: () => [props.trigger != null, isClient.value],
+});
+// A press or focus elsewhere, or Escape, closes. The phone sheet (a Drawer): anywhere in it is not outside.
+useDismiss({
+  open: () => props.open,
+  onDismiss: (reason) => emit('close', reason === 'escape'),
+  ignore: () => [el.value, el.value?.closest('dialog'), props.trigger],
+  focusOut: true,
+});
+
 const onKeydown = (e: KeyboardEvent) => {
   const items = el.value ? itemsOf(el.value) : [];
   const i = items.indexOf(document.activeElement as HTMLElement);
-  if (e.key === 'Escape') {
+  const move = keyToMove(e.key, 'vertical');
+  if (move) {
     e.preventDefault();
-    e.stopPropagation();
-    emit('close', true);
-  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
-  } else if (e.key === 'Home' || e.key === 'End') {
-    e.preventDefault();
-    (e.key === 'Home' ? items[0] : items[items.length - 1])?.focus();
+    items[moveIndex(move, i, items.length, () => false, true)]?.focus();
   } else if (e.key === 'Tab' && props.kind !== 'dialog') {
     emit('close', false);
-  } else if (props.kind !== 'dialog' && e.key.length === 1 && /\S/.test(e.key)) {
-    const k = e.key.toLowerCase();
-    const from = items.slice(i + 1).concat(items.slice(0, i + 1));
-    from.find((x) => (x.textContent ?? '').trim().toLowerCase().startsWith(k))?.focus();
+  } else if (props.kind !== 'dialog') {
+    const hit = typeahead.handle(e.key, i, items.length, (n) => items[n]?.textContent ?? '', () => false);
+    if (hit != null && hit >= 0) items[hit]?.focus();
   }
 };
 function onSheetDown(e: PointerEvent) {
@@ -131,8 +136,9 @@ const onClick = (e: MouseEvent) => {
       ref="card"
       :role="kind === 'dialog' ? 'dialog' : 'none'"
       :aria-label="kind === 'dialog' ? label : undefined"
-      :class="clsx(styles.pop, kind !== 'menu' && styles.popCard, styles.cr, leaving && styles.out)"
-      :style="{ left: `${pos.left}px`, top: `${pos.top}px`, width: `${width}px`, '--ox': `${pos.origin}px` }"
+      :data-closing="leaving ? '' : undefined"
+      :class="clsx(floatingClass, styles.pop, kind !== 'menu' && styles.popCard, styles.cr, leaving && styles.out)"
+      :style="{ width: `${width}px`, '--ox': layout?.arrow != null ? `${layout.arrow}px` : undefined }"
       @keydown="onKeydown"
       @click="onClick"
     >
@@ -157,6 +163,7 @@ const onClick = (e: MouseEvent) => {
         <div
           :id="id"
           ref="card"
+          :data-closing="leaving ? '' : undefined"
           :class="clsx(styles.pop, styles.cr, styles.sheet, leaving && styles.out)"
           @keydown="onKeydown"
           @click="onClick"

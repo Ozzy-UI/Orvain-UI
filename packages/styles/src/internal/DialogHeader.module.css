@@ -1,0 +1,141 @@
+/* DialogHeader: the one header of Modal and Drawer (internal).
+   Plain: lead icon + text column + actions/close, padding 24/24/20, 17/700
+   title, 14/500 muted description. Ruled (`data-ruled`): Figma Modal Header /
+   Drawer Header, a hairline rule under the row. */
+.header {
+  --dh-action-size: calc(var(--orvain-modal-size-action) * 1px);
+  --dh-action-glyph: calc(var(--orvain-modal-size-action-glyph) * 1px);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-4) * 1px);
+  padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.title {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-lg) * 1px);
+  font-weight: var(--orvain-typography-font-weight-bold);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  color: var(--orvain-color-content-primary);
+  overflow-wrap: anywhere;
+}
+.desc {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-normal);
+  color: var(--orvain-color-content-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Context line above the title (breadcrumb / status): Body/Extra Small, muted. */
+.context {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  color: var(--orvain-color-content-muted);
+}
+
+/* headerActions + ×: one row, one gap; the actions take the ×'s box and the
+   action glyph size. The row sits where the × alone would sit. */
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0;
+}
+.actions > button[data-size]:not([data-dialog-close]) {
+  --btn-height: var(--dh-action-size);
+  --btn-only-icon-size: var(--dh-action-size);
+  --btn-icon-size: var(--dh-action-glyph);
+}
+.header .actions > .closeBtn { position: static; margin: 0; }
+
+/* The × alone: it takes 4px of the padding, centred where a 32px hit area would sit. */
+.closeBtn { margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0; }
+
+/* Centered Content: lead above a centred text column; × pinned to the corner. */
+.header[data-align="center"] {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: calc(var(--orvain-global-spacing-8) * 1px);
+}
+.header[data-align="center"] .text { align-self: stretch; }
+.header[data-align="center"] .actions,
+.header[data-align="center"] > .closeBtn {
+  position: absolute;
+  top: calc(var(--orvain-global-spacing-3-5) * 1px);
+  inset-inline-end: calc(var(--orvain-global-spacing-3-5) * 1px);
+  margin: 0;
+}
+
+/* ─── ruled: Modal Header [1.0] (md / sm) and Drawer Header [1.0] ─── */
+.header[data-ruled] {
+  align-items: center;
+  --dh-action-size: calc(var(--orvain-modal-size-action-compact) * 1px);
+  border-bottom: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+}
+.header[data-ruled] .title {
+  font-size: calc(var(--orvain-typography-font-size-md) * 1px); /* Figma TypeScale/H6 */
+  font-weight: var(--orvain-typography-font-weight-medium);
+}
+.header[data-ruled] .text { gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.header[data-ruled] .desc { font-weight: var(--orvain-typography-font-weight-regular); }
+
+/* Modal Header md / sm: padding 16 / 16 / 16 / 20. */
+.header[data-ruled="md"],
+.header[data-ruled="sm"] {
+  padding: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+}
+.header[data-ruled="md"][data-lead] { gap: calc(var(--orvain-global-spacing-3-5) * 1px); } /* Figma: 14px after an icon */
+.header[data-ruled="sm"] { gap: calc(var(--orvain-global-spacing-3) * 1px); }
+/* × : absolute, 8px from the top-right corner. */
+.header[data-ruled="md"] > .closeBtn,
+.header[data-ruled="sm"] > .closeBtn {
+  position: absolute;
+  top: calc(var(--orvain-global-spacing-2) * 1px);
+  inset-inline-end: calc(var(--orvain-global-spacing-2) * 1px);
+  margin: 0;
+}
+/* With headerActions the row stays in flow, 8px from the top-right corner. */
+.header[data-ruled="md"] .actions,
+.header[data-ruled="sm"] .actions {
+  align-self: flex-start;
+  margin: calc(var(--orvain-global-spacing-2) * -1px) calc(var(--orvain-global-spacing-2) * -1px) 0 0;
+}
+.header[data-ruled="md"][data-align="center"],
+.header[data-ruled="sm"][data-align="center"] { padding-top: calc(var(--orvain-global-spacing-4) * 1px); }
+.header[data-ruled="md"][data-align="center"] .actions,
+.header[data-ruled="sm"][data-align="center"] .actions { margin: 0; }
+/* Long titles keep clear of the ×: its 8px inset + 24px box + 8px gap. */
+.header[data-ruled="md"]:has(> .closeBtn),
+.header[data-ruled="sm"]:has(> .closeBtn) { padding-inline-end: calc(var(--orvain-global-spacing-10) * 1px); }
+
+/* Drawer Header: padding 20, gap 12 (small, centred row) or 16 (large, top-aligned, one-line description). */
+.header[data-ruled="drawer"] {
+  gap: calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-5) * 1px);
+}
+.header[data-ruled="drawer"][data-top] { gap: calc(var(--orvain-global-spacing-4) * 1px); align-items: flex-start; }
+.header[data-ruled="drawer"] .text { justify-content: center; }
+.header[data-ruled="drawer"] .desc {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.header[data-ruled="drawer"][data-top] .actions { align-self: flex-start; }
+.header[data-ruled="drawer"] .actions,
+.header[data-ruled="drawer"] > .closeBtn { margin: 0; }

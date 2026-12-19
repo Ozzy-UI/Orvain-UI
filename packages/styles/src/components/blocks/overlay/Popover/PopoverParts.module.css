@@ -1,0 +1,62 @@
+/* PopoverHead / PopoverBody / PopoverFoot: the three parts every content
+   popover is built from (title and sub with a round close, the body, a
+   hairline foot row with quiet meta and pill buttons). Spacing tokens only;
+   colours come from semantic tokens, so dark follows on its own. */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) 0 calc(var(--orvain-global-spacing-4) * 1px);
+}
+.headCentre {
+  align-items: center;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) 0 calc(var(--orvain-global-spacing-4) * 1px);
+}
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-0-5) * 1px);
+  padding-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+  overflow-wrap: anywhere;
+}
+.headCentre .title { padding-top: 0; }
+/* the close button: nudged up so its box centres on the first line of the title */
+.close { flex: none; margin-top: calc(var(--orvain-global-spacing-0-5) * -1px); }
+.headCentre .close { margin-top: 0; }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2-5) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px);
+  color: var(--orvain-color-content-secondary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-normal);
+  overflow-wrap: anywhere;
+}
+.body > p { margin: 0; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
+  border-top: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+}
+.meta {
+  min-width: 0;
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  color: var(--orvain-color-content-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.spacer { flex: 1 1 auto; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--orvain-global-spacing-2) * 1px); }

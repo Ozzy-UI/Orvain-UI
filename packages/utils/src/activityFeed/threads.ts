@@ -19,6 +19,8 @@ export interface ThreadReply {
   file?: string | undefined;
   at?: number | undefined;
   isNew?: boolean | undefined;
+  /** Not sent yet: `sending` (a beat after Send) or `failed` (Not sent · Retry). */
+  status?: 'sending' | 'failed' | undefined;
 }
 
 /** "Show 5 of 11 earlier replies": how many the next press brings in. */
@@ -49,6 +51,19 @@ export interface DiffLine {
 
 export function diffStats(lines: readonly DiffLine[]): { added: number; removed: number } {
   return { added: lines.filter((l) => l.kind === 'add').length, removed: lines.filter((l) => l.kind === 'del').length };
+}
+
+/** The line number of each removed or unchanged line in the old file (from the hunk header, then line by line); none for an added line or a hunk. */
+export function diffOldLines(lines: readonly DiffLine[]): (number | undefined)[] {
+  let n = 0;
+  return lines.map((l) => {
+    if (l.kind === 'hunk') {
+      n = Number(/^@@ -(\d+)/.exec(l.text)?.[1] ?? 1);
+      return undefined;
+    }
+    if (l.kind === 'add') return undefined;
+    return n++;
+  });
 }
 
 /** The text a Copy puts on the clipboard: the new file's lines. */

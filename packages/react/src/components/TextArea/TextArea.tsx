@@ -81,8 +81,6 @@ export interface TextAreaProps
   maxLength?: number;
   /** Hide the counter even when `maxLength` is set. */
   hideCounter?: boolean;
-  /** @deprecated No effect: the field has no drag handle any more, it grows with its text. */
-  hideResizeHandle?: boolean;
   /** Disabled state — grey fill, no line, faint text. */
   disabled?: boolean;
   /** Read-only: the value shows and can be selected and copied, not edited. Same as `state="readonly"`. */
@@ -139,7 +137,6 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       infoNote,
       maxLength,
       hideCounter = false,
-      hideResizeHandle: _hideResizeHandle,
       disabled = false,
       readOnly = false,
       placeholder,

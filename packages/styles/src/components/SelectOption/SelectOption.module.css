@@ -14,6 +14,7 @@
    ============================================================ */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   --opt-bg:      var(--orvain-color-surface-light);
   --opt-shadow:  none;
   --opt-label:    var(--orvain-color-content-primary);            /* dropdownItem.color.label — Neutrals/Content/Primary */
@@ -40,10 +41,6 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   font-family: var(--orvain-typography-font-family-primary);
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* ── Leading icon slot ───────────────────────────────────────── */
@@ -61,7 +58,6 @@
   fill: none;
 }
 
-
 /* ── Label + description column ─────────────────────────────── */
 .content {
   display: flex;
@@ -74,6 +70,7 @@
 }
 
 .label {
+  composes: tint from '../../internal/Motion.module.css';
   line-height: var(--orvain-typography-line-height-ratio140);
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                    /* dropdownItem.typography.labelSize */
   font-weight: var(--orvain-typography-font-weight-medium);                   /* dropdownItem.typography.labelWeight */
@@ -82,7 +79,6 @@
   white-space: nowrap;
   overflow: hidden;
   font-feature-settings: 'calt' 0, 'liga' 0;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .titleRow {
@@ -150,7 +146,6 @@
   color: var(--orvain-color-content-primary);
 }
 
-
 .checkboxIcon {
   display: block;
   width: 100%;
@@ -177,7 +172,7 @@
 
 /* ── Brand tone (opt-in): the brand tint token, brand label and tick ── */
 .brand:is(.selected, :hover, .active):not(.disabled) {
-  --opt-bg: var(--orvain-color-brand-surface-tint);
+  --opt-bg: var(--orvain-color-surface-softer);
 }
 
 .brand.selected:not(.disabled) {

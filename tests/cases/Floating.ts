@@ -8,6 +8,7 @@ export const engine = {
   rtl: 'start / end alignment follows the reading direction',
   arrow: 'reports where the arrow meets the anchor centre, kept clear of the corners',
   anchorPoint: 'anchorPoint lines a point of the panel up with the anchor centre (tooltip tails)',
+  anchorHidden: 'a panel hides while its anchor is scrolled out of the viewport, instead of sticking to the edge, and shows again when it is back',
 } as const;
 
 export const overlay = {

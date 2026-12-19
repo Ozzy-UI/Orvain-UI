@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IconSource } from '@orvain/icons';
 import type { FeedToastAction } from './FeedToast';
+const COPIED_MS = 1600;
 
 export interface QuoteToast {
   message: string;
@@ -35,7 +36,7 @@ export function useQuoteState() {
       setCopied(true);
       setToast({ message, ms: 1800 });
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1600);
+      timer.current = setTimeout(() => setCopied(false), COPIED_MS);
     },
   };
 }

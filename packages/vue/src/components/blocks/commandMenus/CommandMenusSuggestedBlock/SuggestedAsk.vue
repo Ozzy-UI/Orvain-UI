@@ -3,8 +3,10 @@ import { computed, useId } from 'vue';
 import { CmAskController, enDataCommandMenus } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 import Tag from '../../../Tag/Tag.vue';
+import KbdKey from '../../../KbdKey/KbdKey.vue';
+import CommandMenuGroup from '../../../CommandMenu/CommandMenuGroup.vue';
 import { useMessages } from '../../../../internal/useMessages';
-import { CmGl, CmLeadView, CmList, CmPalette, CmText, cmOption, useCmController, cmItem } from '../CommandMenusParts';
+import { CM_LEAD_PX, CmGl, CmLeadView, CmList, CmPalette, cmLeadPx, useCmController, cmItem } from '../CommandMenusParts';
 import CommandMenuItem from '../../../CommandMenu/CommandMenuItem.vue';
 import NarrowDash from '../../../NarrowDash/NarrowDash.vue';
 
@@ -40,39 +42,52 @@ const tries = computed(() => (s.value, ctrl.tries()));
     ]"
   >
     <template v-if="tries.length" #above>
-      <div :class="styles.tries" role="group" :aria-label="t('data.commandMenus.tryTyping')">
-        <p :class="styles.ovl">{{ t('data.commandMenus.tryTyping') }}</p>
-        <Tag v-for="[a, b] in tries" :key="a + b" variant="soft" size="sm" shape="rounded" action :class="styles.tryChip" @click="ctrl.tryType(a + b)">
-          <i>{{ a.trim() }}</i
-          >&nbsp;{{ b }}
-        </Tag>
-      </div>
+      <CommandMenuGroup :label-id="`${lid}-tries`" :label="t('data.commandMenus.tryTyping')">
+        <div :class="styles.strip">
+          <Tag v-for="[a, b] in tries" :key="a + b" variant="soft" size="sm" action :class="styles.tryChip" @click="ctrl.tryType(a + b)">
+            <i>{{ a.trim() }}</i
+            >&nbsp;{{ b }}
+          </Tag>
+        </div>
+      </CommandMenuGroup>
     </template>
     <CmList :rows="rows" :lid="lid" :label="t('data.commandMenus.suggestions')" :active="s.act">
       <template #row="{ row, i }">
-        <div v-if="row.hit" v-bind="cmOption(ctrl, lid, s, row, i, styles.mi, styles.hitrow)">
-          <CmLeadView :lead="row" :px="32" :class-name="styles.lead" />
-          <span :class="styles.t">
+        <CommandMenuItem
+          v-if="row.hit"
+          v-bind="cmItem(ctrl, lid, s, row, i, [styles.two, styles.hitrow].join(' '))"
+        >
+          <template #lead><CmLeadView :lead="row" :px="CM_LEAD_PX.two" /></template>
+          <template #title>
             <span :class="styles.say">
               <template v-for="(part, pi) in row.say ?? []" :key="pi">
                 <b v-if="'b' in part">{{ part.b }}</b>
-                <span v-else :class="[styles.tk, !part.lead && !part.glyph ? styles.tkNp : undefined]">
-                  <CmLeadView v-if="part.lead" :lead="part.lead" :px="20" />
-                  <CmGl v-if="part.glyph" :name="part.glyph" />
-                  <span>{{ part.tok }}</span>
-                </span>
+                <Tag v-else variant="soft" size="sm">
+                  <template v-if="part.lead" #avatar><CmLeadView :lead="part.lead" :px="CM_LEAD_PX.chip" /></template>
+                  <template v-if="part.glyph" #leading><CmGl :name="part.glyph" /></template>
+                  {{ part.tok }}
+                </Tag>
               </template>
             </span>
-          </span>
-          <span :class="styles.ret" aria-hidden="true"><CmGl name="enter" />{{ t('data.commandMenus.run') }}</span>
-        </div>
-        <div v-else-if="row.top" v-bind="cmOption(ctrl, lid, s, row, i, styles.mi, styles.hitrow)">
-          <CmLeadView :lead="row" :px="40" />
-          <CmText :title="row.t" :meta="row.m" :query="q" />
-          <span :class="styles.ret" aria-hidden="true"><CmGl name="enter" />{{ t('data.commandMenus.open') }}</span>
-        </div>
+          </template>
+          <template #end>
+            <span :class="styles.ret" aria-hidden="true"><KbdKey size="xs" quiet label="↵" />{{ t('data.commandMenus.run') }}</span>
+          </template>
+        </CommandMenuItem>
+        <CommandMenuItem
+          v-else-if="row.top"
+          v-bind="cmItem(ctrl, lid, s, row, i, [styles.two, styles.hitrow].join(' '))"
+          :title="row.t"
+          :query="q"
+        >
+          <template #lead><CmLeadView :lead="row" :px="CM_LEAD_PX.two" /></template>
+          <template v-if="row.m" #subtitle><NarrowDash :text="row.m" spaced decorative /></template>
+          <template #end>
+            <span :class="styles.ret" aria-hidden="true"><KbdKey size="xs" quiet label="↵" />{{ t('data.commandMenus.open') }}</span>
+          </template>
+        </CommandMenuItem>
         <CommandMenuItem v-else v-bind="cmItem(ctrl, lid, s, row, i, styles.two)" :title="row.t" :query="q">
-          <template #lead><CmLeadView :lead="row" :px="32" /></template>
+          <template #lead><CmLeadView :lead="row" :px="cmLeadPx(row.m)" /></template>
           <template v-if="row.m" #subtitle><NarrowDash :text="row.m" spaced decorative /></template>
           <template #end><CmGl name="right" :class-name="styles.go" /></template>
         </CommandMenuItem>

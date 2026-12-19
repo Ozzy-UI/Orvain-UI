@@ -1,4 +1,4 @@
-import { forwardRef, Fragment, useId, type CSSProperties, type HTMLAttributes } from 'react';
+import { forwardRef, useId, type CSSProperties, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
 import {
   areaPath,
@@ -13,6 +13,7 @@ import {
 } from '@orvain/utils';
 import { useChartScale } from '../ChartFrame/chartScale';
 import { ChartTextureDefs } from '../../internal/ChartTextureDefs';
+import dash from '@orvain/styles/internal/ChartDash.module.css';
 import textureStyles from '@orvain/styles/internal/ChartTexture.module.css';
 import styles from '@orvain/styles/components/ChartLine/ChartLine.module.css';
 
@@ -20,8 +21,10 @@ import styles from '@orvain/styles/components/ChartLine/ChartLine.module.css';
 export type ChartLineCurve = 'smooth' | 'linear' | 'step';
 /** `dashed` = the Area Chart v1 line (1.5px, 4.8 / 2.9 dashes). */
 export type ChartLineStyle = 'solid' | 'dashed';
-/** Point nodes: none, on every point, or on the last one. */
-export type ChartLinePoints = 'none' | 'all' | 'last';
+/** Point nodes: none, on every point, on the last one, or on the point at one index. */
+export type ChartLinePoints = 'none' | 'all' | 'last' | number;
+/** A point node: `hollow` (the card colour with a series ring, default) or `solid` (the series colour with a card-coloured ring). */
+export type ChartLinePointStyle = 'hollow' | 'solid';
 /**
  * Where the area gradient starts: the series `soft` tint (Area Chart v1/v3)
  * or its `accent` shade (v2), each fading to the surface; or `color`, the
@@ -50,10 +53,10 @@ export interface ChartLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   gradientFrom?: ChartLineGradientFrom;
   /** Opacity of the area (default 1). */
   areaOpacity?: number;
-  /** Point nodes (default `none`). */
+  /** Point nodes (default `none`): every point, the last one, or the one at an index. */
   points?: ChartLinePoints;
-  /** Figma v3's soft glow under the line (three drop shadows at 40%, default false). */
-  glow?: boolean;
+  /** Look of the point nodes (default `hollow`). */
+  pointStyle?: ChartLinePointStyle;
   /** Outside a ChartFrame: the value at the bottom of the plot (default 0). */
   min?: number;
   /** Outside a ChartFrame: the value at the top (default the largest value). */
@@ -68,13 +71,6 @@ const CSS_TEXTURE: Partial<Record<ChartTexture, string | undefined>> = {
   stripes: textureStyles.stripes,
   dots: textureStyles.dots,
 };
-/** Figma v3 line glow: [offset y, blur std-deviation] in px (CSS box of the overlay). */
-const GLOW_SHADOWS: [number, number][] = [
-  [3, 1.5],
-  [6, 4.5],
-  [9, 9],
-];
-
 /**
  * One line or area series, drawn over a `ChartFrame` plot on the frame's
  * scale (or, alone, on its own 0–max scale). Smooth, straight or stepped,
@@ -94,7 +90,7 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
       gradientFrom = 'soft',
       areaOpacity = 1,
       points = 'none',
-      glow = false,
+      pointStyle = 'hollow',
       min,
       max,
       className,
@@ -118,7 +114,8 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
     const count = Math.max(scale.count, values.length, 1);
     const edge = scale.placement === 'edge';
     const step = edge ? (count > 1 ? VB / (count - 1) : 0) : VB / count;
-    const xOf = (i: number) => (edge ? i * step : (i + 0.5) * step);
+    // A lone point on an edge scale sits mid-plot.
+    const xOf = (i: number) => (edge ? (count > 1 ? i * step : VB / 2) : (i + 0.5) * step);
 
     const pts = values.map((v, i) =>
       v === null || !Number.isFinite(v) ? null : { x: xOf(i), y: VB - scale.toRatio(v) * VB },
@@ -138,11 +135,12 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
     const head = split ? pathOf(pts.slice(0, dashFrom + 1).filter((p): p is ChartPoint => p !== null)) : full;
     const tail = split ? pathOf(pts.slice(dashFrom).filter((p): p is ChartPoint => p !== null)) : '';
     const allDashed = dashFrom === 0 || lineStyle === 'dashed';
+    const dashedClass = clsx(styles.dashed, dash.dashed, dash.svgDashed);
     const hasLines = line && Boolean(head || tail);
     const lines = hasLines ? (
       <>
-        {head ? <path className={clsx(styles.line, allDashed && styles.dashed)} d={head} /> : null}
-        {tail ? <path className={clsx(styles.line, styles.dashed)} d={tail} /> : null}
+        {head ? <path className={clsx(styles.line, allDashed && dashedClass)} d={head} /> : null}
+        {tail ? <path className={clsx(styles.line, dashedClass)} d={tail} /> : null}
       </>
     ) : null;
 
@@ -176,7 +174,7 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
             style={{ clipPath: `url(#${clipId})`, opacity: areaOpacity }}
           />
         ) : null}
-        {areaD || (hasLines && !glow) ? (
+        {areaD || hasLines ? (
           <svg
             className={styles.svg}
             viewBox={`0 0 ${VB} ${VB}`}
@@ -204,51 +202,18 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
                   ) : null}
                 </>
               ) : null}
-              {glow ? null : lines}
+              {lines}
             </g>
-          </svg>
-        ) : null}
-        {glow && line && full ? (
-          <svg
-            className={styles.svg}
-            viewBox={`0 0 ${VB} ${VB}`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            focusable="false"
-            style={{ filter: `url(#${uid}-glow)` }}
-          >
-            <defs>
-              <filter
-                id={`${uid}-glow`}
-                x="-5%"
-                y="-20%"
-                width="110%"
-                height="160%"
-                colorInterpolationFilters="sRGB"
-              >
-                {GLOW_SHADOWS.map(([dy, blur], k) => (
-                  <Fragment key={k}>
-                    <feGaussianBlur in="SourceAlpha" stdDeviation={blur} result={`b${k}`} />
-                    <feOffset in={`b${k}`} dy={dy} result={`o${k}`} />
-                    <feFlood className={styles.glowFlood} result={`c${k}`} />
-                    <feComposite in={`c${k}`} in2={`o${k}`} operator="in" result={`s${k}`} />
-                  </Fragment>
-                ))}
-                <feMerge>
-                  <feMergeNode in="s0" />
-                  <feMergeNode in="s1" />
-                  <feMergeNode in="s2" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            {lines}
           </svg>
         ) : null}
         {points !== 'none'
           ? pts.map((p, i) =>
-              p && (points === 'all' || i === lastIndex) ? (
-                <span key={i} className={styles.node} style={{ left: pct(p.x), top: pct(p.y) }} />
+              p && (points === 'all' || (points === 'last' ? i === lastIndex : i === points)) ? (
+                <span
+                  key={i}
+                  className={clsx(styles.node, pointStyle === 'solid' && styles.nodeSolid)}
+                  style={{ left: pct(p.x), top: pct(p.y) }}
+                />
               ) : null,
             )
           : null}

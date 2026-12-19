@@ -1,0 +1,30 @@
+{
+  "media": {
+    "description": "Layout sizes the media styles use: the widths, heights and bases that were width-magic numbers in the CSS.",
+    "layout": {
+      "tileStateWidth": { "value": "160", "type": "dimension", "description": "Default width of a media tile in a loading, empty or error state." },
+      "tileStateHeightMax": { "value": "128", "type": "dimension", "description": "Tallest a media tile state grows to inside its container." },
+      "transcriptHeight": { "value": "192", "type": "dimension", "description": "Default height of the transcript scroller." },
+      "noteStateMinWidth": { "value": "160", "type": "dimension", "description": "Narrowest a voice note state grows." },
+      "noteStateTallHeight": { "value": "160", "type": "dimension", "description": "Height of a tall voice note state." },
+      "waveformBarWidth": { "value": "3", "type": "dimension", "description": "Width of one waveform bar." },
+      "waveformStateHeight": { "value": "96", "type": "dimension", "description": "Height of the waveform state in a scrolling layout." },
+      "waveformStateTallHeight": { "value": "160", "type": "dimension", "description": "Height of a tall waveform state." },
+      "waveformPillGap": { "value": "8", "type": "dimension", "description": "Space the wave and the pill above it add up to." },
+      "audioPlayerMaxWidth": { "value": "640", "type": "dimension", "description": "Widest the audio player grows." },
+      "audioStateHeight": { "value": "200", "type": "dimension", "description": "Height of the audio player state." },
+      "galleryMaxWidth": { "value": "900", "type": "dimension", "description": "Widest the gallery grows." },
+      "galleryLightboxMinHeight": { "value": "560", "type": "dimension", "description": "Shortest the gallery is while its lightbox is open." },
+      "galleryStateHeight": { "value": "320", "type": "dimension", "description": "Height of the gallery state." },
+      "videoPlayerMaxWidth": { "value": "880", "type": "dimension", "description": "Widest the video player grows." },
+      "chapterMinWidth": { "value": "160", "type": "dimension", "description": "Narrowest a video chapter card grows." },
+      "scrubberPreviewWidth": { "value": "160", "type": "dimension", "description": "Width of the chapter scrubber hover preview." },
+      "noteWaveWidth": { "value": "136", "type": "dimension", "description": "Width of the wave in a card or chip voice note." },
+      "lightboxStateHeight": { "value": "240", "type": "dimension", "description": "Height of the lightbox loading, empty or error state." },
+      "lightboxStateMaxWidth": { "value": "400", "type": "dimension", "description": "Widest the lightbox state card grows." },
+      "lightboxPanelWidth": { "value": "240", "type": "dimension", "description": "Width of the lightbox details panel (its height when stacked)." },
+      "lightboxDetailsWidth": { "value": "256", "type": "dimension", "description": "Width the lightbox details column opens to: the panel and its gutter." },
+      "tileStateMinHeight": { "value": "136", "type": "dimension", "description": "Shortest a media tile state grows." }
+    }
+  }
+}

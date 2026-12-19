@@ -23,6 +23,15 @@ export function compactNumber(n: number): string {
 export type MetricChangeIntent = 'success' | 'error' | 'neutral';
 export type MetricChangeDirection = 'up' | 'down' | 'flat';
 
+/**
+ * The one colour rule for a trend: up is good, down is bad, flat is neutral;
+ * `invert` swaps good and bad (latency, churn, cost).
+ */
+export function trendIntent(direction: MetricChangeDirection, invert = false): MetricChangeIntent {
+  if (direction === 'flat') return 'neutral';
+  return (direction === 'up') !== invert ? 'success' : 'error';
+}
+
 export interface MetricChange {
   /** The figure shown ("+12.4%", "−4.8%", "0.0%"). */
   text: string;
@@ -43,8 +52,7 @@ export interface MetricChange {
 export function metricChange(percent: number, o: { invert?: boolean; neutral?: boolean; absolute?: string } = {}): MetricChange {
   const flat = o.absolute ? percent === 0 : Math.abs(percent) < 0.05;
   const direction: MetricChangeDirection = flat ? 'flat' : percent > 0 ? 'up' : 'down';
-  const good = o.invert ? percent < 0 : percent > 0;
-  const intent: MetricChangeIntent = flat || o.neutral ? 'neutral' : good ? 'success' : 'error';
+  const intent: MetricChangeIntent = o.neutral ? 'neutral' : trendIntent(direction, o.invert);
   const figure = `${Math.abs(percent).toFixed(1)}%`;
   const text = o.absolute ?? (flat ? figure : `${percent > 0 ? '+' : MINUS}${figure}`);
   const verdict = intent === 'success' ? ', better' : intent === 'error' ? ', worse' : '';

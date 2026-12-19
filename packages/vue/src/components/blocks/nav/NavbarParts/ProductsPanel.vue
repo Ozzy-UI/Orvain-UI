@@ -28,7 +28,7 @@ const pv = computed(() => p.value.previews[kind.value]);
       <PreviewStage :kind="kind" />
       <div :class="styles.pvCap">
         <span>{{ pv.caption }}</span>
-        <span :class="styles.lnkText"><FlatButton pill variant="quiet" size="2xs" bare inherit icon-motion="nudge" :left-icon="false" data-pl :data-go="pv.action">{{ p.open }}<template #swapRightIcon><Ic n="arrowR" :size="14" /></template></FlatButton></span>
+        <FlatButton pill variant="quiet" size="2xs" icon-motion="nudge" :left-icon="false" data-pl :data-go="pv.action">{{ p.open }}<template #swapRightIcon><Ic n="arrowR" :size="14" /></template></FlatButton>
       </div>
     </div>
   </div>

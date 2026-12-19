@@ -25,8 +25,21 @@ export type SliderRange = [lower: number, upper: number];
  */
 export type SliderLook = 'rail' | 'track' | 'slim' | 'thin' | 'meter' | 'brush' | 'segments' | 'fader';
 
+/** A labelled value on the track and thin looks (`markLabels`): a tick on the track at `value` and `label` under it. */
+export interface SliderMarkLabel {
+  value: number;
+  label: string;
+  /**
+   * Segments look with `markStyle="ruler"`: the values this label names, `[from, to]`. The label then sits under a
+   * bracket that spans those segments, and turns ink while the value is in it.
+   */
+  band?: readonly [number, number];
+}
+
 /** The stepped rail styles (Figma "Range Slider Items" Type 01 / 02 / 03). */
 export type SliderStepStyle = 'dots' | 'gradient' | 'chevron';
+/** Track look: marks as dots in the track (default) or a tick ruler under it. */
+export type SliderMarkStyle = 'dots' | 'ruler';
 
 /** A range's thumbs: the lower one, the upper one, or the fill band between them (dragged with `band`). */
 export type SliderRangeThumb = 'lo' | 'hi' | 'band';
@@ -65,8 +78,18 @@ export interface SliderProps<V extends SliderValue = SliderValue> {
   stepStyle?: SliderStepStyle | undefined;
   /** Track look: stop dots, `true` = one per step, or a count (thin look: ticks between the rail's ends). */
   marks?: boolean | number | undefined;
-  /** Track look: a label under each stop; each is a click target, and on narrow cards only the current one shows. */
-  markLabels?: readonly string[] | undefined;
+  /**
+   * Track, thin and segments looks, one thumb: labels under the track (segments: only `{ value, label }` entries). Strings are one label per stop (even spacing; each is a click target,
+   * and on narrow cards only the current one shows). `{ value, label }` entries sit at their own value, with a tick on the
+   * track there and the label under it (e.g. the plan sizes 1, 5, 25 of a seat slider); a click moves the thumb to it.
+   */
+  markLabels?: readonly string[] | readonly SliderMarkLabel[] | undefined;
+  /**
+   * How the marks draw. `dots` (default) puts them in the track. `ruler`: on the track look a tick ruler under the
+   * track, longer at each `{ value, label }` mark label, the label nearest the value in ink; on the segments look each
+   * label with a `band` sits under a bracket across its segments, in ink while the value is in that band.
+   */
+  markStyle?: SliderMarkStyle | undefined;
   /** Track look: a stepped knob glides between stops instead of following the pointer 1:1. */
   snap?: boolean | undefined;
   /** Range on the track looks: the fill between the knobs can be dragged (both move, keeping their distance). */
@@ -79,6 +102,8 @@ export interface SliderProps<V extends SliderValue = SliderValue> {
    * `page` (Page Up / Down). Home and End keep going to the ends.
    */
   stepBy?: ((value: number, dir: 1 | -1, size: 'step' | 'shift' | 'page') => number) | undefined;
+  /** `thin` look: `vertical` stands the rail up (the lower value at the bottom, Up / Right raise it); its box takes the height of its parent. Default `horizontal`. */
+  orientation?: 'horizontal' | 'vertical' | undefined;
   /** Centre-to-edge inset of the pointer mapping, in px (default 16; 10 for the fader, 4 for segments, 0 for thin). */
   inset?: number | undefined;
   /**

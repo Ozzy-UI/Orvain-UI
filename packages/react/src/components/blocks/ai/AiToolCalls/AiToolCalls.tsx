@@ -1,25 +1,25 @@
-import { forwardRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { iconChevronDown, iconRefresh } from '@orvain/icons';
-import { enGeneralAiToolCall } from '@orvain/utils';
+import { enGeneralAgent, enGeneralAiToolCall, enGeneralAiPanelState } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useControllableState } from '../../../../internal/useControllableState';
-import { SourceTile } from '../../../../internal/SourceTile';
-import { AiMark, type AiMarkState } from '../../../AiMark';
+import { Badge } from '../../../Badge';
 import { AiToolCall, type AiToolCallProps } from '../../../AiToolCall';
 import { ApprovalPanel } from '../../../ApprovalPanel';
 import type { PersonaId } from '../../../Avatar';
 import { BranchRail } from '../../../BranchRail';
 import { FlatButton } from '../../../FlatButton';
-import { IconBase } from '../../../Icon/IconBase';
 import { AiMessageActions, type AiMessageActionKey, type AiMessageFeedback } from '../AiMessageActions';
-import { AiThinking } from '../AiThinking';
+import { AiAnswerHead } from '../AiAnswerHead';
+import { AiChatTurn } from '../AiChatTurn';
+import { AiReveal } from '../AiReveal';
+import { AiSourceStack } from '../AiSourceStack';
 import { Text } from '../../../Text';
 import { TypingCaret } from '../../../TypingCaret';
 import styles from '@orvain/styles/components/blocks/ai/AiToolCalls/AiToolCalls.module.css';
 import { Fold } from '../../../Fold';
-import { VisuallyHidden } from '../../../VisuallyHidden';
-import { ChatMessage } from '../../../ChatMessage';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
+import { RetryPill } from '../../state/RetryPill';
 
 /** `working`: calls run (the header works). `waiting`: a call asks you.
  *  `failed`: a call stopped. `writing`: the answer streams. `done`. */
@@ -77,15 +77,11 @@ export interface AiToolCallsProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   onSkip?: (key: string) => void;
   /** Under the actions, e.g. AiFeedback. */
   feedbackPanel?: ReactNode;
+  /** Loading, nothing to show, or failed: the card's body becomes the shared state. */
+  state?: BlockBodyStateName;
+  /** The error state's Retry (not a call's Try again, which is `onRetry`). */
+  onReload?: () => void;
 }
-
-const STAR: Record<AiToolCallsStatus, AiMarkState> = {
-  working: 'thinking',
-  waiting: 'waiting',
-  failed: 'idle',
-  writing: 'responding',
-  done: 'done',
-};
 
 /**
  * AiToolCalls — an agent's tool calls, worked in the open in one light card.
@@ -121,12 +117,15 @@ export const AiToolCalls = forwardRef<HTMLDivElement, AiToolCallsProps>(
       onRetry,
       onSkip,
       feedbackPanel,
+      state,
+      onReload,
       className,
       ...rest
     },
     ref,
   ) => {
-    const t = useMessages(enGeneralAiToolCall);
+    const t = useMessages(enGeneralAiToolCall, enGeneralAgent, enGeneralAiPanelState);
+    const listId = useId();
     const atWork = calls.find((c) => c.status === 'running' || c.status === 'waiting' || c.status === 'failed')?.key ?? null;
     const [picked, setPicked] = useState<string | null | undefined>(defaultOpenCall);
     const open = openCall !== undefined ? openCall : picked !== undefined ? picked : atWork;
@@ -140,17 +139,16 @@ export const AiToolCalls = forwardRef<HTMLDivElement, AiToolCallsProps>(
     const done = calls.filter((c) => c.status === 'done').length;
     const reached = [...calls].reverse().find((c) => c.status != null && c.status !== 'pending')?.key ?? null;
     const label = (status !== 'done' && status !== 'writing' ? phase : undefined) ?? t(done === 1 ? 'general.aiToolCall.usedOne' : 'general.aiToolCall.usedOther', { count: done });
-    const words = (answer ?? '').split(' ').filter(Boolean);
     const writing = status === 'writing';
-
-    const stack = (
-      <span className={styles.stack} aria-hidden="true">
-        {calls.map((c, i) => (
-          <span key={c.key} className={styles.slot} data-on={c.status === 'done' || undefined} style={{ '--i': i } as CSSProperties}>
-            <SourceTile app={c.app} size="xs" />
-          </span>
-        ))}
-      </span>
+    // The stack shows the apps already called: no grey slots for calls still queued.
+    const started = calls.filter((c) => c.status !== 'pending').map((c) => ({ key: c.key, app: c.app }));
+    const meta = (
+      <>
+        {status === 'working' && seconds != null && <Text as="span" variant="caption" tone="muted" numeric>{seconds}s</Text>}
+        {status === 'waiting' && <Badge size="2xs" intent="warning" appearance="soft" pill>{t('general.aiToolCall.asks')}</Badge>}
+        {status === 'failed' && <Badge size="2xs" intent="error" appearance="soft" pill>{t('general.agent.status.failed')}</Badge>}
+        {started.length > 0 && <AiSourceStack sources={started} open={listOpen} />}
+      </>
     );
 
     const panelOf = (c: AiToolCallsCall) => {
@@ -171,13 +169,9 @@ export const AiToolCalls = forwardRef<HTMLDivElement, AiToolCallsProps>(
             actions={
               onRetry || onSkip ? (
                 <>
-                  {onRetry && (
-                    <FlatButton variant="primary" intent="neutral" size="xs" rightIcon={false} swapLeftIcon={<IconBase icon={iconRefresh} size={14} aria-hidden="true" />} onClick={() => onRetry(c.key)}>
-                      {t('general.aiToolCall.tryAgain')}
-                    </FlatButton>
-                  )}
+                  {onRetry && <RetryPill size="xs" onRetry={() => onRetry(c.key)} />}
                   {onSkip && (
-                    <FlatButton variant="secondary" intent="neutral" size="xs" leftIcon={false} rightIcon={false} onClick={() => onSkip(c.key)}>
+                    <FlatButton variant="secondary" intent="neutral" size="xs" pill leftIcon={false} rightIcon={false} onClick={() => onSkip(c.key)}>
                       {c.failure.skipLabel ?? t('general.aiToolCall.skip')}
                     </FlatButton>
                   )}
@@ -191,46 +185,50 @@ export const AiToolCalls = forwardRef<HTMLDivElement, AiToolCallsProps>(
       return undefined;
     };
 
+    if (state)
+      return (
+        <div ref={ref} className={clsx(styles.root, className)} data-status={status} data-state={state} {...rest}>
+          <BlockBodyState state={state} {...(onReload ? { onRetry: onReload } : {})} emptyTitle={t('general.aiPanelState.toolCallsEmptyTitle')} emptyText={t('general.aiPanelState.toolCallsEmptyText')} />
+        </div>
+      );
+
     return (
       <div ref={ref} className={clsx(styles.root, className)} data-status={status} {...rest}>
-        <ChatMessage
-          own
-          appearance="ask"
-          className={styles.ask}
-          avatarSize={32}
-          avatar={{ variant: ask.avatar || ask.persona ? 'imageWithBg' : 'text', ...(ask.persona ? { persona: ask.persona } : {}), ...(ask.name ? { name: ask.name } : {}), ...(ask.avatar ? { src: ask.avatar } : {}) }}
+        <AiChatTurn
+          ask={ask.text}
+          askLabel={`${t('general.aiToolCall.you')}:`}
+          askAvatar={{ variant: ask.avatar || ask.persona ? 'imageWithBg' : 'soft', ...(ask.persona ? { persona: ask.persona } : {}), ...(ask.name ? { name: ask.name } : {}), ...(ask.avatar ? { src: ask.avatar } : {}) }}
+          busy={status === 'working' || writing}
+          head={
+            <AiAnswerHead
+              status={status}
+              label={label}
+              working={status === 'working'}
+              meta={meta}
+              {...(status !== 'working' ? { open: listOpen, onToggle: () => setListOpen(!listOpen), controls: listId } : {})}
+            />
+          }
+          footer={
+            status === 'done' ? (
+              <>
+                <div className={styles.foot}>
+                  <AiMessageActions
+                    size="2xs"
+                    filled
+                    actions={messageActions}
+                    copyText={answer ?? ''}
+                    {...(onMessageAction ? { onAction: onMessageAction } : {})}
+                    {...(feedback !== undefined ? { feedback } : {})}
+                    {...(onFeedbackChange ? { onFeedbackChange } : {})}
+                  />
+                  {summary != null && <Text as="span" variant="caption" tone="muted" numeric className={styles.count}>{summary}</Text>}
+                </div>
+                {feedbackPanel}
+              </>
+            ) : undefined
+          }
         >
-          <VisuallyHidden>{t('general.aiToolCall.you')}: </VisuallyHidden>
-          {ask.text}
-        </ChatMessage>
-
-        <div className={styles.message}>
-          <div className={styles.head} data-tone={status === 'waiting' ? 'needs' : status === 'failed' ? 'bad' : undefined}>
-            <AiMark appearance="star" size="sm" state={STAR[status]} />
-            {status === 'working' ? (
-              <AiThinking className={styles.thinking} appearance="inline" status="working" label={label} {...(seconds != null ? { seconds } : {})} steps={[]} after={stack} />
-            ) : (
-              <FlatButton
-                className={styles.toggle}
-                variant="tertiary"
-                intent="neutral"
-                size="xs"
-                leftIcon={false}
-                aria-expanded={listOpen}
-                swapRightIcon={
-                  <span className={styles.chevron}>
-                    <IconBase icon={iconChevronDown} size={14} aria-hidden="true" />
-                  </span>
-                }
-                onClick={() => setListOpen(!listOpen)}
-              >
-                <span className={styles.summary}>{label}</span>
-                {stack}
-              </FlatButton>
-            )}
-          </div>
-
-          <Fold open={listOpen || working} fade>
+          <Fold open={listOpen || working} fade id={listId}>
             <BranchRail layout="rail" reached={reached} radius={8}>
               <ol className={styles.list} aria-label={t('general.aiToolCall.calls')}>
                 {calls.map((c) => {
@@ -251,39 +249,13 @@ export const AiToolCalls = forwardRef<HTMLDivElement, AiToolCallsProps>(
               </ol>
             </BranchRail>
           </Fold>
-
-          {words.length > 0 && (
-            <div className={styles.answer} role="region" aria-label={t('general.aiToolCall.answer')}>
-              <p>
-                {words.map((w, i) => (
-                  <span key={i} className={writing ? styles.word : undefined}>
-                    {i > 0 ? ' ' : ''}
-                    {w}
-                  </span>
-                ))}
-                {writing && <TypingCaret />}
-              </p>
-            </div>
-          )}
-
-          {status === 'done' && (
-            <>
-              <div className={styles.foot}>
-                <AiMessageActions
-                  size="2xs"
-                  filled
-                  actions={messageActions}
-                  copyText={answer ?? ''}
-                  {...(onMessageAction ? { onAction: onMessageAction } : {})}
-                  {...(feedback !== undefined ? { feedback } : {})}
-                  {...(onFeedbackChange ? { onFeedbackChange } : {})}
-                />
-                {summary != null && <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" numeric className={styles.count}>{summary}</Text>}
-              </div>
-              {feedbackPanel != null && <div className={styles.feedback}>{feedbackPanel}</div>}
-            </>
-          )}
-        </div>
+          {answer ? (
+            <p className={styles.answer} role="region" aria-label={t('general.aiToolCall.answer')}>
+              <AiReveal text={answer} active={writing} />
+              {writing && <TypingCaret />}
+            </p>
+          ) : null}
+        </AiChatTurn>
       </div>
     );
   },

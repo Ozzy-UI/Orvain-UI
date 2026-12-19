@@ -1,0 +1,72 @@
+/* MapShell — the frame the map blocks share (internal): a grey tray holding the
+   ink header (map ink tokens, no glow) and the white card with the one soft
+   lift. Today's AgentShell look for these classes, on design-system and map
+   tokens only. Blocks import it as `shell` and use `.tray .card .header .top
+   .titles .title .sub`. */
+
+.tray {
+  /* the map colours for the parts outside the GeoMap (rows, side panels); GeoMap sets its own inside */
+  --map-accent: var(--orvain-map-accent-default);
+  --map-accent-soft: var(--orvain-map-accent-soft);
+  --map-good: var(--orvain-color-success-content-on-tint);
+  --map-wait: var(--orvain-map-wait);
+  --map-ink: var(--orvain-color-content-primary);
+  --map-ink-2: var(--orvain-color-content-secondary);
+  --map-muted: var(--orvain-color-content-muted);
+  --map-line: var(--orvain-color-border-subtle);
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-2xl) * 1px);
+  background: var(--orvain-color-surface-muted);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-muted);
+  color: var(--orvain-color-content-primary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  line-height: var(--orvain-typography-line-height-ratio140);
+  -webkit-font-smoothing: antialiased;
+}
+.tray *, .tray *::before, .tray *::after { box-sizing: border-box; }
+
+/* ink header: the present */
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-map-ink-surface);
+  color: var(--orvain-map-ink-content);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-map-ink-line);
+  transition: padding var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+}
+
+.top { position: relative; display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-3) * 1px); min-height: calc(var(--orvain-global-spacing-8) * 1px); }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: var(--orvain-typography-line-height-ratio130); }
+.title {
+  margin: 0;
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub {
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  color: var(--orvain-map-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub[data-tone='waiting'] { color: var(--orvain-map-ink-wait); }
+
+/* the card: the record */
+.card {
+  position: relative;
+  z-index: calc(var(--orvain-z-index-raised) + 1);
+  margin-top: calc(var(--orvain-global-spacing-1-5) * 1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px);
+  border-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  background: var(--orvain-color-surface-default);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-muted), var(--orvain-shadow-lift-soft);
+}

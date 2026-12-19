@@ -263,7 +263,13 @@ function onClick(e: MouseEvent) {
   >
     <slot v-if="unstyled" />
     <span v-else :class="styles.glyph" aria-hidden="true">
-      <slot><IconBase :icon="shownDone ? iconCheck : icon" :size="SIZE_GLYPH[box as IconButtonSize] ?? 16" aria-hidden="true" /></slot>
+      <slot>
+        <template v-if="isCopy">
+          <IconBase :icon="icon" :size="SIZE_GLYPH[box as IconButtonSize] ?? 16" aria-hidden="true" :class="styles.icon" :data-hidden="shownDone ? '' : undefined" />
+          <IconBase :icon="iconCheck" :size="SIZE_GLYPH[box as IconButtonSize] ?? 16" aria-hidden="true" :class="styles.icon" :data-hidden="shownDone ? undefined : ''" />
+        </template>
+        <IconBase v-else :icon="icon" :size="SIZE_GLYPH[box as IconButtonSize] ?? 16" aria-hidden="true" />
+      </slot>
     </span>
     <template v-if="isCopy">
       <Tooltip v-if="copyTip && note" :class="styles.copyTip" theme="dark" size="2xs" placement="bottom-center" aria-hidden="true">{{ note }}</Tooltip>

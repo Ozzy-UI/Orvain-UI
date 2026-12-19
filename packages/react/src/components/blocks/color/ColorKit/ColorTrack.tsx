@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { ColorSlider } from '../../../ColorSlider';
+const DWELL_700_MS = 700;
 
 export interface ColorTrackProps {
   label: string;
@@ -20,7 +21,7 @@ export interface ColorTrackProps {
   className?: string | undefined;
 }
 
-/** One track of the colour blocks: Color Slider in its panel look, in real units, with the "change is done" call. */
+/** One track of the colour blocks: Color Slider in real units, with the "change is done" call. */
 export const ColorTrack = forwardRef<HTMLElement, ColorTrackProps>(function ColorTrack(
   { label, type = 'hue', min = 0, max = 100, step = 1, big = 10, value, onChange, onEnd, onEnter, valueText, color, className },
   ref,
@@ -32,7 +33,6 @@ export const ColorTrack = forwardRef<HTMLElement, ColorTrackProps>(function Colo
   return (
     <ColorSlider
       ref={root}
-      look="panel"
       type={type}
       min={min}
       max={max}
@@ -53,7 +53,7 @@ export const ColorTrack = forwardRef<HTMLElement, ColorTrackProps>(function Colo
         // A key the track took (it stops the default) is a change: report the end after a pause.
         if (!e.defaultPrevented) return;
         window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => onEnd?.(), 700);
+        timer.current = window.setTimeout(() => onEnd?.(), DWELL_700_MS);
       }}
     />
   );

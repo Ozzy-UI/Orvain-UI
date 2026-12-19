@@ -113,6 +113,10 @@ export interface TourPlacement {
   origin: { x: number; y: number };
 }
 
+/** The spotlight tour card's width when the stage has room: one width for every
+ *  spotlight variant (the 320px card of the Context Popover / Tour Card). */
+export const TOUR_CARD_WIDTH = 320;
+
 /**
  * Places a step card next to its target and keeps it inside the stage: flip to the
  * opposite side when the preferred one has no room, shift along the edge so no part

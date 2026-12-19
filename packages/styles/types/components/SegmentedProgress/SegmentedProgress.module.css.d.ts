@@ -1,0 +1,36 @@
+// Generated from src/components/SegmentedProgress/SegmentedProgress.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly cap: string;
+  readonly capFree: string;
+  readonly caps: string;
+  readonly col: string;
+  readonly colBar: string;
+  readonly colCap: string;
+  readonly dots: string;
+  readonly fill: string;
+  readonly group: string;
+  readonly ink: string;
+  readonly intentBrand: string;
+  readonly intentError: string;
+  readonly intentNeutral: string;
+  readonly intentSuccess: string;
+  readonly intentWarning: string;
+  readonly label: string;
+  readonly labelValue: string;
+  readonly labelled: string;
+  readonly mark: string;
+  readonly pages: string;
+  readonly pills: string;
+  readonly root: string;
+  readonly row: string;
+  readonly ruler: string;
+  readonly seg: string;
+  readonly sizeMd: string;
+  readonly sizeSm: string;
+  readonly sized: string;
+  readonly "sp-pill-fill": string;
+  readonly threshold: string;
+  readonly tick: string;
+  readonly ticks: string;
+};
+export default styles;

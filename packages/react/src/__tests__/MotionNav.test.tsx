@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Modal } from '../components/blocks/overlay/Modal';
 import { Drawer } from '../components/blocks/overlay/Drawer';
-import { ToastProvider, useToast, useToastList } from '../components/blocks/overlay/Toast/Toast';
+import { ToastProvider, useToast } from '../components/blocks/overlay/Toast/Toast';
 import { HorizontalTabMenu } from '../components/HorizontalTabMenu';
 import { motionNav as c } from '../../../../tests/cases/MotionNav';
 
@@ -87,12 +87,11 @@ describe(c.name, () => {
 
   function Toaster() {
     const { toast, dismiss } = useToast();
-    const list = useToastList();
+    const last = useRef<string | null>(null);
     return (
       <>
-        <button type="button" onClick={() => toast({ title: 'Saved', duration: null })}>Notify</button>
-        <button type="button" onClick={() => list[0] && dismiss(list[0].id)}>Clear</button>
-        <span data-testid="count">{list.length}</span>
+        <button type="button" onClick={() => { last.current = toast({ title: 'Saved', duration: null }); }}>Notify</button>
+        <button type="button" onClick={() => last.current && dismiss(last.current)}>Clear</button>
       </>
     );
   }
@@ -107,7 +106,6 @@ describe(c.name, () => {
       fireEvent.click(screen.getByRole('button', { name: 'Notify' }));
       expect(screen.getByRole('status')).toHaveTextContent('Saved');
       fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-      expect(screen.getByTestId('count')).toHaveTextContent('0');
       expect(screen.queryByRole('status')).toBeNull();
       const leaving = document.querySelector<HTMLElement>('[data-leaving]')!;
       expect(leaving).toHaveAttribute('aria-hidden', 'true');

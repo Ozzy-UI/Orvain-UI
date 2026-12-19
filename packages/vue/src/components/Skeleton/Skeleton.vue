@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { clsx } from 'clsx';
 import { skeletonLength, skeletonLines, skeletonRadius } from '@orvain/utils';
-import shimmer from '@orvain/styles/internal/Shimmer.module.css';
 import styles from '@orvain/styles/components/Skeleton/Skeleton.module.css';
 
 /** Figma "Intent" axis — Text / Double Text / Avatar / Card layouts. */
@@ -36,7 +35,7 @@ export interface SkeletonProps {
   lines?: number;
   /** Corner radius: px number (follows the corner scale) or CSS length. Default: the bar radius, full for circles. */
   radius?: number | string;
-  /** A resting placeholder with no shimmer: a stand-in for content that is not loading (a mock page under a demo). Default false. */
+  /** A resting placeholder: a stand-in for content that is not loading (a mock page under a demo). Default false. */
   still?: boolean;
 }
 
@@ -51,7 +50,6 @@ const props = withDefaults(defineProps<SkeletonProps>(), {
   still: false,
 });
 
-const sweep = computed(() => (props.still ? undefined : shimmer.sweep));
 
 const SIZE_CLASS: Record<SkeletonSize, string | undefined> = {
   lg: styles['size-lg'],
@@ -83,7 +81,6 @@ const rootClass = computed(() =>
   clsx(
     styles.root,
     props.shape ? SHAPE_CLASS[props.shape] : INTENT_CLASS[props.intent],
-    props.shape && props.shape !== 'text' && sweep.value,
     props.size && SIZE_CLASS[props.size],
   ),
 );
@@ -100,7 +97,7 @@ const rootStyle = computed(() => {
 });
 
 const barClass = (i: number) =>
-  clsx(styles.bar, count.value > 1 && i === count.value - 1 && styles.lastLine, sweep.value);
+  clsx(styles.bar, count.value > 1 && i === count.value - 1 && styles.lastLine);
 </script>
 
 <template>
@@ -123,23 +120,23 @@ const barClass = (i: number) =>
       <template v-if="intent === 'text'">
         <div v-for="i in count" :key="i" :class="barClass(i - 1)" />
       </template>
-      <div v-if="intent === 'doubleText'" :class="[styles.bar, sweep]" />
+      <div v-if="intent === 'doubleText'" :class="[styles.bar]" />
 
       <!-- intent=avatar: circle leading the row. intent=card: image-area block. -->
-      <div v-if="intent === 'avatar'" :class="[styles.circle, sweep]" />
-      <div v-else-if="intent === 'card'" :class="[styles.block, sweep]" />
+      <div v-if="intent === 'avatar'" :class="[styles.circle]" />
+      <div v-else-if="intent === 'card'" :class="[styles.block]" />
 
       <!-- intent=avatar / card: a 2-line text column (first bar + trailing bar). -->
       <div v-if="showAvatarOrCardBlock" :class="styles.textCol">
-        <div :class="[styles.bar, sweep]" />
+        <div :class="[styles.bar]" />
         <div v-if="showTrailingBar" :class="styles.bottom">
-          <div :class="[styles.bar, sweep]" />
+          <div :class="[styles.bar]" />
         </div>
       </div>
 
       <!-- intent=doubleText: trailing bar lives directly under root. -->
       <div v-if="intent === 'doubleText'" :class="styles.bottom">
-        <div :class="[styles.bar, sweep]" />
+        <div :class="[styles.bar]" />
       </div>
     </template>
   </div>

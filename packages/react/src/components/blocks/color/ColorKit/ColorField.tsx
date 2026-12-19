@@ -9,9 +9,7 @@ import { BareInput } from '../../../BareInput';
 import { ColorValueInput } from '../../../ColorValueInput';
 import { ColorSwatch } from '../../../ColorSwatch';
 import { NONE_FILL, checkerFill } from './swatchTypes';
-
-/** The field is a pill. Color Value Input hands what it does not use to its Input, which takes `pill`. */
-const PILL = { pill: true } as Record<string, unknown>;
+const ERR_MS = 450;
 
 export interface ColorFieldProps {
   model: ColorModel;
@@ -81,8 +79,7 @@ export function ColorField({ model, formats = true, alpha, lead, leadButton, sma
     <div className={clsx(styles.fld, className)}>
       <ColorValueInput
         ref={own}
-        look="field"
-        {...PILL}
+        pill
         size={small ? 36 : 40}
         invalid={bad}
         formats={COLOR_FORMATS}
@@ -110,7 +107,7 @@ export function ColorField({ model, formats = true, alpha, lead, leadButton, sma
             model.setRgb(r.rgb, r.a, 'field', r.h);
           } else {
             window.clearTimeout(errTimer.current);
-            if (v.trim()) errTimer.current = window.setTimeout(showErr, 450);
+            if (v.trim()) errTimer.current = window.setTimeout(showErr, ERR_MS);
           }
         }}
         onKeyDown={(e) => {

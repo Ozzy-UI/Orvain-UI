@@ -34,9 +34,9 @@
 }
 
 .root[data-fade-start] {
-  --sf-a: var(--scroll-fade-start, 32px);
+  --sf-a: var(--scroll-fade-start, calc(var(--orvain-global-spacing-8) * 1px));
 }
 
 .root[data-fade-end] {
-  --sf-b: var(--scroll-fade-end, 32px);
+  --sf-b: var(--scroll-fade-end, calc(var(--orvain-global-spacing-8) * 1px));
 }

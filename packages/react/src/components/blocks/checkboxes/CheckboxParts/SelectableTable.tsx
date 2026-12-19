@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { Divider } from '../../../Divider';
+import { EmptyState } from '../../state/EmptyState';
 import { FlatButton } from '../../../FlatButton';
 import { IconButton } from '../../../IconButton';
 import { Badge } from '../../../Badge';
 import { SegmentedControl } from '../../../SegmentedControl';
 import { RollText } from '../../../RollText';
+import { KeyValueList, KeyValueItem } from '../../../KeyValueList';
 import { IconBase } from '../../../Icon/IconBase';
 import { iconArchive, iconCheck, iconDownload, iconUndo, iconClose, type IconSource } from '@orvain/icons';
 import {
   emptySelection,
+  enCommon,
   enDataCheckboxes,
   formatMoney,
   pruneSelection,
@@ -33,6 +36,8 @@ import { checkboxEvents, checkedProps, markProps, useAnnounce } from './useCheck
 import { styles } from './styles';
 import { LiveRegion } from '../../../LiveRegion';
 import { Checkbox } from '../../../Checkbox';
+import { IslandToast } from '../../alerts/ToastParts/IslandToast';
+const UNDO_MS = 5000;
 
 export type SelectableTableLook = 'refined' | 'bar' | 'total';
 
@@ -62,7 +67,7 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reducedMotio
 
 /** The three selectable tables: one selection model (set, range anchor, visible rows), three looks. */
 export function SelectableTable({ look, title, description, rows: initial, groups = [], locale = 'en-US', onExport, onArchive, onReconcile, className }: SelectableTableProps) {
-  const t = useMessages(enDataCheckboxes);
+  const t = useMessages(enCommon, enDataCheckboxes);
   const refined = look === 'refined';
   const bar = look === 'bar';
   const total = look === 'total';
@@ -106,7 +111,7 @@ export function SelectableTable({ look, title, description, rows: initial, group
     setUndo(out);
     onArchive?.(out);
     say(t('data.checkboxes.archivedCount', { count: out.length }));
-    if (bar) later(() => setUndo(null), 5000);
+    if (bar) later(() => setUndo(null), UNDO_MS);
   };
   const restore = () => {
     if (!undo) return;
@@ -264,7 +269,7 @@ export function SelectableTable({ look, title, description, rows: initial, group
   ) : visible.length ? (
     visible.map(body)
   ) : (
-    <div className={styles.empty}>{bar && rows.length ? t('data.checkboxes.nothingHere') : t('data.checkboxes.everythingArchived')}</div>
+    <EmptyState compact illustration="search-filled-floor" title={bar && rows.length ? t('data.checkboxes.nothingHere') : t('data.checkboxes.everythingArchived')} />
   );
 
   const sumIn = sumRows(rowsIn(picked));
@@ -304,10 +309,11 @@ export function SelectableTable({ look, title, description, rows: initial, group
       ) : null}
       {total ? (
         <div className={styles.tot}>
-          <div className={styles.totLab}>
-            <span className={styles.ovl}>{t('data.checkboxes.selectedTotal')}</span>
-            <span className={clsx(styles.totVal, sum > 0 && styles.pos)}><RollText look="digits" value={money(sum, true)} className={styles.roll} /></span>
-          </div>
+          <KeyValueList className={styles.totLab} size="xl">
+            <KeyValueItem label={t('data.checkboxes.selectedTotal')}>
+              <span className={clsx(sum > 0 && styles.pos)}><RollText look="digits" value={money(sum, true)} className={styles.roll} /></span>
+            </KeyValueItem>
+          </KeyValueList>
           <div className={styles.totSplit}>
             <span>{t('data.checkboxes.totalIn')} <b>{money(sumIn)}</b></span>
             <span>{t('data.checkboxes.totalOut')} <b>{money(sumOut)}</b></span>
@@ -344,11 +350,16 @@ export function SelectableTable({ look, title, description, rows: initial, group
             </FlatButton>
           </div>
           {undo && !n ? (
-            <div className={styles.toast} role="status">
-              <span>{t('data.checkboxes.archivedCount', { count: undo.length })}</span>
-              <FlatButton variant="secondary" intent="inverseOnDark" size="xs" pill rightIcon={false} swapLeftIcon={<IconBase icon={iconUndo} size={14} />} onClick={restore}>
-                {t('data.checkboxes.undo')}
-              </FlatButton>
+            <div className={styles.toastSlot} role="status">
+              <IslandToast
+                duration={UNDO_MS}
+                title={t('data.checkboxes.archivedCount', { count: undo.length })}
+                action={t('data.checkboxes.undo')}
+                actionIcon={<IconBase icon={iconUndo} size={14} />}
+                onAction={restore}
+                dismissLabel={t('common.dismiss')}
+                onDismiss={() => setUndo(null)}
+              />
             </div>
           ) : null}
         </>

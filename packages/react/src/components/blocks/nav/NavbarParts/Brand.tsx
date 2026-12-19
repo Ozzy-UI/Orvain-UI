@@ -1,7 +1,6 @@
-import { useNavbarEnv } from './context';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 import { clsx } from 'clsx';
-import { BrandMark } from './BrandMark';
+import { BrandLockup } from './BrandLockup';
 
 export interface BrandProps {
   onHome: () => void;
@@ -11,7 +10,6 @@ export interface BrandProps {
 
 /** Brand mark and name; a link home. */
 export function Brand({ onHome, label, app }: BrandProps) {
-  const { content } = useNavbarEnv();
   return (
     <a
       href="#home"
@@ -24,15 +22,7 @@ export function Brand({ onHome, label, app }: BrandProps) {
         onHome();
       }}
     >
-      <BrandMark />
-      {app ? (
-        <span className={styles.bt}>
-          <b>{app.name}</b>{' '}
-          <span className={styles.sub}>{app.sub}</span>
-        </span>
-      ) : (
-        <b>{content.brand.name}</b>
-      )}
+      <BrandLockup app={app} />
     </a>
   );
 }

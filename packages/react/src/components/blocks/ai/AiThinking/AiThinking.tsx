@@ -1,16 +1,20 @@
 import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { iconCheckCircle, iconChevronDown, iconLoaderTimer, iconWarningCircle, type IconSource } from '@orvain/icons';
+import { iconPause, iconStop, iconTimelineCancel, iconTimelineHourglass, iconTimelineTick, type IconDefinition, type IconSource } from '@orvain/icons';
 import { enCommon, enGeneralAiThinking, type OrvainMessageKey } from '@orvain/utils';
 import type { LogoName } from '@orvain/assets';
 import { SourceTile } from '../../../../internal/SourceTile';
 import { FlatButton } from '../../../FlatButton';
 import { IconBase } from '../../../Icon/IconBase';
-import { SpinnerInline } from '../../../Spinner/SpinnerInline';
 import { AiShimmerText } from '../../../AiShimmerText';
+import { AnimatedNumber } from '../../../AnimatedNumber';
+import { SpinnerInline } from '../../../Spinner/SpinnerInline';
 import { Avatar } from '../../../Avatar';
+import { StatusIcon } from '../../../StatusIcon';
+import { Tag } from '../../../Tag';
 import type { PersonaId } from '../../../Avatar/personas';
 import { Timeline, type TimelineItem } from '../../data/Timeline';
+import { TimelineStatusIcon } from '../../data/TimelineStatusIcon';
 import type { TimelineProgressState } from '../../data/TimelineConnectorLine';
 import { useControllableState } from '../../../../internal/useControllableState';
 import { useMessages } from '../../../../internal/useMessages';
@@ -27,16 +31,15 @@ export type AiThinkingStatus = 'working' | 'done' | 'error';
 export type AiThinkingStepState = 'done' | 'active' | 'pending' | 'error' | 'paused' | 'stopped';
 
 /** `inline`: the person on a steer step (the DS Avatar at 24). */
-export interface AiThinkingPerson {
+interface AiThinkingPerson {
   name?: string;
   /** Photo URL. */
   src?: string;
   /** A built-in persona photo. */
   persona?: PersonaId;
 }
-/** `default`: a toggle over a compact Timeline. `timeline`: the steps always
- *  shown as a quiet timeline (an outline icon and a grey sentence per step,
- *  joined by a 1px line, details as grey chips), no toggle, box or shadow. */
+/** `default`: a toggle over a compact Timeline. `timeline`: the same compact
+ *  Timeline rows always shown, no toggle, box or shadow. */
 export type AiThinkingAppearance = 'default' | 'timeline' | 'inline';
 
 /** `inline`: a source a step reads, as a chip with its app tile. */
@@ -65,10 +68,6 @@ export interface AiThinkingStep {
   detail?: ReactNode;
   /** Small chip after the step text, e.g. where it searched ("Drive"). */
   tag?: ReactNode;
-  /** `timeline` only: the step's 20px outline icon (name or definition), e.g.
-   *  `search`. Default a small dot; an active step spins the loader and an
-   *  error shows a warning. */
-  icon?: IconSource;
   /** `inline` only: the sources it reads, as chips that light up, one after
    *  another, once the step is reached. */
   sources?: AiThinkingSource[];
@@ -106,7 +105,7 @@ export interface AiThinkingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 }
 
 /* Steps draw on Timeline's compact state list: done / working / upcoming /
-   error map to its progress states (a tick, an hourglass, a dashed ring, a
+   error map to its progress states (a tick, an hourglass, an empty node, a
    cross), with the status text read first (the glyph alone is not announced). */
 const STEP_STATE: Record<AiThinkingStepState, TimelineProgressState> = {
   done: 'success',
@@ -115,6 +114,17 @@ const STEP_STATE: Record<AiThinkingStepState, TimelineProgressState> = {
   error: 'error',
   paused: 'default',
   stopped: 'default',
+};
+/* The inline list marks each step with the same check-circle family as the rows above. */
+/** The glyph of a step's node: the same set the Timeline rows draw (inline steps look like the other appearances). */
+/* An upcoming step is an empty node (no dotted ring); a paused one shows the pause mark. */
+const GLYPH: Record<AiThinkingStepState, IconDefinition | undefined> = {
+  done: iconTimelineTick,
+  active: iconTimelineHourglass,
+  pending: undefined,
+  error: iconTimelineCancel,
+  paused: iconPause,
+  stopped: iconStop,
 };
 const STEP_STATUS = {
   done: 'common.done',
@@ -190,7 +200,7 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
     const heading = working
       ? <AiShimmerText>{label ?? thinking}</AiShimmerText>
       : summary ?? (seconds != null ? t(seconds === 1 ? 'general.aiThinking.thoughtForOne' : 'general.aiThinking.thoughtForOther', { count: seconds }) : t('general.aiThinking.thought'));
-    const statusIcon = working ? iconLoaderTimer : status === 'error' ? iconWarningCircle : iconCheckCircle;
+    const statusMark = <StatusIcon status={working ? 'running' : status === 'error' ? 'failed' : 'done'} aria-hidden="true" />;
 
     const items: TimelineItem[] = steps.map((step) => {
       const state = step.state ?? 'done';
@@ -235,7 +245,7 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
               <span key={phaseKey} className={styles.phase}>
                 {working ? <AiShimmerText>{phase}</AiShimmerText> : phase}
               </span>
-              {working && seconds != null && <Text as="span" size={12} weight="inherit" leading="inherit" tone="muted" family="mono" numeric className={styles.seconds}>{seconds}s</Text>}
+              {working && seconds != null && <Text as="span" variant="caption" tone="muted" numeric className={styles.seconds}><AnimatedNumber value={seconds} format={(v) => `${Math.round(v)}s`} /></Text>}
               {after != null && (
                 <span className={styles.after} aria-hidden="true">
                   {after}
@@ -269,14 +279,18 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
                             <VisuallyHidden>{t('general.aiThinking.steer')}: </VisuallyHidden>
                             {step.text}
                           </span>
-                          {step.detail != null && <Text as="span" size={12} weight="inherit" leading="inherit" tone="muted" family="inherit" className={styles.quoteMeta}>{step.detail}</Text>}
+                          {step.detail != null && <Text as="span" variant="caption" tone="muted" className={styles.quoteMeta}>{step.detail}</Text>}
                         </Stack>
                       </li>
                     );
                   }
                   return (
                     <li key={step.key} className={styles.item} data-state={state}>
-                      <span className={styles.dot} aria-hidden="true" />
+                      <span className={styles.marker} aria-hidden="true">
+                        {state === 'active'
+                          ? <TimelineStatusIcon size="sm" state="default"><SpinnerInline type="arc" size={12} tone="brand" aria-hidden="true" /></TimelineStatusIcon>
+                          : <TimelineStatusIcon size="sm" state="default" icon={GLYPH[state]} />}
+                      </span>
                       <Stack gap={6}>
                         <span>
                           <VisuallyHidden>{t(STEP_STATUS[state])}: </VisuallyHidden>
@@ -285,17 +299,16 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
                         {step.sources && step.sources.length > 0 && (
                           <span className={styles.sources}>
                             {step.sources.map((src, i) => (
-                              <span key={src.key} className={styles.source} data-pending={src.pending || undefined} style={{ '--source-index': i } as CSSProperties}>
-                                {src.app || src.monogram ? (
-                                  <SourceTile app={src.app} monogram={src.monogram} size="xs" />
-                                ) : src.icon ? (
-                                  <IconBase className={styles.sourceIcon} icon={src.icon} size={14} aria-hidden="true" />
-                                ) : (
-                                  <span className={styles.dot} />
-                                )}
-                                <span className={styles.sourceName}>{src.name}</span>
-                                {src.meta != null && <Text as="span" size="inherit" weight="inherit" leading="inherit" tone="muted" family="inherit" numeric className={styles.sourceMeta}>{src.meta}</Text>}
-                              </span>
+                              <Tag
+                                key={src.key}
+                                style={{ '--ai-thinking-i': i } as CSSProperties}
+                                size="sm"
+                                title={typeof src.name === 'string' ? (typeof src.meta === 'string' || typeof src.meta === 'number' ? `${src.name} ${src.meta}` : src.name) : undefined}
+                                {...(src.app || src.monogram ? { avatar: <SourceTile app={src.app} monogram={src.monogram} size="xs" /> } : src.icon ? { leading: <IconBase icon={src.icon} size="sm" aria-hidden="true" /> } : {})}
+                                {...(src.meta != null ? { count: src.meta } : {})}
+                              >
+                                {src.name}
+                              </Tag>
                             ))}
                           </span>
                         )}
@@ -312,10 +325,21 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
     }
 
     if (appearance === 'timeline') {
-      // Without steps the live line (or the summary) is the one step.
+      // The same step rows as the toggle, always shown. Without steps the live line (or the summary) is the one step.
       const rows: AiThinkingStep[] = steps.length
         ? steps
         : [{ key: 'status', text: heading, state: working ? 'active' : status === 'error' ? 'error' : 'done' }];
+      const rowItems: TimelineItem[] = rows.map((step) => {
+        const state = step.state ?? 'done';
+        return {
+          key: step.key,
+          state: STEP_STATE[state],
+          statusLabel: t(STEP_STATUS[state]),
+          title: state === 'active' && steps.length > 0 ? <AiShimmerText>{step.text}</AiShimmerText> : step.text,
+          ...(step.tag != null ? { tag: step.tag } : {}),
+          ...(step.detail != null ? { content: step.detail } : {}),
+        };
+      });
       return (
         <div
           ref={ref}
@@ -324,31 +348,7 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
           data-appearance="timeline"
           {...rest}
         >
-          <ol className={styles.timeline}>
-            {rows.map((step) => {
-              const state = step.state ?? 'done';
-              const glyph = state === 'active' ? iconLoaderTimer : state === 'error' ? iconWarningCircle : step.icon;
-              return (
-                <li key={step.key} className={styles.tlStep} data-state={state}>
-                  <span className={styles.tlIcon} aria-hidden="true">
-                    {state === 'active' ? <SpinnerInline type="icon" size={20} aria-hidden="true" /> : glyph != null ? <IconBase icon={glyph} size={20} aria-hidden="true" /> : <span className={styles.tlDot} />}
-                  </span>
-                  <div className={styles.tlMain}>
-                    <span>
-                      <VisuallyHidden>{t(STEP_STATUS[state])}: </VisuallyHidden>
-                      {state === 'active' && steps.length > 0 ? <AiShimmerText>{step.text}</AiShimmerText> : step.text}
-                    </span>
-                    {(step.tag != null || step.detail != null) && (
-                      <span className={styles.tlChips}>
-                        {step.tag != null && <Text as="span" size={12} weight="inherit" leading={20} tone="inherit" family="inherit" className={styles.tlChip}>{step.tag}</Text>}
-                        {step.detail != null && <Text as="span" size={12} weight="inherit" leading={20} tone="inherit" family="inherit" className={styles.tlChip}>{step.detail}</Text>}
-                      </span>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <Timeline className={styles.steps} variant="dot" size="sm" tone="quiet" items={rowItems} />
           <VisuallyHidden live>
             {announcement}
           </VisuallyHidden>
@@ -370,17 +370,9 @@ export const AiThinking = forwardRef<HTMLDivElement, AiThinkingProps>(
           intent="neutral"
           size="xs"
           pill
-          swapLeftIcon={
-            <span className={styles.statusIcon}>
-              {working ? <SpinnerInline type="icon" size={16} aria-hidden="true" /> : <IconBase icon={statusIcon} size={16} aria-hidden="true" />}
-            </span>
-          }
-          swapRightIcon={
-            <span className={styles.chevron}>
-              <IconBase icon={iconChevronDown} size={16} aria-hidden="true" />
-            </span>
-          }
-          aria-expanded={open}
+          swapLeftIcon={<span className={styles.statusIcon}>{statusMark}</span>}
+          chevron
+          expanded={open}
           aria-controls={listId}
           onClick={() => setOpen(!open)}
         >

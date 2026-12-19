@@ -1,5 +1,16 @@
 import { taReducedMotion } from '../textAreas/store';
 
+/** A motion token read off the element ("420ms" or ".42s" become milliseconds). */
+function motionMs(el: Element, token: string, fallback: number): number {
+  const raw = getComputedStyle(el).getPropertyValue(token).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : raw.endsWith('s') ? n * 1000 : fallback;
+}
+
+/** The standard easing token, so the flight and the flip keep the system's curve. */
+const standardEase = (el: Element) => getComputedStyle(el).getPropertyValue('--orvain-motion-easing-standard').trim() || 'ease-out';
+
 /**
  * A snoozed row's face flies into the tab it went to (Later), so you can see
  * where it is now. A copy of the row's lead travels over the page; reduced
@@ -22,7 +33,7 @@ export function nfFly(root: Element | null, id: string, tab: string) {
   document.body.append(ghost);
   const dx = b.left + b.width / 2 - (a.left + a.width / 2);
   const dy = b.top + b.height / 2 - (a.top + a.height / 2);
-  const anim = ghost.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(0.55)`, opacity: 0.35 }], { duration: 600, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' });
+  const anim = ghost.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }], { duration: motionMs(root, '--orvain-motion-duration-slowest', 600), easing: standardEase(root), fill: 'forwards' });
   const done = () => ghost.remove();
   anim.onfinish = done;
   anim.oncancel = done;
@@ -40,7 +51,7 @@ export function nfFlip(host: Element, before: ReadonlyMap<string, number>): Map<
     const was = before.get(id);
     if (was == null || reduced || typeof r.animate !== 'function') return;
     const dy = was - top;
-    if (Math.abs(dy) > 1) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    if (Math.abs(dy) > 1) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: motionMs(host, '--orvain-motion-duration-slower', 420), easing: standardEase(host) });
   });
   return next;
 }
@@ -57,6 +68,8 @@ export function nfFeedKey(e: { key: string; target: EventTarget | null; metaKey:
   const el = e.target as HTMLElement | null;
   if (!el || !host.contains(el)) return false;
   if (el.matches('input, textarea')) return false;
+  // A row's open menu (Snooze) has its own keys; they must not move the feed.
+  if (el.closest('[role="menu"]')) return false;
   const row = el.closest<HTMLElement>('[data-nf-row]');
   if (!row) return false;
   const onRow = el === row;

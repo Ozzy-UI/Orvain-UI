@@ -1,4 +1,4 @@
-/* Text — body copy, captions, overlines and the small fixed UI sizes blocks
+/* Text — body copy, captions and the small fixed UI sizes blocks
    use for rows, meta and labels.
 
    Size model. Every size class only sets three private steps (--_text-m /
@@ -44,21 +44,6 @@
   --_text-m: var(--orvain-text-caption-font-size);
   --_text-t: var(--orvain-text-caption-font-size);
   --_text-d: var(--orvain-text-caption-font-size);
-}
-
-.variant-overline {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-/* Overline at UI size: the small uppercase label above a group, a card or a
-   list (blocks' majority: 12px, bold, 0.7px tracking, 14px line). */
-.variant-overlineUi {
-  --_text-m: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --_text-t: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --_text-d: calc(var(--orvain-typography-font-size-xs) * 1px);
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
 }
 
 /* ── Fixed UI sizes ──────────────────────────────────────────
@@ -136,29 +121,9 @@
 .leading-r1_55 { line-height: 1.55; }
 .leading-r1_6 { line-height: 1.6; }
 
-/* Letter spacing in px, as blocks set it for titles, numbers and small labels. */
-.tracking-n1_2 { letter-spacing: -1.2px; }
-.tracking-n1 { letter-spacing: -1px; }
-.tracking-n0_8 { letter-spacing: -0.8px; }
-.tracking-n0_7 { letter-spacing: -0.7px; }
-.tracking-n0_6 { letter-spacing: -0.6px; }
-.tracking-n0_5 { letter-spacing: -0.5px; }
-.tracking-n0_4 { letter-spacing: -0.4px; }
-.tracking-n0_35 { letter-spacing: -0.35px; }
-.tracking-n0_3 { letter-spacing: -0.3px; }
-.tracking-n0_25 { letter-spacing: -0.25px; }
-.tracking-n0_2 { letter-spacing: -0.2px; }
-.tracking-n0_15 { letter-spacing: -0.15px; }
-.tracking-n0_1 { letter-spacing: -0.1px; }
+/* Tracking: the type ramp's own step, or none. Other numeric values were dropped (no tracking). */
+.tracking-tight { letter-spacing: calc(var(--orvain-typography-letter-spacing-tight) * 1px); }
 .tracking-0 { letter-spacing: 0; }
-.tracking-0_1 { letter-spacing: 0.1px; }
-.tracking-0_2 { letter-spacing: 0.2px; }
-.tracking-0_3 { letter-spacing: 0.3px; }
-.tracking-0_4 { letter-spacing: 0.4px; }
-.tracking-0_5 { letter-spacing: 0.5px; }
-.tracking-0_6 { letter-spacing: 0.6px; }
-.tracking-0_7 { letter-spacing: 0.7px; }
-.tracking-0_8 { letter-spacing: 0.8px; }
 .tracking-inherit { letter-spacing: inherit; }
 
 .family-primary { font-family: var(--orvain-typography-font-family-primary); }
@@ -177,6 +142,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The tooltip wrapper of `fullTextOnHover`: lets the text keep truncating inside a narrow parent. */
+.fullText.fullText {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* A few lines, cut with an ellipsis on the last one (`lines`). */

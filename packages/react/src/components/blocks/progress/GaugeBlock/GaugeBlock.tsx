@@ -3,22 +3,21 @@ import { useEffect, useState, type PointerEvent } from 'react';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 import { clsx } from 'clsx';
 import {
-  clamp,
   createGaugeMachine,
   gaugeDial,
   gaugeDialAngle,
   gaugeDialLit,
   gaugeScale,
   gaugeWords,
-  sliderKeyValue,
 } from '@orvain/utils';
+import { Badge } from '../../../Badge';
 import { IconButton } from '../../../IconButton';
+import base from '@orvain/styles/components/blocks/progress/ProgressBase/ProgressBase.module.css';
 import styles from '@orvain/styles/components/blocks/progress/ProgressRanges/ProgressRanges.module.css';
 import { ProgressCar } from '../ProgressParts/ProgressCar';
 import { ProgressGlyph } from '../ProgressParts/ProgressGlyph';
 import { RollText } from '../../../RollText';
-import { useProgressDrag } from '../ProgressParts/useDrag';
-import { useProgressHold } from '../ProgressParts/useHold';
+import { useGaugeControl } from '../ProgressParts/useGaugeControl';
 import { useProgressStore } from '../ProgressParts/useStore';
 import { useProgressText } from '../ProgressParts/useProgressText';
 
@@ -62,17 +61,20 @@ export function GaugeBlock({ label, detail, max = 35, warn = 25, defaultValue = 
   const near = Math.abs(a) > warn;
   const lit = gaugeDialLit(a, scale);
   const name = label ?? t('data.progress.gauge.roll');
-  const set = (v: number) => machine.user(clamp(v, -max, max));
-  const drag = useProgressDrag((e: PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    set(gaugeDialAngle(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), scale));
+  const { slider, less, more } = useGaugeControl({
+    max,
+    value: a,
+    read: () => machine.store.get().value,
+    onChange: machine.user,
+    onPos: (e: PointerEvent<HTMLElement>) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      return gaugeDialAngle(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), scale);
+    },
   });
-  const less = useProgressHold(() => set(machine.store.get().value - 1), a <= -max);
-  const more = useProgressHold(() => set(machine.store.get().value + 1), a >= max);
   return (
-    <div className={clsx(styles.root, className)}>
-      <div className={clsx(styles.mock, styles.mockGauge)}>
-        <div className={styles.g0}>
+    <div className={clsx(base.root, className)}>
+      <div className={clsx(base.mock, styles.mockGauge)}>
+        <div className={clsx(base.card, styles.g0)}>
           <div className={styles.top}>
             <div className={styles.lbl}>
               <b>{name}</b>
@@ -80,9 +82,11 @@ export function GaugeBlock({ label, detail, max = 35, warn = 25, defaultValue = 
             </div>
             <div className={styles.val}>
               <span className={styles.n}>
-                <RollText look="digits" className={styles.roll} value={`${Math.abs(a)}°`} />
+                <RollText look="digits" className={base.roll} value={`${Math.abs(a)}°`} />
               </span>
-              <span className={clsx(styles.dir, near && styles.warn)}>{near ? t('data.progress.gauge.nearLimit', { dir: words.dir(a) }) : words.dir(a)}</span>
+              <Badge intent={near ? 'warning' : 'neutral'} appearance="soft" pill size="xs">
+                {near ? t('data.progress.gauge.nearLimit', { dir: words.dir(a) }) : words.dir(a)}
+              </Badge>
             </div>
           </div>
           <div
@@ -94,13 +98,7 @@ export function GaugeBlock({ label, detail, max = 35, warn = 25, defaultValue = 
             aria-valuemax={max}
             aria-valuenow={a}
             aria-valuetext={words.text(a)}
-            onKeyDown={(e) => {
-              const next = sliderKeyValue(e.key, false, a, { min: -max, max, step: 1, page: 5 });
-              if (next === null) return;
-              e.preventDefault();
-              set(next);
-            }}
-            {...drag}
+            {...slider}
           >
             <svg viewBox="0 0 240 240" aria-hidden="true">
               {DIAL.dashes.map((d, i) => (
@@ -116,9 +114,9 @@ export function GaugeBlock({ label, detail, max = 35, warn = 25, defaultValue = 
             </div>
           </div>
           <div className={styles.step}>
-            <IconButton look="tertiary" intent="inverseOnDark" size="xsm" shape="round" disabled={a <= -max} aria-label={t('data.progress.gauge.further', { dir: words.dir(-1).toLowerCase() })} {...less}><ProgressGlyph glyph={iconMinusRounded} /></IconButton>
+            <IconButton look="tertiary" size="xsm" shape="round" disabled={a <= -max} aria-label={t('data.progress.gauge.further', { dir: words.dir(-1).toLowerCase() })} {...less}><ProgressGlyph glyph={iconMinusRounded} /></IconButton>
             <span className={styles.mx}>{t('data.progress.gauge.limit', { max })}</span>
-            <IconButton look="tertiary" intent="inverseOnDark" size="xsm" shape="round" disabled={a >= max} aria-label={t('data.progress.gauge.further', { dir: words.dir(1).toLowerCase() })} {...more}><ProgressGlyph glyph={iconAdd01} /></IconButton>
+            <IconButton look="tertiary" size="xsm" shape="round" disabled={a >= max} aria-label={t('data.progress.gauge.further', { dir: words.dir(1).toLowerCase() })} {...more}><ProgressGlyph glyph={iconAdd01} /></IconButton>
           </div>
         </div>
       </div>

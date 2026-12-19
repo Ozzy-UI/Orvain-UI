@@ -8,7 +8,7 @@
                    outlineColored | outlineColoredIcon | soft | onPhoto | onDark
      • size:       2xs (20, 12px label) | xs (24, 12px label) | sm (24) | md (26) | lg (32)
      • pill:       false (radius 4) | true (radius 256)
-     • leading:    none | icon (14) | dot (3.5) | dotV2 (5.5 incl. ring) — left slot
+     • leading:    none | icon (14) — left slot
      • trailing:   none | icon (14)                       — right slot
      • iconOnly:   square 26×26 (no label)
      • numberOnly: square 26×26 with numeric label (grows for 3+ chars)
@@ -28,13 +28,12 @@
   /* ── Geometry vars ── */
   --bdg-h:           26px;                  /* badge.geometry.height */
   --bdg-radius:      calc(var(--orvain-border-radius-sm) * 1px);                   /* badge.geometry.radius */
-  --bdg-pl:          8px;                   /* badge.geometry.paddingInlineEqual */
-  --bdg-pr:          8px;                   /* badge.geometry.paddingInlineEqual */
+  --bdg-pl:          calc(var(--orvain-global-spacing-2) * 1px);                   /* badge.geometry.paddingInlineEqual */
+  --bdg-pr:          calc(var(--orvain-global-spacing-2) * 1px);                   /* badge.geometry.paddingInlineEqual */
   --bdg-py:          0;
   --bdg-gap:         0;                     /* badge.geometry.gap (set when slot is present) */
   --bdg-border-w:    0;                     /* badge.geometry.borderWidth (set on Outline*) */
-  --bdg-icon-size:   14px;                  /* badge.geometry.iconSize */
-  --bdg-dot-size:    3.5px;                 /* badge.geometry.dotSize */
+  --bdg-icon-size:   calc(var(--orvain-global-spacing-3-5) * 1px);                  /* badge.geometry.iconSize */
 
   /* ── Intent palette (defaults = brand). Intent classes override these. ── */
   --bdg-c-base: var(--orvain-color-brand-surface-base);          /* brand/surface/base */
@@ -46,9 +45,6 @@
   --bdg-c-on-solid: var(--orvain-color-brand-content-on-solid);          /* brand/content/on-solid */
   --bdg-c-soft:           var(--orvain-badge-color-soft-brand-surface);  /* badge.color.soft.brand.surface */
   --bdg-c-soft-content:   var(--orvain-badge-color-soft-brand-content);  /* badge.color.soft.brand.content */
-  --bdg-c-dot:            var(--bdg-c-content);        /* dot on non-Fill appearances */
-  --bdg-c-dot-ring:       var(--bdg-c-border-focused); /* Dot v2 ring — intent Border/Focused */
-  --bdg-c-status-dot:     var(--orvain-badge-status-dot-brand);  /* badge.statusDot.brand — leading status dot */
 
   /* NOTE: --bdg-bg / --bdg-border / --bdg-text / --bdg-icon are intentionally
      NOT set on .root. The appearance class (always applied) is the SOLE
@@ -76,7 +72,6 @@
   font-size:      calc(var(--orvain-typography-font-size-sm) * 1px);                          /* badge.typography.fontSize */
   font-weight:    var(--orvain-typography-font-weight-medium);                           /* badge.typography.fontWeight */
   line-height:    var(--orvain-typography-line-height-none);                          /* badge.typography.lineHeight */
-  letter-spacing: 0.28px;                        /* badge.typography.letterSpacing */
   max-width: 100%; /* never wider than its container; siblings don't squeeze it */
   white-space: nowrap;
   -webkit-font-smoothing: antialiased;
@@ -88,33 +83,33 @@
 }
 
 /* ── Pill (Pill=Yes) ───────────────────────────────────────── */
-.pill { --bdg-radius: calc(var(--orvain-border-radius-full) * 1px); --bdg-pl: 12px; --bdg-pr: 12px; }   /* badge.geometry.radiusPill / paddingInlinePill */
+.pill { --bdg-radius: calc(var(--orvain-border-radius-full) * 1px); --bdg-pl: calc(var(--orvain-global-spacing-3) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-3) * 1px); }   /* badge.geometry.radiusPill / paddingInlinePill */
 
-/* ── Leading slot (Left Icon / With Dot / With Dot v2) ───── */
-.hasLeading { --bdg-pl: 4px; --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }                    /* badge.geometry.paddingInlineIcon / gap */
+/* ── Leading slot (Left Icon) ───── */
+.hasLeading { --bdg-pl: calc(var(--orvain-global-spacing-1) * 1px); --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }                    /* badge.geometry.paddingInlineIcon / gap */
 .hasLeading.pill { --bdg-pl: 5px; }                               /* badge.geometry.paddingInlineIconPill */
 
 /* ── Trailing slot (Right Icon) ──────────────────────────── */
-.hasTrailing { --bdg-pr: 4px; --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }                   /* badge.geometry.paddingInlineIcon / gap */
+.hasTrailing { --bdg-pr: calc(var(--orvain-global-spacing-1) * 1px); --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }                   /* badge.geometry.paddingInlineIcon / gap */
 .hasTrailing.pill { --bdg-pr: 5px; }                              /* badge.geometry.paddingInlineIconPill */
 
 /* ── Icon-only / Number-only / Empty: square frame ──────── */
 .square {
   width: var(--bdg-h);
   /* 8px equal padding still applies horizontally — same as Figma "Icon Only" / "Number Only" / "Empty". */
-  --bdg-pl: 8px;
-  --bdg-pr: 8px;
+  --bdg-pl: calc(var(--orvain-global-spacing-2) * 1px);
+  --bdg-pr: calc(var(--orvain-global-spacing-2) * 1px);
   --bdg-gap: 0;
 }
-.square.pill { --bdg-pl: 12px; --bdg-pr: 12px; }
+.square.pill { --bdg-pl: calc(var(--orvain-global-spacing-3) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-3) * 1px); }
 
 /* ── Outline + Coloured Contents / Icon: 1px border INSIDE the box ──
    Figma measures 9 / 5 px from the outer edge, i.e. the regular 8 / 4
    padding + the 1px stroke, so the padding vars are left untouched.
    Pills keep 12 / 5 + stroke (13 / 6 outer), as in Figma. */
 .outlineBorder {
-  --bdg-border-w: 1px;                                            /* badge.geometry.borderWidth */
-  --bdg-py:       1px;                                            /* badge.geometry.paddingBlockBordered */
+  --bdg-border-w: calc(var(--orvain-global-spacing-px) * 1px);                                            /* badge.geometry.borderWidth */
+  --bdg-py:       calc(var(--orvain-global-spacing-px) * 1px);                                            /* badge.geometry.paddingBlockBordered */
 }
 
 /* ── Tint + Outline / Lighter + Outline: 1px stroke OUTSIDE the box ──
@@ -130,35 +125,28 @@
    Intent palettes — set the per-intent CSS-var palette.
    ─────────────────────────────────────────────────────────── */
 .intentBlack {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-black);          /* badge.statusDot.black */
   --bdg-c-base: var(--orvain-color-surface-dark);          /* neutrals/surface/dark */
   --bdg-c-subtle: var(--orvain-color-overlay-soft); /* neutrals/overlays/soft */
   --bdg-c-clear: var(--orvain-color-surface-subtle);          /* neutrals/surface/subtle */
   --bdg-c-border-subtle: var(--orvain-color-border-soft);          /* neutrals/border/soft */
-  --bdg-c-border-focused: var(--orvain-color-border-default);          /* neutrals/border/default */
+  --bdg-c-border-focused: var(--orvain-color-border-subtle);          /* neutrals/border/default */
   --bdg-c-content: var(--orvain-color-content-primary);          /* neutrals/content/primary */
   --bdg-c-on-solid: var(--orvain-color-content-on-solid);          /* neutrals/content/on-solid */
-  --bdg-c-dot: var(--orvain-color-surface-strong);          /* neutrals/surface/strong */
-  --bdg-c-dot-ring: var(--orvain-color-border-subtle);          /* neutrals/surface/subtle */
   --bdg-c-soft: var(--orvain-badge-color-soft-black-surface);          /* badge.color.soft.black.surface */
   --bdg-c-soft-content: var(--orvain-badge-color-soft-black-content);  /* badge.color.soft.black.content */
 }
 .intentNeutral {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-neutral);          /* badge.statusDot.neutral */
   --bdg-c-base:           var(--orvain-color-content-subtle);          /* neutrals/surface/muted */
   --bdg-c-subtle: var(--orvain-color-overlay-light-x2); /* neutrals/overlays/light x2 */
   --bdg-c-clear: var(--orvain-color-surface-default);          /* neutrals/surface/default */
   --bdg-c-border-subtle: var(--orvain-color-border-soft);          /* neutrals/border/soft */
-  --bdg-c-border-focused: var(--orvain-color-border-default);          /* neutrals/border/default */
+  --bdg-c-border-focused: var(--orvain-color-border-subtle);          /* neutrals/border/default */
   --bdg-c-content: var(--orvain-color-content-secondary);          /* neutrals/content/secondary */
   --bdg-c-on-solid: var(--orvain-color-content-on-solid);
-  --bdg-c-dot: var(--orvain-color-surface-strong);          /* neutrals/surface/strong */
-  --bdg-c-dot-ring: var(--orvain-color-border-subtle);          /* neutrals/surface/subtle */
   --bdg-c-soft: var(--orvain-badge-color-soft-neutral-surface);          /* badge.color.soft.neutral.surface */
   --bdg-c-soft-content: var(--orvain-badge-color-soft-neutral-content);  /* badge.color.soft.neutral.content */
 }
 .intentBrand {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-brand);          /* badge.statusDot.brand */
   --bdg-c-base: var(--orvain-color-brand-surface-base);          /* brand/surface/base */
   --bdg-c-subtle: var(--orvain-color-brand-surface-subtle);          /* brand/surface/subtle */
   --bdg-c-clear:          var(--orvain-color-brand-surface-clear);          /* brand/surface/clear */
@@ -170,19 +158,17 @@
   --bdg-c-soft-content: var(--orvain-badge-color-soft-brand-content);  /* badge.color.soft.brand.content */
 }
 .intentSuccess {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-success);          /* badge.statusDot.success */
-  --bdg-c-base: var(--orvain-color-success-surface-base);          /* success/surface/base */
+  --bdg-c-base: var(--orvain-color-success-surface-solid);          /* success/surface/base, the calm solid green (as FlatButton and Avatar): the neon base is never a fill */
   --bdg-c-subtle: var(--orvain-color-success-surface-subtle);          /* success/surface/subtle */
   --bdg-c-clear: var(--orvain-color-success-surface-clear);          /* success/surface/clear */
   --bdg-c-border-subtle: var(--orvain-color-success-border-line);          /* success/border/line: hairline around the tint */
   --bdg-c-border-focused: var(--orvain-color-success-border-line);          /* success/border/line */
   --bdg-c-content: var(--orvain-color-success-content-on-tint);          /* success/content/default, darkened for 4.5:1 on its tints */
-  --bdg-c-on-solid: var(--orvain-color-content-on-bright); /* white is under 3:1 on Success/Surface/Base */
+  --bdg-c-on-solid: var(--orvain-color-brand-content-on-solid); /* white, 4.75:1 on Success/Surface/Solid */
   --bdg-c-soft: var(--orvain-badge-color-soft-success-surface);          /* badge.color.soft.success.surface */
   --bdg-c-soft-content: var(--orvain-badge-color-soft-success-content);  /* badge.color.soft.success.content */
 }
 .intentWarning {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-warning);          /* badge.statusDot.warning */
   --bdg-c-base: var(--orvain-color-warning-surface-base);          /* warning/surface/base */
   --bdg-c-subtle: var(--orvain-color-warning-surface-subtle);          /* warning/surface/subtle */
   --bdg-c-clear: var(--orvain-color-warning-surface-clear);          /* warning/surface/clear */
@@ -194,7 +180,6 @@
   --bdg-c-soft-content: var(--orvain-badge-color-soft-warning-content);  /* badge.color.soft.warning.content */
 }
 .intentError {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-error);          /* badge.statusDot.error */
   --bdg-c-base: var(--orvain-color-error-surface-solid);          /* error/surface/base, darkened for the white label */
   --bdg-c-subtle: var(--orvain-color-error-surface-subtle);          /* error/surface/subtle */
   --bdg-c-clear: var(--orvain-color-error-surface-clear);          /* error/surface/clear */
@@ -206,7 +191,6 @@
   --bdg-c-soft-content: var(--orvain-badge-color-soft-error-content);  /* badge.color.soft.error.content */
 }
 .intentPurple {
-  --bdg-c-status-dot: var(--orvain-badge-status-dot-purple);          /* badge.statusDot.purple */
   /* Website match (wm-foundation): orvain.dev purple badges ("GPT-5.2", table tags). Not in Figma. */
   --bdg-c-base: var(--orvain-color-purple-surface-base);          /* purple/surface/base */
   --bdg-c-subtle: var(--orvain-color-purple-surface-subtle);      /* purple/surface/subtle */
@@ -229,7 +213,6 @@
   --bdg-border: transparent;
   --bdg-text:   var(--bdg-c-on-solid);
   --bdg-icon:   var(--bdg-c-on-solid);
-  --bdg-dot:    var(--bdg-c-on-solid);
 }
 .appTint {
   --bdg-bg:     var(--bdg-c-subtle);
@@ -258,14 +241,14 @@
 .appOutlineColored {
   /* "Outline + Colored Contents" — both text and icon take the intent colour. */
   --bdg-bg: var(--orvain-color-surface-light);                    /* neutrals/surface/clear */
-  --bdg-border: var(--orvain-color-border-default);                    /* neutrals/border/default */
+  --bdg-border: var(--orvain-color-border-subtle);                    /* neutrals/border/default */
   --bdg-text:   var(--bdg-c-content);
   --bdg-icon:   var(--bdg-c-content);
 }
 .appOutlineColoredIcon {
   /* "Outline + Colored Icon" — text stays neutral, only the icon is coloured. */
   --bdg-bg: var(--orvain-color-surface-light);                    /* neutrals/surface/clear */
-  --bdg-border: var(--orvain-color-border-default);                    /* neutrals/border/default */
+  --bdg-border: var(--orvain-color-border-subtle);                    /* neutrals/border/default */
   --bdg-text: var(--orvain-color-content-primary);                    /* neutrals/content/primary */
   --bdg-icon:   var(--bdg-c-content);
 }
@@ -301,11 +284,11 @@
   --bdg-icon:   var(--bdg-c-content);
 }
 .appOverlay {
-  /* Neutrals/Overlays/White (translucent) with On-solid label + icon. */
-  --bdg-bg:     var(--orvain-color-overlay-white);
+  /* A dark see-through chip with a white label: reads on any photo or solid fill, in light and dark. */
+  --bdg-bg:     var(--orvain-color-overlay-heavy);
   --bdg-border: transparent;
-  --bdg-text:   var(--orvain-color-content-on-solid);
-  --bdg-icon:   var(--orvain-color-content-on-solid);
+  --bdg-text:   var(--orvain-color-content-on-dark);
+  --bdg-icon:   var(--orvain-color-content-on-dark);
 }
 
 /* On photo — a dark see-through pill with a blur, for a label that sits on an
@@ -313,11 +296,10 @@
    with the theme, so neither does the pill. Always a pill; the intent does not
    colour it. Size, type and padding rules at the end of the file. */
 .appOnPhoto {
-  --bdg-bg:     color-mix(in srgb, var(--orvain-badge-on-photo-fill) 56%, transparent);  /* badge.onPhoto.fill at 56% */
+  --bdg-bg:     var(--orvain-color-overlay-heavy);  /* see-through dark pill */
   --bdg-border: transparent;
   --bdg-text:   var(--orvain-badge-on-photo-label);                 /* badge.onPhoto.label */
   --bdg-icon:   var(--orvain-badge-on-photo-label);
-  --bdg-dot:    var(--orvain-badge-on-photo-label);
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
   backdrop-filter: blur(12px) saturate(1.3);
 }
@@ -332,7 +314,6 @@
   --bdg-bg: var(--orvain-color-surface-subtle);                    /* neutrals/surface/disabled */
   --bdg-text: var(--orvain-color-content-disabled);                    /* neutrals/content/disabled */
   --bdg-icon: var(--orvain-color-content-disabled);
-  --bdg-dot:    var(--orvain-color-content-disabled);
   --bdg-border: transparent;
 }
 .intentDisabled.appTintOutline,
@@ -341,7 +322,7 @@
   --bdg-border: var(--orvain-color-border-subtle);                    /* neutrals/border/disabled */
 }
 .intentDisabled.appLighterOutline {
-  --bdg-border: var(--orvain-color-border-default);                    /* neutrals/border/default — Figma keeps the visible stroke */
+  --bdg-border: var(--orvain-color-border-subtle);                    /* neutrals/border/default — Figma keeps the visible stroke */
 }
 
 /* ── Size lg — Figma Badges [1.0] 32px mode (Card page) ──────
@@ -355,7 +336,6 @@
   --bdg-icon-size: calc(var(--orvain-badge-geometry-lg-icon-size, 16) * 1px);
   font-size:       calc(var(--orvain-badge-geometry-lg-font-size, 16) * 1px);
   line-height:     var(--orvain-badge-geometry-lg-line-height, 1.4);
-  letter-spacing:  calc(var(--orvain-badge-geometry-lg-letter-spacing, -0.24) * 1px);
 }
 .sizeLg.hasLeading {
   --bdg-pl:  calc(var(--orvain-badge-geometry-lg-padding-inline-icon-pill, 6) * 1px);
@@ -365,7 +345,7 @@
   --bdg-pr:  calc(var(--orvain-badge-geometry-lg-padding-inline-icon-pill, 6) * 1px);
   --bdg-gap: calc(var(--orvain-badge-geometry-lg-gap, 8) * 1px);
 }
-.sizeLg.square { --bdg-pl: 8px; --bdg-pr: 8px; --bdg-gap: 0; }
+.sizeLg.square { --bdg-pl: calc(var(--orvain-global-spacing-2) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-2) * 1px); --bdg-gap: 0; }
 /* Figma's 16px icon frame hugs its glyph (the 14-wide star), so the slot
    is 16 tall and as wide as the icon. */
 .sizeLg .leading,
@@ -380,13 +360,12 @@
   --bdg-pr:  calc(var(--orvain-badge-geometry-sm-padding-inline-pill, 10) * 1px);
   font-size:      calc(var(--orvain-badge-geometry-lg-font-size, 16) * 1px);
   line-height:    var(--orvain-badge-geometry-lg-line-height, 1.4);
-  letter-spacing: calc(var(--orvain-badge-geometry-lg-letter-spacing, -0.24) * 1px);
 }
 .sizeSm.hasLeading.pill { --bdg-pl: 5px; }
 .sizeSm.hasTrailing.pill { --bdg-pr: 5px; }
-.sizeSm.hasLeading:not(.pill) { --bdg-pl: 4px; }
-.sizeSm.hasTrailing:not(.pill) { --bdg-pr: 4px; }
-.sizeSm.square { --bdg-pl: 8px; --bdg-pr: 8px; }
+.sizeSm.hasLeading:not(.pill) { --bdg-pl: calc(var(--orvain-global-spacing-1) * 1px); }
+.sizeSm.hasTrailing:not(.pill) { --bdg-pr: calc(var(--orvain-global-spacing-1) * 1px); }
+.sizeSm.square { --bdg-pl: calc(var(--orvain-global-spacing-2) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-2) * 1px); }
 
 /* ── Size xs — compact 24px badge with a 12px label ──────────
    Code-only step for dense layouts (stat deltas, status chips in lists).
@@ -399,7 +378,6 @@
   --bdg-icon-size: calc(var(--orvain-badge-geometry-xs-icon-size, 12) * 1px);
   font-size:       calc(var(--orvain-badge-geometry-xs-font-size, 12) * 1px);
   line-height:     var(--orvain-badge-geometry-xs-line-height, 1.4);
-  letter-spacing:  calc(var(--orvain-badge-geometry-xs-letter-spacing, 0) * 1px);
 }
 .sizeXs.pill {
   --bdg-pl: calc(var(--orvain-badge-geometry-xs-padding-inline-pill, 8) * 1px);
@@ -427,19 +405,18 @@
   --bdg-h:         calc(var(--orvain-badge-geometry2xs-height, 20) * 1px);
   --bdg-pl:        calc(var(--orvain-badge-geometry2xs-padding-inline, 6) * 1px);
   --bdg-pr:        calc(var(--orvain-badge-geometry2xs-padding-inline, 6) * 1px);
-  --bdg-icon-size: 12px;
+  --bdg-icon-size: calc(var(--orvain-global-spacing-3) * 1px);
   font-size:       calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight:     var(--orvain-badge-geometry2xs-font-weight, 600);
   line-height:     var(--orvain-badge-geometry2xs-line-height, 1);
-  letter-spacing:  calc(var(--orvain-badge-geometry2xs-letter-spacing, 0.1) * 1px);
 }
 .size2xs.pill {
   --bdg-pl: calc(var(--orvain-badge-geometry2xs-padding-inline-pill, 8) * 1px);
   --bdg-pr: calc(var(--orvain-badge-geometry2xs-padding-inline-pill, 8) * 1px);
 }
-.size2xs.hasLeading { --bdg-pl: 4px; --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }
-.size2xs.hasTrailing { --bdg-pr: 4px; --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }
-.size2xs.square { --bdg-pl: 6px; --bdg-pr: 6px; --bdg-gap: 0; }
+.size2xs.hasLeading { --bdg-pl: calc(var(--orvain-global-spacing-1) * 1px); --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.size2xs.hasTrailing { --bdg-pr: calc(var(--orvain-global-spacing-1) * 1px); --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }
+.size2xs.square { --bdg-pl: calc(var(--orvain-global-spacing-1-5) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-1-5) * 1px); --bdg-gap: 0; }
 
 .sizeLg .label,
 .sizeSm .label,
@@ -483,40 +460,6 @@
   stroke-width: 1.25px;
 }
 
-/* Dot (With Dot / With Dot v2) — coloured ellipse rendered inside the icon slot.
-   Fill → on-solid; other appearances → the intent content colour, except
-   Black / Neutral (Neutrals/Surface/Strong #4c4c4c); Disabled → #cbcbcb. */
-.dot {
-  /* Chromium snaps a background box to whole device pixels, so a 3.5px box
-     paints ~4.1px wide. Lay it out as a whole-pixel box and scale it down —
-     transforms don't snap — with -0.25px margins so the layout width stays
-     3.5px and the label doesn't move. */
-  width: 4px;
-  height: 4px;
-  margin: 0;
-  transform: scale(0.875);                  /* 3.5px */
-  border-radius: 50%;
-  background-color: var(--bdg-dot, var(--bdg-c-dot));
-  box-sizing: border-box;
-}
-/* Dot v2 — Figma 4.5px dot with a centred 1px stroke in the intent's
-   Border/Focused colour = 5.5px outer. Disabled is a plain 3.5px dot.
-   Same whole-pixel snap fix as .dot above. */
-.dotV2 {
-  --bdg-dot-size: 5.5px;                    /* badge.geometry.dotSizeV2 */
-  width: 6px;
-  height: 6px;
-  margin: 0;
-  transform: scale(0.916667);               /* 5.5px */
-  border: calc(var(--orvain-border-width-sm) * 1px) solid var(--bdg-c-dot-ring);
-}
-.intentDisabled .dotV2 {
-  --bdg-dot-size: 3.5px;
-  width: 4px;
-  height: 4px;
-  transform: scale(0.875);                  /* 3.5px, no ring */
-  border: 0;
-}
 
 .label {
   display: inline-block;
@@ -549,38 +492,8 @@
 .numeric.square {
   width: auto;
   min-width: var(--bdg-h);
-  --bdg-pl: 6px;
-  --bdg-pr: 6px;
-}
-
-/* ── Dot size md: a 6px dot (8px with the v2 ring), readable in table rows.
-   Whole-pixel boxes, so no scale snap fix is needed. ─────────────────── */
-.dotMd .dot {
-  width: 6px;
-  height: 6px;
-  margin: 0;
-  transform: none;
-}
-.dotMd .dotV2 {
-  width: 8px;
-  height: 8px;
-}
-
-/* ── Pulse: a ring grows out of the dot and fades ("Live"). It only moves
-   when motion is welcome; under reduced motion the dot stays still. ──── */
-@media (prefers-reduced-motion: no-preference) {
-  .pulse .dot {
-    animation: ods-badge-pulse calc(var(--orvain-motion-duration-slowest) * 2.67) var(--orvain-motion-easing-standard) infinite;
-  }
-}
-
-@keyframes ods-badge-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--bdg-dot, var(--bdg-c-dot)) 48%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 5px transparent;
-  }
+  --bdg-pl: calc(var(--orvain-global-spacing-1-5) * 1px);
+  --bdg-pr: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
 
 /* Plain sits flush with the text around it: no side padding, whatever the
@@ -589,52 +502,30 @@
   padding-inline: 0;
 }
 
-/* ── Status dot — a 6px dot in the intent's status colour in front of the
-   label (`statusDot`). It is not an icon slot: the dot sits 7px (pill) or 6px
-   (square corners) from the edge at 24 and 26, 6 / 4px at 20. A `dotColor`
-   wins over the intent. Kept last so it beats the size paddings above. ──── */
-.statusDot {
-  flex: none;
-  width: var(--orvain-badge-status-dot-size);                       /* badge.statusDot.size */
-  height: var(--orvain-badge-status-dot-size);
-  border-radius: 50%;
-  background-color: var(--bdg-dot, var(--bdg-c-status-dot));
-}
-.root.hasStatusDot { --bdg-pl: 6px; --bdg-gap: calc(var(--orvain-global-spacing-1) * 1px); }
-.root.hasStatusDot.pill { --bdg-pl: 7px; }
-.root.hasStatusDot.size2xs { --bdg-pl: 4px; }
-.root.hasStatusDot.size2xs.pill { --bdg-pl: 6px; }
-.intentDisabled .statusDot { background-color: var(--orvain-color-content-disabled); }
-
 /* ── On photo: sizes 20 / 24 / 26 are pills with a 12px / 600
    label, 10px side padding (8px at 20) and a 6px gap. Higher specificity
    than the size classes, so it needs no !important. ──────────────────── */
 .root.appOnPhoto {
   --bdg-radius: calc(var(--orvain-border-radius-full) * 1px);
-  --bdg-pl: 10px;
-  --bdg-pr: 10px;
+  --bdg-pl: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --bdg-pr: calc(var(--orvain-global-spacing-2-5) * 1px);
   --bdg-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   line-height: var(--orvain-typography-line-height-none);
-  letter-spacing: 0.1px;
 }
-.root.appOnPhoto.size2xs { --bdg-pl: 8px; --bdg-pr: 8px; font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
-.root.appOnPhoto.hasStatusDot { --bdg-pl: 8px; }
-.root.appOnPhoto.hasStatusDot.size2xs { --bdg-pl: 6px; }
+.root.appOnPhoto.size2xs { --bdg-pl: calc(var(--orvain-global-spacing-2) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-2) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
 
 /* ── On dark — a quiet outlined pill for an ink / black surface that stays dark
    in both themes (the run status of an agent header). Code-only. No fill, a
-   hairline edge, a 12px / 500 label; the intent colours the status dot. The
-   warning intent is the one that asks for you: an amber wash and edge and a
-   brighter label. Colours in badge.onDark.*. ─────────────────────────────── */
+   hairline edge, a 12px / 500 label; the intent colours the label. The
+   warning intent is the one that asks for you: a soft amber wash (no amber
+   outline, like its siblings) and a brighter label. Colours in badge.onDark.*. ── */
 .root.appOnDark {
   --bdg-bg:     transparent;
   --bdg-border: var(--orvain-badge-on-dark-line);                   /* badge.onDark.line */
   --bdg-text:   var(--orvain-badge-on-dark-label);                  /* badge.onDark.label */
   --bdg-icon:   var(--orvain-badge-on-dark-label);
-  --bdg-c-dot:  var(--orvain-badge-on-dark-label);
-  --bdg-c-status-dot: var(--orvain-badge-on-dark-dot-neutral);      /* badge.onDark.dotNeutral */
   --bdg-radius: calc(var(--orvain-border-radius-full) * 1px);
   --bdg-pl: calc(var(--orvain-global-spacing-2-5) * 1px);
   --bdg-pr: calc(var(--orvain-global-spacing-2-5) * 1px);
@@ -643,32 +534,23 @@
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-medium);
   line-height: var(--orvain-typography-line-height-none);
-  letter-spacing: 0;
   transition:
     background-color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard),
     box-shadow var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard),
     color var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
 }
-.root.appOnDark.hasStatusDot { --bdg-pl: calc(var(--orvain-global-spacing-2) * 1px); }
 .root.appOnDark.size2xs { --bdg-pl: calc(var(--orvain-global-spacing-2) * 1px); --bdg-pr: calc(var(--orvain-global-spacing-2) * 1px); }
-.root.appOnDark.size2xs.hasStatusDot { --bdg-pl: calc(var(--orvain-global-spacing-1-5) * 1px); }
-.root.appOnDark .statusDot { transition: background-color var(--orvain-motion-duration-slow); }
-.root.appOnDark.intentBrand   { --bdg-c-status-dot: var(--orvain-badge-status-dot-brand); }
-.root.appOnDark.intentPurple  { --bdg-c-status-dot: var(--orvain-badge-status-dot-purple); }
-.root.appOnDark.intentBlack   { --bdg-c-status-dot: var(--orvain-badge-on-dark-label-strong); }  /* badge.onDark.labelStrong */
-.root.appOnDark.intentSuccess { --bdg-c-status-dot: var(--orvain-badge-on-dark-dot-success); }   /* badge.onDark.dotSuccess */
-.root.appOnDark.intentError   { --bdg-c-status-dot: var(--orvain-badge-on-dark-dot-error); }     /* badge.onDark.dotError */
+.root.appOnDark.intentBlack   { --bdg-text: var(--orvain-badge-on-dark-label-strong); --bdg-icon: var(--orvain-badge-on-dark-label-strong); }  /* badge.onDark.labelStrong */
+.root.appOnDark.intentSuccess { --bdg-text: var(--orvain-badge-on-dark-dot-success); --bdg-icon: var(--orvain-badge-on-dark-dot-success); }   /* badge.onDark.dotSuccess */
+.root.appOnDark.intentError   { --bdg-text: var(--orvain-badge-on-dark-dot-error); --bdg-icon: var(--orvain-badge-on-dark-dot-error); }       /* badge.onDark.dotError */
 .root.appOnDark.intentWarning {
-  --bdg-c-status-dot: var(--orvain-badge-on-dark-dot-warning);      /* badge.onDark.dotWarning */
   --bdg-bg:     var(--orvain-badge-on-dark-warning-wash);           /* badge.onDark.warningWash */
-  --bdg-border: var(--orvain-badge-on-dark-warning-line);           /* badge.onDark.warningLine */
-  --bdg-text:   var(--orvain-badge-on-dark-label-strong);
-  --bdg-icon:   var(--orvain-badge-on-dark-label-strong);
+  --bdg-text:   var(--orvain-badge-on-dark-dot-warning);            /* badge.onDark.dotWarning */
+  --bdg-icon:   var(--orvain-badge-on-dark-dot-warning);
 }
 .root.appOnDark.intentDisabled { --bdg-bg: transparent; --bdg-text: var(--orvain-badge-on-dark-dot-neutral); --bdg-icon: var(--orvain-badge-on-dark-dot-neutral); }
 @media (prefers-reduced-motion: reduce) {
-  .root.appOnDark,
-  .root.appOnDark .statusDot { transition: none; }
+  .root.appOnDark { transition: none; }
 }
 
 /* ── Count (`count`): the figure can roll (`rollCount`, RollText) and the badge

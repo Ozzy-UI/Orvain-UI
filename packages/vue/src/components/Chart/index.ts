@@ -1,2 +1,2 @@
 export { default as Chart } from './Chart.vue';
-export type { ChartProps, ChartKind, ChartAccent } from './types';
+export type { ChartProps, ChartKind, ChartAccent, ChartStateName } from './types';

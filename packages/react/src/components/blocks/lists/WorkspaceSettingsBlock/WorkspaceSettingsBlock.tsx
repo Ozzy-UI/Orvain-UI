@@ -2,12 +2,13 @@
 import { useId, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { iconSettings, type IconSource } from '@orvain/icons';
-import { enDataLists } from '@orvain/utils';
+import { enDataLists, motionMs } from '@orvain/utils';
 import { FlatButton } from '../../../FlatButton';
 import { ListRow } from '../../../ListRow';
 import { Switch } from '../../../Switch';
 import { inertProps } from '../../../../internal/inert';
 import { useMessages } from '../../../../internal/useMessages';
+import { CardHeader } from '../ListParts/CardHeader';
 import { ListTile } from '../ListParts/ListTile';
 import { ListToast } from '../ListParts/ListToast';
 import { rowArrows, useSlidingHighlight } from '../ListParts/useSlidingHighlight';
@@ -18,6 +19,8 @@ import { LiveRegion } from '../../../LiveRegion';
 import { Fold } from '../../../Fold';
 import { Divider } from '../../../Divider';
 import { Text } from '../../../Text';
+
+/** How long a Fold takes to settle: the highlight follows the row once it has. */
 
 export interface WorkspaceSettingsBlockProps {
   /** Heading of the card ("Workspace settings"). */
@@ -42,9 +45,9 @@ export interface WorkspaceSettingsBlockProps {
  * Settings list: grouped rows (icon square, title, one line, the current value
  * on the trailing edge) under an ink-square header, with one highlight that
  * slides to the row under the pointer or focus. A link row opens its page and
- * is marked as the current one with a flat brand tint. A switch row is the
+ * is marked as the current one with a soft fill. A switch row is the
  * switch as a whole (one tab stop, Space toggles) and its line says what is
- * on. A danger row opens an inline confirmation in a red wash; nothing is
+ * on. A danger row opens an inline confirmation under its row; nothing is
  * removed on the first click and Undo follows. Up, Down, Home and End move
  * between the rows.
  */
@@ -70,53 +73,40 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
   };
   const closeDanger = (id: string) => {
     setOpenDanger(null);
-    window.setTimeout(hl.refresh, 320);
+    window.setTimeout(hl.refresh, motionMs(undefined, 'slow'));
     rowRefs.current.get(id)?.focus();
   };
 
   const renderRow = (r: SettingsRowData) => {
     const kind = r.kind ?? 'link';
-    const tone = r.tone ?? 'grey';
-    const tile = <ListTile icon={r.icon} tone={tone === 'grey' ? 'grey' : tone} />;
+    const tile = <ListTile icon={r.icon} tone={r.tone ?? 'grey'} />;
     const titleId = `${uid}-${r.id}-t`;
     const lineId = `${uid}-${r.id}-d`;
     if (kind === 'switch') {
       const checked = !!on[r.id];
       const line = checked ? (r.descriptionOn ?? r.description) : (r.descriptionOff ?? r.description);
       return (
-        <div
+        <ListRow
           key={r.id}
           ref={(el) => void rowRefs.current.set(r.id, el)}
           role="switch"
-          tabIndex={0}
-          className={parts.row}
+          selected={checked}
+          className={parts.lrow}
+          leading={tile}
+          title={<span id={titleId}>{r.title}</span>}
+          description={<span id={lineId}>{line}</span>}
+          // the switch is the row's picture of its state: decorative, so the row is the one control
+          trailing={
+            <span {...inertProps(true)}>
+              <Switch size="sm" checked={checked} tabIndex={-1} aria-hidden="true" className={parts.toggle} />
+            </span>
+          }
           data-lrow=""
           data-nav=""
-          aria-checked={checked}
           aria-labelledby={titleId}
           aria-describedby={lineId}
           onClick={() => toggle(r)}
-          onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault();
-              toggle(r);
-            }
-          }}
-        >
-          {tile}
-          <span className={parts.rowText}>
-            <Text as="span" size={14} weight="semiBold" tone="inherit" id={titleId}>
-              {r.title}
-            </Text>
-            <Text as="span" size={12} tone="muted" id={lineId}>
-              {line}
-            </Text>
-          </span>
-          {/* the switch is the row's picture of its state: inert, so the row is the one control */}
-          <span className={parts.rowEnd} {...inertProps(true)}>
-            <Switch size="sm" checked={checked} tabIndex={-1} aria-hidden="true" className={parts.toggle} />
-          </span>
-        </div>
+        />
       );
     }
     if (kind === 'danger') {
@@ -124,7 +114,7 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
       const done = gone.has(r.id);
       const panelId = `${uid}-${r.id}-c`;
       return (
-        <div key={r.id} className={clsx(styles.danger, open && styles.dangerOpen)}>
+        <div key={r.id}>
           <ListRow
             ref={(el) => void rowRefs.current.set(r.id, el)}
             className={parts.lrow}
@@ -144,7 +134,7 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
               }
               setOpenDanger(open ? null : r.id);
               if (!open) setAnnouncement(t('data.lists.confirmDeletion'));
-              window.setTimeout(hl.refresh, 320);
+              window.setTimeout(hl.refresh, motionMs(undefined, 'slow'));
             }}
           />
           <Fold id={panelId} open={open} fade>
@@ -159,7 +149,11 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
                 }
               }}
             >
-              {r.confirmText ? <p>{r.confirmText}</p> : null}
+              {r.confirmText ? (
+                <Text as="p" size={14} tone="secondary">
+                  {r.confirmText}
+                </Text>
+              ) : null}
               <div className={styles.actions}>
                 <FlatButton variant="secondary" intent="neutral" size="xs" pill leftIcon={false} rightIcon={false} onClick={() => closeDanger(r.id)}>
                   {t('data.lists.cancel')}
@@ -176,7 +170,7 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
                     setGone((s) => new Set(s).add(r.id));
                     setToast({ id: r.id, message: r.doneMessage ?? r.title });
                     rowRefs.current.get(r.id)?.focus();
-                    window.setTimeout(hl.refresh, 320);
+                    window.setTimeout(hl.refresh, motionMs(undefined, 'slow'));
                     onDelete?.(r.id);
                   }}
                 >
@@ -196,7 +190,7 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
         leading={tile}
         title={r.title}
         description={r.description}
-        meta={r.value ? <span className={parts.rowValue}>{r.value}</span> : undefined}
+        meta={r.value ? <Text as="span" size="inherit" tone="inherit" weight="inherit" truncate fullTextOnHover className={parts.rowValue}>{r.value}</Text> : undefined}
         chevron
         data-lrow=""
         data-nav=""
@@ -213,14 +207,8 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
   return (
     <section className={clsx(parts.root, className)}>
       <div className={parts.card}>
-        <div className={parts.hd}>
-          <ListTile icon={icon} tone="ink" />
-          <div className={parts.hdText}>
-            <h3 className={parts.hdTitle}>{title}</h3>
-            {description ? <p className={parts.hdLine}>{description}</p> : null}
-          </div>
-        </div>
-        <Divider className={parts.hr} decorative={false} />
+        <CardHeader leading={<ListTile icon={icon} tone="ink" />} title={title} description={description} />
+        <Divider tone="subtle" decorative={false} />
         <div
           ref={(el) => {
             boxRef.current = el;
@@ -240,9 +228,9 @@ export function WorkspaceSettingsBlock({ title, description, icon = iconSettings
           {groups.map((g, gi) => (
             <div key={g.label}>
               <div className={parts.groupLabel}>
-                <span className={parts.ovl} id={`${uid}-g${gi}`}>
+                <Text as="span" size={14} weight="medium" tone="muted" id={`${uid}-g${gi}`}>
                   {g.label}
-                </span>
+                </Text>
               </div>
               <div className={parts.group} role="group" aria-labelledby={`${uid}-g${gi}`}>
                 {g.items.map(renderRow)}

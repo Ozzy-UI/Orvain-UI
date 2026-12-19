@@ -49,7 +49,7 @@
   margin: calc(var(--orvain-global-spacing-px) * -1px) calc(var(--orvain-global-spacing-px) * -1px) 0;
   border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
   background-color: var(--orvain-color-surface-light);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-muted-strong);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle);
   transition: box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
@@ -146,7 +146,7 @@
   width: calc(var(--orvain-border-width-sm) * 1px);
   height: calc(var(--orvain-global-spacing-4) * 1px);
   margin: 0 calc(var(--orvain-global-spacing-1) * 1px);
-  background-color: var(--orvain-color-border-muted-strong);
+  background-color: var(--orvain-color-border-subtle);
 }
 
 .trayStatus {

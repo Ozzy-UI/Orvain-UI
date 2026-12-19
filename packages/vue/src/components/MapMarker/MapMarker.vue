@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
 import { clsx } from 'clsx';
+import { mapKeepInside } from '@orvain/utils';
 import { iconCheck, iconHome, iconStore, type IconDefinition, iconMapBike } from '@orvain/icons';
 import IconBase from '../Icon/IconBase.vue';
 import Avatar from '../Avatar/Avatar.vue';
@@ -98,6 +99,14 @@ const off = computed(() => {
   const q = p.value;
   return !q || q[0] < -40 || q[1] < -40 || q[0] > (m?.width ?? 0) + 40 || q[1] > (m?.height ?? 0) + 40;
 });
+const rootEl = ref<HTMLElement | null>(null);
+// a label near the frame's edge slides inward, clear of the controls
+const keepInside = () => {
+  const root = ctx.value?.root;
+  if (root && rootEl.value) mapKeepInside(rootEl.value.querySelectorAll<HTMLElement>('[data-map-edge]'), root, 8, ctx.value?.camera.inset);
+};
+onMounted(keepInside);
+onUpdated(keepInside);
 const flashOn = ref(false);
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 const flashId = computed(() => (props.flash ? `${props.flash}\u0000${props.flashKey ?? ''}` : null));
@@ -132,6 +141,7 @@ const style = computed(() => ({ transform: p.value ? `translate3d(${p.value[0].t
 <template>
   <div
     v-if="ctx"
+    ref="rootEl"
     :class="clsx(styles.root)"
     :style="style"
     :data-appearance="appearance"
@@ -149,7 +159,7 @@ const style = computed(() => ({ transform: p.value ? `translate3d(${p.value[0].t
   >
     <template v-if="appearance === 'dot'">
       <span :class="styles.stem" />
-      <span :class="styles.label" aria-hidden="true">
+      <span :class="styles.label" data-map-edge="" aria-hidden="true">
         <span :class="styles.name">{{ label }}</span>
         <b v-if="value != null || $slots.value" :class="styles.value"><slot name="value">{{ value }}</slot></b>
       </span>
@@ -160,13 +170,13 @@ const style = computed(() => ({ transform: p.value ? `translate3d(${p.value[0].t
     </template>
     <template v-else-if="appearance === 'hub'">
       <span :class="styles.hub" />
-      <span :class="styles.hubLabel" aria-hidden="true">{{ label }}</span>
+      <span :class="styles.hubLabel" data-map-edge="" aria-hidden="true">{{ label }}</span>
     </template>
     <template v-else-if="appearance === 'puck'">
       <button v-if="clickable" type="button" :class="styles.puck" :aria-label="label" :aria-pressed="selected" v-bind="hover" @click="click">
         <IconBase :icon="icon ?? iconMapBike" :size="12" :stroke-width="1.7" :class="styles.glyph" aria-hidden="true" />
         <i v-if="!busy && !strong" :class="styles.free" />
-        <span v-if="labelled" :class="styles.puckLabel">{{ label }}</span>
+        <span v-if="labelled" :class="styles.puckLabel" data-map-edge="">{{ label }}</span>
       </button>
       <span v-else :class="styles.puck" role="img" :aria-label="label">
         <IconBase :icon="icon ?? iconMapBike" :size="12" :stroke-width="1.7" :class="styles.glyph" aria-hidden="true" />
@@ -180,14 +190,14 @@ const style = computed(() => ({ transform: p.value ? `translate3d(${p.value[0].t
         <circle :class="styles.ringFill" cx="22" cy="22" r="18.5" transform="rotate(-90 22 22)" :stroke-dasharray="ring" />
       </svg>
       <Avatar :class="styles.face" :size="28" :aria-label="label" :variant="src ? 'image' : 'text'" :src="src" :initials="initials" :name="initials ? undefined : label" />
-      <span v-if="chip != null || $slots.chip" :class="styles.chip"><slot name="chip">{{ chip }}</slot></span>
+      <span v-if="chip != null || $slots.chip" :class="styles.chip" data-map-edge=""><slot name="chip">{{ chip }}</slot></span>
     </template>
     <template v-else-if="appearance === 'place'">
       <span :class="styles.tile" role="img" :aria-label="label">
         <IconBase :icon="icon ?? iconStore" :size="16" :stroke-width="1.7" :class="styles.tileIcon" aria-hidden="true" />
         <IconBase :icon="iconCheck" :size="16" :stroke-width="2.2" :class="styles.tileCheck" aria-hidden="true" />
       </span>
-      <span :class="styles.placeLabel" aria-hidden="true">{{ label }}</span>
+      <span :class="styles.placeLabel" data-map-edge="" aria-hidden="true">{{ label }}</span>
     </template>
     <template v-else-if="appearance === 'pin'">
       <span :class="styles.landing" />
@@ -195,7 +205,7 @@ const style = computed(() => ({ transform: p.value ? `translate3d(${p.value[0].t
       <span :class="styles.pinCore">
         <IconBase :icon="iconCheck" :size="11" :stroke-width="2.6" aria-hidden="true" />
       </span>
-      <span :class="styles.tag">
+      <span :class="styles.tag" data-map-edge="">
         <IconBase :icon="icon ?? iconHome" :size="15" :stroke-width="1.7" aria-hidden="true" />
         <b>{{ label }}</b>
         <em v-if="detail != null || $slots.detail"><slot name="detail">{{ detail }}</slot></em>

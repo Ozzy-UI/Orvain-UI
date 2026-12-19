@@ -3,6 +3,7 @@ import { enDataActivityFeed } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useNow } from '../../../../internal/useNow';
 import { FeedDay, FeedEventRow, FeedShell, feedKeys, useFeedState, type FeedDayData, type FeedEventData } from '../FeedParts';
+import type { FeedBlockState } from '../FeedParts/types';
 import styles from '@orvain/styles/components/blocks/activityFeed/FeedParts/FeedParts.module.css';
 
 export interface EventRowsBlockProps {
@@ -22,6 +23,10 @@ export interface EventRowsBlockProps {
   /** Copy link was pressed. */
   onCopyLink?: (event: FeedEventData) => void;
   className?: string;
+  /** `loading` (Skeleton rows), `empty` or `error` (with Try again) instead of the rows. Default `ready`. */
+  state?: FeedBlockState;
+  /** Try again was pressed in the error look. */
+  onRetry?: () => void;
 }
 
 /**
@@ -34,14 +39,14 @@ export interface EventRowsBlockProps {
  * move between rows, the right arrow steps into the actions, Enter opens the
  * channel, U marks a row unread.
  */
-export function EventRowsBlock({ title, subtitle, days, now, className, onReadChange, onMarkAllRead, onOpenChannel, onCopyLink }: EventRowsBlockProps) {
+export function EventRowsBlock({ title, subtitle, days, now, className, state = 'ready', onRetry, onReadChange, onMarkAllRead, onOpenChannel, onCopyLink }: EventRowsBlockProps) {
   const t = useMessages(enDataActivityFeed);
   const { now: clock } = useNow(now);
   const all = days.flatMap((d) => d.events);
   const feed = useFeedState(all, { onReadChange, onMarkAllRead, onOpenChannel, onCopyLink });
   const listRef = useRef<HTMLDivElement | null>(null);
   return (
-    <FeedShell title={title ?? t('data.activityFeed.activity')} subtitle={subtitle} unreadCount={feed.unreadCount} markAll onMarkAllRead={() => feed.markAll(t('data.activityFeed.allMarkedRead'))} toast={feed.toast} onToastDone={feed.closeToast} announcement={feed.announcement} className={className}>
+    <FeedShell title={title ?? t('data.activityFeed.activity')} subtitle={subtitle} unreadCount={feed.unreadCount} markAll onMarkAllRead={() => feed.markAll(t('data.activityFeed.allMarkedRead'))} toast={feed.toast} onToastDone={feed.closeToast} announcement={feed.announcement} className={className} state={state} onRetry={onRetry}>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys bubble up from the focusable rows inside the feed */}
       <div ref={listRef} className={styles.list} role="region" aria-label={title ?? t('data.activityFeed.activity')} onKeyDown={(e) => feedKeys(listRef.current, e)}>
         {days.map((d) => (

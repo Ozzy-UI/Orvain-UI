@@ -2,14 +2,11 @@
    the ink and how it darkens with its row. */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   flex: none;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .tone-muted { color: var(--orvain-color-content-muted); }
 .tone-faint { color: var(--orvain-color-content-faint); }
 .tone-primary,
 .root.active { color: var(--orvain-color-content-primary); }
 
-@media (prefers-reduced-motion: reduce) {
-  .root { transition: none; }
-}

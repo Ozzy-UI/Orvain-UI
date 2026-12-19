@@ -15,10 +15,11 @@
    ============================================================ */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   --_bg: var(--file-tile-bg, var(--orvain-color-surface-softer));
   --_bg-hover: var(--file-tile-bg-hover, var(--orvain-color-surface-muted));
-  --_bg-selected: var(--file-tile-bg-selected, var(--orvain-color-brand-surface-tint));
-  --_bg-selected-hover: var(--file-tile-bg-selected-hover, var(--orvain-color-brand-surface-tint-strong));
+  --_bg-selected: var(--file-tile-bg-selected, var(--orvain-color-surface-muted));
+  --_bg-selected-hover: var(--file-tile-bg-selected-hover, var(--orvain-color-surface-muted-strong));
 
   position: relative;
   box-sizing: border-box;
@@ -37,7 +38,6 @@
   font: inherit;
   text-align: start;
   text-decoration: none;
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* On a grey page or bubble the tile is the card colour. */
@@ -182,10 +182,4 @@
 .disabled .tick {
   opacity: var(--orvain-checkbox-card-media-disabled-opacity);
   filter: var(--orvain-checkbox-card-media-disabled-filter);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .root {
-    transition: none;
-  }
 }

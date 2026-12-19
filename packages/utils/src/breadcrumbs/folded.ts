@@ -1,7 +1,7 @@
 /**
  * The folded breadcrumb blocks: demo trails, the rows of the "…" menu, the keyboard and drag
- * models of the width edge, and the DOM watchers that fold the trail to its room and place the
- * truncation tooltip. Nothing here draws markup: the blocks' views read what these return.
+ * models of the width edge, and the DOM watcher that folds the trail to its room. Nothing here
+ * draws markup: the blocks' views read what these return.
  */
 import { bcFitFold, type BcCrumb } from './index';
 
@@ -94,46 +94,6 @@ export function bcFoldRows(trail: readonly BcFoldedCrumb[], hidden: number): BcF
   return rows;
 }
 
-/**
- * Where the "…" card goes inside its host: under the button, kept inside the host, growing
- * from the button's middle. Rects are screen rects; `k` is the host's scale (see `bcScaleOf`).
- */
-export function bcMenuPlace(
-  host: DOMRect,
-  button: DOMRect,
-  width: number,
-  k = 1,
-): { left: number; top: number; origin: number } {
-  const hw = host.width / k;
-  const w = Math.min(width, hw);
-  const bl = (button.left - host.left) / k;
-  const left = Math.max(0, Math.min(bl - 8, hw - w));
-  return {
-    left,
-    top: (button.bottom - host.top) / k + 6,
-    origin: Math.max(12, bl - left + button.width / k / 2),
-  };
-}
-
-/**
- * How tall the menu's list may be so the card stays inside the block: the room under the
- * button (to the block's bottom) less the card's own chrome (head, foot, padding). The list
- * scrolls past that. `null` in a narrow block, where the card is a sheet.
- */
-export function bcMenuCap(
-  root: HTMLElement,
-  button: DOMRect,
-  panel: HTMLElement,
-  list: HTMLElement,
-  narrow = 560,
-): number | null {
-  if (root.offsetWidth <= narrow) return null;
-  const k = bcScaleOf(root);
-  const room = (root.getBoundingClientRect().bottom - button.bottom) / k - 6 - 12;
-  const chrome = panel.offsetHeight - list.offsetHeight;
-  return Math.max(120, Math.min(280, room - chrome));
-}
-
 /* ── the width edge (a window splitter, WAI-ARIA APG) ── */
 
 /** The narrowest the demo edge goes, as a percentage of the block's room. */
@@ -187,8 +147,9 @@ export interface BcFitFoldOptions {
   /** The trail's landmark: its width is the room. */
   nav: HTMLElement;
   /**
-   * A hidden, clipped list that holds every crumb at its natural width (separator included)
-   * followed by one more item: the "…" button with its separator.
+   * A hidden, clipped list that holds every crumb at its natural width (separator and menu
+   * chevron included), then any extra items the trail always draws (marked `data-fit-extra`:
+   * their width is taken off the room), then one more item: the "…" button with its separator.
    */
   measure: HTMLElement;
   /** Called with how many crumbs fold (0 when all fit). */
@@ -199,6 +160,27 @@ export interface BcFitFoldApi {
   /** Measure again (the trail or its text changed). */
   refresh: () => void;
   destroy: () => void;
+}
+
+/** The characters of the current page's label that always stay (the trail folds before it gets less). */
+const MIN_CURRENT_CH = 12;
+
+/**
+ * The least width the current page keeps: 12 characters of its label (measured with a probe in the
+ * crumb's own font) plus what it carries around the label (separator, padding, lead). 0 when the
+ * crumb has no label to measure.
+ */
+function minCurrentWidth(item: HTMLElement, k: number): number {
+  const crumb = item.lastElementChild as HTMLElement | null;
+  const label = crumb && (Array.from(crumb.children).filter((el) => el.tagName === 'SPAN').pop() as HTMLElement | undefined);
+  if (!crumb || !label) return 0;
+  const probe = document.createElement('span');
+  probe.style.cssText = `position:absolute;visibility:hidden;inline-size:${MIN_CURRENT_CH}ch;`;
+  crumb.appendChild(probe);
+  const chars = probe.getBoundingClientRect().width / k;
+  probe.remove();
+  const chrome = (item.getBoundingClientRect().width - label.getBoundingClientRect().width) / k;
+  return chars + chrome;
 }
 
 /** Measures the hidden list against the room and reports the fold; again whenever either resizes. */
@@ -213,8 +195,16 @@ export function attachFitFold({ nav, measure, onFit }: BcFitFoldOptions): BcFitF
     if (items.length < 3) return;
     const k = bcScaleOf(nav);
     const more = items[items.length - 1]!.getBoundingClientRect().width / k;
-    const widths = items.slice(0, -1).map((el) => el.getBoundingClientRect().width / k);
-    const hidden = bcFitFold(widths, more, nav.clientWidth);
+    const crumbs = items.slice(0, -1);
+    // Extras the trail always draws (data-fit-extra: a last item after the current page) take room too.
+    const extra = crumbs
+      .filter((el) => el.hasAttribute('data-fit-extra'))
+      .reduce((sum, el) => sum + el.getBoundingClientRect().width / k, 0);
+    const widths = crumbs
+      .filter((el) => !el.hasAttribute('data-fit-extra'))
+      .map((el) => el.getBoundingClientRect().width / k);
+    const current = crumbs.filter((el) => !el.hasAttribute('data-fit-extra')).pop();
+    const hidden = bcFitFold(widths, more, nav.clientWidth - extra, current ? minCurrentWidth(current, k) : 0);
     if (hidden !== last) {
       last = hidden;
       onFit(hidden);
@@ -241,127 +231,5 @@ export function attachFitFold({ nav, measure, onFit }: BcFitFoldOptions): BcFitF
       if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
     },
-  };
-}
-
-/* ── the truncation tooltip ── */
-
-/** A box in the block's own coordinates (px from its top left). */
-export interface BcBox {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-export interface BcTipTarget {
-  text: string;
-  /** The crumb element, which the tip describes while it is shown. */
-  crumb?: HTMLElement;
-  /** The crumb. */
-  anchor: BcBox;
-  /** The whole trail row (the tip clears it so a wrapped row is never covered). */
-  row: BcBox;
-  /** The block's width, for keeping the tip inside. */
-  room: number;
-}
-
-/** Where the tip goes: above the trail, below it when there is no room, kept inside the block. */
-export function bcTipPlace(
-  target: BcTipTarget,
-  tip: { width: number; height: number },
-): { left: number; top: number; below: boolean } {
-  const { anchor, row, room } = target;
-  let top = Math.min(anchor.top, row.top) - tip.height - 8;
-  let below = false;
-  if (top < 6) {
-    top = Math.max(anchor.top + anchor.height, row.top + row.height) + 8;
-    below = true;
-  }
-  let left = anchor.left + anchor.width / 2 - tip.width / 2;
-  left = Math.max(8, Math.min(left, room - tip.width - 8));
-  return { left, top, below };
-}
-
-const box = (r: DOMRect, o: DOMRect, k: number): BcBox => ({
-  left: (r.left - o.left) / k,
-  top: (r.top - o.top) / k,
-  width: r.width / k,
-  height: r.height / k,
-});
-
-/**
- * Shows the full name of a truncated crumb after a delay (pointer 450ms, keyboard focus
- * 250ms) and hides it on leave, blur, press and Escape (anywhere on the page). `root` is the
- * block, whose box the tip is placed in; `nav` is where the crumbs are.
- */
-export function attachCrumbTip(
-  root: HTMLElement,
-  nav: HTMLElement,
-  show: (target: BcTipTarget) => void,
-  hide: () => void,
-): () => void {
-  let timer = 0;
-  let current: Element | null = null;
-  const cancel = () => {
-    clearTimeout(timer);
-    current = null;
-    hide();
-  };
-  const truncated = (cr: Element | null): cr is HTMLElement => {
-    const lb = cr?.querySelector<HTMLElement>('[data-bc-lb]');
-    return !!cr && !!lb && lb.scrollWidth > lb.clientWidth + 1;
-  };
-  const arm = (cr: HTMLElement, delay: number) => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      if (!cr.isConnected) return;
-      const o = root.getBoundingClientRect();
-      const k = bcScaleOf(root);
-      const lb = cr.querySelector<HTMLElement>('[data-bc-lb]');
-      show({
-        text: lb?.textContent ?? '',
-        crumb: cr,
-        anchor: box(cr.getBoundingClientRect(), o, k),
-        row: box(nav.getBoundingClientRect(), o, k),
-        room: o.width / k,
-      });
-    }, delay);
-  };
-  const crumbOf = (t: EventTarget | null) =>
-    (t as Element | null)?.closest?.('[data-bc-cr]') ?? null;
-  const over = (e: PointerEvent) => {
-    const cr = crumbOf(e.target);
-    if (cr === current) return;
-    cancel();
-    if (cr && truncated(cr)) {
-      current = cr;
-      arm(cr, 450);
-    }
-  };
-  const focus = (e: FocusEvent) => {
-    const cr = crumbOf(e.target);
-    if (cr && truncated(cr) && (e.target as HTMLElement).matches(':focus-visible')) {
-      current = cr;
-      arm(cr, 250);
-    }
-  };
-  const key = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') cancel();
-  };
-  nav.addEventListener('pointerover', over);
-  nav.addEventListener('pointerleave', cancel);
-  nav.addEventListener('pointerdown', cancel, true);
-  nav.addEventListener('focusin', focus);
-  nav.addEventListener('focusout', cancel);
-  document.addEventListener('keydown', key, true);
-  return () => {
-    clearTimeout(timer);
-    nav.removeEventListener('pointerover', over);
-    nav.removeEventListener('pointerleave', cancel);
-    nav.removeEventListener('pointerdown', cancel, true);
-    nav.removeEventListener('focusin', focus);
-    nav.removeEventListener('focusout', cancel);
-    document.removeEventListener('keydown', key, true);
   };
 }

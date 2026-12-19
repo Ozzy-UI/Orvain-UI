@@ -1,6 +1,5 @@
 import { forwardRef, type CSSProperties, type HTMLAttributes } from 'react';
 import { clsx } from 'clsx';
-import shimmer from '@orvain/styles/internal/Shimmer.module.css';
 import styles from '@orvain/styles/components/Skeleton/Skeleton.module.css';
 import { skeletonLength, skeletonLines, skeletonRadius } from '@orvain/utils';
 
@@ -35,7 +34,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   lines?: number;
   /** Corner radius: px number (follows the corner scale) or CSS length. Default: the bar radius, full for circles. */
   radius?: number | string;
-  /** A resting placeholder with no shimmer: a stand-in for content that is not loading (a mock page under a demo). Default false. */
+  /** A resting placeholder: a stand-in for content that is not loading (a mock page under a demo). Default false. */
   still?: boolean;
 }
 
@@ -63,12 +62,11 @@ const SHAPE_CLASS: Record<SkeletonShape, string | undefined> = {
  * Marked `aria-hidden` and `role="presentation"` so screen-readers
  * skip the visual fill; the consumer should announce the loading
  * state on the surrounding container (e.g. `aria-busy="true"`).
- * Every shape carries the shared Shimmer sweep (static fill under
- * reduced motion). The fill is `--orvain-skeleton-color-fill`.
+ * Every shape is a plain still fill (`--orvain-skeleton-color-fill`): no
+ * sweep, no pulse.
  */
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
-  ({ intent = 'text', size, shape, width, height, lines = 1, radius, still = false, className, style, ...rest }, ref) => {
-    const sweep = still ? undefined : shimmer.sweep;
+  ({ intent = 'text', size, shape, width, height, lines = 1, radius, still: _still = false, className, style, ...rest }, ref) => {
     const textBars = shape === 'text' || (!shape && intent === 'text');
     const count = textBars ? skeletonLines(lines) : 1;
     const vars: Record<string, string> = {};
@@ -80,7 +78,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
     if (r) vars['--skl-radius'] = r;
 
     const bars = Array.from({ length: count }, (_, i) => (
-      <div key={i} className={clsx(styles.bar, count > 1 && i === count - 1 && styles.lastLine, sweep)} />
+      <div key={i} className={clsx(styles.bar, count > 1 && i === count - 1 && styles.lastLine)} />
     ));
 
     const showAvatarOrCardBlock = intent === 'avatar' || intent === 'card';
@@ -88,7 +86,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
 
     const trailingBar = showTrailingBar && (
       <div className={styles.bottom}>
-        <div className={clsx(styles.bar, sweep)} />
+        <div className={clsx(styles.bar)} />
       </div>
     );
 
@@ -100,7 +98,6 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
         className={clsx(
           styles.root,
           shape ? SHAPE_CLASS[shape] : INTENT_CLASS[intent],
-          shape && shape !== 'text' && sweep,
           size && SIZE_CLASS[size],
           className,
         )}
@@ -116,16 +113,16 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
           <>
             {/* intent=text: `lines` bars. intent=doubleText: a top-level bar. */}
             {intent === 'text' && bars}
-            {intent === 'doubleText' && <div className={clsx(styles.bar, sweep)} />}
+            {intent === 'doubleText' && <div className={clsx(styles.bar)} />}
 
             {/* intent=avatar: circle leading the row. intent=card: image-area block. */}
-            {intent === 'avatar' && <div className={clsx(styles.circle, sweep)} />}
-            {intent === 'card' && <div className={clsx(styles.block, sweep)} />}
+            {intent === 'avatar' && <div className={clsx(styles.circle)} />}
+            {intent === 'card' && <div className={clsx(styles.block)} />}
 
             {/* intent=avatar / card: a 2-line text column (first bar + trailing bar). */}
             {showAvatarOrCardBlock && (
               <div className={styles.textCol}>
-                <div className={clsx(styles.bar, sweep)} />
+                <div className={clsx(styles.bar)} />
                 {trailingBar}
               </div>
             )}

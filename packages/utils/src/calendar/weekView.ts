@@ -83,11 +83,17 @@ export interface PlacedEvent {
   hide: boolean;
   /** Placed by lanes (a 2px gap between them) instead of cascaded. */
   lanes: boolean;
+  /** Minutes this card shows before a later card covers it (its text keeps to that strip). */
+  lead?: number;
 }
 export interface MoreChip {
   start: number;
   count: number;
 }
+/** Narrowest card that still reads a title beside its square, px (see cardShape). */
+const NARROW_CARD = 84;
+/** Height of a one-line card title, px. */
+const TITLE_ROW = 24;
 const byStart = (a: CalEvent, b: CalEvent) => evStart(a) - evStart(b) || evEnd(b) - evEnd(a);
 
 /**
@@ -96,7 +102,7 @@ const byStart = (a: CalEvent, b: CalEvent) => evStart(a) - evStart(b) || evEnd(b
  * keeps to its left half. Three or more share equal lanes, at most `maxLanes` visible, the rest
  * fold into a "+n" chip.
  */
-function arrangeDay(events: readonly CalEvent[], maxLanes = 3): { placed: PlacedEvent[]; chips: MoreChip[] } {
+function arrangeDay(events: readonly CalEvent[], maxLanes = 3, fit?: { width: number; hh: number }): { placed: PlacedEvent[]; chips: MoreChip[] } {
   const list = [...events].sort(byStart);
   const clusters: CalEvent[][] = [];
   let cur: CalEvent[] = [];
@@ -119,10 +125,19 @@ function arrangeDay(events: readonly CalEvent[], maxLanes = 3): { placed: Placed
     if (c.length === 1) continue;
     if (c.length === 2) {
       const [a, b] = ps as [PlacedEvent, PlacedEvent];
-      if (evStart(b.event) - evStart(a.event) >= 45) {
+      const gap = evStart(b.event) - evStart(a.event);
+      if (gap >= 45) {
         a.under = true;
         b.cl = 0.5;
         b.cw = 0.5;
+        b.stacked = true;
+        b.z = 3;
+      } else if (fit && fit.width / 2 < NARROW_CARD && (gap / 60) * fit.hh >= TITLE_ROW) {
+        // two half lanes would be too narrow for any title: the later card cascades over the
+        // right two thirds and the earlier one shows its title on one line above it
+        a.lead = gap;
+        b.cl = 1 / 3;
+        b.cw = 2 / 3;
         b.stacked = true;
         b.z = 3;
       } else {
@@ -250,7 +265,7 @@ function cardShape(ev: CalEvent, tier: CardTier, ht: number, wpx: number, measur
   if (short || ht < 44) {
     return tw + measure(hmS(s), GRID_FONT_TIME) + 8 > room ? { kind: 'one', sq: true } : { kind: 'one', sq: true, tm: hmS(s) };
   }
-  return { kind: 'full', sq: true, r2: cardRangeShort(s, e), avatars: ht >= 100 && crowd };
+  return { kind: 'full', sq: true, r2: cardRangeShort(s, e), avatars: ht >= 100 && crowd && wpx > 110 };
 }
 
 /* ───────────── the chrome ───────────── */
@@ -278,7 +293,7 @@ export interface WeekInput {
   openId?: string | null;
 }
 
-export const hourLabel = (h: number): string => clockCompact(h * 60);
+const hourLabel = (h: number): string => clockCompact(h * 60);
 
 export function weekDaysOf(sel: string, view: WeekView, weekStartsOn: CalendarWeekStart): string[] {
   if (view === 'day') return [sel];
@@ -315,7 +330,7 @@ export interface GridHeader {
   sel: boolean;
   label: string;
   /** Day bar (lens): width px and the segments. */
-  bar: { width: number; title: string; segs: { category: string; flex: number; past: boolean }[] } | null;
+  bar: { width: number; title: string; segs: { id: string; category: string; flex: number; start: number; end: number; past: boolean }[] } | null;
 }
 export interface GridSpan {
   event: CalEvent;
@@ -377,7 +392,7 @@ export function dayBar(events: readonly CalEvent[], iso: string, now: CalNow, bu
   return {
     width: Math.max(tot ? 4 : 0, Math.min(bucket === 'p' ? 24 : 60, (tot / 60) * (bucket === 'p' ? 3 : 7))),
     title: t('calendar.week.bookedFor', { duration: durationLabel(tot) }),
-    segs: list.map((e) => ({ category: e.category, flex: Math.min(evEnd(e), 18 * 60) - Math.max(evStart(e), 8 * 60), past: isPast(e, now) })),
+    segs: list.map((e) => ({ id: e.id, category: e.category, flex: Math.min(evEnd(e), 18 * 60) - Math.max(evStart(e), 8 * 60), start: evStart(e), end: evEnd(e), past: isPast(e, now) })),
   };
 }
 
@@ -470,14 +485,16 @@ export function gridModel(i: WeekInput): GridModel {
     const tr = tier(iso);
     const W = laneWidth(k);
     const list = dayEvents(i.events, iso).filter((e) => evEnd(e) > WEEK_H0 * 60 && evStart(e) < WEEK_H1 * 60);
-    const { placed, chips } = arrangeDay(list, tr === 'mark' ? 99 : W >= 150 ? 3 : 2);
+    const { placed, chips } = arrangeDay(list, tr === 'mark' ? 99 : W >= 150 ? 3 : 2, tr === 'mark' ? undefined : { width: W, hh });
     const y = (m: number) => ((m - WEEK_H0 * 60) / 60) * hh;
     const cards: GridCard[] = placed
       .filter((p) => !p.hide)
       .map((p) => {
         const ev = p.event;
         const height = Math.max(((evEnd(ev) - evStart(ev)) / 60) * hh - 2, 20);
-        const shape = cardShape(ev, tr, height, W * (p.under ? 0.5 : p.cw), i.measure);
+        let shape = cardShape(ev, tr, p.lead ? Math.min(height, (p.lead / 60) * hh - 2) : height, W * (p.under ? 0.5 : p.cw), i.measure);
+        // a card with a later one over its lower part keeps its title on the top line (a stack), never centred under it
+        if (p.lead && shape.kind === 'one') shape = { kind: 'wrap', sq: true, clamp: 1 };
         return { event: ev, placed: p, top: y(evStart(ev)), height, shape, past: isPast(ev, now), dim: !match(ev), open: i.openId === ev.id, width: W, label: t('calendar.month.eventAria', { title: ev.title, range: rangeLabel(evStart(ev), evEnd(ev)) }) };
       });
     const hasDraft = i.draft?.iso === iso;

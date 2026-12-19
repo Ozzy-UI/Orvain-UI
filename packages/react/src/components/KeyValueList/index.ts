@@ -4,7 +4,6 @@ export type {
   KeyValueListProps,
   KeyValueListEntry,
   KeyValueListLayout,
-  KeyValueListLabelStyle,
   KeyValueListSize,
   KeyValueListColumns,
 } from './KeyValueList';

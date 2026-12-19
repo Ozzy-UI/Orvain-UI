@@ -4,5 +4,5 @@ export const sharedItemsWave4 = {
   kbdQuiet: 'KbdKey quiet: a small cap that drops the hairline for a grey wash and the muted ink',
   kbdQuietOff: 'KbdKey: a cap is not quiet unless asked',
   highlightUnderline: 'Highlight tone underline: a mark with no wash that underlines the match in blue',
-  iconTileFlatPurple: 'IconTile flat with the purple intent: the violet square of the action menus',
+  iconTileFlatPurple: 'IconTile tone with the purple intent: the violet square of the action menus',
 } as const;

@@ -36,7 +36,13 @@ export const linkHref = (url: string) => (/^https?:\/\//.test(url) ? url : `http
 
 /** The embed code of a shared page: the same address under /embed/. */
 export function linkEmbedCode(url: string, height = 480): string {
-  const src = linkHref(url).replace('/d/', '/embed/');
+  const src = linkHref(url)
+    .replace('/d/', '/embed/')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
   return `<iframe src="${src}" width="100%" height="${height}" style="border:0"></iframe>`;
 }
 

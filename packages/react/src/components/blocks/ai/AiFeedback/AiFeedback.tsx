@@ -1,7 +1,7 @@
 import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { BlockBodyState, type BlockBodyStateName } from '../../state/BlockBodyState';
 import {
-  iconCheck,
   iconClock,
   iconClose,
   iconCloseCircle,
@@ -13,17 +13,17 @@ import {
   iconText,
   type IconSource,
 } from '@orvain/icons';
-import { enGeneralAiFeedback, type OrvainMessageKey } from '@orvain/utils';
+import { enGeneralAiFeedback, type OrvainMessageKey, enGeneralAiState } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { useControllableState } from '../../../../internal/useControllableState';
-import { AiShimmerText } from '../../../AiShimmerText';
 import { FlatButton } from '../../../FlatButton';
 import { IconButton } from '../../../IconButton';
 import { IconBase } from '../../../Icon/IconBase';
+import { Tag } from '../../../Tag';
+import { AiReceipt } from '../AiReceipt';
 import { TextArea } from '../../../TextArea/TextArea';
 import type { AiMessageFeedback } from '../AiMessageActions';
 import { Text } from '../../../Text';
-import { StatusIcon } from '../../../StatusIcon';
 import styles from '@orvain/styles/components/blocks/ai/AiFeedback/AiFeedback.module.css';
 import { Fold } from '../../../Fold';
 import { VisuallyHidden } from '../../../VisuallyHidden';
@@ -36,7 +36,7 @@ export type AiFeedbackStatus = 'open' | 'sending' | 'sent';
 export interface AiFeedbackReason {
   key: string;
   label: string;
-  /** A quiet icon (name or definition) in the pill's 14px slot; a check takes
+  /** A quiet icon (name or definition) at the start of the tag; a check takes
    *  its place once picked. */
   icon?: IconSource;
   /** The note's placeholder once this reason is picked ("What has changed since?"). */
@@ -70,7 +70,7 @@ export interface AiFeedbackProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   note?: string;
   defaultNote?: string;
   onNoteChange?: (note: string) => void;
-  /** The passage marked as wrong in the answer: a rose quote beside Send. */
+  /** The passage marked as wrong in the answer: a dismissible tag beside Send. */
   quote?: string | null;
   /** Shows the quote's ×. */
   onQuoteRemove?: () => void;
@@ -82,6 +82,12 @@ export interface AiFeedbackProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   onSubmit?: (value: AiFeedbackValue) => void;
   /** Shows the ×. */
   onClose?: () => void;
+  /** Send failed: an error line under the note (an AiReceipt, tone `error`); Send stays pressable to try again. */
+  error?: string;
+  /** Replaces the reasons with a loading skeleton, the empty picture or the error with a Retry pill. The question and Close stay. */
+  state?: BlockBodyStateName;
+  /** The Retry pill of the `error` state. */
+  onRetry?: () => void;
   /** `sent`: the receipt's words. Default `general.aiFeedback.sent`. */
   receipt?: string;
   /** `sent`: after the receipt, quieter. Default the picked reason. */
@@ -108,11 +114,12 @@ const BAD: [string, IconSource][] = [
 
 /**
  * AiFeedback — the well under AiMessageActions once a thumb is pressed. It
- * opens in place and asks one short question with flat reason pills (a quiet
- * icon that turns into a check in the same slot, so a pill never changes
- * width). Good sends on one press. Bad opens a note under the pills once a
- * reason is picked, with the passage marked as wrong and an ink Send in its
- * bottom row. Sent, the well folds to a receipt with Undo and one next step.
+ * opens in place and asks one short question with selectable reason tags (a
+ * quiet icon that turns into a check in the same slot, so a tag never changes
+ * width). Good sends on one press. Bad opens a note under the tags once a
+ * reason is picked, with the passage marked as wrong (a dismissible tag) and a
+ * Send pill in its bottom row. Sent, the well folds to an AiReceipt with Undo
+ * and one next step.
  */
 export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
   (
@@ -131,6 +138,9 @@ export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
       onQuoteRemove,
       markable,
       privacy,
+      error,
+      state,
+      onRetry,
       onSubmit,
       onClose,
       receipt,
@@ -142,7 +152,7 @@ export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
     },
     ref,
   ) => {
-    const t = useMessages(enGeneralAiFeedback);
+    const t = useMessages(enGeneralAiFeedback, enGeneralAiState);
     const uid = useId();
     const [value, setValue] = useControllableState<string | null>({ value: valueProp, defaultValue, onChange: onValueChange, name: 'AiFeedback value' });
     const [note, setNote] = useControllableState<string>({ value: noteProp, defaultValue: defaultNote, onChange: onNoteChange, name: 'AiFeedback note' });
@@ -171,18 +181,10 @@ export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
     if (status === 'sent') {
       return (
         <div ref={ref} className={clsx(styles.root, className)} data-status="sent" data-rating={rating} {...rest}>
-          <div className={styles.receipt} role="status">
-            <StatusIcon className={styles.ok} status="done" appearance="badge" aria-hidden="true" />
-            <span className={styles.receiptText}>
-              <b>{receipt ?? t('general.aiFeedback.sent')}</b>
-              {(receiptMeta ?? picked?.label) != null && <span className={styles.receiptMeta}>{receiptMeta ?? picked?.label}</span>}
-            </span>
-            {onUndo && (
-              <FlatButton className={styles.text} variant="tertiary" intent="neutral" size="xs" leftIcon={false} rightIcon={false} onClick={onUndo}>
-                {t('general.aiFeedback.undo')}
-              </FlatButton>
-            )}
-            {action}
+          <div className={styles.receipt}>
+            <AiReceipt detail={receiptMeta ?? picked?.label} onUndo={onUndo} undoLabel={t('general.aiFeedback.undo')} action={action}>
+              {receipt ?? t('general.aiFeedback.sent')}
+            </AiReceipt>
           </div>
         </div>
       );
@@ -202,53 +204,46 @@ export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
       >
         <div className={styles.well}>
           <div className={styles.head}>
-            <span id={`${uid}-q`} className={styles.question}>
+            <Text as="span" id={`${uid}-q`} variant="body" size={14} weight="medium">
               {question ?? t(good ? 'general.aiFeedback.questionGood' : 'general.aiFeedback.questionBad')}
-            </span>
+            </Text>
             {onClose && (
               <IconButton
-                className={styles.close}
                 look="tertiary"
                 intent="neutral"
                 size="2xs"
+                shape="round"
+                icon={iconClose}
                 aria-label={t('general.aiFeedback.close')}
                 onClick={onClose}
-              >
-                <IconBase icon={iconClose} size={14} aria-hidden="true" />
-              </IconButton>
+              />
             )}
           </div>
+          {state ? <BlockBodyState state={state} onRetry={onRetry} emptyTitle={t('general.aiState.feedbackTitle')} emptyText={t('general.aiState.feedbackText')} /> : null}
+          {!state && (
           <div className={styles.reasons} role="group" aria-label={t('general.aiFeedback.reasons')}>
             {reasons.map((r) => (
-              <FlatButton
+              <Tag
                 key={r.key}
-                className={styles.reason}
-                variant="secondary"
-                intent="neutral"
-                size="xs"
-                leftIcon={false}
-                rightIcon={false}
-                aria-pressed={value === r.key}
+                size="md"
+                selected={value === r.key}
+                selectedTone="neutral"
+                showCheck
                 disabled={sending}
-                swapLeftIcon={
-                  <span className={styles.slot} aria-hidden="true">
-                    {r.icon != null && <IconBase className={styles.icon} icon={r.icon} size={14} />}
-                    <IconBase className={styles.check} icon={iconCheck} size={14} />
-                  </span>
-                }
-                onClick={() => pick(r.key)}
+                leading={r.icon != null ? <IconBase icon={r.icon} size="sm" aria-hidden="true" /> : undefined}
+                onSelectedChange={() => pick(r.key)}
               >
                 {r.label}
-              </FlatButton>
+              </Tag>
             ))}
           </div>
-          {!good && (
+          )}
+          {!good && !state && (
             <Fold open={!!picked} fade className={styles.fold}>
               <TextArea
                 className={styles.note}
                 variant="v4"
                 compact
-                hideResizeHandle
                 rows={1}
                 aria-label={t('general.aiFeedback.note')}
                 placeholder={placeholder ? `${placeholder} ${t('general.aiFeedback.optional')}` : t('general.aiFeedback.note')}
@@ -264,26 +259,22 @@ export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
                 toolbar={
                   <div className={styles.noteFoot}>
                     {quote ? (
-                      <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" className={styles.quote}>
-                        <IconBase className={styles.flag} icon={iconFlag} size={13} aria-hidden="true" />
-                        <VisuallyHidden>{t('general.aiFeedback.marked')}: </VisuallyHidden>
-                        <span className={styles.quoteText}>“{quote}”</span>
-                        {onQuoteRemove && (
-                            <IconButton
-                            className={styles.unmark}
-                              look="tertiary"
-                            intent="neutral"
-                            size="2xs"
-                            aria-label={t('general.aiFeedback.removeMark')}
-                            onClick={onQuoteRemove}
-                            >
-                              <IconBase icon={iconClose} size={12} aria-hidden="true" />
-                            </IconButton>
-                        )}
-                      </Text>
+                      <span className={styles.quote}>
+                        <Tag
+                          size="sm"
+                          className={styles.quoteTag}
+                          leading={<IconBase icon={iconFlag} size="sm" aria-hidden="true" />}
+                          dismissible={onQuoteRemove != null}
+                          dismissAriaLabel={t('general.aiFeedback.removeMark')}
+                          onDismiss={() => onQuoteRemove?.()}
+                        >
+                          <VisuallyHidden>{t('general.aiFeedback.marked')}: </VisuallyHidden>
+                          <span className={styles.quoteText}>“{quote}”</span>
+                        </Tag>
+                      </span>
                     ) : markable ? (
-                      <Text as="span" size={12} weight="inherit" leading="inherit" tone="inherit" family="inherit" className={styles.hint}>
-                        <IconBase icon={iconFlag} size={13} aria-hidden="true" />
+                      <Text as="span" variant="caption" size={12} className={styles.hint}>
+                        <IconBase icon={iconFlag} size="sm" aria-hidden="true" />
                         <span>{t('general.aiFeedback.markHint')}</span>
                       </Text>
                     ) : (
@@ -294,19 +285,26 @@ export const AiFeedback = forwardRef<HTMLDivElement, AiFeedbackProps>(
                       variant="primary"
                       intent="neutral"
                       size="xs"
+                      pill
                       leftIcon={false}
                       rightIcon={false}
-                      aria-busy={sending || undefined}
+                      loading={sending}
+                      aria-label={sending ? t('general.aiFeedback.sending') : undefined}
                       disabled={!picked}
                       onClick={send}
                     >
-                      {sending ? <AiShimmerText className={styles.shimmer}>{t('general.aiFeedback.sending')}</AiShimmerText> : t('general.aiFeedback.send')}
+                      {t('general.aiFeedback.send')}
                     </FlatButton>
                   </div>
                 }
               />
-              <Text size={12} weight="inherit" leading={16} tone="inherit" family="inherit" className={styles.privacy}>{privacy ?? t('general.aiFeedback.privacy')}</Text>
+              <Text as="p" variant="caption" size={12} className={styles.privacy}>{privacy ?? t('general.aiFeedback.privacy')}</Text>
             </Fold>
+          )}
+          {error != null && error !== '' && (
+            <AiReceipt tone="error" className={styles.error}>
+              {error}
+            </AiReceipt>
           )}
         </div>
       </div>

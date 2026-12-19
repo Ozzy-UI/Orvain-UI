@@ -12,6 +12,7 @@ import type { SwatchData } from './swatchTypes';
 import type { ColorModel } from './useColorModel';
 import Text from '../../../Text/Text.vue';
 import styles from '@orvain/styles/components/blocks/color/ColorKit/ColorKit.module.css';
+const FRESH_MS = 400;
 
 /** Circle swatches as an APG radio group; the one that matches the model is ringed. */
 const props = withDefaults(
@@ -73,7 +74,7 @@ watch(
     const next = [cur, ...list.value.filter((x) => !match(x))].slice(0, props.max);
     fresh.value = 0;
     apply(next);
-    setTimeout(() => (fresh.value = -1), 400);
+    setTimeout(() => (fresh.value = -1), FRESH_MS);
   },
 );
 const onKeydown = (e: KeyboardEvent) => {
@@ -98,13 +99,13 @@ const onSave = () => {
   const k = list.value.findIndex(match);
   if (k >= 0) {
     nudged.value = k;
-    setTimeout(() => (nudged.value = -1), 400);
+    setTimeout(() => (nudged.value = -1), FRESH_MS);
     say(t('data.color.alreadySaved', { hex: cur.hex }));
     return;
   }
   apply([...list.value, cur]);
   fresh.value = list.value.length - 1;
-  setTimeout(() => (fresh.value = -1), 400);
+  setTimeout(() => (fresh.value = -1), FRESH_MS);
   say(t('data.color.saved', { hex: cur.hex }));
 };
 </script>

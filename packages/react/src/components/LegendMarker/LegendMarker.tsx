@@ -15,6 +15,11 @@ import styles from '@orvain/styles/components/LegendMarker/LegendMarker.module.c
  * - `flat-line` / `flat-dash`: a 12px line, solid or dashed; `flat-target`: a 2 by 12 upright line.
  * - `flat-tick`, `flat-hatch`, `flat-dots`, `flat-ring`: the chart textures as a 12 by 10 key
  *   (upright ticks, diagonal lines on a wash, a dot grid, an open ring).
+ * - `scale`: a key to read a range off, not one series: `scaleKind="size"` is open circles
+ *   growing with their `steps` (a bubble chart's sizes), `scaleKind="ramp"` is filled
+ *   discs fading from empty to the full colour (a heat or calendar ramp), `scaleKind="width"`
+ *   is short round lines growing thicker with their `steps` (a flow map's lane widths). Each
+ *   step can carry a `label` under it.
  *
  * The flat keys ignore `size`, `theme`, `rounded` and `texture`; they paint `color`
  * and read two custom properties a caller can set on the marker or any ancestor:
@@ -35,14 +40,29 @@ export type LegendMarkerType =
   | 'flat-hatch'
   | 'flat-dots'
   | 'flat-ring'
-  | 'flat-dash';
+  | 'flat-dash'
+  | 'scale';
+
+/** Look of a `scale` key: `size` (open circles that grow), `ramp` (filled discs, empty to full colour) or `width` (lines that thicken). */
+export type LegendMarkerScaleKind = 'size' | 'ramp' | 'width';
+
+/** One step of a `scale` key. */
+export interface LegendMarkerScaleStep {
+  /** Where the step sits, 0 to 1: the circle's size, or how much of the colour the disc takes. */
+  level: number;
+  /** Text under the step ("$5M", "Less"). */
+  label?: string | undefined;
+  /** `size` scale: `hatch` draws the circle hatched (the negative side of a diverging scale); `solid` (default) fills it. */
+  texture?: 'solid' | 'hatch' | undefined;
+  /** `ramp` scale: the step's own paint (a token `var(...)`), drawn solid in place of the mix of `level` (a stepped heat scale). */
+  paint?: string | undefined;
+}
 
 /** Figma "Size": `md` Medium (20), `sm` Small (16), `xs` Extra-Small (12, swatch only). */
 export type LegendMarkerSize = 'md' | 'sm' | 'xs';
 
-/** Figma "Theme" plus `ghost64` / `ghost40`, the website single-hue heat-key
- *  steps (match ChartBarSegment `ghost-64` / `ghost-40`). */
-export type LegendMarkerTheme = ChartTheme | 'ghost64' | 'ghost40';
+/** Figma "Theme" plus `ghost40`, the website single-hue heat-key step (matches ChartBarSegment `ghost-40`). */
+export type LegendMarkerTheme = ChartTheme | 'ghost40';
 
 export interface LegendMarkerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Legend key style (default `dot`). */
@@ -59,6 +79,10 @@ export interface LegendMarkerProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   pattern?: boolean;
   /** `swatch` only: texture over the colour (default `hatch` with `pattern`, else `solid`). */
   texture?: ChartTexture;
+  /** `scale` only: `size` circles (default) or a colour `ramp`. */
+  scaleKind?: LegendMarkerScaleKind;
+  /** `scale` only: the steps, left to right (default 3 sizes, or a 5-step ramp). */
+  steps?: LegendMarkerScaleStep[];
   /** Accessible name. Without it the marker is decorative (`aria-hidden`). */
   label?: string;
 }
@@ -78,6 +102,7 @@ const TYPE_CLASS: Record<LegendMarkerType, string> = {
   'flat-dots': styles.typeFlatDots!,
   'flat-ring': styles.typeFlatRing!,
   'flat-dash': styles.typeFlatDash!,
+  scale: styles.typeScale!,
 };
 
 const SIZE_CLASS: Record<LegendMarkerSize, string> = {
@@ -88,7 +113,6 @@ const SIZE_CLASS: Record<LegendMarkerSize, string> = {
 
 const THEME_CLASS: Record<LegendMarkerTheme, string | undefined> = {
   solid: undefined,
-  ghost64: styles.themeGhost64,
   ghost40: styles.themeGhost40,
   ghost20: styles.themeGhost20,
   ghost8: styles.themeGhost8,
@@ -120,6 +144,13 @@ const TEXTURE_CLASS: Record<ChartTexture, string | undefined> = {
   gradient: texture.gradient,
 };
 
+/** The steps of a `scale` key without `steps`. */
+const DEFAULT_STEPS: Record<LegendMarkerScaleKind, LegendMarkerScaleStep[]> = {
+  size: [{ level: 0.25 }, { level: 0.5 }, { level: 1 }],
+  ramp: [{ level: 0 }, { level: 0.25 }, { level: 0.5 }, { level: 0.75 }, { level: 1 }],
+  width: [{ level: 0.25 }, { level: 0.6 }, { level: 1 }],
+};
+
 /** A `var(--…)` paint has no colour class: all three marker roles take it. */
 function paintVars(color: ChartPaint): CSSProperties | undefined {
   return isChartVarPaint(color)
@@ -137,6 +168,8 @@ export const LegendMarker = forwardRef<HTMLSpanElement, LegendMarkerProps>(
       rounded = false,
       pattern = true,
       texture: textureProp,
+      scaleKind = 'size',
+      steps,
       label,
       className,
       style,
@@ -157,7 +190,8 @@ export const LegendMarker = forwardRef<HTMLSpanElement, LegendMarkerProps>(
         className={clsx(
           styles.root,
           TYPE_CLASS[type],
-          type !== 'bar' && !type.startsWith('flat') && SIZE_CLASS[size],
+          type !== 'bar' && type !== 'scale' && !type.startsWith('flat') && SIZE_CLASS[size],
+          type === 'scale' && (scaleKind === 'ramp' ? styles.scaleRamp : scaleKind === 'width' ? styles.scaleWidth : styles.scaleSize),
           isChartVarPaint(color) ? undefined : COLOR_CLASS[color],
           isSwatch && THEME_CLASS[theme],
           isSwatch && rounded && styles.rounded,
@@ -167,7 +201,16 @@ export const LegendMarker = forwardRef<HTMLSpanElement, LegendMarkerProps>(
         )}
         style={vars ? { ...vars, ...style } : style}
         {...rest}
-      />
+      >
+        {type === 'scale'
+          ? (steps ?? DEFAULT_STEPS[scaleKind]).map((step, i, all) => (
+              <span key={i} className={styles.scaleStep}>
+                <span className={clsx(styles.scaleDot, step.texture === 'hatch' && styles.scaleHatch, step.texture === 'solid' && styles.scaleSolid)} style={(step.paint ? { '--marker-step': '1', '--marker-dot': step.paint } : { '--marker-step': String(Math.min(Math.max(step.level, 0), 1)) }) as unknown as CSSProperties} />
+                {all.some((x) => x.label) ? <span className={styles.scaleLabel}>{step.label}</span> : null}
+              </span>
+            ))
+          : null}
+      </span>
     );
   },
 );

@@ -4,11 +4,10 @@ import { clsx } from 'clsx';
 import styles from '@orvain/styles/components/Avatar/Avatar.module.css';
 import { avatarPersonas, getPersonaAsset, type PersonaId } from './personas';
 import AvatarStatusBadge from '../AvatarStatusBadge/AvatarStatusBadge.vue';
-import { STATUS_LABEL } from '../AvatarStatusBadge/statusLabels';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 
 /** Figma "Avatar [1.0]" Size property, in px. Code only: `16` (a face inside a line of
- *  text or a small pill: one initial, no badge, no presence dot), `28` and `36` (a row
+ *  text or a small pill: two small initials, no badge, no presence dot), `28` and `36` (a row
  *  face beside 36px icon tiles). */
 export type AvatarSize = 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 56 | 64 | 72 | 80 | 100;
 
@@ -25,8 +24,6 @@ export type AvatarSize = 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 56 | 64 | 72 | 
  * disc in a soft tint (`--avatar-bg`), an 8% hairline and small secondary-ink
  * initials; the photo takes the same disc when `src` is set.
  *
- * Legacy `mark` draws icon content on a filled disc. For AI, use AiMark.
- *
  * Without a `persona` the disc uses Figma's neutral palette (#fcfcfc / #2a2a2a).
  */
 export type AvatarVariant =
@@ -36,9 +33,7 @@ export type AvatarVariant =
   | 'illustration'
   | 'text'
   | 'icon'
-  | 'soft'
-  /** @deprecated for AI, use AiMark. */
-  | 'mark';
+  | 'soft';
 
 /** Presence drawn as a dot cut out of the surface behind (`--avatar-cutout`): the one
  *  presence dot of the library (AvatarButton and the deprecated PresenceIndicator draw it too). */
@@ -50,8 +45,7 @@ export type AvatarPresence = 'online' | 'away' | 'busy' | 'offline';
 export type AvatarTone = 'brand' | 'violet' | 'success' | 'warning';
 
 export interface AvatarProps {
-  /** Avatar style.
-   * @deprecated Only `variant="mark"`: for AI, use AiMark. */
+  /** Avatar style. For an AI face use AiMark (a full circle), not an Avatar. */
   variant?: AvatarVariant;
   /** Figma Size property in px. Default `40`. Sets text size, inner ring and badge frames. */
   size?: AvatarSize;
@@ -61,7 +55,7 @@ export interface AvatarProps {
   alt?: string;
   /** Full name used to derive initials when `variant="text"` and `initials` is unset. */
   name?: string;
-  /** Override the auto-derived initials (max 2 characters used by Figma; the 16 face shows the first one). */
+  /** Override the auto-derived initials (max 2 characters; every size shows both). */
   initials?: string;
   /** Named persona from the built-in persona set. When set, auto-populates src, name, initials, alt
    *  and the Figma persona colours (disc, initials, icon, verified badge). Explicit props override. */
@@ -77,9 +71,6 @@ export interface AvatarProps {
   /** Overrides the verified badge's check colour (default white, or the persona's check
    *  colour when `persona` is set) — e.g. #070707 on a light `verifiedBadgeColor`. */
   verifiedBadgeCheckColor?: string;
-  /** @deprecated Use `presence="online"`. Kept as a wrapper: it draws the same
-   *  presence dot, so every online dot in the library is one dot, one green. */
-  showOnlineStatus?: boolean;
   /** A presence dot at the bottom right, cut out of the surface the face sits on
    *  (`--avatar-cutout`, white by default): `online` green, `away` amber, `busy` red,
    *  `offline` grey. Sized for the soft face (none at 20). Announced with the name. */
@@ -97,7 +88,7 @@ const props = withDefaults(defineProps<AvatarProps>(), {
 const { ariaLabel } = useAriaLabel();
 
 defineSlots<{
-  /** Custom icon SVG for `variant="icon"` (defaults to a person silhouette), or the mark drawn on the disc for `variant="mark"`. */
+  /** Custom icon SVG for `variant="icon"` (defaults to a person silhouette). */
   icon?(): unknown;
 }>();
 
@@ -124,20 +115,16 @@ const resolvedName = computed(() => props.name ?? personaData.value?.name);
 const resolvedInitials = computed(() => props.initials ?? personaData.value?.initials);
 const resolvedAlt = computed(() => props.alt ?? resolvedName.value);
 
-// Two letters cannot be read on the 16 face: it shows the first one.
-const initialsText = computed(() => {
-  const both = deriveInitials(resolvedName.value, resolvedInitials.value);
-  return props.size === 16 ? both.slice(0, 1) : both;
-});
+// Always both letters, at every size.
+const initialsText = computed(() => deriveInitials(resolvedName.value, resolvedInitials.value));
 const fallbackAlt  = computed(() => resolvedAlt.value ?? ariaLabel.value ?? '');
-// `showOnlineStatus` is the old name of `presence="online"`: one dot for both.
-const dot = computed<AvatarPresence | undefined>(() => props.presence ?? (props.showOnlineStatus ? 'online' : undefined));
+const dot = computed<AvatarPresence | undefined>(() => props.presence);
 // Append the status words for the built-in badges so online/verified state
 // is announced, not just visible. aria-hidden on the badges themselves
 // means this is the only place it's exposed.
 const accessibleName = computed(() => {
   const status = [
-    dot.value ? STATUS_LABEL[dot.value]!.toLowerCase() : undefined,
+    dot.value,
     props.showVerifiedBadge ? 'verified' : undefined,
   ].filter(Boolean) as string[];
   return ariaLabel.value ?? ([resolvedName.value ?? resolvedAlt.value, ...status].filter(Boolean).join(', ') || undefined);
@@ -171,8 +158,7 @@ const needsDisc = computed(() =>
   props.variant === 'illustration' ||
   props.variant === 'text' ||
   props.variant === 'icon' ||
-  props.variant === 'soft' ||
-  props.variant === 'mark',
+  props.variant === 'soft',
 );
 const needsImage = computed(() =>
   props.variant === 'image' ||
@@ -204,7 +190,6 @@ const needsImage = computed(() =>
       />
       <!-- Drawn by CSS from data-initials: the disc is a picture, so its letters are not page text. -->
       <span v-if="(variant === 'text' || (variant === 'soft' && !resolvedSrc)) && initialsText" :class="styles.text" :data-initials="initialsText"></span>
-      <span v-if="variant === 'mark' && $slots.icon" :class="styles.icon"><slot name="icon" /></span>
       <span v-if="variant === 'icon'" :class="styles.icon">
         <slot name="icon">
           <!-- Figma "Icon Style": head Ø40% at (30%, 20%) with 90% opacity,

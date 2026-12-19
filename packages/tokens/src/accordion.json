@@ -54,6 +54,19 @@
       "bodyMdLineHeight": { "value": "1.5", "type": "number", "description": "Figma Body/Medium line-height" },
       "bodyMdTracking": { "value": "-0.176", "type": "dimension", "description": "Figma -1.1% of 16px" },
       "fontFamily": { "value": "Satoshi, sans-serif", "type": "string", "description": "Figma Font Family/Primary" }
+    },
+    "layout": {
+      "faqAskMeasure": { "value": "420", "type": "dimension", "description": "Short measure of the FAQ ask side column." },
+      "faqChaptersColumn": { "value": "228", "type": "dimension", "description": "Width of the FAQ chapters index column." },
+      "settingsLabelBasis": { "value": "120", "type": "dimension", "description": "Flex basis of a short settings panel label." },
+      "settingsFieldBasis": { "value": "240", "type": "dimension", "description": "Flex basis of a settings panel field." },
+      "settingsFieldMaxWidth": { "value": "320", "type": "dimension", "description": "Widest a settings panel field grows." },
+      "settingsActionBasis": { "value": "160", "type": "dimension", "description": "Flex basis of a settings panel row action." },
+      "markSoftSize": { "value": "28", "type": "dimension", "description": "Size of the soft disclosure mark." },
+      "rowMinHeightSmall": { "value": "36", "type": "dimension", "description": "Shortest a small disclosure row grows." },
+      "itemMediaSize": { "value": "44", "type": "dimension", "description": "Size of an accordion item's media tile." },
+      "settingsRowMinHeight": { "value": "50", "type": "dimension", "description": "Shortest a settings row grows." },
+      "settingsSessionMinHeight": { "value": "56", "type": "dimension", "description": "Shortest a settings session row grows." }
     }
   }
 }

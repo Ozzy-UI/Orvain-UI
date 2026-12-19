@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Accordion, AccordionSection } from '../components/Accordion';
 import { iconLock } from '@orvain/icons';
 import styles from '@orvain/styles/components/Accordion/Accordion.module.css';
+import mark from '@orvain/styles/components/DisclosureRow/DisclosureMark.module.css';
 import { accordion as c } from '../../../../tests/cases/Accordion';
 
 const ITEMS = [
@@ -27,7 +28,6 @@ describe(c.name, () => {
   it(c.defaults, () => {
     const { container } = render(<Accordion items={ITEMS} />);
     expect(container.querySelectorAll('[aria-expanded="true"]')).toHaveLength(0);
-    expect(container.firstElementChild).not.toHaveClass(styles.plus!);
     fireEvent.click(header('Alpha'));
     fireEvent.click(header('Beta'));
     expect(container.querySelectorAll('[aria-expanded="true"]')).toHaveLength(2);
@@ -90,9 +90,9 @@ describe(c.name, () => {
 
   it(c.plusMark, () => {
     const { container } = render(<Accordion items={ITEMS} mark="plus" />);
-    expect(container.firstElementChild).toHaveClass(styles.plus!);
-    expect(container.querySelector(`.${styles.plusMinus}`)).not.toBeNull();
-    expect(container.querySelector(`.${styles.chevron}`)).toBeNull();
+    expect(container.querySelector(`.${mark.disc}`)).not.toBeNull();
+    expect(container.querySelector(`.${mark.plusMinus}`)).not.toBeNull();
+    expect(container.querySelector(`.${mark.chevron}`)).toBeNull();
   });
 
   it(c.paragraphs, () => {
@@ -140,14 +140,14 @@ describe(c.name, () => {
 
   it(c.marks, () => {
     const { container, rerender } = render(<AccordionSection title="A" mark="plusMinus" markFace="soft" />);
-    expect(container.querySelector(`.${styles.mark}`)).toHaveClass(styles.soft!);
-    expect(container.querySelector(`.${styles.plusMinus}`)).toHaveClass(styles.turn!);
-    expect(container.firstElementChild).not.toHaveClass(styles.round!);
+    expect(container.querySelector(`.${styles.mark}`)).toHaveClass(mark.soft!);
+    expect(container.querySelector(`.${mark.plusMinus}`)).toHaveClass(mark.turn!);
+    expect(container.querySelector(`.${mark.disc}`)).toBeNull();
     rerender(<AccordionSection title="A" mark="none" />);
     expect(container.querySelector(`.${styles.mark}`)).toBeNull();
     rerender(<AccordionSection title="A" mark="none" markIcon={iconLock} />);
     expect(container.querySelector(`.${styles.mark} svg`)).not.toBeNull();
-    expect(container.querySelector(`.${styles.chevron}`)).toBeNull();
+    expect(container.querySelector(`.${mark.chevron}`)).toBeNull();
   });
 
   it(c.markStart, () => {

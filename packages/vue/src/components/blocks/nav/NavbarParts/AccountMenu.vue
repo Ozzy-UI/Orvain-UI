@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { NavbarPerson } from '@orvain/utils';
-import Av from './Av.vue';
+import Avatar from '../../../Avatar/Avatar.vue';
+import ListRow from '../../../ListRow/ListRow.vue';
+import { computed } from 'vue';
 import GlideBox from './GlideBox.vue';
 import Ic from './Ic.vue';
 import DropdownMenuItem from '../../../DropdownMenuItem/DropdownMenuItem.vue';
@@ -21,6 +23,7 @@ const MENU_ITEMS = [
 const props = defineProps<{ open: boolean; trigger: HTMLElement | null; person: NavbarPerson; showRole?: boolean | undefined; focus?: 'first' | 'last' | undefined }>();
 const emit = defineEmits<{ close: [restoreFocus: boolean]; signOut: [] }>();
 const env = useNavbarEnv();
+const url = computed(() => env.src(props.person.image));
 
 const onPick = (it: HTMLElement) => {
   const act = it.dataset.act;
@@ -32,14 +35,16 @@ const onPick = (it: HTMLElement) => {
 
 <template>
   <NavPopover :open="props.open" :trigger="props.trigger" kind="menu" :label="env.t('data.navbar.account')" :width="288" :focus="props.focus ?? 'first'" @close="emit('close', $event)" @pick="onPick">
-    <div :class="styles.popH">
-      <Av :image="person.image" :name="person.name" size="lg" />
-      <span :class="styles.who">
-        <b>{{ person.name }}</b>
-        <span>{{ person.email }}</span>
-        <span v-if="showRole && person.role">{{ person.role }}</span>
-      </span>
-    </div>
+    <ListRow as="div" size="lg" :class="styles.acctHead" :title="person.name">
+      <template #leading>
+        <Avatar v-if="url" :size="40" variant="imageWithBg" :name="person.name" :src="url" alt="" />
+        <Avatar v-else :size="40" variant="text" :name="person.name" />
+      </template>
+      <template #description>
+        {{ person.email }}
+        <template v-if="showRole && person.role"><br />{{ person.role }}</template>
+      </template>
+    </ListRow>
     <Divider :class="styles.sep" />
     <GlideBox :class="[styles.ml, styles.mlAcct, glideHostClass]" role="menu" :aria-label="env.t('data.navbar.account')">
       <DropdownMenuItem

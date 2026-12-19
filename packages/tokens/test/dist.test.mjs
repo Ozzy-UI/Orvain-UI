@@ -136,8 +136,6 @@ const PAIRS = [
   ['--orvain-color-content-purple', '--orvain-color-purple-surface-subtle', 4.5, ['light']],
   ['--orvain-color-purple-content-secondary', '--orvain-color-purple-surface-subtle', 4.5, ['light']],
   ['--orvain-color-content-on-solid-subtle', '--orvain-color-surface-dark', 4.5, ['light', 'dark']],
-  ['--orvain-chart-tip-text', '--orvain-chart-tip-negative', 4.5, ['light', 'dark']],
-  ['--orvain-chart-tip-text', '--orvain-chart-tip-positive', 4.5, ['light', 'dark']],
   // Block-design palette (2026-11): status text on its tints, secondary text, control boundaries.
   ['--orvain-color-success-content-on-tint', '--orvain-color-success-surface-subtle', 4.5, ['light']],
   ['--orvain-color-warning-content-on-tint', '--orvain-color-warning-surface-subtle', 4.5, ['light']],

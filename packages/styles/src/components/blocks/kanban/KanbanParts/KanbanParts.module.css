@@ -1,0 +1,162 @@
+/*
+ * Kanban parts: what the Task board and the Deal board share (menu, filter button, draft card, key
+ * hint, face, loading card) and the board's size vars. Normal-case text, soft badges, the one
+ * floating shadow, border-subtle hairlines, surface-softer washes. Colour only through semantic
+ * tokens, so dark follows on its own.
+ *
+ * Size vars (on `.root`, `kanbanRootClass` / KanbanBoardRoot; a board uses them, defines none):
+ *   --kb-col         a column's width        --kb-card-cover   the cover image's height
+ *   --kb-face        a face on a card (20)   --kb-face-menu    a face in a menu row (24)
+ *   --kb-menu-min    a menu's least width    --kb-edge         the line on a card's bottom edge
+ * One container step: phone, written literally below (kb-bp-phone).
+ */
+
+.root {
+  --kb-col: var(--orvain-kanban-layout-column-width);
+  --kb-card-cover: calc(var(--orvain-global-spacing-16) * 1px + var(--orvain-global-spacing-12) * 1px);
+  --kb-face: calc(var(--orvain-global-spacing-5) * 1px);
+  --kb-face-menu: calc(var(--orvain-global-spacing-6) * 1px);
+  --kb-menu-min: calc(var(--orvain-global-spacing-20) * 1px + var(--orvain-global-spacing-20) * 1px + var(--orvain-global-spacing-16) * 1px);
+  --kb-edge: calc(var(--orvain-global-spacing-0-5) * 1px + var(--orvain-global-spacing-px) * 1px);
+}
+
+/* ── menu ── */
+.menuWrap {
+  display: contents;
+}
+.menu {
+  z-index: var(--orvain-z-index-popover);
+  min-width: var(--kb-menu-min, var(--orvain-kanban-layout-menu-min-width));
+}
+.menuHeading {
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-1) * 1px);
+  color: var(--orvain-color-content-muted);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+
+/* ── filters ── */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-width: 0;
+}
+.filterChevron {
+  transition: rotate var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+[aria-expanded='true'] > .filterChevron,
+[aria-expanded='true'] .filterChevron {
+  rotate: 180deg;
+}
+@container (max-width: 519px) {
+  /* kb-bp-phone */
+  .filterRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* the filter buttons sit in display: contents wraps, so the buttons themselves are the row's items */
+  .filterRow > *,
+  .filterRow > .menuWrap > * {
+    flex-shrink: 0;
+  }
+}
+
+/* ── draft card ── */
+.draftBody {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+  padding: calc(var(--orvain-global-spacing-3) * 1px) calc(var(--orvain-global-spacing-3-5) * 1px) calc(var(--orvain-global-spacing-2-5) * 1px);
+}
+.draftTitle {
+  --bta-lh: calc(var(--orvain-global-spacing-5) * 1px);
+  --bta-placeholder: var(--orvain-color-content-muted);
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-semi-bold);
+  line-height: var(--orvain-typography-line-height-ratio140);
+}
+.draftActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  margin-top: calc(var(--orvain-global-spacing-0-5) * 1px);
+}
+.draftTip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--orvain-color-content-muted);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.draftTip[data-has] {
+  opacity: 1;
+}
+.addKey {
+  margin-inline-start: calc(var(--orvain-global-spacing-1) * 1px);
+}
+
+/* ── key hint ── */
+.hintWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--orvain-global-spacing-3) * 1px);
+}
+.hint {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  padding: calc(var(--orvain-global-spacing-1-5) * 1px) calc(var(--orvain-global-spacing-3) * 1px);
+  border: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-softer);
+  box-shadow: var(--orvain-shadow-lift-soft);
+  color: var(--orvain-color-content-secondary);
+  font-family: var(--orvain-typography-font-family-primary);
+  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio130);
+}
+.hint > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+  white-space: nowrap;
+}
+
+/* ── face ── */
+.face {
+  flex-shrink: 0;
+}
+
+/* ── loading card ── */
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-width: 0;
+}
+.skeletonMeta {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+}
+.skeletonGrow {
+  flex: 1 1 0;
+}

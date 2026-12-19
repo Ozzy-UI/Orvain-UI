@@ -45,6 +45,7 @@ import { useIsomorphicLayoutEffect } from '../../internal/useIsomorphicLayoutEff
 import { useControllableState } from '../../internal/useControllableState';
 import styles from '@orvain/styles/components/Pagination/Pagination.module.css';
 import type { PaginationProps } from './Pagination';
+const GO_DONE_MS = 900;
 
 type EndKind = 'first' | 'previous' | 'next' | 'last';
 const DATA_K: Record<EndKind, string> = {
@@ -71,7 +72,7 @@ function replay(el: HTMLElement | null, className: string | undefined) {
 /** The plain look's props: everything but the options that only the other looks read. */
 export type PaginationPlainProps = Omit<
   PaginationProps,
-  'siblingCount' | 'boundaryCount' | 'separated' | 'fancy' | 'variant' | 'fixedRange' | 'getItemHref' | 'tone'
+  'siblingCount' | 'boundaryCount' | 'separated' | 'variant' | 'fixedRange' | 'getItemHref' | 'tone'
 >;
 
 /** `variant="plain"`: the trackless pager of the pagination blocks. Internal; reached through `Pagination`. */
@@ -259,7 +260,7 @@ export const PaginationPlain = forwardRef<HTMLElement, PaginationPlainProps>(fun
     setGoValue('');
     setGoDone(true);
     window.clearTimeout(goTimer.current);
-    goTimer.current = window.setTimeout(() => setGoDone(false), 900);
+    goTimer.current = window.setTimeout(() => setGoDone(false), GO_DONE_MS);
   };
 
   /* ── load more: the button keeps its width while it works ── */

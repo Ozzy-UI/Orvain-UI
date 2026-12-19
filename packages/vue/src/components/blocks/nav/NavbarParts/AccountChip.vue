@@ -4,7 +4,6 @@ import { clsx } from 'clsx';
 import Avatar from '../../../Avatar/Avatar.vue';
 import IdentityTrigger from '../../../IdentityTrigger/IdentityTrigger.vue';
 import { useNavbarEnv } from './context';
-import Ic from './Ic.vue';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 
 /** The account chip: avatar, first name, chevron. An Identity Trigger in its pill look. */
@@ -60,9 +59,8 @@ defineExpose({ button });
   >
     <template #leading>
       <span :class="styles.avWrap">
-        <Avatar v-if="url" :size="32" variant="imageWithBg" tone="brand" :name="person.name" :src="url" alt="" />
-        <Avatar v-else :size="32" variant="text" tone="brand" :name="person.name" />
-        <span v-if="fresh" :class="styles.okB"><Ic n="check" /></span>
+        <Avatar v-if="url" :size="32" variant="imageWithBg" :name="person.name" :src="url" alt="" :show-verified-badge="!!fresh" verified-badge-color="var(--orvain-color-success-content-default)" />
+        <Avatar v-else :size="32" variant="text" :name="person.name" :show-verified-badge="!!fresh" verified-badge-color="var(--orvain-color-success-content-default)" />
       </span>
     </template>
   </IdentityTrigger>

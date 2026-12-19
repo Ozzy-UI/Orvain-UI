@@ -1,0 +1,9 @@
+/* ChapterMarker — a number bubble and a name on one line. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font-family: var(--orvain-typography-font-family-primary);
+}

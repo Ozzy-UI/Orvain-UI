@@ -1,22 +1,189 @@
 {
   "modal": {
     "color": {
-      "border":             { "value": "{color.border.subtle}", "type": "color", "description": "Figma Neutrals/Border/Subtle — Modal Header [1.0] bottom rule, Modal Icons Default ring, Drawer header divider" },
-      "glyph":              { "value": "{color.content.primary}", "type": "color", "description": "Figma Neutrals/Content/Primary — Modal Icons Default glyph, header × glyph, Drawer Left Icon" },
-      "iconErrorSurface":   { "value": "{color.error.surface.soft}", "type": "color", "description": "Figma Error/Surface/Soft — Modal Icons Error container" },
-      "iconError":          { "value": "{color.error.surface.base}", "type": "color", "description": "Figma Error/Surface/Base — Modal Icons Error glyph" },
-      "iconWarningSurface": { "value": "{color.warning.surface.soft}", "type": "color", "description": "Figma Warning/Surface/Soft — Modal Icons Warning container" },
-      "iconWarning":        { "value": "{color.warning.surface.base}", "type": "color", "description": "Figma Warning/Surface/Base — Modal Icons Warning glyph" },
-      "iconSuccessSurface": { "value": "{color.success.surface.soft}", "type": "color", "description": "Figma Success/Surface/Soft — Modal Icons Success container" },
-      "iconSuccess":        { "value": "{color.success.border.focused}", "type": "color", "description": "Figma Success/Surface/Base — Modal Icons Success glyph" },
-      "iconInfo":           { "value": "{color.brand.content.default}", "type": "color", "description": "Figma Brand/Surface/Base — Modal Icons Info glyph (its container uses --orvain-color-brand-surface-clear)" },
-      "footerInfoIcon":     { "value": "{color.content.disabled}", "type": "color", "description": "Figma Neutrals/Content/Disabled — Modal/Drawer Footer Type=Information info-circle glyph" }
-    },
-    "shadow": {
-      "keyIconFancy": { "value": "0 1px 2px 0 rgba(0,0,0,0.03)", "type": "shadow", "description": "Figma Drawer Header Fancy=Yes — Key Icons [1.0] 48px tile drop shadow" }
+      "border": {
+        "value": "{color.border.subtle}",
+        "type": "color",
+        "description": "Figma Neutrals/Border/Subtle \u2014 Modal Header [1.0] bottom rule, Modal Icons Default ring, Drawer header divider"
+      },
+      "glyph": {
+        "value": "{color.content.primary}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Primary \u2014 Modal Icons Default glyph, header \u00d7 glyph, Drawer Left Icon"
+      },
+      "iconError": {
+        "value": "{color.error.surface.base}",
+        "type": "color",
+        "description": "Figma Error/Surface/Base \u2014 Modal Icons Error glyph"
+      },
+      "iconWarning": {
+        "value": "{color.warning.surface.base}",
+        "type": "color",
+        "description": "Figma Warning/Surface/Base \u2014 Modal Icons Warning glyph"
+      },
+      "iconSuccess": {
+        "value": "{color.success.border.focused}",
+        "type": "color",
+        "description": "Figma Success/Surface/Base \u2014 Modal Icons Success glyph"
+      },
+      "iconInfo": {
+        "value": "{color.content.primary}",
+        "type": "color",
+        "description": "Information status is neutral: Modal Icons Info glyph is content-primary (its tile uses surface-softer)"
+      },
+      "footerInfoIcon": {
+        "value": "{color.content.disabled}",
+        "type": "color",
+        "description": "Figma Neutrals/Content/Disabled \u2014 Modal/Drawer Footer Type=Information info-circle glyph"
+      }
     },
     "geometry": {
-      "backdropBlur": { "value": "5", "type": "number", "description": "Figma Modal Overlay [1.0] background blur (px)" }
+      "backdropBlur": {
+        "value": "5",
+        "type": "number",
+        "description": "Figma Modal Overlay [1.0] background blur (px)"
+      }
+    },
+    "size": {
+      "width": {
+        "sm": {
+          "value": "400",
+          "type": "number",
+          "description": "Modal card width size=sm (px)"
+        },
+        "default": {
+          "value": "440",
+          "type": "number",
+          "description": "Modal card width, no size prop (Figma Status Modals) (px)"
+        },
+        "md": {
+          "value": "480",
+          "type": "number",
+          "description": "Modal card width size=md (px)"
+        },
+        "lg": {
+          "value": "640",
+          "type": "number",
+          "description": "Modal card width size=lg (px)"
+        },
+        "xl": {
+          "value": "880",
+          "type": "number",
+          "description": "Modal card width size=xl, two-column record (px)"
+        }
+      },
+      "icon": {
+        "value": "44",
+        "type": "number",
+        "description": "Modal status tile box (px)"
+      },
+      "iconGlyph": {
+        "value": "22",
+        "type": "number",
+        "description": "Modal status tile glyph (px)"
+      },
+      "action": {
+        "value": "28",
+        "type": "number",
+        "description": "Header action / close button box (px)"
+      },
+      "actionCompact": {
+        "value": "24",
+        "type": "number",
+        "description": "Header action / close button box in ruled headers and Drawer (px)"
+      },
+      "actionGlyph": {
+        "value": "16",
+        "type": "number",
+        "description": "Header action glyph (px)"
+      },
+      "sheetActionMin": {
+        "value": "44",
+        "type": "number",
+        "description": "Sheet footer action min height, touch target (px)"
+      },
+      "sheetActionBasis": {
+        "value": "140",
+        "type": "number",
+        "description": "Sheet footer action flex basis (px)"
+      }
+    }
+  },
+  "drawer": {
+    "size": {
+      "width": {
+        "sm": {
+          "value": "400",
+          "type": "number",
+          "description": "Drawer width size=sm, forms (px)"
+        },
+        "md": {
+          "value": "480",
+          "type": "number",
+          "description": "Drawer width size=md (px)"
+        },
+        "lg": {
+          "value": "560",
+          "type": "number",
+          "description": "Drawer width size=lg, records (px); also the default from the wide step"
+        },
+        "xl": {
+          "value": "720",
+          "type": "number",
+          "description": "Drawer width size=xl, record with activity (px)"
+        },
+        "default": {
+          "value": "420",
+          "type": "number",
+          "description": "Drawer default width from the md container step (px)"
+        }
+      },
+      "height": {
+        "default": {
+          "value": "240",
+          "type": "number",
+          "description": "Top/bottom drawer height, narrow (px)"
+        },
+        "md": {
+          "value": "360",
+          "type": "number",
+          "description": "Top/bottom drawer height from the md step (px)"
+        },
+        "lg": {
+          "value": "480",
+          "type": "number",
+          "description": "Top/bottom drawer height from the wide step (px)"
+        }
+      },
+      "inset": {
+        "default": {
+          "value": "12",
+          "type": "number",
+          "description": "Floating drawer inset (px)"
+        },
+        "wide": {
+          "value": "16",
+          "type": "number",
+          "description": "Floating drawer inset, wide container (px)"
+        },
+        "sheet": {
+          "value": "8",
+          "type": "number",
+          "description": "Floating bottom sheet inset (px)"
+        }
+      },
+      "handle": {
+        "width": {
+          "value": "36",
+          "type": "number",
+          "description": "Bottom-sheet grabber width (px)"
+        },
+        "height": {
+          "value": "4",
+          "type": "number",
+          "description": "Bottom-sheet grabber height (px)"
+        }
+      }
     }
   }
 }

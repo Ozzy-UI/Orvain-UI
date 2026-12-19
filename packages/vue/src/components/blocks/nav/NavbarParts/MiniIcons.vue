@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { clsx } from 'clsx';
 import Ic from './Ic.vue';
-import { usePrefersReducedMotion } from './hooks';
+import { NAV_MS, usePrefersReducedMotion } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
 
 const ICON_POOL = ['heart', 'globe', 'lock', 'cloud', 'cal', 'bookmark', 'music', 'map', 'pin', 'crown', 'fire', 'leaf', 'cube', 'mic', 'activity', 'star', 'bell', 'mail', 'home', 'chat', 'settings', 'search', 'user', 'swatch'];
@@ -21,10 +21,10 @@ onMounted(() => {
       const tm = setTimeout(() => {
         cells.value[at] = { icon: ICON_POOL[Math.floor(Math.random() * ICON_POOL.length)]!, hot: Math.random() < 0.35, sw: false };
         timers.delete(tm);
-      }, 200);
+      }, NAV_MS.iconSwap);
       timers.add(tm);
     }
-  }, 1100);
+  }, NAV_MS.iconTick);
 });
 onBeforeUnmount(() => {
   clearInterval(id);

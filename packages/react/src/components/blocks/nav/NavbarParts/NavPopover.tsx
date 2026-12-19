@@ -1,9 +1,10 @@
 import { useIsClient } from '../../../../internal/useIsClient';
-import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
+import { useDismiss } from '../../../../internal/useDismiss';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
 import { useNavbarEnv } from './context';
-import { useLeave } from './hooks';
+import { NAV_MS, useLeave } from './hooks';
 import styles from '@orvain/styles/components/blocks/nav/NavbarParts/NavbarParts.module.css';
-import { popoverPosition } from '@orvain/utils';
+import { createTypeahead, focusQuietly, keyToMove, moveIndex } from '@orvain/utils';
 import { clsx } from 'clsx';
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -34,12 +35,14 @@ const itemsOf = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[role
  */
 export function NavPopover({ open, trigger, kind, label, width, className, focus = 'first', onClose, onPick, children }: NavPopoverProps) {
   const { root, fit } = useNavbarEnv();
-  const { mounted, leaving } = useLeave(open, 170);
+  const { mounted, leaving } = useLeave(open, NAV_MS.popover);
   const el = useRef<HTMLDivElement>(null);
   /** The phone sheet (a Drawer): a press or focus anywhere in it is not outside. */
   const sheetEl = useRef<HTMLDialogElement>(null);
   const id = useId();
-  const [pos, setPos] = useState({ left: 0, top: 0, origin: 0 });
+  const triggerRef = useRef<HTMLElement | null>(trigger);
+  triggerRef.current = trigger;
+  const [typeahead] = useState(() => createTypeahead());
   // A trigger inside the phone nav sheet opens a sheet too.
   const inRoot = !!trigger && !!root.current?.contains(trigger) && !trigger.closest('[data-nav-sheet]');
   const sheet = fit.sheet || !inRoot;
@@ -50,35 +53,44 @@ export function NavPopover({ open, trigger, kind, label, width, className, focus
     return () => trigger.removeAttribute('aria-controls');
   }, [open, trigger, id]);
 
-  useIsomorphicLayoutEffect(() => {
-    if (!open || sheet || !trigger || !root.current) return;
-    const bar = trigger.closest<HTMLElement>('[data-bar]');
-    setPos(popoverPosition(root.current, bar, trigger, width));
-  }, [open, sheet, trigger, root, width]);
+  const isClient = useIsClient();
+  // Right-aligned 8px under the bar, inside the block; the caret follows the trigger.
+  const layout = useFloating({
+    open: !sheet && mounted && isClient,
+    anchor: () => {
+      const t = triggerRef.current;
+      if (!t) return null;
+      const bar = t.closest<HTMLElement>('[data-bar]');
+      return {
+        contextElement: t,
+        getBoundingClientRect: () => {
+          const r = t.getBoundingClientRect();
+          const bottom = Math.max(r.bottom, bar?.getBoundingClientRect().bottom ?? 0);
+          return { left: r.left, top: r.top, width: r.width, height: bottom - r.top };
+        },
+      };
+    },
+    floating: el,
+    side: 'bottom',
+    align: 'end',
+    offset: 8,
+    flip: false,
+    padding: 0,
+    boundary: 'clippingAncestors',
+    arrowInset: 20,
+    updateOn: [isClient, trigger != null],
+  });
 
-  // Focus moves in on open; a click or focus elsewhere closes.
+  // Focus moves in on open; a press or focus elsewhere, or Escape, closes.
   useEffect(() => {
     if (!open || !el.current) return;
     const items = itemsOf(el.current);
     const f = focus === 'last' ? items[items.length - 1] : (items[0] ?? el.current.querySelector<HTMLElement>('button'));
-    f?.focus({ preventScroll: true });
-    const inside = (t: Node) => !!(el.current?.contains(t) || sheetEl.current?.contains(t) || trigger?.contains(t));
-    const down = (e: PointerEvent) => {
-      if (!inside(e.target as Node)) onClose(false);
-    };
-    const focusin = (e: FocusEvent) => {
-      if (!inside(e.target as Node)) onClose(false);
-    };
-    document.addEventListener('pointerdown', down);
-    document.addEventListener('focusin', focusin);
-    return () => {
-      document.removeEventListener('pointerdown', down);
-      document.removeEventListener('focusin', focusin);
-    };
+    focusQuietly(f, { preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+  useDismiss({ open, onDismiss: (reason) => onClose(reason === 'escape'), ignore: [el, sheetEl, triggerRef], focusOut: true });
 
-  const isClient = useIsClient();
   const host = root.current;
   if (!isClient) return null;
   if (!mounted) return null;
@@ -87,22 +99,15 @@ export function NavPopover({ open, trigger, kind, label, width, className, focus
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     const items = el.current ? itemsOf(el.current) : [];
     const i = items.indexOf(document.activeElement as HTMLElement);
-    if (e.key === 'Escape') {
+    const move = keyToMove(e.key, 'vertical');
+    if (move) {
       e.preventDefault();
-      e.stopPropagation();
-      onClose(true);
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
-    } else if (e.key === 'Home' || e.key === 'End') {
-      e.preventDefault();
-      (e.key === 'Home' ? items[0] : items[items.length - 1])?.focus();
+      items[moveIndex(move, i, items.length, () => false, true)]?.focus();
     } else if (e.key === 'Tab' && kind !== 'dialog') {
       onClose(false);
-    } else if (kind !== 'dialog' && e.key.length === 1 && /\S/.test(e.key)) {
-      const k = e.key.toLowerCase();
-      const from = items.slice(i + 1).concat(items.slice(0, i + 1));
-      from.find((x) => (x.textContent ?? '').trim().toLowerCase().startsWith(k))?.focus();
+    } else if (kind !== 'dialog') {
+      const hit = typeahead.handle(e.key, i, items.length, (n) => items[n]?.textContent ?? '', () => false);
+      if (hit != null && hit >= 0) items[hit]?.focus();
     }
   };
   // The account menu is the Menu card; the notifications dialog keeps the panel card. On a phone
@@ -114,8 +119,9 @@ export function NavPopover({ open, trigger, kind, label, width, className, focus
       id={id}
       {...(sheet ? {} : { role: kind === 'dialog' ? 'dialog' : 'none' })}
       aria-label={kind === 'dialog' && !sheet ? label : undefined}
-      className={clsx(styles.pop, kind !== 'menu' && !sheet && styles.popCard, styles.cr, sheet && styles.sheet, leaving && styles.out, className)}
-      style={sheet ? undefined : ({ left: pos.left, top: pos.top, width, '--ox': `${pos.origin}px` } as CSSProperties)}
+      data-closing={leaving ? '' : undefined}
+      className={clsx(!sheet && floatingClass, !sheet && styles.pop, kind !== 'menu' && !sheet && styles.popCard, styles.cr, sheet && styles.sheet, leaving && styles.out, className)}
+      style={sheet ? undefined : ({ width, '--ox': layout?.arrow != null ? `${layout.arrow}px` : undefined } as CSSProperties)}
       onKeyDown={onKeyDown}
       onClick={(e) => {
         const it = (e.target as Element).closest<HTMLElement>('[role="menuitem"], [data-pi]');

@@ -52,7 +52,7 @@
    from zero. Screen readers get the plain text once. */
 .digits {
   display: inline-flex;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--orvain-roll-text-numeric, tabular-nums);
   white-space: pre;
   vertical-align: var(--orvain-roll-text-align, baseline);
 }
@@ -89,7 +89,7 @@
   display: inline-flex;
   overflow: hidden;
   vertical-align: var(--orvain-roll-text-align, bottom);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--orvain-roll-text-numeric, tabular-nums);
 }
 .chars > span { display: inline-block; white-space: pre; }
 .chars > .up {

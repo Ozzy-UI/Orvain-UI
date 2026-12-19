@@ -20,8 +20,12 @@ const props = withDefaults(
     /** `inverseOnDark` on dark surfaces (Lightbox). */
     intent?: 'neutral' | 'inverseOnDark';
     disabled?: boolean;
+    /** The block draws the button itself (its own size and colours); only the × and the name are shared. */
+    unstyled?: boolean;
+    /** A class for the × glyph itself, where a block sizes it with its own rule. */
+    iconClassName?: string;
   }>(),
-  { label: undefined, size: 'xs', glyph: undefined, intent: 'neutral', disabled: false },
+  { label: undefined, size: 'xs', glyph: undefined, intent: 'neutral', disabled: false, unstyled: false, iconClassName: undefined },
 );
 
 const t = useMessages(enCommon);
@@ -38,8 +42,10 @@ defineExpose({ el: computed(() => (btn.value?.$el as HTMLButtonElement | undefin
     :size="size"
     :aria-label="label ?? t('common.close')"
     :disabled="disabled"
+    :unstyled="unstyled"
     :class="clsx(styles.close, g === 16 ? styles.glyph16 : styles.glyph20)"
   >
-    <IconBase :icon="iconPopoverClose" :size="g" />
+    <slot />
+    <IconBase :icon="iconPopoverClose" :size="g" :class="iconClassName" />
   </IconButton>
 </template>

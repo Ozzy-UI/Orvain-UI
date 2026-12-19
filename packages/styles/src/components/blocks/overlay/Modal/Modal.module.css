@@ -11,7 +11,7 @@
   /* The dialog box hugs the card and stays inside the window, so the UA's
      auto margins can centre it: with no cap the box kept the card's 440px
      on a narrow phone and the capped card sat flush left. */
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - calc(var(--orvain-global-spacing-8) * 1px));
   max-height: none;
   color: var(--orvain-color-content-primary);
   font-family: var(--orvain-typography-font-family-primary);
@@ -24,10 +24,9 @@
 }
 
 .root::backdrop {
-  /* Figma Modal Overlay [1.0] (5245:26106): Neutrals/Overlays/Heavy + 5px blur. */
+  /* Figma Modal Overlay [1.0] (5245:26106): Neutrals/Overlays/Heavy, no blur (calm look rule). */
   background: var(--orvain-color-overlay-heavy);
-  backdrop-filter: blur(calc(var(--orvain-modal-geometry-backdrop-blur) * 1px));
-  animation: ods-dialog-fade var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+  animation: ods-dialog-fade var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 
 /* Scroll lock: the page behind a modal must not scroll under the wheel. */
@@ -37,22 +36,23 @@
 
 @keyframes ods-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Surface: Figma's fixed 440px card, radius 20, 1px #f2f2f2 inside stroke. */
+/* Surface: the 440px card (modal.size.width.default), radius 20, one lift-soft
+   shadow and a hairline edge. */
 .surface {
   position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 440px;
+  width: calc(var(--orvain-modal-size-width-default) * 1px);
   /* The viewport cap for a modal; 100% keeps a dialog shown in place inside a
      narrower box from spilling out of it. */
-  max-width: min(100%, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  max-width: min(100%, calc(100vw - calc(var(--orvain-global-spacing-8) * 1px)));
+  max-height: calc(100dvh - calc(var(--orvain-global-spacing-8) * 1px));
   overflow: hidden;
-  background: var(--orvain-color-surface-light);
+  background: var(--orvain-color-surface-raised);
   border-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
-  box-shadow: var(--orvain-shadow-soft);
-  animation: ods-dialog-pop var(--orvain-motion-duration-slower) var(--orvain-motion-easing-standard);
+  box-shadow: var(--orvain-shadow-lift-soft);
+  composes: modal from '../../../../internal/Motion.module.css';
 }
 .surface::after {
   content: "";
@@ -64,144 +64,14 @@
   z-index: var(--orvain-z-index-raised);
 }
 
-/* Width steps (size prop). Omitted: Figma's 440px card above. The viewport
+/* Width steps (size prop). Omitted: the 440px card above. The viewport
    cap on .surface still applies. */
-.size-sm .surface { width: 400px; }
-.size-md .surface { width: 480px; }
-.size-lg .surface { width: 640px; }
-.size-xl .surface { width: 880px; } /* two-column record */
+.size-sm .surface { width: calc(var(--orvain-modal-size-width-sm) * 1px); }
+.size-md .surface { width: calc(var(--orvain-modal-size-width-md) * 1px); }
+.size-lg .surface { width: calc(var(--orvain-modal-size-width-lg) * 1px); }
+.size-xl .surface { width: calc(var(--orvain-modal-size-width-xl) * 1px); } /* two-column record */
 
-@keyframes ods-dialog-pop {
-  from { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)) scale(var(--orvain-motion-enter-scale)); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* Header: status icon + text, padding 20, gap 16. */
-.header {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--orvain-global-spacing-4) * 1px);
-  padding: calc(var(--orvain-global-spacing-5) * 1px);
-}
-
-.text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--orvain-global-spacing-1) * 1px);
-}
-.title {
-  margin: 0;
-  font-size: calc(var(--orvain-typography-font-size-lg) * 1px);
-  font-weight: var(--orvain-typography-font-weight-medium);
-  line-height: var(--orvain-typography-line-height-ratio130);
-  color: var(--orvain-color-content-primary);
-}
-.desc {
-  margin: 0;
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-  line-height: var(--orvain-typography-line-height-ratio140);
-  letter-spacing: -0.084px;
-  color: var(--orvain-color-content-secondary);
-}
-
-/* Context line above the title (breadcrumb / status): Body/Extra Small, muted. */
-.context {
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  line-height: var(--orvain-typography-line-height-ratio140);
-  color: var(--orvain-color-content-muted);
-}
-
-/* headerActions + ×: one row, one gap; the actions take the ×'s box
-   (28px, 24px in the ruled headers) and 16px glyph. The row sits where the ×
-   alone would sit. */
-.headerActions {
-  --modal-action-size: 28px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-1) * 1px);
-  margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0;
-}
-.headerActions > button[data-size]:not([data-dialog-close]) {
-  --btn-height: var(--modal-action-size);
-  --btn-only-icon-size: var(--modal-action-size);
-  --btn-icon-size: 16px;
-}
-.header .headerActions > .closeBtn { position: static; margin: 0; }
-
-/* Centered Content: icon above a centred text column; × pinned to the corner. */
-.centered .header {
-  position: relative;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.centered .text { align-self: stretch; }
-.centered .headerActions {
-  position: absolute;
-  top: 14px;
-  inset-inline-end: 14px;
-  margin: 0;
-}
-.centered .closeBtn {
-  position: absolute;
-  top: 14px;
-  inset-inline-end: 14px;
-  margin: 0;
-}
-
-/* Close (×) — not in Figma; kept as a visible way out for pointer users.
-   The 28px button sits 4px into the padding, centred where the 32px hit
-   area used to be. */
-.closeBtn { margin: calc(var(--orvain-global-spacing-1) * -1px) calc(var(--orvain-global-spacing-1) * -1px) 0 0; }
-
-/* Figma "Modal Header [1.0]" (5245:25941) — opt-in via headerSize.
-   Padding 16 / 16 / 17 / 20 with a 1px Neutrals/Border/Subtle bottom rule
-   drawn inside the 17px (Figma inside stroke): Medium 78px, Small 54/57px. */
-.headerMedium .header,
-.headerSmall .header {
-  position: relative;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-4) * 1px);
-  padding-block: calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
-  padding-inline: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px);
-  box-shadow: inset 0 calc(var(--orvain-border-width-hair) * -1px) 0 var(--orvain-modal-color-border);
-}
-.headerMedium .header:has(> [data-type]) { gap: calc(var(--orvain-global-spacing-3-5) * 1px); } /* Figma: 14px after an icon */
-.headerSmall .header { gap: calc(var(--orvain-global-spacing-3) * 1px); }
-.headerMedium .title,
-.headerSmall .title {
-  font-size: calc(var(--orvain-typography-font-size-md) * 1px); /* Figma TypeScale/H6 */
-  line-height: var(--orvain-typography-line-height-ratio130);
-}
-/* × : Figma Flat Button 24px, absolute 8px from the top-right corner, 16px glyph. */
-.headerMedium .closeBtn,
-.headerSmall .closeBtn {
-  position: absolute;
-  top: 8px;
-  inset-inline-end: 8px;
-  margin: 0;
-}
-/* With headerActions the row stays in flow, 8px from the top-right corner. */
-.headerMedium .headerActions,
-.headerSmall .headerActions {
-  --modal-action-size: 24px;
-  align-self: flex-start;
-  margin: calc(var(--orvain-global-spacing-2) * -1px) calc(var(--orvain-global-spacing-2) * -1px) 0 0;
-}
-.centered.headerMedium .headerActions,
-.centered.headerSmall .headerActions { margin: 0; }
-/* Long titles keep clear of the ×: reserve its 8px inset +
-   24px box + 8px gap on the right of the title row (Figma pads 16px only). */
-.headerMedium .header:has(> .closeBtn),
-.headerSmall .header:has(> .closeBtn) { padding-inline-end: calc(var(--orvain-global-spacing-10) * 1px); }
-/* The ruled header no longer flows into the body: 20px body padding all round. */
+/* Ruled headers (headerSize md / sm): 20px body padding all round. */
 .headerMedium .body,
 .headerSmall .body { padding: calc(var(--orvain-global-spacing-5) * 1px); }
 
@@ -210,11 +80,10 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 0 calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
-  /* Body follows the header's type scale and the card's 20px rhythm. */
+  padding: 0 calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  /* Body follows the header's type scale and the card's 24px rhythm. */
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   line-height: var(--orvain-typography-line-height-ratio140);
-  letter-spacing: -0.084px;
   color: var(--orvain-color-content-primary);
 }
 
@@ -223,19 +92,13 @@
 
 /* The footer is the shared DialogFooter (styles/internal/DialogFooter.module.css). */
 
-/* Exit: [data-closing] is set by the component before close(); quicker than
-   the entrance and accelerating away. */
-.root[data-closing] .surface {
-  animation: ods-dialog-pop-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
-}
+/* Exit: [data-closing] is set by the component before close(); the surface leaves with
+   the modal recipe. The native ::backdrop is a pseudo-element, so it keeps its own fade
+   (a recipe class cannot reach it). */
 .root[data-closing]::backdrop {
-  animation: ods-dialog-fade-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
+  animation: ods-dialog-fade-out var(--orvain-motion-duration-fast) var(--orvain-motion-easing-exit) forwards;
 }
 
-@keyframes ods-dialog-pop-out {
-  from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: translateY(var(--orvain-motion-enter-offset)) scale(var(--orvain-motion-enter-scale)); }
-}
 @keyframes ods-dialog-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* ─── contained: shown in place inside its positioned parent ───
@@ -269,9 +132,6 @@
   max-width: 100%;
   max-height: 100%;
 }
-.root[data-closing] > .scrim {
-  animation: ods-dialog-fade-out var(--orvain-motion-duration-exit) var(--orvain-motion-easing-exit) forwards;
-}
 
 /* Not contained (Vue renders the wrapper either way): it takes no box. */
 .placeInline { display: contents; }
@@ -279,43 +139,8 @@
 /* Lead: content above the header (the fact the question is about). */
 .lead { min-width: 0; }
 
-/* ─── look="status": the blocks' status dialog ───
-   Lifted card on surface-default (no hairline), 24px padding, 17/700 title,
-   44px status tile, and an auto-height footer with a hairline that leaves its
-   buttons as they are (pill ink actions). */
-.status .surface {
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--orvain-color-surface-default);
-  box-shadow:
-    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white-soft), var(--orvain-shadow-lift-raised);
-  animation-name: ods-status-in;
-}
-.status .surface::after { content: none; }
-.status .header {
-  gap: calc(var(--orvain-global-spacing-4) * 1px);
-  padding: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
-}
-.status.centered .header { padding-top: calc(var(--orvain-global-spacing-8) * 1px); }
-.status .text { gap: calc(var(--orvain-global-spacing-1-5) * 1px); }
-.status .title {
-  font: var(--orvain-typography-font-weight-bold) calc(var(--orvain-typography-font-size-lg) * 1px)/var(--orvain-typography-line-height-ratio130) var(--orvain-typography-font-family-primary);
-  letter-spacing: -0.3px;
-  overflow-wrap: anywhere;
-}
-.status .desc {
-  font: var(--orvain-typography-font-weight-medium) calc(var(--orvain-typography-font-size-sm) * 1px)/var(--orvain-typography-line-height-normal) var(--orvain-typography-font-family-primary);
-  letter-spacing: normal;
-  color: var(--orvain-color-content-muted);
-  overflow-wrap: anywhere;
-}
-.status .body { padding: 0 calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px); }
-@keyframes ods-status-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.965); }
-}
-
-/* ─── sheet: under 520px of its container, a floating bottom sheet ─── */
-@container ods-modal (max-width: 520px) {
+/* ─── sheet: at 560px of its container or under, a floating bottom sheet ─── */
+@container ods-modal (max-width: 560px) { /* bp-md */
   .sheet .place {
     place-items: end center;
     padding: calc(var(--orvain-global-spacing-2) * 1px);
@@ -325,18 +150,21 @@
     animation-name: ods-sheet-in;
   }
   .sheet[data-closing] .surface { animation-name: ods-sheet-out; }
-  .sheet.status .header { padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
-  .sheet.status.centered .header { padding-top: calc(var(--orvain-global-spacing-8) * 1px); }
-  .sheet.status .body { padding-inline: calc(var(--orvain-global-spacing-4) * 1px); }
-    }
+  .sheet [data-part="header"] { padding: calc(var(--orvain-global-spacing-5) * 1px) calc(var(--orvain-global-spacing-4) * 1px) calc(var(--orvain-global-spacing-4) * 1px); }
+  .sheet [data-part="header"][data-align="center"] { padding-top: calc(var(--orvain-global-spacing-8) * 1px); }
+  .sheet .body { padding-inline: calc(var(--orvain-global-spacing-4) * 1px); }
+}
 
-@keyframes ods-sheet-in { from { opacity: 0; transform: translateY(40px); } }
-@keyframes ods-sheet-out { to { opacity: 0; transform: translateY(32px); } }
+@keyframes ods-sheet-in { from { opacity: 0; transform: translateY(calc(var(--orvain-motion-enter-offset) * 6)); } }
+@keyframes ods-sheet-out { to { opacity: 0; transform: translateY(calc(var(--orvain-motion-enter-offset) * 5)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .surface,
-  .root[data-closing] > .scrim,
   .root::backdrop,
-  .root[data-closing] .surface,
   .root[data-closing]::backdrop { animation: none; }
+}
+
+/* Opened without the keyboard: the auto-focused field keeps its resting hairline; the ring shows after the first key or press. */
+.root[data-quiet-focus] {
+  --ti-focus-border: var(--orvain-text-field-color-border);
+  --ti-focus-shadow: none;
 }

@@ -1,4 +1,4 @@
-export { styles, cb } from './styles';
+export { styles } from './styles';
 export { TourStage } from './TourStage';
 export type { TourStageProps, TourCardContext } from './TourStage';
 export { RefinedCard } from './RefinedCard';

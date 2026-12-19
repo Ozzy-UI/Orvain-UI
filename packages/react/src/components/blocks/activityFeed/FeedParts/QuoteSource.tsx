@@ -1,6 +1,6 @@
 import { enDataActivityFeed, enDataLists, formatAbsoluteTime } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
-import { ListTip } from '../../lists/ListParts/ListTip';
+import { FeedTime } from './FeedTime';
 import { SourceLogo } from './SourceLogo';
 import { relativeTime } from './relativeTime';
 import type { QuotedEntryData } from './types';
@@ -17,11 +17,9 @@ export function QuoteSource({ entry, now }: QuoteSourceProps) {
   return (
     <div className={styles.qsrc}>
       <SourceLogo source={entry.source} />
-      <ListTip label={formatAbsoluteTime(entry.at)}>
-        <time className={styles.timeSm} dateTime={entry.at.toISOString()}>
-          {relativeTime(t, entry.at, now)}
-        </time>
-      </ListTip>
+      <FeedTime weight="medium" dateTime={entry.at.toISOString()} full={formatAbsoluteTime(entry.at)}>
+        {relativeTime(t, entry.at, now)}
+      </FeedTime>
       <span className={styles.vline} aria-hidden="true" />
     </div>
   );

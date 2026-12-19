@@ -2,9 +2,11 @@
 import {
   computed,
   getCurrentInstance,
+  mergeProps,
   nextTick,
   onBeforeUnmount,
   onMounted,
+  onUpdated,
   ref,
   useAttrs,
   watch,
@@ -12,34 +14,26 @@ import {
   type FunctionalComponent,
 } from 'vue';
 import { clsx } from 'clsx';
-import { iconMoreHorizontalRounded, type IconSource } from '@orvain/icons';
+import { type IconSource } from '@orvain/icons';
 import {
   attachFitFold,
   bcGlideScale,
-  moduleClass,
   enNavigationBreadcrumbs,
   reducedMotionNow,
   type BcFitFoldApi,
 } from '@orvain/utils';
 import { BreadcrumbItem } from '../BreadcrumbItem';
-import {
-  BreadcrumbSeparator,
-  type BreadcrumbSeparatorProps,
-  type BreadcrumbSeparatorType,
-} from '../BreadcrumbSeparator';
-import { IconButton } from '../IconButton';
-import IconBase from '../Icon/IconBase.vue';
+import { BreadcrumbSeparator, type BreadcrumbSeparatorType } from '../BreadcrumbSeparator';
+import BreadcrumbCollapseButton from './BreadcrumbCollapseButton.vue';
 import { useMessages } from '../../internal/useMessages';
 import styles from '@orvain/styles/components/Breadcrumbs/Breadcrumbs.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
-import CrumbMenu from './CrumbMenu.vue';
+import CrumbMenu, { type CrumbMenuProps, type CrumbMenuRow } from './CrumbMenu.vue';
 import BreadcrumbsChevron from './BreadcrumbsChevron.vue';
 
-/** One entry of a crumb's menu (a sibling page). */
-export interface BreadcrumbMenuItem {
-  label: string;
-  href: string;
-}
+/** One entry of a crumb's menu (a sibling page): a CrumbMenuRow. Give it an `href` to
+ *  navigate, an `onSelect` to run code, or both. */
+export type BreadcrumbMenuItem = CrumbMenuRow;
 
 /** One breadcrumb segment. Rendered as a BreadcrumbItem. */
 export interface BreadcrumbCrumb {
@@ -47,13 +41,13 @@ export interface BreadcrumbCrumb {
   id?: string;
   /** Visible label. */
   label?: string;
-  /** Render the leading glyph. Figma look: default `true`. Trail looks: a 16px glyph, on
-   *  when `iconName` is given, else off (pass `true` for the house). */
+  /** Render the leading glyph: a 16px glyph, on when `iconName` is given, else off (pass
+   *  `true` for the house). */
   icon?: boolean;
   /** Leading glyph name (defaults to the house). In the trail looks, giving one draws it, and
    *  on the first crumb it shows alone while the trail is narrow (phones). */
   iconName?: IconSource;
-  /** The accessible name of an icon-only crumb (defaults to `label`); the Figma look's icon tooltip. */
+  /** The accessible name of an icon-only crumb (defaults to `label`). */
   iconLabel?: string;
   /** Trail look: lead the crumb with the `#lead` slot (an avatar, a file icon, a symbol…). */
   lead?: boolean;
@@ -65,18 +59,15 @@ export interface BreadcrumbCrumb {
   href?: string;
   /** Props for `linkAs` (a router link's `to`…), trail looks. */
   linkProps?: Record<string, unknown>;
-  /** Sibling pages offered by the current (last) crumb's dropdown. Figma look: the crumb
-   *  itself becomes the menu button. Trail look: same as `menu`. A bare `true` / empty list
-   *  draws no chevron. */
-  dropdown?: boolean | BreadcrumbMenuItem[];
   /** Sibling pages offered by ANY crumb (trail look): the chevron after the crumb is its
    *  own menu button; the rows are DropdownMenuItem links. */
   menu?: BreadcrumbMenuItem[];
+  /** The menu card's heading, search field and width for `menu` (see CrumbMenuProps). */
+  menuProps?: Pick<CrumbMenuProps, 'heading' | 'search' | 'searchLabel' | 'emptyLabel' | 'width'>;
   /** The chevron button's accessible name. Default "{label} menu". */
   menuLabel?: string;
-  /** Trail look: your own menu behind the chevron, from the `#menu` slot (it gets
-   *  `chevron`, the chevron button to draw). Wins over `menu`. */
-  customMenu?: boolean;
+  /** The chevron button's glyph (default the down arrow). Only the down arrow flips while the menu is open. */
+  menuIcon?: IconSource;
   /** Trail look: the `#separator` slot replaces the separator before this crumb. */
   customSeparator?: boolean;
   /** Trail look: the `#crumb` slot draws the crumb (e.g. a crumb that is itself a menu button). */
@@ -85,12 +76,8 @@ export interface BreadcrumbCrumb {
   className?: string;
   /** Extra class on the crumb's list item. */
   itemClassName?: string;
-  /** Attributes for the crumb's list item (trail looks). */
-  itemProps?: Record<string, unknown>;
   /** Attributes for the crumb element: handlers, a data attribute… (trail looks). */
   crumbProps?: BreadcrumbElementProps;
-  /** Attributes for the label element (trail looks). */
-  labelProps?: BreadcrumbElementProps;
   /** Explicit accessible name override. */
   'aria-label'?: string;
 }
@@ -107,26 +94,13 @@ export interface BreadcrumbCollapsedInfo {
   measuring: boolean;
 }
 
-/** Attributes the `#menu` slot binds on `chevron`, the crumb's chevron menu button. */
-export interface BreadcrumbChevronProps {
-  'aria-haspopup'?: 'menu' | boolean;
-  'aria-expanded'?: boolean;
-  'aria-controls'?: string | undefined;
-  'aria-label'?: string;
-  onClick?: () => void;
-  onKeydown?: (e: KeyboardEvent) => void;
-}
-
-/** The chevron menu button the `#menu` slot draws (its own button, after the crumb). */
-export type BreadcrumbChevron = Component;
-
 /** Attributes for a crumb or label element (handlers, a data attribute, aria-describedby…). */
 export type BreadcrumbElementProps = Record<string, unknown>;
 
 /** What `linkAs` receives: the link's attributes plus each crumb's `linkProps`. */
 export type BreadcrumbLinkProps = Record<string, unknown> & { href?: string };
 
-export type BreadcrumbsAppearance = 'trail' | 'glide' | 'figma';
+export type BreadcrumbsAppearance = 'trail' | 'glide';
 export type BreadcrumbsCollapse = 'expand' | 'menu';
 
 export interface BreadcrumbsProps {
@@ -134,16 +108,15 @@ export interface BreadcrumbsProps {
   items: BreadcrumbCrumb[];
   /** `trail` (default): 32px crumbs, 14/600 current page, drawn 16px marks, hover only tints.
    *  `glide`: the trail in a grey capsule; the current page rests on a white thumb and a
-   *  soft highlight glides under the crumb you point at or tab to. `figma`: the Figma
-   *  "Breadcrumbs Group [1.0]" look (28px crumbs, underline hover). */
+   *  soft highlight glides under the crumb you point at or tab to. */
   appearance?: BreadcrumbsAppearance;
   /** Which BreadcrumbSeparator glyph sits between crumbs. */
   separator?: BreadcrumbSeparatorType;
-  /** Collapse the trail behind a `…` when it has more than this many crumbs (Figma "5+"). */
+  /** Collapse the trail behind a `…` when it has more than this many crumbs. */
   maxItems?: number;
   /** Container width (px) below which the trail collapses automatically, as if
    *  `maxItems` were 3, and compact crumbs drop their label. The width is the trail's own
-   *  box (a ResizeObserver), not the viewport (the Figma look measures its parent). Default
+   *  box (a ResizeObserver), not the viewport. Default
    *  `480`; `0` disables. */
   collapseBelow?: number;
   /** How many leading crumbs to keep visible when collapsed. */
@@ -170,9 +143,6 @@ export interface BreadcrumbsProps {
   linkAs?: Component;
   /** A cut label shows its full name in a delayed tooltip (trail looks). Default `true`. */
   truncationTooltip?: boolean;
-  /** Overrides forwarded to every `<BreadcrumbSeparator>` rendered by this component.
-   *  @example <Breadcrumbs :page-separator-props="{ type: 'chevron' }" /> */
-  pageSeparatorProps?: Partial<BreadcrumbSeparatorProps>;
 }
 
 type Slot =
@@ -181,8 +151,29 @@ type Slot =
 
 /** `maxItems` applied below `collapseBelow`. */
 const NARROW_MAX_ITEMS = 3;
-/** How long the glide thumb takes to reach a picked crumb before it opens. */
-const GLIDE_MS = 230;
+/** `--orvain-motion-duration-base` (220ms): the fallback where the token cannot be read. */
+const BASE_MS = 220;
+/** How long the glide thumb takes to reach a picked crumb before it opens: the base motion duration token. */
+function glideMs(): number {
+  if (typeof document === 'undefined') return BASE_MS;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--orvain-motion-duration-base').trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return BASE_MS;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
+/** Marks the crumbs that start a wrapped line `data-line-start`: their separator is hidden
+ *  (a line that begins with a mark looks broken). Reads the layout, never changes it. */
+function markLineStarts(list: HTMLElement | null) {
+  if (!list) return;
+  const items = Array.from(list.children) as HTMLElement[];
+  items.forEach((li, i) => {
+    const prev = items[i - 1];
+    const starts = prev !== undefined && li.offsetTop - prev.offsetTop > li.offsetHeight / 2;
+    if (starts) li.dataset.lineStart = '';
+    else delete li.dataset.lineStart;
+  });
+}
 
 defineOptions({ inheritAttrs: false });
 
@@ -219,9 +210,6 @@ defineSlots<{
   separator?(p: { crumb: BreadcrumbCrumb; index: number }): unknown;
   /** Trail looks: draws a crumb whose `custom` is true. */
   crumb?(p: { crumb: BreadcrumbCrumb; index: number }): unknown;
-  /** Trail looks: the menu of a crumb whose `customMenu` is true; draw `chevron` (bind the
-   *  menu's trigger ref and attributes on it). */
-  menu?(p: { crumb: BreadcrumbCrumb; index: number; chevron: BreadcrumbChevron }): unknown;
   /** Trail looks: draws `…` (`measuring` is the copy `fit` measures: no behaviour). */
   collapsed?(p: BreadcrumbCollapsedInfo): unknown;
   /** Trail looks: a last list item after the current page (a control of the trail). */
@@ -230,7 +218,6 @@ defineSlots<{
 
 const t = useMessages(enNavigationBreadcrumbs);
 const { ariaLabel } = useAriaLabel(() => t('navigation.breadcrumbs.label'));
-const figma = computed(() => props.appearance === 'figma');
 const glide = computed(() => props.appearance === 'glide');
 
 const expandedState = ref(false);
@@ -266,8 +253,7 @@ let narrowRo: ResizeObserver | undefined;
 function watchWidth() {
   narrowRo?.disconnect();
   narrowRo = undefined;
-  // The trail looks fill their container; the Figma look shrinks to fit, so it reads its parent.
-  const el = figma.value ? navEl.value?.parentElement : navEl.value;
+  const el = navEl.value;
   if (!props.collapseBelow || !el || typeof ResizeObserver === 'undefined') {
     narrow.value = false;
     return;
@@ -293,7 +279,7 @@ function attachFit() {
   fitApi = null;
   const nav = navEl.value;
   const measure = measureEl.value;
-  if (!props.fit || figma.value || !nav || !measure) return;
+  if (!props.fit || !nav || !measure) return;
   fitApi = attachFitFold({ nav, measure, onFit: (h) => (fitHidden.value = h) });
 }
 onMounted(attachFit);
@@ -305,7 +291,7 @@ const trailKey = computed(() =>
 watch(trailKey, () => fitApi?.refresh(), { flush: 'post' });
 onBeforeUnmount(() => fitApi?.destroy());
 
-const fitting = computed(() => props.fit && !figma.value);
+const fitting = computed(() => props.fit);
 const fold = computed(() => {
   const n = props.items.length;
   if (fitting.value) {
@@ -371,40 +357,6 @@ const menuName = (crumb: BreadcrumbCrumb) =>
 // `| undefined` for the BreadcrumbSeparator `type` binding (vue-tsc template quirk).
 const sepType = computed<BreadcrumbSeparatorType>(() => props.separator);
 
-// ── Figma look ──
-const figmaRows = (crumb: BreadcrumbCrumb, index: number): BreadcrumbMenuItem[] =>
-  index === lastIndex.value && Array.isArray(crumb.dropdown) ? crumb.dropdown : [];
-
-function figmaProps(crumb: BreadcrumbCrumb, index: number) {
-  const isCurrent = index === lastIndex.value;
-  const iconLabel = crumb.iconLabel ?? crumb.label;
-  const hasMenu = figmaRows(crumb, index).length > 0;
-  // Build conditionally — `exactOptionalPropertyTypes` rejects explicit `undefined`.
-  return {
-    active: isCurrent,
-    // Website: every crumb is padded with the hover pill.
-    fill: true,
-    // Only the current page may carry the dropdown chevron, and only when a menu sits
-    // behind it; trail links never do.
-    rightChevron: hasMenu,
-    // Phones: a leading crumb with an icon shows the icon only (website);
-    // its label stays the accessible name via iconLabel.
-    ...(crumb.label !== undefined && {
-      label: narrow.value && index === 0 && crumb.iconName !== undefined ? '' : crumb.label,
-    }),
-    ...(crumb.icon !== undefined && { icon: crumb.icon }),
-    ...(crumb.iconName !== undefined && { iconName: crumb.iconName }),
-    ...(iconLabel !== undefined && { iconLabel }),
-    ...(crumb['aria-label'] !== undefined && { 'aria-label': crumb['aria-label'] }),
-    ...(crumb.className !== undefined && { class: crumb.className }),
-    // A crumb with a dropdown menu is a menu button (default `button`), never a link.
-    ...(!hasMenu && crumb.href != null ? { as: 'a' as const, href: crumb.href } : {}),
-    // The current page is not navigation: plain text with aria-current, not a Tab stop.
-    ...(!hasMenu && crumb.href == null && isCurrent ? { as: 'span' as const } : {}),
-  };
-}
-
-// ── Trail looks ──
 function trailProps(crumb: BreadcrumbCrumb, index: number, measuring: boolean) {
   const isCurrent = index === lastIndex.value;
   // A leading crumb with an `iconName` shows the icon only on a narrow trail (as the
@@ -413,11 +365,9 @@ function trailProps(crumb: BreadcrumbCrumb, index: number, measuring: boolean) {
   const label =
     narrow.value && (iconOnly || crumb.compact) && crumb.iconLabel !== undefined ? crumb.iconLabel : crumb.label;
   const p: Record<string, unknown> = {
-    variant: 'trail',
     ...(label !== undefined && { label }),
     ...(crumb.icon !== undefined && { icon: crumb.icon }),
     ...(crumb.iconName !== undefined && { iconName: crumb.iconName }),
-    ...(crumb.labelProps !== undefined && { labelProps: crumb.labelProps }),
     active: isCurrent,
     compact: !!crumb.compact || iconOnly,
     shape: glide.value ? 'capsule' : 'default',
@@ -445,10 +395,8 @@ function trailProps(crumb: BreadcrumbCrumb, index: number, measuring: boolean) {
     },
   );
 }
-const trailRows = (crumb: BreadcrumbCrumb, index: number) =>
-  crumb.menu ?? (index === lastIndex.value && Array.isArray(crumb.dropdown) ? crumb.dropdown : []);
-const hasGroup = (crumb: BreadcrumbCrumb, index: number) =>
-  !!crumb.customMenu || trailRows(crumb, index).length > 0;
+const trailRows = (crumb: BreadcrumbCrumb) => crumb.menu ?? [];
+const hasGroup = (crumb: BreadcrumbCrumb) => trailRows(crumb).length > 0;
 const hiddenRows = computed(() =>
   hiddenIndices.value.map((i) => {
     const c = props.items[i]!;
@@ -457,6 +405,25 @@ const hiddenRows = computed(() =>
 );
 const hiddenCrumbs = computed(() => hiddenIndices.value.map((i) => props.items[i]!));
 const oneLine = computed(() => fitting.value || !props.wrap);
+
+// A wrapped trail: hide the separator of a crumb that starts a line (the width is kept, so the wrap holds).
+let lineRo: ResizeObserver | undefined;
+function watchLines() {
+  lineRo?.disconnect();
+  lineRo = undefined;
+  if (oneLine.value) return;
+  markLineStarts(listEl.value);
+  if (navEl.value && typeof ResizeObserver !== 'undefined') {
+    lineRo = new ResizeObserver(() => markLineStarts(listEl.value));
+    lineRo.observe(navEl.value);
+  }
+}
+onMounted(watchLines);
+onUpdated(() => {
+  if (!oneLine.value) markLineStarts(listEl.value);
+});
+watch(oneLine, () => nextTick(watchLines));
+onBeforeUnmount(() => lineRo?.disconnect());
 
 // ── Glide: the capsule's thumb (current page) and highlight (pointer / focus) ──
 const raf2 = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(fn));
@@ -479,14 +446,25 @@ function place(el: HTMLElement, to: Element | null, snap: boolean, isHover = fal
   const c = cap.getBoundingClientRect();
   const r = to.getBoundingClientRect();
   const k = bcGlideScale(cap);
-  if (snap) el.classList.add(styles.glideSnap!);
+  if (snap) el.classList.add(...styles.glideSnap!.split(" "));
   el.style.transform = `translate(${(r.left - c.left) / k}px, ${(r.top - c.top) / k}px)`;
   el.style.width = `${r.width / k}px`;
   el.style.height = `${r.height / k}px`;
   if (isHover) el.classList.add(styles.glideHoverOn!);
-  if (snap) raf2(() => el.classList.remove(styles.glideSnap!));
+  if (snap) raf2(() => el.classList.remove(...styles.glideSnap!.split(" ")));
+}
+/** Marks the capsule `data-wrap` when its crumbs run over more than one line: the track then drops the pill radius. */
+function markWrap() {
+  const cap = capEl.value;
+  const first = listEl.value?.firstElementChild;
+  const last = listEl.value?.lastElementChild;
+  if (!cap || !first || !last) return;
+  const wrapped = last.getBoundingClientRect().top - first.getBoundingClientRect().top > first.getBoundingClientRect().height / 2;
+  if (wrapped) cap.dataset.wrap = 'true';
+  else delete cap.dataset.wrap;
 }
 const thumbHome = (snap: boolean) => {
+  markWrap();
   const cur = listEl.value?.querySelector('[aria-current="page"]') ?? null;
   if (thumbEl.value) place(thumbEl.value, cur, snap);
 };
@@ -559,27 +537,26 @@ function activate(crumb: BreadcrumbCrumb, index: number, e: MouseEvent) {
       leaving.value = -1;
       onNavigate(crumb, index, e);
     },
-    reducedMotionNow() ? 0 : GLIDE_MS,
+    reducedMotionNow() ? 0 : glideMs(),
   );
 }
 
-const navClass = computed(() =>
-  figma.value
-    ? clsx(styles.root, moduleClass(styles, props.separator))
-    : clsx(styles.trail, oneLine.value && styles.trailOne),
-);
+const navClass = computed(() => clsx(styles.trail, oneLine.value && styles.trailOne));
 // The glide look wraps the nav in its capsule; the other looks render the nav alone.
 const Passthrough: FunctionalComponent = (_, { slots }) => slots.default?.();
 const attrs = useAttrs();
 function setCap(el: unknown) {
   capEl.value = el instanceof HTMLElement ? el : null;
 }
-const capBind = computed(() => ({
-  ...attrs,
-  ref: setCap,
-  class: [styles.glide, attrs.class],
-  onPointerleave: () => glideHover(null),
-}));
+// The accessible name belongs to the nav alone; a consumer's pointerleave runs along with the glide's own.
+const capBind = computed(() => {
+  const { 'aria-label': _name, ...rest } = attrs;
+  return mergeProps(rest, {
+    ref: setCap,
+    class: [styles.glide],
+    onPointerleave: () => glideHover(null),
+  });
+});
 const navBind = computed(() => {
   if (glide.value) return {};
   const { class: _class, ...rest } = attrs;
@@ -600,38 +577,6 @@ const navBind = computed(() => {
       :class="[navClass, !glide && attrs.class]"
       :data-narrow="narrow ? '' : undefined"
     >
-      <!-- ── Figma look (Breadcrumbs Group [1.0]) ── -->
-      <ol v-if="figma" ref="listEl" :class="styles.list">
-        <li
-          v-for="(slot, i) in slots"
-          :key="slot.kind === 'crumb' ? `c${slot.index}` : 'ellipsis'"
-          :class="styles.item"
-        >
-          <!-- No aria-expanded: the button removes itself once the trail expands. -->
-          <button
-            v-if="slot.kind === 'ellipsis'"
-            type="button"
-            :class="styles.ellipsis"
-            :aria-label="ellipsisLabel(hiddenIndices.length)"
-            @click="expand"
-          >
-            <BreadcrumbSeparator type="moreHorizontal" v-bind="pageSeparatorProps ?? {}" :class="styles.ellipsisGlyph" />
-          </button>
-          <CrumbMenu
-            v-else-if="figmaRows(slot.crumb, slot.index).length > 0"
-            :rows="figmaRows(slot.crumb, slot.index)"
-            :label="menuName(slot.crumb)"
-          >
-            <template #default="tr">
-              <BreadcrumbItem :ref="tr.setRef" v-bind="{ ...figmaProps(slot.crumb, slot.index), ...tr.attrs }" />
-            </template>
-          </CrumbMenu>
-          <BreadcrumbItem v-else v-bind="figmaProps(slot.crumb, slot.index)" />
-          <BreadcrumbSeparator v-if="i !== slots.length - 1" :type="sepType" v-bind="pageSeparatorProps ?? {}" />
-        </li>
-      </ol>
-      <!-- ── Trail looks (trail, glide) ── -->
-      <template v-else>
         <ol
           ref="listEl"
           :class="[styles.trailList, glide && styles.glideList]"
@@ -644,7 +589,7 @@ const navBind = computed(() => {
             :key="slot.kind === 'ellipsis' ? 'more' : slot.index === lastIndex ? 'current' : (slot.crumb.id ?? `c${slot.index}`)"
           >
             <li v-if="slot.kind === 'ellipsis'" :class="styles.trailItem">
-              <BreadcrumbSeparator v-if="k > 0" variant="trail" :type="sepType" v-bind="pageSeparatorProps ?? {}" />
+              <BreadcrumbSeparator v-if="k > 0" :type="sepType" />
               <slot
                 v-if="$slots.collapsed"
                 name="collapsed"
@@ -659,31 +604,23 @@ const navBind = computed(() => {
                 :label="t('navigation.breadcrumbs.hiddenMenu')"
               >
                 <template #default="tr">
-                  <button
+                  <BreadcrumbCollapseButton
                     :ref="tr.setRef"
-                    type="button"
-                    :class="styles.foldButton"
+                    :count="hiddenIndices.length"
                     :aria-label="ellipsisLabel(hiddenIndices.length)"
                     v-bind="tr.attrs"
-                  >
-                    <IconBase :icon="iconMoreHorizontalRounded" :size="16" :stroke-width="1.6" />
-                    <span :class="styles.foldCount" aria-hidden="true">{{ hiddenIndices.length }}</span>
-                  </button>
+                  />
                 </template>
               </CrumbMenu>
-              <IconButton v-else :size="32" :aria-label="ellipsisLabel(hiddenIndices.length)" @click="expand">
-                <IconBase :icon="iconMoreHorizontalRounded" :size="16" :stroke-width="1.6" />
-              </IconButton>
+              <BreadcrumbCollapseButton v-else :aria-label="ellipsisLabel(hiddenIndices.length)" @click="expand" />
             </li>
             <li
               v-else
-              v-bind="slot.crumb.itemProps ?? {}"
               :class="[
                 styles.trailItem,
                 slot.index === lastIndex && styles.trailCurrent,
                 glide && leaving >= 0 && slot.index > leaving && styles.glideOut,
                 slot.crumb.itemClassName,
-                slot.crumb.itemProps?.class,
               ]"
             >
               <template v-if="k > 0">
@@ -693,26 +630,23 @@ const navBind = computed(() => {
                   :crumb="slot.crumb"
                   :index="slot.index"
                 />
-                <BreadcrumbSeparator v-else variant="trail" :type="sepType" v-bind="pageSeparatorProps ?? {}" />
+                <BreadcrumbSeparator v-else :type="sepType" />
               </template>
               <slot name="before" :crumb="slot.crumb" :index="slot.index" />
-              <span v-if="hasGroup(slot.crumb, slot.index)" :class="styles.group">
+              <span v-if="hasGroup(slot.crumb)" :class="styles.group" data-crumb-group="">
                 <slot v-if="slot.crumb.custom" name="crumb" :crumb="slot.crumb" :index="slot.index" />
                 <BreadcrumbItem v-else v-bind="trailProps(slot.crumb, slot.index, false)">
                   <template v-if="slot.crumb.lead" #lead>
                     <slot name="lead" :crumb="slot.crumb" :index="slot.index" />
                   </template>
                 </BreadcrumbItem>
-                <slot
-                  v-if="slot.crumb.customMenu"
-                  name="menu"
-                  :crumb="slot.crumb"
-                  :index="slot.index"
-                  :chevron="BreadcrumbsChevron"
-                />
-                <CrumbMenu v-else :rows="trailRows(slot.crumb, slot.index)" :label="menuName(slot.crumb)">
+                <CrumbMenu
+                  :rows="trailRows(slot.crumb)"
+                  :label="menuName(slot.crumb)"
+                  v-bind="slot.crumb.menuProps ?? {}"
+                >
                   <template #default="tr">
-                    <BreadcrumbsChevron :ref="tr.setRef" :aria-label="menuName(slot.crumb)" v-bind="tr.attrs" />
+                    <BreadcrumbsChevron :ref="tr.setRef" :icon="slot.crumb.menuIcon" :aria-label="menuName(slot.crumb)" v-bind="tr.attrs" />
                   </template>
                 </CrumbMenu>
               </span>
@@ -729,21 +663,32 @@ const navBind = computed(() => {
           </template>
           <li v-if="$slots.end" :class="styles.trailItem"><slot name="end" /></li>
         </ol>
-        <div v-if="fitting" :class="styles.measureBox" aria-hidden="true">
+        <div v-if="fitting" :class="styles.measureBox" aria-hidden="true" inert>
           <ol ref="measureEl" :class="styles.measure">
             <li v-for="(crumb, i) in items" :key="crumb.id ?? `m${i}`" :class="styles.trailItem">
               <template v-if="i > 0">
                 <slot v-if="crumb.customSeparator" name="separator" :crumb="crumb" :index="i" />
-                <BreadcrumbSeparator v-else variant="trail" :type="sepType" v-bind="pageSeparatorProps ?? {}" />
+                <BreadcrumbSeparator v-else :type="sepType" />
               </template>
-              <BreadcrumbItem v-bind="trailProps(crumb, i, true)">
+              <!-- a crumb drawn by its block is measured as drawn (its lead, its own menu button) -->
+              <slot v-if="crumb.custom" name="crumb" :crumb="crumb" :index="i" />
+              <span v-else-if="hasGroup(crumb)" :class="styles.group">
+                <BreadcrumbItem v-bind="trailProps(crumb, i, true)">
+                  <template v-if="crumb.lead" #lead>
+                    <slot name="lead" :crumb="crumb" :index="i" />
+                  </template>
+                </BreadcrumbItem>
+                <BreadcrumbsChevron tabindex="-1" />
+              </span>
+              <BreadcrumbItem v-else v-bind="trailProps(crumb, i, true)">
                 <template v-if="crumb.lead" #lead>
                   <slot name="lead" :crumb="crumb" :index="i" />
                 </template>
               </BreadcrumbItem>
             </li>
+            <li v-if="$slots.end" :class="styles.trailItem" data-fit-extra=""><slot name="end" /></li>
             <li :class="styles.trailItem">
-              <BreadcrumbSeparator variant="trail" :type="sepType" v-bind="pageSeparatorProps ?? {}" />
+              <BreadcrumbSeparator :type="sepType" />
               <slot
                 v-if="$slots.collapsed"
                 name="collapsed"
@@ -752,14 +697,15 @@ const navBind = computed(() => {
                 :expand="expand"
                 :measuring="true"
               />
-              <span v-else :class="styles.foldButton">
-                <IconBase :icon="iconMoreHorizontalRounded" :size="16" :stroke-width="1.6" />
-                <span v-if="collapse === 'menu'" :class="styles.foldCount">{{ Math.max(1, items.length - 2) }}</span>
-              </span>
+              <BreadcrumbCollapseButton
+                v-else
+                :aria-label="ellipsisLabel(hiddenIndices.length)"
+                tabindex="-1"
+                :count="collapse === 'menu' ? Math.max(1, items.length - 2) : undefined"
+              />
             </li>
           </ol>
         </div>
-      </template>
     </nav>
   </component>
 </template>

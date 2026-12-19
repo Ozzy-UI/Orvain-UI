@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useAttrs, useId, type Component } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch, type Component } from 'vue';
 import { clsx } from 'clsx';
 import { iconHome01, type IconSource } from '@orvain/icons';
 import IconBase from '../../Icon/IconBase.vue';
-import type { IconProps } from '../../Icon/Icon.vue';
+import TooltipTrigger from '../../Tooltip/TooltipTrigger.vue';
 import styles from '@orvain/styles/components/BreadcrumbItem/variants/BreadcrumbItemTrail.module.css';
-
-/** How long the pointer or focus rests on a cut label before its full name shows. */
-const TIP_DELAY = 500;
 
 export interface BreadcrumbItemTrailProps {
   /** The crumb's name. */
@@ -19,11 +16,11 @@ export interface BreadcrumbItemTrailProps {
   iconName?: IconSource;
   /** The current page: ink text of 14/600 with `aria-current="page"`. */
   active?: boolean;
-  /** `capsule` is the glide look (radius 16, padding 0/12, no hover wash). */
+  /** `capsule` is the glide look (pill, padding 0/12, no hover wash). */
   shape?: 'default' | 'capsule';
   /** The home crumb: it keeps its lead and hides its label while the trail is narrow. */
   compact?: boolean;
-  /** Show the full name in a delayed tooltip when the label is cut short. Default `true`. */
+  /** Show the full name in the library tooltip when the label is cut short. Default `true`. */
   truncationTooltip?: boolean;
   /** Attributes for the label element (a test hook, a data attribute…). */
   labelProps?: Record<string, unknown>;
@@ -35,8 +32,6 @@ export interface BreadcrumbItemTrailProps {
    *  props (`to`…) as attributes. */
   linkAs?: Component;
   type?: 'button' | 'submit' | 'reset';
-  /** Overrides forwarded to the leading `<Icon>`. */
-  iconProps?: Partial<IconProps>;
 }
 
 defineOptions({ inheritAttrs: false });
@@ -51,7 +46,7 @@ const props = withDefaults(defineProps<BreadcrumbItemTrailProps>(), {
   type: 'button',
 });
 
-defineSlots<{
+const slots = defineSlots<{
   /** What leads the crumb: an avatar, a file icon, a symbol… Wins over `icon`. */
   lead?(): unknown;
   /** Label content; overrides `label`. */
@@ -59,31 +54,50 @@ defineSlots<{
 }>();
 
 const attrs = useAttrs();
-const tipId = useId();
-const labelEl = ref<HTMLSpanElement | null>(null);
-const tip = ref(false);
-let timer: ReturnType<typeof setTimeout> | undefined;
-onBeforeUnmount(() => clearTimeout(timer));
 
-function arm() {
-  if (!props.truncationTooltip) return;
-  const el = labelEl.value;
-  if (!el || el.scrollWidth <= el.clientWidth) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    tip.value = true;
-  }, TIP_DELAY);
-}
-function disarm() {
-  clearTimeout(timer);
-  tip.value = false;
+// The tooltip (and its hidden bubble) is mounted only once the label is really cut,
+// so a label that fits adds nothing to the DOM.
+const labelEl = ref<HTMLSpanElement | null>(null);
+const cut = ref(false);
+// The tooltip also opens while the crumb itself has keyboard focus (focus lands on the link, not on the label inside).
+const hoverTip = ref(false);
+const focusTip = ref(false);
+function onTipOpen(next: boolean) {
+  hoverTip.value = next;
+  if (!next) focusTip.value = false;
 }
 function onFocus(e: FocusEvent) {
-  if ((e.currentTarget as HTMLElement).matches(':focus-visible')) arm();
+  const el = e.currentTarget as HTMLElement | null;
+  let visible = true;
+  try {
+    visible = !!el?.matches(':focus-visible');
+  } catch {
+    /* old engines: treat all focus as keyboard focus */
+  }
+  if (visible && e.target === el) focusTip.value = true;
 }
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') disarm();
+function onBlur() {
+  focusTip.value = false;
 }
+const withTip = computed(() => props.truncationTooltip && !slots.default && props.label != null && props.label !== '');
+let ro: ResizeObserver | undefined;
+function measure() {
+  const el = labelEl.value;
+  cut.value = !!el && withTip.value && el.scrollWidth > el.clientWidth + 1;
+}
+function watchLabel() {
+  ro?.disconnect();
+  ro = undefined;
+  measure();
+  if (labelEl.value && typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(measure);
+    ro.observe(labelEl.value);
+  }
+}
+onMounted(watchLabel);
+// The label element is replaced when the tooltip wraps it: observe the new one.
+watch([cut, () => props.label, withTip], () => nextTick(watchLabel), { flush: 'post' });
+onBeforeUnmount(() => ro?.disconnect());
 
 const glyph = computed<IconSource>(() => props.iconName ?? iconHome01);
 const showGlyph = computed(() => props.icon ?? props.iconName !== undefined);
@@ -93,7 +107,6 @@ const rootClass = computed(() =>
     props.active && styles.current,
     props.shape === 'capsule' && styles.capsule,
     props.compact && styles.compact,
-    tip.value && styles.tipOn,
   ),
 );
 const tag = computed(() => (props.as === 'a' && props.linkAs ? props.linkAs : props.as));
@@ -116,27 +129,29 @@ const passAttrs = computed(() => {
     v-bind="passAttrs"
     :class="[rootClass, attrs.class]"
     :aria-current="active ? 'page' : undefined"
-    :aria-describedby="tip ? tipId : (attrs['aria-describedby'] as string | undefined)"
-    @mouseenter="arm"
-    @mouseleave="disarm"
     @focus="onFocus"
-    @blur="disarm"
-    @keydown="onKeydown"
-    @pointerdown="disarm"
+    @blur="onBlur"
   >
     <slot name="lead">
-      <IconBase v-if="showGlyph" :icon="glyph" :size="16" :stroke-width="1.6" v-bind="iconProps ?? {}" />
+      <IconBase v-if="showGlyph" :icon="glyph" :size="16" :stroke-width="1.6" />
     </slot>
+    <TooltipTrigger
+      v-if="withTip && cut"
+      only-when-cut
+      :content="label"
+      :wrapper-class="styles.labelTip"
+      :open="hoverTip || focusTip"
+      @update:open="onTipOpen"
+    >
+      <span ref="labelEl" v-bind="labelProps ?? {}" :class="[styles.label, labelProps?.class]">{{ label }}</span>
+    </TooltipTrigger>
     <span
-      v-if="$slots.default || (label != null && label !== '')"
+      v-else-if="$slots.default || (label != null && label !== '')"
       ref="labelEl"
       v-bind="labelProps ?? {}"
       :class="[styles.label, labelProps?.class]"
     >
       <slot>{{ label }}</slot>
     </span>
-    <!-- Inside the crumb so it never remounts it (focus stays); hidden from the
-         accessible name, it is the crumb's description while shown. -->
-    <span v-if="tip" :id="tipId" :class="styles.tip" aria-hidden="true">{{ label ?? labelEl?.textContent }}</span>
   </component>
 </template>

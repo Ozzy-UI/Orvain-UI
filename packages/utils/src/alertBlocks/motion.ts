@@ -2,6 +2,7 @@
  * Small DOM motions the views share: the stack's layout, the island's morph. They move nodes with styles and
  * classes the view hands over; they draw nothing.
  */
+import { motionEasing, motionMs } from '../motion';
 import { raf2, reducedMotion } from './clock';
 
 /** Lays the toasts of a stack out: newest in front with two tucked behind, or fanned out. Returns the stack's height. */
@@ -46,7 +47,9 @@ export function morphPill(p: HTMLElement, w0: number, h0: number, text: HTMLElem
   p.style.overflow = 'hidden';
   p.style.width = `${w0}px`;
   p.style.height = `${h0}px`;
-  p.style.transition = 'width .42s var(--ab-ease), height .42s var(--ab-ease)';
+  const ms = motionMs(p, 'slower');
+  const ease = motionEasing(p, 'standard');
+  p.style.transition = `width ${ms}ms ${ease}, height ${ms}ms ${ease}`;
   const kids = [...p.children] as HTMLElement[];
   kids.forEach((c) => {
     c.style.flexShrink = '0';
@@ -65,6 +68,6 @@ export function morphPill(p: HTMLElement, w0: number, h0: number, text: HTMLElem
       c.style.flexShrink = '';
     });
     if (text) text.style.width = '';
-  }, 460);
+  }, ms + motionMs(p, 'instant'));
   return () => clearTimeout(id);
 }

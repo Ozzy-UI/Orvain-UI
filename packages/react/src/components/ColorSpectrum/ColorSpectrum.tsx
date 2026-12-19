@@ -24,42 +24,32 @@ export interface ColorSpectrumValue {
 
 export interface ColorSpectrumProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'onChange' | 'defaultValue'> {
-  /** Figma "Border" — draw the 1.2px subtle outer border (default `false`). */
-  border?: boolean;
   /** Spectrum hue — the saturated corner of the field (default Brand/Surface/Base). */
   color?: string;
   /** Thumb inner fill — the selected colour (default Brand/Surface/Strong). */
   handleColor?: string;
   /** Hue in degrees (0–360). When set, the field is drawn as a true HSV
    *  saturation × brightness plane for that hue, so the pixel under the handle
-   *  equals the selected colour. Unset keeps the static Figma drawing. */
+   *  equals the selected colour. Unset draws a static sample in `color`. */
   hue?: number;
   /** Controlled thumb position. Pair with `onValueChange`. */
   value?: ColorSpectrumValue;
-  /** Uncontrolled initial thumb position (defaults to the Figma position). */
+  /** Uncontrolled initial thumb position. */
   defaultValue?: ColorSpectrumValue;
-  /** Disable interaction (role-implied — no Figma variant). */
+  /** Disable interaction. */
   disabled?: boolean;
   /** Fires with the next `{ x, y }` on pointer drag or arrow-key move. */
   onValueChange?: (value: ColorSpectrumValue) => void;
-  /** `panel`: the field of the colour blocks. It fills the width of its
-   *  container at `height`, has the 12px corner and a hairline edge, and a 20px
-   *  handle that stays whole inside the field and grows while it is dragged.
-   *  @default 'default' */
-  look?: ColorSpectrumLook;
-  /** Panel look only: the field height in px. @default 176 */
+  /** The field height in px. The field fills the width of its container.
+   *  @default 176 */
   height?: number;
-  /** `pair`: the handle carries two sliders, saturation and brightness, each
-   *  with its own name. The axis moved last holds the tab stop.
-   *  @default 'single' */
-  sliders?: ColorSpectrumSliders;
-  /** Pair only: name of the saturation slider. Default: the field's label. */
+  /** Name of the saturation slider. Default: the field's label. */
   saturationLabel?: string;
-  /** Pair only: name of the brightness slider. Default: the field's label. */
+  /** Name of the brightness slider. Default: the field's label. */
   brightnessLabel?: string;
-  /** Pair only: spoken value of the saturation slider. */
+  /** Spoken value of the saturation slider. */
   saturationValueText?: string;
-  /** Pair only: spoken value of the brightness slider. */
+  /** Spoken value of the brightness slider. */
   brightnessValueText?: string;
   /** The handle slides to its new place (set it while the colour is changed
    *  from outside, by a swatch for example). @default false */
@@ -72,46 +62,33 @@ export interface ColorSpectrumProps
   onDragEnd?: () => void;
 }
 
-/** Look of the field. */
-export type ColorSpectrumLook = 'default' | 'panel';
-
-/** One slider on the field, or a pair on the handle. */
-export type ColorSpectrumSliders = 'single' | 'pair';
-
-/** Panel look: the handle centre stays this far (half a handle) inside the field. */
+/** The handle centre stays this far (half a handle) inside the field. */
 const PANEL_INSET = 10;
 
-/** Figma default thumb position: left `calc(50% + 84px)`, top `calc(50% - 11px)` in a 232px field. */
+/** Default thumb position: toward the saturated, bright corner. */
 const DEFAULT_VALUE: ColorSpectrumValue = { x: 200 / 232, y: 105 / 232 };
-
-/** Arrow-key increment (1% of the field per press). */
-const STEP = 0.01;
-
-/** PageUp/PageDown and Shift+Arrow increment (10% of the field). */
-const BIG_STEP = 0.1;
 
 const valueText = (t: OrvainTranslate, { x, y }: ColorSpectrumValue): string =>
   t('forms.colorSpectrum.value', { saturation: Math.round(x * 100), brightness: Math.round((1 - y) * 100) });
 
 /**
- * ColorSpectrum — a 232×232 saturation/brightness picker field with a draggable
- * selection thumb.
+ * ColorSpectrum — the saturation / brightness field of the colour blocks, with a
+ * draggable handle.
  *
- * The field is a 135° white→hue gradient over a flat hue fill (saturation),
- * darkened by a bottom black overlay (brightness). The thumb is a white-ringed
- * disc whose inner fill is the selected colour.
+ * The field fills its container at `height`, with a 12px corner and a hairline
+ * edge. The handle (20px, white-ringed, filled with the selected colour) stays
+ * whole inside the field and grows while it is dragged. With `hue` the field is
+ * a true HSV plane, so the pixel under the handle is the selected colour.
  *
- * Role: 2D slider (`role="slider"`). Following the established colour-area
- * pattern, a single focusable element exposes `aria-valuetext` for the 2D
- * position (`aria-valuenow` = saturation); pointer drag and the arrow keys
- * (both axes, 1% — Shift 10%) move the thumb, Home/End jump saturation to
+ * Role: the handle carries two sliders, saturation and brightness, each with
+ * its own name; the axis moved last holds the tab stop. Pointer drag and the
+ * arrow keys (1%, Shift 10%) move the handle, Home/End jump saturation to
  * 0/100% and PageUp/PageDown step brightness by 10%.
  * Controlled via `value`/`onValueChange`, uncontrolled otherwise.
  */
 export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
   (
     {
-      border = false,
       color,
       handleColor,
       hue,
@@ -119,9 +96,7 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
       defaultValue,
       disabled = false,
       onValueChange,
-      look = 'default',
       height,
-      sliders = 'single',
       saturationLabel,
       brightnessLabel,
       saturationValueText,
@@ -138,8 +113,6 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
     ref,
   ) => {
     const t = useMessages(enFormsColorSpectrum);
-    const pair = sliders === 'pair';
-    const inset = look === 'panel' ? PANEL_INSET : 0;
     const [axis, setAxis] = useState<'x' | 'y'>('x');
     const [dragging, setDragging] = useState(false);
     const xRef = useRef<HTMLSpanElement>(null);
@@ -159,8 +132,8 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       commit({
-        x: clamp((clientX - rect.left - inset) / (rect.width - 2 * inset), 0, 1),
-        y: clamp((clientY - rect.top - inset) / (rect.height - 2 * inset), 0, 1),
+        x: clamp((clientX - rect.left - PANEL_INSET) / (rect.width - 2 * PANEL_INSET), 0, 1),
+        y: clamp((clientY - rect.top - PANEL_INSET) / (rect.height - 2 * PANEL_INSET), 0, 1),
       });
     };
 
@@ -173,14 +146,10 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
         /* the pointer is already gone */
       }
       setDragging(true);
-      if (pair) {
-        // The root is not focusable here: keep the press from moving focus to the page.
-        event.preventDefault();
-        setAxis('x');
-        xRef.current?.focus({ preventScroll: true });
-      } else {
-        el.focus();
-      }
+      // The root is not focusable: keep the press from moving focus to the page.
+      event.preventDefault();
+      setAxis('x');
+      xRef.current?.focus({ preventScroll: true });
       updateFromPointer(event.clientX, event.clientY, el);
     };
 
@@ -190,8 +159,8 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
       onDragEnd?.();
     };
 
-    /* Pair: each axis is its own slider on the handle; the one moved last takes focus. */
-    const onPairKeyDown = (event: KeyboardEvent<HTMLSpanElement>): void => {
+    /* Each axis is its own slider on the handle; the one moved last takes focus. */
+    const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>): void => {
       if (disabled) return;
       const next = areaKeyStep(event.key, event.shiftKey, { s: current.x, v: 1 - current.y });
       if (!next) return;
@@ -208,42 +177,6 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
       updateFromPointer(event.clientX, event.clientY, event.currentTarget);
     };
 
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-      if (disabled) return;
-      let { x, y } = current;
-      const step = event.shiftKey ? BIG_STEP : STEP;
-      switch (event.key) {
-        case 'ArrowLeft':
-          x -= step;
-          break;
-        case 'ArrowRight':
-          x += step;
-          break;
-        case 'ArrowUp':
-          y -= step;
-          break;
-        case 'ArrowDown':
-          y += step;
-          break;
-        case 'PageUp':
-          y -= BIG_STEP;
-          break;
-        case 'PageDown':
-          y += BIG_STEP;
-          break;
-        case 'Home':
-          x = 0;
-          break;
-        case 'End':
-          x = 1;
-          break;
-        default:
-          return;
-      }
-      event.preventDefault();
-      commit({ x: clamp(x, 0, 1), y: clamp(y, 0, 1) });
-    };
-
     const rootStyle: CSSProperties = {
       ...style,
       ['--cmp-x' as string]: String(current.x),
@@ -257,65 +190,8 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
     const label = ariaLabel ?? t('forms.colorSpectrum.label');
     const spoken = valueText(t, current);
 
-    if (pair) {
-      const saturation = Math.round(current.x * 100);
-      const brightness = Math.round((1 - current.y) * 100);
-      return (
-        <div
-          ref={ref}
-          className={clsx(
-            styles.root,
-            hue !== undefined && styles.hsv,
-            border && styles.bordered,
-            look === 'panel' && styles.panel,
-            dragging && styles.dragging,
-            glide && styles.glide,
-            disabled && styles.disabled,
-            className,
-          )}
-          style={rootStyle}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
-          {...rest}
-        >
-          <div className={styles.overlay} aria-hidden="true" />
-          {overlay}
-          <div className={styles.handle}>
-            <span
-              ref={xRef}
-              className={styles.axis}
-              role="slider"
-              tabIndex={disabled ? -1 : axis === 'x' ? 0 : -1}
-              aria-label={saturationLabel ?? label}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={saturation}
-              aria-valuetext={saturationValueText ?? spoken}
-              aria-disabled={disabled || undefined}
-              onKeyDown={onPairKeyDown}
-              onFocus={() => setAxis('x')}
-            />
-            <span
-              ref={yRef}
-              className={styles.axis}
-              role="slider"
-              tabIndex={disabled ? -1 : axis === 'y' ? 0 : -1}
-              aria-label={brightnessLabel ?? label}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={brightness}
-              aria-valuetext={brightnessValueText ?? spoken}
-              aria-disabled={disabled || undefined}
-              onKeyDown={onPairKeyDown}
-              onFocus={() => setAxis('y')}
-            />
-          </div>
-          {children}
-        </div>
-      );
-    }
+    const saturation = Math.round(current.x * 100);
+    const brightness = Math.round((1 - current.y) * 100);
 
     return (
       <div
@@ -323,32 +199,49 @@ export const ColorSpectrum = forwardRef<HTMLDivElement, ColorSpectrumProps>(
         className={clsx(
           styles.root,
           hue !== undefined && styles.hsv,
-          border && styles.bordered,
-          look === 'panel' && styles.panel,
-          dragging && styles.dragging,
           glide && styles.glide,
           disabled && styles.disabled,
           className,
         )}
-        role="slider"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(current.x * 100)}
-        aria-valuetext={spoken}
-        aria-disabled={disabled || undefined}
-        tabIndex={disabled ? -1 : 0}
         style={rootStyle}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        onKeyDown={onKeyDown}
         {...rest}
       >
         <div className={styles.overlay} aria-hidden="true" />
         {overlay}
-        <div className={styles.handle} aria-hidden="true" />
+        <div className={styles.handle}>
+          <span
+            ref={xRef}
+            className={styles.axis}
+            role="slider"
+            tabIndex={disabled ? -1 : axis === 'x' ? 0 : -1}
+            aria-label={saturationLabel ?? label}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={saturation}
+            aria-valuetext={saturationValueText ?? spoken}
+            aria-disabled={disabled || undefined}
+            onKeyDown={onKeyDown}
+            onFocus={() => setAxis('x')}
+          />
+          <span
+            ref={yRef}
+            className={styles.axis}
+            role="slider"
+            tabIndex={disabled ? -1 : axis === 'y' ? 0 : -1}
+            aria-label={brightnessLabel ?? label}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={brightness}
+            aria-valuetext={brightnessValueText ?? spoken}
+            aria-disabled={disabled || undefined}
+            onKeyDown={onKeyDown}
+            onFocus={() => setAxis('y')}
+          />
+        </div>
         {children}
       </div>
     );

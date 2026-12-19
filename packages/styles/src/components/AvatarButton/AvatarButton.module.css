@@ -1,13 +1,14 @@
 /* ============================================================
    AvatarButton — a person's avatar as a button, or the "+n" overflow pill.
    Values are the blocks' avatar button (Tour mock bar) and the project table's team
-   "+n" chip: a face with a presence dot that dims a little on hover; a pill of ink at 6%
-   (18% on hover or while its panel is open) with a tabular 11px / 700 count.
+   "+n" chip: a face with a presence dot that dims a little on hover; a soft grey pill
+   (a step deeper on hover or while its panel is open) with a tabular 11px / 700 count.
    Hover changes opacity or background only, never a shadow. Colour only through semantic tokens.
    ============================================================ */
 
 .root {
-  --avb-size: 32px;
+  composes: tint from '../../internal/Motion.module.css';
+  --avb-size: calc(var(--orvain-global-spacing-8) * 1px);
   --avb-dot: 11px;
 
   position: relative;
@@ -21,25 +22,22 @@
   border: 0;
   background: none;
   font: inherit;
+  font-family: var(--orvain-typography-font-family-primary); /* a button does not inherit the page font on its own */
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
-.root[data-size='20'], .root[data-size='24'], .root[data-size='28'] { --avb-size: 24px; --avb-dot: 8px; }
-.root[data-size='16'] { --avb-size: 16px; --avb-dot: 8px; }
-.root[data-size='20'] { --avb-size: 20px; }
+.root[data-size='20'], .root[data-size='24'], .root[data-size='28'] { --avb-size: calc(var(--orvain-global-spacing-6) * 1px); --avb-dot: calc(var(--orvain-global-spacing-2) * 1px); }
+.root[data-size='16'] { --avb-size: calc(var(--orvain-global-spacing-4) * 1px); --avb-dot: calc(var(--orvain-global-spacing-2) * 1px); }
+.root[data-size='20'] { --avb-size: calc(var(--orvain-global-spacing-5) * 1px); }
 .root[data-size='28'] { --avb-size: 28px; }
-.root[data-size='32'] { --avb-size: 32px; --avb-dot: 10px; }
-.root[data-size='36'] { --avb-size: 36px; --avb-dot: 10px; }
-.root[data-size='40'] { --avb-size: 40px; --avb-dot: 11px; }
+.root[data-size='32'] { --avb-size: calc(var(--orvain-global-spacing-8) * 1px); --avb-dot: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.root[data-size='36'] { --avb-size: 36px; --avb-dot: calc(var(--orvain-global-spacing-2-5) * 1px); }
+.root[data-size='40'] { --avb-size: calc(var(--orvain-global-spacing-10) * 1px); --avb-dot: 11px; }
 .root[data-size='48'], .root[data-size='56'], .root[data-size='64'] { --avb-dot: 13px; }
-.root[data-size='48'] { --avb-size: 48px; }
+.root[data-size='48'] { --avb-size: calc(var(--orvain-global-spacing-12) * 1px); }
 .root[data-size='56'] { --avb-size: 56px; }
-.root[data-size='64'] { --avb-size: 64px; }
+.root[data-size='64'] { --avb-size: calc(var(--orvain-global-spacing-16) * 1px); }
 
 /* ── Face ── */
 .face {
@@ -63,11 +61,11 @@
 
 /* ── "+n" overflow pill ── */
 .count {
-  height: calc(var(--avb-size) - 6px);
-  min-width: calc(var(--avb-size) - 6px);
+  height: calc(var(--avb-size) - calc(var(--orvain-global-spacing-1-5) * 1px));
+  min-width: calc(var(--avb-size) - calc(var(--orvain-global-spacing-1-5) * 1px));
   padding: 0 calc(var(--orvain-global-spacing-1-5) * 1px);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: var(--orvain-color-overlay-soft);
+  background: var(--orvain-color-surface-softer);
   color: var(--orvain-color-content-secondary);
   font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
   font-weight: var(--orvain-typography-font-weight-bold);
@@ -75,8 +73,11 @@
 }
 .count:hover:not(:disabled),
 .count[aria-expanded='true'] {
-  background: var(--orvain-color-overlay-strong);
+  background: var(--orvain-color-surface-subtle);
   color: var(--orvain-color-content-primary);
+}
+.count:active:not(:disabled) {
+  background: var(--orvain-color-surface-soft);
 }
 .count:focus-visible {
   outline: none;
@@ -88,17 +89,11 @@
   opacity: 0.4;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .root {
-    transition: none;
-  }
-}
-
 /* The button's name, read by assistive tech; the face itself is a picture (initials included). */
 .srOnly {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
+  inline-size: calc(var(--orvain-global-spacing-px) * 1px);
+  block-size: calc(var(--orvain-global-spacing-px) * 1px);
   margin: calc(var(--orvain-global-spacing-px) * -1px);
   padding: 0;
   overflow: hidden;

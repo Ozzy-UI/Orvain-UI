@@ -31,6 +31,12 @@ export interface ButtonGroupItem {
   keyshortcuts?: string;
   /** The cell opens a menu: a chevron after the label that turns over while the menu is open (`expanded`). */
   menu?: boolean;
+  /** The kind of popup the cell opens (`aria-haspopup`), e.g. `listbox` or `dialog`; the cell then reports `aria-expanded` from `expanded`. Without `menu` it adds no chevron. */
+  haspopup?: 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
+  /** A square icon cell (an item with an `icon` and no `label` is square already; use this for custom content). */
+  square?: boolean;
+  /** Extra attributes for the cell's button, for example a menu trigger's ref and handlers. */
+  buttonProps?: Record<string, unknown>;
 }
 
 export interface ButtonGroupProps {
@@ -178,9 +184,12 @@ const Own: FunctionalComponent<{ dividers: boolean }> = (p, { slots: s }) => {
         :aria-label="it['aria-label']"
         :aria-description="it.description"
         :aria-keyshortcuts="it.keyshortcuts"
-        :aria-haspopup="it.menu ? 'menu' : undefined"
-        :aria-expanded="it.menu ? expanded === it.value : undefined"
+        :data-item="it.value"
+        :aria-haspopup="it.haspopup ?? (it.menu ? 'menu' : undefined)"
+        :aria-expanded="it.menu || it.haspopup ? expanded === it.value : undefined"
         :aria-disabled="it.disabled || undefined"
+        :data-square="it.square || (!!it.icon && !it.label && !$slots.item) || undefined"
+        v-bind="it.buttonProps"
         @click="press(it)"
       >
         <IconBase

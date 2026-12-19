@@ -89,7 +89,7 @@ export function AlertView({
 
   useEffect(() => {
     machine.start();
-    const stop = alertWatchVisible(machine, rootRef.current as Element);
+    const stop = alertWatchVisible(machine.clock, rootRef.current as Element);
     return () => {
       stop();
       machine.destroy();
@@ -155,6 +155,7 @@ export function AlertView({
             <SegmentedControl
               size="36"
               fullWidth={false}
+              pill
               aria-label={L.statusGroup}
               items={ALERT_STATUSES.map((st) => ({ value: st, label: L[st], dot: STATUS_DOT[st] }))}
               value={ALERT_STATUSES[startIdx] as AlertStatus}
@@ -173,7 +174,7 @@ export function AlertView({
               <span className={clsx(shell.sep, styles.sep)}>/</span>
               <span className={styles.cur}>{sc.crumb}</span>
             </div>
-            <Avatar variant="text" size={28} initials="CD" className={shell.av} aria-hidden="true" />
+            <Avatar variant="text" size={28} tone="brand" initials="CD" className={shell.av} aria-hidden="true" />
           </div>
           <div className={styles.sbody}>
             <div className={styles.slot} ref={slotRef}>
@@ -198,7 +199,7 @@ export function AlertView({
             </div>
             <div className={styles.sc}>
               <div className={styles.row}>
-                <Text as="span" variant="overlineUi" weight="bold" tone="mutedOnFill" leading="auto">{sc.title}</Text>
+                <Text as="span" variant="caption" weight="semiBold" tone="mutedOnFill" leading="auto">{sc.title}</Text>
               </div>
               {sc.rows.map(([n, mt]) => (
                 <div className={styles.row} key={n}>

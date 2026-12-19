@@ -29,6 +29,7 @@ import { clsx } from 'clsx';
 import styles from '@orvain/styles/components/blocks/textareas/TextAreaBlocks/TextAreaBlocks.module.css';
 import Menu from '../../../Menu/Menu.vue';
 import { keepInView, useDismiss, useGlide, usePresence } from './hooks';
+const DWELL_600_MS = 600;
 
 const ITEMS = '[role^="menuitem"], [role="option"]';
 
@@ -110,7 +111,7 @@ function onKeydown(e: KeyboardEvent) {
     typed += e.key.toLowerCase();
     typedT = setTimeout(() => {
       typed = '';
-    }, 600);
+    }, DWELL_600_MS);
     const from = typed.length > 1 ? i : i + 1;
     const hit = [...L.slice(from), ...L.slice(0, from)].find((x) => (x.dataset.label ?? x.textContent ?? '').trim().toLowerCase().startsWith(typed));
     if (hit) focusRow(hit);
@@ -131,7 +132,8 @@ function onPointerleave() {
     v-if="mounted"
     ref="panelC"
     flush
-    :class="clsx(styles.pop, below ? styles.popBelow : styles.popAbove, alignEnd && styles.popEnd, dock && styles.popDock, leaving && styles.popOut, className)"
+    :class="clsx(styles.pop, below ? styles.popBelow : styles.popAbove, alignEnd && styles.popEnd, dock && styles.popDock, className)"
+    :data-closing="leaving ? '' : undefined"
     :role="role === 'dialog' ? 'dialog' : 'presentation'"
     :aria-label="role === 'dialog' ? label : undefined"
     @keydown="onKeydown"

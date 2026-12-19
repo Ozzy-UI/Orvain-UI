@@ -36,6 +36,7 @@
    ============================================================ */
 
 .button {
+  composes: tint from './Motion.module.css';
   --_size: var(--field-edge-size, 28px);
   --_bg: transparent;
 
@@ -52,10 +53,6 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .button > svg {

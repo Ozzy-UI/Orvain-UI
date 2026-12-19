@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { iconRatingHeart } from '@orvain/icons';
 import { IconBase } from '../Icon/IconBase';
 import { Asset } from '../Asset';
+import { IconButton } from '../IconButton';
 import { ratingFaceFor } from '../../internal/ratingFaces';
 import { ratingHeartFilled, ratingStarFilled, ratingStarOutline } from '../../internal/ratingArtwork';
 import { useControllableState } from '../../internal/useControllableState';
@@ -17,8 +18,10 @@ export type RatingCellType = 'star' | 'heart' | 'emoji' | 'number';
  */
 export type RatingCellState = 'default' | 'hover';
 
-/** `tile` is the raised 56px square; `bar` is the flat 64 x 36 cell of a rating bar. */
-export type RatingCellShape = 'tile' | 'bar';
+/** `tile` is the raised 56px square; `bar` is the flat 64 x 36 cell of a rating bar; `tray` is one 52px cell of the
+ *  RatingBar face tray (its pick is a thumb the bar slides under it); `round` is one round cell of the compact
+ *  picker (its pick is a raised disc). `tray` and `round` draw an emoji face. */
+export type RatingCellShape = 'tile' | 'bar' | 'tray' | 'round';
 
 /** `solid` always draws the solid glyph; `outline` draws an outline that fills on hover and when on. */
 export type RatingCellGlyph = 'solid' | 'outline';
@@ -51,6 +54,16 @@ export interface RatingCellProps
   readOnly?: boolean;
 }
 
+const shapeClass: Record<RatingCellShape, string> = {
+  tile: styles.shapeTile!,
+  bar: styles.shapeBar!,
+  tray: styles.shapeTray!,
+  round: styles.shapeRound!,
+};
+
+/** Glyph size per shape (px): the tile, bar, tray and round ladder. */
+const shapeSize: Record<RatingCellShape, number> = { tile: 32, bar: 20, tray: 30, round: 26 };
+
 const typeClass: Record<RatingCellType, string> = {
   star: '',
   heart: styles.typeHeart!,
@@ -64,8 +77,8 @@ const typeClass: Record<RatingCellType, string> = {
  * toggle variant): `aria-pressed` reflects Active, Enter / Space toggle
  * (native button activation). Its accessible name defaults to "Star" /
  * "Heart"; pass `aria-label` for a task-specific name such as "Add to
- * favourites". `shape="bar"`, `glyph="outline"`, `type="emoji" | "number"` and
- * `toggle={false}` draw the cell of a rating bar (RatingBarOption).
+ * favourites". `shape="bar" | "tray" | "round"`, `glyph="outline"`, `type="emoji" | "number"` and
+ * `toggle={false}` draw the cell of a rating bar.
  */
 export const RatingCell = forwardRef<HTMLButtonElement, RatingCellProps>(
   (
@@ -95,7 +108,7 @@ export const RatingCell = forwardRef<HTMLButtonElement, RatingCellProps>(
       name: 'RatingCell active',
     });
     const on = toggle ? pressed : (active ?? false);
-    const size = shape === 'bar' ? 20 : 32;
+    const size = shapeSize[shape];
 
     const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);
@@ -104,14 +117,15 @@ export const RatingCell = forwardRef<HTMLButtonElement, RatingCellProps>(
     };
 
     return (
-      <button
+      <IconButton
+        unstyled
         ref={ref}
         type="button"
         aria-pressed={toggle ? on : undefined}
         aria-label={ariaLabel ?? (!toggle ? undefined : type === 'heart' ? 'Heart' : type === 'star' ? 'Star' : undefined)}
         className={clsx(
           styles.root,
-          shape === 'bar' ? styles.shapeBar : styles.shapeTile,
+          shapeClass[shape],
           typeClass[type],
           on && styles.active,
           state === 'hover' && styles.stateHover,
@@ -141,7 +155,7 @@ export const RatingCell = forwardRef<HTMLButtonElement, RatingCellProps>(
           ) : (
             <IconBase className={styles.glyph} icon={type === 'heart' ? ratingHeartFilled : ratingStarFilled} size={size} />
           ))}
-      </button>
+      </IconButton>
     );
   },
 );

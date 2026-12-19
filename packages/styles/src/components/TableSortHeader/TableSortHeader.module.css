@@ -14,7 +14,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  inline-size: var(--tsh-width, calc(var(--orvain-global-spacing-20) * 3.2px)); /* same column width as TableHeaderCell */
+  inline-size: var(--tsh-width, var(--orvain-table-layout-sort-header-width)); /* same column width as TableHeaderCell */
   block-size: calc(var(--orvain-global-spacing-10) * 1px);
   padding: 0 calc(var(--orvain-global-spacing-3) * 1px);
   font-weight: var(--orvain-typography-font-weight-regular); /* <th> UA default is bold */
@@ -26,7 +26,7 @@
   justify-content: flex-end;
 }
 
-/* The label: as authored, 12px semibold. `overline` is the bold step of the same size. */
+/* The label: as authored, 12px semibold. `bold` is the bold step of the same size. */
 .label {
   min-width: 0;
   overflow: hidden;
@@ -36,8 +36,8 @@
   font-weight: var(--orvain-typography-font-weight-semi-bold);
   color: inherit;
 }
-.button[data-case='overline'] .label,
-.root[data-case='overline'] .label {
+.button[data-case='bold'] .label,
+.root[data-case='bold'] .label {
   font-weight: var(--orvain-typography-font-weight-bold);
 }
 
@@ -64,7 +64,7 @@
   display: inline-flex;
   opacity: 0;
   transition:
-    opacity var(--orvain-motion-duration-fast),
+    opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
     transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
 

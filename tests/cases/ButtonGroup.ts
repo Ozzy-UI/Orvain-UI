@@ -5,6 +5,7 @@ export const buttonGroup = {
   single: 'single selection: the chosen cell is pressed and pressing another reports it',
   multi: 'multi selection: pressing a cell adds it, pressing it again takes it out',
   none: 'no selection: cells are actions without aria-pressed and report the press',
+  popup: 'an item with haspopup names its popup kind, reports expanded and tags the cell with its value',
   menu: 'a menu item carries aria-haspopup and is expanded while its menu is open',
   disabled: 'a disabled item is aria-disabled and its press is swallowed',
   tray: 'tray look, tone, size and corners land on the group',

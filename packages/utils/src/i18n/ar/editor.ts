@@ -5,6 +5,8 @@ export const editor = {
   'editor.codeSnippet.copiedAnnouncement': 'تم نسخ الشيفرة إلى الحافظة',
   'editor.codeSnippet.fileCode': 'شيفرة {fileName}',
   'editor.codeSnippet.labelWithFile': '{label} {fileName}',
+  'editor.codeSnippet.view': 'العرض',
+  'editor.codeSnippet.diffStat': '{additions} أسطر مضافة، {deletions} أسطر محذوفة',
 
   'editor.basicToolbarBlock.calloutText': 'اكتب التنبيه هنا.',
 

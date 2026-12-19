@@ -2,11 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { CodeSnippet } from '../components/CodeSnippet';
-import { CompactAvatarGroup } from '../components/CompactAvatarGroup';
 import { AvatarGroup } from '../components/AvatarGroup';
 import { FileTypeIcon, type FileTypeIconType } from '../components/FileTypeIcon';
-import snippetStyles from '@orvain/styles/components/CodeSnippet/CodeSnippet.module.css';
 import groupStyles from '@orvain/styles/components/AvatarGroup/AvatarGroup.module.css';
 import fileStyles from '@orvain/styles/components/FileTypeIcon/FileTypeIcon.module.css';
 import { quietDefaults as c } from '../../../../tests/cases/QuietDefaults';
@@ -29,19 +26,10 @@ const NEW_TYPES: [FileTypeIconType, string, string][] = [
 
 describe(c.name, () => {
 
-  it(c.codeSnippetShadow, () => {
-    const { container, rerender } = render(<CodeSnippet code="const a = 1;" />);
-    expect(container.firstElementChild).not.toHaveClass(cls(snippetStyles, 'flat'));
-    rerender(<CodeSnippet code="const a = 1;" shadow={false} />);
-    expect(container.firstElementChild).toHaveClass(cls(snippetStyles, 'flat'));
-  });
-
   it(c.avatarGroupShadow, () => {
     const { container, rerender } = render(<AvatarGroup variant="pill" />);
     expect(container.firstElementChild).not.toHaveClass(cls(groupStyles, 'pillFlat'));
     rerender(<AvatarGroup variant="pill" shadow={false} />);
-    expect(container.firstElementChild).toHaveClass(cls(groupStyles, 'pillFlat'));
-    rerender(<CompactAvatarGroup shadow={false} />);
     expect(container.firstElementChild).toHaveClass(cls(groupStyles, 'pillFlat'));
   });
 

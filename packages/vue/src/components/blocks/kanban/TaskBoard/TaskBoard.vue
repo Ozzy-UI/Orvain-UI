@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChartState from '../../../Chart/ChartState.vue';
 import Text from '../../../Text/Text.vue';
 import { computed, h, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from 'vue';
 import { clsx } from 'clsx';
@@ -36,23 +37,21 @@ import {
   iconArrowUp,
   iconCalendar03,
   iconCheckStraight,
-  iconChevronDown,
   iconCloseSmall,
   iconFeedUser,
   iconKanbanChatSm,
   iconKanbanLinkSm,
   iconMenuSearch,
   iconMoreHorizontal,
-  iconShield,
   iconTag,
   iconUserAdd,
   iconUserCheck,
 } from '@orvain/icons';
 import Badge from '../../../Badge/Badge.vue';
-import Divider from '../../../Divider/Divider.vue';
 import StatusIcon from '../../../StatusIcon/StatusIcon.vue';
 import DisclosureRow from '../../../DisclosureRow/DisclosureRow.vue';
 import { KanbanCard, kanbanCardDragClasses } from '../../../KanbanCard';
+import ScrollFade from '../../../ScrollFade/ScrollFade.vue';
 import { KanbanAddRow, KanbanColumn, kanbanColumnDragClasses } from '../../../KanbanColumn';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconBase from '../../../Icon/IconBase.vue';
@@ -60,16 +59,27 @@ import Image from '../../../Image/Image.vue';
 import IconButton from '../../../IconButton/IconButton.vue';
 import KbdKey from '../../../KbdKey/KbdKey.vue';
 import { useMessages } from '../../../../internal/useMessages';
-import { Face, Faces, PriorityBars, StatusGlyph, SubtaskRing, Tick, faceProps, priorityClass } from './TaskBoardParts';
+import { Faces, PriorityBars, StatusGlyph, SubtaskRing, Tick, priorityClass } from './TaskBoardParts';
 import AvatarGroup from '../../../AvatarGroup/AvatarGroup.vue';
 import type { AvatarGroupItem } from '../../../AvatarGroup';
-import TaskBoardMenu, { type TaskBoardMenuItem } from './TaskBoardMenu.vue';
+import {
+  KanbanDraftCard,
+  KanbanFace,
+  KanbanFilterButton,
+  KanbanKeyHint,
+  KanbanMenu,
+  KanbanSkeletonCard,
+  kanbanFaceProps,
+  kanbanFilterRowClass,
+  kanbanRootClass,
+  type KanbanMenuItem,
+} from '../KanbanParts';
 import SegmentedControl from '../../../SegmentedControl/SegmentedControl.vue';
 import SegmentedProgress, { type SegmentedProgressSegment, type SegmentedProgressStatus } from '../../../SegmentedProgress/SegmentedProgress.vue';
 import Input from '../../../Input/Input.vue';
-import BareTextArea from '../../../BareTextArea/BareTextArea.vue';
 import styles from '@orvain/styles/components/blocks/kanban/TaskBoard/TaskBoard.module.css';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const QUERY_MS = 500;
 
 export type TaskBoardLook = 'refined' | 'pipeline' | 'ink';
 
@@ -95,6 +105,10 @@ export interface TaskBoardOptions {
   defaultActiveColumn?: string;
   /** Columns folded on a narrow board (ink). */
   defaultCollapsed?: string[];
+  /** Skeleton cards in every column while the tasks load; the board is read-only until it clears. */
+  loading?: boolean;
+  /** The block's state: loading draws skeleton cards; empty and error replace the columns (the header and filters stay). `loading` is the same as state="loading". */
+  state?: 'ready' | 'loading' | 'empty' | 'error';
 }
 
 /** The engine's props: the block's plus which look draws it. */
@@ -114,8 +128,10 @@ const props = withDefaults(defineProps<TaskBoardProps>(), {
   defaultFilters: undefined,
   defaultActiveColumn: undefined,
   defaultCollapsed: undefined,
+  loading: false,
 });
 const emit = defineEmits<{
+  retry: [];
   move: [detail: TaskBoardMoveDetail];
   add: [detail: TaskBoardAddDetail];
   update: [detail: TaskBoardUpdateDetail];
@@ -201,7 +217,7 @@ const afterRender = () => {
   if (pending) {
     const p = pending;
     pending = null;
-    taskBoardFlip(root, p.before, { dropId: p.dropId ?? null, from: p.from ?? null, land: props.look === 'ink' ? 'pill' : 'tilt', enter: p.enter ?? null });
+    taskBoardFlip(root, p.before, { dropId: p.dropId ?? null, from: p.from ?? null, enter: p.enter ?? null });
   }
   if (draftAnim) {
     taskBoardDraftIn(root.querySelector<HTMLElement>('[data-tb-draft]'), draftAnim.from);
@@ -219,20 +235,9 @@ const afterRender = () => {
       if (el instanceof HTMLTextAreaElement) el.setSelectionRange(el.value.length, el.value.length);
     }
   }
-  placeThumbs(root);
   motion?.update();
 };
 onUpdated(afterRender);
-
-/** The sliding thumbs follow the pressed segment's rendered box (after a render and when the board is resized). */
-function placeThumbs(root: HTMLElement) {
-  root.querySelectorAll<HTMLElement>('[data-tb-thumb]').forEach((th) => {
-    const on = th.parentElement?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!on || !th.parentElement?.offsetParent) return;
-    th.style.width = `${on.offsetWidth}px`;
-    th.style.transform = `translateX(${on.offsetLeft}px)`;
-  });
-}
 
 /* ── menus: one open at a time ── */
 const menu = ref<string | null>(null);
@@ -250,19 +255,7 @@ const dragOptions = (): TaskBoardDragOptions => ({
     ...kanbanCardDragClasses,
     ...kanbanColumnDragClasses,
     layer: clsx(styles.board, styles[props.look], styles.layer, kanbanCardDragClasses.layer),
-    ...(props.look === 'ink'
-      ? {
-          pill: { root: styles.pillGhost!, card: styles.pillCard!, label: styles.pillLabel!, on: styles.pillOn!, id: styles.pillId! },
-          slot: styles.slot!,
-        }
-      : {}),
   },
-  ...(props.look === 'ink'
-    ? {
-        slotLabel: (col: string) => t('data.taskBoard.dropIn', { column: model.columnName(col) }),
-        pillText: (id: string) => ({ id: `#${model.state.tasks[id]?.number ?? ''}`, title: model.state.tasks[id]?.title ?? '' }),
-      }
-    : {}),
   isCompact: () => model.compact,
   canStart: () => !model.lifted,
   onStart: (id) => {
@@ -287,7 +280,6 @@ onMounted(() => {
   const measure = () => {
     const w = root.getBoundingClientRect().width;
     if (w > 0) model.setCompact(w < 520);
-    placeThumbs(root);
   };
   ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
   ro?.observe(root);
@@ -446,15 +438,15 @@ const icon = (def: Parameters<typeof h>[1] extends never ? never : unknown, size
   h(IconBase, { icon: def as never, size, strokeWidth: 1.6 });
 const bars = (p: TaskBoardPriority | null) =>
   p ? h('span', { class: clsx(styles.pr, priorityClass(p)) }, [h(PriorityBars, { priority: p })]) : h(PriorityBars, { priority: null });
-const face = (p: TaskBoardPerson) => h(Face, { person: p, size: 20 });
+const face = (p: TaskBoardPerson) => h(KanbanFace, { person: p, size: 24 });
 /** The draft's assignees as AvatarGroup items. */
 const draftFaces = (ids: readonly string[]): AvatarGroupItem[] =>
   ids.flatMap((w) => {
     const p = model.person(w);
-    return p ? [faceProps(p) as AvatarGroupItem] : [];
+    return p ? [kanbanFaceProps(p) as AvatarGroupItem] : [];
   });
 
-function columnSwitch(col: string, el?: HTMLElement | null) {
+function columnSwitch(col: string) {
   if (model.compact) {
     model.setActive(col);
     focusSel(`[data-tb-colsel="${esc(col)}"]`);
@@ -463,17 +455,6 @@ function columnSwitch(col: string, el?: HTMLElement | null) {
     return;
   }
   model.setActive(col);
-  const ce = rootRef.value?.querySelector<HTMLElement>(`[data-tb-col="${esc(col)}"]`);
-  if (ce && styles.colFlash) {
-    ce.classList.remove(styles.colFlash);
-    void ce.offsetWidth;
-    ce.classList.add(styles.colFlash);
-  }
-  if (el && styles.flash) {
-    el.classList.remove(styles.flash);
-    void el.offsetWidth;
-    el.classList.add(styles.flash);
-  }
   const first = model.visible(col)[0];
   if (first) {
     model.setFocus(first);
@@ -482,10 +463,7 @@ function columnSwitch(col: string, el?: HTMLElement | null) {
 }
 
 /* ── card data the template reads ── */
-const lastPop = ref<{ id: string; person: string } | null>(null);
 function toggleMe(id: string) {
-  const was = (model.state.tasks[id]?.assignees ?? []).includes(model.me ?? '');
-  lastPop.value = was || !model.me ? null : { id, person: model.me };
   model.toggleMe(id);
 }
 function cardView(id: string) {
@@ -508,13 +486,12 @@ function cardView(id: string) {
     due,
     doneLabel: done && task.doneOn ? taskBoardDoneLabel(task.doneOn, model.today, t, model.locale) : null,
     people: who.map((w) => model.person(w)),
-    pop: lastPop.value?.id === id ? lastPop.value.person : null,
   };
 }
-function cardMenu(id: string, col: string): TaskBoardMenuItem[] {
+function cardMenu(id: string, col: string): KanbanMenuItem[] {
   const task = model.state.tasks[id]!;
   const mine = !!model.me && (task.assignees ?? []).includes(model.me);
-  const items: TaskBoardMenuItem[] = model.columns
+  const items: KanbanMenuItem[] = model.columns
     .filter((c) => c.id !== col)
     .map((c) => ({
       key: `to-${c.id}`,
@@ -527,7 +504,6 @@ function cardMenu(id: string, col: string): TaskBoardMenuItem[] {
       },
     }));
   items.push(
-    { key: 'sep1', kind: 'separator' },
     {
       key: 'top',
       label: t('data.taskBoard.moveTop'),
@@ -551,7 +527,6 @@ function cardMenu(id: string, col: string): TaskBoardMenuItem[] {
   );
   if (model.me)
     items.push(
-      { key: 'sep2', kind: 'separator' },
       {
         key: 'me',
         label: t(mine ? 'data.taskBoard.unassignMe' : 'data.taskBoard.assignMe'),
@@ -576,7 +551,7 @@ function cardMenu(id: string, col: string): TaskBoardMenuItem[] {
     });
   return items;
 }
-function dueMenu(id: string): TaskBoardMenuItem[] {
+function dueMenu(id: string): KanbanMenuItem[] {
   const task = model.state.tasks[id]!;
   return [
     ...dueChoices.value.map((c) => ({
@@ -613,7 +588,7 @@ function pickView(k: PickKey) {
   }
   return { label: t('data.taskBoard.tagFor', { value: d.tag ?? t('data.taskBoard.none') }), set: !!d.tag, title: t('data.taskBoard.tag'), text: d.tag ?? t('data.taskBoard.noTag') };
 }
-function pickMenu(k: PickKey): { label: string; heading: string; items: TaskBoardMenuItem[] } {
+function pickMenu(k: PickKey): { label: string; heading: string; items: KanbanMenuItem[] } {
   const d = model.state.draft!;
   const back = () => {
     focusSel(`[data-tb-picker="${k}"]`);
@@ -728,8 +703,6 @@ function columnView(c: TaskBoardColumn) {
     over,
     headId: `${uid}-h-${c.id}`,
     draft: model.state.draft && model.state.draft.column === c.id ? model.state.draft : null,
-    // the count badge remounts to replay its bump when a card arrives or leaves
-    runs: model.countChanges(c.id),
     limited: props.look === 'pipeline' && !!c.limit,
     countLabel:
       props.look === 'pipeline' && c.limit
@@ -750,7 +723,7 @@ function onQuery(e: Event) {
   query.value = v;
   model.setFilters({ query: v.trim() });
   clearTimeout(queryTimer);
-  queryTimer = setTimeout(() => model.announceShown(), 500);
+  queryTimer = setTimeout(() => model.announceShown(), QUERY_MS);
 }
 function onQueryKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && query.value) {
@@ -764,11 +737,13 @@ function showAll() {
   query.value = '';
 }
 type FilterKind = 'priorities' | 'assignees' | 'tags';
+/** Loading: two or three placeholder cards per column. */
+const skeletonCount = (colId: string) => 2 + (model.columns.findIndex((c) => c.id === colId) % 2);
 const FILTERS: FilterKind[] = ['priorities', 'assignees', 'tags'];
 function filterName(k: FilterKind) {
   return t(k === 'priorities' ? 'data.taskBoard.priority' : k === 'assignees' ? 'data.taskBoard.assignee' : 'data.taskBoard.tag');
 }
-function filterMenu(k: FilterKind): TaskBoardMenuItem[] {
+function filterMenu(k: FilterKind): KanbanMenuItem[] {
   const list = model.state.filters[k] as string[];
   const counter = (v: string) =>
     Object.values(model.state.tasks).filter((x) => (k === 'assignees' ? (x.assignees ?? []).includes(v) : k === 'tags' ? x.tag === v : x.priority === v)).length;
@@ -782,7 +757,7 @@ function filterMenu(k: FilterKind): TaskBoardMenuItem[] {
     key: o.v,
     label: o.label,
     ...(o.leading ? { leading: o.leading } : {}),
-    trailing: () => h('span', { class: styles.menuCount }, String(counter(o.v))),
+    trailing: String(counter(o.v)),
     checkbox: true,
     checked: list.includes(o.v),
     onSelect: () => {
@@ -793,7 +768,7 @@ function filterMenu(k: FilterKind): TaskBoardMenuItem[] {
 }
 function clearAll() {
   model.clearFilters();
-  focusSel(`.${styles.filterButton}`);
+  focusSel('[role="toolbar"] [aria-haspopup="menu"]');
 }
 function togglePerson(id: string) {
   model.toggleFilter('assignees', id);
@@ -813,10 +788,10 @@ const doneCount = computed(() => {
   void rev.value;
   return model.columns.filter((c) => model.status(c.id) === 'done').reduce((a, c) => a + (model.state.order[c.id]?.length ?? 0), 0);
 });
-/** The pipeline meter (Segmented Progress, labelled): each column's bar in its status colour, striped when over its limit. */
+/** The pipeline meter (Segmented Progress, labelled): each column's bar in its status colour, the warning colour when over its limit. */
 const METER_STATUS: Record<TaskBoardStatus, SegmentedProgressStatus> = { todo: 'pending', doing: 'running', review: 'waiting', done: 'done' };
 const METER_COLOR: Record<TaskBoardStatus, string> = { todo: 'var(--tb-m-todo)', doing: 'var(--tb-ink)', review: 'var(--tb-m-review)', done: 'var(--tb-ok)' };
-const METER_OVER = 'repeating-linear-gradient(-45deg, var(--tb-warn) 0 5px, var(--tb-warn-2) 5px 10px)';
+const METER_OVER = 'var(--tb-warn)';
 const meterViews = computed(() => {
   void rev.value;
   return model.columns.map((c) => {
@@ -834,9 +809,9 @@ const meterViews = computed(() => {
     };
   });
 });
-/** A meter segment switches to its column and flashes its bar. */
+/** A meter segment switches to its column. */
 function meterSwitch(col: string) {
-  columnSwitch(col, rootRef.value?.querySelector<HTMLElement>(`[data-tb-meter] [data-tb-colsel="${esc(col)}"]`));
+  columnSwitch(col);
 }
 const meterSegments = computed<SegmentedProgressSegment[]>(() =>
   meterViews.value.map((mv) => ({
@@ -854,14 +829,17 @@ const teamIds = computed(() => {
   void rev.value;
   return model.people.map((p) => p.id);
 });
+const isLoading = computed(() => props.loading || props.state === 'loading');
+const boardState = computed(() => (props.state === 'error' || props.state === 'empty' ? props.state : null));
 </script>
 
 <template>
   <div
     ref="rootRef"
-    :class="[styles.board, styles[look]]"
+    :class="[styles.board, kanbanRootClass, styles[look]]"
     role="region"
     :aria-label="title ?? t('data.taskBoard.board')"
+    :aria-busy="isLoading || undefined"
     :data-rev="S && rev"
   >
     <div :class="look === 'refined' ? styles.frame : styles.surface">
@@ -874,7 +852,7 @@ const teamIds = computed(() => {
             size="2xs"
             pill
             intent="neutral"
-            appearance="lighterOutline"
+            appearance="soft"
             type="numberOnly"
             role="img"
             :aria-label="totals.shown === totals.total ? tasksLabel(totals.total) : t('data.taskBoard.shownOf', totals)"
@@ -891,7 +869,7 @@ const teamIds = computed(() => {
           v-if="teamIds.length"
           :people="teamIds.map((id) => model.person(id))"
           :max="5"
-          :size="28"
+          :size="24"
           :label="t('data.taskBoard.team', { names: model.names(teamIds) })"
           :extra-class="styles.team"
         />
@@ -903,57 +881,36 @@ const teamIds = computed(() => {
           :left-icon="false"
           :right-icon="false"
           data-tb-new=""
+          :disabled="isLoading"
           @click="(e: MouseEvent) => openDraft(firstCol, 'top', 'new', e.currentTarget as HTMLElement)"
         >
           <template #swapLeftIcon><IconBase :icon="iconAccordionPlus" :size="16" :stroke-width="1.6" /></template>
           {{ t('data.taskBoard.newTask') }}
         </FlatButton>
       </div>
-      <div :class="styles.filterBar" role="toolbar" :aria-label="t('data.taskBoard.filters')">
-        <template v-for="(k, i) in FILTERS" :key="k">
-          <Divider v-if="i" orientation="vertical" :class="styles.vsep" />
-          <TaskBoardMenu
+      <ScrollFade :class="[styles.filterBar, kanbanFilterRowClass]" orientation="horizontal" :size="24" role="toolbar" :aria-label="t('data.taskBoard.filters')">
+        <template v-for="k in FILTERS" :key="k">
+          <KanbanFilterButton
             :open="menu === `filter:${k}`"
-            :label="t(k === 'priorities' ? 'data.taskBoard.filterPriority' : k === 'assignees' ? 'data.taskBoard.filterAssignee' : 'data.taskBoard.filterTag')"
+            :label="filterName(k)"
+            :count="S.filters[k].length"
+            :button-label="S.filters[k].length ? t('data.taskBoard.selected', { label: filterName(k), count: S.filters[k].length }) : filterName(k)"
+            :menu-label="t(k === 'priorities' ? 'data.taskBoard.filterPriority' : k === 'assignees' ? 'data.taskBoard.filterAssignee' : 'data.taskBoard.filterTag')"
             :items="filterMenu(k)"
             @open-change="(o: boolean) => onMenuChange(`filter:${k}`, o)"
           >
-            <template #trigger>
-              <FlatButton
-                pill
-                variant="tertiary"
-                intent="neutral"
-                size="xs"
-                :left-icon="false"
-                :right-icon="false"
-                :class="[styles.filterButton, S.filters[k].length > 0 && styles.filterOn]"
-                :aria-label="S.filters[k].length ? t('data.taskBoard.selected', { label: filterName(k), count: S.filters[k].length }) : filterName(k)"
-                @click="toggleMenu(`filter:${k}`)"
-              >
-                <template #swapLeftIcon>
-                  <PriorityBars v-if="k === 'priorities'" priority="medium" :extra-class="styles.filterIcon" />
-                  <IconBase
-                    v-else
-                    :icon="k === 'assignees' ? iconFeedUser : iconTag"
-                    :size="16"
-                    :stroke-width="1.6"
-                    :class="styles.filterIcon"
-                  />
-                </template>
-                <template #swapRightIcon><IconBase :icon="iconChevronDown" :size="14" :stroke-width="1.6" :class="styles.filterChevron" /></template>
-                {{ filterName(k) }}
-                <Badge v-if="S.filters[k].length" :key="S.filters[k].length" size="2xs" pill intent="black" appearance="fill" type="numberOnly" :label="String(S.filters[k].length)" :class="styles.filterCount" />
-              </FlatButton>
+            <template #icon>
+              <PriorityBars v-if="k === 'priorities'" priority="medium" :extra-class="styles.filterIcon" />
+              <IconBase v-else :icon="k === 'assignees' ? iconFeedUser : iconTag" :size="16" :stroke-width="1.6" :class="styles.filterIcon" />
             </template>
-          </TaskBoardMenu>
+          </KanbanFilterButton>
         </template>
         <FlatButton v-if="filtering" pill variant="tertiary" intent="neutral" size="xs" :left-icon="false" :right-icon="false" :class="styles.clear" @click="clearAll">
           <template #swapLeftIcon><IconBase :icon="iconCloseSmall" :size="14" :stroke-width="1.6" /></template>
           {{ t('data.taskBoard.clear') }}
         </FlatButton>
-      </div>
+      </ScrollFade>
       <SegmentedControl
-        :full-width="false"
         :class="styles.switcher"
         :aria-label="t('data.taskBoard.column')"
         size="40"
@@ -1002,7 +959,7 @@ const teamIds = computed(() => {
               :aria-label="p.name"
               @click="togglePerson(p.id)"
             >
-              <Face :person="p" :size="28" />
+              <KanbanFace :person="p" :size="24" :class="styles.face" />
             </IconButton>
           </div>
           <FlatButton
@@ -1015,7 +972,7 @@ const teamIds = computed(() => {
             :pressed="S.filters.urgentOnly"
             @click="toggleUrgent"
           >
-            <template #swapLeftIcon><span :class="styles.prUrgent" style="display: contents"><PriorityBars priority="urgent" /></span></template>
+            <template #swapLeftIcon><PriorityBars priority="urgent" :extra-class="styles.prUrgent" /></template>
             {{ t('data.taskBoard.urgentOnly') }}
           </FlatButton>
         </div>
@@ -1086,13 +1043,14 @@ const teamIds = computed(() => {
       </div>
       </template>
 
-      <div :class="styles.cols" :style="{ '--tb-cols': columnViews.length }">
+      <ChartState v-if="boardState" family="table" illustration="tasks-filled-floor" :state="boardState" height="var(--orvain-chart-layout-state-height-xl)" :retry="boardState === 'error'" @retry="emit('retry')" />
+      <div v-else :class="styles.cols" :style="{ '--tb-cols': columnViews.length }">
         <KanbanColumn
           v-for="cv in columnViews"
           :key="cv.c.id"
           :column-id="cv.c.id"
           :look="look === 'pipeline' ? 'outlined' : look === 'ink' ? 'divided' : 'plain'"
-          :class="[styles.col, cv.c.id === S.active && styles.colOn, cv.over > 0 && styles.overLimit, cv.folded && styles.folded]"
+          :class="[styles.col, cv.c.id === S.active && styles.colOn, cv.folded && styles.folded]"
           :data-tb-drop="cv.folded ? cv.c.id : undefined"
           :title="cv.c.name"
           :title-id="cv.headId"
@@ -1103,14 +1061,14 @@ const teamIds = computed(() => {
           :list-class-name="styles.list"
         >
           <template v-if="look !== 'ink'" #glyph><StatusGlyph :status="cv.status" /></template>
-          <template #count>
+          <template v-if="!isLoading" #count>
             <template v-if="look === 'ink'">
-              <span :key="`n${cv.runs}`" :class="[styles.ikN, cv.runs && styles.bump]">
+              <Badge :class="styles.ikN" size="2xs" pill intent="neutral" appearance="soft" type="numberOnly">
                 <template v-if="cv.shown === cv.total"><Tick :id="`n-${cv.c.id}`">{{ cv.total }}</Tick></template>
                 <template v-else
                   ><Tick :id="`n-${cv.c.id}`">{{ cv.shown }}</Tick><Text as="span" size="inherit" weight="medium" leading="inherit" tone="inherit" family="inherit" :class="styles.of">/{{ cv.total }}</Text></template
                 >
-              </span>
+              </Badge>
               <DisclosureRow :class="styles.fold" size="md" inline mark-position="start" :title="cv.c.name" :open="!cv.folded" @update:open="model.toggleCollapsed(cv.c.id)">
                 <template #meta>
                   <template v-if="cv.shown === cv.total">{{ cv.total }}</template>
@@ -1120,10 +1078,13 @@ const teamIds = computed(() => {
                 </template>
               </DisclosureRow>
             </template>
-            <span
+            <Badge
               v-else
-              :key="`n${cv.runs}`"
-              :class="[styles.count, cv.runs && styles.bump]"
+              size="2xs"
+              pill
+              intent="neutral"
+              appearance="soft"
+              type="numberOnly"
               :role="cv.countLabel ? 'img' : undefined"
               :aria-label="cv.countLabel"
             >
@@ -1137,9 +1098,9 @@ const teamIds = computed(() => {
               <template v-else
                 ><Tick :id="`n-${cv.c.id}`">{{ cv.shown }}</Tick><Text as="span" size="inherit" weight="medium" leading="inherit" tone="inherit" family="inherit" :class="styles.of">/{{ cv.total }}</Text></template
               >
-            </span>
+            </Badge>
           </template>
-          <template #headerEnd>
+          <template v-if="!isLoading" #headerEnd>
             <IconButton
               shape="round"
               :size="28"
@@ -1150,118 +1111,85 @@ const teamIds = computed(() => {
             />
           </template>
           <template v-if="cv.over > 0" #summary>
-            <p :class="styles.limitLine"><i />{{ t('data.taskBoard.overLimitBy', { count: cv.over }) }}</p>
+            <p :class="styles.limitLine">{{ t('data.taskBoard.overLimitBy', { count: cv.over }) }}</p>
           </template>
           <template v-if="cv.draft" #[draftSlot(cv.draft.at)]>
             <!-- the draft: a card you type into; Enter / Escape from anywhere in it, a click on its empty space puts the caret in the title -->
-            <KanbanCard
-              draft
+            <KanbanDraftCard
+              :column-id="cv.c.id"
+              :label="t('data.taskBoard.draftLabel', { column: cv.c.name })"
               :surface="look === 'ink' ? 'tinted' : 'raised'"
-              :class="[styles.card, styles.draft, cv.draft.title.trim() && styles.draftHas]"
-              :data-tb-draft="cv.c.id"
-              role="group"
-              :aria-label="t('data.taskBoard.draftLabel', { column: cv.c.name })"
+              :class="styles.card"
+              :title="cv.draft.title"
+              :title-placeholder="t('data.taskBoard.taskTitle')"
+              :can-add="!!cv.draft.title.trim()"
+              :add-label="t('data.taskBoard.add')"
+              :add-aria-label="t('data.taskBoard.addTask')"
+              add-key="↵"
+              :esc-label="t('data.taskBoard.keyEsc')"
+              :close-label="t('data.taskBoard.closeDraft')"
+              :help="t('data.taskBoard.draftHelp', { mod: '{mod}' })"
+              @title-change="(v: string) => model.editDraft({ title: v })"
+              @add="addFromDraft"
+              @close="closeDraft()"
               @keydown="onDraftKeydown"
               @focusout="onDraftFocusout"
               @click="onDraftClick"
             >
-              <div :class="styles.body">
-                <BareTextArea
-                  :class="styles.draftTitle"
-                  inherit-font
-                  inherit-color
-                  data-tb-draft-title=""
-                  :min-rows="1"
-                  :placeholder="t('data.taskBoard.taskTitle')"
-                  :aria-label="t('data.taskBoard.taskTitle')"
-                  :aria-describedby="`${uid}-draft-k`"
-                  autocomplete="off"
-                  spellcheck="true"
-                  :model-value="cv.draft.title"
-                  @value-change="(v: string) => model.editDraft({ title: v })"
-                />
-                <div :class="styles.pickers" data-tb-draft-row="">
-                  <template v-for="(k, i) in PICKS" :key="k">
-                    <i v-if="i" :class="styles.dot" aria-hidden="true" />
-                    <TaskBoardMenu
-                      :open="menu === `draft:${k}`"
-                      :label="pickMenu(k).label"
-                      :heading="pickMenu(k).heading"
-                      :items="pickMenu(k).items"
-                      @open-change="(o: boolean) => onMenuChange(`draft:${k}`, o)"
+              <template #tip><KbdKey size="xs" :label="`${MOD}↵`" />{{ t('data.taskBoard.addAnother') }}</template>
+            <div :class="styles.pickers" data-tb-draft-row="">
+              <template v-for="(k, i) in PICKS" :key="k">
+                <i v-if="i" :class="styles.dot" aria-hidden="true" />
+                <KanbanMenu
+                  :open="menu === `draft:${k}`"
+                  :label="pickMenu(k).label"
+                  :heading="pickMenu(k).heading"
+                  :items="pickMenu(k).items"
+                  @open-change="(o: boolean) => onMenuChange(`draft:${k}`, o)"
+                >
+                  <template #trigger>
+                    <FlatButton
+                      pill
+                      variant="tertiary"
+                      intent="neutral"
+                      size="2xs"
+                      :left-icon="false"
+                      :right-icon="false"
+                      :class="[styles.picker, (k === 'pri' || k === 'who') && styles.pickerTight]"
+                      :data-tb-picker="k"
+                      :aria-label="pickView(k).label"
+                      :title="pickView(k).title"
+                      @click="toggleMenu(`draft:${k}`)"
                     >
-                      <template #trigger>
-                        <FlatButton
-                          pill
-                          variant="tertiary"
-                          intent="neutral"
-                          size="2xs"
-                          :left-icon="false"
-                          :right-icon="false"
-                          :class="[styles.picker, (k === 'pri' || k === 'who') && styles.pickerTight]"
-                          :data-tb-picker="k"
-                          :aria-label="pickView(k).label"
-                          :title="pickView(k).title"
-                          @click="toggleMenu(`draft:${k}`)"
-                        >
-                          <template v-if="k === 'pri'">
-                            <span v-if="cv.draft.priority" :class="[styles.pr, priorityClass(cv.draft.priority)]"
-                              ><PriorityBars :priority="cv.draft.priority"
-                            /></span>
-                            <PriorityBars v-else :priority="null" />
-                          </template>
-                          <template v-else-if="k === 'who'">
-                            <AvatarGroup
-                              v-if="cv.draft.assignees.length"
-                              :class="styles.faces"
-                              variant="tight"
-                              :size="20"
-                              :overlap="5"
-                              :max="3"
-                              :show-more="false"
-                              :avatars="draftFaces(cv.draft.assignees)"
-                              aria-hidden="true"
-                            />
-                            <span v-else :class="styles.nobody"><IconBase :icon="iconFeedUser" :size="11" :stroke-width="1.6" /></span>
-                          </template>
-                          <template v-else>{{ pickView(k).text }}</template>
-                        </FlatButton>
+                      <template v-if="k === 'pri'">
+                        <span v-if="cv.draft.priority" :class="[styles.pr, priorityClass(cv.draft.priority)]"
+                          ><PriorityBars :priority="cv.draft.priority"
+                        /></span>
+                        <PriorityBars v-else :priority="null" />
                       </template>
-                    </TaskBoardMenu>
+                      <template v-else-if="k === 'who'">
+                        <AvatarGroup
+                          v-if="cv.draft.assignees.length"
+                          :class="styles.faces"
+                          variant="tight"
+                          :size="20"
+                          :overlap="5"
+                          :max="3"
+                          :show-more="false"
+                          :avatars="draftFaces(cv.draft.assignees)"
+                          aria-hidden="true"
+                        />
+                        <span v-else :class="styles.nobody"><IconBase :icon="iconFeedUser" :size="11" :stroke-width="1.6" /></span>
+                      </template>
+                      <template v-else>{{ pickView(k).text }}</template>
+                    </FlatButton>
                   </template>
-                </div>
-                <div :class="styles.draftActions" data-tb-draft-row="">
-                  <span :class="styles.draftTip" aria-hidden="true"
-                    ><KbdKey size="xs" :label="`${MOD}↵`" :class="styles.key" />{{ t('data.taskBoard.addAnother') }}</span
-                  >
-                  <KbdKey
-                    interactive
-                    :label="t('data.taskBoard.keyEsc')"
-                    :aria-label="t('data.taskBoard.closeDraft')"
-                    aria-keyshortcuts="Escape"
-                    @click="closeDraft()"
-                  />
-                  <FlatButton
-                    variant="primary"
-                    intent="neutral"
-                    size="2xs"
-                    pill
-                    :left-icon="false"
-                    :right-icon="false"
-                    :class="styles.addButton"
-                    :aria-disabled="!cv.draft.title.trim() || undefined"
-                    aria-keyshortcuts="Enter"
-                    :aria-label="t('data.taskBoard.addTask')"
-                    @click="addFromDraft(false)"
-                  >
-                    <span aria-hidden="true">↵</span> {{ t('data.taskBoard.add') }}
-                  </FlatButton>
-                </div>
-                <VisuallyHidden :id="`${uid}-draft-k`" as="p">{{ t('data.taskBoard.draftHelp', { mod: MAC ? 'Command' : 'Control' }) }}</VisuallyHidden>
-              </div>
-            </KanbanCard>
+                </KanbanMenu>
+              </template>
+            </div>
+            </KanbanDraftCard>
           </template>
-          <template v-if="!cv.draft || cv.draft.at === 'top'" #footer>
+          <template v-if="!isLoading && (!cv.draft || cv.draft.at === 'top')" #footer>
             <KanbanAddRow
               :class="styles.addRow"
               :column-id="cv.c.id"
@@ -1269,12 +1197,15 @@ const teamIds = computed(() => {
               @click="(e: MouseEvent) => openDraft(cv.c.id, 'end', 'row', e.currentTarget as HTMLElement)"
             />
           </template>
-          <template v-if="!cv.visible.length" #empty>{{ filtering && cv.total ? t('data.taskBoard.hidden', { count: cv.total }) : t('data.taskBoard.noTasks') }}</template>
-          <template v-if="!cv.visible.length && filtering && cv.total" #emptyAction>
+          <template v-if="!isLoading && !cv.visible.length" #empty>{{ filtering && cv.total ? t('data.taskBoard.hidden', { count: cv.total }) : t('data.taskBoard.noTasks') }}</template>
+          <template v-if="!isLoading && !cv.visible.length && filtering && cv.total" #emptyAction>
             <FlatButton pill variant="tertiary" intent="neutral" size="2xs" :left-icon="false" :right-icon="false" @click="showAll">{{ t('data.taskBoard.showAll') }}</FlatButton>
           </template>
+          <template v-if="isLoading">
+            <KanbanSkeletonCard v-for="n in skeletonCount(cv.c.id)" :key="`sk${n}`" :class="styles.card" />
+          </template>
           <KanbanCard
-            v-for="v in cv.visible.map(cardView)"
+            v-for="v in (isLoading ? [] : cv.visible).map(cardView)"
             :key="v.task.id"
             :card-id="v.task.id"
             :class="styles.card"
@@ -1331,24 +1262,24 @@ const teamIds = computed(() => {
                   </template>
                 </span>
                 <span v-if="look !== 'ink' || v.done" :class="styles.metaEnd">
-                  <Faces v-if="v.done" :people="v.people" :size="20" spread :label="facesLabel(v.who)" :pop="v.pop"
+                  <Faces v-if="v.done" :people="v.people" :size="20" spread :label="facesLabel(v.who)" 
                     ><template #icon><IconBase :icon="iconFeedUser" :size="13" :stroke-width="1.6" /></template
                   ></Faces>
                   <span v-else-if="look === 'pipeline' && v.sub" :class="styles.fraction"
-                    ><Tick :id="`${v.task.id}-s`">{{ v.sub.done }}</Tick><Text as="span" size="inherit" weight="medium" leading="inherit" tone="inherit" family="inherit" :class="styles.of">/{{ v.sub.total }}</Text>                          ><VisuallyHidden> {{ t('data.taskBoard.subtasks') }}</VisuallyHidden></span
+                    ><Tick :id="`${v.task.id}-s`">{{ v.sub.done }}</Tick><Text as="span" size="inherit" weight="medium" leading="inherit" tone="inherit" family="inherit" :class="styles.of">/{{ v.sub.total }}</Text><VisuallyHidden>{{ ' ' + t('data.taskBoard.subtasks') }}</VisuallyHidden></span
                   >
                   <span v-else-if="look === 'refined' && (v.task.comments || v.task.links)" :class="styles.counts">
                     <span v-if="v.task.comments" :class="styles.ct"
                       ><IconBase :icon="iconKanbanChatSm" :size="14" :stroke-width="1.6" /><Tick :id="`${v.task.id}-c`">{{
                         v.task.comments
                       }}</Tick
-                      ><VisuallyHidden> {{ t('data.taskBoard.comments') }}</VisuallyHidden></span
+                      ><VisuallyHidden>{{ ' ' + t('data.taskBoard.comments') }}</VisuallyHidden></span
                     >
                     <span v-if="v.task.links" :class="styles.ct"
                       ><IconBase :icon="iconKanbanLinkSm" :size="14" :stroke-width="1.6" /><Tick :id="`${v.task.id}-l`">{{
                         v.task.links
                       }}</Tick
-                      ><VisuallyHidden> {{ t('data.taskBoard.links') }}</VisuallyHidden></span
+                      ><VisuallyHidden>{{ ' ' + t('data.taskBoard.links') }}</VisuallyHidden></span
                     >
                   </span>
                 </span>
@@ -1359,7 +1290,8 @@ const teamIds = computed(() => {
               </div>
               <p v-else :id="v.titleId" :class="styles.title">{{ v.task.title }}</p>
               <p v-if="v.task.blocked && !v.done" :class="styles.why">
-                <Text as="span" size="inherit" weight="semiBold" leading="inherit" tone="inherit" family="inherit" :class="styles.blk"><IconBase :icon="iconShield" :size="13" :stroke-width="1.6" />{{ t('data.taskBoard.blocked') }}</Text>                      ><span>{{ v.task.blocked }}</span>
+                <Badge appearance="soft" pill size="2xs" intent="warning" :label="t('data.taskBoard.blocked')" :class="styles.blk" />
+                <span>{{ v.task.blocked }}</span>
               </p>
               <p v-else-if="look === 'ink' && v.task.description && !v.done" :class="styles.desc">{{ v.task.description }}</p>
               <div v-if="!v.done" :class="styles.foot">
@@ -1367,36 +1299,36 @@ const teamIds = computed(() => {
                   <SubtaskRing v-if="v.sub" :id="v.task.id" :done="v.sub.done" :total="v.sub.total" :sr-label="t('data.taskBoard.subtasks')" />
                 </template>
                 <span v-else-if="v.task.tag || v.task.kind" :class="styles.tags">
-                  <Badge v-if="v.task.tag" appearance="plain" type="withDot" size="xs" intent="neutral" dot-color="neutral" :label="v.task.tag" />
-                  <Badge v-if="v.task.kind" appearance="plain" type="withDot" size="xs" intent="neutral" :dot-color="v.task.kind.toLowerCase() === 'bug' ? 'black' : 'neutral'" :label="v.task.kind" />
+                  <Badge v-if="v.task.tag" appearance="soft" pill size="xs" intent="neutral" :label="v.task.tag" />
+                  <Badge v-if="v.task.kind" appearance="soft" pill size="xs" intent="neutral" :label="v.task.kind" />
                 </span>
                 <span v-if="look === 'ink' && (v.task.comments || v.task.links)" :class="styles.counts">
                   <span v-if="v.task.comments" :class="styles.ct"
                     ><IconBase :icon="iconKanbanChatSm" :size="14" :stroke-width="1.6" /><Tick :id="`${v.task.id}-c`">{{
                       v.task.comments
                     }}</Tick
-                    ><VisuallyHidden> {{ t('data.taskBoard.comments') }}</VisuallyHidden></span
+                    ><VisuallyHidden>{{ ' ' + t('data.taskBoard.comments') }}</VisuallyHidden></span
                   >
                   <span v-if="v.task.links" :class="styles.ct"
                     ><IconBase :icon="iconKanbanLinkSm" :size="14" :stroke-width="1.6" /><Tick :id="`${v.task.id}-l`">{{
                       v.task.links
                     }}</Tick
-                    ><VisuallyHidden> {{ t('data.taskBoard.links') }}</VisuallyHidden></span
+                    ><VisuallyHidden>{{ ' ' + t('data.taskBoard.links') }}</VisuallyHidden></span
                   >
                 </span>
                 <span :class="styles.footEnd">
                   <span v-if="look === 'refined' && v.sub" :class="styles.fraction"
-                    ><Tick :id="`${v.task.id}-s`">{{ v.sub.done }}</Tick><Text as="span" size="inherit" weight="medium" leading="inherit" tone="inherit" family="inherit" :class="styles.of">/{{ v.sub.total }}</Text>                          ><VisuallyHidden> {{ t('data.taskBoard.subtasks') }}</VisuallyHidden></span
+                    ><Tick :id="`${v.task.id}-s`">{{ v.sub.done }}</Tick><Text as="span" size="inherit" weight="medium" leading="inherit" tone="inherit" family="inherit" :class="styles.of">/{{ v.sub.total }}</Text><VisuallyHidden>{{ ' ' + t('data.taskBoard.subtasks') }}</VisuallyHidden></span
                   >
                   <span v-if="look === 'pipeline' && v.task.comments" :class="styles.counts"
                     ><span :class="styles.ct"
                       ><IconBase :icon="iconKanbanChatSm" :size="14" :stroke-width="1.6" /><Tick :id="`${v.task.id}-c`">{{
                         v.task.comments
                       }}</Tick
-                      ><VisuallyHidden> {{ t('data.taskBoard.comments') }}</VisuallyHidden></span
+                      ><VisuallyHidden>{{ ' ' + t('data.taskBoard.comments') }}</VisuallyHidden></span
                     ></span
                   >
-                  <Faces :people="v.people" :size="look === 'refined' ? 24 : 20" spread :label="facesLabel(v.who)" :pop="v.pop"
+                  <Faces :people="v.people" :size="20" spread :label="facesLabel(v.who)" 
                     ><template #icon><IconBase :icon="iconFeedUser" :size="13" :stroke-width="1.6" /></template
                   ></Faces>
                 </span>
@@ -1415,7 +1347,7 @@ const teamIds = computed(() => {
                 @click="toggleMe(v.task.id)"
               />
               <span :class="styles.quickSlot" data-kanban-optional="">
-                <TaskBoardMenu
+                <KanbanMenu
                   :open="menu === `due:${v.task.id}`"
                   :label="t('data.taskBoard.dueDateFor', { title: v.task.title })"
                   :heading="t('data.taskBoard.due')"
@@ -1434,9 +1366,9 @@ const teamIds = computed(() => {
                       @click="toggleMenu(`due:${v.task.id}`)"
                     />
                   </template>
-                </TaskBoardMenu>
+                </KanbanMenu>
               </span>
-              <TaskBoardMenu
+              <KanbanMenu
                 :open="menu === `card:${v.task.id}`"
                 :label="t('data.taskBoard.actionsFor', { title: v.task.title })"
                 :heading="`#${v.task.number ?? ''}`"
@@ -1454,7 +1386,7 @@ const teamIds = computed(() => {
                     @click="toggleMenu(`card:${v.task.id}`)"
                   />
                 </template>
-              </TaskBoardMenu>
+              </KanbanMenu>
             </template>
             <template v-if="look !== 'ink' && v.sub && !v.done" #edge>
               <span :class="styles.edge" :data-tb-pg="v.task.id"><i v-for="n in v.sub.total" :key="n" :data-on="n <= v.sub.done ? '' : undefined" /></span>
@@ -1464,18 +1396,15 @@ const teamIds = computed(() => {
       </div>
     </div>
 
-    <div v-if="S.lifted" :class="styles.hintWrap">
-      <div :class="styles.hint" aria-hidden="true">
-        <span><KbdKey size="xs" label="←" :class="styles.key" /><KbdKey size="xs" label="→" :class="styles.key" /> {{ t('data.taskBoard.hintColumn') }}</span>
-        <span><KbdKey size="xs" label="↑" :class="styles.key" /><KbdKey size="xs" label="↓" :class="styles.key" /> {{ t('data.taskBoard.hintReorder') }}</span>
-        <span
-          ><KbdKey size="xs" :label="t('data.taskBoard.keySpace')" :class="styles.key" /> {{ t('data.taskBoard.hintDrop') }}</span
-        >
-        <span
-          ><KbdKey size="xs" :label="t('data.taskBoard.keyEsc')" :class="styles.key" /> {{ t('data.taskBoard.hintCancel') }}</span
-        >
-      </div>
-    </div>
+    <KanbanKeyHint
+      v-if="S.lifted"
+      :column="t('data.taskBoard.hintColumn')"
+      :reorder="t('data.taskBoard.hintReorder')"
+      :drop="t('data.taskBoard.hintDrop')"
+      :cancel="t('data.taskBoard.hintCancel')"
+      :key-space="t('data.taskBoard.keySpace')"
+      :key-esc="t('data.taskBoard.keyEsc')"
+    />
     <VisuallyHidden :id="`${uid}-help`" as="p">{{ t('data.taskBoard.help') }}</VisuallyHidden>
     <VisuallyHidden live="assertive" :role="null">{{ live }}</VisuallyHidden>
   </div>

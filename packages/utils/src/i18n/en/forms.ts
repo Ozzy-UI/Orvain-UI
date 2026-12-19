@@ -295,4 +295,6 @@ export const enFormsTagPickers = {
   'forms.tagPickers.stack.swatches.summary': '{names} and {count} more',
   'forms.tagPickers.sorted.other': 'Other',
   'forms.tagPickers.sorted.description': 'Every tag in the library belongs to a kind; a tag you add takes its kind’s tint and files itself into its group.',
+  'forms.tagPickers.comma.stateTitle': 'No tags yet',
+  'forms.tagPickers.comma.stateText': 'Tags you add show up here.',
 } as const;

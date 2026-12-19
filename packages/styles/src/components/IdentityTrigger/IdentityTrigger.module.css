@@ -1,7 +1,7 @@
 /*
  * IdentityTrigger: the account / workspace switcher button.
  *
- *   <button .root .size-* .look-* [.pill] [.inverted] [.block] [.compact] [aria-expanded]>
+ *   <button|a|div .root .size-* .look-* [.pill] [.inverted] [.block] [.compact] [.static] [aria-expanded]>
  *     <span .leading/> <span .text><span .name/><span .description/></span>
  *       (.text carries data-identity-text: a block that hides the words at a width targets that)
  *     <span .trailing/> <span .chevron [.turns]/>
@@ -18,8 +18,9 @@
   --_it-gap: calc(var(--orvain-global-spacing-2) * 1px);
   --_it-radius: calc(var(--orvain-border-radius-lg) * 1px);
   --_it-rest: transparent;
-  --_it-hover: var(--orvain-color-overlay-light-x2);
-  --_it-pressed: var(--orvain-color-overlay-soft);
+  --_it-hover: var(--orvain-color-surface-softer);
+  --_it-pressed: var(--orvain-color-surface-softer);
+  --_it-open: var(--orvain-color-surface-softer);
   --_it-quiet: var(--orvain-color-content-muted);
   display: inline-flex;
   align-items: center;
@@ -62,31 +63,37 @@
 
 /* looks */
 :where(.look-filled) {
-  --_it-rest: var(--orvain-color-overlay-light-x2);
-  --_it-hover: var(--orvain-color-overlay-light);
+  --_it-rest: var(--orvain-color-surface-softer);
+  --_it-hover: var(--orvain-color-surface-muted);
 }
 :where(.look-raised) {
   --_it-rest: var(--orvain-color-surface-light);
   --_it-hover: var(--orvain-color-surface-softer);
-  --_it-pressed: var(--orvain-color-surface-muted);
-  box-shadow: var(--orvain-shadow-lift);
+  box-shadow: var(--orvain-shadow-lift-soft);
 }
 
 /* on an ink bar */
 :where(.inverted) {
-  --_it-hover: var(--orvain-color-overlay-on-color-hover);
-  --_it-pressed: var(--orvain-color-overlay-on-color-pressed);
-  --_it-quiet: var(--orvain-color-content-on-solid-subtle);
+  --_it-hover: var(--orvain-color-surface-static-dark-raised);
+  --_it-pressed: var(--orvain-color-surface-static-dark-raised);
+  --_it-open: var(--orvain-color-surface-static-dark-raised);
+  --_it-quiet: var(--orvain-color-content-muted); /* the root carries data-theme="dark" */
   color: var(--orvain-color-content-on-dark);
 }
 :where(.inverted.look-filled) {
-  --_it-rest: var(--orvain-color-overlay-on-color-hover);
-  --_it-hover: var(--orvain-color-overlay-on-color-pressed);
+  --_it-rest: var(--orvain-color-surface-static-dark-raised);
+  --_it-hover: var(--orvain-color-surface-static-dark-raised);
 }
 
+/* a link: the same words and face, no underline */
+:where(a.root) { text-decoration: none; }
+/* interactive={false}: a div that only shows who or what: no pointer, no wash */
+:where(.static) { cursor: default; }
+
 /* states */
-:where(.root:hover, .root[aria-expanded='true']) { background-color: var(--_it-hover); }
-:where(.root:active) { background-color: var(--_it-pressed); }
+:where(.root:not(.static):hover) { background-color: var(--_it-hover); }
+:where(.root[aria-expanded='true']) { background-color: var(--_it-open); }
+:where(.root:not(.static):active) { background-color: var(--_it-pressed); }
 :where(.root:focus-visible) {
   box-shadow:
     var(--orvain-shadow-focus);
@@ -97,6 +104,8 @@
 :where(.leading, .trailing) { display: inline-flex; align-items: center; flex: none; }
 :where(.text) { display: flex; flex-direction: column; flex: 0 1 auto; min-inline-size: 0; }
 :where(.name) { min-inline-size: 0; }
+/* nameSize 20: Text has no 20 step */
+.root .nameXl { font-size: calc(var(--orvain-typography-font-size-xl) * 1px); }
 /* after the .text rule above: both sit in :where(), so the later one wins */
 :where(.block .text) { flex: 1 1 auto; }
 .root .description { color: var(--_it-quiet); }

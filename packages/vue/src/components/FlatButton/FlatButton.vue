@@ -114,11 +114,11 @@ export interface FlatButtonProps {
     softDisabled?: boolean;
     /** `quiet` only: no padding, no wash on hover; a plain word that changes colour. */
     bare?: boolean;
+    /** The children are your own layout (a chart column, a legend key), not a text label: the label wrapper adds no box, so they are not clipped or cut with "…". Pair with `leftIcon=false` and `rightIcon=false`. */
+    customContent?: boolean;
     /** Any variant: a dashed hairline and no fill, the look of an "add" pill. `row` is the dashed add row: it fills
-     *  the width, starts its icon and label at the left and takes a brand tint on hover ("Add event on …"). */
+     *  the width, starts its icon and label at the left and takes the soft grey wash on hover ("Add event on …"). */
     dashed?: boolean | 'row';
-    /** The AI action look: a hairline in the AI accent and a soft accent wash from the leading edge (use with `secondary`, e.g. an "Improve" pill). */
-    ai?: boolean;
     /** A tinted chip on an inverse band: a translucent fill of the text colour (use with `secondary` + `inverse`). */
     chip?: boolean;
     /** Tighter side padding (12px), for a pill that sits in a row of fields, or a squared button in a narrow grid cell. */
@@ -187,8 +187,8 @@ const props = withDefaults(defineProps<FlatButtonProps>(), {
     holdWidth: true,
     softDisabled: false,
     bare: false,
+    customContent: false,
     dashed: false,
-    ai: false,
     inherit: false,
     elevated: false,
     chip: false,
@@ -262,7 +262,9 @@ const BADGE_TONE: Record<string, string> = {
 const badgeFill = computed(() =>
     props.badgeTone === 'error'
         ? undefined
-        : { backgroundColor: BADGE_TONE[props.badgeTone] ?? paintColor(props.badgeTone as ChartPaint) },
+        : props.badgeTone === 'neutral'
+          ? { backgroundColor: BADGE_TONE.neutral, color: 'var(--orvain-color-content-inverted)' }
+          : { backgroundColor: BADGE_TONE[props.badgeTone] ?? paintColor(props.badgeTone as ChartPaint) },
 );
 const t = useMessages(enGeneralFlatButton);
 const countText = computed(() => formatCount(props.count, props.countMax));
@@ -346,9 +348,9 @@ const classes = computed(() =>
         (countText.value != null || props.dot) && styles.hasBadge,
         props.pressed !== undefined && styles.pressed,
         props.bare && styles.bare,
+        props.customContent && styles.customContent,
         props.dashed && styles.dashed,
         props.dashed === 'row' && styles.dashedRow,
-        props.ai && styles.ai,
         props.inherit && styles.inherit,
         props.chip && styles.chip,
         props.compact && styles.compact,

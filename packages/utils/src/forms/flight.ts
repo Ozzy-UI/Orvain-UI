@@ -1,3 +1,4 @@
+import { motionTiming } from '../motion';
 import { taReducedMotion } from '../textAreas/store';
 
 /**
@@ -28,7 +29,7 @@ export function formFlyBubble(host: HTMLElement, from: DOMRect, target: HTMLElem
       { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.4, borderRadius: '12px' },
       { transform: 'none', opacity: 1, borderRadius: cs.borderRadius },
     ],
-    { duration: 560, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' },
+    motionTiming(g, 'slowest', 'standard', { fill: 'forwards' }),
   );
   const done = () => {
     g.remove();

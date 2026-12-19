@@ -6,13 +6,14 @@ import {
   type StatusKey,
   type StatusModalLook,
   type StatusModalState,
+  prefersReducedMotion,
 } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import type { StatusModalBlockProps } from './types';
 
 export function reducedMotion(): boolean {
   try {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return prefersReducedMotion();
   } catch {
     return false;
   }

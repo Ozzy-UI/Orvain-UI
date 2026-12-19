@@ -10,8 +10,8 @@ import styles from '@orvain/styles/components/TableSortHeader/TableSortHeader.mo
 /** Sort state of the column; mirrors the `aria-sort` values. */
 export type TableSortHeaderSort = 'none' | 'ascending' | 'descending';
 
-/** Weight of the label: `sentence` (default, as authored, 12px semibold) or `overline` (the same size, bold). Never uppercase. */
-export type TableSortHeaderLabelCase = 'overline' | 'sentence';
+/** Weight of the label: `sentence` (default, as authored, 12px semibold) or `bold` (the same size, bold). Never uppercase. */
+export type TableSortHeaderLabelCase = 'bold' | 'sentence';
 
 export interface TableSortHeaderProps {
   /** Column label, in sentence case. The `label` slot overrides it. */
@@ -21,7 +21,7 @@ export interface TableSortHeaderProps {
   sort?: TableSortHeaderSort;
   /** `'end'` right-aligns the header and puts the arrow first, for numeric columns. Default `'start'`. */
   align?: 'start' | 'end';
-  /** `sentence` draws the label as authored (12px, semibold); `overline` is the bold step. Default `sentence`. */
+  /** `sentence` draws the label as authored (12px, semibold); `bold` is the bold step. Default `sentence`. */
   labelCase?: TableSortHeaderLabelCase;
   /** Roving-grid hooks, for a header that is one stop of an ARIA grid: when the header is sortable, its `data-*`
    *  attributes (`data-stop`, …) and `tabIndex` go to the inner `<button>` (the focusable element), not the
@@ -64,7 +64,7 @@ defineSlots<{
   label?: () => unknown;
 }>();
 
-const caseMark = computed(() => (props.labelCase === 'overline' ? 'overline' : undefined));
+const caseMark = computed(() => (props.labelCase === 'bold' ? 'bold' : undefined));
 
 /** `<th scope="col">` inside `<Table>`, a `role="columnheader"` `<div>` elsewhere. */
 const inTableRow = useInTableRow();

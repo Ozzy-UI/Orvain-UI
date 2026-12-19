@@ -1,25 +1,15 @@
 <script lang="ts">
-import type { IconProps } from '../Icon/Icon.vue';
-import type { TagV1State } from './variants/TagV1.vue';
 import type { TagSoftSelectionMode, TagSoftShape, TagSoftSize, TagSoftState, TagSoftTone } from './variants/TagSoft.vue';
 
-/** `soft` (default) is the main Tag. `v1` is the old Box look (Figma Tag 1.0), @deprecated: use `soft`.
- *  It stays only so existing code keeps working; the library itself no longer uses it. */
-export type TagVariant = 'soft' | 'v1';
-
 export interface TagProps {
-  /** `soft` (default): the pill chip, the main Tag. `v1`: the old Box look, deprecated. */
-  variant?: TagVariant;
-  appearance?: 'stroke' | 'gray';
-  state?: TagV1State | TagSoftState;
-  pill?: boolean;
-  leadingType?: 'icon' | 'avatar' | 'country' | 'logo';
-  subLabel?: string;
+  /** `soft` is the only look (the pill chip); accepted so existing code keeps compiling. */
+  variant?: 'soft';
+  state?: TagSoftState;
   dismissible?: boolean;
   dismissAriaLabel?: string;
   /** `soft`: one tab stop for a removable tag. The × leaves the tab order; Backspace or Delete on the focused tag removes it. */
   dismissKeys?: boolean;
-  /** V1/soft: makes the tag a toggle (`<button aria-pressed>`). Supports `v-model:selected`. */
+  /** Makes the tag a toggle (`<button aria-pressed>`). Supports `v-model:selected`. */
   selected?: boolean;
   /** `soft`: height of the pill, `sm` 24, `md` 28 (default), `30` or `lg` 32. */
   size?: TagSoftSize;
@@ -37,7 +27,7 @@ export interface TagProps {
   entering?: boolean;
   /** `soft`: the owner plays the exit. While `true` the tag fades and shrinks; when passed, the × and the keys report at once. */
   leaving?: boolean;
-  /** `soft`: disables the tag and its remove button (`v1` uses `state="disabled"`). */
+  /** Disables the tag and its remove button. */
   disabled?: boolean;
   /** `soft`: a tick in the leading slot while `selected`. */
   showCheck?: boolean;
@@ -61,8 +51,6 @@ export interface TagProps {
   raised?: boolean;
   /** `soft`: renders the tag as a plain `<button>` for a one-shot action, handled with `@click`. */
   action?: boolean;
-  /** `v1`: overrides forwarded to the inner `<Icon>`. */
-  iconProps?: Partial<IconProps>;
   /** `soft`: `brand` (default) or `inverse` fill while selected. */
   selectedTone?: 'brand' | 'inverse' | 'neutral';
   /** `soft`: a filter token (field, operator, value): 36px, 10px corner, body and × as two halves. */
@@ -73,14 +61,12 @@ export interface TagProps {
 </script>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, type Component } from 'vue';
-import TagV1 from './variants/TagV1.vue';
+import { computed, getCurrentInstance } from 'vue';
 import TagSoft from './variants/TagSoft.vue';
 
 // Absent booleans stay `undefined` so each variant applies its own default.
 const props = withDefaults(defineProps<TagProps>(), {
   variant: 'soft',
-  pill: undefined,
   dismissible: undefined,
   dismissKeys: undefined,
   selected: undefined,
@@ -103,7 +89,7 @@ const props = withDefaults(defineProps<TagProps>(), {
 const slots = defineSlots<{
   /** Tag content; overrides `label`. */
   default?(): unknown;
-  /** `v1`: overrides the leading icon, avatar, flag or logo (`leading`). `soft`: the leading icon. */
+  /** The leading icon. */
   leading?(): unknown;
   /** `soft`: trailing count; overrides `count`. */
   count?(): unknown;
@@ -113,8 +99,6 @@ const slots = defineSlots<{
   avatar?(): unknown;
   /** `soft`: the field name of a `token`, before the label. */
   tokenKey?(): unknown;
-  /** `v1`: overrides `subLabel`. */
-  subLabel?(): unknown;
 }>();
 // Forward the slots the caller passes, typed by the declaration above.
 const slotNames = () => Object.keys(slots) as (keyof typeof slots)[];
@@ -136,29 +120,19 @@ function selectionListeners(): Record<string, (value: boolean) => void> {
   return out;
 }
 
-const VARIANTS = { v1: TagV1, soft: TagSoft } as const;
-const Variant = computed<Component>(() => VARIANTS[props.variant]);
-
-// Props each variant understands — anything else would fall through onto the
-// variant root as a DOM attribute (e.g. appearance="stroke" on a soft span).
-const VARIANT_PROPS: Record<TagVariant, readonly string[]> = {
-  v1: ['appearance', 'state', 'pill', 'leadingType', 'subLabel', 'dismissible', 'dismissAriaLabel', 'selected', 'iconProps'],
-  soft: ['size', 'shape', 'state', 'tone', 'customColor', 'selectionMode', 'selectedTone', 'selected', 'disabled', 'showCheck', 'dot', 'dotColor', 'swatch', 'swatchShape', 'count', 'menu', 'dashed', 'outlined', 'raised', 'marked', 'entering', 'leaving', 'action', 'dismissible', 'dismissKeys', 'dismissAriaLabel', 'token', 'mainProps'],
-};
+// Props the Tag understands; anything else would fall through onto the root as a DOM attribute.
+const TAG_PROPS: readonly string[] = ['size', 'shape', 'state', 'tone', 'customColor', 'selectionMode', 'selectedTone', 'selected', 'disabled', 'showCheck', 'dot', 'dotColor', 'swatch', 'swatchShape', 'count', 'menu', 'dashed', 'outlined', 'raised', 'marked', 'entering', 'leaving', 'action', 'dismissible', 'dismissKeys', 'dismissAriaLabel', 'token', 'mainProps'];
 
 const passthrough = computed(() => {
   const { variant: _v, ...rest } = props;
-  const allowed = VARIANT_PROPS[props.variant];
-  const entries = Object.entries(rest).filter(
-    ([k, v]) => v !== undefined && allowed.includes(k),
-  );
+  const entries = Object.entries(rest).filter(([k, v]) => v !== undefined && TAG_PROPS.includes(k));
   return Object.fromEntries(entries);
 });
 </script>
 
 <template>
   <component
-    :is="Variant"
+    :is="TagSoft"
     v-bind="{ ...passthrough, ...selectionListeners() }"
     @dismiss="emit('dismiss', $event)"
   >

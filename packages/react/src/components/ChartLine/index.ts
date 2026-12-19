@@ -4,5 +4,6 @@ export type {
   ChartLineCurve,
   ChartLineStyle,
   ChartLinePoints,
+  ChartLinePointStyle,
   ChartLineGradientFrom,
 } from './ChartLine';

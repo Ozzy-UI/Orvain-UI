@@ -1,36 +1,39 @@
 <script setup lang="ts">
 import { clsx } from 'clsx';
-import { iconTimelineCar } from '@orvain/icons';
 import type { IconSource } from '@orvain/icons';
-import TimelineConnectorLine, { type TimelineProgressState } from '../TimelineConnectorLine/TimelineConnectorLine.vue';
-import TimelineStatusIcon, { type TimelineStatusIconState } from '../TimelineStatusIcon/TimelineStatusIcon.vue';
+import TimelineConnectorLine, { type TimelineConnectorLineLook, type TimelineProgressState } from '../TimelineConnectorLine/TimelineConnectorLine.vue';
+import TimelineStatusIcon, { type TimelineStatusIconSize, type TimelineStatusIconState } from '../TimelineStatusIcon/TimelineStatusIcon.vue';
 import styles from '@orvain/styles/components/blocks/data/TimelineIconWithLine/TimelineIconWithLine.module.css';
 
 /** Figma "Lines": connectors above and below (`both`) or only below (`bottom`, first item).
  *  `top` and `none` end a timeline (last item), with and without the line above. */
 export type TimelineIconWithLineLines = 'both' | 'bottom' | 'top' | 'none';
-/** Figma "Style": `v1` lines touch the circle, `v2` leaves a 4px gap. */
-export type TimelineIconWithLineVersion = 'v1' | 'v2';
 
 export interface TimelineIconWithLineProps {
-  /** Figma "State". Default `default`. */
+  /** Figma "State": sets the node (the rail is grey for every state). Default `default`. */
   state?: TimelineProgressState;
   /** Figma "Lines". Default `both`. */
   lines?: TimelineIconWithLineLines;
-  /** Figma "Style". Default `v1`. */
-  version?: TimelineIconWithLineVersion;
-  /** Swap icon. Default the Figma car glyph. */
+  /** The glyph in the node. No default: without one the node is empty (the current node draws a small centre mark). */
   icon?: IconSource;
   /** Spoken status; when set the circle gets `role="img"` with this name. */
   statusLabel?: string;
+  /** Node size, which also sets the width of the column. Default `md`. */
+  size?: TimelineStatusIconSize;
+  /** `solid` (default) or `dashed` for both lines: dashed when this node has not happened yet. */
+  look?: TimelineConnectorLineLook;
+  /** Look of the line below only (a done node followed by a future one); defaults to `look`. */
+  bottomLook?: TimelineConnectorLineLook;
 }
 
 withDefaults(defineProps<TimelineIconWithLineProps>(), {
   state: 'default',
   lines: 'both',
-  version: 'v1',
-  icon: () => iconTimelineCar,
+  icon: undefined,
   statusLabel: undefined,
+  size: 'md',
+  look: 'solid',
+  bottomLook: undefined,
 });
 
 const ICON_STATE: Record<TimelineProgressState, TimelineStatusIconState> = {
@@ -43,25 +46,25 @@ const ICON_STATE: Record<TimelineProgressState, TimelineStatusIconState> = {
 };
 </script>
 
-<!-- Figma "Combined Timeline Icon [1.0]" (7237:3512). -->
+<!-- Figma "Combined Timeline Icon [1.0]" (7237:3512): a node with the grey hairline rail through it. -->
 <template>
-  <span :class="clsx(styles.root, styles[version])">
+  <span :class="clsx(styles.root, size === 'sm' && styles.sm)">
     <TimelineConnectorLine
       v-if="lines === 'both' || lines === 'top'"
-      :state="state"
+      :look="look"
       :class="clsx(styles.bar, styles.barTop)"
     />
     <TimelineStatusIcon
       :class="styles.circle"
-      appearance="border"
       :state="ICON_STATE[state]"
+      :size="size"
       :icon="icon"
       :status-label="statusLabel"
     />
     <!-- `top` keeps an invisible lower half so the circle stays centred. -->
     <TimelineConnectorLine
       v-if="lines !== 'none'"
-      :state="state"
+      :look="bottomLook ?? look"
       :class="clsx(styles.bar, styles.barBottom, lines === 'top' && styles.barHidden)"
     />
   </span>

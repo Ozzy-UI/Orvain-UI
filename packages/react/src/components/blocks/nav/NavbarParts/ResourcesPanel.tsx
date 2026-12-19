@@ -14,7 +14,7 @@ export function ResourcesPanel() {
   return (
     <GlideBox className={clsx(styles.rp, styles.hlh)}>
       <Stack gap={10}>
-        <Badge appearance="soft" intent="success" size="xs" pill statusDot className={styles.rel} label={r.release} />
+        <Badge appearance="soft" intent="success" size="xs" pill className={styles.rel} label={r.release} />
         <div className={styles.arts}>
           {r.articles.map((a) => (
             <MediaTile

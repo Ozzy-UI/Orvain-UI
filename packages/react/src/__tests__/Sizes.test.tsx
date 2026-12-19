@@ -1,20 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Badge } from '../components/Badge';
-import { ContentLabel } from '../components/ContentLabel';
 import { FlatButton } from '../components/FlatButton';
 import { SegmentedControl } from '../components/SegmentedControl';
-import { SkeuomorphicButton } from '../components/SkeuomorphicButton';
 import { TooltipTrigger } from '../components/Tooltip';
 import { Drawer } from '../components/blocks/overlay/Drawer';
 import { Modal } from '../components/blocks/overlay/Modal';
 import badgeStyles from '@orvain/styles/components/Badge/Badge.module.css';
-import contentLabelStyles from '@orvain/styles/components/ContentLabel/ContentLabel.module.css';
 import segmentedStyles from '@orvain/styles/components/SegmentedControl/SegmentedControl.module.css';
 import skeuoStyles from '@orvain/styles/components/FlatButton/FlatButtonRaised.module.css';
-import drawerStyles from '@orvain/styles/components/blocks/overlay/Drawer/Drawer.module.css';
 import modalStyles from '@orvain/styles/components/blocks/overlay/Modal/Modal.module.css';
-import { SwitchWithLabel } from '../components/SwitchWithLabel';
+import { Switch } from '../components/Switch';
 import { TrendIcon } from '../components/TrendIcon';
 import iconTileStyles from '@orvain/styles/components/IconTile/IconTile.module.css';
 import { sizes as c } from '../../../../tests/cases/Sizes';
@@ -43,13 +39,6 @@ describe(c.name, () => {
     }
   });
 
-  it(c.contentLabelSize, () => {
-    const { container, rerender } = render(<ContentLabel label="Label" description="Description" />);
-    expect(container.firstElementChild).not.toHaveClass(cls(contentLabelStyles, 'sizeLarge'));
-    rerender(<ContentLabel label="Label" description="Description" size="lg" />);
-    expect(container.firstElementChild).toHaveClass(cls(contentLabelStyles, 'sizeLarge'));
-  });
-
   it(c.modalHeaderSize, () => {
     const { container, rerender } = render(<Modal open={false} onOpenChange={noop} title="Title" headerSize="md" />);
     const dialog = () => container.querySelector('dialog');
@@ -62,16 +51,16 @@ describe(c.name, () => {
   it(c.drawerHeaderSize, () => {
     const { container, rerender } = render(<Drawer open={false} onOpenChange={noop} title="Title" headerSize="lg" />);
     const header = () => container.querySelector('header');
-    expect(header()).toHaveClass(cls(drawerStyles, 'headerLarge'));
+    expect(header()).toHaveAttribute('data-top');
     rerender(<Drawer open={false} onOpenChange={noop} title="Title" headerSize="sm" />);
-    expect(header()).not.toHaveClass(cls(drawerStyles, 'headerLarge'));
+    expect(header()).not.toHaveAttribute('data-top');
   });
 
   it(c.buttonSize2xs, () => {
     render(
       <>
         <FlatButton label="Flat" variant="tertiary" size="2xs" />
-        <SkeuomorphicButton label="Fancy" size="2xs" />
+        <FlatButton depth="raised" variant="primary" label="Fancy" size="2xs" />
       </>,
     );
     expect(screen.getByRole('button', { name: 'Flat' })).toHaveAttribute('data-size', '2xs');
@@ -87,7 +76,7 @@ describe(c.name, () => {
   });
 
   it(c.switchWithLabelSize, () => {
-    render(<SwitchWithLabel label="Wi-Fi" size="sm" />);
+    render(<Switch labelLayout="beside" label="Wi-Fi" size="sm" />);
     expect(screen.getByRole('switch', { name: 'Wi-Fi' })).toHaveAttribute('data-size', 'sm');
   });
 

@@ -5,14 +5,15 @@
  * toggle variant): `aria-pressed` reflects Active, Enter / Space toggle
  * (native button activation). Its accessible name defaults to "Star" /
  * "Heart"; pass `aria-label` for a task-specific name such as "Add to
- * favourites". `shape="bar"`, `glyph="outline"`, `type="emoji" | "number"` and
- * `:toggle="false"` draw the cell of a rating bar (RatingBarOption).
+ * favourites". `shape="bar" | "tray" | "round"`, `glyph="outline"`, `type="emoji" | "number"` and
+ * `:toggle="false"` draw the cell of a rating bar.
  */
 import { computed, useAttrs } from 'vue';
 import { clsx } from 'clsx';
 import { iconRatingHeart } from '@orvain/icons';
 import IconBase from '../Icon/IconBase.vue';
 import Asset from '../Asset/Asset.vue';
+import IconButton from '../IconButton/IconButton.vue';
 import { ratingFaceFor } from '../../internal/ratingFaces';
 import { ratingHeartFilled, ratingStarFilled, ratingStarOutline } from '../../internal/ratingArtwork';
 import { useControllableState } from '../../internal/useControllableState';
@@ -27,8 +28,10 @@ export type RatingCellType = 'star' | 'heart' | 'emoji' | 'number';
  */
 export type RatingCellState = 'default' | 'hover';
 
-/** `tile` is the raised 56px square; `bar` is the flat 64 x 36 cell of a rating bar. */
-export type RatingCellShape = 'tile' | 'bar';
+/** `tile` is the raised 56px square; `bar` is the flat 64 x 36 cell of a rating bar; `tray` is one 52px cell of the
+ *  RatingBar face tray (its pick is a thumb the bar slides under it); `round` is one round cell of the compact
+ *  picker (its pick is a raised disc). `tray` and `round` draw an emoji face. */
+export type RatingCellShape = 'tile' | 'bar' | 'tray' | 'round';
 
 /** `solid` always draws the solid glyph; `outline` draws an outline that fills on hover and when on. */
 export type RatingCellGlyph = 'solid' | 'outline';
@@ -77,6 +80,16 @@ const emit = defineEmits<{
   (e: 'activeChange', value: boolean): void;
 }>();
 
+const shapeClass: Record<RatingCellShape, string> = {
+  tile: styles.shapeTile!,
+  bar: styles.shapeBar!,
+  tray: styles.shapeTray!,
+  round: styles.shapeRound!,
+};
+
+/** Glyph size per shape (px): the tile, bar, tray and round ladder. */
+const shapeSize: Record<RatingCellShape, number> = { tile: 32, bar: 20, tray: 30, round: 26 };
+
 const typeClass: Record<RatingCellType, string> = {
   star: '',
   heart: styles.typeHeart!,
@@ -92,7 +105,7 @@ const [pressed, setPressed] = useControllableState<boolean>({
   name: 'RatingCell active',
 });
 const on = computed(() => (props.toggle ? pressed.value : (props.active ?? false)));
-const size = computed(() => (props.shape === 'bar' ? 20 : 32));
+const size = computed(() => shapeSize[props.shape]);
 const label = computed(
   () => (attrs['aria-label'] as string | undefined) ?? (!props.toggle ? undefined : props.type === 'heart' ? 'Heart' : props.type === 'star' ? 'Star' : undefined),
 );
@@ -104,14 +117,15 @@ function onClick() {
 </script>
 
 <template>
-  <button
+  <IconButton
+    unstyled
     type="button"
     :aria-pressed="toggle ? on : undefined"
     :aria-label="label"
     :class="
       clsx(
         styles.root,
-        shape === 'bar' ? styles.shapeBar : styles.shapeTile,
+        shapeClass[shape],
         typeClass[type],
         on && styles.active,
         state === 'hover' && styles.stateHover,
@@ -130,5 +144,5 @@ function onClick() {
       <IconBase :class="styles.glyphSolid" :icon="type === 'heart' ? ratingHeartFilled : ratingStarFilled" :size="size" />
     </template>
     <IconBase v-else :class="styles.glyph" :icon="type === 'heart' ? ratingHeartFilled : ratingStarFilled" :size="size" />
-  </button>
+  </IconButton>
 </template>

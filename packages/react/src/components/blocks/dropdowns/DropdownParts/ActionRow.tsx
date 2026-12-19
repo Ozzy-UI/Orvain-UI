@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import type { DDAction } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/dropdowns/DropdownBlocks/DropdownBlocks.module.css';
 import { DropdownMenuItem } from '../../../DropdownMenuItem';
-import { DotTag } from './DotTag';
+import { TagPill } from './TagPill';
 import { Gl } from './Gl';
 import { Match } from './Match';
 import { Square } from './Square';
@@ -46,7 +46,7 @@ export function ActionRow({
           <Match text={action.title} query={query} />
         </span>
       }
-      {...(action.tag ? { tag: <DotTag tint="acc">{action.tag}</DotTag> } : {})}
+      {...(action.tag ? { tag: <TagPill tint="acc">{action.tag}</TagPill> } : {})}
       {...(action.description ? { secondLine: <Match text={action.description} query={query} /> } : {})}
       showSubLabel={false}
       showCheckbox={false}

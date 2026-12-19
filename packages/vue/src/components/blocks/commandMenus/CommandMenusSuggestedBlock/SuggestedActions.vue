@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { iconChevronRight } from '@orvain/icons';
 import { CmActionsController, enDataCommandMenus } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/commandMenus/CommandMenus/CommandMenus.module.css';
 import { useMessages } from '../../../../internal/useMessages';
-import { CmEmpty, CmGl, CmLeadView, CmList, CmPalette, cmItem, useCmController } from '../CommandMenusParts';
+import { CmEmpty, CmGl, CmLeadView, CmList, CmPalette, cmItem, cmLeadPx, useCmController } from '../CommandMenusParts';
 import CommandMenuItem from '../../../CommandMenu/CommandMenuItem.vue';
 import NarrowDash from '../../../NarrowDash/NarrowDash.vue';
+import IconButtonFace from '../../../IconButton/IconButtonFace.vue';
+import Tag from '../../../Tag/Tag.vue';
 import Fold from '../../../Fold/Fold.vue';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const DWELL_280_MS = 280;
 
 const props = defineProps<{
   globalShortcut: boolean;
@@ -28,14 +32,13 @@ watch(
   () => s.value.unfolded,
   () => {
     clearTimeout(timer);
-    timer = setTimeout(() => (tick.value += 1), 280);
+    timer = setTimeout(() => (tick.value += 1), DWELL_280_MS);
   },
 );
 onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-  <!-- eslint-disable vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- the actions are not focusable on purpose: focus stays on the combobox (aria-activedescendant, WAI-ARIA APG) -->
   <CmPalette
     :ctrl="ctrl"
     :s="s"
@@ -56,35 +59,43 @@ onBeforeUnmount(() => clearTimeout(timer));
     <CmList v-if="rows.length" :refresh="tick" :rows="rows" :lid="lid" :label="t('data.commandMenus.suggestions')" :active="s.act">
       <template #row="{ row, i }">
         <div :class="[styles.rg, s.unfolded === row.k ? styles.rgOpen : undefined]">
-          <CommandMenuItem v-bind="cmItem(ctrl, lid, s, row, i, styles.two)" :title="row.t" :query="q">
-            <template #lead><CmLeadView :lead="row" :px="32" /></template>
+          <CommandMenuItem
+            v-bind="
+              cmItem(ctrl, lid, s, row, i, styles.two, () => {
+                ctrl.setActive(i);
+                ctrl.toggle(row.k);
+              })
+            "
+            :title="row.t"
+            :query="q"
+          >
+            <template #lead><CmLeadView :lead="row" :px="cmLeadPx(row.m)" /></template>
             <template v-if="row.m" #subtitle><NarrowDash :text="row.m" spaced decorative /></template>
             <template #end>
               <VisuallyHidden>{{ t('data.commandMenus.actionsHint', { n: ctrl.actions(row).length }) }}</VisuallyHidden>
-              <span
-                aria-hidden="true"
-                @click.stop="
-                  ctrl.setActive(i);
-                  ctrl.toggle(row.k);
-                "
-                ><CmGl name="right" :class-name="styles.rchev"
-              /></span>
+              <IconButtonFace data-own="" :size="24" :icon="iconChevronRight" :class="styles.rchev" />
             </template>
           </CommandMenuItem>
           <Fold :open="s.unfolded === row.k" :class="styles.racts">
             <div role="group" :aria-label="t('data.commandMenus.actionsFor', { name: row.t })">
-              <span
+              <Tag
                 v-for="(a, j) in ctrl.actions(row)"
                 :id="`${lid}-${row.k}-a${j}`"
                 :key="a.k"
+                variant="soft"
+                size="30"
+                action
+                :tone="i === s.act && s.sub === j ? 'ink' : 'neutral'"
+                :state="i === s.act && s.sub === j ? 'hover' : 'default'"
                 role="option"
                 :aria-selected="i === s.act && s.sub === j"
-                :class="[styles.ab, i === s.act && s.sub === j ? styles.abAct : undefined]"
+                :tabindex="-1"
                 @pointerdown.prevent
                 @click.stop="ctrl.run(i, a.k)"
               >
-                <CmGl :name="a.glyph" />{{ a.label }}
-              </span>
+                <template #leading><CmGl :name="a.glyph" /></template>
+                {{ a.label }}
+              </Tag>
             </div>
           </Fold>
         </div>

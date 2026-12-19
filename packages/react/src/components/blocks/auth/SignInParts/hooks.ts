@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AUTH_RESEND_SECS, authCountdown, taReducedMotion } from '@orvain/utils';
+const DWELL_250_MS = 250;
+const T_MS = 600;
 
 /** A resend clock: counts `secs` down once a second; `left` is 0 when the wait is over. `restart` starts it again. */
 export function useResend(secs = AUTH_RESEND_SECS) {
@@ -10,7 +12,7 @@ export function useResend(secs = AUTH_RESEND_SECS) {
 }
 
 /** Said a moment after it is asked for, shortened under reduced motion. */
-export const useWait = () => useCallback((ms: number) => new Promise<void>((r) => setTimeout(r, taReducedMotion() ? Math.min(ms, 250) : ms)), []);
+export const useWait = () => useCallback((ms: number) => new Promise<void>((r) => setTimeout(r, taReducedMotion() ? Math.min(ms, DWELL_250_MS) : ms)), []);
 
 /** One timer that is cleared on unmount: for demo waits that end a step. */
 export function useLater() {
@@ -18,6 +20,6 @@ export function useLater() {
   useEffect(() => () => clearTimeout(t.current), []);
   return useCallback((fn: () => void, ms: number) => {
     clearTimeout(t.current);
-    t.current = setTimeout(fn, taReducedMotion() ? Math.min(ms, 600) : ms);
+    t.current = setTimeout(fn, taReducedMotion() ? Math.min(ms, T_MS) : ms);
   }, []);
 }

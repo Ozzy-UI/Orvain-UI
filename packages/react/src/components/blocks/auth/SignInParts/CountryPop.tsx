@@ -9,6 +9,7 @@ import { useDismiss, useGlide } from './popParts';
 import { Input } from '../../../Input';
 import { useT, styles } from './shell';
 import { KbdKey } from '../../../KbdKey';
+import { EmptyState } from '../../state/EmptyState';
 
 export interface CountryPopProps {
   selected: string;
@@ -93,7 +94,9 @@ export function CountryPop({ selected, trigger, anchor, listId, onPick, onClose 
             </div>
           ))
         ) : (
-          <div className={styles.none}>{t('data.signIn.noMatch', { term: term.trim() })}</div>
+          <div className={styles.none} role="presentation">
+            <EmptyState compact illustration="search-filled-floor" title={t('data.signIn.noMatch', { term: term.trim() })} />
+          </div>
         )}
       </div>
       <div className={styles.popFt}>

@@ -16,7 +16,6 @@ export interface CommandMenuSearchProps {
   /** Initial text while uncontrolled. */
   defaultValue?: string;
   /** Class of the header row (the field takes `class`). */
-  headerClassName?: string | undefined;
 }
 
 defineOptions({ inheritAttrs: false });
@@ -25,7 +24,6 @@ withDefaults(defineProps<CommandMenuSearchProps>(), {
   activeId: undefined,
   modelValue: undefined,
   defaultValue: undefined,
-  headerClassName: undefined,
 });
 
 const emit = defineEmits<{
@@ -48,7 +46,7 @@ defineExpose({ focus: () => field.value?.focus(), input });
 </script>
 
 <template>
-  <div :class="clsx(styles.search, headerClassName)">
+  <div :class="styles.search">
     <span :class="styles.searchIcon" aria-hidden="true">
       <slot name="icon"><IconBase :icon="iconSearch" :size="18" /></slot>
     </span>

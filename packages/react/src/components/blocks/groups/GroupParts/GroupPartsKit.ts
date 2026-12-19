@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { MenuController, SelectOnlyController, observeNarrow, type MenuItemInfo } from '@orvain/utils';
+import { MenuController, SelectOnlyController, observeNarrow, type MenuItemInfo, motionMs, prefersReducedMotion } from '@orvain/utils';
 import styles from '@orvain/styles/components/blocks/groups/GroupBlocks/GroupBlocks.module.css';
 import dd from '@orvain/styles/components/blocks/dropdowns/DropdownBlocks/DropdownBlocks.module.css';
 import { useToolbarRoving, TOOLBAR_CONTROLS } from '../../../../internal/useToolbarRoving';
@@ -356,7 +356,7 @@ export function useToolbar() {
   };
 }
 
-export { DotTag } from '../../dropdowns/DropdownParts';
+export { TagPill } from '../../dropdowns/DropdownParts';
 
 /** A tween of a number to `to` over ~420ms (instantly under reduced motion). */
 export function useTween(onFrame: (n: number) => void) {
@@ -366,7 +366,7 @@ export function useTween(onFrame: (n: number) => void) {
     (from: number, to: number, done?: () => void) => {
       cancelAnimationFrame(raf.current);
       const reduce =
-        typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        prefersReducedMotion();
       if (reduce) {
         onFrame(to);
         done?.();
@@ -374,7 +374,7 @@ export function useTween(onFrame: (n: number) => void) {
       }
       const t0 = performance.now();
       const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / 420);
+        const k = Math.min(1, (now - t0) / motionMs(null, 'slower'));
         onFrame(from + (to - from) * (1 - (1 - k) ** 3));
         if (k < 1) raf.current = requestAnimationFrame(step);
         else done?.();

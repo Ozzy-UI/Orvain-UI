@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from 'vue';
-import { TaAttachments, taReducedMotion, type TaFileSource, type TaStore } from '@orvain/utils';
+import { TaAttachments, taReducedMotion, type TaFileSource, type TaStore, motionMs } from '@orvain/utils';
 
 /** Follows a controller's snapshot. */
 export function useStore<S extends object>(store: TaStore<S>): Readonly<Ref<S>> {
@@ -16,7 +16,7 @@ export function useStore<S extends object>(store: TaStore<S>): Readonly<Ref<S>> 
 }
 
 /** Keeps a panel mounted for its exit animation. */
-export function usePresence(open: () => boolean, ms = 140) {
+export function usePresence(open: () => boolean, ms?: number) {
   const mounted = ref(open());
   const leaving = ref(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -38,7 +38,7 @@ export function usePresence(open: () => boolean, ms = 140) {
       timer = setTimeout(() => {
         mounted.value = false;
         leaving.value = false;
-      }, ms);
+      }, ms ?? motionMs(undefined, 'exit'));
     },
     { flush: 'sync' },
   );

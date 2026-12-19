@@ -27,9 +27,9 @@ import { Image } from '../../../Image';
 import type { AccordionItemsItem } from './types';
 
 export interface AccordionItemsBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onCopy' | 'defaultValue'> {
-  /** The items: title, answer paragraphs and, per variant, an info mark, a dot tag, a copyable value or a command; any item can add a `subtitle`, a `media` thumbnail, `trailing` header content and free-form `content`. */
+  /** The items: title, answer paragraphs and, per variant, an info mark, a soft tag, a copyable value or a command; any item can add a `subtitle`, a `media` thumbnail, `trailing` header content and free-form `content`. */
   items: AccordionItemsItem[];
-  /** The anatomy of an item: boxed rows, a number column, header card over body card, a dot tag with a key field, or no box at all. */
+  /** The anatomy of an item: boxed rows, a number column, header card over body card, a soft tag with a key field, or no box at all. */
   variant?: AccordionItemsVariant;
   /** `multiple` lets any number of items stay open; `single` closes the others. */
   type?: 'single' | 'multiple';
@@ -56,7 +56,7 @@ function Body({ text }: { text: string }) {
     <p className={styles.para}>
       {accordionTextParts(text).map((part, i) =>
         part.code ? (
-          <InlineCode key={i} className={styles.inlineCode}>
+          <InlineCode key={i}>
             {part.text}
           </InlineCode>
         ) : (
@@ -141,10 +141,9 @@ export function AccordionItemsView({
         ) : null;
 
         const tag = item.tag ? (
-          <Badge
+          <Badge pill
             className={styles.tag}
-            appearance="plain"
-            statusDot
+            appearance="soft"
             size="xs"
             intent={item.tag.tone === 'success' ? 'success' : item.tag.tone === 'ink' ? 'black' : 'neutral'}
           >
@@ -161,6 +160,7 @@ export function AccordionItemsView({
             {item.command != null && (
               <CodeSnippet
                 appearance="flush"
+                size="sm"
                 wrapLines
                 showLineNumbers={false}
                 showHeader={false}

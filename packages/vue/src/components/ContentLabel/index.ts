@@ -2,7 +2,6 @@ export { default as ContentLabel } from './ContentLabel.vue';
 export type {
   ContentLabelProps,
   ContentLabelType,
-  ContentLabelSize,
   ContentLabelAction,
 } from './ContentLabel.vue';
 // The same components with the icon-name lookup installed (see ./*.public.ts);

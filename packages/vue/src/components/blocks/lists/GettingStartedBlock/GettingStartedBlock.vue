@@ -29,13 +29,15 @@ export interface GettingStartedBlockProps {
 import { computed, onBeforeUnmount, ref, useId, useSlots, type VNode } from 'vue';
 import { clsx } from 'clsx';
 import { iconCheck } from '@orvain/icons';
-import { checklistMinutesLeft, checklistPercent, enDataLists, nextUndoneIndex } from '@orvain/utils';
+import { checklistMinutesLeft, checklistPercent, enDataLists, nextUndoneIndex, prefersReducedMotion } from '@orvain/utils';
 import FlatButton from '../../../FlatButton/FlatButton.vue';
 import IconBase from '../../../Icon/IconBase.vue';
 import ProgressRing from '../../../ProgressRing/ProgressRing.vue';
 import { useMessages } from '../../../../internal/useMessages';
 import { RollText } from '../../../RollText';
 import Text from '../../../Text/Text.vue';
+import CardHeader from '../ListParts/CardHeader.vue';
+import Checkbox from '../../../Checkbox/Checkbox.vue';
 import parts from '@orvain/styles/components/blocks/lists/ListParts/ListParts.module.css';
 import styles from '@orvain/styles/components/blocks/lists/GettingStartedBlock/GettingStartedBlock.module.css';
 import { LiveRegion } from '../../../LiveRegion';
@@ -89,7 +91,7 @@ const finish = (id: string, i: number) => {
   emit('doneChange', id, true);
   announcement.value = t('data.lists.stepIsDone', { title: props.steps[i]!.title });
   open.value = null;
-  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = prefersReducedMotion();
   timer = setTimeout(
     () => {
       const j = nextUndoneIndex(props.steps, next, i);
@@ -125,22 +127,21 @@ const move = (e: KeyboardEvent, i: number) => {
   </GettingStartedPlain>
   <section v-else :class="clsx(parts.root, styles.root)">
     <div :class="clsx(parts.card, all && styles.all)">
-      <div :class="styles.head">
-        <span :class="styles.ring" role="img" :aria-label="t('data.lists.percentDone', { percent })">
-          <ProgressRing :value="n" :max="total" :size="52" :radius="22" :stroke-width="4" />
-          <span :class="styles.percent"><RollText look="digits" :class="parts.roll" :value="`${percent}%`" /></span>
-          <span :class="styles.ringDone" aria-hidden="true"><IconBase :icon="iconCheck" :size="22" :stroke-width="2.4" /></span>
-        </span>
-        <div :class="styles.text">
-          <h3 :class="styles.title">{{ props.title }}</h3>
-          <Text :size="14" weight="inherit" tone="muted" leading="inherit" :class="styles.left">
-            <template v-if="all">{{ props.doneLine ?? t('data.lists.allSet') }}</template>
-            <template v-else>
-              {{ t('data.lists.doneOf', { done: n, total }) }} · {{ left[0] }}<b><RollText look="digits" :class="parts.roll" :value="t('data.lists.minutes', { count: mins })" /></b>{{ left[1] }}
-            </template>
-          </Text>
-        </div>
-      </div>
+      <CardHeader :title="props.title">
+        <template #leading>
+          <span :class="styles.ring" role="img" :aria-label="t('data.lists.percentDone', { percent })">
+            <ProgressRing :value="n" :max="total" :size="48" :radius="20" :stroke-width="4" />
+            <span :class="styles.percent"><RollText look="digits" :class="parts.roll" :value="`${percent}%`" /></span>
+            <span :class="styles.ringDone" aria-hidden="true"><IconBase :icon="iconCheck" size="lg" /></span>
+          </span>
+        </template>
+        <template #description>
+          <template v-if="all">{{ props.doneLine ?? t('data.lists.allSet') }}</template>
+          <template v-else>
+            {{ t('data.lists.doneOf', { done: n, total }) }} · {{ left[0] }}<b><RollText look="digits" :class="parts.roll" :value="t('data.lists.minutes', { count: mins })" /></b>{{ left[1] }}
+          </template>
+        </template>
+      </CardHeader>
       <ol :class="styles.steps">
         <AccordionSection
           v-for="(s, i) in props.steps"
@@ -153,8 +154,6 @@ const move = (e: KeyboardEvent, i: number) => {
           :open="open === s.id"
           :divider="false"
           fade
-          :mark-size="16"
-          :mark-stroke="1.5"
           :header-props="{
             ref: setHead(s.id),
             'aria-description': done.has(s.id) ? t('data.lists.stepDone', { title: s.title }) : t('data.lists.stepMinutes', { title: s.title, minutes: s.minutes }),
@@ -164,14 +163,11 @@ const move = (e: KeyboardEvent, i: number) => {
           @toggle="open = open === s.id ? null : s.id"
         >
           <template #lead>
-            <span :class="styles.num" aria-hidden="true">
-              <IconBase v-if="done.has(s.id)" :icon="iconCheck" :size="13" :stroke-width="2.4" />
-              <template v-else>{{ i + 1 }}</template>
-            </span>
+            <Checkbox decorative :size="18" shape="round" brand :checked="done.has(s.id)" />
           </template>
-          <template #title><span :class="styles.strike">{{ s.title }}</span></template>
-          <template #trailing>{{ ' ' }}<span :class="styles.minutes">{{ t('data.lists.minutes', { count: s.minutes }) }}</span></template>
-          <p>{{ s.description }}</p>
+          <template #title><Text as="span" :size="14" weight="medium" tone="inherit" :class="styles.strike">{{ s.title }}</Text></template>
+          <template #trailing>{{ ' ' }}<Text as="span" :size="12" tone="muted" numeric>{{ t('data.lists.minutes', { count: s.minutes }) }}</Text></template>
+          <Text :size="14" tone="secondary">{{ s.description }}</Text>
           <div :class="styles.actions">
             <FlatButton
               variant="primary"

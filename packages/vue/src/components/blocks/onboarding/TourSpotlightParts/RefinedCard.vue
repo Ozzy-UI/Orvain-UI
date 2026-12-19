@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { iconArrowUpRight } from '@orvain/icons';
 import type { OrvainTranslate } from '@orvain/utils';
-import IconBase from '../../../Icon/IconBase.vue';
-import FlatButton from '../../../FlatButton/FlatButton.vue';
-import { TourCardClose, TourCardDescription, TourCardFooter, TourCardProgress, TourCardSection, TourCardText, TourCardTitle } from '../../../TourCard';
+import Link from '../../../Link/Link.vue';
+import { TourCardDescription, TourCardTitle } from '../../../TourCard';
+import { TourRefined } from '../TourParts';
 import Hero from './Hero.vue';
 import { styles } from './styles';
 import type { TourController } from './useTourSpotlight';
@@ -13,20 +12,20 @@ defineProps<{ ctl: TourController; t: OrvainTranslate; titleId: string; bodyId: 
 </script>
 
 <template>
-  <div>
-    <div :class="styles.hero"><Hero :kind="ctl.step.hero" :src="heroSrc" :copied="t('data.tourSpotlight.copied')" /></div>
-    <TourCardSection :class="styles.rcSpot">
-      <TourCardText align="center">
-        <TourCardTitle :id="titleId" size="lg">{{ ctl.step.title }}</TourCardTitle>
-        <TourCardDescription :id="bodyId">{{ ctl.step.body }}</TourCardDescription>
-        <a :class="styles.lm" :href="learnMoreHref ?? '#learn-more'" @click="!learnMoreHref && $event.preventDefault()">{{ t('data.tourSpotlight.learnMore') }}<IconBase :icon="iconArrowUpRight" :size="15" /></a>
-      </TourCardText>
-    </TourCardSection>
-    <TourCardFooter>
-      <template #progress><TourCardProgress :current="ctl.shown" :total="ctl.n" :label="t('data.tourSpotlight.stepOf', { current: ctl.shown + 1, total: ctl.n })" :class="styles.prog" /></template>
-      <FlatButton variant="tertiary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" data-act="back" :disabled="ctl.shown === 0" @click="ctl.back()">{{ t('data.tourSpotlight.back') }}</FlatButton>
-      <FlatButton variant="primary" intent="neutral" size="xsm" pill :left-icon="false" :right-icon="false" data-act="next" @click="ctl.next()">{{ ctl.shown === ctl.n - 1 ? t('data.tourSpotlight.gotIt') : t('data.tourSpotlight.next') }}</FlatButton>
-    </TourCardFooter>
-    <TourCardClose look="soft" :aria-label="t('data.tourSpotlight.skipTour')" :data-tip="t('data.tourSpotlight.skipTour')" :data-kc="t('data.tourSpotlight.shortcutEsc')" @click="ctl.skip()" />
-  </div>
+  <TourRefined
+    :index="ctl.shown"
+    :total="ctl.n"
+    marks
+    centered
+    soft-close
+    :copy="{ back: t('data.tourSpotlight.back'), next: t('data.tourSpotlight.next'), last: t('data.tourSpotlight.gotIt'), skipTour: t('data.tourSpotlight.skipTour'), progress: t('data.tourSpotlight.stepOf', { current: ctl.shown + 1, total: ctl.n }), closeKey: t('data.tourSpotlight.shortcutEsc') }"
+    @back="ctl.back()"
+    @next="ctl.next()"
+    @skip="ctl.skip()"
+  >
+    <template #hero><div :class="styles.hero"><Hero :kind="ctl.step.hero" :src="heroSrc" :copied="t('data.tourSpotlight.copied')" /></div></template>
+    <TourCardTitle :id="titleId" size="lg">{{ ctl.step.title }}</TourCardTitle>
+    <TourCardDescription :id="bodyId">{{ ctl.step.body }}</TourCardDescription>
+    <Link :size="13" underline="hover" :href="learnMoreHref ?? '#learn-more'" trailing-icon="external" @click="!learnMoreHref && $event.preventDefault()">{{ t('data.tourSpotlight.learnMore') }}</Link>
+  </TourRefined>
 </template>

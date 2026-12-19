@@ -1,52 +1,53 @@
 /* ============================================================
    ColorSpectrum — CSS Module
-   Sourced from Figma "Color Spectrum [1.0]" (node 4939:9765).
-
-   Border (2): No (borderless) · Yes (1.2px subtle border).
+   The saturation / brightness field of the colour blocks.
 
    Composition
-   - .root      → 232×232 field. Saturation = a 135° white→hue gradient over a
-                  flat hue fill. The hue (`--cmp-spectrum`) and thumb fill
-                  (`--cmp-handle-fill`) are prop-overridable custom properties;
-                  the thumb position is driven by `--cmp-x` / `--cmp-y` (0..1).
+   - .root      → the field. It fills its container at `--cmp-height`, with a
+                  12px corner and a hairline edge. Saturation = a 135°
+                  white→hue gradient over a flat hue fill. The hue
+                  (`--cmp-spectrum`) and handle fill (`--cmp-handle-fill`) are
+                  prop-overridable custom properties; the handle position is
+                  driven by `--cmp-x` / `--cmp-y` (0..1). The edge is fixed ink
+                  at low strength, not a border token: it has to read on every
+                  colour the field can show.
    - .overlay   → bottom-anchored 148px black→transparent gradient (brightness).
-   - .handle    → 16px white-ringed disc, centred on (`--cmp-x`,`--cmp-y`).
+   - .handle    → 20px white-ringed disc, filled with the selected colour. Its
+                  centre travels 10px in from every side, so it stays whole
+                  inside the field.
+   - .axis      → the two sliders (saturation, brightness) covering the handle.
 
-   Role-implied behaviour (no Figma variant): the root is a `role="slider"`;
-   `:focus-visible` paints the system focus ring (Figma has no focus/disabled
-   state). `.hsv` (set by the `hue` prop) swaps the static drawing for a live
-   HSV plane.
+   `.hsv` (set by the `hue` prop) swaps the static drawing for a live HSV
+   plane. `.glide` slides the handle to a colour set from outside.
    ============================================================ */
 
 .root {
   /* Geometry. */
-  --cmp-size: 232px; /* colorSpectrum.geometry.size */
-  --cmp-radius: calc(var(--orvain-border-radius-xl) * 1px); /* colorSpectrum.geometry.radius — Figma md */
-  --cmp-border-width: 1.2px; /* colorSpectrum.geometry.border */
+  --cmp-radius: calc(var(--orvain-border-radius-lg) * 1px); /* colorSpectrum.geometry.radius */
   --cmp-overlay-height: 148px; /* colorSpectrum.geometry.overlayHeight */
-  --cmp-handle-size: 16px; /* colorSpectrum.geometry.handleSize */
-  --cmp-handle-ring: 2px; /* colorSpectrum.geometry.handleRing */
+  --cmp-handle-size: 20px; /* colorSpectrum.geometry.handleSize */
+  --cmp-handle-ring: calc(var(--orvain-border-width-md) * 1px); /* colorSpectrum.geometry.handleRing */
+  --cmp-inset: calc(var(--cmp-handle-size) / 2);
 
   /* Colour. */
   --cmp-spectrum: #005cf8; /* colorSpectrum.color.base — Brand/Surface/Base */
   --cmp-spectrum-white: #ffffff; /* colorSpectrum.color.white — Constants/White */
   --cmp-overlay: #000000; /* colorSpectrum.color.overlay */
-  --cmp-border-color: #f2f2f2; /* colorSpectrum.color.border — Neutrals/Border/Subtle */
   --cmp-handle-fill: #0042b7; /* colorSpectrum.color.handleFill — Brand/Surface/Strong */
-  --cmp-handle-ring-color: #ffffff; /* colorSpectrum.color.handleRing — Neutrals/Surface/Clear */
+  --cmp-handle-ring-color: var(--orvain-color-content-on-dark); /* the handle ring stays white in both themes */
+  --cmp-edge: var(--orvain-color-overlay-medium);
 
-  /* Thumb position (fractions of the field) — Figma default: 200/232, 105/232. */
+  /* Handle position (fractions of the field). */
   --cmp-x: 0.8620689655;
   --cmp-y: 0.4525862069;
 
   position: relative;
   box-sizing: border-box;
-  width: var(--cmp-size);
-  height: var(--cmp-size);
+  width: 100%;
+  height: var(--cmp-height, 176px);
   flex-shrink: 0;
   border-radius: var(--cmp-radius);
-  /* No overflow clipping: the handle may overhang the edge at 0% / 100%
-     instead of being cut to a quarter disc; the overlay rounds itself. */
+  /* No overflow clipping: the overlay rounds itself. */
   /* 135° white→hue gradient (saturation) over a flat hue fill. */
   background-image: linear-gradient(
     135deg,
@@ -54,14 +55,16 @@
     var(--cmp-spectrum) 62.981% /* Brand/Surface/Base */
   );
   background-color: var(--cmp-spectrum);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cmp-edge);
   touch-action: none; /* pointer drag owns the gesture */
   cursor: crosshair;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 /* `hue` prop set — a true HSV plane (white → pure hue left to right, black
    rising from the bottom), so the pixel under the handle IS the value. The
-   static 135° drawing + overlay above is only a Figma sample. */
+   static 135° drawing + overlay above is only a sample. */
 .hsv {
   background-color: transparent;
   background-image:
@@ -71,17 +74,6 @@
 
 .hsv .overlay {
   display: none;
-}
-
-/* Border=Yes — 1.2px subtle outer border. */
-.bordered {
-  border: var(--cmp-border-width) solid var(--cmp-border-color);
-}
-
-/* Focus ring (a11y, role-implied — outline is not clipped by overflow). */
-.root:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
-  outline-offset: 2px;
 }
 
 /* Brightness overlay — black (bottom) → transparent (top). */
@@ -101,58 +93,31 @@
   pointer-events: none;
 }
 
-/* Selection thumb — white-ringed disc filled with the selected colour. */
+/* Handle — white-ringed disc filled with the selected colour. */
 .handle {
   position: absolute;
-  left: calc(var(--cmp-x) * 100%);
-  top: calc(var(--cmp-y) * 100%);
+  z-index: var(--orvain-z-index-raised);
+  left: calc(var(--cmp-inset) + var(--cmp-x) * (100% - 2 * var(--cmp-inset)));
+  top: calc(var(--cmp-inset) + var(--cmp-y) * (100% - 2 * var(--cmp-inset)));
   width: var(--cmp-handle-size);
   height: var(--cmp-handle-size);
   box-sizing: border-box;
   border-radius: 50%;
   background: var(--cmp-handle-fill);
   border: var(--cmp-handle-ring) solid var(--cmp-handle-ring-color);
+  box-shadow:
+    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cmp-edge),
+    var(--orvain-shadow-lift-soft);
   transform: translate(-50%, -50%);
+  transition:
+    transform var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
+    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
   pointer-events: none;
 }
 
-/* Disabled (role-implied — no Figma variant). Non-interactive; colours unchanged. */
+/* Disabled — non-interactive; colours unchanged. */
 .disabled {
   cursor: not-allowed;
-}
-
-/* ── look="panel": the field of the colour blocks ────────────
-   Fills its container at `--cmp-height`, 12px corner, a hairline edge, and a
-   20px handle that stays whole inside the field (its centre travels 10px in
-   from every side). The edge is fixed ink at low strength, not a border
-   token: it has to read on every colour the field can show. */
-.panel {
-  --cmp-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  --cmp-handle-size: 20px;
-  --cmp-handle-ring: calc(var(--orvain-border-width-md) * 1px);
-  --cmp-handle-ring-color: var(--orvain-color-content-on-dark); /* the handle ring stays white in both themes */
-  --cmp-inset: calc(var(--cmp-handle-size) / 2);
-  --cmp-edge: var(--orvain-color-overlay-medium);
-  width: 100%;
-  height: var(--cmp-height, 176px);
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cmp-edge);
-  user-select: none;
-}
-
-.panel .handle {
-  z-index: var(--orvain-z-index-raised);
-  left: calc(var(--cmp-inset) + var(--cmp-x) * (100% - 2 * var(--cmp-inset)));
-  top: calc(var(--cmp-inset) + var(--cmp-y) * (100% - 2 * var(--cmp-inset)));
-  box-shadow:
-    0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--cmp-edge),
-    var(--orvain-shadow-light);
-  transition:
-    transform var(--orvain-motion-duration-exit) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast);
-}
-
-.panel.dragging .handle {
-  transform: translate(-50%, -50%) scale(1.15);
 }
 
 /* `glide`: the handle slides to a colour set from outside. */
@@ -164,13 +129,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel .handle,
+  .handle,
   .glide .handle {
     transition: none;
   }
 }
 
-/* ── sliders="pair": two sliders on the handle ───────────────
+/* ── The two sliders on the handle ───────────────────────────
    Both cover the handle; the ring is drawn on the handle itself. */
 .axis {
   position: absolute;
@@ -180,12 +145,7 @@
 }
 
 .handle:has(.axis:focus-visible) {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
-  outline-offset: calc(var(--orvain-border-width-md) * 1px);
-}
-
-.panel .handle:has(.axis:focus-visible) {
   outline: none;
   box-shadow:
-    var(--orvain-shadow-focus), var(--orvain-shadow-light);
+    var(--orvain-shadow-focus), var(--orvain-shadow-lift-soft);
 }

@@ -6,6 +6,7 @@ import {
   CmEmpty,
   CmGl,
   CmLeadView,
+  cmLeadPx,
   CmList,
   cmItem,
   CmPalette,
@@ -60,7 +61,7 @@ export function SuggestedRefined({
           renderRow={(row, i) => (
             <CommandMenuItem
               {...cmItem(ctrl, lid, s, row, i, styles.two)}
-              lead={<CmLeadView lead={row} px={32} />}
+              lead={<CmLeadView lead={row} px={cmLeadPx(row.m)} />}
               title={row.t}
               subtitle={row.m ? <NarrowDash text={row.m} spaced decorative /> : undefined}
               query={q}

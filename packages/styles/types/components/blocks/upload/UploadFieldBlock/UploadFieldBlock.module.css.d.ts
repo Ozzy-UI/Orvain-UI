@@ -1,0 +1,37 @@
+// Generated from src/components/blocks/upload/UploadFieldBlock/UploadFieldBlock.module.css by scripts/gen-types.mjs. Do not edit.
+declare const styles: {
+  readonly addt: string;
+  readonly cnt: string;
+  readonly cov: string;
+  readonly fbox: string;
+  readonly fboxEmpty: string;
+  readonly fboxOver: string;
+  readonly fh: string;
+  readonly fhint: string;
+  readonly fl: string;
+  readonly flab: string;
+  readonly fover: string;
+  readonly ftiles: string;
+  readonly msg: string;
+  readonly pgrid: string;
+  readonly pv: string;
+  readonly pvMeta: string;
+  readonly pvName: string;
+  readonly pvRing: string;
+  readonly pvText: string;
+  readonly pva: string;
+  readonly pvi: string;
+  readonly req: string;
+  readonly retryChip: string;
+  readonly slot: string;
+  readonly slotCell: string;
+  readonly slotLift: string;
+  readonly slotPh: string;
+  readonly slotTarget: string;
+  readonly slots: string;
+  readonly slotsOver: string;
+  readonly sring: string;
+  readonly tileCell: string;
+  readonly vx: string;
+};
+export default styles;

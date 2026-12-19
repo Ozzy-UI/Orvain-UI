@@ -69,7 +69,7 @@ describe(c.name, () => {
     vi.advanceTimersByTime(400);
     expect(m.getSnapshot().leaving).toHaveLength(0);
     const err = m.push({ k: 'error', text: 'Failed', dur: 0 });
-    m.vis = true;
+    m.clock.vis = true;
     m.tick(60_000);
     expect(m.getSnapshot().items).toContain(err);
     expect(say).toHaveBeenCalled();

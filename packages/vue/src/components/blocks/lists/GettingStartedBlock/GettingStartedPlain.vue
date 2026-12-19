@@ -5,6 +5,8 @@ import { enCommon, enNavigationOnboardingChecklist } from '@orvain/utils';
 import Checkbox from '../../../Checkbox/Checkbox.vue';
 import ProgressBar from '../../../ProgressBar/ProgressBar.vue';
 import Text from '../../../Text/Text.vue';
+import CardHeader from '../ListParts/CardHeader.vue';
+import ListRow from '../../../ListRow/ListRow.vue';
 import { VisuallyHidden } from '../../../VisuallyHidden';
 import { useMessages } from '../../../../internal/useMessages';
 import type { GettingStartedProgress, GettingStartedTaskData } from '../ListParts/types';
@@ -46,30 +48,25 @@ const toggle = (id: string, next: boolean) => {
   <section :class="parts.root">
     <div :class="bare ? undefined : parts.card">
       <div :class="clsx(styles.plain, bare && styles.bare)" :data-bare="bare ? '' : undefined">
-        <header :class="styles.header">
-          <div>
-            <h3 :class="styles.title">{{ title }}</h3>
-            <Text v-if="description" :size="14" weight="inherit" tone="secondary" :leading="'inherit'" :class="styles.desc">{{ description }}</Text>
-          </div>
-          <span v-if="progress === 'count'" :class="styles.count">
-            <span aria-hidden="true">{{ `${n}/${total}` }}</span>
-            <VisuallyHidden>{{ label }}</VisuallyHidden>
-          </span>
-        </header>
-        <ProgressBar v-if="progress === 'bar'" track="soft" :value="total ? (n / total) * 100 : 0" :label="label" :show-value="true" intent="brand" :class="styles.progress" />
+        <CardHeader :class="styles.header" :title="title" :description="description">
+          <template v-if="progress === 'count'" #end>
+            <Text as="span" :size="14" weight="semiBold" tone="secondary" numeric>
+              <span aria-hidden="true">{{ `${n}/${total}` }}</span>
+              <VisuallyHidden>{{ label }}</VisuallyHidden>
+            </Text>
+          </template>
+        </CardHeader>
+        <ProgressBar v-if="progress === 'bar'" track="soft" size="md" :value="total ? (n / total) * 100 : 0" :label="label" :show-value="true" intent="brand" />
         <ul :class="styles.list">
           <li v-for="task in tasks" :key="task.id" :class="clsx(styles.item, done.has(task.id) && styles.itemDone)">
-            <Checkbox :id="`${uid}-${task.id}`" :class="styles.check" :checked="done.has(task.id)" @update:checked="(next: boolean) => toggle(task.id, next)" />
-            <div :class="styles.body">
-              <label :for="`${uid}-${task.id}`" :class="styles.itemTitle">{{ task.title }}</label>
-              <div v-if="task.meta != null || $slots[`meta-${task.id}`]" :class="styles.itemMeta">
-                <slot :name="`meta-${task.id}`">{{ task.meta }}</slot>
-              </div>
-              <Text v-if="task.description" :size="14" weight="inherit" tone="secondary" :leading="'inherit'" :class="styles.itemDesc">{{ task.description }}</Text>
-            </div>
-            <div v-if="$slots[`trailing-${task.id}`]" :class="styles.trailing">
-              <slot :name="`trailing-${task.id}`" />
-            </div>
+            <ListRow as="div" :description="task.description ?? task.meta" :meta="task.description ? task.meta : undefined">
+              <template #leading>
+                <Checkbox :id="`${uid}-${task.id}`" :size="18" shape="round" brand :checked="done.has(task.id)" @update:checked="(next: boolean) => toggle(task.id, next)" />
+              </template>
+              <template #title><label :for="`${uid}-${task.id}`" :class="styles.title">{{ task.title }}</label></template>
+              <template v-if="$slots[`meta-${task.id}`]" #meta><slot :name="`meta-${task.id}`" /></template>
+              <template v-if="$slots[`trailing-${task.id}`]" #trailing><slot :name="`trailing-${task.id}`" /></template>
+            </ListRow>
           </li>
         </ul>
       </div>

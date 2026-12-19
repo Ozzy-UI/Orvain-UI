@@ -39,9 +39,9 @@ const onFocus = (e: FocusEvent) => {
 
 <template>
   <SegmentedControl
-    pill
     size="36"
-    :full-width="false"
+    full-width
+    pill
     :aria-label="label"
     :items="items.map((it) => ({ value: it.k, ...(it.text ? { label: it.text } : {}), ...(it.aria ? { 'aria-label': it.aria } : {}) }))"
     :model-value="value"

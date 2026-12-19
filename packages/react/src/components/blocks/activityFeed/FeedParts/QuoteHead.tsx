@@ -1,7 +1,7 @@
 import { clsx } from 'clsx';
 import { iconArrowUpRight, iconCheckStraight, iconEditorLink, iconReply } from '@orvain/icons';
 import { enDataActivityFeed, enDataLists } from '@orvain/utils';
-import { Avatar } from '../../../Avatar';
+import { FeedFace } from './FeedFace';
 import { IconBase } from '../../../Icon/IconBase';
 import { FlatButton } from '../../../FlatButton';
 import { IconButton } from '../../../IconButton';
@@ -25,10 +25,7 @@ export function QuoteHead({ entry, now, copied, onReply, onCopy, onOpen }: Quote
   const t = useMessages(enDataActivityFeed, enDataLists);
   return (
     <div className={styles.qhead}>
-      <span className={styles.avBox} aria-hidden="true">
-        <Avatar variant="memoji" src={entry.author.face} size={40} aria-hidden />
-        <span className={styles.pres} />
-      </span>
+      <FeedFace src={entry.author.face} name={entry.author.name} size={36} presence="online" />
       <div className={styles.qbody}>
         <p className={styles.qline}>
           <b>{entry.author.name}</b> {t('data.activityFeed.sentTo')} <span className={styles.ch}>{entry.channel}</span>

@@ -6,7 +6,7 @@ import { useBackdropDismiss } from '../Modal/backdropDismiss';
 import { playExit } from '../../../../internal/exitAnimation';
 import { useOverlayOpen } from '../../../../internal/useOverlayOpen';
 import { resolveInitialFocus, type InitialFocus } from '../Modal/initialFocus';
-import { CloseButton } from '../../../../internal/CloseButton';
+import { DialogHeader } from '../../../../internal/DialogHeader';
 import { DialogFooter } from '../../../../internal/DialogFooter';
 import { IconTile } from '../../../IconTile';
 import { Scrim } from '../../../Scrim';
@@ -19,8 +19,8 @@ export type DrawerHeaderSize = 'sm' | 'lg';
 export type DrawerFooterLayout = 'fit' | 'stretch';
 /** Panel width for left/right drawers: sm 400 (forms) · md 480 · lg 560 (records) · xl 720 (record with activity). */
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
-/** 'docked' (flush to its edge, default) or 'floating' (inset rounded card; docked under 768px).
- *  With side="bottom", 'floating' is the bottom sheet at every width: 8px inset, radius 20,
+/** 'docked' (flush to its edge, default) or 'floating' (inset rounded card; docked under 760px).
+ *  With side="bottom", 'floating' is the bottom sheet at every width: 8px inset, the card radius,
  *  as tall as its content. */
 export type DrawerAppearance = 'docked' | 'floating';
 
@@ -47,15 +47,13 @@ export interface DrawerProps
   headerSize?: DrawerHeaderSize;
   /** Figma Drawer Header Type=Left Icon — a 24px glyph (Small) or a 48px key-icon circle (Large). Decorative. */
   icon?: ReactNode;
-  /** Figma Fancy=Yes — adds the soft drop shadow to the Large Left Icon circle. */
-  fancy?: boolean;
   side?: DrawerSide;
   /** Panel width for left/right drawers: 'sm' 400px, 'md' 480px, 'lg' 560px, 'xl' 720px,
-   *  always capped at the viewport and full width under 768px. Omitted: 420px on tablets,
+   *  always capped at the viewport and full width under 760px. Omitted: 420px on tablets,
    *  560px on desktop. Set the width here, not through `className`. */
   size?: DrawerSize;
   /** 'docked' (default) sits flush to its edge; 'floating' sits 12px (16px from 1024px)
-   *  from the top, bottom and its edge as a rounded, bordered card. Docked under 768px. */
+   *  from the top, bottom and its edge as a rounded, bordered card. Docked under 760px. */
   appearance?: DrawerAppearance;
   /** Icon buttons shown in the header just before the × (expand, open in a new tab, more).
    *  They take the ×'s 24px box; give each an accessible name. */
@@ -93,7 +91,6 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(
       footerLayout = 'fit',
       headerSize,
       icon,
-      fancy = false,
       side = 'right',
       size: panelSize,
       appearance = 'docked',
@@ -202,38 +199,27 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>(
         aria-label={ariaLabel}
         {...rest}
       >
-        {contained ? <Scrim className={styles.scrim} /> : null}
+        {contained ? <Scrim /> : null}
         <div ref={surfaceRef} className={styles.surface} data-part="surface">
           {handle ? <span className={styles.handle} aria-hidden="true" data-part="handle" /> : null}
           {(title || showCloseButton || headerActions || headerContext) ? (
-            <header className={clsx(styles.header, size === 'lg' && styles.headerLarge)} data-part="header">
-              {icon ? (
-                // Figma Key Icons [1.0] through IconTile: Small = bare 24px glyph,
-                // Large = Stroke × Large (48px circle); Fancy=No drops the shadow.
-                <IconTile
-                  appearance={size === 'lg' ? 'outline' : 'bare'}
-                  size="lg"
-                  className={clsx(styles.leadIcon, size === 'lg' && !fancy && styles.leadIconFlat)}
-                >
+            <DialogHeader
+              ruled="drawer"
+              top={size === 'lg'}
+              lead={icon ? (
+                // Key Icons [1.0] through IconTile: Small = bare 24px glyph, Large = outline 48px circle (no shadow).
+                <IconTile appearance={size === 'lg' ? 'outline' : 'bare'} size="lg">
                   {icon}
                 </IconTile>
               ) : null}
-              <div className={styles.text}>
-                {headerContext ? <p className={styles.context}>{headerContext}</p> : null}
-                {title ? <h2 id={titleId} className={styles.title}>{title}</h2> : null}
-                {description ? <p id={descId} className={styles.desc}>{description}</p> : null}
-              </div>
-              {headerActions ? (
-                <div className={styles.headerActions}>
-                  {headerActions}
-                  {showCloseButton ? (
-                    <CloseButton size="2xs" glyph={16} onClick={() => requestClose('close')} data-dialog-close="" />
-                  ) : null}
-                </div>
-              ) : showCloseButton ? (
-                <CloseButton size="2xs" glyph={16} onClick={() => requestClose('close')} data-dialog-close="" />
-              ) : null}
-            </header>
+              context={headerContext}
+              title={title}
+              description={description}
+              titleId={titleId}
+              descId={descId}
+              actions={headerActions}
+              onClose={showCloseButton ? () => requestClose('close') : undefined}
+            />
           ) : null}
           <div className={styles.body} data-part="body">{children}</div>
           {footer || footerStart || footerNote ? (

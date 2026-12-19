@@ -2,19 +2,17 @@
    HorizontalTabItem — Figma "Tab Menu Horizontal Items [1.0]" (node 5289:9994).
 
    A horizontal tab menu item:
-     [dashboard icon 20] + [label + optional red count badge 20] + [flat chevron 16]
-   with a brand-blue active indicator that sits BELOW the content row.
+     [dashboard icon 20] + [label + optional soft count badge] + [flat chevron 16]
+   with an ink active indicator that sits BELOW the content row.
 
-   Figma "🖱️ State" axis (Default/Hover/Active):
+   Figma "State" axis (Default/Hover/Active):
      • Hover  → runtime :hover on a NON-active tab (label + leading icon
        Content/Secondary → Content/Primary) + forced .stateHover for stories.
-     • Active → persistent .active prop (label + icon → Brand, indicator shown,
-       aria-selected). Hover does not apply while active.
-   Figma "🔳 Weight" axis (Default/Thick) drives ONLY the active indicator:
+     • Active → persistent .active prop (label + icon → Content/Primary, indicator
+       shown, aria-selected). Hover does not apply while active.
+   Figma "Weight" axis (Default/Thick) drives ONLY the active indicator:
      • Default → 2px line, 14px below the row.
-     • Thick   → 8px bar, 20px below the row, top corners rounded 16px.
-   Both indicators share the same top edge (12px below the row); Thick just
-   extends further down.
+     • Thick   → 8px bar, 20px below the row, top corners rounded.
 
    The trailing chevron stays Content/Muted across every state; the leading
    icon tracks the label colour (= currentColor = --tab-content).
@@ -22,40 +20,40 @@
    CSS architecture:
      - Label/icon colour is the single state-driven custom property --tab-content,
        declared on .root and overridden by :hover / .stateHover / .active.
-     - .active is a bare 0-1-0 selector with no competing compound intent
-       selectors, so no :where() flattening is needed here.
 
-   The indicator overflows below the 20px content row by design (it aligns to a
+   The indicator overflows below the content row by design (it aligns to a
    tab-bar's bottom edge); .root is position:relative and is NOT clipped.
 
    Not in Figma, needed for real content: labels ellipsize at 240px, and a
-   native `disabled` tab greys out (#CBCBCB, not-allowed, no hover change).
+   native `disabled` tab greys out (not-allowed, no hover change).
    ============================================================ */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   /* state-driven label + leading-icon colour (default = Content/Secondary) */
-  --tab-content: var(--orvain-color-content-secondary);            /* Neutrals/Content/Secondary */
+  --tab-content: var(--orvain-color-content-secondary);
 
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--orvain-global-spacing-1-5) * 1px);                          /* gap-[6px] */
-  height: 20px;                      /* Figma 20px text frame (strip = 14 + 20 + 14) */
-  max-width: 240px;                  /* long labels ellipsize (not in Figma) */
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  height: calc(var(--orvain-global-spacing-5) * 1px);                       /* Figma 20px text frame (strip = 14 + 20 + 14) */
+  max-width: calc(var(--orvain-global-spacing-20) * 3px);                   /* long labels ellipsize (not in Figma) */
   flex-shrink: 0;
-  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);                   /* --xs inline / 0 block */
+  padding: 0 calc(var(--orvain-global-spacing-2) * 1px);
   border: 0;
   margin: 0;
+  /* a tab hugs its label: fully round, so its wash and focus ring are a capsule */
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: transparent;
   color: var(--tab-content);
 
   font-family: var(--orvain-typography-font-family-primary);
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);                   /* TypeScale/Label-md-Medium/Size */
-  font-weight: var(--orvain-typography-font-weight-medium);                  /* Label/Medium Medium */
-  line-height: var(--orvain-typography-line-height-ratio140);                  /* Label/Medium lineHeight */
-  letter-spacing: -0.21px;           /* -1.5% of 14px */
+  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  font-weight: var(--orvain-typography-font-weight-medium);
+  line-height: var(--orvain-typography-line-height-ratio140);
   white-space: nowrap;
   -webkit-font-smoothing: antialiased;
 
@@ -63,7 +61,6 @@
   -webkit-appearance: none;
   cursor: pointer;
   user-select: none;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .root *,
@@ -74,28 +71,26 @@
 
 /* ── Hover (real + forced) — Content/Primary, only on non-active tabs ── */
 .root:where(:hover, .stateHover):not(.active) {
-  --tab-content: var(--orvain-color-content-primary);            /* Neutrals/Content/Primary */
+  --tab-content: var(--orvain-color-content-primary);
 }
 
-/* ── Active (selected tab) — Brand/Content + indicator ── */
+/* ── Active (selected tab) — ink label + indicator ── */
 .root.active {
-  --tab-content: var(--orvain-color-brand-content-default);            /* Brand/Content/Default */
+  --tab-content: var(--orvain-color-content-primary);
 }
 
 /* ── Disabled (no Figma variant) — muted, no hover change. Declared after
    the hover rule (same specificity) so it wins. ── */
 .root:disabled,
 .root[aria-disabled='true'] {
-  --tab-content: var(--orvain-color-content-disabled);            /* Neutrals/Content/Disabled */
+  --tab-content: var(--orvain-color-content-disabled);
   cursor: not-allowed;
 }
 
-/* ── Keyboard focus ring (role-implied a11y; no Figma "focused" state).
-   Inset so a scrolling tab list cannot clip it. ── */
+/* ── Keyboard focus ring. Inset so a scrolling tab list cannot clip it. ── */
 .root:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);        /* Brand/Border/Focused */
+  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
   outline-offset: calc(-1 * var(--orvain-focus-ring-width));
-  border-radius: calc(var(--orvain-border-radius-sm) * 1px);
 }
 
 /* ── Leading glyph — colour follows currentColor (= --tab-content) ── */
@@ -108,50 +103,32 @@
 .text {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--orvain-global-spacing-1) * 1px);                          /* gap-[4px] */
+  gap: var(--tab-item-count-gap, calc(var(--orvain-global-spacing-1) * 1px));
   min-width: 0;
   flex-shrink: 1;                    /* lets the label ellipsize inside max-width */
 }
 
 .label {
   min-width: 0;
-  overflow: hidden;
+  overflow: var(--tab-item-label-overflow, hidden);   /* a host whose tabs never truncate lets the ink overhang */
   text-overflow: ellipsis;
   white-space: nowrap;
   color: inherit;
-  font-feature-settings: 'calt' 0, 'liga' 0;
+  font-feature-settings: var(--tab-item-font-features, 'calt' 0, 'liga' 0);
 }
 
-/* ── Count badge (Figma "Badges [1.0]"), `line` look: the Badge part (error,
-   fill, pill, number only) at the tab's 20px height with 4px side padding,
-   in the tab's own red. ── */
-.root .text .countBadge {
-  --bdg-h: 20px;                     /* 01/Height */
-  --bdg-pl: calc(var(--orvain-global-spacing-1) * 1px);                     /* 01/Equal Padding */
-  --bdg-pr: calc(var(--orvain-global-spacing-1) * 1px);
-  --bdg-c-base: var(--orvain-color-error-surface-badge);            /* Error/Surface/Base, darkened from #EC0D33 so white text passes 4.5:1 */
-}
-
-/* ── Count of the `underline` and `pill` looks: a figure, restyled below ── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* ── Count: the library Badge (soft, neutral, pill); the tab only keeps it from shrinking ── */
+.count {
   flex-shrink: 0;
-  line-height: var(--orvain-typography-line-height-none);
 }
 
-/* ── Trailing chevron — fixed Content/Muted, on a white circle backing ── */
+/* ── Trailing chevron — a bare Content/Muted glyph ── */
 .arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: calc(var(--orvain-global-spacing-px) * 1px);                      /* p-px */
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);              /* Full */
-  background-color: var(--orvain-color-surface-light);         /* Neutrals/Surface/Clear */
-  overflow: clip;
-  color: var(--orvain-color-content-subtle);                    /* Neutrals/Content/Muted */
+  color: var(--tab-item-chevron, var(--orvain-color-content-subtle));
 }
 
 .arrow > :global(svg) {
@@ -163,9 +140,9 @@
   position: absolute;
   inset-inline-start: 0;
   inset-inline-end: 0;
-  bottom: -14px;                     /* Weight=Default drop */
-  height: 2px;                       /* Weight=Default height */
-  background-color: var(--orvain-color-brand-surface-base);         /* Brand/Surface/Base */
+  bottom: calc(var(--orvain-global-spacing-3-5) * -1px);       /* Weight=Default drop */
+  height: calc(var(--orvain-border-width-md) * 1px);           /* Weight=Default height: the one thickness kept */
+  background-color: var(--orvain-color-content-primary);
 }
 
 /* A newly selected tab's indicator slides in from the previous tab
@@ -184,30 +161,29 @@
 }
 
 .root[data-weight='thick'] .indicator {
-  bottom: -20px;                     /* Weight=Thick drop */
-  height: 8px;                       /* Weight=Thick height */
-  border-start-start-radius: calc(var(--orvain-border-radius-xl) * 1px);      /* --md */
-  border-start-end-radius: calc(var(--orvain-border-radius-xl) * 1px);     /* --md */
+  bottom: calc(var(--orvain-global-spacing-5) * -1px);         /* Weight=Thick drop */
+  height: calc(var(--orvain-global-spacing-2) * 1px);          /* Weight=Thick height */
+  border-start-start-radius: calc(var(--orvain-border-radius-xl) * 1px);
+  border-start-end-radius: calc(var(--orvain-border-radius-xl) * 1px);
 }
 
-/* 24px hit area (WCAG 2.5.8): the 20px tab grows its touch
+/* 24px hit area (WCAG 2.5.8): the tab grows its touch
    target by 2px each side without changing the drawn size. */
 .root::after {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: calc(var(--orvain-global-spacing-0-5) * -1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root { transition: none; }
   .indicator[data-sliding] { animation: none; }
 }
 
 /* ============================================================
    APPEARANCES (website tabs). `line` above is Figma's. The two below are the
    quiet text tabs of the website blocks: no strip rules (see HorizontalTabMenu
-   `.stripQuiet`), ink for the active tab and muted for the others, a count that is
-   a muted figure instead of the red badge, and an optional dot after the label.
+   `.stripQuiet`), ink for the active tab and muted for the others, and an
+   optional dot after the label.
    ============================================================ */
 
 .appearanceUnderline,
@@ -215,36 +191,16 @@
   /* resting colour: muted by default, `--tab-item-rest` for a menu that sets HorizontalTabMenu `restingTone` */
   --tab-content: var(--tab-item-rest, var(--orvain-color-content-muted));
   isolation: isolate;
-  height: var(--tab-item-height, 34px);
+  height: var(--tab-item-height, calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-0-5)) * 1px));
   padding: 0 var(--tab-item-padding-x, calc(var(--orvain-global-spacing-3) * 1px));
   gap: calc(var(--orvain-global-spacing-1) * 1px);
-  border-radius: var(--tab-item-radius, calc(var(--orvain-border-radius-md-plus) * 1px));                /* border.radius.md */
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
+  border-radius: var(--tab-item-radius, calc(var(--orvain-border-radius-full) * 1px));
   font-weight: var(--orvain-typography-font-weight-semi-bold);
-  line-height: var(--tab-item-line-height, 1.4);
-  letter-spacing: var(--tab-item-letter-spacing, normal);
-}
-
-/* the space between the label and its count, and the font features of both (a host menu's hooks) */
-:where(.appearanceUnderline, .appearancePill) .text {
-  gap: var(--tab-item-count-gap, calc(var(--orvain-global-spacing-1) * 1px));
-}
-
-:where(.appearanceUnderline, .appearancePill) .label,
-:where(.appearanceUnderline, .appearancePill) .badge {
-  font-feature-settings: var(--tab-item-font-features, 'calt' 0, 'liga' 0);
-}
-
-/* a host whose tabs never truncate can let the label's ink overhang its box (no clip) */
-:where(.appearanceUnderline, .appearancePill) .label {
-  overflow: var(--tab-item-label-overflow, hidden);
+  line-height: var(--tab-item-line-height, var(--orvain-typography-line-height-ratio140));
 }
 
 .appearanceUnderline:where(:hover, .stateHover):not(.active),
-.appearancePill:where(:hover, .stateHover):not(.active) {
-  --tab-content: var(--orvain-color-content-primary);
-}
-
+.appearancePill:where(:hover, .stateHover):not(.active),
 .appearanceUnderline.active,
 .appearancePill.active {
   --tab-content: var(--orvain-color-content-primary);
@@ -259,13 +215,7 @@
 
 /* a wash on hover (the active tab keeps its indicator instead); a compact menu changes the text colour only */
 .appearanceUnderline:where(:hover, .stateHover):not(.active):not(:disabled) {
-  background: var(--tab-item-hover-wash, var(--orvain-color-overlay-light));
-}
-
-.appearanceUnderline:focus-visible,
-.appearancePill:focus-visible {
-  outline-offset: calc(-1 * var(--orvain-focus-ring-width));
-  border-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
+  background: var(--tab-item-hover-wash, var(--orvain-color-surface-softer));
 }
 
 /* the 24px hit-area extension is not needed: these tabs are 32-34px tall */
@@ -274,58 +224,11 @@
   content: none;
 }
 
-.appearanceUnderline .badge,
-.appearancePill .badge {
-  min-width: 0;
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--orvain-color-content-muted);
-  font-size: var(--tab-item-count-size, calc(var(--orvain-typography-font-size-xs) * 1px));
-  font-weight: var(--orvain-typography-font-weight-semi-bold);
-  letter-spacing: var(--tab-item-letter-spacing, 0);
-  font-variant-numeric: tabular-nums;
-}
-
-.appearanceUnderline.active .badge,
-.appearancePill.active .badge {
-  color: var(--tab-item-count-active, var(--orvain-color-content-secondary));
-}
-
-/* countLook="pill": the count is a small grey pill; "brand": the same pill in the brand fill
-   (a tab that holds what needs attention, such as unread). The label gap grows to 7px. */
-.appearanceUnderline .badge:where(.countPill, .countBrand),
-.appearancePill .badge:where(.countPill, .countBrand) {
-  min-width: 18px;
-  height: 18px;
-  margin-inline-start: calc(var(--orvain-global-spacing-0-5) * 1px);
-  padding: 0 calc(var(--orvain-global-spacing-1) * 1px);
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background: var(--orvain-color-surface-muted-strong);
-  color: var(--orvain-color-content-muted-on-strong-fill);
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  font-weight: var(--orvain-typography-font-weight-bold);
-}
-
-.appearanceUnderline.active .badge:where(.countPill, .countBrand),
-.appearancePill.active .badge:where(.countPill, .countBrand) {
-  color: var(--orvain-color-content-muted);
-}
-
-.appearanceUnderline .badge.countBrand,
-.appearancePill .badge.countBrand,
-.appearanceUnderline.active .badge.countBrand,
-.appearancePill.active .badge.countBrand {
-  background: var(--orvain-color-brand-surface-solid);
-  color: var(--orvain-color-brand-content-on-solid);
-}
-
 /* underline: 2px ink line directly under the active tab; it slides between tabs */
 .appearanceUnderline .indicator {
   inset-inline: 0;
-  bottom: var(--tab-item-line-offset, -5px);
-  height: 2px;
+  bottom: var(--tab-item-line-offset, calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * -1px));
+  height: calc(var(--orvain-border-width-md) * 1px);
   border-radius: var(--tab-item-line-radius, calc(var(--orvain-border-radius-xs) * 1px));
   background-color: var(--orvain-color-content-primary);
 }
@@ -334,17 +237,12 @@
    --tab-item-pill-height, --tab-item-pill-hover (wash of a tab that is not selected),
    --tab-item-pill-bg and --tab-item-pill-shadow (the pill behind the selected tab). */
 .appearancePill {
-  height: var(--tab-item-pill-height, 32px);
+  height: var(--tab-item-pill-height, calc(var(--orvain-global-spacing-8) * 1px));
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
 }
 
 .appearancePill:where(:hover, .stateHover):not(.active):not(:disabled) {
   background: var(--tab-item-pill-hover, transparent);
-}
-
-.appearancePill:focus-visible {
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);
 }
 
 /* pill: the soft pill behind the active tab; it slides between tabs */
@@ -354,39 +252,33 @@
   z-index: calc(var(--orvain-z-index-base) - 1);
   height: auto;
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
-  background-color: var(--tab-item-pill-bg, var(--orvain-color-surface-muted));
+  background-color: var(--tab-item-pill-bg, var(--orvain-color-surface-softer));
   box-shadow: var(--tab-item-pill-shadow, none);
 }
 
 /* dot after the label: a place is kept while it is off, so the tab does not change width */
 .dot {
+  composes: tint from '../../internal/Motion.module.css';
   flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+  width: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * 1px);
+  height: calc((var(--orvain-global-spacing-1) + var(--orvain-global-spacing-px)) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-content-primary);
   opacity: 0;
-  transform: scale(0.4);
-  transition: opacity var(--orvain-motion-duration-fast), transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring);
 }
 
 .dotOn {
   opacity: 1;
-  transform: none;
 }
 
-/* menu trigger (`menu`): a link that opens a panel. The chevron is bare (no backing disc), quiet at
-   rest, and turns over in the label's ink while the panel is open; `open` holds the hover ink. */
+/* menu trigger (`menu`): a link that opens a panel. The chevron is quiet at rest and
+   turns over in the label's ink while the panel is open; `open` holds the hover ink. */
 .menuTrigger[aria-expanded='true'] {
   --tab-content: var(--tab-item-open, var(--orvain-color-content-primary));
 }
 
 .menuTrigger .arrow {
-  padding: 0;
-  background: none;
-  overflow: visible;
-  color: var(--tab-item-chevron, var(--orvain-color-content-subtle));
-  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-spring), color var(--orvain-motion-duration-fast);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .menuTrigger[aria-expanded='true'] .arrow {
@@ -395,6 +287,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot { transition: none; }
   .menuTrigger .arrow { transition: none; }
 }

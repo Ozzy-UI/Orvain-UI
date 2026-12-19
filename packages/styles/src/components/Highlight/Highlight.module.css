@@ -36,10 +36,10 @@
 }
 
 /* flag: text someone pointed at as wrong (answer feedback, findings). A faint
-   rose wash with a dotted underline; it lets go at the base motion duration. */
+   rose wash with a solid underline; it lets go at the base motion duration. */
 .toneFlag {
   --hl-bg: var(--orvain-color-error-surface-subtle);
-  text-decoration: underline dotted;
+  text-decoration: underline solid;
   text-decoration-color: var(--orvain-color-error-border-notice);
   text-decoration-thickness: calc(var(--orvain-border-width-md) * 1px);
   text-underline-offset: calc(var(--orvain-global-spacing-1) * 1px);
@@ -49,11 +49,15 @@
 }
 
 /* match: found text in a search list (query mode). A light yellow wash in the
-   text's own ink and weight, with no side padding so typing never shifts the row. */
+   text's own ink and weight, with no side padding so typing never shifts the row.
+   Dark: the soft warning surface, not a bright yellow. */
 .toneMatch {
   --hl-bg: var(--orvain-color-warning-surface-tint); /* Warning/Surface/Tint */
   padding-inline: 0;
 }
+
+[data-theme='dark'] .toneMatch { --hl-bg: var(--orvain-color-warning-surface-subtle); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .toneMatch { --hl-bg: var(--orvain-color-warning-surface-subtle); } }
 
 /* color: a style's own paint (set inline as --hl-bg), read in primary text. */
 .painted { color: var(--orvain-color-content-primary); }

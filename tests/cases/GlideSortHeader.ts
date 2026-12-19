@@ -4,8 +4,6 @@ export const glide = {
   name: 'glide (gliding highlight)',
   off: 'is off by default: no layer, no host class',
   dropdown: 'Dropdown glide puts one aria-hidden layer first in the menu',
-  tabs: 'HorizontalTabMenu glide adds the layer to the tablist; vertical tabs too, but not as="nav"',
-  imageCards: 'glide does nothing on the imageCard appearance',
   keys: 'keyboard focus still lands on the rows and the menu keys still work with the layer there',
 } as const;
 

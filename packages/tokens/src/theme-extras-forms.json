@@ -103,6 +103,8 @@
       "border-strong":  { "value": "{color.neutral.300}", "type": "color", "description": "GalleryUpload dashed add tile #dee2e6. Dark: border.soft." },
       "divider":        { "value": "{color.neutral.100}", "type": "color", "description": "FormActions separator / DocumentList row divider #f1f3f5. Dark: border.subtle." },
       "inverse-surface":{ "value": "{color.neutral.900}", "type": "color", "description": "SaveBar fill #212529 (text is content.inverted). Dark: surface.inverse, so it inverts with its text." },
+      "inverse-muted":  { "value": "{color.content.onDarkFaint}", "type": "color", "description": "Muted icons and labels on a block's inverse surface (the Prompt field ink tools pill: dark in light mode, light in dark mode). White 62% on the dark pill. Dark: content.onDarkMuted #6d6d6d (5.0:1 on the light pill)." },
+      "inverse-line":   { "value": "#ffffff29", "type": "color", "description": "Hairline (divider, hover wash, inner edge) on a block's inverse surface: white 16% on the dark pill. Dark: ink #070707 at 16% on the light pill." },
       "danger-text":    { "value": "#d92020", "type": "color", "description": "DropdownMenu danger item text. Dark: error.content.default." },
       "danger-hover":   { "value": "rgba(217, 32, 32, 0.08)", "type": "color", "description": "DropdownMenu danger item hover. Dark: error.surface.clear." }
     }

@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { mapKeepInside } from '@orvain/utils';
+import { useIsomorphicLayoutEffect } from '../../internal/useIsomorphicLayoutEffect';
 import { iconCheck, iconHome, iconStore, type IconDefinition, iconMapBike } from '@orvain/icons';
 import { IconBase } from '../Icon/IconBase';
 import { useGeoMap } from '../GeoMap/context';
@@ -104,6 +106,11 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
     ref,
   ) => {
     const map = useGeoMap();
+    const own = useRef<HTMLDivElement | null>(null);
+    // a label near the frame's edge slides inward, clear of the controls
+    useIsomorphicLayoutEffect(() => {
+      if (map?.root && own.current) mapKeepInside(own.current.querySelectorAll<HTMLElement>('[data-map-edge]'), map.root, 8, map.camera.inset);
+    });
     const p = map?.camera.project(at) ?? null;
     const off = !p || p[0] < -40 || p[1] < -40 || p[0] > (map?.width ?? 0) + 40 || p[1] > (map?.height ?? 0) + 40;
     const [flashOn, setFlashOn] = useState(false);
@@ -149,7 +156,11 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
     const C = 2 * Math.PI * 18.5;
     return (
       <div
-        ref={ref}
+        ref={(n) => {
+          own.current = n;
+          if (typeof ref === 'function') ref(n);
+          else if (ref) ref.current = n;
+        }}
         className={clsx(styles.root, className)}
         style={{ ...style, transform: p ? `translate3d(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px, 0)` : undefined, '--map-r': radius.toFixed(2) } as CSSProperties}
         data-appearance={appearance}
@@ -169,7 +180,7 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
         {appearance === 'dot' && (
           <>
             <span className={styles.stem} />
-            <span className={styles.label} aria-hidden="true">
+            <span className={styles.label} data-map-edge="" aria-hidden="true">
               <span className={styles.name}>{label}</span>
               {value != null && <b className={styles.value}>{value}</b>}
             </span>
@@ -184,7 +195,7 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
         {appearance === 'hub' && (
           <>
             <span className={styles.hub} />
-            <span className={styles.hubLabel} aria-hidden="true">
+            <span className={styles.hubLabel} data-map-edge="" aria-hidden="true">
               {label}
             </span>
           </>
@@ -195,7 +206,7 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
             <>
               <IconBase icon={icon ?? iconMapBike} size={12} strokeWidth={1.7} className={styles.glyph} aria-hidden="true" />
               {!busy && !strong && <i className={styles.free} />}
-              {labelled && <span className={styles.puckLabel}>{label}</span>}
+              {labelled && <span className={styles.puckLabel} data-map-edge="">{label}</span>}
             </>,
           ) ?? (
             <span className={styles.puck} role="img" aria-label={label}>
@@ -211,7 +222,7 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
               <circle className={styles.ringFill} cx="22" cy="22" r="18.5" transform="rotate(-90 22 22)" strokeDasharray={`${(C * Math.max(0, Math.min(1, progress ?? 0))).toFixed(2)} ${C.toFixed(2)}`} />
             </svg>
             <Avatar className={styles.face} size={28} aria-label={label} variant={src ? 'image' : 'text'} {...(src ? { src } : { ...(initials ? { initials } : {}), ...(!initials && label ? { name: label } : {}) })} />
-            {chip != null && <span className={styles.chip}>{chip}</span>}
+            {chip != null && <span className={styles.chip} data-map-edge="">{chip}</span>}
           </>
         )}
         {appearance === 'place' && (
@@ -220,7 +231,7 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
               <IconBase icon={icon ?? iconStore} size={16} strokeWidth={1.7} className={styles.tileIcon} aria-hidden="true" />
               <IconBase icon={iconCheck} size={16} strokeWidth={2.2} className={styles.tileCheck} aria-hidden="true" />
             </span>
-            <span className={styles.placeLabel} aria-hidden="true">
+            <span className={styles.placeLabel} data-map-edge="" aria-hidden="true">
               {label}
             </span>
           </>
@@ -232,7 +243,7 @@ export const MapMarker = forwardRef<HTMLDivElement, MapMarkerProps>(
             <span className={styles.pinCore}>
               <IconBase icon={iconCheck} size={11} strokeWidth={2.6} aria-hidden="true" />
             </span>
-            <span className={styles.tag}>
+            <span className={styles.tag} data-map-edge="">
               <IconBase icon={icon ?? iconHome} size={15} strokeWidth={1.7} aria-hidden="true" />
               <b>{label}</b>
               {detail != null && <em>{detail}</em>}

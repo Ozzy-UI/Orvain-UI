@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from './exitAnimation';
+import { motionMs } from '@orvain/utils';
 
 /** Ends a removal whose animations never report back (exit 160ms + base 220ms). */
-const REMOVE_FALLBACK_MS = 800;
 
 /**
  * Plays an element's removal animation, then calls `done`.
@@ -48,7 +48,7 @@ export function playRemoval(el: HTMLElement, attr: string, done: () => void): ()
   // Only the keyframe animations the attribute started: a hover transition that
   // `pointer-events: none` cuts short must not end the removal early.
   const animations = el.getAnimations().filter((a) => 'animationName' in a);
-  const timer = window.setTimeout(finish, REMOVE_FALLBACK_MS);
+  const timer = window.setTimeout(finish, motionMs(undefined, 'slowest') * 1.6);
   if (animations.length === 0) finish();
   else void Promise.all(animations.map((a) => a.finished)).then(finish, finish);
 

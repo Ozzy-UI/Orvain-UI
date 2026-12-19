@@ -49,12 +49,12 @@
 }
 
 .icon {
+  composes: tint from '../../internal/Motion.module.css';
   display: inline-flex;
   flex: none;
   width: var(--hint-icon-size);
   height: var(--hint-icon-size);
   color: var(--hint-icon);
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .icon > svg {
@@ -75,12 +75,12 @@
 
 /* Long hints wrap inside the row instead of overflowing it. */
 .text {
+  composes: tint from '../../internal/Motion.module.css';
   flex: 0 1 auto;
   min-width: 0;
   color: var(--hint-text);
   white-space: normal;
   overflow-wrap: anywhere;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* Right-aligned info text keeps its width and takes the remaining space. */

@@ -201,11 +201,12 @@ const rootRef = ref<HTMLDivElement | null>(null);
 watch(
   () => props.shake,
   (n) => {
-    const el = rootRef.value;
+    const el = rootRef.value?.querySelector<HTMLElement>(`.${styles.cells}`);
     if (!n || !el) return;
-    el.classList.remove(styles.shaking!);
+    const cls = styles.shake!.split(' ');
+    el.classList.remove(...cls);
     void el.offsetWidth;
-    el.classList.add(styles.shaking!);
+    el.classList.add(...cls);
   },
 );
 defineExpose({

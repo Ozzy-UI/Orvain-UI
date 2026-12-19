@@ -1,10 +1,21 @@
 /* Waveform — bars built from the real audio. `scroll`: the wave slides under a
  * fixed ink playhead, what has played in ink to the left and what is coming
- * waiting to the right, chapters marked along it; drag it to scrub and the
- * playhead names the time and the chapter. `compact`: a chat-size wave that
- * fills its line; a press seeks. */
+ * waiting to the right, chapters marked along it (ChapterMarker); drag it to
+ * scrub and the playhead's pill (a DS Tooltip held open) names the time and the
+ * chapter. `compact`: a chat-size wave that fills its line; a press seeks.
+ * `live`: a recording.
+ *
+ * Hook: --waveform-ink is the colour of the bars that have played (and of the
+ * playhead and of every live bar). Default: the ink colour. A parent sets it to
+ * currentColor to take its own text colour.
+ * The bars' geometry is data: --h (0 to 1) is a bar's height, --bt its place in
+ * seconds, set from the audio in the markup; everything else is a token. */
 
 .root {
+  --wave-ink: var(--waveform-ink, var(--orvain-color-content-primary));
+  --wave-rest: var(--waveform-rest, var(--orvain-color-content-faint));
+  --wave-bar: var(--orvain-media-layout-waveform-bar-width);       /* a bar's width */
+  --wave-pitch: calc(var(--orvain-global-spacing-1-5) * 1px);      /* the distance between two bars of a scroll wave */
   position: relative;
   min-inline-size: 0;
   outline: none;
@@ -12,9 +23,26 @@
 }
 .root:focus-visible { border-radius: calc(var(--orvain-border-radius-md) * 1px); box-shadow: var(--orvain-shadow-focus); }
 
+/* loading, empty, error: the shared one-line ChartState, the wave's own height so nothing jumps */
+.stateBox { position: relative; min-inline-size: 0; inline-size: 100%; }
+.state { --chart-state-h: calc(var(--orvain-global-spacing-8) * 1px); }
+.stateBox[data-layout='scroll'] .state { --chart-state-h: var(--orvain-media-layout-waveform-state-height); }
+.stateBox .state.stateTall { --chart-state-h: var(--orvain-media-layout-waveform-state-tall-height); }
+
+/* the one bar: every layout draws it the same, a layout only places it */
+.bar {
+  flex: 0 0 var(--wave-bar);
+  inline-size: var(--wave-bar);
+  block-size: calc(var(--h) * 100%);
+  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
+  background: var(--wave-rest);
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+.bar[data-on] { background: var(--wave-ink); }
+
 /* scroll */
 .root[data-layout='scroll'] {
-  block-size: 104px;
+  block-size: calc(var(--orvain-media-layout-waveform-state-height) + var(--orvain-media-layout-waveform-pill-gap)); /* the wave and the pill above it */
   overflow: hidden;
   cursor: grab;
   direction: ltr; /* time runs left to right in every language */
@@ -23,93 +51,64 @@
 }
 .root[data-layout='scroll'][data-scrubbing] { cursor: grabbing; }
 .track {
+  --wave-px: calc(var(--wave-pitch) * var(--bps, 1)); /* one second of the wave (--bps, bars a second, is set in the markup) */
   position: absolute;
-  inset-block: 0;
+  inset-block: 25%;
   inset-inline-start: 50%;
+  inline-size: calc(var(--d, 0) * var(--wave-px));
   will-change: transform;
-  transform: translate3d(calc(var(--x, 0) * -1px), 0, 0);
+  transform: translate3d(calc(var(--t, 0) * var(--wave-px) * -1), 0, 0);
 }
 .track .bar {
   position: absolute;
-  inset-block-start: calc(50% - var(--h) * 26px);
-  block-size: calc(var(--h) * 52px);
-  inline-size: 3px;
-  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
-  background: color-mix(in srgb, var(--md-muted) 38%, transparent);
+  inset-block-start: calc(50% - var(--h) * 50%);
+  inset-inline-start: calc(var(--bt) * var(--wave-px) - var(--wave-bar) / 2);
 }
-.bar[data-on] { background: var(--md-ink); }
 .mark {
   position: absolute;
-  inset-block-end: 2px;
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  block-size: 16px;
+  inset-block-start: calc(100% + var(--orvain-global-spacing-0-5) * 1px); /* under the bars, never over them */
+  inset-inline-start: calc(var(--bt) * var(--wave-px));
   padding-inline-start: calc(var(--orvain-global-spacing-2) * 1px);
-  border-inline-start: calc(var(--orvain-border-width-sm) * 1px) solid var(--md-border-strong);
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  color: var(--md-muted);
+  border-inline-start: calc(var(--orvain-border-width-hair) * 1px) solid var(--orvain-color-border-subtle);
   white-space: nowrap;
-  transition: color var(--orvain-motion-duration-slow);
 }
-.mark b { font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); }
-.mark[data-on] { color: var(--md-ink); }
 
 .head { position: absolute; inset-inline-start: 50%; inset-block: 0; inline-size: 0; pointer-events: none; }
 .line {
   position: absolute;
-  inset-inline-start: -1px;
-  inset-block: 24px 22px;
-  inline-size: 2px;
+  inset-inline-start: calc(var(--orvain-border-width-sm) * -1px);
+  inset-block: calc(var(--orvain-global-spacing-6) * 1px) calc(var(--orvain-global-spacing-5) * 1px);
+  inline-size: calc(var(--orvain-border-width-md) * 1px);
   border-radius: calc(var(--orvain-border-radius-xs) * 1px);
-  background: var(--md-ink);
+  background: var(--wave-ink);
 }
-.pill {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  transform: translateX(-50%);
-  block-size: 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-  padding-block: 0;
-  padding-inline: calc(var(--orvain-global-spacing-2) * 1px);
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);
-  background: var(--md-inv);
-  color: var(--md-inv-ink);
-  font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  white-space: nowrap;
-  transition: padding var(--orvain-motion-duration-slow) var(--md-ease);
+/* the pill: an ink chip that reads the same in both themes (the inverse surface, with inverted text) */
+.tip.tip {
+  --tt-bg: var(--orvain-color-surface-inverse);
+  --tt-border: var(--orvain-color-surface-inverse);
+  --tt-title: var(--orvain-color-content-inverted);
 }
-.root[data-scrubbing] .pill { padding-inline: calc(var(--orvain-global-spacing-2-5) * 1px); }
-.at { font-weight: var(--orvain-typography-font-weight-semi-bold); font-variant-numeric: tabular-nums; }
-.where { opacity: 0.7; }
+/* the pill's content, inside the Tooltip held open over the line */
+.pill { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1-5) * 1px); white-space: nowrap; }
+.where { opacity: 0.72; }
 
 /* compact */
 .root[data-layout='compact'] {
   flex: 1;
-  block-size: 32px;
+  inline-size: 100%;
+  block-size: calc(var(--orvain-global-spacing-8) * 1px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   overflow: hidden;
   cursor: pointer;
 }
-.root[data-layout='compact'] .bar {
-  flex: 0 0 3px;
-  block-size: calc(var(--h) * 100%);
-  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
-  background: color-mix(in srgb, var(--md-muted) 45%, transparent);
-  transition: background-color var(--orvain-motion-duration-fast);
-}
-.root[data-layout='compact'] .bar[data-on] { background: var(--md-ink); }
 
 /* live: a recording. Same bars as compact, the newest on the right; a new bar grows in
    and pushes the others left, the oldest fade out at the left edge. No seeking. */
 .root[data-layout='live'] {
   flex: 1;
-  block-size: 32px;
+  block-size: calc(var(--orvain-global-spacing-8) * 1px);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -120,13 +119,7 @@
   -webkit-mask: linear-gradient(to right, transparent, #000 18%);
   mask: linear-gradient(to right, transparent, #000 18%);
 }
-.root[data-layout='live'] .bar {
-  flex: 0 0 3px;
-  block-size: calc(var(--h) * 100%);
-  border-radius: calc(var(--orvain-border-radius-xs) * 1px);
-  background: var(--md-ink);
-  animation: waveLiveIn var(--orvain-motion-duration-fast) linear both;
-}
+.root[data-layout='live'] .bar { animation: waveLiveIn var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard) both; }
 @keyframes waveLiveIn {
   from { flex-basis: 0; block-size: 0; }
 }

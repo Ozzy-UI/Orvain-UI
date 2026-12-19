@@ -1,6 +1,12 @@
 {
   "$description": "Dark theme overrides, compiled by build.mjs into the opt-in [data-theme=\"dark\"] block and the [data-theme=\"system\"] block inside @media (prefers-color-scheme: dark) of dist/tokens.css. Keys are token paths from src/*.json. `value` is a literal or a {token.path} reference (emitted as var(--orvain-…)). `source`: \"figma\" = the value Figma's Dark mode of the Neutrals collection gives (read with get_variable_defs on CodeSnippet Theme=Dark 7489:55174 / 7489:55234); \"choice\" = derived here, Figma has no Dark value for it (Choice made (review)). Only list tokens whose dark value differs from light. Primitives (color.primitive.*, color.neutral.*, color.brand.primary.*, color.<status>.100) never change: components must not use them for colour.",
   "tokens": {
+    "color.surface.raised": {
+      "value": "{color.primitive.zinc.925}",
+      "source": "choice",
+      "figma": "Neutrals/Surface/Clear (raised)",
+      "note": "Drawer and modal sheets: one step above the page (#121213) so they read over the dimmed page in dark, and still under surface.softer (#1a1a1c) so selected rows and pills on a sheet stay visible."
+    },
     "color.surface.light": {
       "value": "{color.primitive.zinc.950}",
       "source": "choice",
@@ -372,12 +378,6 @@
       "figma": "(code-only, approved)",
       "note": "Same alpha as light, white instead of black."
     },
-    "list-blocks.chip.brand.ring": {
-      "value": "rgba(53, 130, 255, 0.24)",
-      "source": "choice",
-      "figma": "(code-only, list chip ring #d9e6ff)",
-      "note": "A step above the brand chip fill."
-    },
     "list-blocks.chip.danger.surface": {
       "value": "{badge.color.soft.error.surface}",
       "source": "choice",
@@ -437,6 +437,12 @@
       "value": "rgba(255, 144, 0, 0.18)",
       "source": "choice",
       "figma": "Interactions/Warning/Secondary/Hover"
+    },
+    "color.elevation.rim": {
+      "value": "rgba(252, 252, 252, 0)",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "No bright top rim on dark cards: flat surface with the hairline edge (color.elevation.edge)."
     },
     "color.elevation.edge": {
       "value": "rgba(252, 252, 252, 0.08)",
@@ -560,6 +566,18 @@
       "source": "choice",
       "figma": "(code-only, neutral-900)"
     },
+    "forms-theme.block.inverse-muted": {
+      "value": "{color.content.onDarkMuted}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "The inverse surface is light in dark mode, so its muted ink is dark."
+    },
+    "forms-theme.block.inverse-line": {
+      "value": "#07070729",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Ink at 16% on the light inverse surface."
+    },
     "forms-theme.block.danger-text": {
       "value": "{color.error.content.default}",
       "source": "choice",
@@ -591,61 +609,20 @@
       "source": "choice",
       "figma": "Neutrals/Content/Muted"
     },
-    "chart.footer-date.bg-hover": {
-      "value": "{color.overlay.lightX2}",
-      "source": "choice",
-      "figma": "Neutrals/Overlays/Light x2"
-    },
-    "chart.footer-date.bg-active": {
-      "value": "rgba(53, 130, 255, 0.2)",
-      "source": "choice",
-      "figma": "Brand/Surface/Base @12%"
-    },
-    "chart.hatch.color": {
-      "value": "{color.overlay.soft}",
-      "source": "choice",
-      "figma": "Neutrals/Overlays/Soft"
-    },
-    "chart.summary.neutral-bg": {
-      "value": "{color.overlay.lightX2}",
-      "source": "choice",
-      "figma": "Neutrals/Overlays/Light x2"
-    },
-    "chart.summary.warning-bg": {
-      "value": "{color.warning.surface.clear}",
-      "source": "choice",
-      "figma": "Warning/Surface/Soft"
-    },
     "chart.summary.warning-fg": {
       "value": "{color.warning.content.default}",
       "source": "choice",
       "figma": "Warning/Content/Default"
-    },
-    "chart.summary.success-bg": {
-      "value": "{color.success.surface.clear}",
-      "source": "choice",
-      "figma": "Success/Surface/Soft"
     },
     "chart.summary.success-fg": {
       "value": "{color.success.content.default}",
       "source": "choice",
       "figma": "Success/Content/Default"
     },
-    "chart.summary.error-bg": {
-      "value": "{color.error.surface.clear}",
-      "source": "choice",
-      "figma": "Error/Surface/Soft"
-    },
     "chart.summary.error-fg": {
       "value": "{color.error.content.default}",
       "source": "choice",
       "figma": "Error/Content/Default"
-    },
-    "chart.tip.brand": {
-      "value": "{color.brand.primary.350}",
-      "source": "choice",
-      "figma": "Brand/Surface/Base",
-      "note": "Tip text follows content.onSolid (#070707 in dark): 7.47:1 on #629dff vs 3.73:1 on #005cf8."
     },
     "chart.caption.orange": {
       "value": "{color.warning.content.default}",
@@ -662,24 +639,6 @@
       "source": "choice",
       "figma": "Error/Content/Default"
     },
-    "chart.tip.negative": {
-      "value": "{color.error.surface.base}",
-      "source": "choice",
-      "figma": "Force Tip ❤️ Negative (Error/Surface/Base)",
-      "note": "Dark tips carry a black label, which needs the brighter Figma fill: #000 4.67:1 on #ec0d33 (4.30:1 on the light-mode #e10c31)."
-    },
-    "chart.tip.positive": {
-      "value": "{color.primitive.green.800}",
-      "source": "choice",
-      "figma": "Force Tip 💚 Positive (Success/Surface/Strong)",
-      "note": "Figma #229a14: the black label is 5.47:1 here, 4.24:1 on the light-mode #1d8511."
-    },
-    "chart.tip.text": {
-      "value": "#000000",
-      "source": "choice",
-      "figma": "Neutrals/Content/On-solid",
-      "note": "Pure black instead of #070707 so the label clears 4.5:1 on the error tip (4.67:1 vs 4.48:1); darker on every other tip too."
-    },
     "chart.soft.neutral": {
       "value": "{color.surface.subtle}",
       "source": "choice",
@@ -691,67 +650,176 @@
       "figma": "Neutrals/Surface/Subtle"
     },
     "chart.soft.blue": {
-      "value": "rgba(53, 130, 255, 0.16)",
+      "value": "{color.primitive.blue.900}",
       "source": "choice",
-      "figma": "Brand/Surface/Clear"
+      "figma": "Brand/Surface/Clear",
+      "note": "Area fill under the blue line in dark: the same tint the Area and Line charts use (chart.canvas.accent.tint), so it reads against the card."
+    },
+    "chart.line.blue": {
+      "value": "{color.primitive.blue.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Blue line in dark: the lighter blue the Area and Line charts use (chart.canvas.series.blue), so it holds contrast on the dark card."
+    },
+    "chart.heat.blue.1": {
+      "value": "{color.primitive.blue.800}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.blue.2": {
+      "value": "{color.primitive.blue.700}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.blue.3": {
+      "value": "{color.primitive.blue.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.blue.4": {
+      "value": "{color.primitive.blue.400}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.purple.1": {
+      "value": "{color.primitive.purple.800}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.purple.2": {
+      "value": "{color.primitive.purple.700}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.purple.3": {
+      "value": "{color.primitive.purple.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.purple.4": {
+      "value": "{color.primitive.purple.400}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.green.1": {
+      "value": "{color.primitive.green.900}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.green.2": {
+      "value": "{color.primitive.green.800}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.green.3": {
+      "value": "{color.primitive.green.700}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.green.4": {
+      "value": "{color.primitive.green.500}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.grey.1": {
+      "value": "{color.primitive.zinc.750}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.grey.2": {
+      "value": "{color.primitive.zinc.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.grey.3": {
+      "value": "{color.primitive.zinc.450}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.heat.grey.4": {
+      "value": "{color.primitive.zinc.300}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Heatmap Table shaded bar in dark: the ramp runs dark to light, so the strongest step is the brightest on the dark well."
+    },
+    "chart.fill.blue": {
+      "value": "{color.primitive.blue.600}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "Blue bar and area ink in dark: same step as chart.line.blue."
     },
     "chart.soft.blue-light": {
-      "value": "rgba(53, 130, 255, 0.16)",
+      "value": "{color.primitive.blue.950}",
       "source": "choice",
       "figma": "Brand/Surface/Clear"
     },
     "chart.soft.blue-lighter": {
-      "value": "rgba(53, 130, 255, 0.16)",
+      "value": "{color.primitive.blue.950}",
       "source": "choice",
       "figma": "Brand/Surface/Clear"
     },
     "chart.soft.blue-dark": {
-      "value": "rgba(53, 130, 255, 0.16)",
+      "value": "{color.primitive.blue.950}",
       "source": "choice",
       "figma": "Brand/Surface/Clear"
     },
     "chart.soft.purple": {
-      "value": "rgba(155, 73, 221, 0.2)",
+      "value": "{color.primitive.purple.900}",
       "source": "choice",
       "figma": "Purple/300"
     },
     "chart.soft.yellow": {
-      "value": "rgba(253, 218, 42, 0.12)",
+      "value": "{color.primitive.yellow.950}",
       "source": "choice",
       "figma": "Orange/50"
     },
     "chart.soft.yellow-light": {
-      "value": "rgba(253, 218, 42, 0.12)",
+      "value": "{color.primitive.yellow.950}",
       "source": "choice",
       "figma": "Orange/50"
     },
     "chart.soft.orange": {
-      "value": "rgba(255, 144, 0, 0.16)",
+      "value": "{color.primitive.orange.950}",
       "source": "choice",
       "figma": "Orange/200"
     },
     "chart.soft.orange-light": {
-      "value": "rgba(255, 144, 0, 0.16)",
+      "value": "{color.primitive.orange.950}",
       "source": "choice",
       "figma": "Orange/200"
     },
     "chart.soft.green": {
-      "value": "rgba(46, 215, 20, 0.16)",
+      "value": "{color.primitive.green.950}",
       "source": "choice",
       "figma": "Green/200"
     },
     "chart.soft.green-dark": {
-      "value": "rgba(46, 215, 20, 0.16)",
+      "value": "{color.primitive.green.950}",
       "source": "choice",
       "figma": "Green/200"
     },
     "chart.soft.green-darker": {
-      "value": "rgba(46, 215, 20, 0.16)",
+      "value": "{color.primitive.green.950}",
       "source": "choice",
       "figma": "Green/200"
     },
     "chart.soft.red": {
-      "value": "rgba(236, 13, 51, 0.14)",
+      "value": "{color.primitive.red.950}",
       "source": "choice",
       "figma": "Red/50"
     },
@@ -804,10 +872,10 @@
       "note": "p3-general: Loader track."
     },
     "color.surface.softer": {
-      "value": "{color.primitive.zinc.925}",
+      "value": "{color.primitive.zinc.900}",
       "source": "choice",
       "figma": "(code-only, neutral-50)",
-      "note": "Block-design palette (ink-round2/style.css), 2026-11 colour alignment."
+      "note": "One step lighter than surface.default (zinc 925) so hover / selected / panel washes stay visible in dark (it used to equal the default surface). 2026-12-04."
     },
     "color.surface.darkSection": {
       "value": "#1f1f1f",
@@ -942,10 +1010,10 @@
       "note": "p3-general: #acf79e."
     },
     "color.success.content.check": {
-      "value": "{color.primitive.green.600}",
+      "value": "{color.success.surface.solid}",
       "source": "choice",
       "figma": "(code-only)",
-      "note": "p3-general: #56ee3d."
+      "note": "The calm success green of success.surface.solid (#1d8511), not the neon #56ee3d: 3.7:1 on zinc-900 and 4.2:1 on #070707 for the tick glyphs (Toast chip, File tile) and the success meter fills that follow it (ProgressBar, SegmentedProgress, DealBoard swatch)."
     },
     "color.surface.offline": {
       "value": "#6d6d6d",
@@ -1100,48 +1168,6 @@
       "figma": "(code-only / approved proposal)",
       "note": "Forms-A sweep. Hover wash (light #fafafa)."
     },
-    "iconTile.icon.yellow": {
-      "value": "{color.warning.content.default}",
-      "source": "choice",
-      "figma": "Warning/Border/Dark",
-      "note": "Forms-A sweep. #7a4400 is 1.9:1 on dark; warning content #ffbe71."
-    },
-    "iconTile.lineSoft.brand": {
-      "value": "{color.brand.surface.subtle}",
-      "source": "choice",
-      "figma": "Brand/Border/Focused (decorative)",
-      "note": "Forms-A sweep."
-    },
-    "iconTile.lineSoft.success": {
-      "value": "{color.success.surface.subtle}",
-      "source": "choice",
-      "figma": "(Success/Border/Subtle)",
-      "note": "Forms-A sweep."
-    },
-    "iconTile.lineSoft.warning": {
-      "value": "{color.warning.surface.subtle}",
-      "source": "choice",
-      "figma": "(Warning/Border/Subtle)",
-      "note": "Forms-A sweep."
-    },
-    "iconTile.lineSoft.error": {
-      "value": "{color.error.surface.subtle}",
-      "source": "choice",
-      "figma": "(Error/Border/Subtle)",
-      "note": "Forms-A sweep."
-    },
-    "iconTile.purple.icon": {
-      "value": "{color.primitive.purple.400}",
-      "source": "choice",
-      "figma": "🟣 Brand/Surface/Base",
-      "note": "Forms-A sweep. #c4a9da, 10:1 on #070707."
-    },
-    "iconTile.purple.tint": {
-      "value": "rgba(155, 73, 221, 0.2)",
-      "source": "choice",
-      "figma": "🟣 Brand/Surface/Clear",
-      "note": "Forms-A sweep. As chart.soft.purple."
-    },
     "inlineEditField.hover.bg": {
       "value": "{color.overlay.lightX2}",
       "source": "choice",
@@ -1268,89 +1294,29 @@
       "figma": "Normal Shadows/Light (first stop)",
       "note": "data-display: same as shadow.light dark, first stop."
     },
-    "chart.dot.shadow": {
-      "value": "0 2px 4px rgba(0, 0, 0, 0.32)",
-      "source": "choice",
-      "figma": "Legend Dots drop shadow",
-      "note": "data-display"
-    },
-    "chart.tip.shadow": {
-      "value": "0 12px 24px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.24)",
-      "source": "choice",
-      "figma": "Tooltip [1.0] bubble shadow",
-      "note": "data-display"
-    },
-    "chart.header.shadow": {
-      "value": "0 1px 1px rgba(0, 0, 0, 0.24)",
-      "source": "choice",
-      "figma": "Chart Header Buttons drop shadow",
-      "note": "data-display"
-    },
-    "codeSnippet.dot.shadow": {
-      "value": "0 2px 4px 0 rgba(0, 0, 0, 0.32)",
-      "source": "choice",
-      "figma": "Chart Legend Dots drop shadow",
-      "note": "data-display"
-    },
-    "codeSnippet.light.codeSurfaceRounded": {
-      "value": "{codeSnippet.dark.codeSurface}",
-      "source": "figma",
-      "figma": "Neutrals/Overlays/Soft (dark mode)",
-      "note": "figma: CodeSnippet Theme=Dark 7489:55174"
-    },
-    "codeSnippet.light.codeSurfaceMinimal": {
-      "value": "{codeSnippet.dark.codeSurface}",
-      "source": "figma",
-      "figma": "Neutrals/Overlays/Soft (dark mode)",
-      "note": "figma: CodeSnippet Theme=Dark 7489:55234"
-    },
-    "codeSnippet.light.lineNumber": {
-      "value": "{codeSnippet.dark.lineNumber}",
-      "source": "choice",
-      "figma": "Neutrals/Content/Disabled (dark mode) #6d6d6d, 3.3:1",
-      "note": "Theme=Dark line numbers, darkened to #858585 (4.67:1 on the dark code box)"
-    },
-    "codeSnippet.light.number": {
-      "value": "{color.content.faint}",
-      "source": "choice",
-      "figma": "#6d6d6d (dark mode)",
-      "note": "data-display: Figma Theme=Dark draws numeric literals #6d6d6d, 3.3:1 on the dark code box; nearest passing step content.faint #8f8f8f (5.3:1). The explicit theme=\"dark\" variant keeps Figma's #6d6d6d."
-    },
-    "codeSnippet.light.keyword": {
-      "value": "{codeSnippet.dark.keyword}",
-      "source": "figma",
-      "figma": "Neutrals/Content/Primary (dark mode)",
-      "note": "figma: Theme=Dark"
-    },
-    "codeSnippet.light.comment": {
-      "value": "{codeSnippet.dark.comment}",
-      "source": "figma",
-      "figma": "#8f8f8f in dark",
-      "note": "figma: Theme=Dark"
-    },
     "codeSnippet.light.variable": {
       "value": "{codeSnippet.syntax.variable}",
-      "source": "figma",
-      "figma": "#8BACE0",
-      "note": "figma: Theme=Dark; the darkened light-theme hues are 3.4:1 on the dark code box"
+      "source": "choice",
+      "figma": "Primitive hue picked for the dark code area",
+      "note": "dark code area contrast: see codeSnippet.syntax"
     },
     "codeSnippet.light.string": {
       "value": "{codeSnippet.syntax.string}",
-      "source": "figma",
-      "figma": "#C3B75C",
-      "note": "figma: Theme=Dark"
+      "source": "choice",
+      "figma": "Primitive hue picked for the dark code area",
+      "note": "dark code area contrast: see codeSnippet.syntax"
     },
     "codeSnippet.light.type": {
       "value": "{codeSnippet.syntax.type}",
-      "source": "figma",
-      "figma": "#83B1AA",
-      "note": "figma: Theme=Dark"
+      "source": "choice",
+      "figma": "Primitive hue picked for the dark code area",
+      "note": "dark code area contrast: see codeSnippet.syntax"
     },
     "codeSnippet.light.function": {
       "value": "{codeSnippet.syntax.function}",
-      "source": "figma",
-      "figma": "#C4A2D3",
-      "note": "figma: Theme=Dark"
+      "source": "choice",
+      "figma": "Primitive hue picked for the dark code area",
+      "note": "dark code area contrast: see codeSnippet.syntax"
     },
     "activityFeedItem.shadow.buttonSecondary": {
       "value": "0 0 0 1px {color.border.default}",
@@ -1387,48 +1353,6 @@
       "source": "choice",
       "figma": "Brand/Content/Subtle",
       "note": "#3582ff: 5.2:1 on #070707; the darker light-mode step would drop under 4.5:1."
-    },
-    "kanban.card.metaMuted": {
-      "value": "{color.content.muted}",
-      "source": "choice",
-      "figma": "Neutrals/Content/Muted",
-      "note": "#a3a3a3 on the dark card fill: keeps muted below secondary in dark."
-    },
-    "kanban.column.shadow": {
-      "value": "0 12px 48px 0 rgba(0, 0, 0, 0.48)",
-      "source": "choice",
-      "figma": "Kanban column shadow",
-      "note": "data-display"
-    },
-    "kanban.card.panelShadow": {
-      "value": "0 2px 4px 0 rgba(0, 0, 0, 0.32)",
-      "source": "choice",
-      "figma": "Kanban card panel",
-      "note": "data-display"
-    },
-    "kanban.card.shadowV1": {
-      "value": "inset 0 -1px 1px -0.5px rgba(0, 0, 0, 0.24), 0 0 0 1px {color.elevation.edge}, 0 48px 48px -24px rgba(0, 0, 0, 0.24), 0 24px 24px -12px rgba(0, 0, 0, 0.24), 0 12px 12px -6px rgba(0, 0, 0, 0.24), 0 6px 6px -3px rgba(0, 0, 0, 0.24), 0 3px 3px -1.5px rgba(0, 0, 0, 0.12), 0 1px 1px 0.5px rgba(0, 0, 0, 0.24)",
-      "source": "choice",
-      "figma": "Kanban card v1",
-      "note": "data-display: the 1px rgba(51,51,51,.1) ring becomes the elevation edge."
-    },
-    "kanban.card.shadowV2": {
-      "value": "0 0 0 1px {color.elevation.edge}, 0 12px 48px 0 rgba(0, 0, 0, 0.48)",
-      "source": "choice",
-      "figma": "Kanban card v2",
-      "note": "data-display"
-    },
-    "kanban.card.shadowLifted": {
-      "value": "0 0 0 1px {color.elevation.edge}, 0 24px 48px -8px rgba(0, 0, 0, 0.6), 0 12px 48px 0 rgba(0, 0, 0, 0.48)",
-      "source": "choice",
-      "figma": "Kanban dragged card",
-      "note": "data-display"
-    },
-    "kanban.card.chipShadow": {
-      "value": "0 1px 2px 0 rgba(0, 0, 0, 0.24)",
-      "source": "choice",
-      "figma": "Kanban chip",
-      "note": "data-display"
     },
     "tagPicker.tone.blue.dot": {
       "value": "#2f74f0",
@@ -1688,51 +1612,6 @@
       "figma": "(Figma literal rgba(206,223,255,.4))",
       "note": "Nav/Feedback sweep. Lighter brand tint than brand.surface.clear (16%)."
     },
-    "commandMenuBlock.color.triggerBorderHover": {
-      "value": "{color.border.soft}",
-      "source": "choice",
-      "figma": "(orvain.dev #cfcfcf)",
-      "note": "One step above the trigger's border.default (#6d6d6d), as in light."
-    },
-    "commandMenuBlock.color.triggerBorderOpen": {
-      "value": "#a3a3a3",
-      "source": "choice",
-      "figma": "(orvain.dev #a3a3a3)",
-      "note": "Strongest stroke of the three, 7.99:1 on #070707."
-    },
-    "chart.heat.1": {
-      "value": "#16201b",
-      "source": "choice",
-      "figma": "(orvain.dev #f1f4f2)",
-      "note": "Soft heatmap in dark: steps brighten towards More, so the fewest is a faint mint one step off #070707."
-    },
-    "chart.heat.2": {
-      "value": "#183b2c",
-      "source": "choice",
-      "figma": "(orvain.dev #dcede3)"
-    },
-    "chart.heat.3": {
-      "value": "#1f5c41",
-      "source": "choice",
-      "figma": "(orvain.dev #b5dcc5)"
-    },
-    "chart.heat.4": {
-      "value": "#2b8a5e",
-      "source": "choice",
-      "figma": "(orvain.dev #6fbf94)"
-    },
-    "chart.heat.5": {
-      "value": "#4fc88f",
-      "source": "choice",
-      "figma": "(orvain.dev #2f8a63)",
-      "note": "Most: the brightest step."
-    },
-    "chart.heat.ink": {
-      "value": "#59eaa9",
-      "source": "choice",
-      "figma": "(orvain.dev #064438)",
-      "note": "Inverted: its text is content.onSolid (#070707 in dark), 13.4:1."
-    },
     "button.color.paintText": {
       "value": "#2a2a2a",
       "source": "choice",
@@ -1755,34 +1634,6 @@
       "source": "choice",
       "figma": "(code-only, Card selected)",
       "note": "The white ring marks the chosen card on any dark surface."
-    },
-    "chart.heat.ink-accent": {
-      "value": "#064438",
-      "source": "choice",
-      "figma": "(orvain.dev #59eaa9)",
-      "note": "Peak value on the light ink tag, 7.4:1."
-    },
-    "chart.heat.wash": {
-      "value": "rgba(89, 234, 169, 0.1)",
-      "source": "choice",
-      "figma": "(orvain.dev #f1faf5)"
-    },
-    "chart.heat.trend": {
-      "value": "#59eaa9",
-      "source": "choice",
-      "figma": "(orvain.dev #0f7d56)",
-      "note": "Trend pill text and peak dot, ≥10:1 on its pill."
-    },
-    "chart.heat.trend-surface": {
-      "value": "rgba(89, 234, 169, 0.14)",
-      "source": "choice",
-      "figma": "(orvain.dev #e3f6ec)"
-    },
-    "chart.heat.tip": {
-      "value": "#e3f6ec",
-      "source": "choice",
-      "figma": "(orvain.dev #0d1f1a)",
-      "note": "Inverted like the other tooltips: content.onSolid (#070707) text, 17.4:1."
     },
     "color.ai.accentOnInverse": {
       "value": "#d4481f",
@@ -2055,182 +1906,97 @@
       "note": "File art tone in dark: the same hue, a step deeper so the tile holds 3:1 on the dark card."
     },
     "chart.canvas.series.blue": {
-      "value": "#3582ff",
+      "value": "{color.primitive.blue.600}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.series.green": {
-      "value": "#2ed714",
+      "value": "{color.primitive.green.700}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.series.grey": {
-      "value": "#8b8b91",
+      "value": "{color.primitive.zinc.400}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.neutral.1": {
-      "value": "#7a7a7c",
+      "value": "{color.primitive.zinc.500}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.neutral.2": {
-      "value": "#5c5c5e",
+      "value": "{color.primitive.zinc.650}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.neutral.3": {
-      "value": "#444446",
+      "value": "{color.primitive.zinc.700}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.neutral.4": {
-      "value": "#323234",
+      "value": "{color.primitive.zinc.750}",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.band.poor": {
+      "value": "{color.primitive.zinc.700}",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.band.fair": {
+      "value": "{color.primitive.zinc.750}",
+      "source": "choice",
+      "figma": "(code-only)"
+    },
+    "chart.canvas.band.good": {
+      "value": "{color.primitive.zinc.800}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.accent.tint": {
-      "value": "#25477f",
+      "value": "{color.primitive.blue.900}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.accent.deep": {
-      "value": "#a6c5ff",
+      "value": "{color.primitive.blue.300}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.on.neutral-1": {
-      "value": "#070707",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.texture.faint": {
-      "value": "rgba(255, 255, 255, 0.14)",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.texture.soft": {
-      "value": "rgba(255, 255, 255, 0.26)",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.texture.strong": {
-      "value": "rgba(255, 255, 255, 0.46)",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.texture.halo": {
-      "value": "0.28",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.texture.accent-faint": {
-      "value": "0.26",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.texture.accent-soft": {
-      "value": "0.38",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.grid": {
-      "value": "rgba(255, 255, 255, 0.06)",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.connector": {
-      "value": "rgba(255, 255, 255, 0.24)",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.band.1": {
-      "value": "#4a4a50",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.band.2": {
-      "value": "#38383c",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.band.3": {
-      "value": "#2a2a2d",
+      "value": "{color.content.onSolid}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.sequential.1": {
-      "value": "#1a2333",
+      "value": "{color.primitive.blue.950}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.sequential.2": {
-      "value": "#1c3260",
+      "value": "{color.primitive.blue.900}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.sequential.3": {
-      "value": "#1f4590",
+      "value": "{color.primitive.blue.800}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.sequential.4": {
-      "value": "#2a5fc4",
+      "value": "{color.primitive.blue.700}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.sequential.5": {
-      "value": "#3582ff",
+      "value": "{color.primitive.blue.600}",
       "source": "choice",
       "figma": "(code-only)"
     },
     "chart.canvas.sequential.6": {
-      "value": "#a6c5ff",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.diverging.neg2": {
-      "value": "#9b49dd",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.diverging.neg1": {
-      "value": "#603384",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.diverging.zero": {
-      "value": "#333336",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.diverging.pos1": {
-      "value": "#1f4590",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.diverging.pos2": {
-      "value": "#3582ff",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.tooltip.shadow": {
-      "value": "none",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.on.accent": {
-      "value": "#0e0e0f",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.sequential-on.5": {
-      "value": "#0e0e0f",
-      "source": "choice",
-      "figma": "(code-only)"
-    },
-    "chart.canvas.sequential-on.6": {
-      "value": "#0e0e0f",
+      "value": "{color.primitive.blue.300}",
       "source": "choice",
       "figma": "(code-only)"
     },
@@ -2289,7 +2055,7 @@
       "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
     },
     "canvas.dot": {
-      "value": "#36363c",
+      "value": "{color.border.subtle}",
       "source": "choice",
       "figma": "(code only, canvas blocks)",
       "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
@@ -2313,13 +2079,13 @@
       "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
     },
     "canvas.node.edge": {
-      "value": "#3c3c41",
+      "value": "{color.border.subtle}",
       "source": "choice",
       "figma": "(code only, canvas blocks)",
       "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
     },
     "canvas.node.edgeHover": {
-      "value": "#4a4a4f",
+      "value": "{color.border.subtle}",
       "source": "choice",
       "figma": "(code only, canvas blocks)",
       "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
@@ -2331,7 +2097,7 @@
       "note": "CanvasNode on dark: the lighter dark canvas Ozzy approved."
     },
     "canvas.line": {
-      "value": "#313136",
+      "value": "{color.border.subtle}",
       "source": "choice",
       "figma": "(code only, canvas blocks)",
       "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
@@ -2349,13 +2115,13 @@
       "note": "Canvas on dark: the lighter dark canvas Ozzy approved."
     },
     "canvas.port.ring": {
-      "value": "#4a4a4f",
+      "value": "{color.border.subtle}",
       "source": "choice",
       "figma": "(code only, canvas blocks)",
       "note": "CanvasNode.Port on dark: the lighter dark canvas Ozzy approved."
     },
     "canvas.port.wired": {
-      "value": "#bdbdc1",
+      "value": "{color.content.primary}",
       "source": "choice",
       "figma": "(code only, canvas blocks)",
       "note": "CanvasNode.Port on dark: the lighter dark canvas Ozzy approved."
@@ -2491,6 +2257,24 @@
       "source": "choice",
       "figma": "(code only, map blocks)",
       "note": "Raised map controls and the follow toggle."
+    },
+    "map.accent.default": {
+      "value": "#ff8a5c",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Lighter warm accent on dark."
+    },
+    "map.accent.soft": {
+      "value": "rgba(255, 138, 92, 0.16)",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "Accent wash on dark."
+    },
+    "map.ink.surface": {
+      "value": "#1e1e21",
+      "source": "choice",
+      "figma": "(code only, map blocks)",
+      "note": "The ink surface lifts one step off the dark tray."
     },
     "map.tint.default": {
       "value": "rgba(255, 255, 255, 0.08)",
@@ -2755,6 +2539,24 @@
       "source": "choice",
       "figma": "(code-only)",
       "note": "Raised on dark: the top highlight is a faint white line and the lift is darker, as the other dark shadows."
+    },
+    "chart.canvas.series.blue-light": {
+      "value": "{color.primitive.blue.400}",
+      "source": "choice",
+      "figma": "(code-only)",
+      "note": "A lighter step than series.blue (blue.600 in dark), so the two stay apart."
+    },
+    "codeSnippet.light.hoverWash": {
+      "value": "{color.surface.subtle}",
+      "source": "choice",
+      "figma": "Dark ramp runs the other way: subtle is one step off the dark code area",
+      "note": "hover lighter than selected in both themes"
+    },
+    "codeSnippet.light.selectWash": {
+      "value": "{color.surface.muted}",
+      "source": "choice",
+      "figma": "Dark ramp runs the other way: muted is two steps off the dark code area",
+      "note": "selected stronger than hover in both themes"
     }
   }
 }

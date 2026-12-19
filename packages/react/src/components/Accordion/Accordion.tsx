@@ -140,7 +140,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;
       }}
-      className={clsx(styles.root, mark === 'plus' && styles.plus, className)}
+      className={clsx(styles.root, className)}
       role="group"
       onKeyDown={onKeyDown}
     >

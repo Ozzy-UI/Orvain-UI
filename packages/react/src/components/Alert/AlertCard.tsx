@@ -1,17 +1,18 @@
 import { forwardRef, Fragment, useId, type HTMLAttributes, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { enCommon } from '@orvain/utils';
-import { IconBase } from '../Icon/IconBase';
 import { SpinnerInline } from '../Spinner/SpinnerInline';
 import { Fold } from '../Fold';
 import { useMessages } from '../../internal/useMessages';
-import { ALERT_CARD_GLYPHS, type AlertCardGlyphName } from './glyphs';
+import { STATUS_GLYPH } from './glyphs';
+import { Gl } from '../blocks/alerts/AlertParts/Gl';
+import { CloseButton } from '../../internal/CloseButton';
 import { IconButton } from '../IconButton';
 import { DisclosureRow } from '../DisclosureRow';
 import styles from '@orvain/styles/components/Alert/AlertCard.module.css';
 import { IconTile } from '../IconTile';
 
-export type AlertCardStatus = 'success' | 'info' | 'warning' | 'error';
+export type AlertCardStatus = 'success' | 'info' | 'warning' | 'error' | 'update';
 export type AlertActionsPlacement = 'below' | 'footer' | 'inline';
 export type AlertExpandable = 'toggle' | 'header';
 
@@ -33,6 +34,7 @@ export interface AlertCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   dismissAriaLabel?: string;
   dismissAdornment?: ReactNode;
   dismissClassName?: string;
+  dismissAttrs?: Record<string, unknown> | undefined;
   expandable?: AlertExpandable;
   open?: boolean;
   onToggle?: () => void;
@@ -43,17 +45,6 @@ export interface AlertCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   before?: ReactNode;
   after?: ReactNode;
   contentKey?: string | number;
-}
-
-const GLYPH: Record<AlertCardStatus, AlertCardGlyphName> = {
-  success: 'check-circle-01',
-  info: 'info-circle',
-  warning: 'warning',
-  error: 'warning-octagon',
-};
-
-function Gl({ n, className }: { n: AlertCardGlyphName; className?: string }) {
-  return <IconBase icon={ALERT_CARD_GLYPHS[n]} size={n === 'cancel-01' || n === 'arrow-down' ? 16 : 18} strokeWidth={1.6} className={className} />;
 }
 
 export const AlertCard = forwardRef<HTMLDivElement, AlertCardProps>(
@@ -75,6 +66,7 @@ export const AlertCard = forwardRef<HTMLDivElement, AlertCardProps>(
       dismissAriaLabel,
       dismissAdornment,
       dismissClassName,
+      dismissAttrs,
       expandable,
       open = false,
       onToggle,
@@ -98,25 +90,20 @@ export const AlertCard = forwardRef<HTMLDivElement, AlertCardProps>(
     const acts = actions != null && actions !== false ? <div className={styles.acts}>{actions}</div> : null;
     const square = (
       <IconTile appearance="tone" size={32} className={wash ? styles.sq : styles.tile}>
-        {icon ??
-          (busy && wash ? (
-            <SpinnerInline type="icon" size={18} swapIcon={<Gl n="refresh" />} aria-hidden="true" />
-          ) : (
-            <Gl n={busy ? 'refresh' : GLYPH[status]} />
-          ))}
+        {icon ?? (busy ? <SpinnerInline type="line" size={18} aria-hidden="true" /> : <Gl n={STATUS_GLYPH[status]} size={18} />)}
       </IconTile>
     );
     const x = showDismiss ? (
-      <IconButton unstyled
+      <CloseButton
+        unstyled
         className={clsx(styles.x, dismissClassName)}
-        type="button"
-        aria-label={dismissAriaLabel ?? t('common.dismiss')}
+        iconClassName={styles.gx}
+        label={dismissAriaLabel ?? t('common.dismiss')}
         data-alert-dismiss=""
+        {...dismissAttrs}
+        adornment={dismissAdornment}
         onClick={() => onDismiss?.()}
-      >
-        {dismissAdornment}
-        <Gl n="cancel-01" className={styles.gx} />
-      </IconButton>
+      />
     ) : null;
 
     let inner: ReactNode;
@@ -176,7 +163,7 @@ export const AlertCard = forwardRef<HTMLDivElement, AlertCardProps>(
           <>
             {square}
             {txt}
-            <div>
+            <div className={styles.side}>
               <IconButton unstyled
                 className={clsx(styles.x, styles.chev)}
                 type="button"
@@ -185,7 +172,7 @@ export const AlertCard = forwardRef<HTMLDivElement, AlertCardProps>(
                 aria-label={open ? hideDetailsLabel : showDetailsLabel}
                 onClick={() => onToggle?.()}
               >
-                <Gl n="arrow-down" className={styles.gx} />
+                <Gl n="arrow-down" size={16} className={styles.gx} />
               </IconButton>
               {x}
             </div>

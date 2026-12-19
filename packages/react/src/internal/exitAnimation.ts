@@ -1,8 +1,9 @@
-/** Ends an exit whose animation never reports back (motion.duration.exit is 160ms). */
-const EXIT_FALLBACK_MS = 400;
+import { motionMs, prefersReducedMotion } from '@orvain/utils';
 
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export { prefersReducedMotion };
+
+/** Ends an exit whose animation never reports back: past the longest exit (motion.duration.slow), with room to spare. */
+const exitFallbackMs = (el: Element) => motionMs(el, 'slow') + motionMs(el, 'fast');
 
 export interface PlayExitOptions {
   /** Leave `attr` set once the exit ends, for a caller that removes the node next
@@ -25,7 +26,7 @@ export function playExit(
   attr: string,
   done: () => void,
   target: Element | null = el,
-  { keep = false, fallbackMs = EXIT_FALLBACK_MS }: PlayExitOptions = {},
+  { keep = false, fallbackMs = exitFallbackMs(el) }: PlayExitOptions = {},
 ): () => void {
   if (prefersReducedMotion()) {
     done();
@@ -110,8 +111,8 @@ export function startExit(el: HTMLElement, done: (undo: () => void) => void): ()
   return runExit(el, done);
 }
 
-/** Fade + collapse of a dismissed banner (motion.duration.exit + motion.duration.base). */
-const DISMISS_FALLBACK_MS = 600;
+/** Fade + collapse of a dismissed banner (motion.duration.exit + motion.duration.base), with room to spare. */
+const dismissFallbackMs = (el: Element) => motionMs(el, 'slow') + motionMs(el, 'base');
 
 /**
  * Plays a dismissed surface's `[data-closing]` exit, then calls `onDismissed`
@@ -134,7 +135,7 @@ export function dismissWithExit(el: HTMLElement, onDismissed: () => void): () =>
         el.style.removeProperty('--ods-exit-height');
       });
     },
-    DISMISS_FALLBACK_MS,
+    dismissFallbackMs(el),
   );
   return () => {
     cancel();

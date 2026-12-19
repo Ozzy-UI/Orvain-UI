@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { iconCalendar, iconCheck, iconInbox, iconUserAdd } from '@orvain/icons';
+import { iconCalendar, iconCheck, iconUserAdd } from '@orvain/icons';
 import {
   tableDayNumber,
   tableDeadlinePresets,
@@ -20,11 +20,14 @@ import { TableEmpty } from '../TableParts/TableEmpty';
 import { TableHeaderRow, type HeaderCol } from '../TableParts/TableHeaderRow';
 import { TableSkeleton } from '../TableParts/TableSkeleton';
 import { flipRows, rowTops } from '../TableParts/flipRows';
+import { Text } from '../../../Text';
 import parts from '@orvain/styles/components/blocks/tables/TableParts/TableParts.module.css';
 import styles from '@orvain/styles/components/blocks/tables/CompactRowsBlock/CompactRowsBlock.module.css';
 import { CompactPopover, type CompactPopItem } from './CompactPopover';
 import type { CompactProject, CompactRowsFillBlockProps } from './types';
 import { VisuallyHidden } from '../../../VisuallyHidden';
+const FRESH_MS = 1600;
+const JUST_MS = 1300;
 
 const SORT_NAME = { name: 'data.tablesTb.crSortProject', due: 'data.tablesTb.crSortDeadline', owner: 'data.tablesTb.crSortOwner' } as const;
 type SortKey = keyof typeof SORT_NAME;
@@ -46,7 +49,7 @@ const NONE = '__none';
  * when there is no room below, and moves with Up, Down, Enter, type-ahead and
  * Escape (which returns focus).
  */
-export function CompactRowsFillBlock({ rows, people, title, today: todayProp, loading = false, className, ...events }: CompactRowsFillBlockProps) {
+export function CompactRowsFillBlock({ rows, people, title, today: todayProp, loading = false, error = false, onRetry, className, ...events }: CompactRowsFillBlockProps) {
   const t = useMessages(enDataTablesTb);
   const uid = useId();
   const heading = title ?? t('data.tablesTb.crProjects');
@@ -87,7 +90,7 @@ export function CompactRowsFillBlock({ rows, people, title, today: todayProp, lo
     const f = focusAfter.current;
     if (!f) return;
     focusAfter.current = null;
-    gridRef.current?.querySelector<HTMLElement>(`[data-row="${f.id}"] [data-pick="${f.kind}"]`)?.focus();
+    gridRef.current?.querySelector<HTMLElement>(`[data-row="${typeof CSS !== 'undefined' ? CSS.escape(f.id) : f.id}"] [data-pick="${f.kind}"]`)?.focus();
   });
   useEffect(() => () => timers.current.forEach((tm) => window.clearTimeout(tm)), []);
 
@@ -140,12 +143,12 @@ export function CompactRowsFillBlock({ rows, people, title, today: todayProp, lo
     else events.onSetDeadline?.(row, next.due ?? null);
     if (!was && complete(next)) {
       setFresh((f) => new Set(f).add(row.id));
-      const tm = window.setTimeout(() => setFresh((f) => { const n = new Set(f); n.delete(row.id); return n; }), 1600);
+      const tm = window.setTimeout(() => setFresh((f) => { const n = new Set(f); n.delete(row.id); return n; }), FRESH_MS);
       timers.current.push(tm);
     }
     focusAfter.current = { id: row.id, kind: pop.kind };
     setJust(`${row.id}:${pop.kind}`);
-    const t2 = window.setTimeout(() => setJust(null), 1300);
+    const t2 = window.setTimeout(() => setJust(null), JUST_MS);
     timers.current.push(t2);
     const nowDone = all.filter((r) => (r.id === row.id ? complete(next) : complete(r))).length;
     announce(`${t('data.tablesTb.crAnnSet', { what: t(pop.kind === 'owner' ? 'data.tablesTb.crColOwner' : 'data.tablesTb.crColDeadline') })}. ${!was && complete(next) ? `${t('data.tablesTb.crAnnIsComplete', { name: row.name })}. ` : ''}${t('data.tablesTb.crAnnCount', { done: nowDone, total: all.length })}`);
@@ -187,7 +190,7 @@ export function CompactRowsFillBlock({ rows, people, title, today: todayProp, lo
     }
     return (
       <FlatButton pill variant="quiet" intent="neutral" size="sm" inherit iconMotion="reveal" chevron expanded={expanded} avatar={<Avatar variant="text" size={24} name={r.owner} />} aria-description={t('data.tablesTb.crOwnerIs', { owner: r.owner, name: r.name })} {...common}>
-        <span className={styles.cellTxt}>{r.owner}</span>
+        <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover>{r.owner}</Text>
       </FlatButton>
     );
   };
@@ -203,15 +206,15 @@ export function CompactRowsFillBlock({ rows, people, title, today: todayProp, lo
     }
     if (r.due === null) {
       return (
-        <FlatButton pill variant="quiet" intent="neutral" size="sm" inherit iconMotion="reveal" leftIcon={false} chevron expanded={expanded} aria-label={t('data.tablesTb.crDeadlineNone', { name: r.name })} {...common}>
+        <FlatButton className={styles.pickDue} pill variant="quiet" intent="neutral" size="sm" inherit iconMotion="reveal" leftIcon={false} chevron expanded={expanded} aria-label={t('data.tablesTb.crDeadlineNone', { name: r.name })} {...common}>
           <span aria-hidden="true">—</span>
           <VisuallyHidden>{t('data.tablesTb.crNoDeadline')}</VisuallyHidden>
         </FlatButton>
       );
     }
     return (
-      <FlatButton pill variant="quiet" intent="neutral" size="sm" inherit iconMotion="reveal" leftIcon={false} chevron expanded={expanded} aria-label={t('data.tablesTb.crDeadlineIs', { date: tableFormatDate(r.due), name: r.name })} {...common}>
-        <span className={clsx(styles.cellTxt, parts.num)}>{tableFormatDate(r.due)}</span>
+      <FlatButton className={styles.pickDue} pill variant="quiet" intent="neutral" size="sm" inherit iconMotion="reveal" leftIcon={false} chevron expanded={expanded} aria-label={t('data.tablesTb.crDeadlineIs', { date: tableFormatDate(r.due), name: r.name })} {...common}>
+        <Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" numeric truncate fullTextOnHover>{tableFormatDate(r.due)}</Text>
       </FlatButton>
     );
   };
@@ -254,15 +257,17 @@ export function CompactRowsFillBlock({ rows, people, title, today: todayProp, lo
         <div className={parts.tbl}>
           <div ref={gridRef} className={parts.gx} role="table" aria-labelledby={`${uid}-t`} aria-busy={loading} aria-rowcount={shown.length + 1}>
             <TableHeaderRow check={false} tabbable className={styles.row} cols={heads} sort={sort} onSort={headSort} />
-            {loading ? (
+            {error ? (
+              <TableEmpty tone="error" onRetry={onRetry} />
+            ) : loading ? (
               <TableSkeleton cells={4} passiveAt={[1]} check={false} tile={false} />
             ) : shown.length === 0 ? (
-              <TableEmpty cell="cell" icon={all.length === 0 ? iconInbox : iconCheck} title={all.length === 0 ? t('data.tablesTb.crNoneHere') : t('data.tablesTb.crFillEmpty')} hint="" />
+              <TableEmpty cell="cell" illustration={all.length === 0 ? 'inbox-filled-floor' : 'success-filled-floor'} title={all.length === 0 ? t('data.tablesTb.crNoneHere') : t('data.tablesTb.crFillEmpty')} hint="" />
             ) : (
               shown.map((r) => (
                 <div key={r.id} className={clsx(parts.gr, parts.grBody, styles.row, styles.fillRow)} role="row" data-row={r.id}>
-                  <div className={clsx(parts.c, styles.cName)} role="cell"><span className={clsx(styles.cellTxt, styles.leadName)}>{r.name}</span></div>
-                  <div className={clsx(parts.c, parts.passive, styles.mut)} role="cell"><span className={styles.cellTxt}>{r.description}</span></div>
+                  <div className={clsx(parts.c, styles.cName)} role="cell"><Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover className={styles.leadName}>{r.name}</Text></div>
+                  <div className={clsx(parts.c, parts.passive, styles.mut)} role="cell"><Text as="span" size="inherit" weight="inherit" tone="inherit" leading="inherit" truncate fullTextOnHover>{r.description}</Text></div>
                   <div className={clsx(parts.c, styles.cDue, just === `${r.id}:due` && styles.just)} role="cell">{dueCell(r)}</div>
                   <div className={clsx(parts.c, styles.cOwn, just === `${r.id}:owner` && styles.just)} role="cell">{ownerCell(r)}</div>
                   <div className={clsx(parts.c, parts.cEnd, styles.cStat)} role="cell">{statusOf(r)}</div>

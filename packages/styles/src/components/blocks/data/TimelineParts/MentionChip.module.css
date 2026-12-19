@@ -1,0 +1,20 @@
+/* ============================================================
+   MentionChip — an inline "@name" on a surface-softer pill. This module
+   styles the plain span; when it acts the chip is a DS FlatButton.
+   ============================================================ */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-softer);
+  color: var(--orvain-color-content-primary);
+  font: var(--orvain-typography-font-weight-medium) 1em / var(--orvain-typography-line-height-ratio140) var(--orvain-typography-font-family-primary); /* the sentence's own size */
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: baseline;
+}

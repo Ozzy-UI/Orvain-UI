@@ -1,7 +1,7 @@
 /* AiMark — the Rising star, the assistant's mark. */
 
 .root {
-  --aim-size: 32px;                              /* md */
+  --aim-size: calc(var(--orvain-global-spacing-8) * 1px);   /* md */
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -10,20 +10,20 @@
   box-sizing: border-box;
 }
 
-.sizeSm { --aim-size: 28px; }
-.sizeMd { --aim-size: 32px; }
-.sizeLg { --aim-size: 56px; }
+.sizeSm { --aim-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); }
+.sizeMd { --aim-size: calc(var(--orvain-global-spacing-8) * 1px); }
+.sizeLg { --aim-size: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px); }
 
 /* xs (20px): a mark in a dense row (a tile stack, a trace gutter). */
-.sizeXs { --aim-size: 20px; }
+.sizeXs { --aim-size: calc(var(--orvain-global-spacing-5) * 1px); }
 
 /* 2xs (16px): inside a chip or a line of text. xsm (24px): a row or a small header. */
-.size2xs { --aim-size: 16px; }
-.sizeXsm { --aim-size: 24px; }
+.size2xs { --aim-size: calc(var(--orvain-global-spacing-4) * 1px); }
+.sizeXsm { --aim-size: calc(var(--orvain-global-spacing-6) * 1px); }
 
 /* 40 and 48: the two steps between md and lg, for a block's own face in a header or a call stage. */
-.size40 { --aim-size: 40px; }
-.size48 { --aim-size: 48px; }
+.size40 { --aim-size: calc(var(--orvain-global-spacing-10) * 1px); }
+.size48 { --aim-size: calc(var(--orvain-global-spacing-12) * 1px); }
 
 /* appearance="star": the Rising star, a glass star with eyes rising from the
    bottom of a sky tile. The SVG draws the tile, so the root only clips it to
@@ -49,8 +49,7 @@
 .star[data-shape='round'],
 .star[data-shape='round'] .starSvg { border-radius: 50%; }
 .star[data-shape='round'] .rise { transform-origin: 50px 72px; }
-.star[data-shape='round'] .dot { top: calc(14.64% - 4.5px); inset-inline-end: calc(14.64% - 4.5px); }
-.star[data-shape='round']:is(.size2xs, .sizeXs, .sizeXsm) .dot { top: calc(14.64% - 3.5px); inset-inline-end: calc(14.64% - 3.5px); }
+.star[data-shape='round'] .dot { top: calc(14.64% - var(--aim-dot) / 2); inset-inline-end: calc(14.64% - var(--aim-dot) / 2); }
 .stopTileTop { stop-color: var(--aim-star-tile-top, var(--orvain-ai-mark-star-tile-top)); }
 .stopTileBottom { stop-color: var(--aim-star-tile-bottom, var(--orvain-ai-mark-star-tile-bottom)); }
 .stopCore { stop-color: var(--aim-star-core, var(--orvain-ai-mark-star-core)); }
@@ -99,70 +98,36 @@
 .star[data-state='waiting'] .eye { transform: scale(1.08); }
 .star[data-state='done'] { --aim-lift: -1.2px; }
 
-/* blink: only at rest (idle, listening, waiting), never mid-thought */
-.star:is([data-state='idle'], [data-state='listening'], [data-state='waiting']) .lid {
-  animation: aim-blink 4.6s var(--orvain-motion-easing-standard) 1.5s infinite;
-}
-/* thinking: it looks up, to one side and then the other, and leans with its gaze */
-.star[data-state='thinking'] .look { animation: aim-ponder-eyes 2.8s var(--orvain-motion-easing-in-out) infinite; }
-.star[data-state='thinking'] .rise { animation: aim-ponder-body 2.8s var(--orvain-motion-easing-in-out) infinite; }
-/* responding: the eyes follow the line being written, left to right */
-.star[data-state='responding'] .look { animation: aim-scan 1.7s linear infinite; }
-/* done: the eyes close into the logo's chevrons, then open again */
-.star[data-state='done'] .lid { animation: aim-close 1.1s var(--orvain-motion-easing-standard) both; }
-.star[data-state='done'] .smile { animation: aim-smile 1.1s var(--orvain-motion-easing-standard) both; }
+/* Still poses, one per state (no blink, ponder or scan loops): thinking looks up and leans,
+   responding looks along the line, done closes the eyes into the logo's chevrons with a smile.
+   Changing state is the only motion: the transforms and fades above, on tokens. */
+.star[data-state='thinking'] { --aim-look-y: -3.5px; }
+.lid { transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.smile { transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard); }
+.star[data-state='done'] .lid { opacity: 0; }
+.star[data-state='done'] .smile { opacity: 1; }
 
-@keyframes aim-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96.5% { transform: scaleY(0.1); }
-}
-@keyframes aim-ponder-eyes {
-  0%, 100% { transform: translate(-3px, -3.5px); }
-  42%, 50% { transform: translate(3px, -3.5px); }
-  92% { transform: translate(-3px, -3.5px); }
-}
-@keyframes aim-ponder-body {
-  0%, 100% { transform: translateY(-1.4px) rotate(-3.2deg); }
-  42%, 50% { transform: translateY(-1.4px) rotate(3.2deg); }
-  92% { transform: translateY(-1.4px) rotate(-3.2deg); }
-}
-@keyframes aim-scan {
-  0% { transform: translate(-3.25px, 2.25px); }
-  80% { transform: translate(3.25px, 2.25px); }
-  100% { transform: translate(-3.25px, 2.25px); }
-}
-@keyframes aim-close {
-  0% { transform: scaleY(1); opacity: 1; }
-  12%, 82% { transform: scaleY(0.1); opacity: 0; }
-  100% { transform: scaleY(1); opacity: 1; }
-}
-@keyframes aim-smile {
-  0% { opacity: 0; transform: translateY(2px) rotate(4deg); }
-  12%, 82% { opacity: 1; transform: translateY(0) rotate(4deg); }
-  100% { opacity: 0; transform: translateY(2px) rotate(4deg); }
-}
-
-/* needs you: the warm dot from AvatarStatusBadge, on the tile's corner */
+/* needs you: the design system's status dot (the warm "away" dot of AvatarStatusBadge),
+   ringed in the surface colour, on the tile's corner; it fades in, it does not pop */
 .dot {
+  --aim-dot: calc(var(--orvain-global-spacing-3) * 1px);
   position: absolute;
-  top: -2px;
-  inset-inline-end: -2px;
-  width: 9px;
-  height: 9px;
-  border-radius: calc(var(--orvain-border-radius-full) * 1px);                          /* radius-full */
-  background: var(--orvain-agent-wait-default);
-  box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--aim-ring, var(--orvain-color-surface-light));
-  transform: scale(0);
-  transition: transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring);
+  top: calc(var(--aim-dot) / -4);
+  inset-inline-end: calc(var(--aim-dot) / -4);
+  box-sizing: border-box;
+  width: var(--aim-dot);
+  height: var(--aim-dot);
+  border: calc(var(--orvain-border-width-md) * 1px) solid var(--aim-ring, var(--orvain-color-surface-light));
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-warning-surface-base);
+  opacity: 0;
+  transition: opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
 }
-.star[data-state='waiting'] .dot { transform: scale(1); }
-:is(.size2xs, .sizeXs, .sizeXsm) .dot { width: 7px; height: 7px; top: -1.5px; inset-inline-end: -1.5px; box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--aim-ring, var(--orvain-color-surface-light)); }
+.star[data-state='waiting'] .dot { opacity: 1; }
+:is(.size2xs, .sizeXs, .sizeXsm) .dot { --aim-dot: calc(var(--orvain-global-spacing-2-5) * 1px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .look, .eye, .lid, .smile, .dot { animation: none !important; transition: none; }
-  .star[data-state='thinking'] { --aim-look-y: -3.5px; }
-  .star[data-state='done'] .lid { opacity: 0; }
-  .star[data-state='done'] .smile { opacity: 1; }
+  .rise, .look, .eye, .lid, .smile, .dot { transition: none; }
 }
 
 /* tint: the Rising star in a model's colour (mint, violet, amber; sky is the default). */

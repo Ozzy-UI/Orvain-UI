@@ -471,7 +471,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
               <div>
                 <dt>Status</dt>
                 <dd>
-                  <Badge label="Handed off" type="withDot" intent="error" appearance="lighterOutline" size="xs" pill />
+                  <Badge label="Handed off" intent="error" appearance="lighterOutline" size="xs" pill />
                 </dd>
               </div>
             </dl>
@@ -500,7 +500,7 @@ const oneDecimal = (n: number) => n.toFixed(1);
               </TableCell>
               <TableCell size="lg" :title="q.title" />
               <TableCell size="lg" column-label="Agent">
-                <template #bodyText><Tag variant="v1" appearance="stroke" pill>{{ q.tag }}</Tag></template>
+                <template #bodyText><Tag>{{ q.tag }}</Tag></template>
               </TableCell>
               <TableCell size="lg" column-label="Customer" :body-text="q.customer" />
               <TableCell size="lg" column-label="Due in">

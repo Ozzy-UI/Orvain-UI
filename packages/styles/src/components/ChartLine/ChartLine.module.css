@@ -24,15 +24,15 @@
 .line {
   fill: none;
   stroke: var(--chart-color);
-  stroke-width: var(--chart-line-width, 1); /* v3 "singleLine" */
+  stroke-width: var(--chart-line-width, calc(var(--orvain-border-width-md) * 1px)); /* 2px, the same line weight as Area and Line charts */
   vector-effect: non-scaling-stroke;
 }
 
-/* lineStyle="dashed" (Area Chart v1) and the forecast part after dashFrom:
-   1.5px dashed line */
+/* lineStyle="dashed" (Area Chart v1) and the forecast part after dashFrom: the
+   same 2px line; the dash itself is the shared one (internal ChartDash.module.css,
+   added by the component). */
 .dashed {
-  stroke-width: var(--chart-line-width, 1.5);
-  stroke-dasharray: 4.8 2.9;
+  stroke-width: var(--chart-line-width, calc(var(--orvain-border-width-md) * 1px));
 }
 
 /* texture="solid" / under a hatch: the series soft tint */
@@ -48,21 +48,21 @@
   background: var(--chart-color-soft);
 }
 
-/* glow: Figma v3 drop-shadow colour, series tint at 40%. */
-.glowFlood {
-  flood-color: var(--chart-color);
-  flood-opacity: 0.4;
-}
-
-/* Point nodes: 8px white dot, 1px series ring (Area Chart v3) */
+/* Point nodes: a hollow 8px dot with a series ring (Area Chart v3); `.nodeSolid` is the
+   series colour inside a card-coloured ring. Hooks: --chart-point-size, --chart-point-ring, --chart-point-color. */
 .node {
   position: absolute;
   box-sizing: border-box;
-  inline-size: 8px;
-  block-size: 8px;
+  inline-size: var(--chart-point-size, calc(var(--orvain-global-spacing-2) * 1px));
+  block-size: var(--chart-point-size, calc(var(--orvain-global-spacing-2) * 1px));
   border: calc(var(--orvain-border-width-sm) * 1px) solid var(--chart-color);
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--orvain-color-surface-light);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+.nodeSolid {
+  border: calc(var(--orvain-border-width-md) * 1px) solid var(--chart-point-ring, var(--orvain-color-surface-light));
+  background: var(--chart-point-color, var(--chart-color));
 }

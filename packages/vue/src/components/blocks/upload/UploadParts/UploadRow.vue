@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { clsx } from 'clsx';
-import { enDataUpload, uploadEta, uploadFormatBytes, uploadFormatPair, uploadSplitName, type UploadJob, type UploadJobSnapshot } from '@orvain/utils';
+import { enDataUpload, uploadEta, uploadFormatBytes, uploadFormatPair, uploadSplitName, type UploadJob, type UploadJobSnapshot, motionMs } from '@orvain/utils';
 import { useMessages } from '../../../../internal/useMessages';
 import { Badge } from '../../../Badge';
 import { RollText } from '../../../RollText';
@@ -62,7 +62,7 @@ watch(
   async (state) => {
     clearTimeout(timer);
     if (state !== 'done') line.value = true;
-    else timer = setTimeout(() => (line.value = false), 480);
+    else timer = setTimeout(() => (line.value = false), motionMs(undefined, 'slowest'));
     if (keepFocus) {
       keepFocus = false;
       await nextTick();
@@ -71,10 +71,9 @@ watch(
   },
 );
 
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const leave = () => {
   leaving.value = true;
-  setTimeout(() => emit('remove', props.job.id), reduced() ? 0 : 200);
+  setTimeout(() => emit('remove', props.job.id), motionMs(undefined, 'exit'));
 };
 const run = (fn: () => void) => {
   keepFocus = true;

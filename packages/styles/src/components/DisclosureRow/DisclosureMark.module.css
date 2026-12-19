@@ -1,0 +1,82 @@
+/*
+ * DisclosureMark: the one mark that shows open or closed. DisclosureRow and the Accordion
+ * header both draw it here, so the chevron, the plus that folds into a minus, the round ink
+ * plus and the soft disc face exist once.
+ *
+ *   <span .mark [.disc] [.soft] [.along] [data-open] [data-disabled]>
+ *     <svg .chevron/> or <svg .plusMinus [.turn]/> or a still icon
+ *   </span>
+ *
+ * The mark sits inside a button and reads that button's hover. Its colours read the
+ * --accordion-mark-* hooks when a consumer sets them and fall back to the base look:
+ *   --accordion-mark-ink / -ink-hover / -ink-open, --accordion-mark-box,
+ *   --accordion-mark-bg / -bg-hover / -bg-open (the soft face), --accordion-turn-easing,
+ *   --accordion-off-quiet / --accordion-off-ink (disabled).
+ * A consumer can also set --_dm-turn (the chevron's turn time) and --_dm-open-default (the
+ * plain open ink) on the mark's own class.
+ */
+
+.mark {
+  composes: tint from '../../internal/Motion.module.css';
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--accordion-mark-ink, var(--orvain-color-content-muted));
+}
+:where(button:hover) .mark { color: var(--accordion-mark-ink-hover, var(--orvain-color-content-primary)); }
+.mark[data-open] { color: var(--accordion-mark-ink-open, var(--_dm-open-default, var(--orvain-color-content-primary))); }
+.mark[data-disabled] { color: var(--accordion-off-quiet, var(--accordion-off-ink, var(--orvain-color-content-disabled))); }
+
+/* the chevron: turns over while open */
+.chevron { composes: turn from '../../internal/Motion.module.css'; }
+.mark .chevron { transition-duration: var(--_dm-turn, var(--orvain-motion-duration-base)); transition-timing-function: var(--accordion-turn-easing, var(--orvain-motion-easing-standard)); }
+.mark[data-open] .chevron { transform: rotate(180deg); }
+/* at the start of the row it points along the line while closed and down while open */
+.along .chevron { transform: rotate(-90deg); }
+:where([dir='rtl']) .along .chevron { transform: rotate(90deg); }
+.mark.along[data-open] .chevron { transform: none; }
+
+/* the plus: its upright folds away into a minus (the plain one also turns half a circle) */
+.turn { composes: turn from '../../internal/Motion.module.css'; }
+.mark[data-open] .turn { transform: rotate(180deg); }
+.plusMinus { display: grid; place-items: center; }
+.plusMinus path:last-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard),
+    opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.mark[data-open] .plusMinus path:last-child { transform: scaleY(0); opacity: 0; }
+
+/* the round plus: the plus on an ink disc */
+.mark.disc {
+  inline-size: calc(var(--orvain-global-spacing-6) * 1px);
+  block-size: calc(var(--orvain-global-spacing-6) * 1px);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-color-surface-inverse);
+  color: var(--orvain-color-content-inverted);
+}
+.mark.disc[data-disabled] { background: var(--orvain-color-surface-disabled); color: var(--orvain-color-content-disabled); }
+
+/* the soft face: a quiet disc behind a chevron or a plain plus */
+.mark.soft {
+  inline-size: var(--accordion-mark-box, var(--orvain-accordion-layout-mark-soft-size));
+  block-size: var(--accordion-mark-box, var(--orvain-accordion-layout-mark-soft-size));
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background-color: var(--accordion-mark-bg, var(--orvain-color-surface-softer));
+  color: var(--accordion-mark-ink, var(--orvain-color-content-primary));
+}
+:where(button:hover) .mark.soft {
+  background-color: var(--accordion-mark-bg-hover, var(--orvain-color-surface-muted));
+  color: var(--accordion-mark-ink-hover, var(--accordion-mark-ink, var(--orvain-color-content-primary)));
+}
+.mark.soft[data-open] {
+  background-color: var(--accordion-mark-bg-open, var(--accordion-mark-bg, var(--orvain-color-surface-softer)));
+  color: var(--accordion-mark-ink-open, var(--accordion-mark-ink, var(--orvain-color-content-primary)));
+}
+.mark.soft[data-disabled] { color: var(--accordion-off-quiet, var(--accordion-off-ink, var(--orvain-color-content-disabled))); }
+
+@media (prefers-reduced-motion: reduce) {
+  .plusMinus path:last-child { transition: none; }
+}

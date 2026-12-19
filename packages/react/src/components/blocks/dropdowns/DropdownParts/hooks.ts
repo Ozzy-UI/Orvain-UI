@@ -14,6 +14,7 @@ import {
   type DDStore,
   type GliderApi,
   type GliderOptions,
+  motionMs,
 } from '@orvain/utils';
 
 /** Follows a controller's snapshot. */
@@ -22,7 +23,7 @@ export function useStore<S extends object>(store: DDStore<S>): S {
 }
 
 /** Keeps a panel mounted for its exit animation. */
-export function usePresence(open: boolean, ms = 140) {
+export function usePresence(open: boolean, ms?: number) {
   const [mounted, setMounted] = useState(open);
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
@@ -40,7 +41,7 @@ export function usePresence(open: boolean, ms = 140) {
     const t = setTimeout(() => {
       setMounted(false);
       setLeaving(false);
-    }, ms);
+    }, ms ?? motionMs(undefined, 'exit'));
     return () => clearTimeout(t);
   }, [open]);
   return { mounted: mounted || open, leaving: leaving && !open };

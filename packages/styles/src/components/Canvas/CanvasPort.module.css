@@ -1,0 +1,57 @@
+/* CanvasPort — the one handle part: a port on the edge of a node (or of a row
+   inside it) and a resize handle on a frame's selection. Its `shape` is its
+   type (circle, rounded square, diamond); its `side` is logical (start / end
+   flip in right-to-left). A ring when free, ink when wired. State shows by
+   colour and fill only: no scale, no halo, no pulse. */
+.port {
+  --cp-size: calc(var(--orvain-global-spacing-2-5) * 1px);
+  --cp-w: var(--cp-size);
+  --cp-half: calc(var(--cp-w) / -2);
+  --cp-ring: var(--orvain-canvas-port-ring);
+  --cp-ring-width: calc(var(--orvain-border-width-md) * 1px);
+  position: absolute;
+  z-index: calc(var(--orvain-z-index-raised) + 2);
+  box-sizing: border-box;
+  width: var(--cp-w);
+  height: var(--cp-w);
+  border-radius: calc(var(--orvain-border-radius-full) * 1px);
+  background: var(--orvain-canvas-node-surface);
+  box-shadow: inset 0 0 0 var(--cp-ring-width) var(--cp-ring);
+  transition: box-shadow var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+.port[data-shape='square'] { border-radius: calc(var(--orvain-border-radius-xs) * 1px); }
+.port[data-shape='diamond'] { --cp-w: calc(var(--cp-size) * 0.8); border-radius: calc(var(--orvain-border-radius-xs) * 1px); rotate: 45deg; }
+.port[data-tone='ink'] { --cp-ring: var(--orvain-color-content-primary); --cp-ring-width: calc(var(--orvain-border-width-sm) * 1px); }
+
+/* sides: logical, centred on the edge (or the corner) */
+.port[data-side='top'] { inset-block-start: var(--cp-half); inset-inline-start: 50%; margin-inline-start: var(--cp-half); }
+.port[data-side='bottom'] { inset-block-end: var(--cp-half); inset-inline-start: 50%; margin-inline-start: var(--cp-half); }
+.port[data-side='start'] { inset-inline-start: var(--cp-half); inset-block-start: 50%; margin-block-start: var(--cp-half); }
+.port[data-side='end'] { inset-inline-end: var(--cp-half); inset-block-start: 50%; margin-block-start: var(--cp-half); }
+.port[data-side='top-start'] { inset-block-start: var(--cp-half); inset-inline-start: var(--cp-half); }
+.port[data-side='top-end'] { inset-block-start: var(--cp-half); inset-inline-end: var(--cp-half); }
+.port[data-side='bottom-start'] { inset-block-end: var(--cp-half); inset-inline-start: var(--cp-half); }
+.port[data-side='bottom-end'] { inset-block-end: var(--cp-half); inset-inline-end: var(--cp-half); }
+
+/* wired and reached: ink, cut out of the card by a thin surface ring */
+.port[data-wired],
+.port[data-reached] { background: var(--orvain-canvas-port-wired); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-canvas-node-surface); }
+.port[data-hidden] { opacity: 0; }
+/* another type is being wired: the disabled look */
+.port[data-mode='dim'] { background: var(--orvain-color-surface-softer); box-shadow: inset 0 0 0 var(--cp-ring-width) var(--orvain-color-content-disabled); }
+/* a dragged wire may land here / will land here / the ends of a hovered wire */
+.port[data-mode='fit'] { background: var(--orvain-canvas-node-surface); box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary); }
+.port[data-mode='near'],
+.port[data-mode='lit'] { background: var(--orvain-color-content-primary); box-shadow: 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-canvas-node-surface); }
+
+.port[data-interactive] { cursor: crosshair; }
+.port[data-interactive]::after { content: ''; position: absolute; inset: calc(var(--orvain-global-spacing-2) * -1px); }
+.port[data-interactive]:hover:not([data-wired], [data-mode]) { box-shadow: inset 0 0 0 calc(var(--orvain-border-width-md) * 1px) var(--orvain-color-content-primary); }
+
+/* data leaves or arrives: the port fades in from ink */
+.port[data-pulse] { animation: cp-fade var(--orvain-motion-duration-slowest) var(--orvain-motion-easing-standard); } /* a colour wash in place: no recipe, tokens only */
+@keyframes cp-fade { from { background-color: var(--orvain-color-content-primary); } }
+@media (prefers-reduced-motion: reduce) {
+  .port { transition: none; }
+  .port[data-pulse] { animation: none; }
+}

@@ -7,7 +7,7 @@ import {
   FlatButton,
   Input,
   SegmentedControl,
-  SwitchWithLabel,
+  Switch,
   Table,
   TableCell,
   TableHeaderCell,
@@ -72,7 +72,8 @@ function save() {
           { value: 'public', label: 'Public' },
         ]"
       />
-      <SwitchWithLabel
+      <Switch
+        label-layout="beside"
         v-model:checked="notify"
         label="Email me about activity"
         description="A short summary when something changes."

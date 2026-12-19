@@ -1,5 +1,5 @@
 /** Shared test-case titles for packages/{react,vue}/src/__tests__/SwitchToggleVariants.test.*
- *  (SwitchCheckIndicator, SwitchWithLabel, SwitchCard, IntegrationCard). */
+ *  (SwitchCheckIndicator, Switch beside, SwitchCard, IntegrationCard). */
 export const switchToggleItem = {
   name: 'SwitchCheckIndicator',
   decorative: 'decorative without a name (aria-hidden, no role)',
@@ -7,7 +7,7 @@ export const switchToggleItem = {
 } as const;
 
 export const switchToggleLabel = {
-  name: 'SwitchWithLabel',
+  name: 'Switch beside',
   role: 'renders a switch named by its label and described by its description',
   titleClick: 'clicking the title toggles the switch and reports the next state',
   readOnly: 'read-only: stays focusable, aria-readonly, and does not toggle',

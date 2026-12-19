@@ -1,0 +1,11 @@
+/* The time / date chip: a Badge (soft, neutral, pill) in a <time>.
+   Only the label colour follows the tone; the fill stays the neutral soft one. */
+.root {
+  display: inline-flex;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Tripled class so the tone wins over the Badge's own appearance rule. */
+.badge.badge.badge { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live.live.live { --bdg-text: var(--orvain-color-content-primary); --bdg-icon: var(--orvain-color-content-primary); }
+.late.late.late { --bdg-text: var(--orvain-color-warning-content-default); --bdg-icon: var(--orvain-color-warning-content-default); }

@@ -40,8 +40,6 @@ export function ColorArea({ model, height = 176, overlay, className, dimmed, gli
   return (
     <ColorSpectrum
       ref={el}
-      look="panel"
-      sliders="pair"
       height={height}
       hue={c.h}
       handleColor={hsvaCss(c, 1)}

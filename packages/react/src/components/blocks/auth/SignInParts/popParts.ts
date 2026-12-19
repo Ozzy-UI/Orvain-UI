@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { taReducedMotion } from '@orvain/utils';
+import { taReducedMotion, motionMs } from '@orvain/utils';
 import { useIsomorphicLayoutEffect } from '../../../../internal/useIsomorphicLayoutEffect';
 
 /** Closes on a press outside the card and the thing that opened it; plays the exit first. */
@@ -15,7 +15,7 @@ export function useDismiss(trigger: HTMLElement | null, anchor: HTMLElement | nu
     if (taReducedMotion()) onClose(refocus);
     else {
       setOut(true);
-      setTimeout(() => onClose(refocus), 140);
+      setTimeout(() => onClose(refocus), motionMs(undefined, 'fast'));
     }
   };
   const closeRef = useRef(close);

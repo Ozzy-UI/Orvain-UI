@@ -6,8 +6,8 @@
 
 .root {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: calc(var(--orvain-global-spacing-px) * 1px);
+  height: calc(var(--orvain-global-spacing-px) * 1px);
   margin: calc(var(--orvain-global-spacing-px) * -1px);
   padding: 0;
   overflow: hidden;

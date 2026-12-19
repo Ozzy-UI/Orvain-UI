@@ -1,0 +1,13 @@
+{
+  "metrics": {
+    "description": "Layout sizes the metric blocks and parts use: the plot and state heights that were magic numbers in the code.",
+    "layout": {
+      "stateHeight": { "value": "200", "type": "dimension", "description": "Height a metric card body keeps in a loading, empty or error state." },
+      "areaTrendChartHeight": { "value": "210", "type": "dimension", "description": "Height of the area trend block chart." },
+      "metricCardChartHeight": { "value": "164", "type": "dimension", "description": "Height of the metric card block chart." },
+      "headerMinHeight": { "value": "28", "type": "dimension", "description": "Shortest a metric card header grows." },
+      "legendItemBasis": { "value": "200", "type": "dimension", "description": "Flex basis of an inline metric legend item." },
+      "splitColumnMax": { "value": "240", "type": "dimension", "description": "Widest the figure column of a split metric block grows." }
+    }
+  }
+}

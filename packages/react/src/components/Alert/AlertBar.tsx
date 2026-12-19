@@ -7,7 +7,9 @@ import {
 import { clsx } from 'clsx';
 import type { OrvainMessageKey } from '@orvain/utils';
 import { IconBase } from '../Icon/IconBase';
-import { iconAlertTriangle, iconCheckCircleSolid, iconChevronRightSoft, iconCloseCircleSolid, iconHappy, iconInfoCircle, iconAiSparkleRounded } from '@orvain/icons';
+import { iconChevronRightSoft } from '@orvain/icons';
+import { ALERT_CARD_GLYPHS, STATUS_GLYPH } from './glyphs';
+import { AiMark } from '../AiMark';
 import { useDismissWithExit } from '../../internal/useDismissWithExit';
 import { enCommon, enNavigationBanner } from '@orvain/utils';
 import { useMessages } from '../../internal/useMessages';
@@ -15,17 +17,15 @@ import { Link } from '../Link';
 import { CloseButton } from '../../internal/CloseButton';
 import styles from '@orvain/styles/components/Alert/AlertBar.module.css';
 
-/** Figma "🚦 Status" plus the code-only `insight`: one AI-written sentence (sparkle glyph, AI accent tint). */
+/** Figma "🚦 Status" plus the code-only `insight`: one AI-written sentence (the AI Star mark, AI accent tint). */
 export type BannerIntent = 'error' | 'warning' | 'success' | 'information' | 'feature' | 'insight';
-export type BannerAppearance = 'filled' | 'light' | 'lighter' | 'stroke';
-/** `bar` = Figma's full-width page banner; `card` = the website's inline tip
- *  (24px radius, left-aligned, status icon in a white 38px chip). */
-export type BannerShape = 'bar' | 'card';
+/** `soft` (default): the lightest grey bar. `solid`: the bar filled with the status colour, for loud page-wide news. */
+export type BannerAppearance = 'soft' | 'solid';
 
 export interface AlertBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Figma "🚦 Status" axis. */
   intent?: BannerIntent;
-  /** Figma "🎨 Appearance" axis. */
+  /** `soft` (default) or `solid`. */
   appearance?: BannerAppearance;
   /** Figma "✏️ Edit Text" — banner title. */
   title?: ReactNode;
@@ -57,16 +57,10 @@ export interface AlertBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * icon. Defaults to the intent name (`navigation.banner.<intent>`); pass `''` to omit.
    */
   intentLabel?: string;
-  /** `bar` (default, Figma) or `card` (website inline tip).
-   *  @default 'bar' */
-  shape?: BannerShape;
   /** Live-region role. Defaults to `alert` for errors and `status` otherwise; pass `''` for none (a static tip). */
   role?: string | undefined;
   className?: string | undefined;
 }
-
-/** @deprecated Use `AlertProps` with `look="bar"`. */
-export type BannerProps = AlertBarProps;
 
 const INTENT_CLASS: Record<BannerIntent, string> = {
   error:       styles.intentError!,
@@ -78,10 +72,8 @@ const INTENT_CLASS: Record<BannerIntent, string> = {
 };
 
 const APPEARANCE_CLASS: Record<BannerAppearance, string> = {
-  filled:  styles.appFilled!,
-  light:   styles.appLight!,
-  lighter: styles.appLighter!,
-  stroke:  styles.appStroke!,
+  soft:  styles.appSoft!,
+  solid: styles.appSolid!,
 };
 
 const INTENT_LABEL_KEY = {
@@ -93,35 +85,27 @@ const INTENT_LABEL_KEY = {
   insight:     'navigation.banner.insight',
 } as const satisfies Record<BannerIntent, OrvainMessageKey>;
 
-/*
- * The status icons come from the icon set (24px grid), stroked at 1.8 so they draw 1.5px at 20px.
- * Success and Error are the set's filled discs: the check / X is a hole, and `discKnock` paints
- * --ban-knock behind it (intent colour on the white Filled disc, white on the intent-coloured disc elsewhere).
- */
+/* The banner draws the same status set as the alert cards and toasts (one icon per case), a little larger. */
+const BAR_GLYPH: Record<Exclude<BannerIntent, 'insight'>, keyof typeof ALERT_CARD_GLYPHS> = {
+  information: STATUS_GLYPH.info,
+  success: STATUS_GLYPH.success,
+  warning: STATUS_GLYPH.warning,
+  error: STATUS_GLYPH.error,
+  feature: STATUS_GLYPH.update,
+};
 
-/**
- * Default status icon per intent. Success uses Figma's check-circle; Error
- * uses an x-circle (QA review: a check says "done"); Feature uses the happy face on
- * every appearance — Figma's Feature/Filled layer is filled white by mistake
- * and exports as a plain disc, the intended glyph is the outline face.
- */
 function DefaultLeftIcon({ intent }: { intent: BannerIntent }) {
-  if (intent === 'warning') return <IconBase icon={iconAlertTriangle} size={20} strokeWidth={1.8} />;
-  if (intent === 'information') return <IconBase icon={iconInfoCircle} size={20} strokeWidth={1.8} />;
-  // `happy` is drawn on a 14.33 grid: 1.075 there is 1.5px at 20px.
-  if (intent === 'feature') return <IconBase icon={iconHappy} size={20} strokeWidth={1.075} />;
-  if (intent === 'insight') return <IconBase icon={iconAiSparkleRounded} size={20} strokeWidth={1.8} />;
-  // Error is an x-circle (QA review: a check says "done").
-  return <IconBase icon={intent === 'error' ? iconCloseCircleSolid : iconCheckCircleSolid} size={20} strokeWidth={1.8} className={styles.discKnock} />;
+  if (intent === 'insight') return <AiMark appearance="star" size="xs" />;
+  return <IconBase icon={ALERT_CARD_GLYPHS[BAR_GLYPH[intent]]} size={20} strokeWidth={1.6} />;
 }
 
-// Internal: the `bar` look of Alert (and the surface under its `tint` look). A full-width page banner or an inline card tip: status icon, title,
+// Internal: the `bar` look of Alert. A full-width page banner: status icon, title,
 // description, a link or action and a dismiss button. `intent="insight"` is the
-// one-sentence AI insight callout.
+// one-sentence AI insight callout. Hook: `data-stack="narrow"` on it stacks it as on a phone when its container is 480px or less.
 export const AlertBar = forwardRef<HTMLDivElement, AlertBarProps>((props, ref) => {
   const {
     intent = 'error',
-    appearance = 'filled',
+    appearance = 'soft',
     title,
     leftIcon = true,
     swapLeftIcon = null,
@@ -135,7 +119,6 @@ export const AlertBar = forwardRef<HTMLDivElement, AlertBarProps>((props, ref) =
     onDismiss,
     dismissAriaLabel: dismissAriaLabelProp,
     intentLabel: intentLabelProp,
-    shape = 'bar',
     className,
     role,
     ...rest
@@ -151,7 +134,7 @@ export const AlertBar = forwardRef<HTMLDivElement, AlertBarProps>((props, ref) =
     <div
       ref={setRef}
       role={role === '' ? undefined : (role ?? (intent === 'error' ? 'alert' : 'status'))}
-      className={clsx(styles.root, INTENT_CLASS[intent], APPEARANCE_CLASS[appearance], shape === 'card' && styles.shapeCard, className)}
+      className={clsx(styles.root, INTENT_CLASS[intent], APPEARANCE_CLASS[appearance], className)}
       {...rest}
     >
       {showLeftIcon && (

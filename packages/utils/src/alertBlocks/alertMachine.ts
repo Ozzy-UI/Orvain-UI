@@ -5,6 +5,7 @@
  * Success, info and warning close on their own (6, 8 and 10 s); errors stay until closed. Hovering, focusing or
  * opening an alert pauses it. This file holds the status, the timer and the job only: it draws nothing.
  */
+import { HoldClock } from '../clock';
 import { addTicker, reducedMotion, Store, watchVisible, type Ticker } from './clock';
 import type { AlertKind, AlertLook, AlertStatus } from './alertCopy';
 
@@ -77,7 +78,7 @@ export interface AlertFrame {
 }
 
 export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
-  vis = true;
+  readonly clock = Object.assign(new HoldClock(), { vis: true });
   private hooks: AlertViewHooks | null = null;
   /** The view tells the machine about the DOM: whether focus is inside, and when the slot is about to change. */
   setHooks(hooks: AlertViewHooks): void {
@@ -85,8 +86,6 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
   }
   private left = 0;
   private prog = 0;
-  private hover = false;
-  private focus = false;
   private gone = false;
   private busyJob = false;
   private runT: ReturnType<typeof setTimeout> | undefined;
@@ -139,7 +138,7 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
   }
 
   private computePaused() {
-    return !!(this.hover || this.focus || this.snap.open || this.snap.busy);
+    return !!(this.clock.held || this.snap.open || this.snap.busy);
   }
 
   /** Draws the alert again: a fresh element, or the same element with new content (`morph`). */
@@ -154,8 +153,8 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
     this.hooks?.willSwap(animate && !reducedMotion());
     this.left = total;
     this.gone = false;
-    this.hover = false;
-    this.focus = false;
+    this.clock.hover = false;
+    this.clock.focusWithin = false;
     this.set({
       gen: morph ? s.gen : s.gen + 1,
       inner: s.inner + 1,
@@ -175,11 +174,11 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
 
   /** The view says what the DOM knows after a redraw. */
   setHover(on: boolean) {
-    this.hover = on;
+    this.clock.hover = on;
     this.refresh();
   }
   setFocus(on: boolean) {
-    this.focus = on;
+    this.clock.focusWithin = on;
     this.refresh();
   }
   private refresh() {
@@ -224,7 +223,7 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
   toggle() {
     const open = !this.snap.open;
     this.left = this.snap.total;
-    this.set({ open, paused: !!(this.hover || this.focus || open || this.snap.busy), secs: Math.max(1, Math.ceil(this.left / 1000)) });
+    this.set({ open, paused: !!(this.clock.held || open || this.snap.busy), secs: Math.max(1, Math.ceil(this.left / 1000)) });
     this.emit({ type: 'toggle', open });
     this.pushFrame();
   }
@@ -289,8 +288,7 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
 
   tick(dt: number) {
     const s = this.snap;
-    if (s.closed || this.gone || !this.vis || (typeof document !== 'undefined' && document.hidden))
-      return;
+    if (s.closed || this.gone || this.clock.offscreen) return;
     if (s.phase === 'busy' && this.o.look === 'wash') {
       this.prog = Math.min(1, this.prog + dt / 2800);
       const pct = Math.round(this.prog * 100);
@@ -316,7 +314,7 @@ export class AlertMachine extends Store<AlertSnapshot> implements Ticker {
 
   /** Keeps the countdown from running while the block is off screen. */
   watch(el: Element): () => void {
-    return watchVisible(this, el);
+    return watchVisible(this.clock, el);
   }
 
   destroy() {

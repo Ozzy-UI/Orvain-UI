@@ -17,7 +17,7 @@
     },
     "rating": {
       "star": { "value": "color-mix(in srgb, {color.warning.surface.base} 86%, {color.content.primary})", "type": "color", "description": "The rating star (on): Figma Warning/Surface/Base #FF9000 darkened in the same hue to 3:1 on white, #E18206 (the rating blocks' star, owner call 2026-11-24). Follows warning.surface.base and content.primary in dark." },
-      "empty": { "value": "color-mix(in srgb, {color.content.primary} 12%, {color.surface.light})", "type": "color", "description": "The unfilled rating star or heart: 12% ink on the surface, #E5E5E5 (the rating blocks' empty glyph, owner call 2026-11-24). Follows content.primary and surface.light in dark." },
+      "empty": { "value": "{color.content.faint}", "type": "color", "description": "The unfilled rating star or heart (and the empty half of a half star): the muted content.faint step, a visible grey in both themes (#CBCBCB light, #8F8F8F dark). Was 12% ink on the surface, which nearly vanished in dark and on the half star in light (owner review 2026-12-08)." },
       "track": { "value": "color-mix(in srgb, {color.content.primary} 8%, {color.surface.light})", "type": "color", "description": "Rating breakdown bar track: 8% ink on the surface, opaque, #EEEEEE (the rating blocks' distribution track, owner call 2026-11-24). Follows content.primary and surface.light in dark." }
     },
     "surface": {
@@ -73,7 +73,7 @@
     },
     "success": {
       "surface": {
-        "meter": { "value": "{color.success.content.check}", "type": "color", "description": "Code-only #16a34a: success fill of the state ProgressBar. Dark follows success.content.check (#56ee3d)." }
+        "meter": { "value": "{color.success.content.check}", "type": "color", "description": "Code-only #16a34a: success fill of the state ProgressBar. Dark follows success.content.check (success.surface.solid, #1d8511)." }
       }
     },
     "error": {

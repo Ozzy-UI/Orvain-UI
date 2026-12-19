@@ -10,8 +10,8 @@ export interface Row2Props {
   tabbable?: boolean;
 }
 
-/** The tile intents of the navbar tones (IconTile `flat` fills). */
-const TILE_INTENT: Record<Exclude<NavbarTone, ''>, NonNullable<MegaMenuLinkTile['intent']>> = { brand: 'brand', violet: 'purple', success: 'green', warning: 'orange' };
+/** The tile intents of the navbar tones (IconTile `tone` fills). */
+const TILE_INTENT: Record<Exclude<NavbarTone, ''>, NonNullable<MegaMenuLinkTile['intent']>> = { brand: 'brand', violet: 'purple', success: 'success', warning: 'warning' };
 
 /** A panel row: a compact MegaMenuLink whose hover highlight is the panel's glider. */
 export function Row2({ row, onPreview, tabbable = true }: Row2Props) {

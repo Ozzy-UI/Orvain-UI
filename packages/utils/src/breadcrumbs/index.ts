@@ -51,13 +51,28 @@ export function bcRefinedFold(count: number, open: boolean): BcFold {
  * first, behind "…". The root and the current page always stay. `widths` is the
  * natural width of each crumb (separator included), `more` the width of "…" with its
  * separator, `avail` the room. Returns the number of folded crumbs (0 when all fit).
+ *
+ * `minCurrent` is the least width the current page keeps (about 12 characters of its
+ * label, with its separator and padding): crumbs fold before the page gets less than that,
+ * so it never squeezes into an empty pill. It reserves `max(natural, minCurrent)`.
+ *
+ * Folding a single crumb saves nothing ("… " is about as wide as a short crumb), so it
+ * never happens: when one would fold, all crumbs show if they fit with the current page at
+ * its minimum, otherwise two fold.
  */
-export function bcFitFold(widths: readonly number[], more: number, avail: number): number {
+export function bcFitFold(
+  widths: readonly number[],
+  more: number,
+  avail: number,
+  minCurrent = 0,
+): number {
   const n = widths.length;
   if (n <= 2) return 0;
   const total = widths.reduce((a, b) => a + b, 0);
   if (total <= avail) return 0;
-  let used = (widths[0] ?? 0) + more + (widths[n - 1] ?? 0);
+  const first = widths[0] ?? 0;
+  const cur = widths[n - 1] ?? 0;
+  let used = first + more + Math.max(cur, minCurrent);
   let keep = 0; // crumbs kept after the "…", counting back from the one before the current page
   for (let i = n - 2; i >= 1; i--) {
     const w = widths[i] ?? 0;
@@ -65,7 +80,13 @@ export function bcFitFold(widths: readonly number[], more: number, avail: number
     used += w;
     keep += 1;
   }
-  return Math.max(1, n - 2 - keep);
+  const hidden = Math.max(1, n - 2 - keep);
+  if (hidden !== 1) return hidden;
+  // One crumb is never worth a "…": show it when everything fits with the current page at its
+  // minimum, else fold the next one too (a trail of three has no next one: show it).
+  const floor = minCurrent > 0 ? Math.min(cur, minCurrent) : cur;
+  if (n <= 3 || total - cur + floor <= avail) return 0;
+  return 2;
 }
 
 /** The crumbs a fit fold shows, with `-1` for "…" (hidden = folded count, oldest first). */

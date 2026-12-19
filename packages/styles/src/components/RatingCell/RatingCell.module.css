@@ -1,18 +1,21 @@
 /* ============================================================
    RatingCell — CSS Module
-   The one rating cell. Two shapes:
+   The one rating cell. Four shapes:
    - tile (default): Figma "Rating Cell [1.0]" (5288:192), a 56 × 56 toggle
      tile (Spacing/12 padding around a 32px solid glyph), Radius/10, raised.
    - bar: Figma "Rating Bar Items [1.0]" (5288:271), one 64 × 36 cell of
-     "Rating Bar [1.0]" (RatingBar). Its 1px Neutrals/Border/Subtle stroke sits
-     inside the cell, so it is an inset box-shadow (no layout space); RatingBar
-     replaces it with its own row ring + dividers.
+     "Rating Bar [1.0]" (RatingBar). Its hairline sits inside the cell, so it is
+     an inset ring (no layout space); RatingBar replaces it with its own row
+     border + dividers.
+   - tray: one 52px cell of the RatingBar tray (the face picker of the rating
+     blocks); the pick is a thumb the bar slides under it.
+   - round: one round cell of the compact picker; the pick is a raised disc.
    Content: a solid glyph, an outline glyph that fills on hover, an emoji or a
    number.
    ============================================================ */
 
 .root {
-  --rating-cell-on: var(--orvain-color-rating-star); /* rating.star (the one star, #E18206) — Star on */
+  --rating-cell-on: var(--orvain-color-rating-star); /* rating.star (the one star) — Star on */
 
   appearance: none;
   align-items: center;
@@ -25,16 +28,15 @@
 
 /* ── Shape: tile ─────────────────────────────────────────────── */
 .shapeTile {
+  composes: tint from '../../internal/Motion.module.css';
   display: inline-flex;
   flex-shrink: 0;
   padding: calc(var(--orvain-global-spacing-3) * 1px); /* Spacing/12 */
   border-radius: calc(var(--orvain-border-radius-md) * 1px);
   background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
-  /* Effect style Component/Light: Neutrals/Overlays/Soft 1px ring,
-     Neutrals/Overlays/Medium 0 2 3 -1, Neutrals/Overlays/Light x3 0 1 0. */
-  box-shadow: var(--orvain-shadow-ring), var(--orvain-shadow-hairline);
-  color: var(--orvain-color-surface-glyph-empty); /* rating.color.empty — off glyph */
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), scale var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+  /* A hairline (inset, takes no space) and the one soft shadow. */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle), var(--orvain-shadow-lift-soft);
+  color: var(--orvain-color-rating-empty); /* off glyph */
 }
 
 /* Turning a tile on settles a little slower than a hover. */
@@ -42,27 +44,69 @@
   transition-duration: var(--orvain-motion-duration-base);
 }
 
-.shapeTile:active {
-  scale: var(--orvain-motion-press-scale-small);
-  transition-duration: var(--orvain-motion-duration-instant);
-}
-
 /* ── Shape: bar ──────────────────────────────────────────────── */
 .shapeBar {
+  composes: tint from '../../internal/Motion.module.css';
   display: flex;
   gap: calc(var(--orvain-global-spacing-1) * 1px); /* Spacing/4 */
-  width: 64px; /* Sizing/64 */
-  min-height: 36px; /* Figma cell height (20 glyph + 2 × Spacing/8) */
+  width: calc(var(--orvain-global-spacing-16) * 1px); /* Sizing/64 */
+  min-height: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px); /* Figma cell height (20 glyph + 2 × Spacing/8) */
   padding: calc(var(--orvain-global-spacing-2) * 1px) calc(var(--orvain-global-spacing-1) * 1px); /* Spacing/8, Spacing/4 */
-  background: var(--orvain-color-surface-light, #ffffff); /* Neutrals/Surface/Clear */
-  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-border-subtle, #f1f1f3); /* Neutrals/Border/Subtle, Border/1 */
-  color: var(--orvain-color-content-faint); /* Neutrals/Content/Faint — outline glyph + hover glyph */
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px); /* the soft rounded cell, like the tray's */
+  background: var(--orvain-color-surface-light); /* Neutrals/Surface/Clear */
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle); /* Neutrals/Border/Subtle, hairline */
+  color: var(--rating-cell-off, var(--orvain-color-content-faint)); /* Neutrals/Content/Faint — outline glyph + hover glyph; a host on a grey track steps it up (--rating-cell-off) */
   font: inherit;
-  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
+}
+
+/* ── Shape: tray ─────────────────────────────────────────────── */
+/* Hook: --rating-cell-height (52px). */
+.shapeTray {
+  position: relative;
+  z-index: var(--orvain-z-index-raised);
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: var(--rating-cell-height, calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-1)) * 1px));
+  padding: 0;
+  border-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  background: none;
+  font: inherit;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), filter var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.shapeTray:not(.active):not(.readOnly):hover {
+  background: var(--orvain-color-surface-softer);
+}
+
+/* ── Shape: round ────────────────────────────────────────────── */
+/* Hooks: --rating-bar-cell-size (44px), --rating-bar-cell-radius (round). The hairline is a real
+   transparent border, so the pick only recolours it (no size change). */
+.shapeRound {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--rating-bar-cell-size, calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px));
+  height: var(--rating-bar-cell-size, calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px));
+  padding: 0;
+  border: calc(var(--orvain-border-width-hair) * 1px) solid transparent;
+  border-radius: var(--rating-bar-cell-radius, calc(var(--orvain-border-radius-full) * 1px));
+  background: none;
+  font: inherit;
+  transition: background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), filter var(--orvain-motion-duration-base) var(--orvain-motion-easing-standard);
+}
+
+.shapeRound:not(.active):not(.readOnly):hover {
+  background: var(--orvain-color-surface-softer);
+}
+
+.shapeRound.active {
+  border-color: var(--orvain-color-border-subtle);
+  background: var(--orvain-color-surface-light); /* flat: the hairline marks it, no shadow */
 }
 
 .typeHeart {
-  --rating-cell-on: var(--orvain-color-error-border-focused); /* Constants/Error — Heart on */
+  --rating-cell-on: var(--orvain-color-error-surface-base); /* the heart red */
 }
 
 /* On: the glyph takes the type colour. */
@@ -70,12 +114,17 @@
   color: var(--rating-cell-on);
 }
 
-/* Tile hover: Neutrals/Overlays/Light x2 tile, no shadow; the off glyph
-   darkens to Neutrals/Content/Faint. */
+/* Tile hover: a grey wash, no shadow; the off glyph darkens to Neutrals/Content/Faint.
+   A hovered tile that is on goes one grey step further. */
 .shapeTile.stateHover,
 .shapeTile:hover {
-  background: var(--orvain-color-overlay-light-x2);
-  box-shadow: none;
+  background: var(--orvain-color-surface-softer);
+  box-shadow: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-border-subtle);
+}
+
+.shapeTile.active.stateHover,
+.shapeTile.active:hover {
+  background: var(--orvain-color-surface-muted);
 }
 
 .shapeTile.stateHover:not(.active),
@@ -83,9 +132,11 @@
   color: var(--orvain-color-content-faint); /* Neutrals/Content/Faint */
 }
 
-.shapeTile:focus-visible {
-  outline: var(--orvain-focus-ring-width) solid var(--orvain-color-focus-ring);
-  outline-offset: var(--orvain-focus-gap-width);
+.shapeTile:focus-visible,
+.shapeTray:focus-visible,
+.shapeRound:focus-visible {
+  outline: none;
+  box-shadow: var(--orvain-shadow-focus);
 }
 
 .shapeBar:focus-visible {
@@ -121,23 +172,31 @@
   display: block;
 }
 
-/* Emoji / Number on: grey cell. */
-.active.typeEmoji,
-.active.typeNumber {
-  background: var(--orvain-color-surface-disabled, #f2f2f3); /* Neutrals/Surface/Disabled */
+/* Emoji / Number on: grey cell; hovered, one step further. */
+.shapeBar.active.typeEmoji,
+.shapeBar.active.typeNumber,
+.shapeTile.active.typeEmoji,
+.shapeTile.active.typeNumber {
+  background: var(--orvain-color-surface-softer); /* Neutrals/Surface/Softer */
+}
+
+.shapeBar.active.typeEmoji:hover,
+.shapeBar.active.typeNumber:hover,
+.shapeTile.active.typeEmoji:hover,
+.shapeTile.active.typeNumber:hover {
+  background: var(--orvain-color-surface-muted);
 }
 
 .label {
+  composes: tint from '../../internal/Motion.module.css';
   flex: 1 0 0;
   min-width: 0;
   font-family: var(--orvain-typography-font-family-primary);
   font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   font-weight: var(--orvain-typography-font-weight-bold); /* TypeScale/Label-md-Bold/Weight */
   line-height: var(--orvain-typography-line-height-ratio140);
-  letter-spacing: -0.21px;
   text-align: center;
   color: var(--orvain-color-content-subtle); /* Neutrals/Content/Muted */
-  font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 /* Number hover / on: Neutrals/Content/Primary. */
@@ -150,37 +209,29 @@
 .emoji {
   display: block;
   flex-shrink: 0;
-  width: 20px; /* Sizing/20 */
-  height: 20px;
+  width: calc(var(--orvain-global-spacing-5) * 1px); /* Sizing/20 */
+  height: calc(var(--orvain-global-spacing-5) * 1px);
   object-fit: cover;
 }
 
 .shapeTile .emoji {
-  width: 32px;
-  height: 32px;
+  width: calc(var(--orvain-global-spacing-8) * 1px);
+  height: calc(var(--orvain-global-spacing-8) * 1px);
 }
 
-/* ── Motion: the picked outline glyph pops in with a small overshoot; the
-   label colour cross-fades on hover. ── */
-.active .glyphSolid {
-  animation: ods-rating-pick var(--orvain-motion-duration-base) var(--orvain-motion-easing-spring);
+/* Tray / round faces: the glyph ladder 30 / 26 (a hook for the round look). */
+.shapeTray .emoji {
+  width: calc((var(--orvain-global-spacing-8) - var(--orvain-global-spacing-0-5)) * 1px); /* 30 */
+  height: calc((var(--orvain-global-spacing-8) - var(--orvain-global-spacing-0-5)) * 1px);
+  pointer-events: none;
 }
 
-@keyframes ods-rating-pick {
-  from { transform: scale(0.7); }
-}
-
-.label {
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
-}
-
-.shapeBar:not(.readOnly):active {
-  transition-duration: var(--orvain-motion-duration-instant);
+.shapeRound .emoji {
+  width: var(--rating-bar-face-size, calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-0-5)) * 1px)); /* 26 */
+  height: var(--rating-bar-face-size, calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-0-5)) * 1px));
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root,
-  .label { transition: none; }
-  .shapeTile:active { scale: none; }
-  .active .glyphSolid { animation: none; }
+  .root { transition: none; }
 }

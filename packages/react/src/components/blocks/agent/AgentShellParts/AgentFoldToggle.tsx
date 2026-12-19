@@ -11,7 +11,7 @@ export interface AgentFoldToggleProps {
   onToggle: () => void;
 }
 
-/** The fold chevron at the end of an agent block's ink header. Internal. */
+/** The fold chevron at the end of an agent block's ink header (an `actions` item of AgentHeader). Internal. */
 export function AgentFoldToggle({ folded, onToggle }: AgentFoldToggleProps) {
   const t = useMessages(enGeneralAgent);
   return (
@@ -26,7 +26,7 @@ export function AgentFoldToggle({ folded, onToggle }: AgentFoldToggleProps) {
       aria-label={folded ? t('general.agent.unfold') : t('general.agent.fold')}
       onClick={onToggle}
     >
-      <IconBase className={shell.chevron} icon={iconChevronDown} size={16} aria-hidden="true" />
+      <IconBase className={shell.chevron} icon={iconChevronDown} size="md" aria-hidden="true" />
     </IconButton>
   );
 }

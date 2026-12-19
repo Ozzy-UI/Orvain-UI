@@ -14,6 +14,27 @@
         "surface": { "value": "{color.surface.muted}", "type": "color", "description": "CardFooter tone=\"tinted\" strip fill" },
         "border":  { "value": "{color.border.subtle}", "type": "color", "description": "CardFooter tone=\"tinted\" hairline above the strip" }
       }
+    },
+    "layout": {
+      "scrubCarouselHeight": { "value": "96", "type": "dimension", "description": "Height of the apartment scrub carousel." },
+      "flipPerspective": { "value": "1600", "type": "dimension", "description": "Perspective depth of a flipping card." },
+      "menuMinWidth": { "value": "220", "type": "dimension", "description": "Narrowest a card menu grows." },
+      "flightQrSize": { "value": "104", "type": "dimension", "description": "Size of the flight QR code." },
+      "flightHeaderBasis": { "value": "140", "type": "dimension", "description": "Flex basis of the flight header name." },
+      "flightRouteMidMin": { "value": "64", "type": "dimension", "description": "Narrowest the flight route middle column grows." },
+      "flightRouteMidMinCompact": { "value": "44", "type": "dimension", "description": "Narrowest the flight route middle column grows in a compact card." },
+      "homeTitleBasis": { "value": "220", "type": "dimension", "description": "Flex basis of the home listing title." },
+      "actionBasis": { "value": "160", "type": "dimension", "description": "Flex basis of a card action button." },
+      "jobPosterBasis": { "value": "180", "type": "dimension", "description": "Flex basis of the job poster line." },
+      "qrLargeWidth": { "value": "220", "type": "dimension", "description": "Width of the large QR code." },
+      "walletFaceMinWidth": { "value": "196", "type": "dimension", "description": "Narrowest a wallet card face grows." },
+      "walletQrWidth": { "value": "132", "type": "dimension", "description": "Width of the wallet QR code." },
+      "walletActionBasis": { "value": "150", "type": "dimension", "description": "Flex basis of a wallet action button." },
+      "recipeTagInset": { "value": "24", "type": "dimension", "description": "Space the recipe tag leaves on both sides of its card." },
+      "recipePhotoHeight": { "value": "216", "type": "dimension", "description": "Height of the recipe photo." },
+      "servingsPhotoHeight": { "value": "200", "type": "dimension", "description": "Height of the servings card photo." },
+      "recipePhotoHeightCompact": { "value": "180", "type": "dimension", "description": "Height of the recipe photo in a compact card." },
+      "servingsPhotoHeightCompact": { "value": "172", "type": "dimension", "description": "Height of the servings card photo in a compact card." }
     }
   }
 }

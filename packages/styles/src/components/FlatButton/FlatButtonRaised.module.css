@@ -14,7 +14,7 @@
      default  — --skb-shadow-default
      hover    — bg shift + --skb-shadow-hover (Secondary: tint only)
      pressed  — NO effects at all (flat solid bg)
-     focused  — --skb-shadow-focused: default stack + 1px white gap
+     focused  — --skb-shadow-focused: default stack + calc(var(--orvain-global-spacing-px) * 1px) white gap
                 + 3px halo
      disabled — NO effects (Secondary: 1px inside stroke)
    ============================================================ */
@@ -25,7 +25,7 @@
   --skb-bg-hover: var(--orvain-color-surface-strong);
   --skb-bg-pressed: var(--orvain-color-surface-dark-pressed);
   --skb-ring-color: var(--orvain-color-border-strong);
-  --skb-ring-width: 2px;
+  --skb-ring-width: calc(var(--orvain-global-spacing-0-5) * 1px);
   --skb-text: var(--orvain-color-content-on-solid);
   /* Focused: ring colour (defaults to the resting ring), white gap, halo.
      The halo takes the intent's colour so focus reads as part of the button;
@@ -36,29 +36,27 @@
      design decision: a better touch target than the old 24px base). Grows
      at the two Figma breakpoints near the end of this file (tablet 40px,
      desktop 48px) unless the `size` prop pins one scale. */
-  --skb-height: 32px;
+  --skb-height: calc(var(--orvain-global-spacing-8) * 1px);
   --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
   --skb-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px);
-  --skb-only-icon-size: 32px;
+  --skb-only-icon-size: calc(var(--orvain-global-spacing-8) * 1px);
   --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --skb-icon-size: 14px;
+  --skb-icon-size: calc(var(--orvain-global-spacing-3-5) * 1px);
   --skb-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --skb-content-spacing: 4px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-1) * 1px);
 
   /* Figma "Skeuomorphic Button Effects" — Primary drops, top-most first */
-  --skb-drops:
-    0 16px 8px color-mix(in srgb, var(--orvain-color-elevation-shadow) 2%, transparent),
-    0 12px 6px color-mix(in srgb, var(--orvain-color-elevation-shadow) 4%, transparent),
-    0 4px 4px color-mix(in srgb, var(--orvain-color-elevation-shadow) 6%, transparent),
-    0 1.5px 3px color-mix(in srgb, var(--orvain-color-elevation-shadow) 8%, transparent);
-  --skb-highlight: inset 0 1px 2px var(--orvain-color-overlay-white-medium);
+  --skb-drops: var(--orvain-shadow-lift-soft);
+  --skb-highlight: inset 0 calc(var(--orvain-global-spacing-px) * 1px) calc(var(--orvain-global-spacing-0-5) * 1px) var(--orvain-color-overlay-white-medium);
   --skb-shadow-default:
     var(--skb-drops),
     0 0 0 var(--skb-ring-width) var(--skb-ring-color),
     var(--skb-highlight);
   --skb-shadow-hover: var(--skb-shadow-default);
+  /* The outer focus ring: brand blue, or the intent's own colour (set per intent below). */
+  --skb-focus-ring: var(--orvain-shadow-focus);
   --skb-shadow-focused:
-    var(--orvain-shadow-focus),
+    var(--skb-focus-ring),
     var(--skb-drops),
     0 0 0 var(--skb-ring-width) var(--skb-focus-ring-color),
     var(--skb-highlight);
@@ -173,14 +171,17 @@
   --skb-ring-width: var(--skb-secondary-ring);
   /* Figma Secondary Default (coloured intents), top-most first */
   --skb-shadow-default:
-    0 0 0 var(--skb-ring-width) var(--skb-ring-color),
-    var(--orvain-shadow-ring),
-    var(--orvain-shadow-hairline);
+    0 0 0 var(--skb-ring-width) var(--skb-ring-color);
   /* Hover is the intent tint alone over the resting stack, the same step
      FlatButton's secondary uses. Figma's six-drop hover lift (down to 48px)
      read too heavy next to the other buttons. */
   --skb-shadow-hover: var(--skb-shadow-default);
 }
+
+/* Success, Warning and Error: the focus ring takes the intent's own colour. */
+.intentSuccess { --skb-focus-ring: var(--orvain-shadow-focus-success); }
+.intentWarning { --skb-focus-ring: var(--orvain-shadow-focus-warning); }
+.intentError { --skb-focus-ring: var(--orvain-shadow-focus-error); }
 
 /* ============================================================
    INTENTS — Primary (filled)
@@ -203,12 +204,12 @@
 }
 
 .intentSuccess.variantPrimary {
-  --skb-bg: var(--orvain-color-success-surface-base);
-  --skb-bg-hover: var(--orvain-color-success-surface-hover);
+  --skb-bg: var(--orvain-color-success-surface-solid);
+  --skb-bg-hover: var(--orvain-color-success-surface-pressed);
   --skb-bg-pressed: var(--orvain-color-success-surface-pressed);
-  --skb-ring-color: var(--orvain-color-success-surface-base);
-  /* White fails on the bright default and hover fills; the pressed fill is dark. */
-  --skb-text: var(--orvain-color-content-on-bright);
+  --skb-ring-color: var(--orvain-color-success-surface-solid);
+  /* One white label in every state (as FlatButton): the solid fill passes white and hover / press only go darker. */
+  --skb-text: var(--orvain-color-content-on-dark);
   --skb-text-pressed: var(--orvain-color-content-on-dark);
 }
 
@@ -250,9 +251,9 @@
 
 .intentNeutral.variantSecondary {
   --skb-bg: var(--orvain-color-surface-light);
-  --skb-bg-hover: var(--orvain-color-overlay-light-x2);
-  --skb-bg-pressed: var(--orvain-color-overlay-soft);
-  --skb-ring-color: var(--orvain-color-border-default);
+  --skb-bg-hover: var(--orvain-color-surface-softer);
+  --skb-bg-pressed: var(--orvain-color-surface-soft);
+  --skb-ring-color: var(--orvain-color-border-subtle);
   --skb-focus-ring-color: var(--orvain-color-border-strong); /* Figma Focused ring: Neutrals/Border/Strong */
   --skb-text: var(--orvain-button-skeuomorphic-neutral-text-default);
   /* Figma Neutral Secondary Default: the ring only. Hover adds FlatButton's
@@ -262,8 +263,8 @@
 
 .intentBrand.variantSecondary {
   --skb-bg: var(--orvain-color-surface-light);
-  --skb-bg-hover: var(--orvain-color-brand-surface-clear); /* Figma Brand/Surface/Lighter */
-  --skb-bg-pressed: var(--orvain-color-brand-surface-subtle);
+  --skb-bg-hover: var(--orvain-color-surface-softer);
+  --skb-bg-pressed: var(--orvain-color-surface-soft);
   --skb-ring-color: var(--orvain-color-brand-content-default);
   --skb-text: var(--orvain-color-brand-content-default);
   --skb-text-pressed: var(--orvain-color-brand-content-on-tint); /* 4.5:1 on the pressed Brand/Surface/Subtle */
@@ -274,7 +275,7 @@
   --skb-bg-hover: var(--orvain-color-interaction-hover-success-secondary);
   --skb-bg-pressed: var(--orvain-color-interaction-pressed-success-secondary);
   --skb-ring-color: var(--orvain-color-success-border-focused);
-  --skb-focus-ring-color: var(--orvain-color-success-surface-base); /* Figma Focused ring: Success/Surface/Base */
+  --skb-focus-ring-color: var(--orvain-color-success-surface-solid); /* Figma Focused ring: Success/Surface/Base */
   --skb-text: var(--orvain-color-success-content-on-tint);
   --skb-text-pressed: var(--orvain-color-success-content-on-pressed);
 }
@@ -290,8 +291,8 @@
 
 .intentError.variantSecondary {
   --skb-bg: var(--orvain-color-surface-light);
-  --skb-bg-hover: var(--orvain-color-error-surface-clear);
-  --skb-bg-pressed: var(--orvain-color-error-surface-subtle);
+  --skb-bg-hover: var(--orvain-color-surface-softer);
+  --skb-bg-pressed: var(--orvain-color-surface-soft);
   --skb-ring-color: var(--orvain-color-error-border-focused);
   --skb-text: var(--orvain-color-error-content-on-tint);
 }
@@ -303,8 +304,8 @@
   --skb-ring-color: var(--orvain-color-border-on-dark);
   --skb-text: var(--orvain-color-content-on-dark);
   /* Figma: 1px INSIDE stroke, no drops (default and hover) */
-  --skb-shadow-default: inset 0 0 0 1px var(--skb-ring-color);
-  --skb-shadow-hover: inset 0 0 0 1px var(--skb-ring-color);
+  --skb-shadow-default: inset 0 0 0 calc(var(--orvain-global-spacing-px) * 1px) var(--skb-ring-color);
+  --skb-shadow-hover: inset 0 0 0 calc(var(--orvain-global-spacing-px) * 1px) var(--skb-ring-color);
   /* Figma Focused: 1px inside stroke .20 + 2px black ring + 4px halo. Figma's
      halo is white .24 (under 3:1 on dark), so it takes the solid light ring.
      (Figma's extra white .01 fill is invisible and not copied.) */
@@ -380,30 +381,30 @@
    ============================================================ */
 
 @media (min-width: 768px) { /* breakpoint.tablet.min */
-  .variantSecondary { --skb-secondary-ring: 1px; } /* button.scale.effectSpread.sm */
+  .variantSecondary { --skb-secondary-ring: calc(var(--orvain-global-spacing-px) * 1px); } /* button.scale.effectSpread.sm */
   .button {
-    --skb-height: 40px;
+    --skb-height: calc(var(--orvain-global-spacing-10) * 1px);
     --skb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
     --skb-pill-padding: calc(var(--orvain-global-spacing-5) * 1px);
-    --skb-only-icon-size: 40px;
+    --skb-only-icon-size: calc(var(--orvain-global-spacing-10) * 1px);
     --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
     --skb-icon-size: 18px;
     --skb-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
-    --skb-content-spacing: 6px;
+    --skb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
   }
 }
 
 @media (min-width: 1024px) { /* breakpoint.desktop.min */
   .variantSecondary { --skb-secondary-ring: 1.5px; } /* button.scale.effectSpread.md */
   .button {
-    --skb-height: 48px;
+    --skb-height: calc(var(--orvain-global-spacing-12) * 1px);
     --skb-h-padding: calc(var(--orvain-global-spacing-6) * 1px);
     --skb-pill-padding: calc(var(--orvain-global-spacing-8) * 1px);
-    --skb-only-icon-size: 48px;
+    --skb-only-icon-size: calc(var(--orvain-global-spacing-12) * 1px);
     --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-    --skb-icon-size: 20px;
+    --skb-icon-size: calc(var(--orvain-global-spacing-5) * 1px);
     --skb-radius: calc(var(--orvain-border-radius-lg) * 1px);
-    --skb-content-spacing: 6px;
+    --skb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
   }
 }
 
@@ -415,50 +416,50 @@
    ============================================================ */
 
 .button.sizeXxs {
-  --skb-height: 24px;
+  --skb-height: calc(var(--orvain-global-spacing-6) * 1px);
   --skb-h-padding: calc(var(--orvain-global-spacing-2) * 1px);
   --skb-pill-padding: calc(var(--orvain-global-spacing-2-5) * 1px);
-  --skb-only-icon-size: 24px;
+  --skb-only-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
   --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --skb-icon-size: 12px;
+  --skb-icon-size: calc(var(--orvain-global-spacing-3) * 1px);
   --skb-radius: calc(var(--orvain-border-radius-tag) * 1px);
-  --skb-content-spacing: 4px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-1) * 1px);
 }
 .variantSecondary.sizeXxs { --skb-secondary-ring: 0.8px; } /* button.scale.effectSpread.xs */
 
 .button.sizeXs {
-  --skb-height: 32px;
+  --skb-height: calc(var(--orvain-global-spacing-8) * 1px);
   --skb-h-padding: calc(var(--orvain-global-spacing-3) * 1px);
   --skb-pill-padding: calc(var(--orvain-global-spacing-3-5) * 1px);
-  --skb-only-icon-size: 32px;
+  --skb-only-icon-size: calc(var(--orvain-global-spacing-8) * 1px);
   --skb-font-size: calc(var(--orvain-typography-font-size-xs) * 1px);
-  --skb-icon-size: 14px;
+  --skb-icon-size: calc(var(--orvain-global-spacing-3-5) * 1px);
   --skb-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --skb-content-spacing: 4px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-1) * 1px);
 }
 .variantSecondary.sizeXs { --skb-secondary-ring: 0.8px; } /* button.scale.effectSpread.xs */
 
 .button.sizeSm {
-  --skb-height: 40px;
+  --skb-height: calc(var(--orvain-global-spacing-10) * 1px);
   --skb-h-padding: calc(var(--orvain-global-spacing-4) * 1px);
   --skb-pill-padding: calc(var(--orvain-global-spacing-5) * 1px);
-  --skb-only-icon-size: 40px;
+  --skb-only-icon-size: calc(var(--orvain-global-spacing-10) * 1px);
   --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
   --skb-icon-size: 18px;
   --skb-radius: calc(var(--orvain-border-radius-md-plus) * 1px);
-  --skb-content-spacing: 6px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
-.variantSecondary.sizeSm { --skb-secondary-ring: 1px; } /* button.scale.effectSpread.sm */
+.variantSecondary.sizeSm { --skb-secondary-ring: calc(var(--orvain-global-spacing-px) * 1px); } /* button.scale.effectSpread.sm */
 
 .button.sizeMd {
-  --skb-height: 48px;
+  --skb-height: calc(var(--orvain-global-spacing-12) * 1px);
   --skb-h-padding: calc(var(--orvain-global-spacing-6) * 1px);
   --skb-pill-padding: calc(var(--orvain-global-spacing-8) * 1px);
-  --skb-only-icon-size: 48px;
+  --skb-only-icon-size: calc(var(--orvain-global-spacing-12) * 1px);
   --skb-font-size: calc(var(--orvain-typography-font-size-sm) * 1px);
-  --skb-icon-size: 20px;
+  --skb-icon-size: calc(var(--orvain-global-spacing-5) * 1px);
   --skb-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  --skb-content-spacing: 6px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-1-5) * 1px);
 }
 .variantSecondary.sizeMd { --skb-secondary-ring: 1.5px; } /* button.scale.effectSpread.md */
 
@@ -470,9 +471,9 @@
   --skb-font-size: calc(var(--orvain-typography-font-size-md) * 1px);
   --skb-icon-size: 28px;
   --skb-radius: calc(var(--orvain-border-radius-xl) * 1px);
-  --skb-content-spacing: 8px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-2) * 1px);
 }
-.variantSecondary.sizeLg { --skb-secondary-ring: 2px; } /* button.scale.effectSpread.lg */
+.variantSecondary.sizeLg { --skb-secondary-ring: calc(var(--orvain-global-spacing-0-5) * 1px); } /* button.scale.effectSpread.lg */
 
 .button.sizeXl {
   --skb-height: 72px;
@@ -480,11 +481,11 @@
   --skb-pill-padding: calc(var(--orvain-global-spacing-12) * 1px);
   --skb-only-icon-size: 72px;
   --skb-font-size: calc(var(--orvain-typography-font-size-lg) * 1px);
-  --skb-icon-size: 32px;
+  --skb-icon-size: calc(var(--orvain-global-spacing-8) * 1px);
   --skb-radius: calc(var(--orvain-border-radius-xl-plus) * 1px);
-  --skb-content-spacing: 10px;
+  --skb-content-spacing: calc(var(--orvain-global-spacing-2-5) * 1px);
 }
-.variantSecondary.sizeXl { --skb-secondary-ring: 2px; } /* button.scale.effectSpread.lg */
+.variantSecondary.sizeXl { --skb-secondary-ring: calc(var(--orvain-global-spacing-0-5) * 1px); } /* button.scale.effectSpread.lg */
 
 /* ============================================================
    TRANSLUCENT — Figma Card page "$650" button (Vacation v1/v2):
@@ -497,7 +498,7 @@
   --skb-bg: var(--orvain-color-overlay-white);
   --skb-bg-hover: var(--skb-bg);
   --skb-bg-pressed: var(--skb-bg);
-  --skb-text: var(--orvain-color-content-on-solid);
+  --skb-text: var(--orvain-color-content-on-dark);
   --skb-shadow-default: none;
   --skb-shadow-hover: none;
 }

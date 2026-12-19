@@ -33,6 +33,7 @@
    ============================================================ */
 
 .root {
+  composes: tint from '../../internal/Motion.module.css';
   --_height:    var(--field-trigger-height, 60px);        /* TextField/FixedHeight-Field */
   --_radius:    var(--field-trigger-radius, calc(var(--orvain-border-radius-xl) * 1px));        /* TextField/Radius Default */
   --_pad-start: var(--field-trigger-pad-start, calc(var(--orvain-global-spacing-4) * 1px));     /* 19px content inset − 1px border */
@@ -63,11 +64,6 @@
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    border-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard),
-    color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 /* ── Sizes (md is the base) ───────────────────────────────── */
@@ -132,7 +128,7 @@
 /* ── Shadow=Yes ───────────────────────────────────────────── */
 
 .shadow {
-  --_shadow: var(--orvain-shadow-hairline);
+  --_shadow: var(--orvain-shadow-lift-soft);
 }
 
 /* ── Content ──────────────────────────────────────────────── */
@@ -163,6 +159,7 @@
 }
 
 .text {
+  composes: tint from '../../internal/Motion.module.css';
   flex: 1 0 0;
   min-width: 0;
   overflow: hidden;
@@ -173,7 +170,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-feature-settings: 'calt' 0, 'liga' 0;
-  transition: color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 
 .placeholder {
@@ -184,6 +180,7 @@
 .trailing {
   display: inline-flex;
   flex-shrink: 0;
+  color: var(--_placeholder); /* ink key caps take the muted field ink, so they read on every tone */
   align-items: center;
   gap: calc(var(--orvain-global-spacing-0-5) * 1px);
 }

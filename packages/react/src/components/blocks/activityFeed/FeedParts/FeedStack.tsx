@@ -19,8 +19,6 @@ export interface FeedStackProps {
   /** How many of its events are unread: the brand pill (gone at zero). */
   unread: number;
   open: boolean;
-  /** Events that arrived after the first paint: their face pops in. */
-  arriving: ReadonlySet<string>;
   onToggle: () => void;
   /** The rows, drawn by the block with `FeedEventRow`. */
   children: ReactNode;
@@ -29,18 +27,18 @@ export interface FeedStackProps {
 /**
  * A run of changes folded into one grey stack: the people as overlapping faces,
  * "Ava, Mia and Tom · 5 changes" (the figure rolls), a muted summary with the
- * time span, a count pill of what is unread, all on one flat grey card (no layers, no shadow).
+ * time span, a soft count pill of what is unread, all on one flat grey card (no layers, no shadow).
  * Opening it fans the rows out with a short stagger. The head is one tab stop
  * with `aria-expanded`. Internal to the activity feed blocks.
  */
-export function FeedStack({ id, events, summary, unread, open, arriving, onToggle, children }: FeedStackProps) {
+export function FeedStack({ id, events, summary, unread, open, onToggle, children }: FeedStackProps) {
   const t = useMessages(enDataActivityFeed);
   const uid = useId();
   const people = feedPeople(events);
-  const faces: { actor: string; face: string; fresh: boolean }[] = [];
+  const faces: { actor: string; face: string }[] = [];
   for (const e of events) {
     const face = e.actorFace ?? e.lead.face;
-    if (e.actor && face && !faces.some((f) => f.actor === e.actor)) faces.push({ actor: e.actor, face, fresh: arriving.has(e.id) });
+    if (e.actor && face && !faces.some((f) => f.actor === e.actor)) faces.push({ actor: e.actor, face });
   }
   return (
     <div className={clsx(parts.stack, styles.stackBlock, open && parts.open)} data-stack={id}>
@@ -58,7 +56,7 @@ export function FeedStack({ id, events, summary, unread, open, arriving, onToggl
             overlap={10}
             ring
             showMore={false}
-            avatars={faces.slice(0, 3).map((f) => ({ id: f.actor, variant: 'memoji', src: f.face, alt: '', ...(f.fresh ? { className: styles.avPop } : {}) }))}
+            avatars={faces.slice(0, 3).map((f) => ({ id: f.actor, variant: 'memoji', src: f.face, alt: '' }))}
             aria-hidden="true"
           />
         }
@@ -74,11 +72,11 @@ export function FeedStack({ id, events, summary, unread, open, arriving, onToggl
         }
         trailing={
           unread > 0 ? (
-            <Badge type="numberOnly" intent="brand" appearance="fill" size="2xs" pill aria-label={t('data.activityFeed.newCount', { count: unread })} label={<RollText look="digits" className={parts.roll} value={String(unread)} />} />
+            <Badge type="numberOnly" intent="brand" appearance="soft" size="2xs" pill aria-label={t('data.activityFeed.newCount', { count: unread })} label={<RollText look="digits" className={parts.roll} value={String(unread)} />} />
           ) : null
         }
       />
-      <Fold id={`${uid}-k`} open={open} className={parts.kids}>
+      <Fold id={`${uid}-k`} open={open} className={clsx(parts.kids, styles.stackKids)}>
         <div className={parts.kidsIn} role="group" aria-label={t('data.activityFeed.changes', { count: events.length })}>
           {children}
         </div>

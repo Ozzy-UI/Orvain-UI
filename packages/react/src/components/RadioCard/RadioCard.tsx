@@ -43,6 +43,8 @@ export interface RadioCardProps
   /** Code only — `soft`: the radio blocks' card (fills instead of borders, the 18px
    *  filled-dot Radio). Defaults to `default` (the Figma card). */
   appearance?: RadioCardAppearance;
+  /** Code only, with `appearance="row"`: `neutral` marks the chosen row with a grey fill (blue stays on the radio). Defaults to `brand`, the light blue tint. */
+  chosen?: 'brand' | 'neutral';
   /** Side of the card the radio sits on. Defaults to `end` (Figma). Code only. */
   radioPlacement?: RadioCardRadioPlacement;
   /** Code only. `false` leaves the radio circle undrawn (the chosen fill marks the card); the
@@ -104,6 +106,7 @@ export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(
       type = 'basic',
       intent = 'neutral',
       appearance = 'default',
+      chosen = 'brand',
       radioPlacement = 'end',
       mark = true,
       curvedRadius = false,
@@ -185,6 +188,7 @@ export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(
         data-type={type}
         data-intent={intent}
         data-appearance={appearance === 'default' ? undefined : appearance}
+        data-chosen={chosen === 'neutral' ? 'neutral' : undefined}
         data-mark={mark ? undefined : 'false'}
         data-radio-placement={radioPlacement === 'start' ? 'start' : undefined}
         data-curved={curvedRadius || undefined}

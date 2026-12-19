@@ -8,7 +8,6 @@ import type { TourController } from './useTourSpotlight';
 
 /** The glide card: an inset picture strip that slides in step with the card, a rolling counter, a progress line, a round Back and an ink Next. */
 defineProps<{ ctl: TourController; t: OrvainTranslate; titleId: string; bodyId: string; heroSrc?: string | undefined }>();
-const pad = (n: number) => String(n).padStart(2, '0');
 </script>
 
 <template>
@@ -20,12 +19,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <TourGlide
     :index="ctl.shown"
     :total="ctl.n"
-    :step-word="t('data.tourSpotlight.stepWord')"
-    :of="`/ ${pad(ctl.n)}`"
-    :skip-label="t('data.tourSpotlight.skip')"
-    :back-label="t('data.tourSpotlight.back')"
-    :next-label="t('data.tourSpotlight.next')"
-    :finish-label="t('data.tourSpotlight.finish')"
+    :copy="{ stepWord: t('data.tourSpotlight.stepWord'), of: t('data.tourSpotlight.stepOfTotal', { total: ctl.n }), skip: t('data.tourSpotlight.skip'), back: t('data.tourSpotlight.back'), next: t('data.tourSpotlight.next'), finish: t('data.tourSpotlight.finish') }"
     :progress="tourProgress(ctl.shown, ctl.n)"
     marks
     @skip="ctl.skip()"

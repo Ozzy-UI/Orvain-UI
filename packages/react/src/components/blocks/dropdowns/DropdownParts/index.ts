@@ -2,7 +2,7 @@ export * from './hooks';
 export * from './Gl';
 export * from './Square';
 export * from './Keycaps';
-export * from './DotTag';
+export * from './TagPill';
 export * from './Match';
 export * from './Panel';
 export * from './KeyFoot';

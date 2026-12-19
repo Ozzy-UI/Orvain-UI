@@ -1,6 +1,6 @@
 import { forwardRef, type InputHTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefAttributes } from 'react';
 import type { IconProps } from '../Icon';
-import type { SliderChangeDetails, SliderLook, SliderRange, SliderRangeThumb, SliderStepStyle, SliderValue } from './types';
+import type { SliderChangeDetails, SliderLook, SliderMarkLabel, SliderMarkStyle, SliderRange, SliderRangeThumb, SliderStepStyle, SliderValue } from './types';
 import { SliderRail } from './SliderRail';
 import { SliderRailRange } from './SliderRailRange';
 import { SliderSteps } from './SliderSteps';
@@ -32,14 +32,26 @@ export interface SliderProps<V extends SliderValue = SliderValue>
   minDistance?: number | undefined;
   /** The look: `rail` (default, Figma Slider), `track`, `slim`, `thin`, `segments`, `fader` (vertical) or `brush` (a range over a backdrop). */
   look?: SliderLook | undefined;
+  /** `thin` look: `vertical` stands the rail up (the lower value at the bottom, Up / Right raise it); its box takes the height of its parent. Default `horizontal`. */
+  orientation?: 'horizontal' | 'vertical' | undefined;
   /** Discrete stops: values `min`..`max` in `step`s, 0..steps-1 by default. On the rail this is the stepped slider. */
   steps?: number | undefined;
   /** Stepped rail style (with `steps`): `dots` (default), `gradient` or `chevron`. */
   stepStyle?: SliderStepStyle | undefined;
   /** Track look: stop dots, `true` = one per step, or a count (thin look: ticks between the rail's ends). */
   marks?: boolean | number | undefined;
-  /** Track look: a label under each stop; each is a click target, and on narrow cards only the current one shows. */
-  markLabels?: readonly string[] | undefined;
+  /**
+   * How the marks draw. `dots` (default) puts them in the track. `ruler`: on the track look a tick ruler under the
+   * track, longer at each `{ value, label }` mark label, the label nearest the value in ink; on the segments look each
+   * label with a `band` sits under a bracket across its segments, in ink while the value is in that band.
+   */
+  markStyle?: SliderMarkStyle | undefined;
+  /**
+   * Track, thin and segments looks, one thumb: labels under the track (segments: only `{ value, label }` entries). Strings are one label per stop (even spacing; each is a click target,
+   * and on narrow cards only the current one shows). `{ value, label }` entries sit at their own value, with a tick on the
+   * track there and the label under it (e.g. the plan sizes 1, 5, 25 of a seat slider); a click moves the thumb to it.
+   */
+  markLabels?: readonly string[] | readonly SliderMarkLabel[] | undefined;
   /** Track look: a stepped knob glides between stops instead of following the pointer 1:1. */
   snap?: boolean | undefined;
   /** Range on the track looks: the fill between the knobs can be dragged (both move, keeping their distance). */

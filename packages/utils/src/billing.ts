@@ -1,7 +1,7 @@
 /**
  * Billing blocks (PricingTable, PlanComparison, UpgradeCard, SubscriptionPanel,
  * UsageBilling, Invoices, Checkout) and the components they share (PriceTag,
- * LimitBar, QuantityStepper): the plan, period and money helpers, kept here so
+ * MeterRow, QuantityStepper): the plan, period and money helpers, kept here so
  * React and Vue work the numbers out the same way.
  */
 
@@ -112,12 +112,12 @@ export function cardBrandOf(digits: string): 'visa' | 'mastercard' | 'amex' | un
 }
 
 /** One plan's value on a limit row: the words and where the bar ends (`Infinity`: no limit). */
-export interface BillingLimitValue {
+interface BillingLimitValue {
   text: string;
   amount: number;
 }
 
-/** A limit compared across plans, drawn as LimitBars. */
+/** A limit compared across plans, drawn as MeterRows. */
 export interface BillingLimitRow {
   key: string;
   label: string;
@@ -133,7 +133,7 @@ export interface BillingLimitRow {
 }
 
 /** A feature compared across plans: `true` a check, `false` a dash, a string as it is. */
-export interface BillingFeatureRow {
+interface BillingFeatureRow {
   key: string;
   label: string;
   hint?: string;

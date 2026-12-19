@@ -56,7 +56,7 @@ const t = useMessages(enFormsShared);
   <!--
     FieldLabel — Figma "Field Header Label [1.0]" (4992:29547). The header of a
     text field: title, required asterisk or "(Optional)", info icon or tip,
-    hint line. Input, SearchField, PhoneNumberField, TextArea and FormField
+    hint line. Input, SearchField, PhoneNumberField, and TextArea
     draw their header with it; use it on its own above a custom control.
   -->
   <div :class="styles.root">

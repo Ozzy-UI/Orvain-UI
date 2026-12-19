@@ -1,7 +1,8 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { clsx } from 'clsx';
-import type { ChartPaint, ChartTheme } from '@orvain/utils';
-import { LegendMarker, type LegendMarkerSize, type LegendMarkerType } from '../LegendMarker';
+import type { ChartPaint } from '@orvain/utils';
+import { FlatButton } from '../FlatButton';
+import { LegendMarker, type LegendMarkerSize, type LegendMarkerTheme, type LegendMarkerType } from '../LegendMarker';
 import styles from '@orvain/styles/components/LegendItem/LegendItem.module.css';
 
 /**
@@ -49,12 +50,13 @@ export interface LegendItemProps extends Omit<HTMLAttributes<HTMLElement>, 'chil
   /** Series colour of the marker, or a `var(--…)` paint (default `grey`). */
   color?: ChartPaint;
   /** `swatch` marker only: Figma Theme (default `solid`). */
-  theme?: ChartTheme;
+  theme?: LegendMarkerTheme;
   /** `swatch` marker only: round swatch (default `false`). */
   rounded?: boolean;
   /**
-   * Makes the item a toggle: a `<button>` with `aria-pressed` (shown series
-   * `true`, hidden `false`, drawn at 40% opacity). Leave unset for a plain key.
+   * Makes the item a toggle: a DS FlatButton (tertiary, pill) with `aria-pressed`
+   * (shown series `true` = the pressed look, hidden `false`, drawn at the chart "off" opacity).
+   * Leave unset for a plain key.
    */
   pressed?: boolean | undefined;
   /** Called with the next state when a toggle item is pressed. */
@@ -71,6 +73,9 @@ const SIZE_CLASS: Record<LegendItemSize, string> = {
 /** Every `flat-*` key (and no marker) spaces like the flat keys. */
 const markerClass = (marker: LegendMarkerType | 'none'): string =>
   marker === 'dot' ? styles.markerTypeDot! : marker === 'swatch' ? styles.markerTypeSwatch! : marker === 'bar' ? styles.markerTypeBar! : styles.markerTypeFlat!;
+
+/** FlatButton size of a toggle item, by the key's text size. */
+const BUTTON_SIZE = { lg: 'sm', md: 'sm', sm: 'xs', xs: 'xs' } as const;
 
 /** Figma: the v1 dot is the 20px frame at every size; the v2 swatch is 20 / 16 / 12. */
 const SWATCH_SIZE: Record<LegendItemSize, LegendMarkerSize> = { lg: 'md', md: 'sm', sm: 'xs', xs: 'xs' };
@@ -145,20 +150,27 @@ export const LegendItem = forwardRef<HTMLElement, LegendItemProps>(
       </>
     );
     if (toggle) {
+      const { onClick, ...buttonRest } = rest as HTMLAttributes<HTMLButtonElement>;
       return (
-        <button
+        <FlatButton
           ref={ref as Ref<HTMLButtonElement>}
-          type="button"
-          aria-pressed={pressed}
+          variant="tertiary"
+          intent="neutral"
+          pill
+          customContent
+          leftIcon={false}
+          rightIcon={false}
+          size={BUTTON_SIZE[size]}
+          pressed={pressed}
           className={rootClass}
-          {...rest}
+          {...buttonRest}
           onClick={(e) => {
-            rest.onClick?.(e);
+            onClick?.(e);
             if (!e.defaultPrevented) onPressedChange?.(!pressed);
           }}
         >
           {content}
-        </button>
+        </FlatButton>
       );
     }
     return (

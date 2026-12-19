@@ -5,7 +5,7 @@
 
    - .root  → one row that wraps, 8px between swatches.
    - .grid  → `--cmp-columns` equal columns, each swatch centred in its cell.
-   - .gapXs / .gapSm / .gapLg → 4 / 6 / 10px between swatches.
+   - .gapXs / .gapSm → 4 / 6px between swatches.
    ============================================================ */
 
 .root {
@@ -28,8 +28,4 @@
 
 .gapSm {
   --cmp-gap: calc(var(--orvain-global-spacing-1-5) * 1px);
-}
-
-.gapLg {
-  --cmp-gap: calc(var(--orvain-global-spacing-2-5) * 1px);
 }

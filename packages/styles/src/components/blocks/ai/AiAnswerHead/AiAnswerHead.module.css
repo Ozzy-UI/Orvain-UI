@@ -1,0 +1,30 @@
+/* ============================================================
+   AiAnswerHead — CSS Module
+   The head of an assistant answer: the Star, the status line (shimmering while
+   it works), an optional meta, and an optional disclosure toggle. One row; the
+   toggle is a DS FlatButton, so it carries no size or radius overrides here.
+   ============================================================ */
+
+.root {
+  font-family: var(--orvain-typography-font-family-primary);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-1-5) * 1px);
+  min-inline-size: 0;
+}
+.root > :first-child { flex-shrink: 0; }
+
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--orvain-global-spacing-2) * 1px);
+  min-inline-size: 0;
+}
+.label { min-inline-size: 0; }
+.meta {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: calc(var(--orvain-global-spacing-1) * 1px);
+}
+.toggle { min-inline-size: 0; }

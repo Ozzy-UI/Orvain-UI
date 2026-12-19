@@ -9,12 +9,12 @@
    ============================================================ */
 
 .colsRefined, .colsScan, .colsFill {
-  --cr-check: var(--tbl-cell-check, calc((var(--orvain-global-spacing-5) + var(--orvain-global-spacing-2)) * 1px)); /* 28 */
-  --cr-row: var(--tbl-row-compact, calc((var(--orvain-global-spacing-10) + var(--orvain-global-spacing-1)) * 1px)); /* 44 */
-  --cr-team: calc((var(--orvain-global-spacing-20) + var(--orvain-global-spacing-4)) * 1px); /* 96 */
-  --cr-due: calc((var(--orvain-global-spacing-20) + var(--orvain-global-spacing-16)) * 1px); /* 144 */
+  --cr-check: var(--tbl-cell-check, var(--orvain-table-layout-check-column-width)); /* 28 */
+  --cr-row: var(--tbl-row-compact, var(--orvain-table-layout-row-height-compact)); /* 44 */
+  --cr-team: var(--orvain-table-layout-compact-team-width); /* 96 */
+  --cr-due: var(--orvain-table-layout-compact-due-width); /* 144 */
   --cr-act: calc(var(--orvain-global-spacing-20) * 1px); /* 80 */
-  --cr-stat: calc(var(--orvain-global-spacing-16) * 2px); /* 128 */
+  --cr-stat: var(--orvain-table-layout-stat-column-width); /* 128 */
 }
 .colsRefined { --tbl-cols: var(--cr-check) minmax(0, 1.55fr) minmax(0, 1.1fr) var(--cr-team) var(--cr-due) minmax(0, 0.95fr) var(--cr-act); }
 .colsScan { --tbl-cols: var(--cr-check) minmax(0, 1.55fr) minmax(0, 1.2fr) var(--cr-team) var(--cr-due) minmax(0, 1fr); }
@@ -29,7 +29,7 @@
 .mut { color: var(--orvain-color-content-muted); }
 .none { color: var(--orvain-color-content-muted); }
 .unset { color: var(--orvain-color-content-muted); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); }
-.cellTxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cellTxt { min-width: 0; }
 .leadName { font-weight: var(--orvain-typography-font-weight-semi-bold); }
 
 /* header actions, toolbar */
@@ -39,6 +39,9 @@
 /* quiet row actions: a touch lighter at rest */
 .qaRest .ibtn { opacity: 0.8; }
 .row:hover .qaRest .ibtn, .row:focus-within .qaRest .ibtn { opacity: 1; }
+
+/* the quiet deadline picker carries its own side padding; pull it back so the date lines up with its header and the other columns */
+.pickDue { margin-inline-start: calc(var(--orvain-global-spacing-2) * -1px); }
 
 /* footer: the range hint */
 .foot {
@@ -51,24 +54,27 @@
 .scanBody { position: relative; }
 .cursor {
   position: absolute; left: calc(var(--orvain-global-spacing-1-5) * 1px); right: calc(var(--orvain-global-spacing-1-5) * 1px); top: 0; height: var(--cr-row); border-radius: calc(var(--orvain-border-radius-lg) * 1px); background: var(--orvain-color-surface-softer); pointer-events: none; opacity: 0; z-index: var(--orvain-z-index-base);
-  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-fast), background-color var(--orvain-motion-duration-fast), box-shadow var(--orvain-motion-duration-fast);
+  transition: transform var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), height var(--orvain-motion-duration-slow) var(--orvain-motion-easing-standard), opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), background-color var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard), box-shadow var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard);
 }
 .cursorOn { opacity: 1; }
 .cursorKb { box-shadow: var(--orvain-shadow-focus-inside); }
-.cursorSel { background: var(--orvain-color-surface-soft); } /* the cursor on a selected row is a hover on it */
+.cursorSel { background: var(--orvain-color-surface-muted); } /* the cursor on a selected row is a hover on it */
 .scanRow.scanRow { cursor: default; background: transparent; outline: none; z-index: var(--orvain-z-index-raised); }
 .scanRow.scanRow:hover, .scanRow.scanRow:focus-visible { background: transparent; }
 .scanRow.scanRow[aria-selected='true'] { background: var(--orvain-color-surface-softer); }
-.scanRow.scanRow[aria-selected='true']:hover { background: var(--orvain-color-surface-soft); }
+.scanRow.scanRow[aria-selected='true']:hover { background: var(--orvain-color-surface-muted); }
 .scanRow::before { opacity: 0; }
-.scanRow .gutBox { opacity: 0; transition: opacity var(--orvain-motion-duration-fast); }
-.scanRow:hover .gutBox, .scanRow:focus-visible .gutBox, .scanRow[aria-selected='true'] .gutBox, .hasSel .gutBox, .headGut .gutBox { opacity: 1; }
+.scanRow .gutBox { opacity: 0; transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.scanRow:hover .gutBox, .scanRow:focus-visible .gutBox, .scanRow[aria-selected='true'] .gutBox, .hasSel .gutBox { opacity: 1; }
+/* the header's select-all wakes like the row boxes: hidden at rest, so the header never shows a box the rows lack */
+.headGut .gutBox { opacity: 0; transition: opacity var(--orvain-motion-duration-fast) var(--orvain-motion-easing-standard); }
+.headGut:hover .gutBox, .headGut:focus-within .gutBox, .hasSel .headGut .gutBox { opacity: 1; }
 
 /* ─── To-do: the blanks are the work ─── */
 
 .cmp { display: flex; align-items: center; gap: calc(var(--orvain-global-spacing-2-5) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); color: var(--orvain-color-content-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmp b { color: var(--orvain-color-content-primary); font-weight: var(--orvain-typography-font-weight-semi-bold); }
-.meter { display: block; width: calc((var(--orvain-global-spacing-20) + var(--orvain-global-spacing-10)) * 1px); } /* 120 */
+.meter { display: block; width: var(--orvain-table-layout-compact-meter-width); } /* 120 */
 .stat { display: inline-flex; align-items: center; gap: calc(var(--orvain-global-spacing-1) * 1px); font-size: calc(var(--orvain-typography-font-size-xs) * 1px); font-weight: var(--orvain-typography-font-weight-semi-bold); color: var(--orvain-color-content-muted); white-space: nowrap; }
 .statOk { color: var(--orvain-color-success-content-on-tint); }
 .fillRow.fillRow { cursor: default; }
@@ -93,11 +99,11 @@
   .colsRefined .row .cDue::before { content: 'Due '; flex-shrink: 0; }
   .colsRefined .row .cOwn::before { content: 'Owner · '; flex-shrink: 0; }
   .colsRefined .row .cActs { grid-column: 3; grid-row: 1 / 3; }
-  .colsScan [role='toolbar'] button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* icons only; the names stay for screen readers (until TableSelectionBar has an icon-only prop) */
+  .colsScan [role='toolbar'] button > span { position: absolute; width: calc(var(--orvain-border-width-hair) * 1px); height: calc(var(--orvain-border-width-hair) * 1px); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* icons only below 560px, the shared bar's own recipe (.barIcons); the names stay for screen readers. TableSelectionBar's iconOnly is all-or-nothing, so the container query stays here. */
   .colsScan [role='toolbar'] button { padding: 0 calc(var(--orvain-global-spacing-2) * 1px); }
   .colsScan .cursor { display: none; }
   .colsScan .scanRow[aria-selected='false']:focus-visible { box-shadow: var(--orvain-shadow-focus-inside); }
-  .colsScan .scanRow .gutBox { opacity: 1; }
+  .colsScan .scanRow .gutBox, .colsScan .headGut .gutBox { opacity: 1; }
   .colsFill .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: calc(var(--orvain-global-spacing-2) * 1px); column-gap: calc(var(--orvain-global-spacing-3) * 1px); padding: calc(var(--orvain-global-spacing-3) * 1px); }
   .colsFill .row .cName { grid-column: 1; grid-row: 1; }
   .colsFill .row .cStat { grid-column: 2; grid-row: 1; justify-content: flex-end; }

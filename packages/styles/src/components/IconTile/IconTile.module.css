@@ -1,10 +1,11 @@
-/* Canonical IconTile surfaces and semantic palettes. Geometry derives from Orvain spacing. */
+/* IconTile: one size table, one colour palette, five looks (outline, soft, solid, bare, tone).
+ * Geometry derives from Orvain spacing and sits on the 4px grid. The class names
+ * (`appearanceX`, `intentX`, `sizeX`) are the keys of the shared table in @orvain/utils. */
 .root {
-  --icon-tile-size: calc((var(--orvain-global-spacing-16) - var(--orvain-border-width-md)) * 1px);
-  --icon-tile-icon-size: calc((var(--orvain-global-spacing-8) - var(--orvain-border-width-md)) * 1px);
+  --icon-tile-size: calc(var(--orvain-global-spacing-16) * 1px);
+  --icon-tile-icon-size: calc(var(--orvain-global-spacing-8) * 1px);
   --icon-tile-stroke: calc((var(--orvain-border-width-sm) + var(--orvain-border-width-hair)) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -17,7 +18,7 @@
   border-radius: calc(var(--orvain-border-radius-full) * 1px);
   background: var(--icon-tile-bg);
   color: var(--icon-tile-color, var(--icon-tile-fg));
-  box-shadow: var(--icon-tile-shadow, none);
+  box-shadow: var(--icon-tile-shadow, none); /* a hook for a caller's own ring; the tile draws none */
 }
 .icon {
   display: block;
@@ -28,90 +29,85 @@
 }
 .icon * { vector-effect: non-scaling-stroke; }
 .shapeRounded { border-radius: var(--icon-tile-radius); }
+
+/* Colour: one palette keyed by the six intents. `solid` is the same colour the tone look uses. */
+.intentNeutral {
+  --icon-tile-fg: var(--orvain-color-content-primary);
+  --icon-tile-tint: var(--orvain-color-surface-subtle);
+  --icon-tile-solid: var(--orvain-color-surface-inverse);
+  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
+}
+.intentBrand {
+  --icon-tile-fg: var(--orvain-color-brand-content-default);
+  --icon-tile-tint: var(--orvain-color-brand-surface-tint);
+  --icon-tile-solid: var(--orvain-color-brand-surface-base);
+  --icon-tile-on-solid: var(--orvain-color-brand-content-on-solid);
+}
+.intentSuccess {
+  --icon-tile-fg: var(--orvain-color-success-content-default);
+  --icon-tile-tint: var(--orvain-color-success-surface-subtle);
+  --icon-tile-solid: var(--orvain-color-success-surface-solid);
+  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
+}
+.intentWarning {
+  --icon-tile-fg: var(--orvain-color-warning-content-default);
+  --icon-tile-tint: var(--orvain-color-warning-surface-subtle);
+  --icon-tile-solid: var(--orvain-color-warning-surface-hover);
+  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
+}
+.intentError {
+  --icon-tile-fg: var(--orvain-color-error-content-default);
+  --icon-tile-tint: var(--orvain-color-error-surface-subtle);
+  --icon-tile-solid: var(--orvain-color-error-surface-base);
+  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
+}
+.intentPurple {
+  --icon-tile-fg: var(--orvain-color-purple-content-default);
+  --icon-tile-tint: var(--orvain-color-purple-surface-subtle);
+  --icon-tile-solid: var(--orvain-color-purple-surface-base);
+  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
+}
+
+/* Looks. */
 .appearanceOutline {
-  --icon-tile-bg: var(--orvain-icon-tile-surface-stroke);
-  --icon-tile-border-color: var(--orvain-icon-tile-border-stroke);
-  --icon-tile-shadow: var(--orvain-icon-tile-shadow-stroke);
+  --icon-tile-bg: var(--orvain-color-surface-default);
+  --icon-tile-border-color: var(--orvain-color-border-subtle);
 }
 .appearanceSoft { --icon-tile-bg: var(--icon-tile-tint); }
 .appearanceSolid {
   --icon-tile-bg: var(--icon-tile-solid);
   --icon-tile-color: var(--icon-tile-on-solid);
 }
-.intentNeutral {
-  --icon-tile-fg: var(--orvain-color-content-primary);
-  --icon-tile-tint: var(--orvain-color-surface-subtle);
-  --icon-tile-solid: var(--orvain-color-surface-inverse);
+.appearanceBare {
+  --icon-tile-size: var(--icon-tile-icon-size);
+  background: none;
+  border: none;
+  border-radius: calc(var(--orvain-border-radius-none) * 1px);
 }
-.intentBrand {
-  --icon-tile-fg: var(--orvain-color-brand-content-default);
-  --icon-tile-tint: var(--orvain-color-brand-surface-tint);
-  --icon-tile-solid: var(--orvain-color-brand-surface-base);
+/* Tone: a solid square in the intent colour with an on-solid glyph. A block's own hue goes in
+ * `--icon-tile-tone-bg` / `--icon-tile-tone-fg`, its glyph slot in `--icon-tile-tone-glyph`. */
+.appearanceTone {
+  --icon-tile-bg: var(--icon-tile-tone-bg, var(--icon-tile-solid));
+  --icon-tile-color: var(--icon-tile-tone-fg, var(--icon-tile-on-solid));
+  --icon-tile-logo-size: var(--icon-tile-tone-glyph, var(--icon-tile-icon-size));
+  display: grid;
+  place-items: center;
+  overflow: visible; /* a rounded clip re-rasterises the glyph's edges */
+  border: 0;
+  border-radius: var(--icon-tile-tone-radius, var(--icon-tile-radius));
 }
-.intentSuccess {
-  --icon-tile-fg: var(--orvain-color-success-content-default);
-  --icon-tile-tint: var(--orvain-color-success-surface-subtle);
-  --icon-tile-solid: var(--orvain-color-success-surface-base);
+.appearanceTone > .icon {
+  inline-size: var(--icon-tile-tone-glyph, var(--icon-tile-icon-size));
+  block-size: var(--icon-tile-tone-glyph, var(--icon-tile-icon-size));
 }
-.intentWarning {
-  --icon-tile-fg: var(--orvain-color-warning-content-default);
-  --icon-tile-tint: var(--orvain-color-warning-surface-subtle);
-  --icon-tile-solid: var(--orvain-color-warning-surface-base);
-}
-.intentError {
-  --icon-tile-fg: var(--orvain-color-error-content-default);
-  --icon-tile-tint: var(--orvain-color-error-surface-subtle);
-  --icon-tile-solid: var(--orvain-color-error-surface-base);
-}
-.intentPurple {
-  --icon-tile-fg: var(--orvain-color-purple-content-default);
-  --icon-tile-tint: var(--orvain-color-purple-surface-subtle);
-  --icon-tile-solid: var(--orvain-color-purple-surface-base);
-}
-.intentOrange {
-  --icon-tile-fg: var(--orvain-color-warning-content-default);
-  --icon-tile-tint: var(--orvain-color-warning-surface-subtle);
-  --icon-tile-solid: var(--orvain-color-warning-surface-base);
-}
+
+/* Sizes: box, glyph slot and one corner radius per size (concentric with the content). */
 .size2xl {
-  --icon-tile-size: calc((var(--orvain-global-spacing-16) - var(--orvain-border-width-md)) * 1px);
-  --icon-tile-icon-size: calc((var(--orvain-global-spacing-8) - var(--orvain-border-width-md)) * 1px);
+  --icon-tile-size: calc(var(--orvain-global-spacing-16) * 1px);
+  --icon-tile-icon-size: calc(var(--orvain-global-spacing-8) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
 }
-.sizeXl {
-  --icon-tile-size: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-2)) * 1px);
-  --icon-tile-icon-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
-.sizeLg {
-  --icon-tile-size: calc(var(--orvain-global-spacing-12) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
-.sizeMd {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
-  --icon-tile-size: calc(var(--orvain-global-spacing-10) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-5) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
-.sizeSm {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
-  --icon-tile-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-4) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-md) * 1px);
-}
-.size60 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-md) * 1px);
-  --icon-tile-size: calc((var(--orvain-global-spacing-16) - var(--orvain-global-spacing-1)) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
-.size52 {
-  --icon-tile-size: calc((var(--orvain-global-spacing-12) + var(--orvain-global-spacing-1)) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
-.size48 {
+.sizeLg, .size48 {
   --icon-tile-size: calc(var(--orvain-global-spacing-12) * 1px);
   --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
@@ -121,63 +117,41 @@
   --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
 }
-.size38 {
-  --icon-tile-size: calc((var(--orvain-global-spacing-10) - var(--orvain-border-width-md)) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-5) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
-}
 .size36 {
-  --icon-tile-size: calc((var(--orvain-global-spacing-8) + var(--orvain-global-spacing-1)) * 1px);
+  --icon-tile-size: var(--orvain-icon-tile-layout-tile-size36);
   --icon-tile-icon-size: calc(var(--orvain-global-spacing-5) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-lg) * 1px);
+  --icon-tile-radius: calc(var(--orvain-border-radius-md) * 1px);
 }
 .size32 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
   --icon-tile-size: calc(var(--orvain-global-spacing-8) * 1px);
   --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-md) * 1px);
 }
-.size28 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
-  --icon-tile-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px);
+.sizeSm, .size28 {
+  --icon-tile-size: var(--orvain-icon-tile-layout-tile-size28);
   --icon-tile-icon-size: calc(var(--orvain-global-spacing-4) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-md) * 1px);
 }
 .size24 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
   --icon-tile-size: calc(var(--orvain-global-spacing-6) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px);
-  --icon-tile-radius: calc(var(--orvain-border-radius-tag) * 1px);
-}
-.size22 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
-  --icon-tile-size: calc((var(--orvain-global-spacing-6) - var(--orvain-border-width-md)) * 1px);
-  --icon-tile-icon-size: calc(var(--orvain-global-spacing-3) * 1px);
+  --icon-tile-icon-size: calc(var(--orvain-global-spacing-4) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-tag) * 1px);
 }
 .size20 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
   --icon-tile-size: calc(var(--orvain-global-spacing-5) * 1px);
   --icon-tile-icon-size: calc(var(--orvain-global-spacing-3) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-tag) * 1px);
 }
 .size16 {
-  --icon-tile-stroke: calc(var(--orvain-border-width-sm) * 1px);
   --icon-tile-size: calc(var(--orvain-global-spacing-4) * 1px);
-  --icon-tile-icon-size: calc((var(--orvain-global-spacing-2) + var(--orvain-border-width-md)) * 1px);
+  --icon-tile-icon-size: calc(var(--orvain-global-spacing-3) * 1px);
   --icon-tile-radius: calc(var(--orvain-border-radius-sm) * 1px);
 }
-.iconSize28 { --icon-tile-icon-size: calc((var(--orvain-global-spacing-6) + var(--orvain-global-spacing-1)) * 1px); }
+/* Glyph slot override. */
 .iconSize24 { --icon-tile-icon-size: calc(var(--orvain-global-spacing-6) * 1px); }
 .iconSize20 { --icon-tile-icon-size: calc(var(--orvain-global-spacing-5) * 1px); }
 .iconSize16 { --icon-tile-icon-size: calc(var(--orvain-global-spacing-4) * 1px); }
 
-.appearanceBare {
-  --icon-tile-size: var(--icon-tile-icon-size);
-  background: none;
-  border: none;
-  border-radius: calc(var(--orvain-border-radius-none) * 1px);
-}
 .content {
   display: flex;
   flex-shrink: 0;
@@ -187,264 +161,3 @@
   block-size: var(--icon-tile-logo-size, var(--icon-tile-icon-size));
 }
 .content > :is(img, svg) { display: block; inline-size: 100%; block-size: 100%; }
-
-/* ══ Special looks: flat, app, lit and tone ═════════════════════════════════
- * Supported looks for the menu, command-menu, settings and calendar squares.
- * They keep their own per-intent faces, keyed by the intent name as given
- * (`look*` classes), so the old names (black, light, gray, red, green,
- * yellow…) keep their colours here even where the four main looks map them
- * onto the semantic palette.
- *
- * Flat: the solid icon squares of the menus. md corners, no border, a flat
- * fill per intent (black ink with a 12% inner highlight, brand, green, orange,
- * purple; neutral is a grey wash with a secondary-ink glyph) and a white glyph
- * passed as the content at the icon size (`iconSize`).
- *
- * App: an app icon. A dark tile (or a brand gradient set through
- * `--icon-tile-app-bg`, the glyph colour through `--icon-tile-app-fg`) under a
- * soft top light and a hairline; intent `light` is a white tile with a 1px
- * ring and the page ink. The mark is the content at 54% of the box, filled
- * with the glyph colour. Corners follow the box: 20 → tag, 28 / 32 → md,
- * 40 / 48 → lg.
- *
- * Lit: the icon squares of the settings panels and lists. A hard fill per intent (ink,
- * brand, purple, success, warning, error; `neutral` is a flat grey plate) under a soft 20% top light and a hairline;
- * intent `light` is a white square with a quiet ring and the page ink. The
- * glyph is the content: 36 → 18, 32 → 17, 28 → 15, 22 → 12. Corners: 36 / 32 / 28 → md,
- * 22 → tag. `--icon-tile-lit-bg` swaps the fill.
- *
- * Tone: the calendar's category square. A solid fill and a white glyph, no
- * border, ring or light. Sizes 16 / 22 / 28 with corners sm / tag / md and glyphs
- * 10 / 12 / 15. `--icon-tile-tone-bg` / `--icon-tile-tone-fg` take a block's
- * own hue, `--icon-tile-tone-radius` / `--icon-tile-tone-glyph` its corner and
- * glyph. */
-
-/* Size geometry the special looks read (corners, glyph strokes). */
-.size2xl, .sizeXl, .sizeLg, .sizeMd { --icon-tile-look-radius: calc(var(--orvain-border-radius-none) * 1px); }
-.sizeSm {
-  --icon-tile-look-radius: calc(var(--orvain-border-radius-none) * 1px);
-  --icon-tile-look-stroke: 0.8px;
-}
-.size48 { --icon-tile-app-radius: calc(var(--orvain-border-radius-lg) * 1px); }
-.size40 { --icon-tile-app-radius: calc(var(--orvain-border-radius-lg) * 1px); }
-.size38 { --icon-tile-look-stroke: 1.25px; }
-.size36 {
-  --icon-tile-look-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --icon-tile-lit-glyph: calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-md)) * 1px);
-}
-.size32 {
-  --icon-tile-app-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --icon-tile-lit-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --icon-tile-lit-glyph: calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-sm)) * 1px);
-}
-.size28 {
-  --icon-tile-app-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --icon-tile-lit-radius: calc(var(--orvain-border-radius-md) * 1px);
-  --icon-tile-lit-glyph: calc((var(--orvain-global-spacing-4) - var(--orvain-border-width-sm)) * 1px);
-  --icon-tile-tone-glyph: calc((var(--orvain-global-spacing-4) - var(--orvain-border-width-sm)) * 1px);
-  --icon-tile-tone-radius: calc(var(--orvain-border-radius-md) * 1px);
-}
-.size24 {
-  --icon-tile-look-radius: calc(var(--orvain-border-radius-sm) * 1px);
-  --icon-tile-look-stroke: 0.8px;
-}
-.size22 {
-  --icon-tile-lit-radius: calc(var(--orvain-border-radius-tag) * 1px);
-  --icon-tile-lit-glyph: calc(var(--orvain-global-spacing-3) * 1px);
-  --icon-tile-tone-radius: calc(var(--orvain-border-radius-tag) * 1px);
-  --icon-tile-tone-glyph: calc(var(--orvain-global-spacing-3) * 1px);
-}
-.size20 {
-  --icon-tile-app-radius: calc(var(--orvain-border-radius-tag) * 1px);
-  --icon-tile-look-stroke: 1.25px;
-}
-.size16 {
-  --icon-tile-look-radius: calc(var(--orvain-border-radius-sm) * 1px);
-  --icon-tile-tone-radius: calc(var(--orvain-border-radius-sm) * 1px);
-  --icon-tile-tone-glyph: calc((var(--orvain-global-spacing-2) + var(--orvain-border-width-md)) * 1px);
-}
-.iconSize28, .iconSize24, .iconSize20 { --icon-tile-look-stroke: 1.5px; }
-.iconSize16 { --icon-tile-look-stroke: 1px; }
-
-/* Shared defaults of the special looks; the look intents below override them. */
-.appearanceFlat,
-.appearanceApp,
-.appearanceLit,
-.appearanceTone {
-  --icon-tile-on-solid: var(--orvain-color-content-on-solid);
-  --icon-tile-flat: var(--icon-tile-solid);
-  --icon-tile-flat-ring: none;
-  --icon-tile-flat-fg: var(--orvain-color-content-on-dark);
-  --icon-tile-app-surface: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--orvain-color-surface-static-dark), var(--orvain-color-elevation-highlight) 12%),
-    var(--orvain-color-surface-static-dark)
-  );
-  --icon-tile-app-glyph: var(--orvain-color-content-on-dark);
-  --icon-tile-app-light: linear-gradient(
-    180deg,
-    var(--orvain-color-overlay-white),
-    transparent 55%
-  );
-  --icon-tile-app-edge:
-    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white),
-    inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-soft);
-  --icon-tile-lit-surface: color-mix(in srgb, var(--orvain-color-surface-static-dark) 78%, var(--orvain-color-content-primary)); /* ink in light; lifted in dark so it reads on the panel */
-  --icon-tile-lit-fg: var(--orvain-color-content-on-dark);
-  --icon-tile-lit-edge:
-    inset 0 calc(var(--orvain-border-width-sm) * 1px) 0 var(--orvain-color-overlay-white),
-    inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-soft);
-}
-
-/* Look intents: each intent name keeps its own face on the special looks. */
-.lookGray { --icon-tile-solid: var(--orvain-icon-tile-icon-gray); }
-.lookBrand {
-  --icon-tile-solid: var(--orvain-color-brand-surface-base);
-  --icon-tile-on-solid: var(--orvain-color-brand-content-on-solid); /* glyph on the #005cf8 fill stays #fff in dark */
-  --icon-tile-flat: var(--orvain-color-brand-surface-base);
-  --icon-tile-lit-surface: var(--orvain-color-brand-surface-base);
-}
-.lookOrange {
-  --icon-tile-solid: var(--orvain-icon-tile-icon-orange);
-  --icon-tile-flat: var(--orvain-color-warning-border-focused);
-}
-.lookRed { --icon-tile-solid: var(--orvain-icon-tile-icon-red); }
-.lookGreen {
-  --icon-tile-solid: var(--orvain-icon-tile-icon-green);
-  --icon-tile-flat: var(--orvain-color-success-surface-solid);
-}
-.lookYellow { --icon-tile-solid: var(--orvain-icon-tile-icon-yellow); }
-.lookBlack {
-  --icon-tile-solid: var(--orvain-color-surface-inverse);
-  --icon-tile-flat: color-mix(in srgb, var(--orvain-color-surface-static-dark), var(--orvain-color-elevation-highlight) 8%);
-  --icon-tile-flat-ring: inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-white-medium);
-}
-.lookLight {
-  --icon-tile-solid: var(--orvain-color-surface-light);
-  --icon-tile-on-solid: var(--orvain-color-content-primary);
-  /* app: a white tile with a hairline ring and the page ink */
-  --icon-tile-app-surface: linear-gradient(
-    180deg,
-    var(--orvain-color-surface-light),
-    color-mix(in srgb, var(--orvain-color-surface-light), var(--orvain-color-content-primary) 5%)
-  );
-  --icon-tile-app-glyph: var(--orvain-color-content-primary);
-  --icon-tile-app-light: none;
-  --icon-tile-app-edge:
-    inset 0 0 0 calc(var(--orvain-border-width-sm) * 1px) var(--orvain-color-overlay-soft),
-    inset 0 1px 0 color-mix(in srgb, var(--orvain-color-elevation-highlight) 40%, transparent);
-  /* lit: a white square with a quiet ring and the page ink */
-  --icon-tile-lit-surface: var(--orvain-color-surface-light);
-  --icon-tile-lit-fg: var(--orvain-color-content-primary);
-  --icon-tile-lit-edge: inset 0 0 0 calc(var(--orvain-border-width-hair) * 1px) var(--orvain-color-overlay-strong);
-}
-.lookSuccess {
-  --icon-tile-solid: var(--orvain-color-success-surface-base);
-  --icon-tile-lit-surface: var(--orvain-color-success-surface-solid);
-}
-.lookWarning {
-  --icon-tile-solid: var(--orvain-color-warning-surface-base);
-  --icon-tile-lit-surface: var(--orvain-color-warning-surface-pressed);
-}
-.lookError {
-  --icon-tile-solid: var(--orvain-color-error-surface-base);
-  /* lit: the red square of a danger row */
-  --icon-tile-lit-surface: var(--orvain-color-error-surface-solid);
-}
-.lookNeutral {
-  --icon-tile-solid: var(--orvain-color-surface-inverse);
-  --icon-tile-flat: var(--orvain-color-overlay-light);
-  --icon-tile-flat-fg: var(--orvain-color-content-secondary);
-  /* lit: a quiet grey plate with the page ink, flat (no light, no hairline) */
-  --icon-tile-lit-surface: var(--orvain-color-surface-muted);
-  --icon-tile-lit-fg: var(--orvain-color-content-primary);
-  --icon-tile-lit-edge: none;
-}
-.lookPurple {
-  --icon-tile-solid: var(--orvain-icon-tile-purple-icon);
-  --icon-tile-flat: var(--orvain-color-surface-purple);
-  --icon-tile-lit-surface: var(--orvain-color-surface-purple);
-}
-
-.appearanceFlat > .icon,
-.appearanceApp > .icon,
-.appearanceLit > .icon,
-.appearanceTone > .icon { stroke-width: var(--icon-tile-look-stroke, var(--icon-tile-stroke)); }
-
-.appearanceFlat {
-  --icon-tile-bg: var(--icon-tile-flat);
-  --icon-tile-shadow: var(--icon-tile-flat-ring);
-  --icon-tile-color: var(--icon-tile-flat-fg);
-  --icon-tile-logo-size: var(--icon-tile-icon-size);
-  overflow: visible; /* a rounded clip re-rasterises the glyph's edges */
-  border: 0;
-  border-radius: calc(var(--orvain-border-radius-md) * 1px);
-  transition:
-    background-color var(--orvain-motion-duration-base),
-    color var(--orvain-motion-duration-base);
-}
-
-.appearanceApp {
-  --icon-tile-bg: var(--icon-tile-app-bg, var(--icon-tile-app-surface));
-  --icon-tile-shadow: none;
-  --icon-tile-color: var(--icon-tile-app-fg, var(--icon-tile-app-glyph));
-  --icon-tile-logo-size: 54%;
-  position: relative;
-  border: 0;
-  border-radius: var(--icon-tile-app-radius, var(--icon-tile-look-radius, var(--icon-tile-radius)));
-}
-.appearanceApp::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--icon-tile-app-light);
-  box-shadow: var(--icon-tile-app-edge);
-}
-.appearanceApp > .content {
-  position: relative;
-  z-index: calc(var(--orvain-z-index-base) + 1);
-}
-.appearanceApp > .content > svg { fill: currentColor; }
-
-.appearanceLit {
-  --icon-tile-bg: var(--icon-tile-lit-bg, var(--icon-tile-lit-surface));
-  --icon-tile-shadow: none;
-  --icon-tile-color: var(--icon-tile-lit-fg);
-  --icon-tile-logo-size: var(--icon-tile-lit-glyph, calc((var(--orvain-global-spacing-4) + var(--orvain-border-width-md)) * 1px));
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--icon-tile-lit-radius, calc(var(--orvain-border-radius-md) * 1px));
-}
-.appearanceLit::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: var(--icon-tile-lit-edge);
-}
-.appearanceLit > .content {
-  position: relative;
-  z-index: var(--orvain-z-index-raised);
-}
-
-.appearanceTone {
-  --icon-tile-bg: var(--icon-tile-tone-bg, var(--icon-tile-solid));
-  --icon-tile-shadow: none;
-  --icon-tile-color: var(--icon-tile-tone-fg, var(--icon-tile-on-solid));
-  --icon-tile-logo-size: var(--icon-tile-tone-glyph, var(--icon-tile-icon-size));
-  display: grid;
-  place-items: center;
-  overflow: visible; /* a rounded clip re-rasterises the glyph's edges */
-  border: 0;
-  border-radius: var(--icon-tile-tone-radius, var(--icon-tile-look-radius, var(--icon-tile-radius)));
-}
-.appearanceTone > .icon {
-  inline-size: var(--icon-tile-tone-glyph, var(--icon-tile-icon-size));
-  block-size: var(--icon-tile-tone-glyph, var(--icon-tile-icon-size));
-}

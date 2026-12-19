@@ -1,7 +1,12 @@
 import { fmtInt } from './kit';
 import type { ChartSpec } from './spec';
-import type { ChartNode, ChartTone } from './scene';
-import { curveD, r2, sw, type P } from './trendlib';
+import { rowDelay } from './trends';
+import { curveD, sw, type P } from './trendlib';
+import { TEXT_SIZE, stagger } from './constants';
+import type { ChartTone } from './scene';
+import { fitText, rectBox, ruleSpots, textBox, tickLabel, type LabelBox } from './sceneLabels';
+import { firstClear } from './labelFit';
+import { measure } from './kit';
 
 /**
  * Inline slots: one quiet chart sized to sit inside a metric card (line, ticks,
@@ -53,20 +58,12 @@ const slotLine: ChartSpec<SlotLineData> = {
     const x = (i: number) => L + (i * (w - L - R)) / (n - 1);
     const y = (v: number) => Tp + (h - Tp - B - (fill ? 8 : 0)) * (1 - (v - mn) / (mx - mn));
     const P_: P[] = D.map((p, i) => [x(i), y(p.value)]);
-    if (fill) {
-      const ticks: ChartNode[] = [];
-      for (let px = L; px <= w - R; px += 4) {
-        const t = (px - L) / ((w - L - R) / (n - 1));
-        const i0 = Math.min(n - 2, Math.floor(t));
-        const yy = P_[i0]![1] + (P_[i0 + 1]![1] - P_[i0]![1]) * (t - i0);
-        ticks.push({ t: 'rect', x: r2(px - 0.75), y: r2(yy + 5), w: 1.5, h: r2(Math.max(0, h - yy - 5)), r: 0.75, fill: 't1' });
-      }
-      k.bg.push({ t: 'g', children: ticks, fade: true, dl: 200 });
-    }
-    k.bg.push({ t: 'path', d: curveD(P_), stroke: 'acc', sw: 2, draw: true });
+    // the tick fill under the line starts a little below it
+    if (fill) k.piece.fillPath(k.bg, `${curveD(P_.map((p): P => [p[0], p[1] + 5]))}L${x(n - 1)},${h}L${x(0)},${h}Z`, { fill: k.piece.texture('tick', 't1', { ground: false }), fade: true, dl: stagger(1, { step: 'wide' }) });
+    k.piece.seriesLine(k.bg, curveD(P_));
     const lx = x(n - 1);
     const ly = y(D[n - 1]!.value);
-    k.latest(lx, ly, { ...(fill ? { base: h } : {}), ...(label ? { label: fmtSlot(d.format, D[n - 1]!.value), lx: lx + 4, ly: Math.max(12, ly - 12), anchor: 'end' as const } : {}), dl: 800 });
+    k.latest(lx, ly, { ...(fill ? { base: h } : {}), ...(label ? { label: fmtSlot(d.format, D[n - 1]!.value), lx: lx + 4, ly: Math.max(12, ly - 12), anchor: 'end' as const } : {}) });
     D.forEach((p, i) => {
       const m = k.mark('v', { title: p.label, rows: [sw('acc', d.series, fmtSlot(d.format, p.value))] });
       m.x = x(i);
@@ -123,19 +120,27 @@ const slotTicks: ChartSpec<SlotTicksData> = {
     const tw = clamp(band * 0.5, 1.5, 3);
     const max = d.max ?? Math.max(...V.map((p) => p.value)) * 1.08;
     const y = (v: number) => Tp + (h - Tp) * (1 - v / max);
+    const ticks: LabelBox[] = [];
     V.forEach((p, i) => {
       const cx = band * (i + 0.5);
       const top = Math.min(y(p.value), h - 2);
+      ticks.push(rectBox(cx - tw / 2, top, cx + tw / 2, h));
       const tone: ChartTone = i === n - 1 ? 'acc' : 't2';
       const m = k.mark('v', { title: p.label, rows: [sw(i === n - 1 ? 'acc' : 't3', d.series, fmtSlot(d.format, p.value))] }, [cx - band / 2, 0, band, h]);
-      m.nodes.push({ t: 'rect', x: r2(cx - tw / 2), y: r2(top), w: r2(tw), h: r2(h - top), r: tw / 2, fill: tone, grow: 'y', dl: i * 14 });
+      k.piece.bar(m.nodes, cx - tw / 2, top, cx + tw / 2, h, { tone, radius: 'xs', grow: 'y', dl: rowDelay(i, n) });
       m.x = cx;
       m.y = top;
     });
     if (d.threshold) {
-      const ty = y(d.threshold.value);
-      k.line(k.bg, 0, ty, w, ty, 'drop');
-      k.text(k.bg, w, ty - 5, d.threshold.label, { anchor: 'end' });
+      // a slot is too short for a badge: the label stays plain text, on the rule where no tick crosses it,
+      // else in the free band above the ticks (they never reach it) so a tick never runs through the words
+      const ty = Math.round(y(d.threshold.value)) + 0.5;
+      const lw = measure(d.threshold.label, TEXT_SIZE.tick);
+      const spots = ruleSpots(ty, 0, w, d.threshold.label).map((q) => ({ ...q, box: textBox(q.x, q.y, lw, { anchor: q.anchor }) }));
+      const clear = firstClear(spots, ticks, { x0: 0, y0: 0, x1: w, y1: h }, 2);
+      k.piece.rule(k.bg, { kind: 'limit', x1: 0, y1: ty, x2: w, y2: ty });
+      const at = clear ?? { x: w, y: TEXT_SIZE.tick - 2, anchor: 'end' as const };
+      tickLabel(k, k.bg, at.x, at.y, d.threshold.label, { anchor: at.anchor, halo: true });
     }
     k.start = n - 1;
   },
@@ -177,7 +182,7 @@ const slotMeter: ChartSpec<SlotMeterData> = {
     const m1 = k.mark('free', { title: d.free, rows: [sw('t2', d.measure ?? 'Share', `${100 - d.value}%`)] }, [fill * sp, top, w - fill * sp, 24]);
     for (let i = 0; i < n; i++) {
       const on = i < fill;
-      (on ? m0 : m1).nodes.push({ t: 'rect', x: r2(i * sp), y: top, w: tw, h: 24, r: 2, fill: on ? 'acc' : 't1', fade: on ? true : undefined, dl: on ? i * 10 : undefined });
+      k.piece.bar((on ? m0 : m1).nodes, i * sp, top, i * sp + tw, top + 24, { role: on ? 'fill' : 'track', radius: 'xs', fade: on ? true : undefined, dl: on ? rowDelay(i, fill) : undefined });
     }
     m0.x = (Math.max(0, fill - 1) * sp) / 2;
     m0.y = top;
@@ -185,61 +190,22 @@ const slotMeter: ChartSpec<SlotMeterData> = {
     m1.y = top;
     if (d.target != null) {
       const tx = (d.target / 100) * w;
-      k.bg.push({ t: 'rect', x: r2(tx - 1), y: 0, w: 2, h: 36, r: 1, fill: 'ink' });
+      k.piece.bar(k.bg, tx - 1, 0, tx + 1, 36, { tone: 'ink', radius: 'xs' });
       const s = d.targetLabel ?? `Target ${d.target}%`;
-      k.text(k.bg, tx > w * 0.6 ? tx - 6 : tx + 6, h - 1, s, { anchor: tx > w * 0.6 ? 'end' : 'start' });
+      // the target's words keep clear of the two end labels (each end gets at most a fifth of the meter)
+      const e0 = d.ends ? fitText(d.ends[0], w * 0.2, TEXT_SIZE.tick) : null;
+      const e1 = d.ends ? fitText(d.ends[1], w * 0.2, TEXT_SIZE.tick) : null;
+      const leftW = e0 ? measure(e0.s, TEXT_SIZE.tick) + 10 : 0;
+      const rightW = e1 ? measure(e1.s, TEXT_SIZE.tick) + 10 : 0;
+      const toEnd = tx > w * 0.6;
+      const cut = fitText(s, Math.max(40, toEnd ? tx - 6 - leftW : w - rightW - tx - 6), TEXT_SIZE.tick);
+      k.piece.axisLabel(k.bg, toEnd ? tx - 6 : tx + 6, h - 1, cut.s, { anchor: toEnd ? 'end' : 'start', title: cut.title });
     }
     if (d.ends) {
-      k.text(k.bg, 0, h - 1, d.ends[0]);
-      k.text(k.bg, w, h - 1, d.ends[1], { anchor: 'end' });
-    }
-    k.start = 0;
-  },
-};
-
-/* ---------- progress ---------- */
-export interface SlotProgressData {
-  caption: string;
-  /** Done so far, 0 to 100. */
-  value: number;
-  /** Forecast by the end of the period, 0 to 100. */
-  forecast?: number | undefined;
-  done: string;
-  forecastLabel?: string | undefined;
-  /** Text above the ends of the bar. */
-  labels?: [string, string] | undefined;
-}
-const slotProgress: ChartSpec<SlotProgressData> = {
-  id: 'slot-progress',
-  name: 'Slot progress',
-  use: 'Use it inside a metric card for progress to a goal, with a hatched forecast.',
-  accent: 'blue',
-  summary: 'Quarterly sales target: 64% closed, forecast to reach 86%.',
-  height: () => 26,
-  demo: { caption: 'Quarterly sales target', value: 64, forecast: 86, done: 'Closed', forecastLabel: 'Forecast', labels: ['$1.28M closed', '$2M target'] },
-  table: (d) => ({ caption: d.caption, columns: ['Part', 'Share'], rows: [[d.done, `${d.value}%`], ...(d.forecast != null ? [[d.forecastLabel ?? 'Forecast', `${d.forecast}%`]] : []), ['Remaining', `${100 - (d.forecast ?? d.value)}%`]] }),
-  build(k, { data: d, w, h }) {
-    const bh = 8;
-    const y0 = h - bh;
-    const end = d.forecast ?? d.value;
-    const mDone = k.mark('done', { title: d.done, rows: [sw('acc', 'Share', `${d.value}%`)] }, [0, y0 - 4, Math.max(8, (d.value / 100) * w), bh + 8]);
-    let mFc;
-    if (d.forecast != null) mFc = k.mark('forecast', { title: d.forecastLabel ?? 'Forecast', rows: [sw('acc', 'By period end', `${d.forecast}%`)] }, [(d.value / 100) * w, y0 - 4, ((d.forecast - d.value) / 100) * w, bh + 8]);
-    const mRest = k.mark('rest', { title: 'Remaining', rows: [sw('t2', 'Share', `${100 - end}%`)] }, [(end / 100) * w, y0 - 4, ((100 - end) / 100) * w, bh + 8]);
-    k.bg.push({ t: 'rect', x: 0, y: y0, w, h: bh, r: 4, fill: 't1' });
-    if (mFc) mFc.nodes.push({ t: 'rect', x: 0, y: y0, w: r2(((d.forecast ?? 0) / 100) * w), h: bh, r: 4, fill: k.hatch('acc', 4, 1.2, 0.07), grow: 'x', dl: 300 });
-    mDone.nodes.push({ t: 'rect', x: 0, y: y0, w: r2(Math.max(8, (d.value / 100) * w)), h: bh, r: 4, fill: 'acc', grow: 'x' });
-    mDone.x = (d.value / 200) * w;
-    mDone.y = y0;
-    if (mFc) {
-      mFc.x = ((d.value + (d.forecast ?? 0)) / 200) * w;
-      mFc.y = y0;
-    }
-    mRest.x = w - (w - (end / 100) * w) / 2;
-    mRest.y = y0;
-    if (d.labels) {
-      k.text(k.bg, 0, 10, d.labels[0]);
-      k.text(k.bg, w, 10, d.labels[1], { anchor: 'end' });
+      const e0 = fitText(d.ends[0], w * 0.2, TEXT_SIZE.tick);
+      const e1 = fitText(d.ends[1], w * 0.2, TEXT_SIZE.tick);
+      k.piece.axisLabel(k.bg, 0, h - 1, e0.s, { title: e0.title });
+      k.piece.axisLabel(k.bg, w, h - 1, e1.s, { anchor: 'end', title: e1.title });
     }
     k.start = 0;
   },
@@ -249,5 +215,4 @@ export const slotCharts = {
   'slot-line': slotLine,
   'slot-ticks': slotTicks,
   'slot-meter': slotMeter,
-  'slot-progress': slotProgress,
 } as const;

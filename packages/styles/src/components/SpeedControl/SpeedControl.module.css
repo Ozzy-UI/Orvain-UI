@@ -1,0 +1,14 @@
+/* SpeedControl — the chip and, in menu mode, the floating speed menu.
+   The panel is placed by useFloating (internal/Floating.module.css); here it
+   grows from its chip and fades out on close (the `menu` recipe). */
+.root {
+  display: inline-flex;
+  font-family: var(--orvain-typography-font-family-primary);
+}
+
+.menu {
+  composes: menu from '../../internal/Motion.module.css';
+  min-inline-size: calc(var(--orvain-global-spacing-16) * 2px);
+}
+
+.onMedia { composes: onMedia from '../../internal/MediaKit.module.css'; }

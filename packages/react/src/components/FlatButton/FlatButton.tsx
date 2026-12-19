@@ -56,6 +56,8 @@ const paintColor = (paint: ChartPaint) => (paint.startsWith('var(') ? paint : `v
 /** Inline fill of the mark; none for the default red. */
 function badgeFill(tone: FlatButtonBadgeTone) {
   if (tone === 'error') return undefined;
+  /* The neutral fill flips with the theme (dark ink, light grey in dark mode), so its number flips the other way. */
+  if (tone === 'neutral') return { backgroundColor: BADGE_TONE.neutral!, color: 'var(--orvain-color-content-inverted)' };
   return { backgroundColor: BADGE_TONE[tone] ?? paintColor(tone as ChartPaint) };
 }
 
@@ -132,11 +134,14 @@ export interface FlatButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   softDisabled?: boolean;
   /** `quiet` only: no padding, no wash on hover; a plain word that changes colour. */
   bare?: boolean;
+  /**
+   * The children are your own layout (a chart column, a legend key), not a text label: the label wrapper adds no box, so
+   * they are not clipped, cut with "…" or squeezed to nothing. Pair it with `leftIcon={false}` and `rightIcon={false}`.
+   */
+  customContent?: boolean;
   /** Any variant: a dashed hairline and no fill, the look of an "add" pill. `row` is the dashed add row: it fills
-   *  the width, starts its icon and label at the left and takes a brand tint on hover ("Add event on …"). */
+   *  the width, starts its icon and label at the left and takes the soft grey wash on hover ("Add event on …"). */
   dashed?: boolean | 'row';
-  /** The AI action look: a hairline in the AI accent and a soft accent wash from the leading edge (use with `secondary`, e.g. an "Improve" pill). */
-  ai?: boolean;
   /** A tinted chip on an inverse band: a translucent fill of the text colour (use with `secondary` + `inverse`). */
   chip?: boolean;
   /** Tighter side padding (12px), for a pill that sits in a row of fields, or a squared button in a narrow grid cell. */
@@ -263,8 +268,8 @@ export const FlatButton = forwardRef<HTMLButtonElement, FlatButtonProps>(
       holdWidth = true,
       softDisabled = false,
       bare = false,
+      customContent = false,
       dashed = false,
-      ai = false,
       inherit = false,
       elevated = false,
       chip = false,
@@ -376,9 +381,9 @@ export const FlatButton = forwardRef<HTMLButtonElement, FlatButtonProps>(
       badge && styles.hasBadge,
       pressed !== undefined && styles.pressed,
       bare && styles.bare,
+      customContent && styles.customContent,
       dashed && styles.dashed,
       dashed === 'row' && styles.dashedRow,
-      ai && styles.ai,
       inherit && styles.inherit,
       chip && styles.chip,
       compact && styles.compact,

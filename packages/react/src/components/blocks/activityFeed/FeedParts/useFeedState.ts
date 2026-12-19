@@ -41,6 +41,8 @@ export function useFeedState(events: readonly FeedEventData[], handlers: FeedEve
     toast,
     announcement,
     say: setAnnouncement,
+    /** Puts a message on the toast row (a confirmation that has no button of its own). */
+    notify: setToast,
     closeToast: useCallback(() => setToast(null), []),
     markRead(id: string) {
       if (unread(id)) setReadState(id, true);

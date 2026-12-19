@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { clsx } from 'clsx';
 import { useControllableState } from '../../internal/useControllableState';
-import rangeStyles from '@orvain/styles/components/RangeSlider/RangeSlider.module.css';
+import rangeStyles from '@orvain/styles/components/Slider/SliderRange.module.css';
 import { useAriaLabel } from '../../internal/useAriaLabel';
 import type { SliderEmits, SliderProps, SliderRange } from './types';
 import SliderFields from './SliderFields.vue';
@@ -37,7 +37,7 @@ defineSlots<{
 const [current, store, isControlled] = useControllableState<SliderRange>({
   value: () => props.modelValue as SliderRange | undefined,
   defaultValue: (props.defaultValue as SliderRange | undefined) ?? [props.min, props.min],
-  name: 'RangeSlider value',
+  name: 'Slider range value',
 });
 function setCurrent(next: SliderRange) {
   const thumb = next[0] !== safeLower.value ? 'lo' : 'hi';

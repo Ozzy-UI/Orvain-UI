@@ -3,6 +3,16 @@ import type { IconDefinition } from '@orvain/icons';
 import { FlatButton } from '../../../FlatButton';
 import { TourCardEyebrow, TourCardFooter, TourCardHeader, TourCardProgress, TourCardSection, TourCardTask } from '../../../TourCard';
 
+/** The words of a Hands-on card. */
+export interface TourHandsCopy {
+  back: string;
+  skipTour: string;
+  next: string;
+  finish: string;
+  skipStep: string;
+  skipFinish: string;
+}
+
 export interface TourHandsProps {
   /** The step shown, from 0. */
   index: number;
@@ -12,16 +22,11 @@ export interface TourHandsProps {
   /** The thing to do (or, once done, the well-done line); none on a step that only shows. */
   task?: string | undefined;
   taskDone?: boolean;
-  /** The task row's icon while it waits (TourCardTask's magic wand by default). */
+  /** The task row's icon while it waits (TourCardTask's target by default). */
   taskIcon?: IconDefinition | undefined;
   /** The step still waits for you: Next becomes a quiet "Skip step". */
   waiting: boolean;
-  backLabel: string;
-  skipTourLabel: string;
-  nextLabel: string;
-  finishLabel: string;
-  skipStepLabel: string;
-  skipFinishLabel: string;
+  copy: TourHandsCopy;
   onBack: () => void;
   onSkip: () => void;
   onNext: () => void;
@@ -35,7 +40,7 @@ export interface TourHandsProps {
  * The body of the Hands-on tour card: "Try it" with the step pips, the step's words and the task row, then Back,
  * Skip tour and Next (a quiet "Skip step" while the task waits). Shared by the three tour families.
  */
-export function TourHands({ index, total, eyebrow, task, taskDone = false, taskIcon, waiting, backLabel, skipTourLabel, nextLabel, finishLabel, skipStepLabel, skipFinishLabel, onBack, onSkip, onNext, marks = false, children }: TourHandsProps) {
+export function TourHands({ index, total, eyebrow, task, taskDone = false, taskIcon, waiting, copy, onBack, onSkip, onNext, marks = false, children }: TourHandsProps) {
   const last = index === total - 1;
   return (
     <>
@@ -48,12 +53,12 @@ export function TourHands({ index, total, eyebrow, task, taskDone = false, taskI
         {task != null ? <TourCardTask done={taskDone} icon={taskIcon}>{task}</TourCardTask> : null}
       </TourCardSection>
       <TourCardFooter look="row">
-        <FlatButton variant="tertiary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} {...(marks ? { 'data-act': 'back' } : {})} disabled={index === 0} onClick={onBack}>{backLabel}</FlatButton>
-        <FlatButton variant="tertiary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} {...(marks ? { 'data-act': 'skip' } : {})} onClick={onSkip}>{skipTourLabel}</FlatButton>
+        <FlatButton variant="tertiary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} {...(marks ? { 'data-act': 'back' } : {})} disabled={index === 0} onClick={onBack}>{copy.back}</FlatButton>
+        <FlatButton variant="tertiary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} {...(marks ? { 'data-act': 'skip' } : {})} onClick={onSkip}>{copy.skipTour}</FlatButton>
         {waiting ? (
-          <FlatButton variant="tertiary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} data-act="next" onClick={onNext}>{last ? skipFinishLabel : skipStepLabel}</FlatButton>
+          <FlatButton variant="tertiary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} data-act="next" onClick={onNext}>{last ? copy.skipFinish : copy.skipStep}</FlatButton>
         ) : (
-          <FlatButton variant="primary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} data-act="next" onClick={onNext}>{last ? finishLabel : nextLabel}</FlatButton>
+          <FlatButton variant="primary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} data-act="next" onClick={onNext}>{last ? copy.finish : copy.next}</FlatButton>
         )}
       </TourCardFooter>
     </>

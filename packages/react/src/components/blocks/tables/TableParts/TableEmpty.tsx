@@ -1,24 +1,23 @@
 import type { ReactNode } from 'react';
-import { iconAlertTriangle, iconInbox, iconSearch, type IconDefinition } from '@orvain/icons';
+import type { IllustrationName } from '@orvain/assets';
 import { enDataTables } from '@orvain/utils';
-import { IconBase } from '../../../Icon/IconBase';
 import { FlatButton } from '../../../FlatButton';
+import { EmptyState } from '../../state/EmptyState';
 import { useMessages } from '../../../../internal/useMessages';
-import parts from '@orvain/styles/components/blocks/tables/TableParts/TableParts.module.css';
 
 export interface TableEmptyProps {
   /** Replaces the headline of the current state. */
-  title?: string;
+  title?: string | undefined;
   /** Replaces the line under the headline. */
-  hint?: string;
+  hint?: string | undefined;
   /** `error` is the "could not load" state: the title, the hint and a Try again button (`onRetry`). Default `neutral`. */
   tone?: 'neutral' | 'error';
   /** The Try again button of the error tone. */
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
   /** Your own button or link under the text. */
   action?: ReactNode;
-  /** Replaces the glyph of the neutral states. */
-  icon?: IconDefinition;
+  /** Replaces the picture of the neutral states (an isometric name). */
+  illustration?: IllustrationName;
   /** `cell` when the grid is `role="table"`. Default `gridcell`. */
   cell?: 'cell' | 'gridcell';
   /** Outside a grid: a `status` region, without the row and cell roles. */
@@ -34,7 +33,7 @@ export interface TableEmptyProps {
 }
 
 /** The empty grid: could not load, no match for the query, an empty tab, or nothing at all. Neutral wording; pass `title` and `hint` for yours. */
-export function TableEmpty({ title, hint, tone = 'neutral', onRetry, action, icon, cell = 'gridcell', standalone = false, query = '', tab = 'all', hasRows = false, onClearQuery, onShowAll }: TableEmptyProps) {
+export function TableEmpty({ title, hint, tone = 'neutral', onRetry, action, illustration, cell = 'gridcell', standalone = false, query = '', tab = 'all', hasRows = false, onClearQuery, onShowAll }: TableEmptyProps) {
   const tr = useMessages(enDataTables);
   const error = tone === 'error';
   const inTab = !error && !query && tab !== 'all' && hasRows;
@@ -43,14 +42,18 @@ export function TableEmpty({ title, hint, tone = 'neutral', onRetry, action, ico
   const btn = (label: string, onClick: () => void) => (
     <FlatButton variant="secondary" intent="neutral" size="xsm" pill leftIcon={false} rightIcon={false} onClick={onClick}>{label}</FlatButton>
   );
+  const actions = error ? (onRetry ? btn(tr('data.tables.retry'), onRetry) : null) : query && onClearQuery ? btn(tr('data.tables.clearSearch'), onClearQuery) : inTab && onShowAll ? btn(tr('data.tables.showAll'), onShowAll) : null;
+  const picture: IllustrationName = illustration ?? (error ? 'something-went-wrong-filled-floor' : query ? 'search-filled-floor' : 'inbox-filled-floor');
   return (
-    <div className={parts.empty} role={standalone ? 'status' : 'row'} data-tone={tone}>
-      <div role={standalone ? undefined : cell} style={{ display: 'contents' }}>
-        <span className={parts.emptyIcon}><IconBase icon={error ? iconAlertTriangle : query ? iconSearch : (icon ?? iconInbox)} size={20} /></span>
-        <b>{head}</b>
-        {line ? <span>{line}</span> : null}
-        {error ? (onRetry ? btn(tr('data.tables.retry'), onRetry) : null) : query && onClearQuery ? btn(tr('data.tables.clearSearch'), onClearQuery) : inTab && onShowAll ? btn(tr('data.tables.showAll'), onShowAll) : null}
-        {action}
+    <div role={standalone ? 'status' : 'row'} data-tone={tone}>
+      <div role={standalone ? undefined : cell}>
+        <EmptyState
+          compact
+          illustration={picture}
+          title={head}
+          description={line || undefined}
+          actions={actions || action ? <>{actions}{action}</> : undefined}
+        />
       </div>
     </div>
   );

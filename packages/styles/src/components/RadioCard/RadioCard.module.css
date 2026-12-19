@@ -64,6 +64,11 @@
   flex-shrink: 0;
 }
 
+/* The card edge is the lightest hairline. */
+.root {
+  --cmp-border: var(--orvain-color-border-subtle);
+}
+
 /* Trailing content (code only): between the text and the radio; with the radio first
    it still reads text → trailing. */
 .trailing {
@@ -78,17 +83,13 @@
 
 /* Hover — interactive only. */
 .root[data-interactive='true']:hover:not(:has(input:checked)) {
-  --cmp-bg: var(--orvain-color-overlay-light-x2); /* neutrals/overlays/light-x2 */
+  --cmp-bg: var(--orvain-color-surface-softer);
 }
 
-/* Active (chosen) — neutral intent. */
+/* Active (chosen): the lightest grey fill; the accent stays on the radio. */
 .root[data-interactive='true']:has(input:checked) {
-  --cmp-border: var(--orvain-color-border-strong); /* neutrals/border/strong */
-}
-
-/* Active — brand intent. */
-.root[data-intent='brand'][data-interactive='true']:has(input:checked) {
-  --cmp-border: var(--orvain-color-brand-border-default); /* brand/border/default */
+  --cmp-bg: var(--orvain-color-surface-softer);
+  --cmp-border: var(--orvain-color-border-subtle);
 }
 
 /* Error — the text fields' error border, as the radio. */
@@ -153,7 +154,7 @@
 
 .root[data-appearance='soft'][data-state='disabled'] {
   --cmp-bg:     transparent;
-  --cmp-border: var(--orvain-radio-card-color-soft-disabled-border);
+  --cmp-border: var(--orvain-color-border-subtle);
 }
 
 .root[data-appearance='soft'][data-state='disabled'] .header label {
@@ -192,6 +193,11 @@
   --cmp-bg: var(--orvain-radio-card-color-soft-checked-bg-hover);
 }
 
+/* chosen="neutral": the chosen row is grey, the blue stays on the radio */
+.root[data-appearance='row'][data-chosen='neutral'][data-interactive='true']:hover { --cmp-bg: var(--orvain-color-surface-softer); }
+.root[data-appearance='row'][data-chosen='neutral'][data-interactive='true']:has(input:checked) { --cmp-bg: var(--orvain-color-surface-softer); }
+.root[data-appearance='row'][data-chosen='neutral'][data-interactive='true']:hover:has(input:checked) { --cmp-bg: var(--orvain-color-surface-muted); }
+
 .root[data-appearance='row'][data-invalid='true'] {
   --cmp-border: var(--orvain-radio-color-error);
 }
@@ -207,13 +213,13 @@
 }
 
 /* ── Appearance: tile (code only) ──
-   A compact centred tile (a seat, a size) in a grid: a grey fill at rest, the solid
-   brand fill when chosen, a quiet outline when disabled. The title sits over the
+   A compact centred tile (a seat, a size) in a grid: a soft grey fill at rest, ink when
+   chosen (the solid brand fill with intent="brand"), a quiet outline when disabled. The title sits over the
    description, both centred; the circle is never drawn. */
 .root[data-appearance='tile'] {
-  --cmp-bg:     var(--orvain-color-overlay-soft);
+  --cmp-bg:     var(--orvain-color-surface-softer);
   --cmp-border: transparent;
-  --cmp-radius: calc(var(--orvain-border-radius-lg-plus) * 1px);
+  --cmp-radius: calc(var(--orvain-border-radius-lg) * 1px);
   --cmp-gap:    0;
   align-items: center;
   justify-content: center;
@@ -255,12 +261,17 @@
 }
 
 .root[data-appearance='tile'][data-interactive='true']:hover {
-  --cmp-bg: var(--orvain-color-overlay-medium);
+  --cmp-bg: var(--orvain-color-surface-muted);
 }
 
 .root[data-appearance='tile'][data-interactive='true']:has(input:checked) {
-  --cmp-bg:     var(--orvain-color-brand-surface-base);
+  --cmp-bg:     var(--orvain-color-surface-inverse);
   --cmp-border: transparent;
+  color: var(--orvain-color-content-inverted);
+}
+
+.root[data-appearance='tile'][data-intent='brand'][data-interactive='true']:has(input:checked) {
+  --cmp-bg:     var(--orvain-color-brand-surface-base);
   color: var(--orvain-color-brand-content-on-solid);
 }
 
@@ -274,7 +285,7 @@
 
 .root[data-appearance='tile']:is([data-state='read-only'], [data-state='disabled']) {
   --cmp-bg:     transparent;
-  --cmp-border: var(--orvain-color-overlay-soft);
+  --cmp-border: var(--orvain-color-border-subtle);
 }
 
 .root[data-appearance='tile']:is([data-state='read-only'], [data-state='disabled']) .header label,

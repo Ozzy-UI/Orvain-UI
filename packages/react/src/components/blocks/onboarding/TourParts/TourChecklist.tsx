@@ -1,8 +1,13 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { clsx } from 'clsx';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
+import type { IconSource } from '@orvain/icons';
+import { focusMenuItem, handleMenuKeydown, setMenuRovingItem } from '@orvain/utils';
 import { DropdownMenuItem } from '../../../DropdownMenuItem';
-import { Divider } from '../../../Divider';
 import { FlatButton } from '../../../FlatButton';
+import { Menu } from '../../../Menu';
+import { floatingClass, useFloating } from '../../../../internal/useFloating';
+import { useDismiss } from '../../../../internal/useDismiss';
+import { clsx } from 'clsx';
+import { TourIcon, type TourTone } from './TourIcon';
 import { tourParts } from './styles';
 
 /** One row of the checklist menu: a step that asks you to do something, or the replay row. */
@@ -12,6 +17,9 @@ export interface TourChecklistItem {
   secondLine?: string | undefined;
   /** Ticked: done by hand. */
   done?: boolean;
+  /** The row's icon, drawn as a TourIcon. */
+  icon: IconSource;
+  tone?: TourTone | undefined;
   onSelect: () => void;
 }
 
@@ -27,76 +35,68 @@ export interface TourChecklistProps {
   /** How much of the ring is filled, 0 to 100. */
   progress: number;
   items: readonly TourChecklistItem[];
-  /** The last row, under the divider: replay or start the tour. */
-  replay: Omit<TourChecklistItem, 'key' | 'done'>;
-  /** The square before a step's label (the family's icon square). */
-  leading: (item: TourChecklistItem) => ReactNode;
-  /** The square before the replay row's label. */
-  replayLeading: ReactNode;
+  /** The last row: replay or start the tour. */
+  replay: Omit<TourChecklistItem, 'key' | 'done' | 'tone'>;
   /** The menu opened (a running tour pauses). */
   onOpen?: () => void;
-  /** The family's placement of the pill. */
-  className?: string;
-  /** The family's placement and surface of the menu. */
-  menuClassName?: string;
-  /** Data attributes the family's engine reads on the pill (and on the menu with `keep`). */
+  /** Data attribute the family's engine reads on the pill and the menu (`data-tour-keep`). */
   keep?: boolean;
   /** Marks the pill as where focus returns when the tour ends (`data-return`). */
   returnHere?: boolean;
 }
 
 /**
- * The checklist dock of the hands-on tours: a pill with a progress ring that counts what you did, and a menu to
- * jump to any step or replay. Opening it pauses the tour; arrows, Home and End move through the rows; Escape
- * closes it and returns to the pill. Shared by the three tour families.
+ * The checklist dock of the hands-on tours: a pill with a progress ring that counts what you did, and the shared
+ * Menu (DropdownMenuItem rows) above it, placed by useFloating, to jump to any step or replay. Opening it pauses
+ * the tour; arrows, Home and End move through the rows; Escape or a press outside closes it. The pill is pinned
+ * by the kit (`.dock`).
  */
 export const TourChecklist = forwardRef<HTMLButtonElement | null, TourChecklistProps>(function TourChecklist(
-  { title, pillCount, headCount, description, progress, items, replay, leading, replayLeading, onOpen, className, menuClassName, keep = false, returnHere = false },
+  { title, pillCount, headCount, description, progress, items, replay, onOpen, keep = false, returnHere = false },
   ref,
 ) {
   const [open, setOpen] = useState(false);
   const pill = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   useImperativeHandle<HTMLButtonElement | null, HTMLButtonElement | null>(ref, () => pill.current, []);
-  const close = (focus: boolean) => {
-    setOpen(false);
-    if (focus) pill.current?.focus();
-  };
+  useFloating({
+    open,
+    anchor: pill,
+    floating: menu,
+    side: 'top',
+    align: 'end',
+    flip: true,
+    shift: 'both',
+    measure: (el) => {
+      const gap = parseFloat(getComputedStyle(el).getPropertyValue('--tp-gap')) || 0;
+      return { offset: gap, padding: gap };
+    },
+  });
+  useEffect(() => {
+    if (!open || !menu.current) return;
+    setMenuRovingItem(menu.current);
+    focusMenuItem(menu.current, 'first');
+  }, [open]);
+  useDismiss({
+    open,
+    ignore: [menu, pill],
+    onDismiss: (reason) => {
+      const had = menu.current?.contains(document.activeElement) ?? false;
+      setOpen(false);
+      if (reason === 'escape' && had) pill.current?.focus();
+    },
+  });
   const show = () => {
     onOpen?.();
     setOpen(true);
   };
-  useEffect(() => {
-    if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      const el = e.target as Node;
-      if (!menu.current?.contains(el) && !pill.current?.contains(el)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [open]);
-  const rowKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const rows = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
-    const j = rows.indexOf(e.currentTarget);
-    let to: HTMLElement | undefined;
-    if (e.key === 'ArrowDown') to = rows[(j + 1) % rows.length];
-    else if (e.key === 'ArrowUp') to = rows[(j - 1 + rows.length) % rows.length];
-    else if (e.key === 'Home') to = rows[0];
-    else if (e.key === 'End') to = rows[rows.length - 1];
-    else if (e.key === 'Escape') {
-      e.preventDefault();
-      close(true);
-    } else if (e.key === 'Tab') close(false);
-    if (to) {
-      e.preventDefault();
-      to.focus();
-    }
+  const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!menu.current) return;
+    if (handleMenuKeydown(e.nativeEvent, menu.current)) return;
+    if (e.key === 'Tab') setOpen(false);
   };
   const pick = (row: Pick<TourChecklistItem, 'onSelect'>) => {
-    close(false);
+    setOpen(false);
     row.onSelect();
   };
   const keepAttr = keep ? { 'data-tour-keep': '' } : {};
@@ -110,14 +110,13 @@ export const TourChecklist = forwardRef<HTMLButtonElement | null, TourChecklistP
         pill
         rightIcon={false}
         progress={progress}
-        progressDuration={600}
-        className={className}
+        className={tourParts.dock}
         {...keepAttr}
         {...(returnHere ? { 'data-return': '' } : {})}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-description={description}
-        onClick={() => (open ? close(true) : show())}
+        onClick={() => (open ? (setOpen(false), pill.current?.focus()) : show())}
         onKeyDown={(e) => {
           if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !open) {
             e.preventDefault();
@@ -129,7 +128,7 @@ export const TourChecklist = forwardRef<HTMLButtonElement | null, TourChecklistP
         <span className={tourParts.dockCn}>{pillCount}</span>
       </FlatButton>
       {open ? (
-        <div ref={menu} className={clsx(tourParts.clist, menuClassName)} {...keepAttr} role="menu" aria-label={title}>
+        <Menu ref={menu} aria-label={title} tabIndex={-1} className={clsx(floatingClass, tourParts.clist)} {...keepAttr} onKeyDown={onMenuKey}>
           <div className={tourParts.ch}>
             <b>{title}</b>
             <span className={tourParts.cnt}>{headCount}</span>
@@ -141,15 +140,13 @@ export const TourChecklist = forwardRef<HTMLButtonElement | null, TourChecklistP
               rowSize={44}
               label={row.label}
               secondLine={row.secondLine}
-              leading={leading(row)}
+              leading={<TourIcon icon={row.icon} tone={row.tone} />}
               done={row.done ?? false}
-              onKeyDown={rowKey}
               onClick={() => pick(row)}
             />
           ))}
-          <Divider className={tourParts.msep} />
-          <DropdownMenuItem showCheckbox={false} rowSize={44} label={replay.label} secondLine={replay.secondLine} leading={replayLeading} onKeyDown={rowKey} onClick={() => pick(replay)} />
-        </div>
+          <DropdownMenuItem showCheckbox={false} rowSize={44} label={replay.label} secondLine={replay.secondLine} leading={<TourIcon icon={replay.icon} />} onClick={() => pick(replay)} />
+        </Menu>
       ) : null}
     </>
   );

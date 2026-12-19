@@ -33,7 +33,7 @@ export interface DayTask {
   assignee?: string;
   /** Due pill: "2 days", "Tomorrow". */
   due?: string;
-  /** The due pill that is dark: the task due soonest. */
+  /** The due pill in the warning tone: the task due soonest. */
   dueSoon?: boolean;
   /** A time instead of a pill: "3:00 PM · 30 min". */
   meta?: string;
