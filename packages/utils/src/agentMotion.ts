@@ -648,11 +648,12 @@ export class AgentMonitorMotion {
  * of a tile, no scale. Marks: the rows' list `data-step-list`, each row
  * `data-step`, each branch card `data-branch` with its stack under
  * `[data-branch-stack]` and its steps' keys in `data-branch-steps` (comma
- * separated), the footer line `data-footer-text`.
+ * separated), the footer line `data-footer-text`. Opening Rewind also puts the
+ * cursor in its field (`data-rewind`); closing it hands the focus back to the row.
  */
 export class AgentCheckpointsMotion {
   private rows = new StepListMotion({ look: 'checkpoint' });
-  private last: { rows: Map<string, number>; branches: Set<string>; note: string } | null = null;
+  private last: { rows: Map<string, number>; branches: Set<string>; note: string; rewind: string | undefined } | null = null;
 
   sync(root: HTMLElement | null | undefined, s: { note: string }): void {
     const list = root?.querySelector<HTMLElement>('[data-step-list]');
@@ -663,12 +664,22 @@ export class AgentCheckpointsMotion {
     // rows that are about to be marked new because they came back from a branch still grow in
     this.rows.sync(list);
     const branchEls = Array.from(list.querySelectorAll<HTMLElement>('[data-branch]'));
+    const field = list.querySelector<HTMLElement>('[data-rewind] input');
+    const rewind = field?.closest<HTMLElement>('[data-step]')?.dataset.step;
     this.last = {
       rows: new Map(rowEls.map((r) => [r.dataset.step ?? '', r.offsetHeight])),
       branches: new Set(branchEls.map((b) => b.dataset.branch ?? '')),
       note: s.note,
+      rewind,
     };
-    if (!prev || prefersReducedMotion()) return;
+    if (!prev) return;
+    if (rewind !== prev.rewind) {
+      if (field) field.focus({ preventScroll: true });
+      // the field (or Cancel) that held the focus is gone: give it to the row's Rewind button
+      else if (document.activeElement === document.body)
+        rowEls.find((r) => r.dataset.step === prev.rewind)?.querySelector('button')?.focus({ preventScroll: true });
+    }
+    if (prefersReducedMotion()) return;
     if (s.note !== prev.note) {
       const text = root.querySelector('[data-footer-text]');
       if (can(text))
@@ -1521,6 +1532,17 @@ export class AgentTrailMotion {
       }
     }
   }
+}
+
+/** Brings a row (`data-step`) into view once it has had time to open. */
+export function scrollToStep(root: Element | null | undefined, key: string): void {
+  const row = Array.from(root?.querySelectorAll<HTMLElement>('[data-step]') ?? []).find((r) => r.dataset.step === key);
+  if (!row) return;
+  const reduced = prefersReducedMotion();
+  window.setTimeout(
+    () => row.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }),
+    reduced ? 0 : motionMs(row, 'slowest'),
+  );
 }
 
 /**

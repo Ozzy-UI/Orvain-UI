@@ -146,9 +146,6 @@ const labelled = computed(() => paths.value.filter((p) => p.label));
             :data-tone="p.state === 'error' ? 'error' : undefined"
           />
         </template>
-        <circle v-if="p.pulse" :class="styles.pulse" r="2.5" :data-state="p.state">
-          <animateMotion dur="1.1s" repeatCount="indefinite" :path="p.d" />
-        </circle>
         <path v-if="interactive" :class="styles.hit" :d="p.d" :data-rail-hit="p.key" />
       </g>
     </svg>

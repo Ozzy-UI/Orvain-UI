@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 /// One card of an [OrvainRadioCardChoiceBlock]: a face, a name, an optional
 /// role line and badge, and a description.

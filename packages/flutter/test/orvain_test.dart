@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orvain/material.dart';
+import 'package:orvain_ui/material.dart';
 
 void main() {
   group('tokens match @orvain/tokens', () {

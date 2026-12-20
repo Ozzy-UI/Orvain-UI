@@ -1,5 +1,7 @@
 ## 0.3.0
 
+- New name: the package is now `orvain_ui` (it was `orvain`). Import
+  `package:orvain_ui/orvain_ui.dart`; every widget keeps its name.
 - The other 30 free components: `OrvainLink`, `OrvainTag`,
   `OrvainAvatarGroup`, `OrvainAvatarButton`, `OrvainContentDivider`,
   `OrvainContentLabel`, `OrvainKbdKey`, `OrvainKbdShortcutGroup`,
@@ -54,4 +56,4 @@
   border widths, the soft shadow, the type scale (phone, tablet, desktop),
   motion and breakpoints, generated from `@orvain/tokens`.
 - `OrvainTheme` and `context.orvain` for any Flutter app.
-- `package:orvain/material.dart`: `toMaterialTheme()` for Material apps.
+- `package:orvain/material.dart` (now `package:orvain_ui/material.dart`): `toMaterialTheme()` for Material apps.

@@ -134,11 +134,6 @@ export const BranchRail = forwardRef<HTMLDivElement, BranchRailProps>(
                   ))}
                 </>
               )}
-              {p.pulse && (
-                <circle className={styles.pulse} r="2.5" data-state={p.state}>
-                  <animateMotion dur="1.1s" repeatCount="indefinite" path={p.d} />
-                </circle>
-              )}
               {interactive && (
                 <path
                   className={styles.hit}

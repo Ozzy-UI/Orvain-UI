@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the Dart token files of the `orvain` Flutter package from the
+// Generates the Dart token files of the `orvain_ui` Flutter package from the
 // Style Dictionary build of @orvain/tokens (packages/tokens/dist/tokens.full.css).
 //
 //   node packages/flutter/tool/generate.mjs           write lib/src/generated/*.g.dart

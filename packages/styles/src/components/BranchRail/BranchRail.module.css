@@ -62,12 +62,7 @@
 }
 .label[data-state='reached'] { color: var(--orvain-color-content-primary); }
 .label[data-state='skipped'] { opacity: 0.55; }
-.pulse { fill: var(--orvain-agent-accent-default); }
-.pulse[data-state='done'] { fill: var(--orvain-color-success-content-on-tint); }
-.pulse[data-state='error'] { fill: var(--orvain-color-error-content-on-tint); }
-.pulse[data-state='waiting'] { fill: var(--orvain-agent-wait-default); }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse { display: none; }
   .path { transition: none; }
 }

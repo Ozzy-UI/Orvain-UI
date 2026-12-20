@@ -5,7 +5,6 @@ declare const styles: {
   readonly ink: string;
   readonly label: string;
   readonly path: string;
-  readonly pulse: string;
   readonly root: string;
   readonly svg: string;
 };

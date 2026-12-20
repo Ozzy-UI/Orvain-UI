@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 /// The disclosure mark at the end of an [OrvainAccordionItemsBlock] header.
 enum OrvainAccordionItemsMark {

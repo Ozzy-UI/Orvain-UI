@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 Widget app(Widget child,
     {double width = 1024, OrvainThemeData theme = OrvainThemeData.light}) {

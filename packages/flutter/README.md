@@ -1,4 +1,4 @@
-# orvain
+# Orvain UI
 
 [Orvain UI](https://orvain.dev) for Flutter: the same colours, spacing, corner
 radius, soft shadow, text styles and motion as the Orvain React and Vue
@@ -14,8 +14,12 @@ are built from plain widgets, with no Material dependency.
 ## Install
 
 ```bash
-flutter pub add orvain
+flutter pub add orvain_ui
 ```
+
+This package used to be called `orvain`. If you used it, swap `orvain` for
+`orvain_ui` in your pubspec and change your imports to
+`package:orvain_ui/orvain_ui.dart`. Nothing else changes.
 
 ## Use it
 
@@ -25,7 +29,7 @@ Wrap your app (or one screen) in `OrvainTheme`, then read the theme with
 `context.orvain`:
 
 ```dart
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 OrvainTheme(
   data: OrvainThemeData.light, // or OrvainThemeData.dark
@@ -52,7 +56,7 @@ dark setting.
 ### Material apps
 
 ```dart
-import 'package:orvain/material.dart';
+import 'package:orvain_ui/material.dart';
 
 MaterialApp(
   theme: OrvainThemeData.light.toMaterialTheme(),

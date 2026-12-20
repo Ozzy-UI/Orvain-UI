@@ -1,7 +1,7 @@
 /// Turns an Orvain theme into a Material [ThemeData].
 ///
 /// ```dart
-/// import 'package:orvain/material.dart';
+/// import 'package:orvain_ui/material.dart';
 ///
 /// MaterialApp(
 ///   theme: OrvainThemeData.light.toMaterialTheme(),
@@ -16,9 +16,9 @@ library;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import 'orvain.dart';
+import 'orvain_ui.dart';
 
-export 'orvain.dart';
+export 'orvain_ui.dart';
 
 /// Material theme for an [OrvainThemeData].
 extension OrvainMaterialTheme on OrvainThemeData {

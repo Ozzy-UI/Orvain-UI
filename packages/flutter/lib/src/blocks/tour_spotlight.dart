@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 /// The control of the page a tour step points at.
 enum OrvainTourTarget {

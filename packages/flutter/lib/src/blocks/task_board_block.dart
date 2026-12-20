@@ -1,7 +1,7 @@
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 /// How urgent an [OrvainTask] is.
 enum OrvainTaskPriority {

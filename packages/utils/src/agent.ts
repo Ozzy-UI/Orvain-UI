@@ -212,7 +212,7 @@ export interface BranchRailLink {
   state?: BranchRailLinkState;
   /** How it bends. Default from the layout. */
   shape?: AgentLinkShape;
-  /** Sends a small dot along the link (a call going out). */
+  /** A call is going out on the link: its line takes the accent (`active`) while it lasts, unless `state` already says more. */
   pulse?: boolean;
   /** Where the comet is, 0 to 1: the approved Agent graph comet rides the link
    *  and the line inks in behind it. Leave it out when nothing is travelling. */
@@ -336,7 +336,7 @@ export function measureRailPaths(
       from: link.from,
       to: link.to,
       d: elbowPath(p, q, shape, radius, shape === 'tree' ? undefined : turn),
-      state: link.state ?? 'default',
+      state: link.pulse && (link.state ?? 'default') === 'default' ? 'active' : (link.state ?? 'default'),
       pulse: !!link.pulse,
       ...(link.comet != null ? { comet: link.comet } : {}),
       ...(link.label ? { label: link.label } : {}),

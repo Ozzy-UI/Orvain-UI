@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  orvain:
+  orvain_ui:
     path: ../
 
 dev_dependencies:

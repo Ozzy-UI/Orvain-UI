@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 // Small shared parts for the AI and agent blocks: line glyphs, the AI star,
 // app tiles drawn as monogram tiles, status badges, shimmer text, a fold and a
 // rail row. They are used by the blocks in this folder and are not exported
-// from `package:orvain/orvain.dart`.
+// from `package:orvain_ui/orvain_ui.dart`.
 
 /// Line glyphs the AI and agent blocks draw, on a 20 × 20 grid.
 enum OrvainAiGlyph {

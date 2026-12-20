@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:orvain/orvain.dart';
+import 'package:orvain_ui/orvain_ui.dart';
 
 /// What a row of an [OrvainWorkspaceSettingsBlock] does.
 enum OrvainSettingsRowKind {

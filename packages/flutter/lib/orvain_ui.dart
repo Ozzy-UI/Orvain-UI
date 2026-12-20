@@ -4,7 +4,7 @@
 /// lists and navigation) built from those components.
 ///
 /// Works with any Flutter app, with no Material dependency. For a Material
-/// `ThemeData`, import `package:orvain/material.dart` as well.
+/// `ThemeData`, import `package:orvain_ui/material.dart` as well.
 library;
 
 export 'src/blocks/accordion_items_block.dart';

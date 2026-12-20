@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orvain/orvain.dart';
-import 'package:orvain/src/blocks/ai_block_parts.dart';
+import 'package:orvain_ui/orvain_ui.dart';
+import 'package:orvain_ui/src/blocks/ai_block_parts.dart';
 
 Widget app(Widget child, {OrvainThemeData theme = OrvainThemeData.light}) {
   return WidgetsApp(
